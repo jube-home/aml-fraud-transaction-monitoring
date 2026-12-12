@@ -24,7 +24,7 @@ namespace Jube.Test.TaskCancellation
         private const int Block = 1_000_000;
 
         [Fact]
-        public async Task AllocatedBytesFollowsTheFlowAcrossThreads()
+        public async Task AllocatedBytesFollowsTheFlowAcrossThreadsAsync()
         {
             AllocationMeter.Begin();
             var before = AllocationMeter.AllocatedBytes();
@@ -39,7 +39,7 @@ namespace Jube.Test.TaskCancellation
         }
 
         [Fact]
-        public async Task AnIsolatedFlowIsNotCountedAgainstItsParent()
+        public async Task AnIsolatedFlowIsNotCountedAgainstItsParentAsync()
         {
             AllocationMeter.Begin();
             var before = AllocationMeter.AllocatedBytes();

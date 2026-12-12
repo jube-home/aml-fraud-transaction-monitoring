@@ -34,7 +34,8 @@ namespace Jube.Data.Repository
 
         public Task<ExhaustiveInstanceDatasetUpload> GetByIdAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.FirstOrDefaultAsync(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null), token);
+            return dbContext.ExhaustiveInstanceDatasetUpload.FirstOrDefaultAsync(
+                w => w.Id == id && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public Task<ExhaustiveInstanceDatasetUpload> GetByGuidAsync(Guid guid, int tenantRegistryId,
@@ -42,29 +43,32 @@ namespace Jube.Data.Repository
         {
             return dbContext.ExhaustiveInstanceDatasetUpload
                 .FirstOrDefaultAsync(w => w.Guid == guid && w.TenantRegistryId == tenantRegistryId
-                                          && (w.Deleted == 0 || w.Deleted == null), token);
+                                                         && (w.Deleted == 0 || w.Deleted == null), token);
         }
 
         public Task<List<ExhaustiveInstanceDatasetUpload>> GetByTenantRegistryIdAsync(int tenantRegistryId,
             CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null))
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null))
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
         public Task<List<Guid>> GetGuidsInUseAsync(IReadOnlyCollection<Guid> guids, CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => guids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null)).Select(s => s.Guid)
+            return dbContext.ExhaustiveInstanceDatasetUpload
+                .Where(w => guids.Contains(w.Guid) && (w.Deleted == 0 || w.Deleted == null)).Select(s => s.Guid)
                 .ToListAsync(token);
         }
 
-        public async Task<int> InsertImportedAsync(ExhaustiveInstanceDatasetUpload model,
+        public Task<int> InsertImportedAsync(ExhaustiveInstanceDatasetUpload model,
             CancellationToken token = default)
         {
-            return await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
+            return dbContext.InsertWithInt32IdentityAsync(model, token: token);
         }
 
-        public Task<List<int>> GetLiveIdsByTenantRegistryIdAsync(int tenantRegistryId, CancellationToken token = default)
+        public Task<List<int>> GetLiveIdsByTenantRegistryIdAsync(int tenantRegistryId,
+            CancellationToken token = default)
         {
             return dbContext.ExhaustiveInstanceDatasetUpload
                 .Where(w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null))
@@ -86,7 +90,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.ExhaustiveInstanceDatasetUpload.CountAsync(
                 w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
-                     && (w.StatusId == Pending || w.StatusId == Running),
+                                                            && (w.StatusId == Pending || w.StatusId == Running),
                 token);
         }
 
@@ -94,7 +98,8 @@ namespace Jube.Data.Repository
         {
             return dbContext.ExhaustiveInstanceDatasetUpload
                 .Where(w => (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running
-                            && (w.HeartbeatDate == null || w.HeartbeatDate < heartbeatBefore))
+                                                                  && (w.HeartbeatDate == null ||
+                                                                      w.HeartbeatDate < heartbeatBefore))
                 .Select(s => s.Id).ToListAsync(token);
         }
 
@@ -116,14 +121,16 @@ namespace Jube.Data.Repository
 
             return dbContext.ExhaustiveInstanceDatasetUpload.AnyAsync(
                 w => w.TenantRegistryId == tenantRegistryId && (w.Deleted == 0 || w.Deleted == null)
-                     && (w.StatusId == Pending || w.StatusId == Running) && w.Name.ToLower() == lower, token);
+                                                            && (w.StatusId == Pending || w.StatusId == Running) &&
+                                                            w.Name.ToLower() == lower, token);
         }
 
         public Task<int> UpdatePendingToRunningAsync(int id, string claimedBy, CancellationToken token = default)
         {
             var now = DateTime.UtcNow;
 
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Pending)
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Pending)
                 .Set(s => s.StatusId, Running)
                 .Set(s => s.StartDate, now)
                 .Set(s => s.HeartbeatDate, now)
@@ -133,13 +140,15 @@ namespace Jube.Data.Repository
 
         public Task<int> UpdateHeartbeatAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
                 .Set(s => s.HeartbeatDate, DateTime.UtcNow).UpdateAsync(token);
         }
 
         public Task<int> UpdateRunningToPendingAsync(int id, CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
                 .Set(s => s.StatusId, Pending)
                 .Set(s => s.StartDate, (DateTime?)null)
                 .Set(s => s.HeartbeatDate, (DateTime?)null)
@@ -150,7 +159,8 @@ namespace Jube.Data.Repository
         public Task<int> UpdateRunningToSucceededAsync(int id, int datasetId, string name,
             CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
                 .Set(s => s.StatusId, Succeeded)
                 .Set(s => s.DatasetId, datasetId)
                 .Set(s => s.Name, name)
@@ -160,7 +170,8 @@ namespace Jube.Data.Repository
 
         public Task<int> UpdateRunningToRejectedAsync(int id, string reportJson, CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
                 .Set(s => s.StatusId, Rejected)
                 .Set(s => s.ReportJson, reportJson)
                 .Set(s => s.EndDate, DateTime.UtcNow)
@@ -169,7 +180,8 @@ namespace Jube.Data.Repository
 
         public Task<int> UpdateRunningToFailedAsync(int id, string error, CancellationToken token = default)
         {
-            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w => w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
+            return dbContext.ExhaustiveInstanceDatasetUpload.Where(w =>
+                    w.Id == id && (w.Deleted == 0 || w.Deleted == null) && w.StatusId == Running)
                 .Set(s => s.StatusId, Failed)
                 .Set(s => s.ErrorMessage, error)
                 .Set(s => s.EndDate, DateTime.UtcNow)

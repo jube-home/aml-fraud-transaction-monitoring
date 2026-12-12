@@ -19,22 +19,16 @@
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance
 {
     using MessagePack;
+
     [MessagePackObject]
     public class WriteTasksPerformance
     {
-        [Key(0)]
-        public TaskPerformance CachePayloadLatestUpsertAsync { get; set; }
-        [Key(1)]
-        public TaskPerformance CachePayloadUpsertAsync { get; set; }
-        [Key(2)]
-        public TaskPerformance CachePayloadInsertAsync { get; set; }
-        [Key(3)]
-        public TaskPerformance CacheTtlCounterEntryUpsertAsync { get; set; }
-        [Key(4)]
-        public TaskPerformance CacheTtlCounterEntryIncrementAsync { get; set; }
-        [Key(5)]
-        public TaskPerformance CacheSanctionInsertAsync { get; set; }
-        [Key(6)]
-        public TaskPerformance UpsertReferenceDateAsync { get; set; }
+        [Key(0)] public TaskPerformance CachePayloadLatestUpsertAsync { get; set; }
+        [Key(1)] public TaskPerformance CachePayloadUpsertAsync { get; set; }
+        [Key(2)] public TaskPerformance CachePayloadInsertAsync { get; set; }
+        [Key(3)] public TaskPerformance CacheTtlCounterEntryUpsertAsync { get; set; }
+        [Key(4)] public TaskPerformance CacheTtlCounterEntryIncrementAsync { get; set; }
+        [Key(5)] public TaskPerformance CacheSanctionInsertAsync { get; set; }
+        [Key(6)] public TaskPerformance UpsertReferenceDateAsync { get; set; }
     }
 }

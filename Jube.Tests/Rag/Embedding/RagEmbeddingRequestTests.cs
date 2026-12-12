@@ -25,7 +25,7 @@ namespace Jube.Test.Rag.Embedding
     public sealed class RagEmbeddingRequestTests
     {
         [Fact]
-        public async Task TheRequestBodyHoldsTheModelTheInputsAndTheEncodingFormatAndNothingElse()
+        public async Task TheRequestBodyHoldsTheModelTheInputsAndTheEncodingFormatAndNothingElseAsync()
         {
             using var kit = new EmbeddingKit();
 
@@ -42,11 +42,12 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task DimensionsAreSentOnlyWhenAskedFor()
+        public async Task DimensionsAreSentOnlyWhenAskedForAsync()
         {
             using var kit = new EmbeddingKit(adjust: o => new RagEmbeddingOptions
             {
-                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1, RequestDimensions = true
+                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1,
+                RequestDimensions = true
             });
 
             await kit.EmbedAsync(EmbeddingKit.Inputs(1));
@@ -55,7 +56,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheKeyTravelsOnlyAsABearerHeaderToTheEmbeddingsRoute()
+        public async Task TheKeyTravelsOnlyAsABearerHeaderToTheEmbeddingsRouteAsync()
         {
             using var kit = new EmbeddingKit();
 
@@ -69,7 +70,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheOnlyTextSentIsTheChunkText()
+        public async Task TheOnlyTextSentIsTheChunkTextAsync()
         {
             using var kit = new EmbeddingKit();
             var inputs = new List<RagEmbeddingInput> { new("Jube.Engine/Secret.cs#42", "the chunk text") };
@@ -83,11 +84,13 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TextLongerThanTheLimitIsCutAtSixteenThousandCharacters()
+        public async Task TextLongerThanTheLimitIsCutAtSixteenThousandCharactersAsync()
         {
             using var kit = new EmbeddingKit();
 
-            var result = await kit.EmbedAsync([new RagEmbeddingInput("a", new string('x', 20000)), new RagEmbeddingInput("b", "short")]);
+            var result = await kit.EmbedAsync([
+                new RagEmbeddingInput("a", new string('x', 20000)), new RagEmbeddingInput("b", "short")
+            ]);
 
             kit.Engine.Calls.Single().Inputs[0].Length.Should().Be(16000);
             kit.Engine.Calls.Single().Inputs[1].Should().Be("short");
@@ -95,7 +98,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TextOfExactlyTheLimitIsNotCut()
+        public async Task TextOfExactlyTheLimitIsNotCutAsync()
         {
             using var kit = new EmbeddingKit();
 
@@ -105,7 +108,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheCutNeverSplitsASurrogatePair()
+        public async Task TheCutNeverSplitsASurrogatePairAsync()
         {
             using var kit = new EmbeddingKit();
             var text = new string('a', 15999) + "\U0001F600" + "tail";
@@ -118,7 +121,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task NonAsciiTextRoundTripsExactly()
+        public async Task NonAsciiTextRoundTripsExactlyAsync()
         {
             using var kit = new EmbeddingKit();
             const string text = "日本語 – naïve café – \U0001F600 – العربية – Привет – \"quoted\" \\ back\ttab\nnewline";
@@ -130,22 +133,26 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ALoneSurrogateIsReplacedSoTheRequestIsStillValid()
+        public async Task ALoneSurrogateIsReplacedSoTheRequestIsStillValidAsync()
         {
             using var kit = new EmbeddingKit();
 
-            var result = await kit.EmbedAsync([new RagEmbeddingInput("a", "abc\uD800def"), new RagEmbeddingInput("b", "x\uDC00y")]);
+            var result = await kit.EmbedAsync([
+                new RagEmbeddingInput("a", "abc\uD800def"), new RagEmbeddingInput("b", "x\uDC00y")
+            ]);
 
             kit.Engine.Calls.Single().Inputs.Should().Equal("abc�def", "x�y");
             result.Complete.Should().BeTrue();
         }
 
         [Fact]
-        public async Task EmptyAndWhitespaceTextIsNeverSentAndIsPending()
+        public async Task EmptyAndWhitespaceTextIsNeverSentAndIsPendingAsync()
         {
             using var kit = new EmbeddingKit();
 
-            var result = await kit.EmbedAsync([new RagEmbeddingInput("a", ""), new RagEmbeddingInput("b", "   \n"), new RagEmbeddingInput("c", "real")]);
+            var result = await kit.EmbedAsync([
+                new RagEmbeddingInput("a", ""), new RagEmbeddingInput("b", "   \n"), new RagEmbeddingInput("c", "real")
+            ]);
 
             kit.Engine.Calls.Single().Inputs.Should().Equal("real");
             result.Items[0].PendingReason.Should().Be(RagEmbeddingWarningCode.EmptyInput);
@@ -155,7 +162,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task UnchangedTextWithAnExistingVectorIsNeverSent()
+        public async Task UnchangedTextWithAnExistingVectorIsNeverSentAsync()
         {
             using var kit = new EmbeddingKit();
             var inputs = EmbeddingKit.Inputs(200)
@@ -172,7 +179,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task OnlyTheTextsWithNoVectorAreSentWhenSomeHaveOne()
+        public async Task OnlyTheTextsWithNoVectorAreSentWhenSomeHaveOneAsync()
         {
             using var kit = new EmbeddingKit();
             var inputs = EmbeddingKit.Inputs(10)
@@ -189,7 +196,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task AnExistingVectorOfTheWrongWidthOrWithANonFiniteValueIsNotTrustedAndIsEmbeddedAgain()
+        public async Task AnExistingVectorOfTheWrongWidthOrWithANonFiniteValueIsNotTrustedAndIsEmbeddedAgainAsync()
         {
             using var kit = new EmbeddingKit();
             var nan = FakeEmbeddingEngine.VectorFor("b");
@@ -198,7 +205,8 @@ namespace Jube.Test.Rag.Embedding
             infinite[0] = float.PositiveInfinity;
 
             var result = await kit.EmbedAsync([
-                new RagEmbeddingInput("a", "a", new float[3]), new RagEmbeddingInput("b", "b", nan), new RagEmbeddingInput("c", "c", infinite), new RagEmbeddingInput("d", "d", [])
+                new RagEmbeddingInput("a", "a", new float[3]), new RagEmbeddingInput("b", "b", nan),
+                new RagEmbeddingInput("c", "c", infinite), new RagEmbeddingInput("d", "d", [])
             ]);
 
             kit.Engine.Calls.Single().Inputs.Should().Equal("a", "b", "c", "d");
@@ -207,11 +215,14 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheSameTextTwiceIsSentOnceAndBothKeysGetItsVector()
+        public async Task TheSameTextTwiceIsSentOnceAndBothKeysGetItsVectorAsync()
         {
             using var kit = new EmbeddingKit();
 
-            var result = await kit.EmbedAsync([new RagEmbeddingInput("a", "same"), new RagEmbeddingInput("b", "other"), new RagEmbeddingInput("c", "same")]);
+            var result = await kit.EmbedAsync([
+                new RagEmbeddingInput("a", "same"), new RagEmbeddingInput("b", "other"),
+                new RagEmbeddingInput("c", "same")
+            ]);
 
             kit.Engine.Calls.Single().Inputs.Should().Equal("same", "other");
             result.Items[0].Vector.Should().Equal(FakeEmbeddingEngine.VectorFor("same"));
@@ -221,12 +232,14 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TwoTextsThatDifferOnlyBeyondTheCutShareOneRequestedVector()
+        public async Task TwoTextsThatDifferOnlyBeyondTheCutShareOneRequestedVectorAsync()
         {
             using var kit = new EmbeddingKit();
             var prefix = new string('p', 16000);
 
-            var result = await kit.EmbedAsync([new RagEmbeddingInput("a", prefix + "one"), new RagEmbeddingInput("b", prefix + "two")]);
+            var result = await kit.EmbedAsync([
+                new RagEmbeddingInput("a", prefix + "one"), new RagEmbeddingInput("b", prefix + "two")
+            ]);
 
             kit.Engine.Calls.Single().Inputs.Should().HaveCount(1);
             result.EmbeddedCount.Should().Be(2);

@@ -36,7 +36,9 @@ namespace Jube.AskJooby.Tools.Compaction
             "when the caller refers back to a specific they gave you earlier and you only have the gist, " +
             "or when they say you have forgotten something. Do NOT use it to re-read what is already in " +
             "front of you, and do not use it for Jube documentation -- that is the Pasture.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SearchCompactedHistory(
+#pragma warning restore VSTHRD200
             [Description("What you are trying to recover, in natural language -- the detail, not the topic.")]
             string query,
             [Description(

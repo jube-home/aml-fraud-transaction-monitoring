@@ -66,7 +66,7 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
             });
         }
 
-        public static int ResolveVersionOneRequirement(string? configured)
+        public static int ResolveVersionOneRequirement(string configured)
         {
             return int.TryParse(configured, out var parsed) && parsed >= ApprovalRequirements.Default
                 ? parsed

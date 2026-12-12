@@ -31,7 +31,8 @@ namespace Jube.App.Code
 
         private static readonly ClientRouteTable empty = new([]);
 
-        private static readonly Regex parameterSyntax = new(@"^:(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:\((?<pattern>.+)\))?$",
+        private static readonly Regex parameterSyntax = new(
+            @"^:(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:\((?<pattern>.+)\))?$",
             RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
         private static readonly char[] reservedLiteralCharacters = [':', '(', ')', '*', '?', '+', '{', '}', '\\'];
@@ -74,7 +75,7 @@ namespace Jube.App.Code
             return new ClientRouteTable([.. paths.Select(ParsePath)]);
         }
 
-        public bool Matches(string? path)
+        public bool Matches(string path)
         {
             if (string.IsNullOrEmpty(path) || path[0] != '/')
             {

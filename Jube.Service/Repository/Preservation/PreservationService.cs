@@ -75,7 +75,8 @@ namespace Jube.Service.Repository.Preservation
         }
 
         public static Task<PreservationService> CreateAsync(DbContext dbContext, string? userName,
-            ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token = default)
+            ILog log, IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
                 LogManager.GetLogger("Jube.Audit"), token);
@@ -145,7 +146,8 @@ namespace Jube.Service.Repository.Preservation
             Func<CancellationToken, Task<byte[]>> read, byte[] keyMaterial, bool skipInvalidProcessDefinitions,
             CancellationToken token, CancellationToken followUpToken)
         {
-            return RunImportAsync(read, ImportOptionsFor(null, keyMaterial, skipInvalidProcessDefinitions), true, token, followUpToken);
+            return RunImportAsync(read, ImportOptionsFor(null, keyMaterial, skipInvalidProcessDefinitions), true, token,
+                followUpToken);
         }
 
         private async Task<(PreservationImportResultDto Result, int ImportId)> RunImportAsync(
@@ -179,7 +181,8 @@ namespace Jube.Service.Repository.Preservation
                 }
                 catch (Exception ex) when (committedImportStands)
                 {
-                    log.Error($"Preservation.Import: the import is committed but a step after it failed user={userName}",
+                    log.Error(
+                        $"Preservation.Import: the import is committed but a step after it failed user={userName}",
                         ex);
                 }
 
@@ -314,7 +317,7 @@ namespace Jube.Service.Repository.Preservation
                      "tenant, without changing anything: the live configuration compared with what would replace " +
                      "it, the users who would be left without a role, and anything the caller should know first. " +
                      "The comparison is recorded for audit.")]
-        public async Task<PreservationImportPreviewDto> ImportPreviewAsync(
+        public Task<PreservationImportPreviewDto> ImportPreviewAsync(
             [Description("The uploaded package file(s); only the first is read.")]
             IReadOnlyList<PreservationImportFileDto> files,
             [Description("The password the package was exported with.")]
@@ -324,7 +327,7 @@ namespace Jube.Service.Repository.Preservation
             bool skipInvalidProcessDefinitions = false,
             CancellationToken token = default)
         {
-            return await RunImportPreviewAsync(async ct =>
+            return RunImportPreviewAsync(async ct =>
             {
                 if (files.Count <= 0)
                 {
@@ -332,7 +335,7 @@ namespace Jube.Service.Repository.Preservation
                 }
 
                 return await ReadBoundedAsync(files[0].Content, ct).ConfigureAwait(false);
-            }, password, null, skipInvalidProcessDefinitions, token).ConfigureAwait(false);
+            }, password, null, skipInvalidProcessDefinitions, token);
         }
 
         internal Task<PreservationImportPreviewDto> ImportPreviewStoredAsync(

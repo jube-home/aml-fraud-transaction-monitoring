@@ -17,37 +17,40 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 {
     public static class AdmissionExtensions
     {
-        public static void Admit(this Context context)
+        extension(Context context)
         {
-            if (context.Admitted)
+            public void Admit()
             {
-                return;
+                if (context.Admitted)
+                {
+                    return;
+                }
+
+                context.Admitted = true;
+                PlatformHoldGate.EnterInvoke();
             }
 
-            context.Admitted = true;
-            PlatformHoldGate.EnterInvoke();
-        }
-
-        public static void ReleaseAdmission(this Context context)
-        {
-            if (!context.Admitted)
+            public void ReleaseAdmission()
             {
-                return;
+                if (!context.Admitted)
+                {
+                    return;
+                }
+
+                context.Admitted = false;
+                PlatformHoldGate.ExitInvoke();
             }
 
-            context.Admitted = false;
-            PlatformHoldGate.ExitInvoke();
-        }
-
-        public static void AdoptAdmission(this Context context, Context from)
-        {
-            if (!from.Admitted)
+            public void AdoptAdmission(Context from)
             {
-                return;
-            }
+                if (!from.Admitted)
+                {
+                    return;
+                }
 
-            from.Admitted = false;
-            context.Admitted = true;
+                from.Admitted = false;
+                context.Admitted = true;
+            }
         }
     }
 }

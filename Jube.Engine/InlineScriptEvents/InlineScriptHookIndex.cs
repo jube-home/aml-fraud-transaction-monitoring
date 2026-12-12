@@ -59,7 +59,7 @@ namespace Jube.Engine.InlineScriptEvents
 
         public static InlineScriptHookIndex Of(Context context)
         {
-            var index = context.HookIndex;
+            var index = context.hookIndex;
 
             if (index != null)
             {
@@ -67,7 +67,7 @@ namespace Jube.Engine.InlineScriptEvents
             }
 
             index = Resolve(context);
-            context.HookIndex = index;
+            context.hookIndex = index;
 
             return index;
         }

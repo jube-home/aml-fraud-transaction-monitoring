@@ -64,114 +64,121 @@ namespace Jube.Engine.Exhaustive
                 {
                     await PlatformHoldGate.WaitAsync("ExhaustiveTrainingTask", token).ConfigureAwait(false);
 
-                    using var jobRun = job.Start();
-
-                    var dbContext =
-                        DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            environment.AppSettings("ConnectionString"), log);
-
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info("Exhaustive Training: Opening a database connection.");
-                    }
+                    var jobRun = job.Start();
 
                     try
                     {
+                        var dbContext =
+                            DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                environment.AppSettings("ConnectionString"), log);
+
                         if (log.IsInfoEnabled)
                         {
-                            log.Info(
-                                "Exhaustive Training: Opened a database connection. " +
-                                "Will proceed to lookup a request for an Exhaustive Instance,  " +
-                                "or in the absence of an Exhaustive Instance to create one.");
+                            log.Info("Exhaustive Training: Opening a database connection.");
                         }
 
-                        var exhaustiveSearchInstance = await fetchNext(dbContext, token).ConfigureAwait(false);
-
-                        if (exhaustiveSearchInstance != null)
+                        try
                         {
-                            jobRun.Items(1);
-
-                            if (!await RunOneInstanceWithinLimitAsync(exhaustiveSearchInstance, dbContext,
-                                        jobRun, token)
-                                    .ConfigureAwait(false))
+                            if (log.IsInfoEnabled)
                             {
-                                if (log.IsInfoEnabled)
-                                {
-                                    log.Info(
-                                        $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} has exited in an uncompleted state.");
-                                }
-                                else
+                                log.Info(
+                                    "Exhaustive Training: Opened a database connection. " +
+                                    "Will proceed to lookup a request for an Exhaustive Instance,  " +
+                                    "or in the absence of an Exhaustive Instance to create one.");
+                            }
+
+                            var exhaustiveSearchInstance = await fetchNext(dbContext, token).ConfigureAwait(false);
+
+                            if (exhaustiveSearchInstance != null)
+                            {
+                                jobRun.Items(1);
+
+                                if (!await RunOneInstanceWithinLimitAsync(exhaustiveSearchInstance, dbContext,
+                                            jobRun, token)
+                                        .ConfigureAwait(false))
                                 {
                                     if (log.IsInfoEnabled)
                                     {
                                         log.Info(
-                                            $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} has exited in a completed state.");
+                                            $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} has exited in an uncompleted state.");
+                                    }
+                                    else
+                                    {
+                                        if (log.IsInfoEnabled)
+                                        {
+                                            log.Info(
+                                                $"Exhaustive Training: ExhaustiveSearchInstanceId:{exhaustiveSearchInstance.Id} has exited in a completed state.");
+                                        }
                                     }
                                 }
                             }
-                        }
-                        else
-                        {
-                            jobRun.Skipped();
+                            else
+                            {
+                                jobRun.Skipped();
+
+                                if (log.IsInfoEnabled)
+                                {
+                                    log.Info(
+                                        "Exhaustive Training: Has not found anything that needs training.");
+                                }
+                            }
 
                             if (log.IsInfoEnabled)
                             {
-                                log.Info(
-                                    "Exhaustive Training: Has not found anything that needs training.");
+                                log.Info("Exhaustive Training: Finished and closing database context.  Waiting.");
                             }
-                        }
 
-                        if (log.IsInfoEnabled)
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            jobRun.Dispose();
+
+                            await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)
+                                .ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException)
                         {
-                            log.Info("Exhaustive Training: Finished and closing database context.  Waiting.");
-                        }
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
 
-                        try
+                            throw;
+                        }
+                        catch (Exception ex)
                         {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
 
-                        jobRun.Dispose();
+                            jobRun.Failed(ex);
+                            jobRun.Dispose();
 
-                        await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)
-                            .ConfigureAwait(false);
+                            log.Error(
+                                $"Exhaustive Training: Has experienced an error as {ex}  waiting to poll again.  Closing database context.");
+
+                            await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)
+                                .ConfigureAwait(false);
+                        }
                     }
-                    catch (OperationCanceledException)
+                    finally
                     {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        throw;
-                    }
-                    catch (Exception ex)
-                    {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        jobRun.Failed(ex);
                         jobRun.Dispose();
-
-                        log.Error(
-                            $"Exhaustive Training: Has experienced an error as {ex}  waiting to poll again.  Closing database context.");
-
-                        await JobWakeSignal.WaitAsync(JobWakeNames.ExhaustiveTraining, pollDelay, token)
-                            .ConfigureAwait(false);
                     }
                 }
             }
@@ -195,7 +202,7 @@ namespace Jube.Engine.Exhaustive
             var text = environment.AppSettings("ExhaustiveTrainingMaxRunMinutes");
 
             return long.TryParse(text, System.Globalization.NumberStyles.Integer,
-                       System.Globalization.CultureInfo.InvariantCulture, out var minutes) && minutes >= 0
+                System.Globalization.CultureInfo.InvariantCulture, out var minutes) && minutes >= 0
                 ? TimeSpan.FromMinutes(minutes)
                 : TimeSpan.FromMinutes(DefaultMaxRunMinutes);
         }

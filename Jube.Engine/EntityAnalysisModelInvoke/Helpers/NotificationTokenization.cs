@@ -16,12 +16,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
     using System.Collections.Generic;
     using System.Text.RegularExpressions;
 
-    public static class NotificationTokenization
+    public static partial class NotificationTokenization
     {
         public static List<string> ReturnTokens(string message)
         {
-            var regex = new Regex(@"\[@(.*?)\]");
-            var matches = regex.Matches(message);
+            var matches = TokenRegex().Matches(message);
             var returnList = new List<string>();
 
             foreach (Match match in matches)
@@ -33,5 +32,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Helpers
 
             return returnList;
         }
+
+        [GeneratedRegex(@"\[@(.*?)\]")]
+        private static partial Regex TokenRegex();
     }
 }

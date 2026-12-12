@@ -19,25 +19,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models
     [MessagePackObject]
     public class AsyncInvokeMessage
     {
-        [Key(0)]
-        public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
-        [Key(1)]
-        public int TenantRegistryId { get; init; }
-        [Key(2)]
-        public Guid EntityAnalysisModelGuid { get; init; }
-        [Key(3)]
-        public byte[] Request { get; init; }
-        [Key(4)]
-        public DateTime ReferenceDate { get; init; }
-        [Key(5)]
-        public DateTime CreatedDate { get; init; }
-        [Key(6)]
-        public bool IsSampled { get; init; }
-        [Key(7)]
-        public string RequestHash { get; init; }
-        [Key(8)]
-        public string IdempotencyKeyHash { get; init; }
-        [Key(9)]
-        public bool IdempotencyClaimed { get; init; }
+        [Key(0)] public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(1)] public int TenantRegistryId { get; init; }
+        [Key(2)] public Guid EntityAnalysisModelGuid { get; init; }
+        [Key(3)] public byte[] Request { get; init; }
+        [Key(4)] public DateTime ReferenceDate { get; init; }
+        [Key(5)] public DateTime CreatedDate { get; init; }
+        [Key(6)] public bool IsSampled { get; init; }
+        [Key(7)] public string RequestHash { get; init; }
+        [Key(8)] public string IdempotencyKeyHash { get; init; }
+        [Key(9)] public bool IdempotencyClaimed { get; init; }
     }
 }

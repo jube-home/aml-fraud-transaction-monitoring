@@ -64,7 +64,8 @@ namespace Jube.Test.ConnectionLeak
 
             var log = new TestLog(false);
             var worker = new ProcessStepWorker(Factory, null!, null!, null!, [], new ProcessWorkerOptions(), log);
-            var service = new ProcessWorkerJobs(null!, log, null!, null!, [], null!, null!, new BackgroundJobRegistry());
+            var service =
+                new ProcessWorkerJobs(null!, log, null!, null!, [], null!, null!, new BackgroundJobRegistry());
             var job = new BackgroundJobRegistry().Register("ZzTestPoll" + Guid.NewGuid().ToString("N"));
 
             var poll = typeof(ProcessWorkerJobs)
@@ -72,12 +73,16 @@ namespace Jube.Test.ConnectionLeak
 
             var polling = ((Task)poll.Invoke(service, [worker, job, host.Token])!).WaitAsync(TimeSpan.FromSeconds(60));
 
+#pragma warning disable VSTHRD003
             await FluentActions.Awaiting(() => polling).Should()
+#pragma warning restore VSTHRD003
                 .ThrowAsync<OperationCanceledException>("the loop ends with the host stopping");
 
             calls.Should().Be(2,
                 "the first cancellation was not the host stopping, so the loop logged it and polled again; only the second, with the host token cancelled, ended it");
-            log.Entries.Should().Contain(e => string.Equals(e.Level, "Warn", StringComparison.OrdinalIgnoreCase) && e.Message.Contains("a poll failed"));
+            log.Entries.Should().Contain(e =>
+                string.Equals(e.Level, "Warn", StringComparison.OrdinalIgnoreCase) &&
+                e.Message.Contains("a poll failed"));
         }
 
         [Fact]
@@ -124,7 +129,8 @@ namespace Jube.Test.ConnectionLeak
         }
 
         [Fact]
-        public async Task TheNarrativeAdvisoryLockIsReleasedOnDisposeEvenWhenTheCallersTokenHasAlreadyBeenCancelledAsync()
+        public async Task
+            TheNarrativeAdvisoryLockIsReleasedOnDisposeEvenWhenTheCallersTokenHasAlreadyBeenCancelledAsync()
         {
             var key = $"{DatabaseFixture.Prefix}HeldConnection|{Guid.NewGuid():N}";
             using var caller = new CancellationTokenSource();
@@ -142,7 +148,8 @@ namespace Jube.Test.ConnectionLeak
         }
 
         [Fact]
-        public async Task TheGraphJobUnlockWorksWithTheNoneTokenAfterTheCallersTokenIsCancelledWhereACancelledTokenWouldNotAsync()
+        public async Task
+            TheGraphJobUnlockWorksWithTheNoneTokenAfterTheCallersTokenIsCancelledWhereACancelledTokenWouldNotAsync()
         {
             const string cycle = $"{DatabaseFixture.Prefix}HeldConnection";
             const int tenant = 987654;
@@ -179,7 +186,8 @@ namespace Jube.Test.ConnectionLeak
             var jobs = Path.Combine(directory.Required().FullName, "Jube.Service", "Query", "Graph", "Jobs");
             var calls = new List<string>();
 
-            foreach (var path in Directory.EnumerateFiles(jobs, "*.cs").Where(p => !p.EndsWith("GraphAlgorithmSupport.cs")))
+            foreach (var path in Directory.EnumerateFiles(jobs, "*.cs")
+                         .Where(p => !p.EndsWith("GraphAlgorithmSupport.cs")))
             {
                 calls.AddRange(File.ReadAllLines(path).Where(l => l.Contains("GraphAlgorithmSupport.UnlockAsync("))
                     .Select(l => $"{Path.GetFileName(path)}: {l.Trim()}"));

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 

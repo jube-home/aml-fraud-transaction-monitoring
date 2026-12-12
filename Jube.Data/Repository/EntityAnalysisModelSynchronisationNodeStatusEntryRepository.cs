@@ -26,15 +26,15 @@ namespace Jube.Data.Repository
 
     public class EntityAnalysisModelSynchronisationNodeStatusEntryRepository(DbContext dbContext)
     {
-        public async Task<List<EntityAnalysisModelSynchronisationNodeStatusEntry>> GetLiveWithTenantAndInstanceAsync(
+        public Task<List<EntityAnalysisModelSynchronisationNodeStatusEntry>> GetLiveWithTenantAndInstanceAsync(
             DateTime now, CancellationToken token = default)
         {
             var cutoff = EngineInstanceLiveness.CutoffFrom(now);
 
-            return await dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
+            return dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
                 .Where(w => w.Deleted == 0 && w.HeartbeatDate > cutoff && w.TenantRegistryId != null
                             && w.Instance != null)
-                .ToListAsync(token).ConfigureAwait(false);
+                .ToListAsync(token);
         }
 
         public async Task UpsertSynchronisationAsync(
@@ -100,8 +100,8 @@ namespace Jube.Data.Repository
 
             return dbContext.EntityAnalysisModelSynchronisationNodeStatusEntry
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.Instance != keepInstance
-                                                                   && (w.HeartbeatDate == null ||
-                                                                       w.HeartbeatDate <= cutoff))
+                            && (w.HeartbeatDate == null ||
+                                w.HeartbeatDate <= cutoff))
                 .Set(s => s.Deleted, (byte)1)
                 .Set(s => s.DeletedDate, now)
                 .Set(s => s.DeletedUser, keepInstance)

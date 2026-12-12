@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Rag;
 using Jube.Rag.Building;
@@ -80,7 +81,8 @@ namespace Jube.Test.App.Rag
         [Fact]
         public void ARepositoryRootThatIsNotADirectoryIsRefusedWithExitCodeTwo()
         {
-            var result = Run(noEnvironment, "--rag-corpus", Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
+            var result = Run(noEnvironment, "--rag-corpus",
+                Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()));
 
             result.Code.Should().Be(2);
             result.Errors.Should().ContainSingle().Which.Should().Contain("repository root");
@@ -122,7 +124,8 @@ namespace Jube.Test.App.Rag
             var result = Run(noEnvironment, "--rag-corpus", sandbox.Root);
 
             result.Code.Should().Be(0);
-            result.Output.Should().Contain(l => l.StartsWith("Jube.Rag : warning JUBERAG001: ", StringComparison.Ordinal));
+            result.Output.Should()
+                .Contain(l => l.StartsWith("Jube.Rag : warning JUBERAG001: ", StringComparison.Ordinal));
             result.Errors.Should().BeEmpty();
         }
 
@@ -135,7 +138,8 @@ namespace Jube.Test.App.Rag
 
             Directory.Exists(CorpusOf(sandbox)).Should().BeFalse();
             result.Code.Should().Be(0);
-            result.Output.Should().Contain(l => l.StartsWith("Jube.Rag : warning JUBERAG002: ", StringComparison.Ordinal));
+            result.Output.Should()
+                .Contain(l => l.StartsWith("Jube.Rag : warning JUBERAG002: ", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -145,7 +149,8 @@ namespace Jube.Test.App.Rag
             Run(noEnvironment, "--rag-corpus", sandbox.Root);
 
             var current = Run(noEnvironment, "--rag-check", sandbox.Root);
-            sandbox.Write(RagCorpusSandbox.OtherDocument, RagCorpusSandbox.Other + "\nAnd one more paragraph on the subject of the list.\n");
+            sandbox.Write(RagCorpusSandbox.OtherDocument,
+                RagCorpusSandbox.Other + "\nAnd one more paragraph on the subject of the list.\n");
             var stale = Run(noEnvironment, "--rag-check", sandbox.Root);
 
             current.Output.Should().Contain(l => l.Contains("is current"));
@@ -158,7 +163,8 @@ namespace Jube.Test.App.Rag
         public void ExcludedDirectoryNamesAreNotChunkedAtAnyDepth()
         {
             using var sandbox = new RagCorpusSandbox();
-            sandbox.Write("Vendored/Deep/Library.cs", "namespace V { public class Library { public int Go() { return 1; } } }\n");
+            sandbox.Write("Vendored/Deep/Library.cs",
+                "namespace V { public class Library { public int Go() { return 1; } } }\n");
 
             var included = Run(noEnvironment, "--rag-check", sandbox.Root);
             var excluded = Run(noEnvironment, "--rag-check", sandbox.Root, "--exclude-dir", "Vendored,Other");
@@ -168,7 +174,7 @@ namespace Jube.Test.App.Rag
         }
 
         [Fact]
-        public void TheApplicationHandlesTheFlagBeforeTheWebHostIsBuiltAndReturnsInsteadOfServing()
+        public async Task TheApplicationHandlesTheFlagBeforeTheWebHostIsBuiltAndReturnsInsteadOfServingAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             var application = Path.Combine(AppContext.BaseDirectory, "Jube.App.dll");
@@ -193,7 +199,7 @@ namespace Jube.Test.App.Rag
 
             finished.Should().BeTrue("the command must return rather than start serving");
             process.ExitCode.Should().Be(0);
-            output.GetAwaiter().GetResult().Should().Contain("The RAG corpus in").And.Contain("out of date");
+            (await output).Should().Contain("The RAG corpus in").And.Contain("out of date");
         }
 
         [Fact]
@@ -204,8 +210,9 @@ namespace Jube.Test.App.Rag
             var result = Run(noEnvironment, "--rag-corpus", sandbox.Root);
 
             result.Code.Should().Be(0);
-            result.Output.Should().Contain(l => l.StartsWith("Jube.Rag : warning JUBERAG001: ", StringComparison.Ordinal)
-                                                && l.Contains("-p:RagEmbed=true"));
+            result.Output.Should().Contain(l =>
+                l.StartsWith("Jube.Rag : warning JUBERAG001: ", StringComparison.Ordinal)
+                && l.Contains("-p:RagEmbed=true"));
             result.Output.Last().Should().Contain("RESULT: the corpus is current;")
                 .And.Contain("build with -p:RagEmbed=true and commit Jube.App/Rag/Corpus");
         }
@@ -218,7 +225,8 @@ namespace Jube.Test.App.Rag
             var result = Run(noEnvironment, "--rag-corpus", sandbox.Root, "--strict-vectors");
 
             result.Code.Should().Be(1);
-            result.Errors.Should().Contain(l => l.StartsWith("Jube.Rag : error JUBERAG001: ", StringComparison.Ordinal));
+            result.Errors.Should()
+                .Contain(l => l.StartsWith("Jube.Rag : error JUBERAG001: ", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -228,7 +236,8 @@ namespace Jube.Test.App.Rag
             Run(noEnvironment, "--rag-corpus", sandbox.Root);
 
             var current = Run(noEnvironment, "--rag-check", sandbox.Root, "--strict-current");
-            sandbox.Write(RagCorpusSandbox.OtherDocument, RagCorpusSandbox.Other + "\nAnd one more paragraph on the subject of the list.\n");
+            sandbox.Write(RagCorpusSandbox.OtherDocument,
+                RagCorpusSandbox.Other + "\nAnd one more paragraph on the subject of the list.\n");
             var stale = Run(noEnvironment, "--rag-check", sandbox.Root, "--strict-current");
 
             current.Code.Should().Be(0);
@@ -291,7 +300,8 @@ namespace Jube.Test.App.Rag
             var result = Run(noEnvironment, "--rag-corpus", sandbox.Root);
 
             result.Output.Should().Contain(l => l.Contains("already current"));
-            result.Output.Last().Should().Contain("RESULT: the corpus is current and every chunk searched by meaning has a vector.");
+            result.Output.Last().Should()
+                .Contain("RESULT: the corpus is current and every chunk searched by meaning has a vector.");
             result.Output.Should().NotContain(l => l.Contains("JUBERAG001"));
 
             foreach (var (file, state) in before)
@@ -330,7 +340,9 @@ namespace Jube.Test.App.Rag
             client.CallCount.Should().BeGreaterThan(0);
             PendingIn(sandbox).Should().Be(0);
             result.Output.Should().Contain(l => l.Contains("Embedding:        on (-p:RagEmbed=true)"));
-            result.Output.Should().Contain(l => l.Contains("Embedding summary:") && l.Contains($"{client.SentKeys.Count} of {client.SentKeys.Count} chunks embedded"));
+            result.Output.Should().Contain(l =>
+                l.Contains("Embedding summary:") &&
+                l.Contains($"{client.SentKeys.Count} of {client.SentKeys.Count} chunks embedded"));
             result.Output.Should().NotContain(l => l.Contains("JUBERAG001"));
             result.Output.Where(l => l.Contains("RESULT:")).Should().ContainSingle()
                 .Which.Should().Contain("every chunk searched by meaning has a vector. Commit Jube.App/Rag/Corpus.");
@@ -388,7 +400,8 @@ namespace Jube.Test.App.Rag
                 result.Errors.Should().BeEmpty();
                 result.Output.Where(l => l.Contains("JUBERAG001")).Should().ContainSingle()
                     .Which.Should().StartWith("Jube.Rag : warning JUBERAG001: ").And.Contain($"{pending} chunks");
-                result.Output.Last().Should().Contain($"RESULT: the corpus is current; {pending} chunks are still without a vector.");
+                result.Output.Last().Should()
+                    .Contain($"RESULT: the corpus is current; {pending} chunks are still without a vector.");
             }
         }
 

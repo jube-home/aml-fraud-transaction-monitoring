@@ -26,13 +26,12 @@ namespace Jube.Data.Context
 
         public static TimeZoneInfo HostTimeZone
         {
-            get
-            {
-                return hostTimeZone ?? TimeZoneInfo.Local;
-            }
+            get { return hostTimeZone ?? TimeZoneInfo.Local; }
         }
 
+#pragma warning disable CA2255
         [ModuleInitializer]
+#pragma warning restore CA2255
         public static void Apply()
         {
             hostTimeZone ??= TimeZoneInfo.Local;

@@ -366,6 +366,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
                 }
             }
 
+            return;
+
             async Task ReleaseConnectionAsync()
             {
                 await dbContext.CloseAsync().ConfigureAwait(false);

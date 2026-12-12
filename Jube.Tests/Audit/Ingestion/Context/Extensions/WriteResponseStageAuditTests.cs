@@ -36,7 +36,8 @@ namespace Jube.Test.Audit.Ingestion.Context.Extensions
         }
 
         [RespFact]
-        public async Task AThePartialSwitchWritesPascalCaseAndTheFullSwitchWritesCamelCaseWithTheBodyEqualToTheJsonAsync()
+        public async Task
+            AThePartialSwitchWritesPascalCaseAndTheFullSwitchWritesCamelCaseWithTheBodyEqualToTheJsonAsync()
         {
             var partialModel = IngestionModel.Create(new Dictionary<string, string>
             {
@@ -126,7 +127,9 @@ namespace Jube.Test.Audit.Ingestion.Context.Extensions
 
             var callbacks = model.Services.CacheService.CacheCallbackPublishSubscribe.Callbacks;
             callbacks.Should().ContainKey(message.EntityAnalysisModelInstanceEntryGuid);
+#pragma warning disable VSTHRD003
             var delivered = await callbacks[message.EntityAnalysisModelInstanceEntryGuid].Task;
+#pragma warning restore VSTHRD003
             delivered.Payload.Should().Equal(asynchronous.EntityAnalysisModelInstanceEntryPayload.ResponseBody);
             delivered.TenantRegistryId.Should().Be(model.Instance.TenantRegistryId);
             delivered.ContentType.Should().Be("application/json");

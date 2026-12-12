@@ -49,7 +49,8 @@ namespace Jube.Test.InboundQueue
             PlatformHoldShutdown.Reset();
         }
 
-        private AmqpInboundConsumer Create(IModel channel, Func<Guid, byte[], CancellationToken, Task<bool>>? invoke = null)
+        private AmqpInboundConsumer Create(IModel channel,
+            Func<Guid, byte[], CancellationToken, Task<bool>>? invoke = null)
         {
             return new AmqpInboundConsumer(channel, TestLog.NoOp, "jube-test", false, 10, () => true,
                 _ => InboundModelState.Ready, invoke ?? ((_, _, _) => Task.FromResult(true)), cancellation.Token, 100);
@@ -177,7 +178,9 @@ namespace Jube.Test.InboundQueue
             var consumer = Create(channel, async (_, _, _) =>
             {
                 entered.TrySetResult();
+#pragma warning disable VSTHRD003
                 await finish.Task;
+#pragma warning restore VSTHRD003
 
                 return true;
             });

@@ -70,13 +70,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
             for (var c = 0; c < centroids.Length; c++)
             {
-                var sum = 0d;
-
-                for (var j = 0; j < prepared.Length; j++)
-                {
-                    var d = prepared[j] - centroids[c][j];
-                    sum += d * d;
-                }
+                var sum = prepared.Select((t, j) => t - centroids[c][j]).Sum(d => d * d);
 
                 distances[c] = Math.Sqrt(sum);
             }

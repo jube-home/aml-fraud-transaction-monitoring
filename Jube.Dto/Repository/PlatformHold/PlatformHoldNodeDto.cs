@@ -27,9 +27,10 @@ namespace Jube.Dto.Repository.PlatformHold
     {
         [Description("The host name of the node.")]
         [Key(0)]
-        public string Instance { get; set; }
+        public string Instance { get; set; } = string.Empty;
 
-        [Description("When the node last wrote its report, in UTC. A node writes when its report changes and otherwise every thirty seconds.")]
+        [Description(
+            "When the node last wrote its report, in UTC. A node writes when its report changes and otherwise every thirty seconds.")]
         [Key(1)]
         public DateTime ReportedDate { get; set; }
 
@@ -53,15 +54,18 @@ namespace Jube.Dto.Repository.PlatformHold
         [Key(6)]
         public int RequestsInFlight { get; set; }
 
-        [Description("True when the node is held and nothing is in flight on it, so it is safe to migrate a store underneath it.")]
+        [Description(
+            "True when the node is held and nothing is in flight on it, so it is safe to migrate a store underneath it.")]
         [Key(7)]
         public bool Quiesced { get; set; }
 
-        [Description("True when the node was stopped in an orderly way. A stopped node is ignored when deciding whether it is safe to migrate a store.")]
+        [Description(
+            "True when the node was stopped in an orderly way. A stopped node is ignored when deciding whether it is safe to migrate a store.")]
         [Key(8)]
         public bool Stopped { get; set; }
 
-        [Description("True when the node has not reported for more than two minutes, as the model synchronisation page allows a node, so it is taken to have crashed. A node that is not responding is ignored when deciding whether it is safe to migrate a store.")]
+        [Description(
+            "True when the node has not reported for more than two minutes, as the model synchronisation page allows a node, so it is taken to have crashed. A node that is not responding is ignored when deciding whether it is safe to migrate a store.")]
         [Key(9)]
         public bool NotResponding { get; set; }
     }

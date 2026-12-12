@@ -40,7 +40,7 @@ namespace Jube.Test.Rag.Embedding
         [InlineData(1)]
         [InlineData(3)]
         [InlineData(8)]
-        public async Task NoMoreRequestsAreInFlightThanTheConcurrencyLimitAndTheLimitIsReached(int limit)
+        public async Task NoMoreRequestsAreInFlightThanTheConcurrencyLimitAndTheLimitIsReachedAsync(int limit)
         {
             var engine = new FakeEmbeddingEngine();
             var arrived = 0;
@@ -67,11 +67,12 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ASplitDoesNotExceedTheLimitEither()
+        public async Task ASplitDoesNotExceedTheLimitEitherAsync()
         {
             var engine = new FakeEmbeddingEngine
             {
-                Script = call => call.Inputs.Length > 1 ? FakeEmbeddingEngine.Status(HttpStatusCode.InternalServerError) : null
+                Script = call =>
+                    call.Inputs.Length > 1 ? FakeEmbeddingEngine.Status(HttpStatusCode.InternalServerError) : null
             };
             using var kit = new EmbeddingKit(engine, o => Tune(o, 16, 2));
             var inputs = EmbeddingKit.Inputs(64);
@@ -84,7 +85,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheSameResponsesGiveTheSameOutcomeEveryTime()
+        public async Task TheSameResponsesGiveTheSameOutcomeEveryTimeAsync()
         {
             var inputs = EmbeddingKit.Inputs(40);
             var outcomes = new List<string>();
@@ -96,7 +97,8 @@ namespace Jube.Test.Rag.Embedding
 
                 var result = await kit.EmbedAsync(inputs);
 
-                outcomes.Add(string.Join("|", result.Items.Select(i => $"{i.Key}:{i.State}:{i.PendingReason}:{i.Vector?.Sum()}"))
+                outcomes.Add(string.Join("|",
+                                 result.Items.Select(i => $"{i.Key}:{i.State}:{i.PendingReason}:{i.Vector?.Sum()}"))
                              + $"#{engine.CallCount}#{string.Join(",", result.Warnings.Select(w => $"{w.Code}={w.Count}"))}"
                              + $"#{string.Join(",", kit.Delays)}");
             }
@@ -115,17 +117,36 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheKeyAppearsInNoLogLineWarningOrItemWhateverGoesWrong()
+        public async Task TheKeyAppearsInNoLogLineWarningOrItemWhateverGoesWrongAsync()
         {
             var scenarios = new[]
             {
-                () => new FakeEmbeddingEngine { Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.Unauthorized, $"invalid key {EmbeddingKit.Key} BODYLEAK") },
-                () => new FakeEmbeddingEngine { Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.InternalServerError, $"{EmbeddingKit.Key} BODYLEAK") },
-                () => new FakeEmbeddingEngine { Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.TooManyRequests, $"{EmbeddingKit.Key} BODYLEAK") },
-                () => new FakeEmbeddingEngine { Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.BadRequest, $"{EmbeddingKit.Key} BODYLEAK") },
-                () => new FakeEmbeddingEngine { Script = _ => FakeEmbeddingEngine.Json($"{{\"error\":\"{EmbeddingKit.Key} BODYLEAK\"") },
-                () => new FakeEmbeddingEngine { Script = _ => throw new HttpRequestException($"failed with {EmbeddingKit.Key} BODYLEAK") },
-                () => new FakeEmbeddingEngine { Script = _ => throw new InvalidOperationException($"{EmbeddingKit.Key} BODYLEAK") },
+                () => new FakeEmbeddingEngine
+                {
+                    Script = _ =>
+                        FakeEmbeddingEngine.Status(HttpStatusCode.Unauthorized,
+                            $"invalid key {EmbeddingKit.Key} BODYLEAK")
+                },
+                () => new FakeEmbeddingEngine
+                {
+                    Script = _ =>
+                        FakeEmbeddingEngine.Status(HttpStatusCode.InternalServerError, $"{EmbeddingKit.Key} BODYLEAK")
+                },
+                () => new FakeEmbeddingEngine
+                {
+                    Script = _ =>
+                        FakeEmbeddingEngine.Status(HttpStatusCode.TooManyRequests, $"{EmbeddingKit.Key} BODYLEAK")
+                },
+                () => new FakeEmbeddingEngine
+                {
+                    Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.BadRequest, $"{EmbeddingKit.Key} BODYLEAK")
+                },
+                () => new FakeEmbeddingEngine
+                    { Script = _ => FakeEmbeddingEngine.Json($"{{\"error\":\"{EmbeddingKit.Key} BODYLEAK\"") },
+                () => new FakeEmbeddingEngine
+                    { Script = _ => throw new HttpRequestException($"failed with {EmbeddingKit.Key} BODYLEAK") },
+                () => new FakeEmbeddingEngine
+                    { Script = _ => throw new InvalidOperationException($"{EmbeddingKit.Key} BODYLEAK") },
                 () => new FakeEmbeddingEngine()
             };
 
@@ -148,7 +169,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheKeyIsNotInTheLogsWhenNoSettingsAreGiven()
+        public async Task TheKeyIsNotInTheLogsWhenNoSettingsAreGivenAsync()
         {
             using var kit = new EmbeddingKit(configured: false);
 
@@ -170,7 +191,8 @@ namespace Jube.Test.Rag.Embedding
         [InlineData(10, 4)]
         [InlineData(11, 4)]
         [InlineData(12, 4)]
-        public async Task WhateverTheEngineDoesNoTextEverReceivesAnotherTextsVectorAndNothingThrows(int seed, int concurrency)
+        public async Task WhateverTheEngineDoesNoTextEverReceivesAnotherTextsVectorAndNothingThrowsAsync(int seed,
+            int concurrency)
         {
             var random = new Random(seed);
             var sync = new object();
@@ -191,7 +213,10 @@ namespace Jube.Test.Rag.Embedding
                     2 => FakeEmbeddingEngine.Json("{\"data\":[]}"),
                     3 => FakeEmbeddingEngine.Json("garbage"),
                     4 => throw new HttpRequestException("reset"),
-                    5 => engine.Ok(call, t => t.Contains("number 3") ? FakeEmbeddingEngine.VectorFor(t, 3) : FakeEmbeddingEngine.VectorFor(t)),
+                    5 => engine.Ok(call,
+                        t => t.Contains("number 3")
+                            ? FakeEmbeddingEngine.VectorFor(t, 3)
+                            : FakeEmbeddingEngine.VectorFor(t)),
                     _ => null
                 };
             };

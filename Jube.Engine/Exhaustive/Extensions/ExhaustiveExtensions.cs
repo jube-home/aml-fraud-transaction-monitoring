@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Accord.Neuro;
 using Jube.Analytics;
@@ -25,130 +26,133 @@ namespace Jube.Engine.Exhaustive.Extensions
 {
     public static class ExhaustiveExtensions
     {
-        public static double RecallExhaustive(this Context context, Guid guid, JObject jObject)
+        extension(Context context)
         {
-            double valueRecall = 0;
-
-            try
+            public double RecallExhaustive(Guid guid, JObject jObject)
             {
-                if (context.Services.Log.IsInfoEnabled)
-                {
-                    context.Services.Log.Info(
-                        $"Exhaustive Recall: GUID {guid} callback received for Exhaustive.");
-                }
-
-                var foundExhaustive = false;
+                double valueRecall = 0;
 
                 try
                 {
-                    foreach (var exhaustive in context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
-                                 .ActiveEntityAnalysisModels.Select(model =>
-                                     model.Value.Snapshot.ExhaustiveModels
-                                         .FirstOrDefault(w => w.Guid
-                                                              == guid)).Where(exhaustive => exhaustive != null))
+                    if (context.Services.Log.IsInfoEnabled)
                     {
-                        foundExhaustive = true;
+                        context.Services.Log.Info(
+                            $"Exhaustive Recall: GUID {guid} callback received for Exhaustive.");
+                    }
 
-                        valueRecall = Score(exhaustive, jObject,
-                            message => context.Services.Log.Info($"Exhaustive Recall: GUID {guid} {message}"));
+                    var foundExhaustive = false;
+
+                    try
+                    {
+                        foreach (var exhaustive in context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
+                                     .ActiveEntityAnalysisModels.Select(model =>
+                                         model.Value.Snapshot.ExhaustiveModels
+                                             .FirstOrDefault(w => w.Guid
+                                                                  == guid)).Where(exhaustive => exhaustive != null))
+                        {
+                            foundExhaustive = true;
+
+                            valueRecall = Score(exhaustive, jObject,
+                                message => context.Services.Log.Info($"Exhaustive Recall: GUID {guid} {message}"));
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        if (context.Services.Log.IsInfoEnabled)
+                        {
+                            context.Services.Log.Info(
+                                $"Exhaustive Recall: GUID {guid} is in error as {ex} and has flushed an error message to the response stream.");
+                        }
+
+                        throw;
+                    }
+
+                    if (!foundExhaustive)
+                    {
+                        if (context.Services.Log.IsInfoEnabled)
+                        {
+                            context.Services.Log.Info(
+                                $"Exhaustive Recall: GUID {guid} could not find the adaptation and has flushed an error message to the response stream.");
+                        }
+
+                        throw new KeyNotFoundException();
+                    }
+
+                    if (context.Services.Log.IsInfoEnabled)
+                    {
+                        context.Services.Log.Info(
+                            $"Exhaustive Recall: GUID {guid} has flushed the adaptation response to the response stream.");
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    if (context.Services.Log.IsInfoEnabled)
-                    {
-                        context.Services.Log.Info(
-                            $"Exhaustive Recall: GUID {guid} is in error as {ex} and has flushed an error message to the response stream.");
-                    }
-
-                    throw;
+                    context.Services.Log.Error(
+                        $"Exhaustive Recall: GUID {guid} has caused an error as {ex}");
                 }
-
-                if (!foundExhaustive)
+                finally
                 {
                     if (context.Services.Log.IsInfoEnabled)
                     {
-                        context.Services.Log.Info(
-                            $"Exhaustive Recall: GUID {guid} could not find the adaptation and has flushed an error message to the response stream.");
+                        context.Services.Log.Info($"Exhaustive Recall: GUID {guid} has completed.");
+                    }
+                }
+
+                return valueRecall;
+            }
+
+            public (double Value, RecallRelevance Relevance) RecallExhaustiveWithExplainability(
+                Guid guid, JObject jObject)
+            {
+                var exhaustive = context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
+                    .ActiveEntityAnalysisModels
+                    .Select(model => model.Value.Snapshot.ExhaustiveModels.FirstOrDefault(w => w.Guid == guid))
+                    .FirstOrDefault(found => found != null);
+
+                return exhaustive == null ? (0, null) : context.RecallExhaustiveWithExplainability(exhaustive, jObject);
+            }
+
+            public (double Value, RecallRelevance Relevance) RecallExhaustiveWithExplainability(
+                ExhaustiveSearchInstance exhaustive, JObject jObject)
+            {
+                try
+                {
+                    if (exhaustive.TopologyNetwork != null)
+                    {
+                        var inputs = BuildScoreInputs(exhaustive.NetworkVariablesInOrder, jObject);
+                        var rawScore = exhaustive.TopologyNetwork.Compute(inputs)[0];
+                        var names = exhaustive.NetworkVariablesInOrder.Select(v => v.Name).ToArray();
+                        var relevance = RecallExplainability.Explain(exhaustive.TopologyNetwork, inputs, names);
+
+                        return (exhaustive.Calibration.Apply(rawScore), relevance);
                     }
 
-                    throw new KeyNotFoundException();
-                }
+                    var rawInputs = BuildScoreInputs(exhaustive.NetworkVariablesInOrder, jObject, standardise: false);
+                    var value = exhaustive.ChallengerRecall.Predict(rawInputs)[0];
 
-                if (context.Services.Log.IsInfoEnabled)
+                    return (value, null);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    context.Services.Log.Info(
-                        $"Exhaustive Recall: GUID {guid} has flushed the adaptation response to the response stream.");
+                    context.Services.Log.Error(
+                        $"Exhaustive Recall: GUID {exhaustive.Guid} has caused an error as {ex}");
+
+                    return (0, null);
                 }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                context.Services.Log.Error(
-                    $"Exhaustive Recall: GUID {guid} has caused an error as {ex}");
-            }
-            finally
-            {
-                if (context.Services.Log.IsInfoEnabled)
-                {
-                    context.Services.Log.Info($"Exhaustive Recall: GUID {guid} has completed.");
-                }
-            }
-
-            return valueRecall;
-        }
-
-        public static (double Value, RecallRelevance Relevance) RecallExhaustiveWithExplainability(
-            this Context context, Guid guid, JObject jObject)
-        {
-            var exhaustive = context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
-                .ActiveEntityAnalysisModels
-                .Select(model => model.Value.Snapshot.ExhaustiveModels.FirstOrDefault(w => w.Guid == guid))
-                .FirstOrDefault(found => found != null);
-
-            return exhaustive == null ? (0, null) : context.RecallExhaustiveWithExplainability(exhaustive, jObject);
-        }
-
-        public static (double Value, RecallRelevance Relevance) RecallExhaustiveWithExplainability(
-            this Context context, ExhaustiveSearchInstance exhaustive, JObject jObject)
-        {
-            try
-            {
-                if (exhaustive.TopologyNetwork != null)
-                {
-                    var inputs = BuildScoreInputs(exhaustive.NetworkVariablesInOrder, jObject);
-                    var rawScore = exhaustive.TopologyNetwork.Compute(inputs)[0];
-                    var names = exhaustive.NetworkVariablesInOrder.Select(v => v.Name).ToArray();
-                    var relevance = RecallExplainability.Explain(exhaustive.TopologyNetwork, inputs, names);
-
-                    return (exhaustive.Calibration.Apply(rawScore), relevance);
-                }
-
-                var rawInputs = BuildScoreInputs(exhaustive.NetworkVariablesInOrder, jObject, standardise: false);
-                var value = exhaustive.ChallengerRecall.Predict(rawInputs)[0];
-
-                return (value, null);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                context.Services.Log.Error(
-                    $"Exhaustive Recall: GUID {exhaustive.Guid} has caused an error as {ex}");
-
-                return (0, null);
             }
         }
 
         internal static double Score(ExhaustiveSearchInstance model, JObject jObject,
             Action<string> trace = null)
         {
-            if (model.TopologyNetwork == null && model.ChallengerRecall != null)
+            if (model.TopologyNetwork != null || model.ChallengerRecall == null)
             {
-                var rawInputs = BuildScoreInputs(model.NetworkVariablesInOrder, jObject, trace, false);
-
-                return model.ChallengerRecall.Predict(rawInputs)[0];
+                return model.Calibration.Apply(Score(model.TopologyNetwork, model.NetworkVariablesInOrder, jObject,
+                    trace));
             }
 
-            return model.Calibration.Apply(Score(model.TopologyNetwork, model.NetworkVariablesInOrder, jObject,
-                trace));
+            var rawInputs = BuildScoreInputs(model.NetworkVariablesInOrder, jObject, trace, false);
+
+            return model.ChallengerRecall.Predict(rawInputs)[0];
         }
 
         internal static double Score(ActivationNetwork network,
@@ -186,7 +190,7 @@ namespace Jube.Engine.Exhaustive.Extensions
                 {
                     try
                     {
-                        raw = Convert.ToDouble(token);
+                        raw = Convert.ToDouble(token, CultureInfo.CurrentCulture);
                     }
                     catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
                     {

@@ -81,8 +81,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         : CalculationFromRule(context, entityAnalysisModelAbstractionCalculation);
 
                     calculationDouble = (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionCalculation,
-                        entityAnalysisModelAbstractionCalculation.Id, null,
-                        entityAnalysisModelAbstractionCalculation.Name, calculationDouble)
+                            entityAnalysisModelAbstractionCalculation.Id, null,
+                            entityAnalysisModelAbstractionCalculation.Name, calculationDouble)
                         .ConfigureAwait(false)).Value;
 
                     context.EntityAnalysisModelInstanceEntryPayload.AbstractionCalculation.Add(

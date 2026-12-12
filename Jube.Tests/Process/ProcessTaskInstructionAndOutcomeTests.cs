@@ -85,7 +85,7 @@ namespace Jube.Test.Process
         private void AddTask(GovernedDecisionWorld world, string id, string key, string role)
         {
             engine.Tasks.Add((new Jube.Process.Abstractions.Models.ProcessTask(id, "Review the request", null, key,
-                "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow),
+                    "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow),
                 role));
         }
 
@@ -94,9 +94,9 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
-                          join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                          where u.Name == user
-                          select r.Name).FirstAsync();
+                join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                where u.Name == user
+                select r.Name).FirstAsync();
         }
 
         private Task<ProcessTaskService> ServiceAsync(string user)
@@ -145,13 +145,16 @@ namespace Jube.Test.Process
 
             var service = await ServiceAsync(world.Approver);
 
-            (await Record.ExceptionAsync(() => Complete(null, null))).Should().BeOfType<DtoValidationException>()
+            (await Record.ExceptionAsync(() => CompleteAsync(null, null))).Should().BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("provided").And.Contain("escalate");
-            (await Record.ExceptionAsync(() => Complete("approve", null))).Should().BeOfType<DtoValidationException>()
+            (await Record.ExceptionAsync(() => CompleteAsync("approve", null))).Should()
+                .BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("not one this step offers");
-            (await Record.ExceptionAsync(() => Complete("escalate", null))).Should().BeOfType<DtoValidationException>()
+            (await Record.ExceptionAsync(() => CompleteAsync("escalate", null))).Should()
+                .BeOfType<DtoValidationException>()
                 .Which.Message.Should().Contain("needs a reason");
-            (await Record.ExceptionAsync(() => Complete("escalate", "   "))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => CompleteAsync("escalate", "   "))).Should()
+                .BeOfType<DtoValidationException>();
 
             engine.CompletedTasks.Should().BeEmpty("nothing reaches the engine for a refused outcome");
 
@@ -161,7 +164,7 @@ namespace Jube.Test.Process
                     .Should().Be(0, "a refused outcome must leave no half-finished completion behind");
             }
 
-            await Complete("escalate", "Needs a supervisor");
+            await CompleteAsync("escalate", "Needs a supervisor");
 
             var sent = engine.CompletedTasks.Should().ContainSingle().Which;
 
@@ -169,7 +172,7 @@ namespace Jube.Test.Process
             sent.Variables!["review_outcome"].Raw.Should().Be("escalate");
             sent.Variables["review_reason"].Raw.Should().Be("Needs a supervisor");
 
-            Task Complete(string? outcome, string? reason) => service.CompleteAsync("t-review", null,
+            Task CompleteAsync(string? outcome, string? reason) => service.CompleteAsync("t-review", null,
                 _ => throw new InvalidOperationException(), null, outcome, reason);
         }
 
@@ -205,7 +208,8 @@ namespace Jube.Test.Process
                 "approve");
             await service.CompleteAsync("t-bare", null, _ => throw new InvalidOperationException());
 
-            engine.CompletedTasks.Single(c => c.TaskId == "t-plain").Variables!["plain_outcome"].Raw.Should().Be("approve");
+            engine.CompletedTasks.Single(c => c.TaskId == "t-plain").Variables!["plain_outcome"].Raw.Should()
+                .Be("approve");
             engine.CompletedTasks.Single(c => c.TaskId == "t-bare").Variables!.Keys.Should()
                 .NotContain(k => k.EndsWith("_outcome", StringComparison.Ordinal));
         }
@@ -236,7 +240,8 @@ namespace Jube.Test.Process
                 StateId = 1
             });
 
-            var instances = await ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+            var instances = await ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Administrator,
                 TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper());
 
             var listed = await instances.ListAsync(null, null);
@@ -270,7 +275,8 @@ namespace Jube.Test.Process
             var modelGuid = await dbContext.EntityAnalysisModel.Where(w => w.Id == world.ModelId)
                 .Select(s => s.Guid).FirstAsync();
 
-            var map = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+            var map = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Administrator,
                 TestLog.NoOp, localizers, new NullServiceChangeBus())).GetAsync(modelGuid);
 
             var node = map.Nodes.Single(n => n.KindId == (int)ProcessMapKind.Process);
@@ -289,14 +295,16 @@ namespace Jube.Test.Process
 
             await using (var dbContext = Fixture.GetDbContext())
             {
-                await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp).SweepOnceAsync();
+                await new ProcessTaskNotifier(dbContext, engine, new ProcessTenantMapper(), TestLog.NoOp)
+                    .SweepOnceAsync();
             }
 
             await using var check = Fixture.GetDbContext();
 
             var notice = await check.UserNotification.Where(w => w.TenantRegistryId == world.Tenant
-                                                               && w.KindId == (short)NotificationKind.ProcessTaskWaiting
-                                                               && w.RecipientUser == world.Approver)
+                                                                 && w.KindId ==
+                                                                 (short)NotificationKind.ProcessTaskWaiting
+                                                                 && w.RecipientUser == world.Approver)
                 .SingleAsync();
 
             var arguments = Newtonsoft.Json.Linq.JObject.Parse(notice.ArgumentsJson);

@@ -18,7 +18,6 @@ using Jube.Dictionary;
 using Jube.GraphRecallProtocol;
 using Jube.HttpAdaptationProtocol;
 using log4net;
-
 using Svirfd;
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models

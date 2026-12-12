@@ -49,7 +49,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 await PlatformHoldGate.WaitAsync("EntityBacktestTask", token).ConfigureAwait(false);
 
-                using var run = job.Start();
+                var run = job.Start();
 
                 try
                 {
@@ -78,6 +78,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                     context.Services.Log.Error($"Entity Backtest: thread {thread} has produced an error {ex}");
                     await Task.Delay(pollDelay, token).ConfigureAwait(false);
+                }
+                finally
+                {
+                    run.Dispose();
                 }
             }
         }

@@ -63,7 +63,7 @@ namespace Jube.Engine.CaseDigest
 
                 var recipients = (await new GetCaseWorkflowSupervisorUserNamesQuery(dbContext)
                     .ExecuteAsync(figures.TenantRegistryId, figures.WorkflowGuid,
-                    CaseServiceLevelSweep.SupervisionPermission, token).ConfigureAwait(false)).Distinct().ToList();
+                        CaseServiceLevelSweep.SupervisionPermission, token).ConfigureAwait(false)).Distinct().ToList();
 
                 if (recipients.Count == 0)
                 {
@@ -91,7 +91,8 @@ namespace Jube.Engine.CaseDigest
                         TenantRegistryId = figures.TenantRegistryId,
                         RecipientUser = recipient,
                         KindId = (short)NotificationKind.CaseDigest,
-                        PriorityId = (short)(figures.Overdue > 0 ? NotificationPriority.High : NotificationPriority.Low),
+                        PriorityId =
+                            (short)(figures.Overdue > 0 ? NotificationPriority.High : NotificationPriority.Low),
                         ArgumentsJson = arguments,
                         DedupeKey = $"case-digest:{figures.WorkflowGuid:N}:{now:yyyyMMdd}",
                         CreatedDate = now

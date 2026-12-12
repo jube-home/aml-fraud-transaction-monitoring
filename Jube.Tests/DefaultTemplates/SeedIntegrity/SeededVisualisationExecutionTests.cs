@@ -41,7 +41,9 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     {
         db = fx.GetDbContext();
         snapshot = await SeededDatabaseSnapshot.LoadAsync(db);
-        tenantTables = DynamicSqlTableAccess.BuildVisualisationAllowedTables(await SeededExecution.AdministratorAsync(db, snapshot.TenantId), _ => true);
+        tenantTables =
+            DynamicSqlTableAccess.BuildVisualisationAllowedTables(
+                await SeededExecution.AdministratorAsync(db, snapshot.TenantId), _ => true);
     }
 
     public async Task DisposeAsync()
@@ -52,8 +54,10 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
         }
     }
 
-    private async Task<List<(string Display, VisualisationRegistryDatasource Row, List<IDictionary<string, object>> Rows)>> RunAllAsync(
-        Func<VisualisationRegistry, Dictionary<string, object>, Dictionary<string, object>>? adjust = null)
+    private async
+        Task<List<(string Display, VisualisationRegistryDatasource Row, List<IDictionary<string, object>> Rows)>>
+        RunAllAsync(
+            Func<VisualisationRegistry, Dictionary<string, object>, Dictionary<string, object>>? adjust = null)
     {
         var results = new List<(string, VisualisationRegistryDatasource, List<IDictionary<string, object>>)>();
 
@@ -68,7 +72,8 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
 
             foreach (var datasource in snapshot.Datasources.Where(d => d.VisualisationRegistryId == registry.Id))
             {
-                var rows = await SeededExecution.RunAsync(fx, datasource.Command, new Dictionary<string, object>(parameters), tenantTables!, registry.Name + " / " + datasource.Name);
+                var rows = await SeededExecution.RunAsync(fx, datasource.Command,
+                    new Dictionary<string, object>(parameters), tenantTables!, registry.Name + " / " + datasource.Name);
 
                 results.Add((registry.Name + " / " + datasource.Name, datasource, rows));
             }
@@ -78,7 +83,7 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task EveryTileExecutesUnderTheTenantRowSecurityWithItsDefaultParameters()
+    public async Task EveryTileExecutesUnderTheTenantRowSecurityWithItsDefaultParametersAsync()
     {
         var results = await RunAllAsync();
 
@@ -86,14 +91,15 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task EveryTilesColumnsAreTheDeclaredSeriesNamesInOrderWhenRowsComeBack()
+    public async Task EveryTilesColumnsAreTheDeclaredSeriesNamesInOrderWhenRowsComeBackAsync()
     {
         var results = await RunAllAsync();
         var offenders = new List<string>();
 
         foreach (var (display, row, rows) in results.Where(r => r.Rows.Count > 0))
         {
-            var series = snapshot!.Series.Where(s => s.VisualisationRegistryDatasourceId == row.Id).OrderBy(s => s.Ordinal)
+            var series = snapshot!.Series.Where(s => s.VisualisationRegistryDatasourceId == row.Id)
+                .OrderBy(s => s.Ordinal)
                 .Select(s => s.Name).ToList();
 
             var columns = rows[0].Keys.ToList();
@@ -108,7 +114,7 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task NoTileReturnsAnyNullInAColumnItsSeriesDeclaresAsAKeyOrALabel()
+    public async Task NoTileReturnsAnyNullInAColumnItsSeriesDeclaresAsAKeyOrALabelAsync()
     {
         var results = await RunAllAsync();
         var offenders = new List<string>();
@@ -129,7 +135,7 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task NoTileReturnsMoreRowsThanTheReportRowLimit()
+    public async Task NoTileReturnsMoreRowsThanTheReportRowLimitAsync()
     {
         var results = await RunAllAsync();
 
@@ -137,7 +143,7 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task NoTileReturnsANegativeOrNotANumberCountOrRate()
+    public async Task NoTileReturnsANegativeOrNotANumberCountOrRateAsync()
     {
         var results = await RunAllAsync();
         var offenders = new List<string>();
@@ -170,7 +176,7 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task EveryTileStillExecutesWhenEveryNumericParameterIsSetToItsLargestAndSmallestSensibleValues()
+    public async Task EveryTileStillExecutesWhenEveryNumericParameterIsSetToItsLargestAndSmallestSensibleValuesAsync()
     {
         foreach (var value in new[] { 1, 3650 })
         {

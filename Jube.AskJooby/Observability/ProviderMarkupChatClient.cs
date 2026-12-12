@@ -94,7 +94,7 @@ namespace Jube.AskJooby.Observability
 
             var first = new StreamPass(names);
 
-            await foreach (var update in Pass(history, options, first, cancellationToken)
+            await foreach (var update in PassAsync(history, options, first, cancellationToken)
                                .ConfigureAwait(false))
             {
                 yield return update;
@@ -107,7 +107,7 @@ namespace Jube.AskJooby.Observability
 
             var second = new StreamPass(names);
 
-            await foreach (var update in Pass(
+            await foreach (var update in PassAsync(
                                Reask(history, first.Delivered, names, first.Truncated), options, second,
                                cancellationToken).ConfigureAwait(false))
             {
@@ -131,7 +131,7 @@ namespace Jube.AskJooby.Observability
             inner.Dispose();
         }
 
-        private async IAsyncEnumerable<ChatResponseUpdate> Pass(
+        private async IAsyncEnumerable<ChatResponseUpdate> PassAsync(
             IReadOnlyList<ChatMessage> messages, ChatOptions? options, StreamPass pass,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {

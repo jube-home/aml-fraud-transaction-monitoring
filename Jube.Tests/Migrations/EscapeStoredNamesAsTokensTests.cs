@@ -80,7 +80,7 @@ namespace Jube.Test.Migrations
 
         private static void Apply(Data.Context.DbContext db)
         {
-            StoredTokenNameData.Apply(db.Connection, db.Transaction, _ => { });
+            StoredTokenNameData.Apply(db.OpenDbConnection(), db.Transaction, _ => { });
         }
 
         private static Task<int> ParameterAsync(Data.Context.DbContext db, int registryId, string name)
@@ -412,11 +412,13 @@ namespace Jube.Test.Migrations
             await using var db = fx.GetDbContext();
             await db.BeginTransactionAsync();
 
-            var example = await db.EntityAnalysisModel.FirstAsync(w => w.Guid == Guid.Parse(SeedAnchors.ExampleModelGuid));
+            var example =
+                await db.EntityAnalysisModel.FirstAsync(w => w.Guid == Guid.Parse(SeedAnchors.ExampleModelGuid));
             var rules = db.GetTable<EntityAnalysisModelGatewayRule>()
                 .Where(w => w.EntityAnalysisModelId == example.Id && (w.Deleted == 0 || w.Deleted == null)
                                                                   && (w.Name == StoredTokenNameData.GatewayRuleName
-                                                                      || w.Name == StoredTokenNameData.GatewayRuleOldName));
+                                                                      || w.Name == StoredTokenNameData
+                                                                          .GatewayRuleOldName));
 
             var seeded = await rules.OrderBy(o => o.Id).FirstAsync();
 
@@ -486,7 +488,8 @@ namespace Jube.Test.Migrations
         }
 
         [Fact]
-        public async Task TheReportCountsThePropertiesOfAnAttachedInlineScriptWhoseArchiveKeyWouldChangeAndWritesNothingAsync()
+        public async Task
+            TheReportCountsThePropertiesOfAnAttachedInlineScriptWhoseArchiveKeyWouldChangeAndWritesNothingAsync()
         {
             await using var db = fx.GetDbContext();
             await db.BeginTransactionAsync();
@@ -496,7 +499,8 @@ namespace Jube.Test.Migrations
             var scriptId = await db.InsertWithInt32IdentityAsync(new EntityAnalysisInlineScript
             {
                 Name = $"{DatabaseFixture.Prefix}Script{Guid.NewGuid():N}"[..40],
-                Code = "public class Example { public string A\u203Fa { get; set; } public string B\u203Fb { get; set; } public string Fine { get; set; } }",
+                Code =
+                    "public class Example { public string A\u203Fa { get; set; } public string B\u203Fb { get; set; } public string Fine { get; set; } }",
                 LanguageId = 2
             });
 
@@ -516,11 +520,12 @@ namespace Jube.Test.Migrations
 
             var announced = new List<string>();
 
-            StoredTokenNameData.ReportInlineScriptPropertyNames(db.Connection, db.Transaction, announced.Add);
-            StoredTokenNameData.ReportInlineScriptPropertyNames(db.Connection, db.Transaction, announced.Add);
+            StoredTokenNameData.ReportInlineScriptPropertyNames(db.OpenDbConnection(), db.Transaction, announced.Add);
+            StoredTokenNameData.ReportInlineScriptPropertyNames(db.OpenDbConnection(), db.Transaction, announced.Add);
 
             announced.Should().HaveCount(2);
-            announced.Should().OnlyContain(m => m.Contains("2 public properties in 1 inline scripts") && !m.Contains("A\u203Fa"));
+            announced.Should().OnlyContain(m =>
+                m.Contains("2 public properties in 1 inline scripts") && !m.Contains("A\u203Fa"));
             (await db.GetTable<EntityAnalysisInlineScript>().FirstAsync(w => w.Id == scriptId)).Code
                 .Should().Contain("A\u203Fa");
 

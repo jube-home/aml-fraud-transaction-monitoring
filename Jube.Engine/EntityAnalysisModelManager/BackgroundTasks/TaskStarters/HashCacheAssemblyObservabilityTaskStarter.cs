@@ -46,7 +46,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("HashCacheAssemblyObservabilityTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitAsync("HashCacheAssemblyObservabilityTask",
+                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
                     try
                     {

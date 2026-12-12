@@ -64,7 +64,9 @@ namespace Jube.AskJooby.Tools.Rag
             "maxBites. " +
             "A Bite already given to you earlier in this turn is named rather than " +
             "printed again; it has not changed, so scroll up for it instead of searching again.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SearchRag(
+#pragma warning restore VSTHRD200
             [Description("The search query -- a natural-language description of what you need to know.")]
             string query,
             [Description(
@@ -91,7 +93,9 @@ namespace Jube.AskJooby.Tools.Rag
             var result = await SearchAllowedAsync(query, maxBites, candidates, token);
             var notice = await CorpusNoticeAsync(token);
 
-            return string.IsNullOrWhiteSpace(notice) ? result : result + Environment.NewLine + Environment.NewLine + notice;
+            return string.IsNullOrWhiteSpace(notice)
+                ? result
+                : result + Environment.NewLine + Environment.NewLine + notice;
         }
 
         private async Task<string?> CorpusNoticeAsync(CancellationToken token)
@@ -128,7 +132,7 @@ namespace Jube.AskJooby.Tools.Rag
             if (hits.Count == 0)
             {
                 return withheldNote + " Nothing else matched, so there is nothing from the Pasture to use for this "
-                       + "question. Say plainly that the Pasture could not confirm it.";
+                                    + "question. Say plainly that the Pasture could not confirm it.";
             }
 
             var belowFloor = relevanceFloor is { } floor

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -133,9 +134,11 @@ namespace Jube.Test.Audit.Features.Cases
                 var serviceB = await harness.BuildServiceAsync(contextB, analystB);
                 var gate = new TaskCompletionSource();
 
-                async Task<Exception?> Claim(Jube.Service.Repository.Case.CaseService service, string user)
+                async Task<Exception?> ClaimAsync(Jube.Service.Repository.Case.CaseService service, string user)
                 {
+#pragma warning disable VSTHRD003
                     await gate.Task;
+#pragma warning restore VSTHRD003
 
                     try
                     {
@@ -153,8 +156,8 @@ namespace Jube.Test.Audit.Features.Cases
                     }
                 }
 
-                var taskA = Task.Run(() => Claim(serviceA, analystA));
-                var taskB = Task.Run(() => Claim(serviceB, analystB));
+                var taskA = Task.Run(() => ClaimAsync(serviceA, analystA));
+                var taskB = Task.Run(() => ClaimAsync(serviceB, analystB));
                 gate.SetResult();
                 var outcomes = await Task.WhenAll(taskA, taskB);
 

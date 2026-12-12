@@ -24,10 +24,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Mod
 
     public class Caching
     {
-        public ConcurrentDictionary<string, Assembly> HashCacheAssembly { get; set; } =
-            new ConcurrentDictionary<string, Assembly>();
+        public ConcurrentDictionary<string, Assembly> HashCacheAssembly { get; set; } = new();
 
-        public ConcurrentDictionary<string, HashCacheAssemblyPayload> HashCacheAssemblyMetadata { get; set; } =
-            new ConcurrentDictionary<string, HashCacheAssemblyPayload>();
+        public ConcurrentDictionary<string, HashCacheAssemblyPayload> HashCacheAssemblyMetadata { get; set; } = new();
     }
 }

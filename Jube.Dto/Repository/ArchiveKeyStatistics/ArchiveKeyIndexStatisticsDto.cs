@@ -27,7 +27,7 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
     {
         [Description("The name of the index.")]
         [Key(0)]
-        public string IndexName { get; set; }
+        public string IndexName { get; set; } = string.Empty;
 
         [Description("The size of the index, in bytes.")]
         [Key(1)]
@@ -51,6 +51,6 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
 
         [Description("The definition of the index.")]
         [Key(6)]
-        public string Definition { get; set; }
+        public string Definition { get; set; } = string.Empty;
     }
 }

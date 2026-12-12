@@ -18,7 +18,7 @@ namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery.Models
 {
     public class GetAskJoobyGoldenRunFactsToolCallDto
     {
-        public string? ToolName { get; set; }
+        public string ToolName { get; set; }
 
         public byte? StatusId { get; set; }
     }

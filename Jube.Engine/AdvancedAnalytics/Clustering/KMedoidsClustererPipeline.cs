@@ -69,13 +69,7 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
             for (var c = 0; c < medoids.Length; c++)
             {
-                var sum = 0d;
-
-                for (var j = 0; j < prepared.Length; j++)
-                {
-                    var d = prepared[j] - medoids[c][j];
-                    sum += d * d;
-                }
+                var sum = prepared.Select((t, j) => t - medoids[c][j]).Sum(d => d * d);
 
                 distances[c] = Math.Sqrt(sum);
             }

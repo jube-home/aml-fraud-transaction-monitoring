@@ -35,7 +35,7 @@ namespace Jube.Test.DynamicEnvironment
         }
 
         [Fact]
-        public void AnOverrideIsAppliedAndReportedAsAnOverrideAsync()
+        public void AnOverrideIsAppliedAndReportedAsAnOverride()
         {
             var environment = TestDynamicEnvironment.Create();
             var raised = new List<IReadOnlyCollection<string>>();

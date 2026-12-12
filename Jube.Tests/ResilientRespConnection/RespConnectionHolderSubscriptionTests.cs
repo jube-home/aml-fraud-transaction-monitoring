@@ -40,7 +40,9 @@ namespace Jube.Test.ResilientRespConnection
             var channel = RedisChannel.Pattern($"ZzHolder:{Guid.NewGuid():N}:*");
             var received = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
+#pragma warning disable VSTHRD103
             using var subscription = holder.Subscribe(channel, (_, value) => received.TrySetResult(value.ToString()));
+#pragma warning restore VSTHRD103
 
             await holder.SwapAsync(new Jube.ResilientRespConnection.Models.RespConnection(second));
             await first.DisposeAsync();
@@ -80,7 +82,7 @@ namespace Jube.Test.ResilientRespConnection
             var holder = new RespConnectionHolder(first);
             var channel = RedisChannel.Pattern($"ZzHolder:{Guid.NewGuid():N}:*");
 
-            using var subscription = holder.Subscribe(channel, (_, _) => { });
+            using var subscription = await holder.SubscribeAsync(channel, (_, _) => { });
 
             var swap = async () => await holder.SwapAsync(new Jube.ResilientRespConnection.Models.RespConnection(dead));
 

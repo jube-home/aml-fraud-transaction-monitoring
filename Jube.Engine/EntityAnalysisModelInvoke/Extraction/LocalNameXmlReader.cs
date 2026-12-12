@@ -59,18 +59,20 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
                 var count = 0;
 
-                if (inner.MoveToFirstAttribute())
+                if (!inner.MoveToFirstAttribute())
                 {
-                    do
-                    {
-                        if (!OnNamespaceDeclaration)
-                        {
-                            count++;
-                        }
-                    } while (inner.MoveToNextAttribute());
-
-                    inner.MoveToElement();
+                    return count;
                 }
+
+                do
+                {
+                    if (!OnNamespaceDeclaration)
+                    {
+                        count++;
+                    }
+                } while (inner.MoveToNextAttribute());
+
+                inner.MoveToElement();
 
                 return count;
             }
@@ -83,7 +85,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             return Find(a => a.Name == name || a.LocalName == name, out var value) ? value : null;
         }
 
-        public override string GetAttribute(string name, string namespaceURI)
+        public override string GetAttribute(string name, string namespaceUri)
         {
             return Find(a => a.LocalName == name, out var value) ? value : null;
         }
@@ -221,21 +223,25 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             var found = false;
 
-            if (inner.MoveToFirstAttribute())
+            if (!inner.MoveToFirstAttribute())
             {
-                do
-                {
-                    if (!OnNamespaceDeclaration && match(this))
-                    {
-                        value = inner.Value;
-                        found = true;
-
-                        break;
-                    }
-                } while (inner.MoveToNextAttribute());
-
-                inner.MoveToElement();
+                return found;
             }
+
+            do
+            {
+                if (OnNamespaceDeclaration || !match(this))
+                {
+                    continue;
+                }
+
+                value = inner.Value;
+                found = true;
+
+                break;
+            } while (inner.MoveToNextAttribute());
+
+            inner.MoveToElement();
 
             return found;
         }
@@ -252,26 +258,30 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             var found = false;
             var index = 0;
 
-            if (inner.MoveToFirstAttribute())
+            if (!inner.MoveToFirstAttribute())
             {
-                do
-                {
-                    if (OnNamespaceDeclaration)
-                    {
-                        continue;
-                    }
-
-                    if (index++ == i)
-                    {
-                        value = inner.Value;
-                        found = true;
-
-                        break;
-                    }
-                } while (inner.MoveToNextAttribute());
-
-                inner.MoveToElement();
+                return found;
             }
+
+            do
+            {
+                if (OnNamespaceDeclaration)
+                {
+                    continue;
+                }
+
+                if (index++ != i)
+                {
+                    continue;
+                }
+
+                value = inner.Value;
+                found = true;
+
+                break;
+            } while (inner.MoveToNextAttribute());
+
+            inner.MoveToElement();
 
             return found;
         }

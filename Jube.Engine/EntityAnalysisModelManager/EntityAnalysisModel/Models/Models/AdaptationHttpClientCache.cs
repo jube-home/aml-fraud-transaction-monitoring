@@ -23,7 +23,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
     {
         private readonly CancellationTokenSource shutdown = new();
         private readonly Dictionary<int, AdaptationHttpClientEntry> current = new();
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private int pendingRetirements;
 
         public static AdaptationHttpClientCache Shared { get; } = new(TimeSpan.FromSeconds(60));
@@ -36,7 +36,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
 
             lock (gate)
             {
-                entries = [..current.Values];
+                entries = [.. current.Values];
                 current.Clear();
             }
 
@@ -91,7 +91,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
                     Retire(existing);
                 }
 
-                var created = new AdaptationHttpClientEntry(key, Create(maxConnections, validateSsl, timeout, allowInsecureTargets));
+                var created = new AdaptationHttpClientEntry(key,
+                    Create(maxConnections, validateSsl, timeout, allowInsecureTargets));
                 current[tenantRegistryId] = created;
 
                 return created.Client;

@@ -24,7 +24,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
     [MessagePackObject]
     public class ResponseTimePipeline
     {
-        [Key(0)]
-        public List<ResponseTimePipelineEntry> Entries { get; init; } = [];
+        [Key(0)] public List<ResponseTimePipelineEntry> Entries { get; set; } = [];
     }
 }

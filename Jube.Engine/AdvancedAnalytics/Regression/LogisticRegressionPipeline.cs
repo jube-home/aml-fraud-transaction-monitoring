@@ -35,7 +35,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         private readonly int[] indicatorInputs = (int[])indicatorInputs.Clone();
         private readonly double[] means = (double[])means.Clone();
         private readonly double priorOffset = PriorShift.Offset(trainingPrior, baseRate);
-        private readonly double?[] significances = significances == null ? null : (double?[])significances.Clone();
         private readonly double[] standardDeviations = (double[])standardDeviations.Clone();
         private readonly double[] weights = (double[])weights.Clone();
 
@@ -47,7 +46,12 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         public double[] StandardDeviations => (double[])standardDeviations.Clone();
         public int[] IndicatorInputs => (int[])indicatorInputs.Clone();
         public double[] Weights => (double[])weights.Clone();
-        public double?[] Significances => significances == null ? null : (double?[])significances.Clone();
+
+        public double?[] Significances
+        {
+            get => (double?[])field?.Clone();
+        } = (double?[])significances?.Clone();
+
         public double Intercept { get; } = intercept;
         public Calibrator? Calibrator { get; } = calibrator;
         public double TrainingPrior { get; } = trainingPrior;

@@ -39,12 +39,14 @@ namespace Jube.Test.App.Rag
         }
 
         [Fact]
-        public async Task TheCorpusCommittedWithTheTreeIsExactlyWhatTheTreeChunksToNow()
+        public async Task TheCorpusCommittedWithTheTreeIsExactlyWhatTheTreeChunksToNowAsync()
         {
             var root = CommittedCorpus.RepositoryRoot();
-            var corpus = Path.Combine(root, RagGeneration.CorpusRelativeDirectory.Replace('/', Path.DirectorySeparatorChar));
+            var corpus = Path.Combine(root,
+                RagGeneration.CorpusRelativeDirectory.Replace('/', Path.DirectorySeparatorChar));
 
-            Directory.Exists(corpus).Should().BeTrue("build Jube.App, or run it with --rag-corpus, to create the corpus");
+            Directory.Exists(corpus).Should()
+                .BeTrue("build Jube.App, or run it with --rag-corpus, to create the corpus");
 
             var report = await RagCorpusBuilder.BuildAsync(root, new RagCorpusOptions
             {

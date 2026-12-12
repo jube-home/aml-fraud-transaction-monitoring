@@ -77,13 +77,15 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
             }
 
             if (row.Columns != r.Columns || row.ColumnWidth != r.ColumnWidth || row.RowHeight != r.RowHeight ||
-                row.ContextKindId != r.ContextKindId || row.DefaultTemplateGuid != r.Guid || row.Description != r.Description ||
+                row.ContextKindId != r.ContextKindId || row.DefaultTemplateGuid != r.Guid ||
+                row.Description != r.Description ||
                 row.Version != 1 || row.Active != 1 || row.Locked != 0 || row.CreatedUser != "Administrator")
             {
                 offenders.Add("registry values " + r.Name);
             }
 
-            if (s.RegistryGrants.Count(g => g.VisualisationRegistryGuid == row.Guid && g.RoleRegistryGuid == s.RoleGuid) != 1)
+            if (s.RegistryGrants.Count(g =>
+                    g.VisualisationRegistryGuid == row.Guid && g.RoleRegistryGuid == s.RoleGuid) != 1)
             {
                 offenders.Add("registry grant " + r.Name);
             }
@@ -92,7 +94,8 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
             {
                 var pr = s.Parameters.SingleOrDefault(x => x.VisualisationRegistryId == row.Id && x.Name == p.Name);
 
-                if (pr is null || pr.DataTypeId != p.DataTypeId || pr.DefaultValue != p.DefaultValue || pr.Required != p.Required ||
+                if (pr is null || pr.DataTypeId != p.DataTypeId || pr.DefaultValue != p.DefaultValue ||
+                    pr.Required != p.Required ||
                     pr.Description != p.Description || pr.Version != 1 || pr.Active != 1 || pr.Locked != 0)
                 {
                     offenders.Add("parameter " + r.Name + " / " + p.Name);
@@ -111,7 +114,8 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
 
                 if (!string.Equals(dr.Command, d.Command, StringComparison.Ordinal) || dr.Priority != d.Priority ||
                     dr.IncludeGrid != d.IncludeGrid || dr.ColumnSpan != d.ColumnSpan || dr.RowSpan != d.RowSpan ||
-                    dr.DisplayKindId != d.DisplayKindId || !string.Equals(dr.TemplateText, d.TemplateText, StringComparison.Ordinal) ||
+                    dr.DisplayKindId != d.DisplayKindId ||
+                    !string.Equals(dr.TemplateText, d.TemplateText, StringComparison.Ordinal) ||
                     dr.Description != d.Description || dr.ColumnStart != d.ColumnStart || dr.RowStart != d.RowStart ||
                     dr.Version != 1 || dr.Active != 1 || dr.Locked != 0)
                 {
@@ -121,7 +125,8 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
                 var series = s.Series.Where(x => x.VisualisationRegistryDatasourceId == dr.Id).OrderBy(x => x.Ordinal)
                     .Select(x => (x.Name, x.DataTypeId, x.Ordinal, x.RoleId, x.RoleOrder)).ToList();
 
-                if (!series.SequenceEqual(d.Series.OrderBy(x => x.Ordinal).Select(x => (x.Name, x.DataTypeId, x.Ordinal, x.RoleId, x.RoleOrder))))
+                if (!series.SequenceEqual(d.Series.OrderBy(x => x.Ordinal)
+                        .Select(x => (x.Name, x.DataTypeId, x.Ordinal, x.RoleId, x.RoleOrder))))
                 {
                     offenders.Add("series " + d.Display);
                 }
@@ -132,37 +137,46 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
     }
 
     [Fact]
-    public async Task NoLiveRowOfTheLibraryTenantLacksAParentAndEveryRoleRowHasALiveParentAndRole()
+    public async Task NoLiveRowOfTheLibraryTenantLacksAParentAndEveryRoleRowHasALiveParentAndRoleAsync()
     {
         var s = snapshot!;
         var offenders = new List<string>();
         var registryIds = s.Registries.Select(r => r.Id).ToHashSet();
         var datasourceIds = s.Datasources.Select(d => d.Id).ToHashSet();
 
-        offenders.AddRange(s.Datasources.Where(d => !registryIds.Contains(d.VisualisationRegistryId ?? 0)).Select(d => "datasource " + d.Name));
-        offenders.AddRange(s.Parameters.Where(p => !registryIds.Contains(p.VisualisationRegistryId ?? 0)).Select(p => "parameter " + p.Name));
-        offenders.AddRange(s.Series.Where(x => !datasourceIds.Contains(x.VisualisationRegistryDatasourceId ?? 0)).Select(x => "series " + x.Name));
+        offenders.AddRange(s.Datasources.Where(d => !registryIds.Contains(d.VisualisationRegistryId ?? 0))
+            .Select(d => "datasource " + d.Name));
+        offenders.AddRange(s.Parameters.Where(p => !registryIds.Contains(p.VisualisationRegistryId ?? 0))
+            .Select(p => "parameter " + p.Name));
+        offenders.AddRange(s.Series.Where(x => !datasourceIds.Contains(x.VisualisationRegistryDatasourceId ?? 0))
+            .Select(x => "series " + x.Name));
 
-        var roles = (await db!.GetTable<RoleRegistry>().Where(r => r.TenantRegistryId == s.TenantId && (r.Deleted == 0 || r.Deleted == null))
+        var roles = (await db!.GetTable<RoleRegistry>()
+            .Where(r => r.TenantRegistryId == s.TenantId && (r.Deleted == 0 || r.Deleted == null))
             .Select(r => r.Guid).ToListAsync()).ToHashSet();
 
         var registryGuids = s.Registries.Select(r => r.Guid).ToHashSet();
 
-        offenders.AddRange(s.RegistryGrants.Where(g => registryGuids.Contains(g.VisualisationRegistryGuid) && !roles.Contains(g.RoleRegistryGuid)).Select(g => "registry grant role " + g.Guid));
+        offenders.AddRange(s.RegistryGrants
+            .Where(g => registryGuids.Contains(g.VisualisationRegistryGuid) && !roles.Contains(g.RoleRegistryGuid))
+            .Select(g => "registry grant role " + g.Guid));
 
-        var liveRegistryGuids = (await db!.GetTable<VisualisationRegistry>().Where(r => r.Deleted == 0 || r.Deleted == null).Select(r => r.Guid).ToListAsync()).ToHashSet();
+        var liveRegistryGuids = (await db!.GetTable<VisualisationRegistry>()
+            .Where(r => r.Deleted == 0 || r.Deleted == null).Select(r => r.Guid).ToListAsync()).ToHashSet();
 
-        offenders.AddRange(s.RegistryGrants.Where(g => !liveRegistryGuids.Contains(g.VisualisationRegistryGuid)).Select(g => "orphan registry grant " + g.VisualisationRegistryGuid));
+        offenders.AddRange(s.RegistryGrants.Where(g => !liveRegistryGuids.Contains(g.VisualisationRegistryGuid))
+            .Select(g => "orphan registry grant " + g.VisualisationRegistryGuid));
 
         offenders.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task NoGuidAppearsTwiceInTheRegistryDatasourceAndParameterTablesIncludingLogicallyDeletedRows()
+    public async Task NoGuidAppearsTwiceInTheRegistryDatasourceAndParameterTablesIncludingLogicallyDeletedRowsAsync()
     {
-        var registries = await db!.GetTable<VisualisationRegistry>().Where(r => !r.Name.StartsWith("ZzTest")).Select(r => r.Guid).ToListAsync();
+        var registries = await db!.GetTable<VisualisationRegistry>().Where(r => !r.Name.StartsWith("ZzTest"))
+            .Select(r => r.Guid).ToListAsync();
         var datasources = await db!.GetTable<VisualisationRegistryDatasource>().Select(r => r.Guid).ToListAsync();
-        var parameters = await db.GetTable<VisualisationRegistryParameter>().Select(r => r.Guid).ToListAsync();
+        var parameters = await db!.GetTable<VisualisationRegistryParameter>().Select(r => r.Guid).ToListAsync();
 
         registries.GroupBy(g => g).Where(g => g.Count() > 1).Select(g => g.Key).Should().BeEmpty();
         datasources.GroupBy(g => g).Where(g => g.Count() > 1).Select(g => g.Key).Should().BeEmpty();
@@ -170,9 +184,10 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
     }
 
     [Fact]
-    public async Task TheProvisionSeedRecordedItselfAsAnAppliedUnitAndAlteredNothingItDoesNotOwn()
+    public async Task TheProvisionSeedRecordedItselfAsAnAppliedUnitAndAlteredNothingItDoesNotOwnAsync()
     {
-        var units = await db!.GetTable<SeedProvenance>().Where(p => p.TableName == "SeedUnit" && p.Deleted == 0).ToListAsync();
+        var units = await db!.GetTable<SeedProvenance>().Where(p => p.TableName == "SeedUnit" && p.Deleted == 0)
+            .ToListAsync();
         var offenders = new List<string>();
         var key = SeedAnchors.Key(SeededVisualisationSource.ProvisionSeed);
         var unit = units.Where(u => u.SeedKey == key).ToList();
@@ -187,26 +202,30 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
             offenders.Add("altered-unowned");
         }
 
-        var recorded = (await db!.GetTable<SeedProvenance>().Where(p => p.TableName == "VisualisationRegistry" && p.Deleted == 0)
+        var recorded = (await db!.GetTable<SeedProvenance>()
+            .Where(p => p.TableName == "VisualisationRegistry" && p.Deleted == 0)
             .Select(p => p.RowGuid).ToListAsync()).ToHashSet();
 
-        offenders.AddRange(snapshot!.Registries.Where(r => !recorded.Contains(r.Guid)).Select(r => "no provenance " + r.Name));
+        offenders.AddRange(snapshot!.Registries.Where(r => !recorded.Contains(r.Guid))
+            .Select(r => "no provenance " + r.Name));
 
         offenders.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task TheDemonstrationTenantHoldsTheLatchAndOneCopyOfEveryTemplateEachMarkedWithItsTemplateGuid()
+    public async Task TheDemonstrationTenantHoldsTheLatchAndOneCopyOfEveryTemplateEachMarkedWithItsTemplateGuidAsync()
     {
         var latch = await db!.GetTable<DefaultProvision>()
-            .Where(l => l.TenantRegistryId == snapshot!.TenantId && l.DefaultAreaId == 1 && l.Deleted == 0).ToListAsync();
+            .Where(l => l.TenantRegistryId == snapshot!.TenantId && l.DefaultAreaId == 1 && l.Deleted == 0)
+            .ToListAsync();
 
         latch.Should().ContainSingle();
         latch[0].Generation.Should().Be(0);
         latch[0].ProvisionedUser.Should().Be("Administrator");
         latch[0].ResetDate.Should().BeNull();
 
-        var marked = snapshot!.Registries.Where(r => r.DefaultTemplateGuid != null).Select(r => r.DefaultTemplateGuid!.Value)
+        var marked = snapshot!.Registries.Where(r => r.DefaultTemplateGuid != null)
+            .Select(r => r.DefaultTemplateGuid!.Value)
             .ToList();
 
         marked.Should().BeEquivalentTo(library.Registries.Select(r => r.Guid));
@@ -217,12 +236,14 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
     }
 
     [Fact]
-    public async Task TheExampleWorkflowPointsAtTheLiveCaseWorkflowDashboardOfTheSameTenantWithVisualisationEnabled()
+    public async Task
+        TheExampleWorkflowPointsAtTheLiveCaseWorkflowDashboardOfTheSameTenantWithVisualisationEnabledAsync()
     {
         var example = await db!.GetTable<CaseWorkflow>()
-            .SingleAsync(w => w.Name == "Detailed Account Financial Transactions Cases" && (w.Deleted == 0 || w.Deleted == null));
+            .SingleAsync(w =>
+                w.Name == "Detailed Account Financial Transactions Cases" && (w.Deleted == 0 || w.Deleted == null));
 
-        var dashboard = await db.GetTable<VisualisationRegistry>()
+        var dashboard = await db!.GetTable<VisualisationRegistry>()
             .SingleAsync(r => r.Guid == example.VisualisationRegistryGuid);
 
         example.EnableVisualisation.Should().Be(1);
@@ -238,7 +259,8 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
 
         s.RoleGuid.Should().NotBe(Guid.Empty);
 
-        s.Registries.Where(r => !s.RegistryGrants.Any(g => g.VisualisationRegistryGuid == r.Guid && g.RoleRegistryGuid == s.RoleGuid))
+        s.Registries.Where(r =>
+                !s.RegistryGrants.Any(g => g.VisualisationRegistryGuid == r.Guid && g.RoleRegistryGuid == s.RoleGuid))
             .Select(r => r.Name).Should().BeEmpty();
     }
 }

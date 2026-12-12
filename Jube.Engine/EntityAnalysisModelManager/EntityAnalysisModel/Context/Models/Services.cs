@@ -22,7 +22,6 @@ using RabbitMQ.Client;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
 using Jube.Svirfd.Interfaces;
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Models

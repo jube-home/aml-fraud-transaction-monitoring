@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -27,7 +26,7 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
     public sealed class ApplyConcurrencyAuditTests
     {
         [Fact]
-        public async Task ReadersNeverSeeNullOrAMixedPairWhileAWriterAppliesAndWithdrawsOverrides()
+        public async Task ReadersNeverSeeNullOrAMixedPairWhileAWriterAppliesAndWithdrawsOverridesAsync()
         {
             var environment = TestDynamicEnvironment.Create(applyHostDefaults: false);
             var defaults = (Attempts: environment.AppSettings("PasswordAttempts"),
@@ -48,8 +47,8 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
                     var interval = environment.AppSettings("PasswordLockoutIntervalValue");
 
                     if (attempts is null || interval is null
-                        || (attempts != defaults.Attempts && attempts != "5")
-                        || (interval != defaults.Interval && interval != "50"))
+                                         || (attempts != defaults.Attempts && attempts != "5")
+                                         || (interval != defaults.Interval && interval != "50"))
                     {
                         illegal.Add($"{attempts}/{interval}");
                     }

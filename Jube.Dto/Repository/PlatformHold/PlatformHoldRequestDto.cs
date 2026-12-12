@@ -31,9 +31,10 @@ namespace Jube.Dto.Repository.PlatformHold
 
         [Description("Why the platform is held. Required when holding. At most 500 characters.")]
         [Key(1)]
-        public string Reason { get; set; }
+        public string Reason { get; set; } = string.Empty;
 
-        [Description("The version of the switch as it was read, so that a change made by someone else in the meantime is refused. Leave empty to change without the check.")]
+        [Description(
+            "The version of the switch as it was read, so that a change made by someone else in the meantime is refused. Leave empty to change without the check.")]
         [Key(2)]
         public int? Version { get; set; }
     }

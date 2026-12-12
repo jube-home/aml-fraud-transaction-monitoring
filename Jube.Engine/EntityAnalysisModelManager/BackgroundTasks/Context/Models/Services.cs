@@ -23,7 +23,6 @@ using RabbitMQ.Client;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
 using Jube.Svirfd.Interfaces;
 
 namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
@@ -39,6 +38,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.Context.Models
         public CacheService CacheService { get; set; }
         public IImplicitAsyncInvocationTracker ImplicitAsyncInvocationTracker { get; set; }
         public ISvirfdLookup Svirfd { get; set; }
+
         public string ReportConnectionString
         {
             get => field ?? DynamicEnvironment?.AppSettings("ReportConnectionString");

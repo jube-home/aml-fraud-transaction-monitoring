@@ -28,7 +28,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.QueueWork
     using Helpers.Models;
     using Newtonsoft.Json;
     using RespMessageQueue.Models;
-
     using EntityAnalysisModel = EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
 
     public class AsyncInvokeQueueWork(

@@ -365,7 +365,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
         {
             try
             {
-                return string.IsNullOrEmpty(entryXPath) ? string.Empty : Data.Helpers.BoundedJsonPath.Select(json, entryXPath)?.ToString() ?? "";
+                return string.IsNullOrEmpty(entryXPath)
+                    ? string.Empty
+                    : Data.Helpers.BoundedJsonPath.Select(json, entryXPath)?.ToString() ?? "";
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

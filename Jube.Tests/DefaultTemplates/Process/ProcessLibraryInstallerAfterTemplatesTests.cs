@@ -92,14 +92,16 @@ namespace Jube.Test.DefaultTemplates.Process
                                                         """);
 
             await InstallAsync();
-            var first = await Wiring(tenant);
+            var first = await WiringAsync(tenant);
 
             await InstallAsync();
 
-            (await Wiring(tenant)).Should().Be(first);
+            (await WiringAsync(tenant)).Should().Be(first);
 
             var drafts = (await scenario.DefinitionsAsync(tenant)).Where(w =>
-                w.DefinitionKey is ProcessLibrary.AskJoobyQuestionDraftKey or ProcessLibrary.FlaggedTransactionDraftKey).ToList();
+                    w.DefinitionKey is ProcessLibrary.AskJoobyQuestionDraftKey
+                        or ProcessLibrary.FlaggedTransactionDraftKey)
+                .ToList();
 
             drafts.Should().HaveCount(2);
             drafts.Should().OnlyContain(o => o.DefaultTemplateGuid == null);
@@ -114,7 +116,8 @@ namespace Jube.Test.DefaultTemplates.Process
 
             foreach (var definition in await scenario.DefinitionsAsync(tenant))
             {
-                var version = (await scenario.VersionsAsync(tenant, definition.DefinitionKey, definition.KindId)).Single();
+                var version =
+                    (await scenario.VersionsAsync(tenant, definition.DefinitionKey, definition.KindId)).Single();
 
                 version.SubmittedUser.Should().Be(ProcessLibraryInstaller.Installer);
                 version.DecisionReason.Should().StartWith(ProcessLibraryInstaller.InstalledReasonPrefix);
@@ -125,17 +128,18 @@ namespace Jube.Test.DefaultTemplates.Process
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await new ProcessLibraryInstaller(dbContext, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
+            return await new ProcessLibraryInstaller(dbContext,
+                new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
                 TestLog.NoOp).InstallAsync();
         }
 
-        private Task<string> Wiring(int tenant)
+        private Task<string> WiringAsync(int tenant)
         {
             return scenario.QueryAsync<string>("""
-                                              SELECT (SELECT count(*) FROM "ProcessBinding" WHERE "TenantRegistryId" = @tenant)::text || '/' ||
-                                                  (SELECT count(*) FROM "ProcessHook" WHERE "TenantRegistryId" = @tenant)::text || '/' ||
-                                                  (SELECT count(*) FROM "ProcessDefinition" WHERE "TenantRegistryId" = @tenant AND "DefaultTemplateGuid" IS NULL AND "Deleted" = 0)::text
-                                              """, ("tenant", tenant));
+                                               SELECT (SELECT count(*) FROM "ProcessBinding" WHERE "TenantRegistryId" = @tenant)::text || '/' ||
+                                                   (SELECT count(*) FROM "ProcessHook" WHERE "TenantRegistryId" = @tenant)::text || '/' ||
+                                                   (SELECT count(*) FROM "ProcessDefinition" WHERE "TenantRegistryId" = @tenant AND "DefaultTemplateGuid" IS NULL AND "Deleted" = 0)::text
+                                               """, ("tenant", tenant));
         }
     }
 }

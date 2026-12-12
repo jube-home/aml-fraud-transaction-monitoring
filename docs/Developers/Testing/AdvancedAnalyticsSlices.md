@@ -60,7 +60,7 @@ and machine-learning work.
 
 | Test                                                         | Kind   | Verifies                                                              |
 |--------------------------------------------------------------|--------|-----------------------------------------------------------------------|
-| `ARuleOnAUnicodePayloadFieldRunsAgainstThatField`            | Theory | A rule on a unicode payload field runs against that field.            |
+| `ARuleOnAUnicodePayloadFieldRunsAgainstThatFieldAsync`       | Theory | A rule on a unicode payload field runs against that field.            |
 | `EveryTokenOfTheFixtureIsAFixedPointOfTheEscape`             | Theory | Every token of the fixture is a fixed point of the escape.            |
 | `ThePostgresParserTakesAUnicodeTokenAsOneParameterReference` | Theory | The postgres parser takes a unicode token as one parameter reference. |
 | `TheRuleCompilerAcceptsAUnicodeTokenUnderEveryNamedRoot`     | Theory | The rule compiler accepts a unicode token under every named root.     |

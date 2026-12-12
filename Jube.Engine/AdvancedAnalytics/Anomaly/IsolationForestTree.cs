@@ -42,10 +42,7 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
             {
                 var feature = featureIndex[node];
 
-                if (contributions != null)
-                {
-                    contributions[feature] += 1d / (depth + 1d);
-                }
+                contributions?[feature] += 1d / (depth + 1d);
 
                 node = row[feature] < splitValue[node] ? left[node] : right[node];
                 depth++;

@@ -336,8 +336,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model {key} and TTL Counter Interval {entityAnalysisModelTtlCounter.Id} has been added to a shadow collection of TTL Counters.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsTtlCounters.AddIfMissing(entityAnalysisModelTtlCounter
-                                .Name);
+                            context.Services.Parser.EntityAnalysisModelsTtlCounters.AddIfMissing(
+                                entityAnalysisModelTtlCounter
+                                    .Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {

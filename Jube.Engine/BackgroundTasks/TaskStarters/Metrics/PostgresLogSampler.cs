@@ -22,11 +22,11 @@ using Npgsql;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class PostgresLogSampler(global::Jube.Data.Context.ConnectionStringSource connectionString) : IAsyncDisposable
+    public sealed partial class PostgresLogSampler(global::Jube.Data.Context.ConnectionStringSource connectionString)
+        : IAsyncDisposable
     {
-        private static readonly Regex linePrefixPattern = new(
-            @"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}) \w+ \[(\d+)\] (\w+):\s*(.*)$",
-            RegexOptions.Compiled);
+        [GeneratedRegex(@"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}) \w+ \[(\d+)\] (\w+):\s*(.*)$")]
+        private static partial Regex LinePrefixPattern();
 
         private string currentFileName;
         private long currentOffset;
@@ -154,7 +154,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                     continue;
                 }
 
-                var match = linePrefixPattern.Match(line);
+                var match = LinePrefixPattern().Match(line);
 
                 if (match.Success)
                 {

@@ -176,7 +176,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
 
             await using var after = fx.GetDbContext();
             JsonSerializer.Serialize(await after.DefaultVisualisationRegistryDatasource
-                .Where(w => w.Key.StartsWith("ZzTestFx" + scenario.Suffix)).OrderBy(o => o.Id).ToListAsync())
+                    .Where(w => w.Key.StartsWith("ZzTestFx" + scenario.Suffix)).OrderBy(o => o.Id).ToListAsync())
                 .Should().Be(snapshot);
         }
 
@@ -190,11 +190,11 @@ namespace Jube.Test.DefaultTemplates.Visualisation
         }
 
         [Fact]
-        public async Task ADeletedTenantIsRefusedByTheGuardAsync()
+        public Task ADeletedTenantIsRefusedByTheGuardAsync()
         {
             var call = async () => await scenario.ProvisionRawAsync(int.MaxValue, scenario.A.RoleGuid);
 
-            await call.Should().ThrowAsync<Exception>();
+            return call.Should().ThrowAsync<Exception>();
         }
 
         [Fact]

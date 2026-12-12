@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Engine.InlineScriptEvents
 {
     using System;
@@ -28,100 +27,108 @@ namespace Jube.Engine.InlineScriptEvents
 
     public static class InlineScriptEventDispatcher
     {
-        public static bool HasEvent(this Context context, InlineScriptEventKind kind, EventPhase phase)
+        extension(Context context)
         {
-            return InlineScriptHookIndex.Of(context).For(kind, phase) != null;
-        }
-
-        public static ValueTask<InlineScriptEventOutcome<T>> RaiseBeforeAsync<T>(this Context context,
-            InlineScriptEventKind kind, int? id, Guid? guid, string name, T value = default)
-        {
-            return context.RaiseAsync(kind, EventPhase.Before, id, guid, name, value);
-        }
-
-        public static ValueTask<InlineScriptEventOutcome<T>> RaiseAfterAsync<T>(this Context context,
-            InlineScriptEventKind kind, int? id, Guid? guid, string name, T value)
-        {
-            return context.RaiseAsync(kind, EventPhase.After, id, guid, name, value);
-        }
-
-        public static ValueTask<InlineScriptEventOutcome<T>> RaiseAsync<T>(this Context context,
-            InlineScriptEventKind kind, EventPhase phase, int? id, Guid? guid, string name, T value)
-        {
-            var hooks = InlineScriptHookIndex.Of(context).For(kind, phase);
-
-            return hooks == null
-                ? new ValueTask<InlineScriptEventOutcome<T>>(new InlineScriptEventOutcome<T>(false, value))
-                : RaiseHooksAsync(context, hooks, kind, phase, id, guid, name, value);
-        }
-
-        public static ValueTask<bool> StageBeforeAsync(this Context context, InvokeStage stage,
-            bool skippable = true)
-        {
-            var hooks = InlineScriptHookIndex.Of(context).For(stage, EventPhase.Before);
-
-            return hooks == null ? new ValueTask<bool>(false) : StageBeforeHooksAsync(context, hooks, stage, skippable);
-        }
-
-        public static ValueTask StageAfterAsync(this Context context, InvokeStage stage)
-        {
-            var hooks = InlineScriptHookIndex.Of(context).For(stage, EventPhase.After);
-
-            return hooks == null
-                ? ValueTask.CompletedTask
-                : new ValueTask(RaiseStageHooksAsync(context, hooks, stage, EventPhase.After).AsTask());
-        }
-
-        public static async ValueTask RaiseAsync(this Context context, InlineScriptHook[] hooks,
-            InlineScriptEvent inlineScriptEvent, bool extractProperties)
-        {
-            foreach (var hook in hooks)
+            public bool HasEvent(InlineScriptEventKind kind, EventPhase phase)
             {
-                if (!hook.Matches(inlineScriptEvent))
+                return InlineScriptHookIndex.Of(context).For(kind, phase) != null;
+            }
+
+            public ValueTask<bool> StageBeforeAsync(InvokeStage stage,
+                bool skippable = true)
+            {
+                var hooks = InlineScriptHookIndex.Of(context).For(stage, EventPhase.Before);
+
+                return hooks == null
+                    ? new ValueTask<bool>(false)
+                    : StageBeforeHooksAsync(context, hooks, stage, skippable);
+            }
+
+            public ValueTask StageAfterAsync(InvokeStage stage)
+            {
+                var hooks = InlineScriptHookIndex.Of(context).For(stage, EventPhase.After);
+
+                return hooks == null
+                    ? ValueTask.CompletedTask
+                    : new ValueTask(RaiseStageHooksAsync(context, hooks, stage, EventPhase.After).AsTask());
+            }
+
+            public async ValueTask RaiseAsync(InlineScriptHook[] hooks,
+                InlineScriptEvent inlineScriptEvent, bool extractProperties)
+            {
+                foreach (var hook in hooks)
                 {
-                    continue;
-                }
-
-                var started = Stopwatch.GetTimestamp();
-                var startBytes = AllocationMeter.AllocatedBytes();
-                bool applied;
-
-                inlineScriptEvent.Save();
-
-                try
-                {
-                    var instance = hook.Script.ActivatorDelegate();
-
-                    applied = await hook.ExecuteAsyncDelegate(instance, context, inlineScriptEvent)
-                        .ConfigureAwait(false);
-
-                    if (applied && extractProperties)
+                    if (!hook.Matches(inlineScriptEvent))
                     {
-                        ReflectInlineScriptHelper.ExtractProperties(hook.Script, instance, context);
+                        continue;
                     }
+
+                    var started = Stopwatch.GetTimestamp();
+                    var startBytes = AllocationMeter.AllocatedBytes();
+                    bool applied;
+
+                    inlineScriptEvent.Save();
+
+                    try
+                    {
+                        var instance = hook.Script.ActivatorDelegate();
+
+                        applied = await hook.ExecuteAsyncDelegate(instance, context, inlineScriptEvent)
+                            .ConfigureAwait(false);
+
+                        if (applied && extractProperties)
+                        {
+                            ReflectInlineScriptHelper.ExtractProperties(hook.Script, instance, context);
+                        }
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        applied = false;
+
+                        context.Log?.Error(
+                            $"Entity Invoke: GUID {context.EntityAnalysisModelInstanceEntryPayload?.EntityAnalysisModelInstanceEntryGuid} and model {context.EntityAnalysisModel?.Instance?.Id}: Inline Script {hook.Script.Id} method {hook.MethodName} on {hook.Kind} {hook.Phase} for {inlineScriptEvent.Name} has produced an error as {ex}; the pipeline continues as if it had not run.");
+                    }
+
+                    if (!applied)
+                    {
+                        inlineScriptEvent.Restore();
+                    }
+
+                    Record(context, hook, started, startBytes);
+
+                    if (context.EntityAnalysisModelInstanceEntryPayload == null)
+                    {
+                        continue;
+                    }
+
+                    context.TraceLog(
+                        $"has run Inline Script {hook.Script.Name} method {hook.MethodName} on {hook.Kind} {hook.Phase} for {inlineScriptEvent.Name} with applied {applied} and cancel {inlineScriptEvent.Cancel}.");
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    applied = false;
+            }
+        }
 
-                    context.Log?.Error(
-                        $"Entity Invoke: GUID {context.EntityAnalysisModelInstanceEntryPayload?.EntityAnalysisModelInstanceEntryGuid} and model {context.EntityAnalysisModel?.Instance?.Id}: Inline Script {hook.Script.Id} method {hook.MethodName} on {hook.Kind} {hook.Phase} for {inlineScriptEvent.Name} has produced an error as {ex}; the pipeline continues as if it had not run.");
-                }
+        extension<T>(Context context)
+        {
+            public ValueTask<InlineScriptEventOutcome<T>> RaiseBeforeAsync(
+                InlineScriptEventKind kind, int? id, Guid? guid, string name, T value = default)
+            {
+                return context.RaiseAsync(kind, EventPhase.Before, id, guid, name, value);
+            }
 
-                if (!applied)
-                {
-                    inlineScriptEvent.Restore();
-                }
+            public ValueTask<InlineScriptEventOutcome<T>> RaiseAfterAsync(
+                InlineScriptEventKind kind, int? id, Guid? guid, string name, T value)
+            {
+                return context.RaiseAsync(kind, EventPhase.After, id, guid, name, value);
+            }
 
-                Record(context, hook, started, startBytes);
+            public ValueTask<InlineScriptEventOutcome<T>> RaiseAsync(
+                InlineScriptEventKind kind, EventPhase phase, int? id, Guid? guid, string name, T value)
+            {
+                var hooks = InlineScriptHookIndex.Of(context).For(kind, phase);
 
-                if (context.EntityAnalysisModelInstanceEntryPayload == null)
-                {
-                    continue;
-                }
-
-                context.TraceLog(
-                    $"has run Inline Script {hook.Script.Name} method {hook.MethodName} on {hook.Kind} {hook.Phase} for {inlineScriptEvent.Name} with applied {applied} and cancel {inlineScriptEvent.Cancel}.");
+                return hooks == null
+                    ? new ValueTask<InlineScriptEventOutcome<T>>(new InlineScriptEventOutcome<T>(false, value))
+                    : RaiseHooksAsync(context, hooks, kind, phase, id, guid, name, value);
             }
         }
 

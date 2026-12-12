@@ -15,6 +15,7 @@ namespace Jube.Engine.Integrity
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Linq;
     using EntityAnalysisModelInvoke.Context.Extensions.AbstractionRulesWithSearchKeys;
     using Jube.Data.Query;
@@ -84,7 +85,8 @@ namespace Jube.Engine.Integrity
         {
             ArgumentNullException.ThrowIfNull(graph);
 
-            foreach (var dangling in graph.Dangling().OrderBy(d => d.Dependent.Kind).ThenBy(d => d.Dependent.Name))
+            foreach (var dangling in graph.Dangling().OrderBy(d => d.Dependent.Kind)
+                         .ThenBy(d => d.Dependent.Name, StringComparer.CurrentCulture))
             {
                 yield return Check(IntegrityCode.DependencyDangling,
                     dangling.Dependent.Active ? IntegritySeverity.Error : IntegritySeverity.Info, Dependencies,
@@ -98,7 +100,7 @@ namespace Jube.Engine.Integrity
             }
 
             foreach (var inactive in graph.OnInactiveTargets().OrderBy(d => d.Dependent.Kind)
-                         .ThenBy(d => d.Dependent.Name))
+                         .ThenBy(d => d.Dependent.Name, StringComparer.CurrentCulture))
             {
                 yield return Check(IntegrityCode.DependencyOnInactive, IntegritySeverity.Warning, Dependencies,
                     inactive.Dependent,
@@ -109,7 +111,7 @@ namespace Jube.Engine.Integrity
             }
 
             foreach (var unapproved in graph.OnUnapprovedTargets().OrderBy(d => d.Dependent.Kind)
-                         .ThenBy(d => d.Dependent.Name))
+                         .ThenBy(d => d.Dependent.Name, StringComparer.CurrentCulture))
             {
                 yield return Check(IntegrityCode.DependencyOnUnapproved, IntegritySeverity.Warning, Dependencies,
                     unapproved.Dependent,
@@ -120,7 +122,7 @@ namespace Jube.Engine.Integrity
             }
 
             foreach (var unused in graph.Unreferenced(unreferencedKinds).Where(e => e.Active)
-                         .OrderBy(e => e.Kind).ThenBy(e => e.Name))
+                         .OrderBy(e => e.Kind).ThenBy(e => e.Name, StringComparer.CurrentCulture))
             {
                 yield return Check(IntegrityCode.EntityUnreferenced, IntegritySeverity.Info, Dependencies, unused,
                     $"{unused.Kind} {unused.Name} is active but nothing in the model uses it.",
@@ -133,7 +135,8 @@ namespace Jube.Engine.Integrity
             ArgumentNullException.ThrowIfNull(statuses);
 
             foreach (var status in statuses.Where(s => s.Active && s.Compiled == false)
-                         .OrderBy(s => s.Kind).ThenBy(s => s.Name))
+                         .OrderBy(s => s.Kind, StringComparer.CurrentCulture)
+                         .ThenBy(s => s.Name, StringComparer.CurrentCulture))
             {
                 yield return new IntegrityCheck(IntegrityCode.EngineCompileFailed, IntegritySeverity.Error,
                     Compilation, status.Kind, status.Id, status.Name,
@@ -170,7 +173,7 @@ namespace Jube.Engine.Integrity
             if (!enableTtlCounter)
             {
                 foreach (var counter in graph.Entities.Where(e => e.Kind == ModelEntityKind.TtlCounter && e.Active)
-                             .OrderBy(e => e.Name))
+                             .OrderBy(e => e.Name, StringComparer.CurrentCulture))
                 {
                     yield return Check(IntegrityCode.TtlCountersDisabled, IntegritySeverity.Warning, Configuration,
                         counter,
@@ -179,7 +182,7 @@ namespace Jube.Engine.Integrity
                 }
             }
 
-            foreach (var rule in searchRules.OrderBy(r => r.Name))
+            foreach (var rule in searchRules.OrderBy(r => r.Name, StringComparer.CurrentCulture))
             {
                 if (!AbstractionWindow.SearchKeyShortensTheWindow(rule.Interval, rule.Value,
                         rule.SearchKeyTtlInterval, rule.SearchKeyTtlValue, referenceDate))
@@ -231,18 +234,16 @@ namespace Jube.Engine.Integrity
 
             var retention = TimeSpan.FromMinutes(EngineInstanceLiveness.RetentionMinutes);
 
-            foreach (var node in observation.Nodes.Where(n =>
-                         n.HeartbeatDate is { } reported && now - reported > heartbeatTolerance
-                                                         && now - reported <= retention))
-            {
-                checks.Add(new IntegrityCheck(IntegrityCode.EngineNodeStale, IntegritySeverity.Error, Engine, null,
-                    null, node.Instance,
+            checks.AddRange(observation.Nodes.Where(n =>
+                    n.HeartbeatDate is { } reported && now - reported > heartbeatTolerance
+                                                    && now - reported <= retention)
+                .Select(node => new IntegrityCheck(IntegrityCode.EngineNodeStale, IntegritySeverity.Error, Engine,
+                    null, null, node.Instance,
                     $"Engine instance {node.Instance} last reported at {Format(node.HeartbeatDate)} and is not running. " +
                     $"It is removed at the next synchronisation, or drops out of this list at " +
                     $"{Format(node.HeartbeatDate!.Value.Add(retention))} if no synchronisation runs.",
                     "EngineNodeStale",
-                    [node.Instance, Format(node.HeartbeatDate), Format(node.HeartbeatDate!.Value.Add(retention))]));
-            }
+                    [node.Instance, Format(node.HeartbeatDate), Format(node.HeartbeatDate!.Value.Add(retention))])));
 
             if (!modelActive || observation.Source == EngineStateSourceKind.Unavailable)
             {
@@ -273,7 +274,8 @@ namespace Jube.Engine.Integrity
                 var loadedKeys = loaded.Select(l => (l.Kind, l.Id)).ToHashSet();
 
                 foreach (var missing in active.Where(e => !loadedKeys.Contains((e.Kind, e.Id)))
-                             .OrderBy(e => e.Kind).ThenBy(e => e.Name))
+                             .OrderBy(e => e.Kind, StringComparer.CurrentCulture)
+                             .ThenBy(e => e.Name, StringComparer.CurrentCulture))
                 {
                     if (!missing.Approved)
                     {
@@ -294,7 +296,8 @@ namespace Jube.Engine.Integrity
                 }
 
                 foreach (var stale in loaded.Where(l => !activeKeys.Contains((l.Kind, l.Id)))
-                             .OrderBy(l => l.Kind).ThenBy(l => l.Name))
+                             .OrderBy(l => l.Kind, StringComparer.CurrentCulture)
+                             .ThenBy(l => l.Name, StringComparer.CurrentCulture))
                 {
                     if (pendingKeys.Contains((stale.Kind, stale.Id)))
                     {
@@ -317,16 +320,14 @@ namespace Jube.Engine.Integrity
 
             var loadedInstances = observation.States.Select(s => s.Instance).ToHashSet(StringComparer.Ordinal);
 
-            foreach (var node in observation.Nodes.Where(n => !loadedInstances.Contains(n.Instance)
-                                                                  && n.HeartbeatDate is { } reported
-                                                                  && now - reported <= heartbeatTolerance)
-                         .OrderBy(n => n.Instance, StringComparer.Ordinal))
-            {
-                checks.Add(new IntegrityCheck(IntegrityCode.EngineModelNotLoaded, IntegritySeverity.Warning, Engine,
-                    null, null, node.Instance,
+            checks.AddRange(observation.Nodes.Where(n => !loadedInstances.Contains(n.Instance)
+                                                         && n.HeartbeatDate is { } reported
+                                                         && now - reported <= heartbeatTolerance)
+                .OrderBy(n => n.Instance, StringComparer.Ordinal)
+                .Select(node => new IntegrityCheck(IntegrityCode.EngineModelNotLoaded, IntegritySeverity.Warning,
+                    Engine, null, null, node.Instance,
                     $"Engine instance {node.Instance} has not loaded the model; synchronise it.",
-                    "EngineModelNotLoaded", [node.Instance]));
-            }
+                    "EngineModelNotLoaded", [node.Instance])));
 
             return checks;
         }
@@ -347,7 +348,10 @@ namespace Jube.Engine.Integrity
         {
             return dependency.Kind == ModelDependencyKind.RuleText
                 ? [dependency.Dependent.Kind.ToString(), dependency.Dependent.Name, .. rest]
-                : [dependency.Kind.ToString(), dependency.Dependent.Kind.ToString(), dependency.Dependent.Name, .. rest];
+                :
+                [
+                    dependency.Kind.ToString(), dependency.Dependent.Kind.ToString(), dependency.Dependent.Name, .. rest
+                ];
         }
 
         private static string Describe(ModelDependency dependency)
@@ -366,7 +370,7 @@ namespace Jube.Engine.Integrity
 
         private static string Format(DateTime? date)
         {
-            return date?.ToString("u") ?? "never";
+            return date?.ToString("u", CultureInfo.InvariantCulture) ?? "never";
         }
     }
 }

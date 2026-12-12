@@ -33,7 +33,7 @@ namespace Jube.Test.Rag.Embedding
         [InlineData(129, 3)]
         [InlineData(640, 10)]
         [InlineData(1000, 16)]
-        public async Task TheRequestsAreTheBatchBoundariesOfSixtyFour(int count, int requests)
+        public async Task TheRequestsAreTheBatchBoundariesOfSixtyFourAsync(int count, int requests)
         {
             using var kit = new EmbeddingKit();
             var inputs = EmbeddingKit.Inputs(count);
@@ -49,11 +49,12 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ABatchSizeOfOneSendsOneRequestPerText()
+        public async Task ABatchSizeOfOneSendsOneRequestPerTextAsync()
         {
             using var kit = new EmbeddingKit(adjust: o => new RagEmbeddingOptions
             {
-                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1, BatchSize = 1
+                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1,
+                BatchSize = 1
             });
 
             var inputs = EmbeddingKit.Inputs(7);
@@ -65,7 +66,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task TheCharacterCapCutsABatchBeforeTheItemCapDoes()
+        public async Task TheCharacterCapCutsABatchBeforeTheItemCapDoesAsync()
         {
             using var kit = new EmbeddingKit();
             var inputs = Enumerable.Range(0, 10)
@@ -106,7 +107,7 @@ namespace Jube.Test.Rag.Embedding
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public async Task VectorsReturnedOutOfOrderAreMatchedByTheirIndexNotTheirPosition(bool reverse)
+        public async Task VectorsReturnedOutOfOrderAreMatchedByTheirIndexNotTheirPositionAsync(bool reverse)
         {
             var engine = new FakeEmbeddingEngine { Reverse = reverse };
 
@@ -114,8 +115,10 @@ namespace Jube.Test.Rag.Embedding
             {
                 engine.Script = call =>
                 {
-                    var order = Enumerable.Range(0, call.Inputs.Length).OrderBy(i => i * 7919 % 13).ThenBy(i => i).ToList();
-                    var data = order.Select(i => new { index = i, embedding = FakeEmbeddingEngine.VectorFor(call.Inputs[i]) });
+                    var order = Enumerable.Range(0, call.Inputs.Length).OrderBy(i => i * 7919 % 13).ThenBy(i => i)
+                        .ToList();
+                    var data = order.Select(i => new
+                        { index = i, embedding = FakeEmbeddingEngine.VectorFor(call.Inputs[i]) });
 
                     return FakeEmbeddingEngine.Json(System.Text.Json.JsonSerializer.Serialize(new { data }));
                 };
@@ -131,7 +134,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ManyBatchesOnManyWorkersEachGetTheirOwnVectors()
+        public async Task ManyBatchesOnManyWorkersEachGetTheirOwnVectorsAsync()
         {
             var engine = new FakeEmbeddingEngine { Reverse = true };
 

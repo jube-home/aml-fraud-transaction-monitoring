@@ -212,34 +212,34 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 {
                     await PlatformHoldGate.WaitAsync("AdvancedAnalyticsTrainingTask", token).ConfigureAwait(false);
 
-                    using var passRun = PassJob.Start();
-
-                    try
                     {
-                        var startedRuns = await RunPassAsync(token).ConfigureAwait(false);
-                        consecutiveErrors = 0;
+                        using var passRun = PassJob.Start();
 
-                        passRun.Items(startedRuns);
-
-                        if (startedRuns == 0)
+                        try
                         {
-                            passRun.Skipped();
+                            var startedRuns = await RunPassAsync(token).ConfigureAwait(false);
+                            consecutiveErrors = 0;
+
+                            passRun.Items(startedRuns);
+
+                            if (startedRuns == 0)
+                            {
+                                passRun.Skipped();
+                            }
+                        }
+                        catch (OperationCanceledException) when (token.IsCancellationRequested)
+                        {
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            passRun.Failed(ex);
+                            consecutiveErrors++;
+
+                            log.Error($"Advanced Analytics Training: pass failed as {ex}  backing off " +
+                                      $"(consecutive errors {consecutiveErrors}).");
                         }
                     }
-                    catch (OperationCanceledException) when (token.IsCancellationRequested)
-                    {
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        passRun.Failed(ex);
-                        consecutiveErrors++;
-
-                        log.Error($"Advanced Analytics Training: pass failed as {ex}  backing off " +
-                                  $"(consecutive errors {consecutiveErrors}).");
-                    }
-
-                    passRun.Dispose();
 
                     await JobWakeSignal.WaitAsync(JobWakeNames.AdvancedAnalyticsTraining, NextDelay(consecutiveErrors),
                         token).ConfigureAwait(false);
@@ -337,7 +337,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             try
             {
                 var recovered = await AdvancedAnalyticsTrainingRunRepository
-                    .RecoverStaleAsync(context, PlatformHoldStale.Cutoff(now, settings.StaleThreshold), now, EngineStoppedError, token)
+                    .RecoverStaleAsync(context, PlatformHoldStale.Cutoff(now, settings.StaleThreshold), now,
+                        EngineStoppedError, token)
                     .ConfigureAwait(false);
 
                 if (recovered.Count > 0)
@@ -503,6 +504,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 {
                     string status;
 
+                    // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
                     switch (claimed.ModelKindId)
                     {
                         case AdvancedAnalyticsModelKind.KMeansClustererPipeline:

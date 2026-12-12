@@ -63,7 +63,8 @@ namespace Jube.Test.DefaultTemplates.Process
                 version.StatusId.Should().Be(3);
                 version.SubmittedUser.Should().Be(ProcessLibraryInstaller.Installer);
                 version.DecidedUser.Should().Be(ProcessLibraryInstaller.Installer);
-                version.DecisionReason.Should().Be($"{ProcessLibraryInstaller.InstalledReasonPrefix} {template.Description}");
+                version.DecisionReason.Should()
+                    .Be($"{ProcessLibraryInstaller.InstalledReasonPrefix} {template.Description}");
                 version.RequiredPermissionsJson.Should().Be("[]");
                 version.Content.Should().Be(template.Content);
                 version.ContentHash.Should().Be(template.ContentHash);
@@ -78,14 +79,15 @@ namespace Jube.Test.DefaultTemplates.Process
 
             await using (var dbContext = fx.GetDbContext())
             {
-                await new ProcessLibraryInstaller(dbContext, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
+                await new ProcessLibraryInstaller(dbContext,
+                    new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
                     TestLog.NoOp).InstallTenantAsync(installed);
             }
 
             await scenario.ProvisionAsync(provisioned);
 
-            var byInstaller = await Projection(installed);
-            var bySql = await Projection(provisioned);
+            var byInstaller = await ProjectionAsync(installed);
+            var bySql = await ProjectionAsync(provisioned);
 
             bySql.Should().Equal(byInstaller);
             bySql.Should().HaveCount(scenario.TemplateCount);
@@ -151,7 +153,8 @@ namespace Jube.Test.DefaultTemplates.Process
 
             await using (var dbContext = fx.GetDbContext())
             {
-                await new ProcessLibraryInstaller(dbContext, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
+                await new ProcessLibraryInstaller(dbContext,
+                    new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
                     TestLog.NoOp).InstallTenantAsync(tenant);
             }
 
@@ -190,11 +193,13 @@ namespace Jube.Test.DefaultTemplates.Process
         public async Task ALocalisedNameAndDescriptionAreWrittenWhileTheKeyAndTheMarkerPrefixStayAsync()
         {
             var tenant = await scenario.NewTenantAsync();
-            const string names = "{\"escalate-on-breach\":{\"Name\":\"Escalader en cas de manquement\",\"Description\":\"Une tache pour le role.\"}}";
+            const string names =
+                "{\"escalate-on-breach\":{\"Name\":\"Escalader en cas de manquement\",\"Description\":\"Une tache pour le role.\"}}";
 
             await scenario.ProvisionAsync(tenant, names: names);
 
-            var definition = (await scenario.DefinitionsAsync(tenant)).Single(s => s.DefinitionKey == "escalate-on-breach");
+            var definition =
+                (await scenario.DefinitionsAsync(tenant)).Single(s => s.DefinitionKey == "escalate-on-breach");
 
             definition.Name.Should().Be("Escalader en cas de manquement");
 
@@ -223,25 +228,29 @@ namespace Jube.Test.DefaultTemplates.Process
 
             await call.Should().ThrowAsync<Npgsql.PostgresException>();
             (await scenario.QueryAsync<int>(
-                "SELECT count(*)::int FROM \"ProcessDefinition\" WHERE \"TenantRegistryId\" = @tenant", ("tenant", int.MaxValue)))
+                    "SELECT count(*)::int FROM \"ProcessDefinition\" WHERE \"TenantRegistryId\" = @tenant",
+                    ("tenant", int.MaxValue)))
                 .Should().Be(0);
         }
 
-        private async Task<string[]> Projection(int tenant)
+        private async Task<string[]> ProjectionAsync(int tenant)
         {
             var definitions = await scenario.DefinitionsAsync(tenant);
             var rows = new System.Collections.Generic.List<string>();
 
-            foreach (var definition in definitions.OrderBy(o => o.KindId).ThenBy(o => o.DefinitionKey, StringComparer.Ordinal))
+            foreach (var definition in definitions.OrderBy(o => o.KindId)
+                         .ThenBy(o => o.DefinitionKey, StringComparer.Ordinal))
             {
-                var version = (await scenario.VersionsAsync(tenant, definition.DefinitionKey, definition.KindId)).Single();
+                var version =
+                    (await scenario.VersionsAsync(tenant, definition.DefinitionKey, definition.KindId)).Single();
 
                 rows.Add(string.Join("|", definition.KindId, definition.DefinitionKey, definition.Name,
                     definition.ProcessTypeId, definition.CreatedUser, definition.Deleted, version.VersionNumber,
                     version.StatusId, version.ContentHash, version.GuardVersion, version.HistoryTimeToLiveDays,
                     version.TopicsJson, version.CalledKeysJson, version.DecisionKeysJson, version.RunAsUser,
                     version.RequiredPermissionsJson, version.SubmittedUser, version.DecidedUser, version.DecisionReason,
-                    version.CreatedUser, version.Deleted, version.SubmittedDate is not null, version.DecidedDate is not null,
+                    version.CreatedUser, version.Deleted, version.SubmittedDate is not null,
+                    version.DecidedDate is not null,
                     version.Content.Length));
             }
 

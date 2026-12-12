@@ -128,7 +128,7 @@ namespace Jube.Test.RuleParser
 
         [Theory]
         [MemberData(nameof(BenignLiterals))]
-        public async Task AReferenceInsideALiteralKeepsTheLiteralUnchanged(string id, string text, string value)
+        public async Task AReferenceInsideALiteralKeepsTheLiteralUnchangedAsync(string id, string text, string value)
         {
             var result = RuleLanguageRunner.Parse(text, Activation);
 
@@ -159,7 +159,7 @@ namespace Jube.Test.RuleParser
         }
 
         [Fact]
-        public async Task DataWrittenDirectlyCompilesAndReadsOnlyThePayload()
+        public async Task DataWrittenDirectlyCompilesAndReadsOnlyThePayloadAsync()
         {
             const string text = "Return Data(\"Unlisted\").AsString() = \"x\"";
 
@@ -181,7 +181,7 @@ namespace Jube.Test.RuleParser
 
         [Theory]
         [MemberData(nameof(BuilderValues))]
-        public async Task ABuilderValueWithStraightQuotesMatchesOnlyItself(string id, string value)
+        public async Task ABuilderValueWithStraightQuotesMatchesOnlyItselfAsync(string id, string value)
         {
             var parsed = BuilderProfile.Parse(Json(value), fields, BuilderTarget.RuleText);
             parsed.Valid.Should().BeTrue(id);

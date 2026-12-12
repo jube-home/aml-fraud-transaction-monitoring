@@ -44,38 +44,39 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("CaseServiceLevelSweepTask", token).ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        wait = TimeSpan.FromSeconds(int.Parse(environment.AppSettings("CaseServiceLevelSweepSeconds")));
+                        using var run = job.Start();
 
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            environment.AppSettings("ConnectionString"), log);
-
-                        var recorded = await CaseServiceLevelSweep.RunAsync(dbContext,
-                            int.Parse(environment.AppSettings("CaseServiceLevelSweepBatchSize")), token)
-                            .ConfigureAwait(false);
-
-                        run.Items(recorded);
-
-                        switch (recorded)
+                        try
                         {
-                            case 0:
-                                run.Skipped();
-                                break;
-                            case > 0 when log.IsInfoEnabled:
-                                log.Info($"Case Service Level Sweep: recorded {recorded} breaches.");
-                                break;
+                            wait = TimeSpan.FromSeconds(
+                                int.Parse(environment.AppSettings("CaseServiceLevelSweepSeconds")));
+
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                environment.AppSettings("ConnectionString"), log);
+
+                            var recorded = await CaseServiceLevelSweep.RunAsync(dbContext,
+                                    int.Parse(environment.AppSettings("CaseServiceLevelSweepBatchSize")), token)
+                                .ConfigureAwait(false);
+
+                            run.Items(recorded);
+
+                            switch (recorded)
+                            {
+                                case 0:
+                                    run.Skipped();
+                                    break;
+                                case > 0 when log.IsInfoEnabled:
+                                    log.Info($"Case Service Level Sweep: recorded {recorded} breaches.");
+                                    break;
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+                            log.Error($"Case Service Level Sweep: has created an error inside the loop {ex}");
                         }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
-                        log.Error($"Case Service Level Sweep: has created an error inside the loop {ex}");
-                    }
-
-                    run.Dispose();
 
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }

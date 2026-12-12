@@ -66,7 +66,9 @@ namespace Jube.AskJooby.Tools.Memory
             "its own sub-tasks -- it will never surface in a different conversation, even for the same " +
             "caller, which keeps one-off task state from polluting unrelated future chats. \"User\" and \"System\" " +
             "entries are only saved once the user approves them, \"Conversation\" entries are not.")]
+#pragma warning disable VSTHRD200
         public async Task<string> Remember(
+#pragma warning restore VSTHRD200
             [Description("The fact to remember, in plain language.")]
             string content,
             [Description(
@@ -168,7 +170,9 @@ namespace Jube.AskJooby.Tools.Memory
             "entries, everything shared tenant-wide, and anything laid down earlier in this specific " +
             "conversation. Use before assuming you don't know something about this caller or this " +
             "platform's conventions.")]
+#pragma warning disable VSTHRD200
         public async Task<string> Recall(
+#pragma warning restore VSTHRD200
             [Description("A natural-language description of what you want to recall.")]
             string query,
             [Description(

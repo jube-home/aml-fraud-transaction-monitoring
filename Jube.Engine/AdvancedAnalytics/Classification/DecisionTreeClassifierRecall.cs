@@ -62,32 +62,39 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             Calibrator? calibrator = null;
 
-            if (envelope.Calibrator != null)
+            if (envelope.Calibrator == null)
             {
-                if (!string.Equals(envelope.Calibrator.Method, CalibratorMethod, StringComparison.Ordinal))
-                {
-                    throw new AdvancedAnalyticsSnapshotException(
-                        $"Calibrator method '{envelope.Calibrator.Method}' is not supported.");
-                }
-
-                try
-                {
-                    calibrator = Calibrator.FromPrimitives(envelope.Calibrator.Parameters);
-                }
-                catch (ArgumentException exception)
-                {
-                    throw new AdvancedAnalyticsSnapshotException(exception.Message);
-                }
-
-                if (calibrator.Value.Mode != CalibrationInput.LogitOfBoundedScore)
-                {
-                    throw new AdvancedAnalyticsSnapshotException(
-                        "Only logit-of-bounded-score calibration is supported.");
-                }
+                return Build();
             }
 
-            return new DecisionTreeClassifierRecall(pipeline, calibrator,
-                Array.AsReadOnly([.. envelope.VariablesInOrder]));
+            if (!string.Equals(envelope.Calibrator.Method, CalibratorMethod, StringComparison.Ordinal))
+            {
+                throw new AdvancedAnalyticsSnapshotException(
+                    $"Calibrator method '{envelope.Calibrator.Method}' is not supported.");
+            }
+
+            try
+            {
+                calibrator = Calibrator.FromPrimitives(envelope.Calibrator.Parameters);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new AdvancedAnalyticsSnapshotException(exception.Message);
+            }
+
+            if (calibrator.Value.Mode != CalibrationInput.LogitOfBoundedScore)
+            {
+                throw new AdvancedAnalyticsSnapshotException(
+                    "Only logit-of-bounded-score calibration is supported.");
+            }
+
+            return Build();
+
+            DecisionTreeClassifierRecall Build()
+            {
+                return new DecisionTreeClassifierRecall(pipeline, calibrator,
+                    Array.AsReadOnly([.. envelope.VariablesInOrder]));
+            }
         }
 
         internal static DecisionTreeClassifierRecall FromPipeline(DecisionTreeClassifierPipeline pipeline,

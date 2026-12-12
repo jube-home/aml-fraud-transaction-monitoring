@@ -21,9 +21,9 @@ using StackExchange.Redis;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class RespSentinelStatusSampler
+    public static class RespSentinelStatusSampler
     {
-        public async Task<List<RespSentinelStatus>> SampleAsync(IConnectionMultiplexer sentinelMultiplexer,
+        public static async Task<List<RespSentinelStatus>> SampleAsync(IConnectionMultiplexer sentinelMultiplexer,
             string serviceName, IReadOnlyDictionary<string, double> replicationLagByEndpoint = null)
         {
             var results = new List<RespSentinelStatus>();
@@ -97,27 +97,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             Dictionary<string, string> fields,
             IReadOnlyDictionary<string, double> replicationLagByEndpoint)
         {
-            int? ParseInt(string key)
-            {
-                return fields.TryGetValue(key, out var raw) &&
-                       int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
-                    ? value
-                    : null;
-            }
-
-            long? ParseLong(string key)
-            {
-                return fields.TryGetValue(key, out var raw) &&
-                       long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
-                    ? value
-                    : null;
-            }
-
-            string GetString(string key)
-            {
-                return fields.GetValueOrDefault(key);
-            }
-
             var ip = GetString("ip");
             var port = ParseInt("port");
 
@@ -147,6 +126,27 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 DownAfterMilliseconds = ParseLong("down-after-milliseconds"),
                 RunId = GetString("runid")
             };
+
+            int? ParseInt(string key)
+            {
+                return fields.TryGetValue(key, out var raw) &&
+                       int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                    ? value
+                    : null;
+            }
+
+            long? ParseLong(string key)
+            {
+                return fields.TryGetValue(key, out var raw) &&
+                       long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                    ? value
+                    : null;
+            }
+
+            string GetString(string key)
+            {
+                return fields.GetValueOrDefault(key);
+            }
         }
     }
 }

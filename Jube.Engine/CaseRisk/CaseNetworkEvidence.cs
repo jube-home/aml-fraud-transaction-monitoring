@@ -33,7 +33,8 @@ namespace Jube.Engine.CaseRisk
             CancellationToken token = default)
         {
             var items = new List<EvidenceItem>();
-            var node = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByKeyValueAsync(caseKey, caseKeyValue, token);
+            var node = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByKeyValueAsync(caseKey,
+                caseKeyValue, token);
 
             if (node == null)
             {
@@ -57,18 +58,22 @@ namespace Jube.Engine.CaseRisk
                 }
             }
 
-            if (node.CommunityId.HasValue)
+            if (!node.CommunityId.HasValue)
             {
-                var community = await new GraphCommunityRepository(dbContext, tenantRegistryId).GetByIdAsync(node.CommunityId.Value, token);
+                return items;
+            }
 
-                if (community is { ClosedCount: > 0 })
-                {
-                    items.Add(new EvidenceItem(Family,
-                        string.Format(CultureInfo.InvariantCulture, "Community {0}: {1} confirmed of {2} closed cases",
-                            community.Id, community.ConfirmedCount, community.ClosedCount),
-                        "Closed cases among the members of the node's graph community", Family, community.ConfirmedCount,
-                        community.ClosedCount, age, halfLifeDays));
-                }
+            var community =
+                await new GraphCommunityRepository(dbContext, tenantRegistryId).GetByIdAsync(node.CommunityId.Value,
+                    token);
+
+            if (community is { ClosedCount: > 0 })
+            {
+                items.Add(new EvidenceItem(Family,
+                    string.Format(CultureInfo.InvariantCulture, "Community {0}: {1} confirmed of {2} closed cases",
+                        community.Id, community.ConfirmedCount, community.ClosedCount),
+                    "Closed cases among the members of the node's graph community", Family, community.ConfirmedCount,
+                    community.ClosedCount, age, halfLifeDays));
             }
 
             return items;

@@ -53,7 +53,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             {
                 var text = $"legacy chunk {i}";
                 obsolete.Add(Jube.Rag.Chunking.Hashing.Md5Hex(text));
-                await scenario.SeedAsync(obsolete[i], text, null, "docs/Gone.md", i, i + 1, SyntheticRagChunk.VectorFor(i));
+                await scenario.SeedAsync(obsolete[i], text, null, "docs/Gone.md", i, i + 1,
+                    SyntheticRagChunk.VectorFor(i));
             }
 
             corpus.Write();
@@ -70,7 +71,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         [InlineData(11)]
         [InlineData(13)]
         [InlineData(14)]
-        public async Task AnInterruptedRunLeavesNoAppliedRowAndRemovalsHappenOnlyAfterInsertsAndUpdatesAsync(int stopAfter)
+        public async Task AnInterruptedRunLeavesNoAppliedRowAndRemovalsHappenOnlyAfterInsertsAndUpdatesAsync(
+            int stopAfter)
         {
             await using var scenario = await RagCorpusSyncScenario.CreateAsync(fx);
             var (corpus, moved, obsolete) = await LegacyAsync(scenario);
@@ -94,7 +96,9 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
                     if (++batches == stopAfter)
                     {
+#pragma warning disable AsyncFixer02
                         stop.Cancel();
+#pragma warning restore AsyncFixer02
                     }
                 }).RunAsync(stop.Token);
 

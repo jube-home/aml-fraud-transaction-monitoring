@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -48,14 +47,15 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("AskJoobyModelProfile");
 
             group.MapGet("", (HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
-                    IStringLocalizerFactory f, IServiceChangeBus b, IModelProfileKeyStore k, CancellationToken t) =>
+                        IStringLocalizerFactory f, IServiceChangeBus b, IModelProfileKeyStore k, CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b, k, async s => TypedResults.Ok(await s.ListAsync(t)), t))
                 .Produces<List<AskJoobyModelProfileDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyModelProfileList");
 
-            group.MapGet("ByGuid/{guid:guid}", (Guid guid, HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
-                    IStringLocalizerFactory f, IServiceChangeBus b, IModelProfileKeyStore k, CancellationToken t) =>
+            group.MapGet("ByGuid/{guid:guid}", (Guid guid, HttpContext c, ILog l,
+                        DynamicEnvironment.DynamicEnvironment e,
+                        IStringLocalizerFactory f, IServiceChangeBus b, IModelProfileKeyStore k, CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b, k, async s => TypedResults.Ok(await s.GetByGuidAsync(guid, t)), t))
                 .Produces<AskJoobyModelProfileDto>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -63,8 +63,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyModelProfileGetByGuid");
 
             group.MapPost("", (AskJoobyModelProfileDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    IModelProfileKeyStore k, CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        IModelProfileKeyStore k, CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b, k, async s => TypedResults.Ok(await s.CreateAsync(model, t)), t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
@@ -74,8 +74,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyModelProfileCreate");
 
             group.MapPut("", (AskJoobyModelProfileDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    IModelProfileKeyStore k, CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        IModelProfileKeyStore k, CancellationToken t) =>
                     RunAsync("PUT", c, l, e, f, b, k, async s => TypedResults.Ok(await s.UpdateAsync(model, t)), t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
@@ -86,9 +86,10 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyModelProfileUpdate");
 
             group.MapPut("ByGuid/{guid:guid}/Key", (Guid guid, AskJoobyModelProfileKeyDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    IModelProfileKeyStore k, CancellationToken t) =>
-                    RunAsync("PUT", c, l, e, f, b, k, async s => TypedResults.Ok(await s.SetApiKeyAsync(guid, model, t)),
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        IModelProfileKeyStore k, CancellationToken t) =>
+                    RunAsync("PUT", c, l, e, f, b, k,
+                        async s => TypedResults.Ok(await s.SetApiKeyAsync(guid, model, t)),
                         t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
@@ -99,9 +100,10 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyModelProfileSetApiKey");
 
             group.MapDelete("ByGuid/{guid:guid}/Key", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    IModelProfileKeyStore k, CancellationToken t) =>
-                    RunAsync("DELETE", c, l, e, f, b, k, async s => TypedResults.Ok(await s.ClearApiKeyAsync(guid, t)), t))
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        IModelProfileKeyStore k, CancellationToken t) =>
+                    RunAsync("DELETE", c, l, e, f, b, k, async s => TypedResults.Ok(await s.ClearApiKeyAsync(guid, t)),
+                        t))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyModelProfileDto>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -109,8 +111,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyModelProfileClearApiKey");
 
             group.MapDelete("ByGuid/{guid:guid}", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    IModelProfileKeyStore k, CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        IModelProfileKeyStore k, CancellationToken t) =>
                     RunAsync("DELETE", c, l, e, f, b, k, async s =>
                     {
                         await s.DeleteAsync(guid, t);
@@ -184,7 +186,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static IResult Refuse(ILog log, string verb, string outcome, string? user, IResult result)
+        private static IResult Refuse(ILog log, string verb, string outcome, string user, IResult result)
         {
             if (log.IsWarnEnabled)
             {

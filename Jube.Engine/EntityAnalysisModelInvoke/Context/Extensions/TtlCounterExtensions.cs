@@ -95,7 +95,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             if (archived == null)
             {
-                context.TraceLog($"is reprocessing without an archived transaction, so there is no TTL Counter to carry over.");
+                context.TraceLog(
+                    $"is reprocessing without an archived transaction, so there is no TTL Counter to carry over.");
 
                 return;
             }

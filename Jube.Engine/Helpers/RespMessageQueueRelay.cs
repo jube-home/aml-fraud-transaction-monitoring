@@ -56,8 +56,8 @@ namespace Jube.Engine.Helpers
                     await PlatformHoldGate.WaitAsync(name, stopping).ConfigureAwait(false);
 
                     batch = await queue.DequeueAsync(batchSize, stopping,
-                        token => PlatformHoldGate.WaitAsync(name, token),
-                        owner => !owners.TryGetValue(owner, out var state) || DateTime.UtcNow >= state.Due)
+                            token => PlatformHoldGate.WaitAsync(name, token),
+                            owner => !owners.TryGetValue(owner, out var state) || DateTime.UtcNow >= state.Due)
                         .ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (stopping.IsCancellationRequested)
@@ -66,7 +66,8 @@ namespace Jube.Engine.Helpers
                 }
                 catch (Exception ex)
                 {
-                    log.Error($"{name}: the dequeue failed ({ex.GetType().Name}); trying again in {backoff.TotalSeconds:0.##} seconds.");
+                    log.Error(
+                        $"{name}: the dequeue failed ({ex.GetType().Name}); trying again in {backoff.TotalSeconds:0.##} seconds.");
                     backoff = await WaitAsync(backoff, maximum, stopping).ConfigureAwait(false);
 
                     continue;
@@ -83,7 +84,9 @@ namespace Jube.Engine.Helpers
                 }
                 catch (Exception ex)
                 {
-                    log.Error($"{name}: {batch.Ids.Count} message(s) were not processed and go back to the head of the queue.", ex);
+                    log.Error(
+                        $"{name}: {batch.Ids.Count} message(s) were not processed and go back to the head of the queue.",
+                        ex);
 
                     await SettleAsync(() => queue.NackAsync(batch, true, CancellationToken.None), name, log, initial,
                         maximum, stopping).ConfigureAwait(false);
@@ -126,7 +129,8 @@ namespace Jube.Engine.Helpers
 
                     if (stopping.IsCancellationRequested)
                     {
-                        log.Warn($"{name}: stopping with the batch unsettled; it is returned to the queue after this process has gone.");
+                        log.Warn(
+                            $"{name}: stopping with the batch unsettled; it is returned to the queue after this process has gone.");
 
                         return;
                     }

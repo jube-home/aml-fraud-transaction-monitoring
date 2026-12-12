@@ -67,7 +67,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Replay
                     ? name.Value<string>()
                     : null,
                 ActivationRuleCount = row.ActivationRuleCount ??
-                                      (document["entityAnalysisModelActivationRuleCount"] is { Type: JTokenType.Integer }
+                                      (document["entityAnalysisModelActivationRuleCount"] is
+                                          {
+                                              Type: JTokenType.Integer
+                                          }
                                           count
                                           ? count.Value<int>()
                                           : 0)

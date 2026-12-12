@@ -125,7 +125,9 @@ namespace Jube.Test.Audit.Features.ModelServices
 
             await winner.CommitTransactionAsync(CancellationToken.None);
 
+#pragma warning disable VSTHRD003
             var act = () => blocked;
+#pragma warning restore VSTHRD003
 
             var thrown = (await act.Should().ThrowAsync<VersionConflictException>()).Which;
             thrown.CurrentVersion.Should().Be(2);

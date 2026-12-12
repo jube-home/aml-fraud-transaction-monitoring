@@ -27,15 +27,15 @@ namespace Jube.Dto.Repository.EnvironmentSetting
     {
         [Description("The instance the change applied to.")]
         [Key(0)]
-        public string Instance { get; set; }
+        public string Instance { get; set; } = string.Empty;
 
         [Description("The name of the setting the change applied to.")]
         [Key(1)]
-        public string Key { get; set; }
+        public string Key { get; set; } = string.Empty;
 
         [Description("The override the setting took with this change. Empty when the change cleared the override.")]
         [Key(2)]
-        public string OverrideValue { get; set; }
+        public string OverrideValue { get; set; } = string.Empty;
 
         [Description("The number of the change for this instance and setting.")]
         [Key(3)]
@@ -55,6 +55,6 @@ namespace Jube.Dto.Repository.EnvironmentSetting
 
         [Description("The user who made the change.")]
         [Key(7)]
-        public string CreatedUser { get; set; }
+        public string CreatedUser { get; set; } = string.Empty;
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Middlewares;
@@ -24,7 +23,7 @@ namespace Jube.Test.Audit.Platform.Middlewares
     public sealed class ConditionalConnectionCloseMiddlewareAuditTests
     {
         [Fact]
-        public async Task TheNextMiddlewareRunsOnceAndTheCloseHeaderIsAppliedWhenTheResponseStarts()
+        public async Task TheNextMiddlewareRunsOnceAndTheCloseHeaderIsAppliedWhenTheResponseStartsAsync()
         {
             var probe = new MiddlewareProbe();
             var calls = 0;

@@ -29,7 +29,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             {
                 var work = new ActivationWatcherQueueWork(context.Services.DynamicEnvironment,
                     new RespMessageQueueDeadLetterWriter(context.Services.DynamicEnvironment,
-                        () => context.EntityAnalysisModels.QueueOwners, context.Services.Log, context.Services.RespMessageQueueConnection),
+                        () => context.EntityAnalysisModels.QueueOwners, context.Services.Log,
+                        context.Services.RespMessageQueueConnection),
                     context.Services.Log);
 
                 await RespMessageQueueJobRelay.RunAsync(context.ConcurrentQueues.PersistToActivationWatcher, 100, job,

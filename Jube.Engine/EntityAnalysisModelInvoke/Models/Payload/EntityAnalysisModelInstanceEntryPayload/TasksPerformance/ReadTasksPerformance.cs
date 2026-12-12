@@ -19,16 +19,13 @@
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance
 {
     using MessagePack;
+
     [MessagePackObject]
     public class ReadTasksPerformance
     {
-        [Key(0)]
-        public TaskPerformance SanctionsAsync { get; set; }
-        [Key(1)]
-        public TaskPerformance TtlCountersAsync { get; set; }
-        [Key(2)]
-        public TaskPerformance GraphAsync { get; set; }
-        [Key(3)]
-        public TaskPerformance AbstractionRulesWithSearchKeysAsync { get; set; }
+        [Key(0)] public TaskPerformance SanctionsAsync { get; set; }
+        [Key(1)] public TaskPerformance TtlCountersAsync { get; set; }
+        [Key(2)] public TaskPerformance GraphAsync { get; set; }
+        [Key(3)] public TaskPerformance AbstractionRulesWithSearchKeysAsync { get; set; }
     }
 }

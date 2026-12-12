@@ -55,7 +55,8 @@ namespace Jube.Test.RuleParser
         [Fact]
         public async Task APipelineOverUnparseableTextFailsClosedWithoutThrowingAsync()
         {
-            var run = await RuleLanguageRunner.RunAsync("Return Payload.Country.ParseDouble().MatchGreater(1).ToBoolean()",
+            var run = await RuleLanguageRunner.RunAsync(
+                "Return Payload.Country.ParseDouble().MatchGreater(1).ToBoolean()",
                 RuleParse.ActivationRule, new Dictionary<string, string> { ["Payload.Country"] = "abc" });
 
             run.Error.Should().BeNull("H-57");
@@ -138,16 +139,16 @@ namespace Jube.Test.RuleParser
             sandbox.Count.Should().Be(2, "H-62");
             Invoke(first, "GB").Should().BeTrue();
             second(new DictionaryNoBoxing<string>(), new Dictionary<string, List<string>>(),
-                new PooledDictionary<string, double>(), null, TestLog.NoOp).Should().BeFalse();
+                new PooledDictionary<string, double>(), null!, TestLog.NoOp).Should().BeFalse();
         }
 
         [Fact]
-        public async Task ADisposedSandboxRefusesToLoadAsync()
+        public Task ADisposedSandboxRefusesToLoadAsync()
         {
             var sandbox = new RuleSandbox();
             sandbox.Dispose();
 
-            await sandbox.Awaiting(s => s.GetDelegateAsync<EntityModelGatewayRule.Match>(Parse("Return True")))
+            return sandbox.Awaiting(s => s.GetDelegateAsync<EntityModelGatewayRule.Match>(Parse("Return True")))
                 .Should().ThrowAsync<ObjectDisposedException>("H-63");
         }
 

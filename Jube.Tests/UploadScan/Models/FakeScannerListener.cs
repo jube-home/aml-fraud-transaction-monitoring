@@ -52,7 +52,9 @@ namespace Jube.Test.UploadScan.Models
         {
             await stop.CancelAsync();
             listener.Stop();
+#pragma warning disable VSTHRD003
             await loop;
+#pragma warning restore VSTHRD003
             stop.Dispose();
         }
 

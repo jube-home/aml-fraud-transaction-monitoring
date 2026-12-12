@@ -19,8 +19,13 @@ using log4net;
 
 namespace Jube.Service.Query.RagCorpusSync
 {
-    internal sealed class RagCorpusSyncRun(RagHash row, RagHashRepository repository, ILog log,
-        Action<RagCorpusSyncProgress>? sink, int progressSeconds, Action<string> say)
+    internal sealed class RagCorpusSyncRun(
+        RagHash row,
+        RagHashRepository repository,
+        ILog log,
+        Action<RagCorpusSyncProgress>? sink,
+        int progressSeconds,
+        Action<string> say)
     {
         private readonly Lock gate = new();
         private readonly SemaphoreSlim writeGate = new(1, 1);
@@ -98,7 +103,9 @@ namespace Jube.Service.Query.RagCorpusSync
             }
 
             await tickerStop.CancelAsync().ConfigureAwait(false);
+#pragma warning disable VSTHRD003
             await ticker.ConfigureAwait(false);
+#pragma warning restore VSTHRD003
             tickerStop.Dispose();
             tickerStop = null;
         }

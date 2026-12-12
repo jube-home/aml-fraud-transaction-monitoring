@@ -10,7 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
+using System.Linq;
 using Jube.Dictionary;
 using Jube.Dto.Options;
 using Jube.GraphRecallProtocol;
@@ -51,7 +53,8 @@ namespace Jube.Engine.GraphRecall
                 known[i] = present[i] && snapshot != null &&
                            snapshot.TryGetNode(definition.NodeKey, value, out nodes[i]);
 
-                entities[i] = new GraphEntity(beyond) { Value = value ?? string.Empty, ReportTable = definition.ReportTable };
+                entities[i] = new GraphEntity(beyond)
+                    { Value = value ?? string.Empty, ReportTable = definition.ReportTable };
 
                 if (!known[i])
                 {
@@ -60,18 +63,13 @@ namespace Jube.Engine.GraphRecall
 
                 Fill(entities[i], in nodes[i], beyond);
 
-                foreach (var proximity in entities[i].Tags.Values)
+                if (entities[i].Tags.Values.All(proximity => proximity.Distance > TaggedWithinHops))
                 {
-                    if (proximity.Distance > TaggedWithinHops)
-                    {
-                        continue;
-                    }
-
-                    taggedNearby[i] = true;
-                    taggedNearbyCount++;
-
-                    break;
+                    continue;
                 }
+
+                taggedNearby[i] = true;
+                taggedNearbyCount++;
             }
 
             for (var i = 0; i < count; i++)

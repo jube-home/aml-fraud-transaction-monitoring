@@ -24,17 +24,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
     [MessagePackObject]
     public class ActivationRuleTiming
     {
-        [Key(0)]
-        public TaskPerformance Rule { get; set; }
-        [Key(1)]
-        public Dictionary<string, TaskPerformance> AbstractionRuleOverrideInlineScripts { get; set; }
-        [Key(2)]
-        public TaskPerformance Notification { get; set; }
-        [Key(3)]
-        public TaskPerformance CaseCreation { get; set; }
-        [Key(4)]
-        public TaskPerformance ActivationWatcher { get; set; }
-        [Key(5)]
-        public TaskPerformance ResponseElevation { get; set; }
+        [Key(0)] public TaskPerformance Rule { get; set; }
+        [Key(1)] public Dictionary<string, TaskPerformance> AbstractionRuleOverrideInlineScripts { get; set; }
+        [Key(2)] public TaskPerformance Notification { get; set; }
+        [Key(3)] public TaskPerformance CaseCreation { get; set; }
+        [Key(4)] public TaskPerformance ActivationWatcher { get; set; }
+        [Key(5)] public TaskPerformance ResponseElevation { get; set; }
     }
 }

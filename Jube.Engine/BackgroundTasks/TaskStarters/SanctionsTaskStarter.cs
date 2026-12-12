@@ -51,79 +51,89 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("SanctionsTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate
+                        .WaitAsync("SanctionsTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
+                    var run = job.Start();
 
                     try
                     {
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug(
-                                "Sanctions Cache Loader: Has opened the database connection for retrieving the Sanctions Cache and Stop Tokens.");
-                        }
-
-                        var changeMarker = await ReadChangeMarkerSafelyAsync(dbContext).ConfigureAwait(false);
-
-                        await LoadSanctionsStopTokensAsync(context, dbContext).ConfigureAwait(false);
-                        await LoadSanctionExemptionsAsync(context, dbContext).ConfigureAwait(false);
-                        await LoadSanctionsEntriesAsync(context, dbContext).ConfigureAwait(false);
-                        await LoadSanctionsFromFilesAsync(context, dbContext).ConfigureAwait(false);
-                        await RunRescreenAsync(context, dbContext).ConfigureAwait(false);
-                        context.Sanctions.SanctionsLoadedForStartup = true;
-                        run.Dispose();
+                        var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
 
                         try
                         {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
+                            if (context.Services.Log.IsDebugEnabled)
+                            {
+                                context.Services.Log.Debug(
+                                    "Sanctions Cache Loader: Has opened the database connection for retrieving the Sanctions Cache and Stop Tokens.");
+                            }
 
-                        if (context.Services.Log.IsInfoEnabled)
-                        {
-                            context.Services.Log.Info(
-                                "Sanctions Cache Loader: Has finished entries load,  close the database connection and is waiting.");
-                        }
+                            var changeMarker = await ReadChangeMarkerSafelyAsync(dbContext).ConfigureAwait(false);
 
-                        await WaitForNextCycleAsync(changeMarker).ConfigureAwait(false);
+                            await LoadSanctionsStopTokensAsync(context, dbContext).ConfigureAwait(false);
+                            await LoadSanctionExemptionsAsync(context, dbContext).ConfigureAwait(false);
+                            await LoadSanctionsEntriesAsync(context, dbContext).ConfigureAwait(false);
+                            await LoadSanctionsFromFilesAsync(context, dbContext).ConfigureAwait(false);
+                            await RunRescreenAsync(context, dbContext).ConfigureAwait(false);
+                            context.Sanctions.SanctionsLoadedForStartup = true;
+                            run.Dispose();
+
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            if (context.Services.Log.IsInfoEnabled)
+                            {
+                                context.Services.Log.Info(
+                                    "Sanctions Cache Loader: Has finished entries load,  close the database connection and is waiting.");
+                            }
+
+                            await WaitForNextCycleAsync(changeMarker).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            run.Failed(ex);
+                            run.Dispose();
+
+                            context.Services.Log.Error($"Sanctions Cache Loader: Error {ex}");
+
+                            await Task.Delay(
+                                Parse(context.Services.DynamicEnvironment.AppSettings("SanctionLoaderWait")),
+                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                        }
                     }
-                    catch (OperationCanceledException)
+                    finally
                     {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        throw;
-                    }
-                    catch (Exception ex)
-                    {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        run.Failed(ex);
                         run.Dispose();
-
-                        context.Services.Log.Error($"Sanctions Cache Loader: Error {ex}");
-
-                        await Task.Delay(Parse(context.Services.DynamicEnvironment.AppSettings("SanctionLoaderWait")),
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
                 }
             }
@@ -410,7 +420,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                             $"Sanctions Loader: Has made a connection to {processSanctionEntriesSource.HttpLocation} has finished using the Text Field Parser.");
                                     }
                                 }
-                                catch (Exception ex) when (IsFailure(ex, context.Services.TaskCoordinator.CancellationToken))
+                                catch (Exception ex) when (IsFailure(ex,
+                                                               context.Services.TaskCoordinator.CancellationToken))
                                 {
                                     await FailImportAsync(dbContext, import, ex,
                                         context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
@@ -725,7 +736,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var changed = (await entryRepository.GetIdsByLastImportIdAfterAsync(watermark, token).ConfigureAwait(false))
+                var changed = (await entryRepository.GetIdsByLastImportIdAfterAsync(watermark, token)
+                        .ConfigureAwait(false))
                     .ToHashSet();
 
                 var checks = context.Tasks.EntityAnalysisModelManager.Context.EntityAnalysisModels
@@ -738,9 +750,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     .ToList();
 
                 var run = await SanctionRescreen.RunAsync(dbContext, [.. checks.Distinct()],
-                    context.Sanctions.SanctionsEntries, changed, context.Sanctions.SanctionsStopTokens,
-                    Parse(environment.AppSettings("SanctionRescreenDays")),
-                    Parse(environment.AppSettings("SanctionRescreenMaximumNames")), DateTime.UtcNow, latest, token)
+                        context.Sanctions.SanctionsEntries, changed, context.Sanctions.SanctionsStopTokens,
+                        Parse(environment.AppSettings("SanctionRescreenDays")),
+                        Parse(environment.AppSettings("SanctionRescreenMaximumNames")), DateTime.UtcNow, latest, token)
                     .ConfigureAwait(false);
 
                 context.Services.Log.Info(
@@ -757,7 +769,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             try
             {
                 var approved = await new SanctionExemptionRepository(dbContext)
-                    .GetApprovedAllTenantsAsync(context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    .GetApprovedAllTenantsAsync(context.Services.TaskCoordinator.CancellationToken)
+                    .ConfigureAwait(false);
 
                 SanctionExemptionSet.Shared.Replace(SanctionExemptionSet.InForce(approved.Select(a =>
                     new ApprovedSanctionExemption(a.Id, a.TenantRegistryId, a.NameKey, a.SanctionEntrySourceId,
@@ -932,6 +945,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         case SanctionEntryUpsertOutcome.Revived:
                             revived++;
                             break;
+                        case SanctionEntryUpsertOutcome.Unchanged:
                         default:
                             unchanged++;
                             break;

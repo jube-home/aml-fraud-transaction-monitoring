@@ -31,9 +31,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             Dictionary<string, bool> breaches = null;
             List<string> breached = null;
 
-            for (var i = 0; i < thresholds.Count; i++)
+            foreach (var threshold in thresholds)
             {
-                var threshold = thresholds[i];
                 double score;
 
                 switch (threshold.SourceId)

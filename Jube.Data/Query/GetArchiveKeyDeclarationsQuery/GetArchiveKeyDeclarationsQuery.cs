@@ -23,7 +23,7 @@ namespace Jube.Data.Query.GetArchiveKeyDeclarationsQuery
 
     public class GetArchiveKeyDeclarationsQuery(DbContext dbContext)
     {
-        public async Task<List<GetArchiveKeyDeclarationsQueryDto>> ExecuteAsync(DateTime now,
+        public Task<List<GetArchiveKeyDeclarationsQueryDto>> ExecuteAsync(DateTime now,
             CancellationToken token = default)
         {
             var cutoff = EngineInstanceLiveness.CutoffFrom(now);
@@ -33,7 +33,7 @@ namespace Jube.Data.Query.GetArchiveKeyDeclarationsQuery
                             && w.Instance != null)
                 .Select(s => new { s.Instance, TenantRegistryId = s.TenantRegistryId.Value });
 
-            return await (from snapshot in dbContext.EntityAnalysisModelEngineSnapshot
+            return (from snapshot in dbContext.EntityAnalysisModelEngineSnapshot
                     join node in live on new { snapshot.Instance, snapshot.TenantRegistryId }
                         equals new { node.Instance, node.TenantRegistryId }
                     where snapshot.Deleted == 0
@@ -44,7 +44,7 @@ namespace Jube.Data.Query.GetArchiveKeyDeclarationsQuery
                         Instance = snapshot.Instance,
                         Json = snapshot.Json
                     })
-                .ToListAsync(token).ConfigureAwait(false);
+                .ToListAsync(token);
         }
     }
 }

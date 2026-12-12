@@ -137,19 +137,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             var trainingMeanTarget = trainY.Average();
 
@@ -255,6 +242,19 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
         }
 
         private static KNearestNeighboursRegressorSplitMetrics Metrics(string split, double[] actual,

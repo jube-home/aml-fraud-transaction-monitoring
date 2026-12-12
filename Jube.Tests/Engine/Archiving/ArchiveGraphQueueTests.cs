@@ -39,7 +39,9 @@ namespace Jube.Test.Engine.Archiving
 
             consuming.IsCompleted.Should().BeFalse();
             await stop.CancelAsync();
+#pragma warning disable VSTHRD003
             var act = () => consuming;
+#pragma warning restore VSTHRD003
             await act.Should().ThrowAsync<OperationCanceledException>();
         }
 

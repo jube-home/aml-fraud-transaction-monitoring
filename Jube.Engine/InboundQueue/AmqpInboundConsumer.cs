@@ -181,7 +181,8 @@ namespace Jube.Engine.InboundQueue
                 {
                     run.Failed(ex);
                     log.Error($"AMQP Inbound: processing for model {guid} failed.", ex);
-                    Settle(ea, ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue, "Processing failed.");
+                    Settle(ea, ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue,
+                        "Processing failed.");
 
                     return;
                 }
@@ -195,7 +196,8 @@ namespace Jube.Engine.InboundQueue
                     run.Skipped();
                 }
 
-                Settle(ea, ok ? InboundDisposition.Ack : ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue,
+                Settle(ea,
+                    ok ? InboundDisposition.Ack : ea.Redelivered ? InboundDisposition.Drop : InboundDisposition.Requeue,
                     ok ? null : "The model produced no response.");
             }
             catch (Exception ex)
@@ -234,6 +236,7 @@ namespace Jube.Engine.InboundQueue
 
                         break;
                     case InboundDisposition.Drop:
+                    default:
                         channel.BasicNack(ea.DeliveryTag, false, false);
 
                         break;

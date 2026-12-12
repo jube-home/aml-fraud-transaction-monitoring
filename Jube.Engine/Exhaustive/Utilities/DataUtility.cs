@@ -46,7 +46,8 @@ namespace Jube.Engine.Exhaustive.Utilities
             string reportConnectionString = null,
             CancellationToken token = default)
         {
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                consumer: "Exhaustive");
 
             var jsonList = await postgres.ExecuteReturnOnlyJsonFromArchiveSampleAsync(entityAnalysisModelId, filterSql,
                 filterTokens, SampleLimit, mockData, token).ConfigureAwait(false);
@@ -67,7 +68,8 @@ namespace Jube.Engine.Exhaustive.Utilities
             string reportConnectionString = null,
             CancellationToken token = default)
         {
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                consumer: "Exhaustive");
 
             var jsonList = await postgres.ExecuteReturnOnlyJsonFromArchiveSampleAsync(entityAnalysisModelId, filterSql,
                 filterTokens, SampleLimit, mockData, token).ConfigureAwait(false);
@@ -128,7 +130,8 @@ namespace Jube.Engine.Exhaustive.Utilities
                 .CreateAsync(filterJsonRule, dbContext, tenantRegistryId, entityAnalysisModelId, token)
                 .ConfigureAwait(false);
 
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                consumer: "Exhaustive");
 
             var jsonList = await postgres.ExecuteReturnOnlyJsonFromArchiveSampleAsync(entityAnalysisModelId,
                 "NOT (" + filterRule.Sql + ")",
@@ -154,7 +157,8 @@ namespace Jube.Engine.Exhaustive.Utilities
                     ? SampleSource.Mock(entityAnalysisModelId)
                     : SampleSource.Archive(entityAnalysisModelId);
 
-                using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+                using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                    consumer: "Exhaustive");
 
                 var positives = await postgres.ExecuteCountFromArchiveAsync(source, filterSql, filterTokens, token)
                     .ConfigureAwait(false);
@@ -179,7 +183,8 @@ namespace Jube.Engine.Exhaustive.Utilities
         {
             try
             {
-                using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+                using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                    consumer: "Exhaustive");
 
                 var positives = await postgres.ExecuteCountFromArchiveAsync(plan.Source, plan.PositiveSql,
                     plan.PositiveSqlTokens, token).ConfigureAwait(false);
@@ -202,7 +207,8 @@ namespace Jube.Engine.Exhaustive.Utilities
             DbContext dbContext, DatasetTrainingPlan plan, bool wholeSample, ILog log,
             string reportConnectionString = null, CancellationToken token = default)
         {
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                consumer: "Exhaustive");
 
             var jsonList = await postgres.ExecuteReturnOnlyJsonFromArchiveSampleAsync(plan.Source,
                 wholeSample ? "true" : "NOT " + plan.PositiveSql,
@@ -216,7 +222,8 @@ namespace Jube.Engine.Exhaustive.Utilities
             DatasetTrainingPlan plan, ILog log, string reportConnectionString = null,
             CancellationToken token = default)
         {
-            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log, consumer: "Exhaustive");
+            using var postgres = new Postgres(reportConnectionString ?? dbContext.ConnectionString, log,
+                consumer: "Exhaustive");
 
             var jsonList = await postgres.ExecuteReturnOnlyJsonFromArchiveSampleAsync(plan.Source,
                 plan.PositiveSql, plan.PositiveSqlTokens, SampleLimit, token).ConfigureAwait(false);
@@ -247,21 +254,28 @@ namespace Jube.Engine.Exhaustive.Utilities
 
                 variables = BuildVariablesFromFields(fields);
 
-                if (categoricalOptions is { Enabled: true })
+                if (categoricalOptions is not { Enabled: true })
                 {
-                    variables = CategoricalExpansion.Expand(fields, variables, rows, categoricalFitJson,
-                        categoricalOptions,
-                        out var plan);
-
-                    onCategoricalPlan?.Invoke(plan);
+                    return Result();
                 }
+
+                variables = CategoricalExpansion.Expand(fields, variables, rows, categoricalFitJson,
+                    categoricalOptions,
+                    out var plan);
+
+                onCategoricalPlan?.Invoke(plan);
             }
             else
             {
                 variables = BuildMockVariables();
             }
 
-            return new Tuple<Dictionary<int, Variable>, double[][]>(variables, BuildRows(variables, rows));
+            return Result();
+
+            Tuple<Dictionary<int, Variable>, double[][]> Result()
+            {
+                return new Tuple<Dictionary<int, Variable>, double[][]>(variables, BuildRows(variables, rows));
+            }
         }
 
         internal static Dictionary<int, Variable> BuildVariablesFromFields(

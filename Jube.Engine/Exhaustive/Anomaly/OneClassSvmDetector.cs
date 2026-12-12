@@ -54,12 +54,9 @@ namespace Jube.Engine.Exhaustive.Anomaly
         {
             lock (gate)
             {
-                if (model == null)
-                {
-                    throw new InvalidOperationException("The One Class Support Vector Machine has not been fitted.");
-                }
-
-                return model.Probability(row);
+                return (model ??
+                        throw new InvalidOperationException(
+                            "The One Class Support Vector Machine has not been fitted.")).Probability(row);
             }
         }
     }

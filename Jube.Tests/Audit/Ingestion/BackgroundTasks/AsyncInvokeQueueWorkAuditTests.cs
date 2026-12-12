@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,13 +52,13 @@ namespace Jube.Test.Audit.Ingestion.BackgroundTasks
             var owner = IngestionModel.Owner(model);
 
             return new AsyncInvokeQueueWork(() =>
-                [
-                    new EntityAnalysisModelQueueOwner
-                    {
-                        Id = 1, Guid = owner.EntityAnalysisModelGuid!.Value, TenantRegistryId = owner.TenantRegistryId,
-                        Deleted = false
-                    }
-                ], (_, _) => model, QueueProbe.DeadLetters(fx.ConnectionString));
+            [
+                new EntityAnalysisModelQueueOwner
+                {
+                    Id = 1, Guid = owner.EntityAnalysisModelGuid!.Value, TenantRegistryId = owner.TenantRegistryId,
+                    Deleted = false
+                }
+            ], (_, _) => model, QueueProbe.DeadLetters(fx.ConnectionString));
         }
 
         private static async Task<(RespMessageQueueBatch<AsyncInvokeMessage> Batch, List<Guid> Guids)> QueuedAsync(
@@ -98,7 +97,9 @@ namespace Jube.Test.Audit.Ingestion.BackgroundTasks
             var archived = await TestRespMessageQueues.TakeAllAsync(model.ConcurrentQueues.PersistToDatabaseAsync,
                 IngestionModel.Owner(model));
             archived.Should().ContainSingle().Which.EntityAnalysisModelInstanceEntryGuid.Should().Be(guids[0]);
+#pragma warning disable VSTHRD003
             var callback = await model.Services.CacheService.CacheCallbackPublishSubscribe.Callbacks[guids[0]].Task;
+#pragma warning restore VSTHRD003
             callback.Payload.Should().NotBeEmpty();
         }
 
@@ -145,7 +146,9 @@ namespace Jube.Test.Audit.Ingestion.BackgroundTasks
                 GatewayRuleCompileDelegate = (_, _, _, _, _) =>
                 {
                     Interlocked.Increment(ref evaluations);
+#pragma warning disable AsyncFixer02
                     source.Cancel();
+#pragma warning restore AsyncFixer02
 
                     return true;
                 }

@@ -86,14 +86,8 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
 
         public double RawDecision(double[] prepared)
         {
-            var sum = Bias;
-
-            for (var i = 0; i < supportVectors.Length; i++)
-            {
-                sum += alphas[i] * GaussianKernel(prepared, supportVectors[i]);
-            }
-
-            return sum;
+            return Enumerable.Range(0, supportVectors.Length)
+                .Aggregate(Bias, (sum, i) => sum + alphas[i] * GaussianKernel(prepared, supportVectors[i]));
         }
 
         public double Score(double[] row)
@@ -112,13 +106,12 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
 
         private double GaussianKernel(double[] x, double[] sv)
         {
-            var sumSquared = 0d;
-
-            for (var j = 0; j < x.Length; j++)
+            var sumSquared = Enumerable.Range(0, x.Length).Sum(j =>
             {
                 var d = x[j] - sv[j];
-                sumSquared += d * d;
-            }
+
+                return d * d;
+            });
 
             return Math.Exp(-Gamma * sumSquared);
         }

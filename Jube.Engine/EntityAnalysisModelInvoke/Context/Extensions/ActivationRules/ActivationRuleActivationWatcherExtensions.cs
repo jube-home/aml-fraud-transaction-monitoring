@@ -137,9 +137,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
             var entity = (activationWatcher.Key, activationWatcher.KeyValue);
 
-            context.ActivationWatcherPreviousLocations ??= [];
+            context.activationWatcherPreviousLocations ??= [];
 
-            if (context.ActivationWatcherPreviousLocations.TryGetValue(entity, out var known))
+            if (context.activationWatcherPreviousLocations.TryGetValue(entity, out var known))
             {
                 context.TraceLog(
                     $"has already exchanged the location of {activationWatcher.Key}:{activationWatcher.KeyValue} for this transaction, so the same previous location is used.");
@@ -153,7 +153,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 activationWatcher.Longitude.GetValueOrDefault(),
                 activationWatcher.CreatedDate.GetValueOrDefault(DateTime.UtcNow)).ConfigureAwait(false);
 
-            context.ActivationWatcherPreviousLocations[entity] = previous;
+            context.activationWatcherPreviousLocations[entity] = previous;
 
             if (previous == null)
             {

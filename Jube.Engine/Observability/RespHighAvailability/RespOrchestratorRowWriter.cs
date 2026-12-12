@@ -187,6 +187,7 @@ namespace Jube.Engine.Observability.RespHighAvailability
                 return false;
             }
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (!quorum.Enabled && quorum.TopologyKindId is not (RespOrchestratorTopologyKind.GarnetCluster
                     or RespOrchestratorTopologyKind.RedisReplication))
             {

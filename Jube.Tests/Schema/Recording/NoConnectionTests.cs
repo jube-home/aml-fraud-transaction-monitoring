@@ -85,9 +85,9 @@ namespace Jube.Test.Schema.Recording
         [Fact]
         public void TheProcessorHasNoConnectionString()
         {
-#pragma warning disable CS0618
+#pragma warning disable CS0612
             Processor().ConnectionString.Should().BeEmpty();
-#pragma warning restore CS0618
+#pragma warning restore CS0612
         }
 
         [Fact]

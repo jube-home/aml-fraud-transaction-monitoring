@@ -509,7 +509,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                         }
                                     }
                                     else if (!shadowDistinctSearchKeys[modelAbstractionRule.SearchKey]
-                                            .SelectedPayloadData.ContainsKey(modelAbstractionRule.SearchFunctionKey))
+                                                 .SelectedPayloadData
+                                                 .ContainsKey(modelAbstractionRule.SearchFunctionKey))
                                     {
                                         if (context.Services.Log.IsDebugEnabled)
                                         {

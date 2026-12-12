@@ -68,7 +68,9 @@ namespace Jube.AskJooby.Tools.Delegation
             "numbers or rows into one finding, cache them with CacheAssembledTable before reporting " +
             "it onward rather than repeating them as prose -- that is the only way the result " +
             "becomes chartable or exportable afterwards.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SpawnAgent(
+#pragma warning restore VSTHRD200
             [Description("The specialist agent type to spawn.")]
             string agentType,
             [Description(
@@ -135,7 +137,9 @@ namespace Jube.AskJooby.Tools.Delegation
             "specialists' separately-returned numbers or rows into one finding, cache them with " +
             "CacheAssembledTable before reporting it onward rather than repeating them as prose -- " +
             "that is the only way the result becomes chartable or exportable afterwards.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SpawnAgents(
+#pragma warning restore VSTHRD200
             [Description(
                 "Two or more independent sub-tasks, each naming its own specialist agentType and " +
                 "carrying a self-contained task description.")]
@@ -320,12 +324,13 @@ namespace Jube.AskJooby.Tools.Delegation
                 _ => DelegationMessages.OffPlanReason
             };
 
-            await recorder.RecordTurnEventAsync(runId, (int)PlanEventKind.Refusal, System.Text.Json.JsonSerializer.Serialize(new
-            {
-                reason,
-                agent = agentType,
-                alignment = (int)decision.Alignment
-            }), token).ConfigureAwait(false);
+            await recorder.RecordTurnEventAsync(runId, (int)PlanEventKind.Refusal,
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    reason,
+                    agent = agentType,
+                    alignment = (int)decision.Alignment
+                }), token).ConfigureAwait(false);
         }
 
         private async Task<string> RunIsolatedAndForwardAsync(
@@ -371,7 +376,8 @@ namespace Jube.AskJooby.Tools.Delegation
             var handBack = new HandBackSignal();
             context = context with { HandBack = handBack };
 
-            task = ChildAsk.Wrap(context.TurnAsk, task, (context.Planning ?? PlanningOptions.Default).ChildAskCharacters);
+            task = ChildAsk.Wrap(context.TurnAsk, task,
+                (context.Planning ?? PlanningOptions.Default).ChildAskCharacters);
 
             var runnable = await RunnableFactory
                 .CreateAsync(agentType, chatClient, ragClient, memoryClient, historyClient, task, depth + 1, context,

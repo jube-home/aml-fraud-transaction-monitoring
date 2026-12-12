@@ -61,21 +61,23 @@ namespace Jube.Engine.Exhaustive.Anomaly
                 candidates.Add(AnomalyAlgorithm.GaussianMixture);
             }
 
-            if (dimensions <= 100)
+            if (dimensions > 100)
             {
-                if (dimensions < rows / 2)
-                {
-                    candidates.Add(AnomalyAlgorithm.Mahalanobis);
-                }
-
-                if (dimensions < 0.5 * Math.Min(rows, 2000))
-                {
-                    candidates.Add(AnomalyAlgorithm.RobustMahalanobis);
-                }
-
-                candidates.Add(AnomalyAlgorithm.KnnDistance);
-                candidates.Add(AnomalyAlgorithm.Consensus);
+                return candidates;
             }
+
+            if (dimensions < rows / 2)
+            {
+                candidates.Add(AnomalyAlgorithm.Mahalanobis);
+            }
+
+            if (dimensions < 0.5 * Math.Min(rows, 2000))
+            {
+                candidates.Add(AnomalyAlgorithm.RobustMahalanobis);
+            }
+
+            candidates.Add(AnomalyAlgorithm.KnnDistance);
+            candidates.Add(AnomalyAlgorithm.Consensus);
 
             return candidates;
         }

@@ -109,6 +109,9 @@ namespace Jube.Engine.Exhaustive.Stages
 
                     break;
                 }
+                case ExhaustiveDataSource.Archive:
+                default:
+                    break;
             }
 
             if (log.IsInfoEnabled)
@@ -139,9 +142,10 @@ namespace Jube.Engine.Exhaustive.Stages
             else if (exhaustiveSearchInstance.Anomaly)
             {
                 (variables, data) = await Extraction.GetSampleDataAsync(dbContext,
-                    exhaustiveSearchInstance.TenantRegistryId,
-                    exhaustiveSearchInstance.EntityAnalysisModelId,
-                    mockData, categoricalOptions, plan => run.CategoricalPlan = plan, token: token).ConfigureAwait(false);
+                        exhaustiveSearchInstance.TenantRegistryId,
+                        exhaustiveSearchInstance.EntityAnalysisModelId,
+                        mockData, categoricalOptions, plan => run.CategoricalPlan = plan, token: token)
+                    .ConfigureAwait(false);
             }
             else
             {

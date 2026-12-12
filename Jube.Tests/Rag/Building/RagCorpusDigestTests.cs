@@ -30,7 +30,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestDoesNotChangeWhenFilesAreOnlyTouched()
+        public async Task TheDigestDoesNotChangeWhenFilesAreOnlyTouchedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
@@ -45,7 +45,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestChangesWhenAChunkIsEmbedded()
+        public async Task TheDigestChangesWhenAChunkIsEmbeddedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
@@ -57,7 +57,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestChangesWhenAChunkIsAdded()
+        public async Task TheDigestChangesWhenAChunkIsAddedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
@@ -71,7 +71,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestChangesWhenASourceIsRemoved()
+        public async Task TheDigestChangesWhenASourceIsRemovedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
@@ -84,7 +84,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestChangesWhenEveryLineOfAFileMovesByOne()
+        public async Task TheDigestChangesWhenEveryLineOfAFileMovesByOneAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
@@ -97,7 +97,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestChangesWhenAChunkIsReParented()
+        public async Task TheDigestChangesWhenAChunkIsReParentedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
@@ -112,20 +112,21 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheDigestIgnoresFilesThatAreNotCorpusFiles()
+        public async Task TheDigestIgnoresFilesThatAreNotCorpusFilesAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();
             var before = Digest(sandbox);
 
-            await File.WriteAllTextAsync(Path.Combine(sandbox.CorpusDirectory, "docs", "NOTES.txt"), "not a corpus file");
+            await File.WriteAllTextAsync(Path.Combine(sandbox.CorpusDirectory, "docs", "NOTES.txt"),
+                "not a corpus file");
             File.WriteAllBytes(sandbox.PathOf(RagCorpusSandbox.WidgetCode) + ".0123.tmp", [1, 2, 3]);
 
             Digest(sandbox).Should().Be(before);
         }
 
         [Fact]
-        public async Task TheDigestChangesWhenACorpusFileIsMovedToAnotherPath()
+        public async Task TheDigestChangesWhenACorpusFileIsMovedToAnotherPathAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             await sandbox.BuildAsync();

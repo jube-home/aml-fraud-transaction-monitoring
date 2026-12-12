@@ -116,26 +116,16 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
 
                 var groups = finite.GroupBy(v => v).Select(g => g.Count()).ToArray();
 
-                if (groups.Length == 1)
+                if (groups.Length != 1)
                 {
-                    excluded[j] = true;
-
-                    warnings.Add(new AdvancedAnalyticsWarning(IsolationForestWarningCodes.ConstantColumn,
-                        $"Variable '{variableNames[j]}' is constant in the training split; a random split can never " +
-                        "land on it, so it never isolates a row."));
-                }
-            }
-
-            double[] Fill(double[] row)
-            {
-                var filled = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    continue;
                 }
 
-                return filled;
+                excluded[j] = true;
+
+                warnings.Add(new AdvancedAnalyticsWarning(IsolationForestWarningCodes.ConstantColumn,
+                    $"Variable '{variableNames[j]}' is constant in the training split; a random split can never " +
+                    "land on it, so it never isolates a row."));
             }
 
             var trainFilled = trainX.Select(Fill).ToArray();
@@ -170,38 +160,6 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
             cancellationToken.ThrowIfCancellationRequested();
 
             var normaliser = Math.Max(IsolationForestAnomalyPipeline.AveragePath(subsampleSize), 1e-9);
-
-            double PathOf(BuiltTree tree, double[] row)
-            {
-                var node = 0;
-                var depth = 0d;
-
-                while (tree.FeatureIndex[node] != -1)
-                {
-                    var feature = tree.FeatureIndex[node];
-                    node = row[feature] < tree.SplitValue[node] ? tree.Left[node] : tree.Right[node];
-                    depth++;
-                }
-
-                return depth + IsolationForestAnomalyPipeline.AveragePath(tree.Size[node]);
-            }
-
-            double ScoreOf(double[] row)
-            {
-                var total = 0d;
-
-                foreach (var tree in builtTrees)
-                {
-                    total += PathOf(tree, row);
-                }
-
-                return Math.Pow(2d, -(total / builtTrees.Length) / normaliser);
-            }
-
-            double[] Scores(double[][] rows)
-            {
-                return [.. rows.Select(row => ScoreOf(Fill(row)))];
-            }
 
             var trainScores = Scores(trainX);
             var validationScores = Scores(validationX);
@@ -261,17 +219,18 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                     "predict a higher rate of known anomalies."));
             }
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(IsolationForestWarningCodes.NoTestSet,
-                    "There is no test split, so there are no held-out score statistics; do not promote on training " +
-                    "statistics alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(IsolationForestWarningCodes.TinyTestSet,
-                    $"The test split has {testX.Length} rows, below {MinimumTestRows}; held-out statistics will be " +
-                    "noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(IsolationForestWarningCodes.NoTestSet,
+                        "There is no test split, so there are no held-out score statistics; do not promote on training " +
+                        "statistics alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(IsolationForestWarningCodes.TinyTestSet,
+                        $"The test split has {testX.Length} rows, below {MinimumTestRows}; held-out statistics will be " +
+                        "noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -342,6 +301,45 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 TestScores = testScores,
                 TestLabels = testLabels
             };
+
+            double[] Fill(double[] row)
+            {
+                var filled = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    filled[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return filled;
+            }
+
+            double PathOf(BuiltTree tree, double[] row)
+            {
+                var node = 0;
+                var depth = 0d;
+
+                while (tree.FeatureIndex[node] != -1)
+                {
+                    var feature = tree.FeatureIndex[node];
+                    node = row[feature] < tree.SplitValue[node] ? tree.Left[node] : tree.Right[node];
+                    depth++;
+                }
+
+                return depth + IsolationForestAnomalyPipeline.AveragePath(tree.Size[node]);
+            }
+
+            double ScoreOf(double[] row)
+            {
+                var total = builtTrees.Sum(tree => PathOf(tree, row));
+
+                return Math.Pow(2d, -(total / builtTrees.Length) / normaliser);
+            }
+
+            double[] Scores(double[][] rows)
+            {
+                return [.. rows.Select(row => ScoreOf(Fill(row)))];
+            }
         }
 
         private static void BuildNode(double[][] filledRows, int[] rows, int depth, int depthLimit, int variableCount,
@@ -494,17 +492,19 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 }
             }
 
-            if (labels != null)
+            if (labels == null)
             {
-                if (labels.Length != inputs.Length)
-                {
-                    throw new ArgumentException($"There are {inputs.Length} input rows but {labels.Length} labels.");
-                }
+                return;
+            }
 
-                if (labels.Any(l => l != 0 && l != 1))
-                {
-                    throw new ArgumentException("Labels must be 0 or 1.");
-                }
+            if (labels.Length != inputs.Length)
+            {
+                throw new ArgumentException($"There are {inputs.Length} input rows but {labels.Length} labels.");
+            }
+
+            if (labels.Any(l => l != 0 && l != 1))
+            {
+                throw new ArgumentException("Labels must be 0 or 1.");
             }
         }
 

@@ -75,7 +75,9 @@ namespace Jube.Test.TaskCancellation
             await WaitUntilAsync(() => Volatile.Read(ref cycles) == 2, "the wake signal to start a cycle");
 
             provider.Cancel();
+#pragma warning disable VSTHRD003
             await FluentActions.Awaiting(() => task).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
 
             var ended = job.Sample();
             ended.Workers.Should().Be(0);

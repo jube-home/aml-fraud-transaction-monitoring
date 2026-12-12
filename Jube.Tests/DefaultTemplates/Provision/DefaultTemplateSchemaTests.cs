@@ -177,13 +177,14 @@ namespace Jube.Test.DefaultTemplates.Provision
         [Theory]
         [InlineData("Jube.Cluster", "database.sh")]
         [InlineData("Jube.Tests/Infrastructure/DatabaseFixture", "RestrictedApplicationRole.sql")]
-        public void TheApplicationRoleScriptsWithholdWriteOfTheTemplatesAfterGrantingTheTablesAsync(string folder,
+        public void TheApplicationRoleScriptsWithholdWriteOfTheTemplatesAfterGrantingTheTables(string folder,
             string file)
         {
             var text = File.ReadAllText(Path.Combine(DefaultTemplateCatalogue.SolutionRoot(), folder, file));
 
             var grant = text.IndexOf("GRANT SELECT, INSERT, UPDATE ON ALL TABLES", StringComparison.Ordinal);
-            var revoke = text.IndexOf("REVOKE INSERT, UPDATE ON \"DefaultVisualisationRegistry\"", StringComparison.Ordinal);
+            var revoke = text.IndexOf("REVOKE INSERT, UPDATE ON \"DefaultVisualisationRegistry\"",
+                StringComparison.Ordinal);
 
             grant.Should().BeGreaterThan(-1);
             revoke.Should().BeGreaterThan(grant, "the revoke must follow the blanket grant it narrows");
@@ -201,7 +202,8 @@ namespace Jube.Test.DefaultTemplates.Provision
         [Fact]
         public void TheMigrationWithholdsWriteOfTheTemplatesFromTheApplicationRoleWhenItExists()
         {
-            var text = File.ReadAllText(Path.Combine(DefaultTemplateCatalogue.SolutionRoot(), "Jube.Migrations", "Branches",
+            var text = File.ReadAllText(Path.Combine(DefaultTemplateCatalogue.SolutionRoot(), "Jube.Migrations",
+                "Branches",
                 "VueVapor", "Helpers", "DefaultTemplateSchema.cs"));
 
             text.Should().Contain("rolname = 'jube_app'");
@@ -229,9 +231,11 @@ namespace Jube.Test.DefaultTemplates.Provision
                 .Set(s => s.Name, "changed").UpdateAsync();
             var delete = () => dbContext.DefaultProvision.Where(w => w.Id == -1).DeleteAsync();
 
-            Unwrap(await insert.Should().ThrowAsync<Exception>().ContinueWith(t => t.Result.Which, TaskScheduler.Default)).SqlState
+            Unwrap(await insert.Should().ThrowAsync<Exception>()
+                    .ContinueWith(t => t.Result.Which, TaskScheduler.Default)).SqlState
                 .Should().Be(PermissionDenied);
-            Unwrap(await delete.Should().ThrowAsync<Exception>().ContinueWith(t => t.Result.Which, TaskScheduler.Default)).SqlState
+            Unwrap(await delete.Should().ThrowAsync<Exception>()
+                    .ContinueWith(t => t.Result.Which, TaskScheduler.Default)).SqlState
                 .Should().Be(PermissionDenied);
         }
 

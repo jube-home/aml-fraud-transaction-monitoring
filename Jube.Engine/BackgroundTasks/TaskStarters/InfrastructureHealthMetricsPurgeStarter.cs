@@ -43,6 +43,12 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             "OperationalLogRetentionDays", "FirstResponderRetentionDays"
         ];
 
+        private static readonly string[] caseHistoryTables =
+        [
+            "CaseEvent", "CaseStatusTransition", "CaseChecklistEvent", "CaseServiceLevelBreach",
+            "CaseRiskAssessment", "CaseWorkflowDispatch"
+        ];
+
         private readonly SemaphoreSlim purgeGate = new(MaximumConcurrentPurges, MaximumConcurrentPurges);
 
         public async Task StartAsync()
@@ -56,9 +62,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsPurgeTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsPurgeTask",
+                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                    using var run = job.Start();
+                    var run = job.Start();
 
                     try
                     {
@@ -89,6 +96,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         context.Services.Log.Error(
                             $"InfrastructureHealthMetricsPurgeStarter: An error in the purge cycle has been observed as {ex}.");
+                    }
+                    finally
+                    {
+                        run.Dispose();
                     }
                 }
             }
@@ -224,22 +235,22 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             return
             [
                 PurgeFamilyAsync("CachePayloadRemovalBatch", byCreatedDate,
-                    [
-                        new PurgeChild("CachePayloadRemovalBatchEntry", "CachePayloadRemovalBatchId"),
-                        new PurgeChild("CachePayloadRemovalBatchResponseTime", "CachePayloadRemovalBatchId")
-                    ], cutoffUtc, chunkSize, token),
+                [
+                    new PurgeChild("CachePayloadRemovalBatchEntry", "CachePayloadRemovalBatchId"),
+                    new PurgeChild("CachePayloadRemovalBatchResponseTime", "CachePayloadRemovalBatchId")
+                ], cutoffUtc, chunkSize, token),
                 PurgeFamilyAsync("CachePayloadLatestRemovalBatch", byCreatedDate,
-                    [
-                        new PurgeChild("CachePayloadLatestRemovalBatchEntry", "CachePayloadLatestRemovalBatchId"),
-                        new PurgeChild("CachePayloadLatestRemovalBatchResponseTime",
-                            "CachePayloadLatestRemovalBatchId")
-                    ], cutoffUtc, chunkSize, token),
+                [
+                    new PurgeChild("CachePayloadLatestRemovalBatchEntry", "CachePayloadLatestRemovalBatchId"),
+                    new PurgeChild("CachePayloadLatestRemovalBatchResponseTime",
+                        "CachePayloadLatestRemovalBatchId")
+                ], cutoffUtc, chunkSize, token),
                 PurgeFamilyAsync("CacheTtlCounterEntryRemovalBatch", byCreatedDate,
-                    [
-                        new PurgeChild("CacheTtlCounterEntryRemovalBatchEntry", "CacheTtlCounterEntryRemovalBatchId"),
-                        new PurgeChild("CacheTtlCounterEntryRemovalBatchResponseTime",
-                            "CacheTtlCounterEntryRemovalBatchId")
-                    ], cutoffUtc, chunkSize, token),
+                [
+                    new PurgeChild("CacheTtlCounterEntryRemovalBatchEntry", "CacheTtlCounterEntryRemovalBatchId"),
+                    new PurgeChild("CacheTtlCounterEntryRemovalBatchResponseTime",
+                        "CacheTtlCounterEntryRemovalBatchId")
+                ], cutoffUtc, chunkSize, token),
                 PurgeTableAsync<HashCacheAssemblyInstanceJournal, long>("HashCacheAssemblyInstanceJournal",
                     w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
                 PurgeTableAsync<LocalCacheInstanceKey, long>("LocalCacheInstanceKey",
@@ -266,10 +277,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 PurgeTableAsync<DynamicSqlQueryLog>("DynamicSqlQueryLog",
                     w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
                 PurgeFamilyAsync("VisualisationRegistryDatasourceExecutionLog", "p.\"CreatedDate\" < @cutoff",
-                    [
-                        new PurgeChild("VisualisationRegistryDatasourceExecutionLogParameter",
-                            "VisualisationRegistryDatasourceExecutionLogId")
-                    ], cutoffUtc, chunkSize, token),
+                [
+                    new PurgeChild("VisualisationRegistryDatasourceExecutionLogParameter",
+                        "VisualisationRegistryDatasourceExecutionLogId")
+                ], cutoffUtc, chunkSize, token),
                 PurgeTableAsync<EntityAnalysisModelSampleExecutionLog>("EntityAnalysisModelSampleExecutionLog",
                     w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
                 PurgeTableAsync<EntityAnalysisModelSynchronisationError>("EntityAnalysisModelSynchronisationError",
@@ -280,15 +291,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 PurgeTableAsync<SanctionRescreenHit, long>("SanctionRescreenHit",
                     w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
                 PurgeRulesAsync("SanctionRescreenRun", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"StartDate\" < @cutoff AND " + RetentionSql.RescreenRunBelowWatermark,
-                            cutoffUtc)
-                    ], chunkSize, token),
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"StartDate\" < @cutoff AND " + RetentionSql.RescreenRunBelowWatermark,
+                        cutoffUtc)
+                ], chunkSize, token),
                 PurgeRulesAsync("ModelDriftObservation", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"ObservedDate\" < @cutoff AND " + RetentionSql.SupersededDriftObservation,
-                            cutoffUtc)
-                    ], chunkSize, token)
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"ObservedDate\" < @cutoff AND " + RetentionSql.SupersededDriftObservation,
+                        cutoffUtc)
+                ], chunkSize, token)
             ];
         }
 
@@ -303,11 +316,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 var c = caseHistory.Value;
                 var closed = RetentionSql.CaseHistory();
 
-                purges.AddRange(new[]
-                    {
-                        "CaseEvent", "CaseStatusTransition", "CaseChecklistEvent", "CaseServiceLevelBreach",
-                        "CaseRiskAssessment", "CaseWorkflowDispatch"
-                    }
+                purges.AddRange(caseHistoryTables
                     .Select(table => PurgeRulesAsync(table, [], [new InfrastructureHealthMetricsPurgeRule(closed, c)],
                         chunkSize, token, false)));
             }
@@ -353,10 +362,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             if (notification != null)
             {
                 purges.Add(PurgeRulesAsync("UserNotification", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"CreatedDate\" < @cutoff AND (p.\"ResolvedDate\" IS NOT NULL OR p.\"DismissedDate\" IS NOT NULL) AND " +
-                                      RetentionSql.NotHeldCase("p.\"CaseId\""), notification.Value)
-                    ], chunkSize, token));
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"CreatedDate\" < @cutoff AND (p.\"ResolvedDate\" IS NOT NULL OR p.\"DismissedDate\" IS NOT NULL) AND " +
+                        RetentionSql.NotHeldCase("p.\"CaseId\""), notification.Value)
+                ], chunkSize, token));
             }
 
             var process = CutoffForDays("ProcessRecordRetentionDays");
@@ -364,16 +374,18 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             if (process != null)
             {
                 purges.Add(PurgeRulesAsync("ProcessEmission", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"CreatedDate\" < @cutoff AND NOT EXISTS (SELECT 1 FROM \"Case\" hc WHERE hc.\"LegalHold\" = 1 AND hc.\"Id\"::text = p.\"BusinessKey\")",
-                            process.Value)
-                    ], chunkSize, token));
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"CreatedDate\" < @cutoff AND NOT EXISTS (SELECT 1 FROM \"Case\" hc WHERE hc.\"LegalHold\" = 1 AND hc.\"Id\"::text = p.\"BusinessKey\")",
+                        process.Value)
+                ], chunkSize, token));
                 purges.AddRange(ProcessRecordPurges(process.Value, chunkSize, token));
                 purges.Add(PurgeRulesAsync("ProcessDecisionLog", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"CreatedDate\" < @cutoff AND (p.\"EngineDecisionInstanceId\" IS NULL OR p.\"EngineDeletedDate\" IS NOT NULL) AND " +
-                                      RetentionSql.NotHeldCase("p.\"CaseId\""), process.Value)
-                    ], chunkSize, token));
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"CreatedDate\" < @cutoff AND (p.\"EngineDecisionInstanceId\" IS NULL OR p.\"EngineDeletedDate\" IS NOT NULL) AND " +
+                        RetentionSql.NotHeldCase("p.\"CaseId\""), process.Value)
+                ], chunkSize, token));
             }
 
             purges.AddRange(AskJoobyPurges(chunkSize, token));
@@ -429,21 +441,25 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             return
             [
                 PurgeRulesAsync("ProcessStepLedger", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"FinishedDate\" IS NOT NULL AND p.\"FinishedDate\" < @cutoff AND " +
-                                      RetentionSql.NotHeldBusinessKey("p.\"BusinessKey\""), cutoff)
-                    ], chunkSize, token),
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"FinishedDate\" IS NOT NULL AND p.\"FinishedDate\" < @cutoff AND " +
+                        RetentionSql.NotHeldBusinessKey("p.\"BusinessKey\""), cutoff)
+                ], chunkSize, token),
                 PurgeRulesAsync("ProcessTaskEmail", [],
-                    [new InfrastructureHealthMetricsPurgeRule("p.\"CreatedDate\" < @cutoff", cutoff)], chunkSize, token),
+                    [new InfrastructureHealthMetricsPurgeRule("p.\"CreatedDate\" < @cutoff", cutoff)], chunkSize,
+                    token),
                 PurgeRulesAsync("ProcessTaskCompletion", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"AcknowledgedDate\" IS NOT NULL AND p.\"AcknowledgedDate\" < @cutoff", cutoff)
-                    ], chunkSize, token),
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"AcknowledgedDate\" IS NOT NULL AND p.\"AcknowledgedDate\" < @cutoff", cutoff)
+                ], chunkSize, token),
                 PurgeRulesAsync("ProcessInstance", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule($"p.\"StateId\" <> {running} AND p.\"EndedDate\" IS NOT NULL AND p.\"EndedDate\" < @cutoff AND " +
-                                      RetentionSql.NotHeldBusinessKey("p.\"BusinessKey\""), cutoff)
-                    ], chunkSize, token)
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        $"p.\"StateId\" <> {running} AND p.\"EndedDate\" IS NOT NULL AND p.\"EndedDate\" < @cutoff AND " +
+                        RetentionSql.NotHeldBusinessKey("p.\"BusinessKey\""), cutoff)
+                ], chunkSize, token)
             ];
         }
 
@@ -463,17 +479,17 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             if (runRules.Count > 0)
             {
                 purges.Add(PurgeRulesAsync("AskJoobyRun",
-                    [
-                        new PurgeChild("AskJoobyToolCall", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyModelCall", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyWebSearchCall", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyOpenCorporatesCall", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyEmbeddingCall", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyRerankCall", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyTurnCost", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyTurnEvent", "AskJoobyRunId"),
-                        new PurgeChild("AskJoobyTurnCommand", "AskJoobyRunId")
-                    ], runRules, chunkSize, token));
+                [
+                    new PurgeChild("AskJoobyToolCall", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyModelCall", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyWebSearchCall", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyOpenCorporatesCall", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyEmbeddingCall", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyRerankCall", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyTurnCost", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyTurnEvent", "AskJoobyRunId"),
+                    new PurgeChild("AskJoobyTurnCommand", "AskJoobyRunId")
+                ], runRules, chunkSize, token));
             }
 
             var byDate = Rules("p.\"CreatedDate\" < @cutoff");
@@ -489,10 +505,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             if (messages != null)
             {
                 purges.Add(PurgeRulesAsync("AskJoobyMessage", [],
-                    [
-                        new InfrastructureHealthMetricsPurgeRule("p.\"CreatedDate\" < @cutoff AND " + RetentionSql.ConversationNotUnderHold(conversation),
-                            messages.Value)
-                    ], chunkSize, token));
+                [
+                    new InfrastructureHealthMetricsPurgeRule(
+                        "p.\"CreatedDate\" < @cutoff AND " + RetentionSql.ConversationNotUnderHold(conversation),
+                        messages.Value)
+                ], chunkSize, token));
             }
 
             return purges;
@@ -503,12 +520,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 if (telemetry != null)
                 {
-                    rules.Add(new InfrastructureHealthMetricsPurgeRule($"{where} AND {telemetryRows}", telemetry.Value));
+                    rules.Add(new InfrastructureHealthMetricsPurgeRule($"{where} AND {telemetryRows}",
+                        telemetry.Value));
                 }
 
                 if (evidential != null)
                 {
-                    rules.Add(new InfrastructureHealthMetricsPurgeRule($"{where} AND {evidentialRows}", evidential.Value));
+                    rules.Add(new InfrastructureHealthMetricsPurgeRule($"{where} AND {evidentialRows}",
+                        evidential.Value));
                 }
 
                 return rules;
@@ -580,12 +599,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
         }
 
         private Task PurgeRulesAsync(string tableName, IReadOnlyList<PurgeChild> children,
-            IReadOnlyList<InfrastructureHealthMetricsPurgeRule> rules, int chunkSize, CancellationToken token, bool orderById = true)
+            IReadOnlyList<InfrastructureHealthMetricsPurgeRule> rules, int chunkSize, CancellationToken token,
+            bool orderById = true)
         {
             return RunPurgeJobAsync(tableName, async (dbContext, cancellation) =>
             {
                 var deleted = 0L;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 foreach (var rule in rules)
                 {
                     deleted += await ChunkedPurge.DeleteFamilyOlderThanAsync(dbContext, tableName, rule.WhereSql,

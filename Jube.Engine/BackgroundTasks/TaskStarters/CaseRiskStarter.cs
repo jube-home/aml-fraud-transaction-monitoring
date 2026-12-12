@@ -38,42 +38,43 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("CaseRiskTask", token).ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("CaseRiskWait")));
+                        using var run = job.Start();
 
-                        var settings = CaseRiskSettingsReader.Read(environment);
-
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            environment.AppSettings("ConnectionString"), log);
-
-                        var result = await CaseRiskSweep.RunAsync(dbContext, settings,
-                            TimeSpan.FromMinutes(int.Parse(environment.AppSettings("CaseRiskSweepMinutes"))),
-                            int.Parse(environment.AppSettings("CaseRiskBatchSize")), DateTime.UtcNow, log, token)
-                            .ConfigureAwait(false);
-
-                        run.Items(result.Examined);
-
-                        switch (result.Examined)
+                        try
                         {
-                            case 0:
-                                run.Skipped();
-                                break;
-                            case > 0 when log.IsInfoEnabled:
-                                log.Info($"Case Risk: examined {result.Examined} cases, wrote {result.Written} " +
-                                         $"assessments, {result.Failed} failed.");
-                                break;
+                            wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("CaseRiskWait")));
+
+                            var settings = CaseRiskSettingsReader.Read(environment);
+
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                environment.AppSettings("ConnectionString"), log);
+
+                            var result = await CaseRiskSweep.RunAsync(dbContext, settings,
+                                    TimeSpan.FromMinutes(int.Parse(environment.AppSettings("CaseRiskSweepMinutes"))),
+                                    int.Parse(environment.AppSettings("CaseRiskBatchSize")), DateTime.UtcNow, log,
+                                    token)
+                                .ConfigureAwait(false);
+
+                            run.Items(result.Examined);
+
+                            switch (result.Examined)
+                            {
+                                case 0:
+                                    run.Skipped();
+                                    break;
+                                case > 0 when log.IsInfoEnabled:
+                                    log.Info($"Case Risk: examined {result.Examined} cases, wrote {result.Written} " +
+                                             $"assessments, {result.Failed} failed.");
+                                    break;
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+                            log.Error($"Case Risk: has created an error inside the loop {ex}");
                         }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
-                        log.Error($"Case Risk: has created an error inside the loop {ex}");
-                    }
-
-                    run.Dispose();
 
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }

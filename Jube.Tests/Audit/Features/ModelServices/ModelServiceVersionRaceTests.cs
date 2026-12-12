@@ -36,7 +36,9 @@ namespace Jube.Test.Audit.Features.ModelServices
 
         private static async Task<Exception?> UpdateAfterAsync(Task gate, dynamic service, dynamic dto)
         {
+#pragma warning disable VSTHRD003
             await gate;
+#pragma warning restore VSTHRD003
 
             try
             {

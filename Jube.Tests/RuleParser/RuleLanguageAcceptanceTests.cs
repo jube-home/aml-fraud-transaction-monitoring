@@ -136,7 +136,8 @@ namespace Jube.Test.RuleParser
             ("A-071", Abstraction, "Dim total As Double = Payload.Amount\nMatched = total > 1"),
             ("A-072", Abstraction, "Static seen As Integer\nseen += 1\nMatched = seen > 1"),
             ("A-073", Abstraction, "Cursor.Result = Cursor.Result + Payload.Amount"),
-            ("A-074", Abstraction, "If Payload.Amount < 1 Then Continue For\nMatched = True\nIf Payload.Amount > 1000 Then Exit For"),
+            ("A-074", Abstraction,
+                "If Payload.Amount < 1 Then Continue For\nMatched = True\nIf Payload.Amount > 1000 Then Exit For"),
             ("A-075", Activation, "Return Payload.notionalAmount > 1"),
             ("A-076", Activation, "Return Payload.Annotation = \"x\""),
             ("A-077", Activation, "Return Not Payload.Flag"),
@@ -159,9 +160,12 @@ namespace Jube.Test.RuleParser
                 ("A-008", Activation, NestedThree, "Payload.Amount=2|Payload.Count=1|Payload.Country=GB", false),
                 ("A-009", Activation, IfInsideElse, "Payload.Amount=1|Payload.Country=GB", true),
                 ("A-009", Activation, IfInsideElse, "Payload.Amount=1001|Payload.Country=GB", false),
-                ("A-010", Activation, "If Payload.Amount > 100 Then Return True\nReturn False", "Payload.Amount=101", true),
-                ("A-010", Activation, "If Payload.Amount > 100 Then Return True\nReturn False", "Payload.Amount=100", false),
-                ("A-011", Activation, "If Payload.Amount > 100 Then Return True Else Return False", "Payload.Amount=100", false),
+                ("A-010", Activation, "If Payload.Amount > 100 Then Return True\nReturn False", "Payload.Amount=101",
+                    true),
+                ("A-010", Activation, "If Payload.Amount > 100 Then Return True\nReturn False", "Payload.Amount=100",
+                    false),
+                ("A-011", Activation, "If Payload.Amount > 100 Then Return True Else Return False",
+                    "Payload.Amount=100", false),
                 ("A-012", Activation, "Return If(Payload.Amount > 100, True, False)", "Payload.Amount=101", true),
                 ("A-013", Activation, SelectOnString, "Payload.Country=GB", true),
                 ("A-013", Activation, SelectOnString, "Payload.Country=FR", false),
@@ -179,16 +183,23 @@ namespace Jube.Test.RuleParser
                 ("A-023", Activation, "Return Payload.Count >= 3", "Payload.Count=3", true),
                 ("A-023", Activation, "Return Payload.Count >= 3", "Payload.Count=2", false),
                 ("A-024", Activation, "Return Payload.Country <> \"GB\"", "Payload.Country=GB", false),
-                ("A-025", Activation, "Return Payload.TxnDate > \"2026-01-01T00:00:00Z\".ToIsoDateTime()", "Payload.TxnDate=2026-01-01T00:00:01Z", true),
-                ("A-025", Activation, "Return Payload.TxnDate > \"2026-01-01T00:00:00Z\".ToIsoDateTime()", "Payload.TxnDate=2026-01-01T00:00:00Z", false),
+                ("A-025", Activation, "Return Payload.TxnDate > \"2026-01-01T00:00:00Z\".ToIsoDateTime()",
+                    "Payload.TxnDate=2026-01-01T00:00:01Z", true),
+                ("A-025", Activation, "Return Payload.TxnDate > \"2026-01-01T00:00:00Z\".ToIsoDateTime()",
+                    "Payload.TxnDate=2026-01-01T00:00:00Z", false),
                 ("A-026", Activation, "Return Payload.Flag", "Payload.Flag=True", true),
                 ("A-026b", Activation, "Return Payload.Flag = True", "Payload.Flag=False", false),
-                ("A-030", Activation, "Return Payload.Flag OR Payload.Amount > 1 AND Payload.Count > 1", "Payload.Flag=False|Payload.Amount=2|Payload.Count=0", false),
-                ("A-030", Activation, "Return Payload.Flag OR Payload.Amount > 1 AND Payload.Count > 1", "Payload.Flag=True|Payload.Amount=0|Payload.Count=0", true),
-                ("A-031", Activation, "Return Not Payload.Flag AND Payload.Amount > 1", "Payload.Flag=False|Payload.Amount=2", true),
-                ("A-031", Activation, "Return Not Payload.Flag AND Payload.Amount > 1", "Payload.Flag=True|Payload.Amount=2", false),
+                ("A-030", Activation, "Return Payload.Flag OR Payload.Amount > 1 AND Payload.Count > 1",
+                    "Payload.Flag=False|Payload.Amount=2|Payload.Count=0", false),
+                ("A-030", Activation, "Return Payload.Flag OR Payload.Amount > 1 AND Payload.Count > 1",
+                    "Payload.Flag=True|Payload.Amount=0|Payload.Count=0", true),
+                ("A-031", Activation, "Return Not Payload.Flag AND Payload.Amount > 1",
+                    "Payload.Flag=False|Payload.Amount=2", true),
+                ("A-031", Activation, "Return Not Payload.Flag AND Payload.Amount > 1",
+                    "Payload.Flag=True|Payload.Amount=2", false),
                 ("A-037", Activation, "Return -Payload.Amount < 0", "Payload.Amount=5", true),
-                ("A-039", Activation, "Return (Payload.Amount + Payload.Count) * 2 > 10", "Payload.Amount=3|Payload.Count=3", true),
+                ("A-039", Activation, "Return (Payload.Amount + Payload.Count) * 2 > 10",
+                    "Payload.Amount=3|Payload.Count=3", true),
                 ("A-040", Activation, "Return Payload.Amount / 0 > 1", "Payload.Amount=5", true),
                 ("A-040b", Activation, "Return Payload.Country & \"X\" = \"GBX\"", "Payload.Country=GB", true),
                 ("A-054", Activation, "Return Payload.Country = \"a\"\"b\"", "Payload.Country=a\"b", true),
@@ -201,8 +212,10 @@ namespace Jube.Test.RuleParser
                 ("A-064", Activation, "Return Payload.Country = \"a b\"", "Payload.Country=a b", true),
                 ("A-065", Activation, "Return Payload.Country.Contains(\"B\")", "Payload.Country=GB", true),
                 ("A-066", Activation, "Return Payload.Country.StartsWith(\"G\")", "Payload.Country=FR", false),
-                ("A-068", Activation, "Return List.HighRiskTerms.Contains(Payload.Country)", "Payload.Country=FR", true),
-                ("A-068", Activation, "Return List.HighRiskTerms.Contains(Payload.Country)", "Payload.Country=DE", false),
+                ("A-068", Activation, "Return List.HighRiskTerms.Contains(Payload.Country)", "Payload.Country=FR",
+                    true),
+                ("A-068", Activation, "Return List.HighRiskTerms.Contains(Payload.Country)", "Payload.Country=DE",
+                    false),
                 ("A-070", Activation, "Return Payload.Amount.MatchGreater(1).ToBoolean()", "Payload.Amount=2", true),
                 ("A-070", Activation, "Return Payload.Amount.MatchGreater(1).ToBoolean()", "Payload.Amount=1", false),
                 ("A-075", Activation, "Return Payload.notionalAmount > 1", "Payload.notionalAmount=2", true),
@@ -241,7 +254,8 @@ namespace Jube.Test.RuleParser
 
         [Theory]
         [MemberData(nameof(Behaving))]
-        public async Task TheConstructBehavesAsWritten(string id, int type, string text, string payload, bool expected)
+        public async Task TheConstructBehavesAsWrittenAsync(string id, int type, string text, string payload,
+            bool expected)
         {
             var values = payload.Split('|').Select(p => p.Split('=', 2)).ToDictionary(p => p[0], p => p[1]);
 
@@ -260,7 +274,8 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void TheAbstractionCursorWordsMarkTheRuleAsUsingTheCursor()
         {
-            RuleLanguageRunner.Parse("Cursor.Result = Cursor.Result + Payload.Amount", Abstraction).UsesCursor.Should().BeTrue();
+            RuleLanguageRunner.Parse("Cursor.Result = Cursor.Result + Payload.Amount", Abstraction).UsesCursor.Should()
+                .BeTrue();
             RuleLanguageRunner.Parse("Matched = Payload.Amount > 1", Abstraction).UsesCursor.Should().BeFalse();
         }
     }

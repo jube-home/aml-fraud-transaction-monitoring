@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using Jube.Data.Context;
@@ -72,8 +71,8 @@ namespace Jube.Test.Audit.Platform.Support
             await using var db = fixture.GetDbContext();
 
             return await db.EntityApproval.CountAsync(w => w.EntityId == entityId
-                                                            && w.EntityApprovalKindId == 6
-                                                            && (w.Deleted == 0 || w.Deleted == null));
+                                                           && w.EntityApprovalKindId == 6
+                                                           && w.Deleted == 0);
         }
     }
 }

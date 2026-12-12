@@ -28,10 +28,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     public class NotificationsViaAmqpStarter(Context context)
     {
         private readonly IModel channel = context.Services.RabbitMqConnection.CreateModel();
+
         private readonly AmqpConcurrencyLimiter limiter =
             AmqpConcurrencyLimiter.FromSetting(context.Services.DynamicEnvironment.AppSettings("AmqpPrefetch"),
                 context.Services.Log);
-        private readonly BackgroundJob job = context.Services.BackgroundJobs.Register("NotificationsViaAmqpTask", oneShot: true);
+
+        private readonly BackgroundJob job =
+            context.Services.BackgroundJobs.Register("NotificationsViaAmqpTask", oneShot: true);
+
         private EventingBasicConsumer consumer;
         private string consumerTag;
 
@@ -55,7 +59,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 job.Started();
 
                 var consumption = new PlatformHoldConsumption(Consume, Cancel,
-                    ex => context.Services.Log.Error("Notification Dispatch: Error changing the RabbitMQ consumer for the platform hold: " + ex));
+                    ex => context.Services.Log.Error(
+                        "Notification Dispatch: Error changing the RabbitMQ consumer for the platform hold: " + ex));
 
                 consumption.Start();
 
@@ -139,9 +144,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                         var notification = JsonConvert.DeserializeObject<Notification>(bodyString);
 
                         await DispatchNotificationHelpers.DispatchNotificationAsync(
-                            context,
-                            notification,
-                            run.Failed, token: context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                                context,
+                                notification,
+                                run.Failed, token: context.Services.TaskCoordinator.CancellationToken)
+                            .ConfigureAwait(false);
 
                         run.Items(1);
                     }

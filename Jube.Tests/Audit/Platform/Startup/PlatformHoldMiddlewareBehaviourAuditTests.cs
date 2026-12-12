@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Middlewares;
@@ -31,7 +30,8 @@ namespace Jube.Test.Audit.Platform.Startup
     public sealed class PlatformHoldMiddlewareBehaviourAuditTests
     {
         private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()), NullLoggerFactory.Instance);
+            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+                NullLoggerFactory.Instance);
 
         private static async Task<(MiddlewareProbe Probe, DefaultHttpContext Context)> RunAsync(string path,
             bool allowed = false)
@@ -42,7 +42,8 @@ namespace Jube.Test.Audit.Platform.Startup
 
             if (allowed)
             {
-                context.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(AllowDuringPlatformHoldMetadata.Instance),
+                context.SetEndpoint(new Endpoint(null,
+                    new EndpointMetadataCollection(AllowDuringPlatformHoldMetadata.Instance),
                     "allowed"));
             }
 
@@ -52,7 +53,7 @@ namespace Jube.Test.Audit.Platform.Startup
         }
 
         [Fact]
-        public async Task WhileHeldAnApiRequestIsAnsweredWith503AndTheHoldHeadersWithoutReachingAuthentication()
+        public async Task WhileHeldAnApiRequestIsAnsweredWith503AndTheHoldHeadersWithoutReachingAuthenticationAsync()
         {
             PlatformHoldGate.Set(true);
 
@@ -66,7 +67,8 @@ namespace Jube.Test.Audit.Platform.Startup
                 context.Response.Headers.RetryAfter.ToString().Should().Be("5");
                 context.Response.Headers.CacheControl.ToString().Should().Be("no-store");
                 context.Response.Body.Position = 0;
-                (await new System.IO.StreamReader(context.Response.Body).ReadToEndAsync()).Should().Contain("\"code\":\"PlatformHold\"");
+                (await new System.IO.StreamReader(context.Response.Body).ReadToEndAsync()).Should()
+                    .Contain("\"code\":\"PlatformHold\"");
             }
             finally
             {
@@ -75,7 +77,7 @@ namespace Jube.Test.Audit.Platform.Startup
         }
 
         [Fact]
-        public async Task WhileHeldAnEndpointMarkedAllowedAndANonApiPathPassThrough()
+        public async Task WhileHeldAnEndpointMarkedAllowedAndANonApiPathPassThroughAsync()
         {
             PlatformHoldGate.Set(true);
 
@@ -91,7 +93,7 @@ namespace Jube.Test.Audit.Platform.Startup
         }
 
         [Fact]
-        public async Task WhenNotHeldEveryRequestPassesThrough()
+        public async Task WhenNotHeldEveryRequestPassesThroughAsync()
         {
             PlatformHoldGate.Set(false);
 

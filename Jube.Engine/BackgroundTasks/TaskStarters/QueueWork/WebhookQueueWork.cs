@@ -32,7 +32,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.QueueWork
 
         private async Task DispatchAsync(Webhook webhook, CancellationToken token)
         {
-            var result = await DispatchWebhookHelpers.DispatchWebhookAsync(context, webhook, retried: true, token: token)
+            var result = await DispatchWebhookHelpers
+                .DispatchWebhookAsync(context, webhook, retried: true, token: token)
                 .ConfigureAwait(false);
 
             if (!result.Ok && result.Refusal == null)

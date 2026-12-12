@@ -14,7 +14,7 @@
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
     using System;
-using Jube.Engine.CaseEscalation;
+    using Jube.Engine.CaseEscalation;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Context;
@@ -34,125 +34,122 @@ using Jube.Engine.CaseEscalation;
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("CasesAutomationTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate
+                        .WaitAsync("CasesAutomationTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    if (context.Services.Log.IsInfoEnabled)
                     {
-                        context.Services.Log.Info("Start: Is building the database connection.");
-                    }
+                        using var run = job.Start();
 
-                    var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
-
-                    try
-                    {
-                        if (context.Services.Log.IsDebugEnabled)
+                        if (context.Services.Log.IsInfoEnabled)
                         {
-                            context.Services.Log.Debug(
-                                "Case Automation: Has opened the database connection for the case automation server.");
+                            context.Services.Log.Info("Start: Is building the database connection.");
                         }
 
-                        var expiredCases = await GetExpiredCasesPendingAsync(dbContext).ConfigureAwait(false);
+                        var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
 
-                        foreach (var processExpiredCase in expiredCases)
+                        try
                         {
-                            if (context.Services.Log.IsInfoEnabled)
+                            if (context.Services.Log.IsDebugEnabled)
                             {
-                                context.Services.Log.Info(
-                                    $"Case Automation: Is about to update case id {processExpiredCase.CaseId} with status of {processExpiredCase.CaseId}.");
+                                context.Services.Log.Debug(
+                                    "Case Automation: Has opened the database connection for the case automation server.");
+                            }
+
+                            var expiredCases = await GetExpiredCasesPendingAsync(dbContext).ConfigureAwait(false);
+
+                            foreach (var processExpiredCase in expiredCases)
+                            {
+                                if (context.Services.Log.IsInfoEnabled)
+                                {
+                                    context.Services.Log.Info(
+                                        $"Case Automation: Is about to update case id {processExpiredCase.CaseId} with status of {processExpiredCase.NewClosedStatus}.");
+                                }
+
+                                try
+                                {
+                                    if (!await UpdateCaseInDatabaseAsync(dbContext, processExpiredCase)
+                                            .ConfigureAwait(false))
+                                    {
+                                        continue;
+                                    }
+
+                                    if (context.Services.Log.IsInfoEnabled)
+                                    {
+                                        context.Services.Log.Info(
+                                            $"Case Automation: Has updated case id {processExpiredCase.CaseId} with status of {processExpiredCase.NewClosedStatus}.  Will now create an audit event including the old value of {processExpiredCase.OldClosedStatus} and a case key of {processExpiredCase.CaseKey} and Case Key Value of {processExpiredCase.CaseKeyValue}.");
+                                    }
+
+                                    await InsertCaseEventAsync(dbContext, processExpiredCase).ConfigureAwait(false);
+                                    run.Items(1);
+
+                                    if (context.Services.Log.IsInfoEnabled)
+                                    {
+                                        context.Services.Log.Info(
+                                            $"Case Automation: Has created an audit event including the old value of {processExpiredCase.OldClosedStatus} and a case key of {processExpiredCase.CaseKey} and Case Key Value of {processExpiredCase.CaseKeyValue}.");
+                                    }
+                                }
+                                catch (Exception ex) when (ex is not OperationCanceledException)
+                                {
+                                    run.Failed(ex);
+                                    context.Services.Log.Error(
+                                        $"Case Automation: Has created an error while processing expired cases as {ex} for case ID {processExpiredCase.CaseId} and new closed status {processExpiredCase.NewClosedStatus}.");
+                                }
                             }
 
                             try
                             {
-                                if (!await UpdateCaseInDatabaseAsync(dbContext, processExpiredCase)
-                                        .ConfigureAwait(false))
-                                {
-                                    continue;
-                                }
-
-                                if (context.Services.Log.IsInfoEnabled)
-                                {
-                                    context.Services.Log.Info(
-                                        $"Case Automation: Has updated case id {processExpiredCase.CaseId} with status of {processExpiredCase.CaseId}.  Will now create an audit event including the old value of {processExpiredCase.OldClosedStatus} and a case key of {processExpiredCase.CaseKey} and Case Key Value of {processExpiredCase.CaseKeyValue}.");
-                                }
-
-                                await InsertCaseEventAsync(dbContext, processExpiredCase).ConfigureAwait(false);
-                                run.Items(1);
-
-                                if (context.Services.Log.IsInfoEnabled)
-                                {
-                                    context.Services.Log.Info(
-                                        $"Case Automation: Has created an audit event including the old value of {processExpiredCase.OldClosedStatus} and a case key of {processExpiredCase.CaseKey} and Case Key Value of {processExpiredCase.CaseKeyValue}.");
-                                }
+                                await dbContext.CloseAsync().ConfigureAwait(false);
                             }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            finally
                             {
-                                run.Failed(ex);
-                                context.Services.Log.Error(
-                                    $"Case Automation: Has created an error while processing expired cases as {ex} for case ID {processExpiredCase.CaseId} and new closed status {processExpiredCase.NewClosedStatus}.");
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            if (run.ItemCount == 0)
+                            {
+                                run.Skipped();
+                            }
+
+                            if (context.Services.Log.IsDebugEnabled)
+                            {
+                                context.Services.Log.Debug("Case Automation: Is waiting.");
                             }
                         }
-
-                        try
+                        catch (OperationCanceledException)
                         {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            throw;
                         }
-                        finally
+                        catch (Exception ex) when (ex is not OperationCanceledException)
                         {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            run.Failed(ex);
+
+                            context.Services.Log.Error($"Case Automation: Has created an error inside the loop {ex}");
                         }
-
-                        if (run.ItemCount == 0)
-                        {
-                            run.Skipped();
-                        }
-
-                        run.Dispose();
-
-                        if (context.Services.Log.IsDebugEnabled)
-                        {
-                            context.Services.Log.Debug("Case Automation: Is waiting.");
-                        }
-
-                        await Task.Delay(
-                            int.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
-                    catch (OperationCanceledException)
-                    {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
 
-                        throw;
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        run.Failed(ex);
-                        run.Dispose();
-
-                        context.Services.Log.Error($"Case Automation: Has created an error inside the loop {ex}");
-
-                        await Task.Delay(
-                            int.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-                    }
+                    await Task.Delay(
+                        int.Parse(context.Services.DynamicEnvironment.AppSettings("CasesAutomationWait")),
+                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException ex)
@@ -313,7 +310,7 @@ using Jube.Engine.CaseEscalation;
                 if (processExpiredCase.NewClosedStatus == 3)
                 {
                     await CaseChecklistBypassSignal.RecordAsync(dbContext, processExpiredCase.CaseId,
-                        CaseChecklistBypassSignal.ExpiryActor, context.Services.TaskCoordinator.CancellationToken)
+                            CaseChecklistBypassSignal.ExpiryActor, context.Services.TaskCoordinator.CancellationToken)
                         .ConfigureAwait(false);
                 }
 
@@ -330,7 +327,7 @@ using Jube.Engine.CaseEscalation;
                 if (processExpiredCase.NewClosedStatus == 3)
                 {
                     await new CaseStatusTransitionRepository(dbContext).CloseAsync(processExpiredCase.CaseId,
-                        DateTime.UtcNow, null, context.Services.TaskCoordinator.CancellationToken)
+                            DateTime.UtcNow, null, context.Services.TaskCoordinator.CancellationToken)
                         .ConfigureAwait(false);
                 }
 

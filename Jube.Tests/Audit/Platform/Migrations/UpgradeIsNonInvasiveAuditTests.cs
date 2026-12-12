@@ -32,10 +32,12 @@ namespace Jube.Test.Audit.Platform.Migrations
     {
         private static readonly string[] KindTables =
         [
-            "EntityAnalysisModel", "EntityAnalysisModelList", "EntityAnalysisModelListValue", "EntityAnalysisModelDictionary",
+            "EntityAnalysisModel", "EntityAnalysisModelList", "EntityAnalysisModelListValue",
+            "EntityAnalysisModelDictionary",
             "EntityAnalysisModelDictionaryKvp", "EntityAnalysisModelRequestXpath", "EntityAnalysisModelInlineScript",
             "EntityAnalysisModelInlineFunction", "EntityAnalysisModelGatewayRule", "EntityAnalysisModelSanction",
-            "EntityAnalysisModelAbstractionRule", "EntityAnalysisModelAbstractionCalculation", "EntityAnalysisModelTtlCounter",
+            "EntityAnalysisModelAbstractionRule", "EntityAnalysisModelAbstractionCalculation",
+            "EntityAnalysisModelTtlCounter",
             "EntityAnalysisModelHttpAdaptation", "ExhaustiveSearchInstance", "EntityAnalysisModelActivationRule",
             "EntityAnalysisModelTag"
         ];
@@ -51,7 +53,8 @@ namespace Jube.Test.Audit.Platform.Migrations
         {
             var state = UpgradeState.Named(name);
 
-            await using var database = await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
+            await using var database =
+                await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
 
             await database.PrepareUpgradeProofAsync();
 
@@ -63,10 +66,10 @@ namespace Jube.Test.Audit.Platform.Migrations
             var after = await EffectiveClientVersionsAsync(database, false);
             var target = await database.TargetAsync();
             var reason = await database.ScalarAsync<string>("""
-                select coalesce("Reason", '') from "SeedProvenance"
-                where "SeedKey" = 'jube-seed:Target' and "TableName" = 'SeedUnit' and "Deleted" = 0
-                order by "Id" desc limit 1
-                """);
+                                                            select coalesce("Reason", '') from "SeedProvenance"
+                                                            where "SeedKey" = 'jube-seed:Target' and "TableName" = 'SeedUnit' and "Deleted" = 0
+                                                            order by "Id" desc limit 1
+                                                            """);
             var summary = string.Join("; ", violations
                 .GroupBy(v => string.Join(" | ", v.Split(" | ").Where((_, i) => i is 0 or 1 or 3)))
                 .Select(g => $"{g.Key} x{g.Count()}"));
@@ -79,7 +82,8 @@ namespace Jube.Test.Audit.Platform.Migrations
             after.Should().BeEquivalentTo(before,
                 "every client entity the version 1 engine ran is the version the version 2 engine runs");
 
-            target.Should().Be(state.ExpectedTarget, $"the bring-in decides the target once for the database ({reason})");
+            target.Should().Be(state.ExpectedTarget,
+                $"the bring-in decides the target once for the database ({reason})");
         }
 
         [Theory]
@@ -90,7 +94,8 @@ namespace Jube.Test.Audit.Platform.Migrations
         {
             var state = UpgradeState.Named(name);
 
-            await using var database = await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
+            await using var database =
+                await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
 
             var users = await database.ScalarAsync<int>("""select count(*)::int from "UserRegistry" """);
             var cases = await database.ScalarAsync<int>("""select count(*)::int from "Case" """);
@@ -104,11 +109,13 @@ namespace Jube.Test.Audit.Platform.Migrations
             (await database.ScalarAsync<int>("""select count(*)::int from "UserRegistry" """)).Should().Be(users);
             (await database.ScalarAsync<int>("""select count(*)::int from "Case" """)).Should().Be(cases);
             (await database.ScalarAsync<long>("""select count(*) from "Archive" """)).Should().Be(archive);
-            (await database.ScalarAsync<int>("""select count(*)::int from "EntityAnalysisModel" """)).Should().Be(models,
+            (await database.ScalarAsync<int>("""select count(*)::int from "EntityAnalysisModel" """)).Should().Be(
+                models,
                 "nothing is recreated and no demonstration copy is made on a database that has been used");
         }
 
-        private static async Task<Dictionary<string, int>> EffectiveClientVersionsAsync(SeedStateDatabase database, bool master)
+        private static async Task<Dictionary<string, int>> EffectiveClientVersionsAsync(SeedStateDatabase database,
+            bool master)
         {
             var effective = new Dictionary<string, int>();
 
@@ -122,10 +129,10 @@ namespace Jube.Test.Audit.Platform.Migrations
                 var current = new Dictionary<int, int>();
 
                 await using (var command = new NpgsqlCommand($"""
-                                 select t."Id", coalesce(t."Version", 1) from "{table}" t
-                                 join seedproof.owner o on o.table_name = '{table}' and o.id = t."Id" and o.owner = 'client'
-                                 where coalesce(t."Deleted", 0) = 0
-                                 """, connection))
+                                                              select t."Id", coalesce(t."Version", 1) from "{table}" t
+                                                              join seedproof.owner o on o.table_name = '{table}' and o.id = t."Id" and o.owner = 'client'
+                                                              where coalesce(t."Deleted", 0) = 0
+                                                              """, connection))
                 await using (var reader = await command.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
@@ -142,18 +149,18 @@ namespace Jube.Test.Audit.Platform.Migrations
                 var rows = new List<EntityApprovalRow>();
 
                 await using (var command = new NpgsqlCommand($"""
-                                 select "EntityId", "EntityVersion", "StateId", coalesce("CreatedUser", ''),
-                                        {(master ? "null::integer" : "\"RequiredApprovals\"")}
-                                 from "EntityApproval"
-                                 where "EntityApprovalKindId" = {kind} and coalesce({(master ? "0" : "\"Deleted\"")}, 0) = 0
-                                 """, connection))
+                                                              select "EntityId", "EntityVersion", "StateId", coalesce("CreatedUser", ''),
+                                                                     {(master ? "null::integer" : "\"RequiredApprovals\"")}
+                                                              from "EntityApproval"
+                                                              where "EntityApprovalKindId" = {kind} and coalesce({(master ? "0" : "\"Deleted\"")}, 0) = 0
+                                                              """, connection))
                 await using (var reader = await command.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
                     {
                         rows.Add(new EntityApprovalRow(reader.GetInt32(0), reader.GetInt32(1),
                             (EntityApprovalState)reader.GetInt32(2), reader.GetString(3), string.Empty, string.Empty,
-                            reader.IsDBNull(4) ? null : reader.GetInt32(4)));
+                            (await reader.IsDBNullAsync(4)) ? null : reader.GetInt32(4)));
                     }
                 }
 

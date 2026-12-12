@@ -43,42 +43,6 @@ namespace Jube.Engine.Exhaustive.Preparation
 
             var remove = new List<int>();
 
-            void RemoveExcess(double classValue, int currentCount)
-            {
-                var removeCount = currentCount - targetPerClass;
-
-                if (removeCount <= 0)
-                {
-                    return;
-                }
-
-                if (log.IsInfoEnabled)
-                {
-                    log.Info(
-                        $"Exhaustive Training: The dataset is not symmetric and requires {removeCount} " +
-                        $"values of class {classValue} to be removed.");
-                }
-
-                while (removeCount > 0)
-                {
-                    var randomRow = seeded.Next(0, inOutputs.Length);
-
-                    if (!(Math.Abs(inOutputs[randomRow] - classValue) < 0.0001) || remove.Contains(randomRow))
-                    {
-                        continue;
-                    }
-
-                    remove.Add(randomRow);
-
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info($"Exhaustive Training: Removed Record {randomRow} from the dataset.");
-                    }
-
-                    removeCount -= 1;
-                }
-            }
-
             RemoveExcess(1, countPositive);
             RemoveExcess(0, countNegative);
 
@@ -113,6 +77,44 @@ namespace Jube.Engine.Exhaustive.Preparation
             if (log.IsInfoEnabled)
             {
                 log.Info("Exhaustive Training: Set output variables. Symmetry concluded.");
+            }
+
+            return;
+
+            void RemoveExcess(double classValue, int currentCount)
+            {
+                var removeCount = currentCount - targetPerClass;
+
+                if (removeCount <= 0)
+                {
+                    return;
+                }
+
+                if (log.IsInfoEnabled)
+                {
+                    log.Info(
+                        $"Exhaustive Training: The dataset is not symmetric and requires {removeCount} " +
+                        $"values of class {classValue} to be removed.");
+                }
+
+                while (removeCount > 0)
+                {
+                    var randomRow = seeded.Next(0, inOutputs.Length);
+
+                    if (!(Math.Abs(inOutputs[randomRow] - classValue) < 0.0001) || remove.Contains(randomRow))
+                    {
+                        continue;
+                    }
+
+                    remove.Add(randomRow);
+
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info($"Exhaustive Training: Removed Record {randomRow} from the dataset.");
+                    }
+
+                    removeCount -= 1;
+                }
             }
         }
     }

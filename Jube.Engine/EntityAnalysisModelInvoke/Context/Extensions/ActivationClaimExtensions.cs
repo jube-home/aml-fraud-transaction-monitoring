@@ -20,42 +20,47 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
     public static class ActivationClaimExtensions
     {
-        public static async Task<bool> ClaimActivationAsync(this Context context,
-            ICacheActivationIdempotencyRepository repository, Guid activationRuleGuid)
+        extension(Context context)
         {
-            var claimed = await repository.CheckAndClaimIdempotencyAsync(
-                    context.EntityAnalysisModel.Instance.TenantRegistryId, context.EntityAnalysisModel.Instance.Guid,
-                    activationRuleGuid,
-                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)
-                .ConfigureAwait(false);
-
-            if (claimed)
+            public async Task<bool> ClaimActivationAsync(
+                ICacheActivationIdempotencyRepository repository, Guid activationRuleGuid)
             {
-                context.ActivationClaims.Add(new ActivationClaim(repository, activationRuleGuid));
-            }
-
-            return claimed;
-        }
-
-        public static async Task ReleaseActivationClaimsAsync(this Context context)
-        {
-            if (context.ActivationClaims.Count == 0)
-            {
-                return;
-            }
-
-            var claims = context.ActivationClaims.ToArray();
-            context.ActivationClaims.Clear();
-
-            foreach (var claim in claims)
-            {
-                await claim.Repository.ReleaseAsync(context.EntityAnalysisModel.Instance.TenantRegistryId,
-                        context.EntityAnalysisModel.Instance.Guid, claim.ActivationRuleGuid,
+                var claimed = await repository.CheckAndClaimIdempotencyAsync(
+                        context.EntityAnalysisModel.Instance.TenantRegistryId,
+                        context.EntityAnalysisModel.Instance.Guid,
+                        activationRuleGuid,
                         context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)
                     .ConfigureAwait(false);
+
+                if (claimed)
+                {
+                    context.ActivationClaims.Add(new ActivationClaim(repository, activationRuleGuid));
+                }
+
+                return claimed;
             }
 
-            context.TraceLog($"has released {claims.Length} activation claim(s) as the invocation did not complete.");
+            public async Task ReleaseActivationClaimsAsync()
+            {
+                if (context.ActivationClaims.Count == 0)
+                {
+                    return;
+                }
+
+                var claims = context.ActivationClaims.ToArray();
+                context.ActivationClaims.Clear();
+
+                foreach (var claim in claims)
+                {
+                    await claim.Repository.ReleaseAsync(context.EntityAnalysisModel.Instance.TenantRegistryId,
+                            context.EntityAnalysisModel.Instance.Guid, claim.ActivationRuleGuid,
+                            context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)
+                        .ConfigureAwait(false);
+                }
+
+                context.TraceLog(
+                    $"has released {claims.Length} activation claim(s) as the invocation did not complete.");
+            }
         }
     }
 }

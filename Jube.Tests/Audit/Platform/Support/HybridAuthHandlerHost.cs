@@ -43,7 +43,7 @@ namespace Jube.Test.Audit.Platform.Support
         {
             this.environment = environment;
             this.log = log;
-            this.loader = loader ?? DefaultLoader;
+            this.loader = loader ?? DefaultLoaderAsync;
 
             var cacheService = TestCacheService.Create(out var resp);
             repository = new CacheUserRegistryApiKeyRepository(resp, TestLog.NoOp);
@@ -51,7 +51,7 @@ namespace Jube.Test.Audit.Platform.Support
             tokens = new Jube.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
         }
 
-        private static Task<InvokeUserState> DefaultLoader(string user)
+        private static Task<InvokeUserState> DefaultLoaderAsync(string user)
         {
             return Task.FromResult(new InvokeUserState(false, true, new HashSet<int>(), new List<int>()));
         }

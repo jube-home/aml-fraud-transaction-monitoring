@@ -15,80 +15,114 @@ namespace Jube.Dictionary.Extensions
 {
     public static partial class Extensions
     {
-        extension(Flow<string?> flow)
+        [Description(
+            "True when: one of the listed strings, case sensitive. Decides matched if so; otherwise continues.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> MatchIn(this Flow<string?> flow,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
         {
-            [Description("True when: one of the listed strings, case sensitive. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return flow.IsDecided
-                    ? flow
-                    : flow.Apply(FlowKind.Match, FlowPredicates.StringIn(flow.Value, values));
-            }
-
-            [Description("True when: one of the listed strings, case sensitive. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return flow.IsDecided
-                    ? flow
-                    : flow.Apply(FlowKind.Reject, FlowPredicates.StringIn(flow.Value, values));
-            }
-
-            [Description("True when: one of the listed strings, case sensitive. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return flow.IsDecided
-                    ? flow
-                    : flow.Apply(FlowKind.Break, FlowPredicates.StringIn(flow.Value, values));
-            }
-
-            [Description("True when: one of the listed strings, case sensitive. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return flow.IsDecided
-                    ? flow
-                    : flow.Apply(FlowKind.Require, FlowPredicates.StringIn(flow.Value, values));
-            }
-
-            [Description("True when: one of the listed strings, case sensitive. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return flow.IsDecided
-                    ? flow
-                    : flow.Apply(FlowKind.Ensure, FlowPredicates.StringIn(flow.Value, values));
-            }
+            return flow.IsDecided
+                ? flow
+                : flow.Apply(FlowKind.Match, FlowPredicates.StringIn(flow.Value, values));
         }
 
-        extension(string? value)
+        [Description(
+            "True when: one of the listed strings, case sensitive. Decides rejected if so; otherwise continues.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> RejectIn(this Flow<string?> flow,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
         {
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Decides matched if so; otherwise continues.")]
-            public Flow<string?> MatchIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return value.Start().MatchIn(values);
-            }
+            return flow.IsDecided
+                ? flow
+                : flow.Apply(FlowKind.Reject, FlowPredicates.StringIn(flow.Value, values));
+        }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Decides rejected if so; otherwise continues.")]
-            public Flow<string?> RejectIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return value.Start().RejectIn(values);
-            }
+        [Description(
+            "True when: one of the listed strings, case sensitive. Decides broken if so; otherwise continues.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> BreakIn(this Flow<string?> flow,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return flow.IsDecided
+                ? flow
+                : flow.Apply(FlowKind.Break, FlowPredicates.StringIn(flow.Value, values));
+        }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Decides broken if so; otherwise continues.")]
-            public Flow<string?> BreakIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return value.Start().BreakIn(values);
-            }
+        [Description(
+            "True when: one of the listed strings, case sensitive. Continues if so; otherwise decides rejected.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> RequireIn(this Flow<string?> flow,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return flow.IsDecided
+                ? flow
+                : flow.Apply(FlowKind.Require, FlowPredicates.StringIn(flow.Value, values));
+        }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Continues if so; otherwise decides rejected.")]
-            public Flow<string?> RequireIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return value.Start().RequireIn(values);
-            }
+        [Description(
+            "True when: one of the listed strings, case sensitive. Continues if so; otherwise decides broken.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> EnsureIn(this Flow<string?> flow,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return flow.IsDecided
+                ? flow
+                : flow.Apply(FlowKind.Ensure, FlowPredicates.StringIn(flow.Value, values));
+        }
 
-            [Description("Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Continues if so; otherwise decides broken.")]
-            public Flow<string?> EnsureIn([Description("The value list to compare with the object.")] params string[] values)
-            {
-                return value.Start().EnsureIn(values);
-            }
+        [Description(
+            "Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Decides matched if so; otherwise continues.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> MatchIn(this string? value,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return value.Start().MatchIn(values);
+        }
+
+        [Description(
+            "Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Decides rejected if so; otherwise continues.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> RejectIn(this string? value,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return value.Start().RejectIn(values);
+        }
+
+        [Description(
+            "Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Decides broken if so; otherwise continues.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> BreakIn(this string? value,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return value.Start().BreakIn(values);
+        }
+
+        [Description(
+            "Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Continues if so; otherwise decides rejected.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> RequireIn(this string? value,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return value.Start().RequireIn(values);
+        }
+
+        [Description(
+            "Begins a pipeline from the value. True when: one of the listed strings, case sensitive. Continues if so; otherwise decides broken.")]
+        // ReSharper disable once ConvertToExtensionBlock
+        public static Flow<string?> EnsureIn(this string? value,
+            [Description("The value list to compare with the object.")]
+            params string[] values)
+        {
+            return value.Start().EnsureIn(values);
         }
     }
 }

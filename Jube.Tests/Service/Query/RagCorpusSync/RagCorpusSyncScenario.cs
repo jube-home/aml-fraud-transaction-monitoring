@@ -37,7 +37,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
         public string Schema { get; }
 
-        public string ConnectionString => fx.ConnectionString.TrimEnd(';') + $";Search Path={Schema},jube,public;Pooling=false";
+        public string ConnectionString =>
+            fx.ConnectionString.TrimEnd(';') + $";Search Path={Schema},jube,public;Pooling=false";
 
         public string ApplicationConnectionString =>
             fx.ApplicationConnectionString.TrimEnd(';') + $";Search Path={Schema},jube,public;Pooling=false";
@@ -53,21 +54,23 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             var scenario = new RagCorpusSyncScenario(fx);
 
             await scenario.NonQueryAsync($"""
-                CREATE SCHEMA "{scenario.Schema}";
-                CREATE TABLE "{scenario.Schema}"."AskJoobyRagChunk" (LIKE "AskJoobyRagChunk" INCLUDING ALL);
-                CREATE TABLE "{scenario.Schema}"."RagHash" (LIKE "RagHash" INCLUDING ALL);
-                """);
+                                          CREATE SCHEMA "{scenario.Schema}";
+                                          CREATE TABLE "{scenario.Schema}"."AskJoobyRagChunk" (LIKE "AskJoobyRagChunk" INCLUDING ALL);
+                                          CREATE TABLE "{scenario.Schema}"."RagHash" (LIKE "RagHash" INCLUDING ALL);
+                                          """);
 
             if (fx.RunsAsRestrictedApplicationRole)
             {
                 var match = System.Text.RegularExpressions.Regex.Match(fx.ApplicationConnectionString, @"role=(\w+)");
-                var role = match.Success ? match.Groups[1].Value : new NpgsqlConnectionStringBuilder(fx.ApplicationConnectionString).Username;
+                var role = match.Success
+                    ? match.Groups[1].Value
+                    : new NpgsqlConnectionStringBuilder(fx.ApplicationConnectionString).Username;
 
                 await scenario.NonQueryAsync($"""
-                    GRANT USAGE ON SCHEMA "{scenario.Schema}" TO "{role}";
-                    GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA "{scenario.Schema}" TO "{role}";
-                    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "{scenario.Schema}" TO "{role}";
-                    """);
+                                              GRANT USAGE ON SCHEMA "{scenario.Schema}" TO "{role}";
+                                              GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA "{scenario.Schema}" TO "{role}";
+                                              GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "{scenario.Schema}" TO "{role}";
+                                              """);
             }
 
             return scenario;
@@ -100,30 +103,30 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             await connection.OpenAsync();
 
             await using var command = new NpgsqlCommand($"""
-                SELECT "Hash", "ParentHash", "SourceFile", "StartLine", "EndLine", "Deleted", "DeletedUser",
-                       "Embedding"::text, xmin::text::bigint, "QualifiedName", "RoutingDomainId", "SourceRoute",
-                       "SourceHash", "RagHashId"
-                FROM "{Schema}"."AskJoobyRagChunk"
-                """, connection);
+                                                         SELECT "Hash", "ParentHash", "SourceFile", "StartLine", "EndLine", "Deleted", "DeletedUser",
+                                                                "Embedding"::text, xmin::text::bigint, "QualifiedName", "RoutingDomainId", "SourceRoute",
+                                                                "SourceHash", "RagHashId"
+                                                         FROM "{Schema}"."AskJoobyRagChunk"
+                                                         """, connection);
 
             await using var reader = await command.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
             {
                 rows[reader.GetString(0)] = new RagChunkRow(reader.GetString(0),
-                    reader.IsDBNull(1) ? null : reader.GetString(1),
-                    reader.IsDBNull(2) ? null : reader.GetString(2),
-                    reader.IsDBNull(3) ? null : reader.GetInt32(3),
-                    reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                    await reader.IsDBNullAsync(1) ? null : reader.GetString(1),
+                    await reader.IsDBNullAsync(2) ? null : reader.GetString(2),
+                    await reader.IsDBNullAsync(3) ? null : reader.GetInt32(3),
+                    await reader.IsDBNullAsync(4) ? null : reader.GetInt32(4),
                     reader.GetInt16(5),
-                    reader.IsDBNull(6) ? null : reader.GetString(6),
-                    reader.IsDBNull(7) ? null : reader.GetString(7),
+                    await reader.IsDBNullAsync(6) ? null : reader.GetString(6),
+                    await reader.IsDBNullAsync(7) ? null : reader.GetString(7),
                     reader.GetInt64(8),
-                    reader.IsDBNull(9) ? null : reader.GetString(9),
-                    reader.IsDBNull(10) ? null : reader.GetInt16(10),
-                    reader.IsDBNull(11) ? null : reader.GetString(11),
-                    reader.IsDBNull(12) ? null : reader.GetString(12),
-                    reader.IsDBNull(13) ? null : reader.GetInt32(13));
+                    await reader.IsDBNullAsync(9) ? null : reader.GetString(9),
+                    await reader.IsDBNullAsync(10) ? null : reader.GetInt16(10),
+                    await reader.IsDBNullAsync(11) ? null : reader.GetString(11),
+                    await reader.IsDBNullAsync(12) ? null : reader.GetString(12),
+                    await reader.IsDBNullAsync(13) ? null : reader.GetInt32(13));
             }
 
             return rows;
@@ -136,9 +139,9 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             return dbContext.RagHash.OrderBy(o => o.Id).ToList();
         }
 
-        public async Task<long> RunXminAsync(int id)
+        public Task<long> RunXminAsync(int id)
         {
-            return await ScalarAsync<long>($"""SELECT xmin::text::bigint FROM "{Schema}"."RagHash" WHERE "Id" = {id}""");
+            return ScalarAsync<long>($"""SELECT xmin::text::bigint FROM "{Schema}"."RagHash" WHERE "Id" = {id}""");
         }
 
         public async Task SeedAsync(string hash, string content, string? parent, string source, int start, int end,
@@ -149,12 +152,12 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             await connection.OpenAsync();
 
             await using var command = new NpgsqlCommand($"""
-                INSERT INTO "{Schema}"."AskJoobyRagChunk"
-                    ("Hash", "ParentHash", "CategoryId", "KindId", "SourceFile", "StartLine", "EndLine", "QualifiedName",
-                     "Content", "Embedding", "CreatedDate", "Deleted", "RoutingDomainId", "SourceRoute", "SourceHash")
-                VALUES (@hash, @parent, 1, 3, @source, @start, @end, @name, @content, @embedding::halfvec,
-                        now() at time zone 'utc', @deleted, @domain, @route, @sourceHash)
-                """, connection);
+                                                         INSERT INTO "{Schema}"."AskJoobyRagChunk"
+                                                             ("Hash", "ParentHash", "CategoryId", "KindId", "SourceFile", "StartLine", "EndLine", "QualifiedName",
+                                                              "Content", "Embedding", "CreatedDate", "Deleted", "RoutingDomainId", "SourceRoute", "SourceHash")
+                                                         VALUES (@hash, @parent, 1, 3, @source, @start, @end, @name, @content, @embedding::halfvec,
+                                                                 now() at time zone 'utc', @deleted, @domain, @route, @sourceHash)
+                                                         """, connection);
 
             command.Parameters.AddWithValue("hash", hash);
             command.Parameters.AddWithValue("parent", (object?)parent ?? DBNull.Value);

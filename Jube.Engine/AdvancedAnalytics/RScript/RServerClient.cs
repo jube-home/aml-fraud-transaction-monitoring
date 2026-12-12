@@ -33,7 +33,11 @@ namespace Jube.Engine.AdvancedAnalytics.RScript
         private readonly Uri baseUri;
         private readonly bool ownsHttpClient;
         private readonly HttpClient httpClient;
-        private static readonly ConcurrentDictionary<(string Url, int MaxConnections, bool ValidateSsl, int Timeout), RServerClient> Shared = new();
+
+        private static readonly
+            ConcurrentDictionary<(string Url, int MaxConnections, bool ValidateSsl, int Timeout), RServerClient>
+            shared = new();
+
         private bool disposed;
         private bool isShared;
 
@@ -78,6 +82,8 @@ namespace Jube.Engine.AdvancedAnalytics.RScript
             {
                 httpClient.Dispose();
             }
+
+            GC.SuppressFinalize(this);
         }
 
         public static RServerClient FromSettings(Func<string, string> appSettings)
@@ -95,7 +101,7 @@ namespace Jube.Engine.AdvancedAnalytics.RScript
                 ? parsedTimeout
                 : 330000;
 
-            return Shared.GetOrAdd((url, maxConnections, validateSsl, timeout),
+            return shared.GetOrAdd((url, maxConnections, validateSsl, timeout),
                 key => new RServerClient(key.Url, key.MaxConnections, key.ValidateSsl, key.Timeout)
                     { isShared = true });
         }

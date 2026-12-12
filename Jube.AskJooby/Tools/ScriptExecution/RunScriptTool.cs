@@ -23,7 +23,9 @@ namespace Jube.AskJooby.Tools.ScriptExecution
         [Description(
             "Reads the liveness, version and current script-safety rules (size limit, nesting depth limit, forbidden functions) of the sandboxed R execution server. " +
             "Use it to confirm the server is reachable and to learn its real, current limits before writing a script against it.")]
+#pragma warning disable VSTHRD200
         public async Task<string> CheckRServerHealth(CancellationToken cancellationToken = default)
+#pragma warning restore VSTHRD200
         {
             RServerHealthResult health;
 
@@ -58,7 +60,9 @@ namespace Jube.AskJooby.Tools.ScriptExecution
 
         [Description(
             "Lists every package already installed on the sandboxed R execution server, so a script can be written around what is actually available with library(<name>) rather than discovering a missing package only when it is run.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ListRPackages(CancellationToken cancellationToken = default)
+#pragma warning restore VSTHRD200
         {
             RServerPackagesResult packages;
 
@@ -85,7 +89,9 @@ namespace Jube.AskJooby.Tools.ScriptExecution
             "CALL THIS BEFORE RunScript, always: RunScript validates the script itself and refuses one that fails, so a script you have not already fixed here only costs a round trip. Findings are authoritative: fix exactly what each names and validate again until it is clean. " +
             "Checks an R script's shape, syntax and use of disallowed functions without running it, plus non-blocking style feedback. " +
             "This is cheap and meant to be called repeatedly in a validate-then-fix loop, the same way a compiler error would be read and corrected, before ever running the script.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ValidateRScript(
+#pragma warning restore VSTHRD200
             [Description("The R source to check.")]
             string script,
             CancellationToken cancellationToken = default)
@@ -123,7 +129,9 @@ namespace Jube.AskJooby.Tools.ScriptExecution
             "If any dataframe pointer cannot be resolved, nothing runs and you get a single generic error -- it does not say whether the pointer was wrong, expired, or never yours. " +
             "The sandbox has no graphics device of any kind: a script that calls a plotting function, or opens a png/pdf/svg device itself, fails on that call rather than on the fit that came before it. Never write a script that plots -- print a tree, a table or a summary as text instead, because no image this produces can ever reach the caller. " +
             "The result carries whether it succeeded, the complete console output, any warnings, how long it took, the R version it ran on, the structured result extracted from between its result markers when the script printed one, and, on failure, the error and whether it was a timeout.")]
+#pragma warning disable VSTHRD200
         public async Task<string> RunScript(
+#pragma warning restore VSTHRD200
             [Description("The R source to run.")] string script,
             [Description(
                 "Wall-clock and CPU limit for the run in seconds, from 1 to 300, enforced by the R server itself. Leave empty to use the R server's own default.")]

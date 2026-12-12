@@ -67,7 +67,7 @@ namespace Jube.Engine.Observability
 
             var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
 
-            Apply(rows.Select(row => row.Name).ToList());
+            Apply([.. rows.Select(row => row.Name)]);
         }
 
         public async Task StartAsync(CancellationToken token)

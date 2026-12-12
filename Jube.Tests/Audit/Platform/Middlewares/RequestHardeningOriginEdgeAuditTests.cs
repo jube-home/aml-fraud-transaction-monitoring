@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Middlewares;
@@ -55,13 +54,13 @@ namespace Jube.Test.Audit.Platform.Middlewares
         [InlineData("Origin", "https://app.test:443", true)]
         [InlineData("Origin", "ftp://app.test", false)]
         [InlineData("Referer", "not a url", false)]
-        public async Task TheOriginMustMatchTheRequestAuthorityExactly(string header, string value, bool allowed)
+        public async Task TheOriginMustMatchTheRequestAuthorityExactlyAsync(string header, string value, bool allowed)
         {
             (await PassedAsync(header, value)).Should().Be(allowed);
         }
 
         [Fact]
-        public async Task WhenSecFetchSiteIsPresentItAloneDecidesEvenWithAMatchingOrigin()
+        public async Task WhenSecFetchSiteIsPresentItAloneDecidesEvenWithAMatchingOriginAsync()
         {
             (await PassedAsync("Origin", "https://app.test", "cross-site")).Should().BeFalse();
         }

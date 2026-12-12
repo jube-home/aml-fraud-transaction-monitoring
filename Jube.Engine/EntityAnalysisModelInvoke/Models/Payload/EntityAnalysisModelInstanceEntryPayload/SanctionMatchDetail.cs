@@ -19,18 +19,14 @@
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload
 {
     using MessagePack;
+
     [MessagePackObject]
     public class SanctionMatchDetail
     {
-        [Key(0)]
-        public int Id { get; set; }
-        [Key(1)]
-        public int Source { get; set; }
-        [Key(2)]
-        public string Reference { get; set; }
-        [Key(3)]
-        public string Value { get; set; }
-        [Key(4)]
-        public int Distance { get; set; }
+        [Key(0)] public int Id { get; set; }
+        [Key(1)] public int Source { get; set; }
+        [Key(2)] public string Reference { get; set; }
+        [Key(3)] public string Value { get; set; }
+        [Key(4)] public int Distance { get; set; }
     }
 }

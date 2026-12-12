@@ -35,11 +35,11 @@ namespace Jube.Test.Cache.Orchestrator
             TimeSpan? attemptTimeout = null)
         {
             return new RespWritablePrimaryWait(_ => write(Interlocked.Increment(ref writes)), _ =>
-                {
-                    Interlocked.Increment(ref reconfigures);
+            {
+                Interlocked.Increment(ref reconfigures);
 
-                    return Task.CompletedTask;
-                }, log, brief, logInterval ?? TimeSpan.FromHours(1), attemptTimeout);
+                return Task.CompletedTask;
+            }, log, brief, logInterval ?? TimeSpan.FromHours(1), attemptTimeout);
         }
 
         [Fact]
@@ -116,7 +116,11 @@ namespace Jube.Test.Cache.Orchestrator
             {
                 if (attempt == 3)
                 {
+#pragma warning disable AsyncFixer02
+#pragma warning disable VSTHRD103
                     stopping.Cancel();
+#pragma warning restore VSTHRD103
+#pragma warning restore AsyncFixer02
                 }
 
                 return Task.FromException(new InvalidOperationException());

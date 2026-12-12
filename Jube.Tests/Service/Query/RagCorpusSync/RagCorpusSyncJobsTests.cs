@@ -31,7 +31,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
     [Collection("Database")]
     public sealed class RagCorpusSyncJobsTests(DatabaseFixture fx)
     {
-        private static async Task RunToEndAsync(RagCorpusSyncScenario scenario, string directory, bool enabled,
+        private static Task RunToEndAsync(RagCorpusSyncScenario scenario, string directory, bool enabled,
             BackgroundJobRegistry registry, bool askJooby = true)
         {
             var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
@@ -50,7 +50,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             Startup.BackgroundJob(coordinator, environment, scenario.Log, "EnableRagCorpusSync",
                 "RagCorpusSyncJobs:Sync", jobs.StartAsync, CancellationToken.None, jobs.Prepare)();
 
-            await coordinator.WaitForAllAsync().WaitAsync(TimeSpan.FromSeconds(120));
+            return coordinator.WaitForAllAsync().WaitAsync(TimeSpan.FromSeconds(120));
         }
 
         [Fact]
@@ -81,7 +81,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             (await scenario.RunsAsync()).Should().BeEmpty();
             (await scenario.ChunksAsync()).Should().BeEmpty();
             registry.All.Should().BeEmpty();
-            scenario.Log.Entries.Should().ContainSingle(e => e.Level == "INFO" && e.Message.Contains("Ask Jooby is off"));
+            scenario.Log.Entries.Should()
+                .ContainSingle(e => e.Level == "INFO" && e.Message.Contains("Ask Jooby is off"));
         }
 
         [Fact]

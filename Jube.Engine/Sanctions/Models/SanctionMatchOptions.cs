@@ -13,7 +13,9 @@
 
 namespace Jube.Engine.Sanctions.Models
 {
-    public sealed record SanctionMatchOptions(byte AlgorithmId = 1, double MinimumSimilarity = 0.9,
+    public sealed record SanctionMatchOptions(
+        byte AlgorithmId = 1,
+        double MinimumSimilarity = 0.9,
         bool Transliterate = false)
     {
         public const byte Levenshtein = 1;

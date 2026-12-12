@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -54,18 +53,21 @@ namespace Jube.Engine.Observability
 
         public static int ParseDepthWarnThreshold(string setting)
         {
-            return int.TryParse(setting, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value >= 0
+            return int.TryParse(setting, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) &&
+                   value >= 0
                 ? value
                 : DefaultDepthWarnThreshold;
         }
 
         public static async Task<int> FlushAsync(DbContext dbContext, string instance, DateTime createdDate, ILog log,
-            IConnection amqpConnection, IBackgroundQueueRegistry queues, int depthWarnThreshold, CancellationToken token)
+            IConnection amqpConnection, IBackgroundQueueRegistry queues, int depthWarnThreshold,
+            CancellationToken token)
         {
-            var samples = new List<(string Name, BackgroundQueueSample Sample)>();
-
-            samples.AddRange(queues.SampleAll(log));
-            samples.AddRange(await SampleOutboxAsync(dbContext, createdDate, log, token).ConfigureAwait(false));
+            List<(string Name, BackgroundQueueSample Sample)> samples =
+            [
+                .. queues.SampleAll(log),
+                .. await SampleOutboxAsync(dbContext, createdDate, log, token).ConfigureAwait(false)
+            ];
 
             if (amqpConnection != null)
             {
@@ -176,7 +178,8 @@ namespace Jube.Engine.Observability
                     }
                     catch (Exception logFailure)
                     {
-                        Trace.TraceError($"Background queue sampler for AMQP queue {queue} failure could not be logged: {logFailure.GetType().Name}.");
+                        Trace.TraceError(
+                            $"Background queue sampler for AMQP queue {queue} failure could not be logged: {logFailure.GetType().Name}.");
                     }
                 }
                 finally
@@ -187,7 +190,8 @@ namespace Jube.Engine.Observability
                     }
                     catch (Exception disposeFailure)
                     {
-                        Trace.TraceWarning($"Background queue sampler could not dispose the channel for AMQP queue {queue}: {disposeFailure.GetType().Name}.");
+                        Trace.TraceWarning(
+                            $"Background queue sampler could not dispose the channel for AMQP queue {queue}: {disposeFailure.GetType().Name}.");
                     }
                 }
             }

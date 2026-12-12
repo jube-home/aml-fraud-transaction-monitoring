@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using MessagePack;
 
 namespace Jube.Test.Engine.Helpers.RespMessageQueueSerialization.Models
@@ -20,6 +19,6 @@ namespace Jube.Test.Engine.Helpers.RespMessageQueueSerialization.Models
     public sealed class QueuedTypeVersionOne
     {
         [Key(0)] public int Number { get; set; }
-        [Key(1)] public string Text { get; set; }
+        [Key(1)] public string Text { get; set; } = string.Empty;
     }
 }

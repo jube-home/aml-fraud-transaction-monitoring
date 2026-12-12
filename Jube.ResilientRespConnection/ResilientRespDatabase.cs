@@ -75,13 +75,17 @@ namespace Jube.ResilientRespConnection
 
         public bool KeyExists(RedisKey key, CommandFlags flags = CommandFlags.None)
         {
+#pragma warning disable VSTHRD002
             return KeyExistsAsync(key, flags).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public bool KeyRename(RedisKey key, RedisKey newKey, When when = When.Always,
             CommandFlags flags = CommandFlags.None)
         {
+#pragma warning disable VSTHRD002
             return KeyRenameAsync(key, newKey, when, flags).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public Task<bool> KeyExpireAsync(RedisKey key, TimeSpan? expiry, CommandFlags flags = CommandFlags.None)
@@ -107,12 +111,16 @@ namespace Jube.ResilientRespConnection
         public void HashSet(RedisKey key, RedisValue field, RedisValue value,
             When when = When.Always, CommandFlags flags = CommandFlags.None)
         {
+#pragma warning disable VSTHRD002
             HashSetAsync(key, field, value, when, flags).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public void HashSet(RedisKey key, HashEntry[] hashFields, CommandFlags flags = CommandFlags.None)
         {
+#pragma warning disable VSTHRD002
             HashSetAsync(key, hashFields, flags).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public Task<RedisValue> HashGetAsync(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None)
@@ -166,7 +174,9 @@ namespace Jube.ResilientRespConnection
 
         public bool HashDelete(RedisKey key, RedisValue field, CommandFlags flags = CommandFlags.None)
         {
+#pragma warning disable VSTHRD002
             return HashDeleteAsync(key, field, flags).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public Task<long> HashIncrementAsync(RedisKey key, RedisValue field, long value,
@@ -343,7 +353,9 @@ namespace Jube.ResilientRespConnection
                 return UnderlyingDatabase.HashScan(key, pattern, pageSize, cursor, pageOffset, flags);
             }
 
+#pragma warning disable VSTHRD002
             return CollectAsync().GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
 
             async Task<List<HashEntry>> CollectAsync()
             {
@@ -481,7 +493,9 @@ namespace Jube.ResilientRespConnection
         public bool StringSet(RedisKey key, RedisValue value, TimeSpan? expiry = null,
             CommandFlags flags = CommandFlags.None)
         {
+#pragma warning disable VSTHRD002
             return StringSetAsync(key, value, expiry, flags).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public Task<RedisValue> StringGetAsync(RedisKey key, CommandFlags flags = CommandFlags.None)
@@ -683,7 +697,7 @@ namespace Jube.ResilientRespConnection
                 lookup[f] = value;
             }
 
-            return [..fs.Select(f => lookup.TryGetValue(f, out var v) ? v : RedisValue.Null)];
+            return [.. fs.Select(f => lookup.TryGetValue(f, out var v) ? v : RedisValue.Null)];
         }
 
         private async Task<long> PgHashLengthAsync(RedisKey key)

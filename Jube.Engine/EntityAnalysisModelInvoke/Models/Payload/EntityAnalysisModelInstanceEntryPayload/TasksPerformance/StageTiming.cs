@@ -24,7 +24,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
     [MessagePackObject]
     public class StageTiming<TItem> : StageDuration
     {
-        [Key(1)]
-        public Dictionary<string, TItem> Items { get; set; }
+        [Key(1)] public Dictionary<string, TItem> Items { get; set; }
     }
 }

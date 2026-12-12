@@ -63,16 +63,8 @@ namespace Jube.Engine.AdvancedAnalytics.Clustering
 
             for (var c = 0; c < modes.Length; c++)
             {
-                var mismatches = 0d;
                 var mode = modes[c];
-
-                for (var j = 0; j < prepared.Length; j++)
-                {
-                    if (Math.Abs(prepared[j] - mode[j]) > 0.0001)
-                    {
-                        mismatches += 1d;
-                    }
-                }
+                var mismatches = (double)prepared.Where((t, j) => Math.Abs(t - mode[j]) > 0.0001).Count();
 
                 distances[c] = mismatches;
             }

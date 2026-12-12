@@ -40,7 +40,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(Garnet)]
         [InlineData(Redis)]
-        public async Task AStartAgainstAHealthyStoreRaisesNoWarning(RespOrchestratorTopologyKind kind)
+        public async Task AStartAgainstAHealthyStoreRaisesNoWarningAsync(RespOrchestratorTopologyKind kind)
         {
             var harness = await new RespOrchestratorHarness(kind).StartAsync(milliseconds: 20000);
 
@@ -59,7 +59,8 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(Garnet)]
         [InlineData(Redis)]
-        public async Task ThreeOrchestratorsFormATopologyAndOnlyTheLeaderCommands(RespOrchestratorTopologyKind kind)
+        public async Task ThreeOrchestratorsFormATopologyAndOnlyTheLeaderCommandsAsync(
+            RespOrchestratorTopologyKind kind)
         {
             var harness = new RespOrchestratorHarness(kind, false);
             await harness.StartAsync(milliseconds: 20000);
@@ -81,7 +82,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(Garnet)]
         [InlineData(Redis)]
-        public async Task AKilledPrimaryIsPromotedAfterTheHardWindowAndNotBefore(RespOrchestratorTopologyKind kind)
+        public async Task AKilledPrimaryIsPromotedAfterTheHardWindowAndNotBeforeAsync(RespOrchestratorTopologyKind kind)
         {
             var harness = await new RespOrchestratorHarness(kind).StartAsync();
             var killed = harness.Clock.MonotonicMilliseconds;
@@ -103,7 +104,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AFrozenPrimaryIsPromotedAfterTheSilentWindowAndNotBefore()
+        public async Task AFrozenPrimaryIsPromotedAfterTheSilentWindowAndNotBeforeAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var frozen = harness.Clock.MonotonicMilliseconds;
@@ -118,7 +119,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(Garnet)]
         [InlineData(Redis)]
-        public async Task TheLeaderDyingWithThePrimaryLeavesAFollowerToPromoteOnceAfterTheGrace(
+        public async Task TheLeaderDyingWithThePrimaryLeavesAFollowerToPromoteOnceAfterTheGraceAsync(
             RespOrchestratorTopologyKind kind)
         {
             var harness = await new RespOrchestratorHarness(kind).StartAsync();
@@ -136,7 +137,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task APartitionedLeaderIssuesNothingAndTheOthersFailOver()
+        public async Task APartitionedLeaderIssuesNothingAndTheOthersFailOverAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var leader = harness.Leader;
@@ -152,7 +153,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ALeaderCutOffFromThePrimaryAloneDoesNotFailOver()
+        public async Task ALeaderCutOffFromThePrimaryAloneDoesNotFailOverAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             harness.Cluster.Cut.Add((harness.Leader.Name, "node1"));
@@ -165,7 +166,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task OneFailedProbePublishesNothing()
+        public async Task OneFailedProbePublishesNothingAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var keys = harness.Instances.Select(instance => harness.Keys.Observer(instance.Name)).ToList();
@@ -178,11 +179,12 @@ namespace Jube.Test.Cache.Orchestrator
 
             keys.Select(key => JObject.Parse(harness.Etcd.Find(key)!.Value)["primaryReachable"]!.Value<bool>())
                 .Should().AllBeEquivalentTo(true);
-            keys.Select(key => harness.Etcd.Find(key)!.ModRevision).Should().BeEquivalentTo(before, options => options.WithStrictOrdering());
+            keys.Select(key => harness.Etcd.Find(key)!.ModRevision).Should()
+                .BeEquivalentTo(before, options => options.WithStrictOrdering());
         }
 
         [Fact]
-        public async Task AnIntentLeftByADeadActorIsCompletedOnTheSameTarget()
+        public async Task AnIntentLeftByADeadActorIsCompletedOnTheSameTargetAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             harness.Cluster.PromotionIgnored = true;
@@ -202,7 +204,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task RetriesKeepTheIntentAndTheTimeoutRunsFromTheFirstIssueThenAbortsFirst()
+        public async Task RetriesKeepTheIntentAndTheTimeoutRunsFromTheFirstIssueThenAbortsFirstAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             harness.Cluster.PromotionIgnored = true;
@@ -235,7 +237,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AnUnreadableStateIsNeverTreatedAsNoState()
+        public async Task AnUnreadableStateIsNeverTreatedAsNoStateAsync()
         {
             var harness = new RespOrchestratorHarness(formed: false);
             harness.Etcd.PutRaw(harness.Keys.State, "not json");
@@ -249,7 +251,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AStateWriteThatCommitsLateLeadsToOnePromotionOfTheSameTarget()
+        public async Task AStateWriteThatCommitsLateLeadsToOnePromotionOfTheSameTargetAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
 
@@ -272,7 +274,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ALeaseThatLapsesDuringTheIntentWriteStopsTheActorAndAnotherFinishes()
+        public async Task ALeaseThatLapsesDuringTheIntentWriteStopsTheActorAndAnotherFinishesAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var leader = harness.Leader;
@@ -288,7 +290,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AnEtcdOutageStopsEveryCommandWarnsOnceAndTheyResumeAfterwards()
+        public async Task AnEtcdOutageStopsEveryCommandWarnsOnceAndTheyResumeAfterwardsAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             _ = harness.Events;
@@ -319,7 +321,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public async Task AfterEveryInstanceRestartsTheStateIsResumedAndADeadPrimaryReplaced(bool clean)
+        public async Task AfterEveryInstanceRestartsTheStateIsResumedAndADeadPrimaryReplacedAsync(bool clean)
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
 
@@ -346,7 +348,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AFailoverShortlyAfterAnInstanceFirstSeesTheLastOneIsHeldByTheCooldownAndThenAllowed()
+        public async Task AFailoverShortlyAfterAnInstanceFirstSeesTheLastOneIsHeldByTheCooldownAndThenAllowedAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             harness.Cluster.Node(1).Killed = true;
@@ -361,7 +363,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AStalledProbeLoopLosesItsLeaseAndIsNotCountedLive()
+        public async Task AStalledProbeLoopLosesItsLeaseAndIsNotCountedLiveAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var stalled = harness.Followers.First();
@@ -384,7 +386,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TheReconfigureDelegateRunsOncePerInstancePerChangeOfPrimary()
+        public async Task TheReconfigureDelegateRunsOncePerInstancePerChangeOfPrimaryAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var before = harness.Instances.Select(instance => instance.Reconfigured).ToList();
@@ -398,7 +400,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ASentinelStopsEveryCommandWithinTheCheckInterval()
+        public async Task ASentinelStopsEveryCommandWithinTheCheckIntervalAsync()
         {
             var harness = await new RespOrchestratorHarness(Redis).StartAsync();
             harness.Cluster.ExternalManager = true;
@@ -415,7 +417,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task SwitchingOffMarksDepartedAndTheLeaderRemovesTheMarker()
+        public async Task SwitchingOffMarksDepartedAndTheLeaderRemovesTheMarkerAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var leaving = harness.Followers.First();
@@ -436,7 +438,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AFollowerCompletingAPromotionLeavesTheRosterAloneAndTheLeaderRefreshesIt()
+        public async Task AFollowerCompletingAPromotionLeavesTheRosterAloneAndTheLeaderRefreshesItAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             var leader = harness.Leader;
@@ -454,11 +456,12 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task HardeningUpdatesTheStateSoTheNextStepIsNotAnAdoption()
+        public async Task HardeningUpdatesTheStateSoTheNextStepIsNotAnAdoptionAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             _ = harness.Events;
-            var adopted = harness.Events.Count(record => record.EventTypeId == RespOrchestratorEventType.PrimaryAdopted);
+            var adopted =
+                harness.Events.Count(record => record.EventTypeId == RespOrchestratorEventType.PrimaryAdopted);
             harness.Cluster.Node(1).Generation = 0;
 
             await harness.RunAsync(8000);
@@ -470,7 +473,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AReturningRedisPrimaryIsDemotedAtOnceAndReportedOnce()
+        public async Task AReturningRedisPrimaryIsDemotedAtOnceAndReportedOnceAsync()
         {
             var harness = await new RespOrchestratorHarness(Redis).StartAsync();
             var old = harness.Cluster.Node(1);
@@ -487,7 +490,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AnIntentStampedTenMinutesAgoIsAgedFromWhenItIsFirstSeen()
+        public async Task AnIntentStampedTenMinutesAgoIsAgedFromWhenItIsFirstSeenAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync();
             harness.Cluster.PromotionIgnored = true;
@@ -512,7 +515,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AFailureSignalProbesImmediately()
+        public async Task AFailureSignalProbesImmediatelyAsync()
         {
             var harness = new RespOrchestratorHarness();
             var instance = harness.Add("app1");
@@ -536,7 +539,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task CancellingTheCoordinatorLeavesNoLeaderOrObservationAndMarksDeparted()
+        public async Task CancellingTheCoordinatorLeavesNoLeaderOrObservationAndMarksDepartedAsync()
         {
             var harness = new RespOrchestratorHarness();
             var instance = harness.Add("app1");
@@ -557,7 +560,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ASwitchedOffInstanceTouchesNoEtcdAndStartsWhenSwitchedOn()
+        public async Task ASwitchedOffInstanceTouchesNoEtcdAndStartsWhenSwitchedOnAsync()
         {
             var harness = new RespOrchestratorHarness();
             var instance = harness.Add("app1");
@@ -577,7 +580,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AChangedConnectionStringReleasesLeadershipAndAdoptsWithoutForming()
+        public async Task AChangedConnectionStringReleasesLeadershipAndAdoptsWithoutFormingAsync()
         {
             var harness = await new RespOrchestratorHarness().StartAsync(1);
             var instance = harness.Instances.Single();

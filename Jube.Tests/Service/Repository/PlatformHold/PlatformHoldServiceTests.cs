@@ -68,7 +68,7 @@ namespace Jube.Test.Service.Repository.PlatformHold
 
         private static PlatformHoldRequestDto Request(bool held, string? reason, int? version = null)
         {
-            return new PlatformHoldRequestDto { Held = held, Reason = reason, Version = version };
+            return new PlatformHoldRequestDto { Held = held, Reason = reason!, Version = version };
         }
 
         [Theory]
@@ -129,7 +129,7 @@ namespace Jube.Test.Service.Repository.PlatformHold
 
             state.Held.Should().BeFalse();
             state.Nodes.Should().Contain(n => n.Instance == nodeInstance && n.InvokeInFlight == 2
-                                                                           && n.JobsRunning == 1 && !n.Quiesced);
+                                                                         && n.JobsRunning == 1 && !n.Quiesced);
         }
 
         [Fact]
@@ -186,7 +186,7 @@ namespace Jube.Test.Service.Repository.PlatformHold
             var history = await service.ListHistoryAsync();
 
             history.Take(2).Select(h => (h.Version, h.Held, h.Reason)).Should()
-                .Equal((start + 2, false, null), (start + 1, true, "Moving Postgres"));
+                .Equal((start + 2, false, null!), (start + 1, true, "Moving Postgres"));
             history.Take(2).Should().OnlyContain(h => h.CreatedUser == fx.Seed.LandlordUser);
         }
 

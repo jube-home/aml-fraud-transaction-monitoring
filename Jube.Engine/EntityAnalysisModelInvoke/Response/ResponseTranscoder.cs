@@ -78,12 +78,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Response
 
         public static string ElementName(string name)
         {
-            if (string.IsNullOrEmpty(name))
-            {
-                return "_";
-            }
-
-            return XmlConvert.EncodeLocalName(name);
+            return string.IsNullOrEmpty(name) ? "_" : XmlConvert.EncodeLocalName(name);
         }
 
         public static string Text(string value)
@@ -122,26 +117,27 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Response
         private static JToken Load(byte[] json, FloatParseHandling floatParseHandling)
         {
             using var textReader = new StreamReader(new MemoryStream(json), Encoding.UTF8);
-            using var jsonReader = new JsonTextReader(textReader)
-            {
-                DateParseHandling = DateParseHandling.None,
-                FloatParseHandling = floatParseHandling
-            };
+            using var jsonReader = new JsonTextReader(textReader);
+            jsonReader.DateParseHandling = DateParseHandling.None;
+            jsonReader.FloatParseHandling = floatParseHandling;
 
             return JToken.Load(jsonReader);
         }
 
         private static void WriteElement(XmlWriter writer, string name, JToken token)
         {
+            // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
             switch (token.Type)
             {
                 case JTokenType.Null:
                 case JTokenType.Undefined:
-                    if (name == RootElementName)
+                    if (name != RootElementName)
                     {
-                        writer.WriteStartElement(name);
-                        writer.WriteEndElement();
+                        return;
                     }
+
+                    writer.WriteStartElement(name);
+                    writer.WriteEndElement();
 
                     return;
                 case JTokenType.Object:
@@ -199,19 +195,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Response
                 return token.ToString(Newtonsoft.Json.Formatting.None);
             }
 
-            switch (value.Value)
+            return value.Value switch
             {
-                case bool flag:
-                    return flag ? "true" : "false";
-                case string text:
-                    return text;
-                case IFormattable formattable:
-                    return formattable.ToString(null, CultureInfo.InvariantCulture);
-                case null:
-                    return string.Empty;
-                default:
-                    return Convert.ToString(value.Value, CultureInfo.InvariantCulture);
-            }
+                bool flag => flag ? "true" : "false",
+                string text => text,
+                IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+                null => string.Empty,
+                _ => Convert.ToString(value.Value, CultureInfo.InvariantCulture)
+            };
         }
     }
 }

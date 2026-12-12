@@ -31,7 +31,7 @@ namespace Jube.Dto.Repository.PlatformHold
 
         [Description("The reason given with the change.")]
         [Key(1)]
-        public string Reason { get; set; }
+        public string Reason { get; set; } = string.Empty;
 
         [Description("The number of the change.")]
         [Key(2)]
@@ -43,6 +43,6 @@ namespace Jube.Dto.Repository.PlatformHold
 
         [Description("The user who made the change.")]
         [Key(4)]
-        public string CreatedUser { get; set; }
+        public string CreatedUser { get; set; } = string.Empty;
     }
 }

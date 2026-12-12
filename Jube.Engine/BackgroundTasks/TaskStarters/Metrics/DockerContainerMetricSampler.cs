@@ -122,11 +122,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
             {
                 var value = (long?)network.Value[field];
 
-                if (value.HasValue)
+                if (!value.HasValue)
                 {
-                    total += value.Value;
-                    any = true;
+                    continue;
                 }
+
+                total += value.Value;
+                any = true;
             }
 
             return any ? total : null;
@@ -151,11 +153,13 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 
                 var value = (long?)entry["value"];
 
-                if (value.HasValue)
+                if (!value.HasValue)
                 {
-                    total += value.Value;
-                    any = true;
+                    continue;
                 }
+
+                total += value.Value;
+                any = true;
             }
 
             return any ? total : null;

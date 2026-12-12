@@ -11,10 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Engine.Sanctions.Models
 {
-    public sealed record RescreenCheck(int TenantRegistryId, int EntityAnalysisModelId, string Field, int Distance,
-        double? MaxDistanceRatio, double? MaxCoverageRatio, byte MatchAlgorithmId = 1,
-        double MinimumSimilarity = 0.9, bool Transliterate = false);
+    public sealed record RescreenCheck(
+        int TenantRegistryId,
+        int EntityAnalysisModelId,
+        string Field,
+        int Distance,
+        double? MaxDistanceRatio,
+        double? MaxCoverageRatio,
+        byte MatchAlgorithmId = 1,
+        double MinimumSimilarity = 0.9,
+        bool Transliterate = false);
 }

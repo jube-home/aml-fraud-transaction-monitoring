@@ -45,7 +45,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Case
             {
                 try
                 {
-                    await CaseProcessing.CreateAsync(dynamicEnvironment, createCase, log, jsonSerializationHelper, throwOnFailure: true, token: token).ConfigureAwait(false);
+                    await CaseProcessing.CreateAsync(dynamicEnvironment, createCase, log, jsonSerializationHelper,
+                        throwOnFailure: true, token: token).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (RespMessageQueueFailure.IsPermanent(ex))
                 {

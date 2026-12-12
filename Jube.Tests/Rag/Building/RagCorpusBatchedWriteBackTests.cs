@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,19 +29,22 @@ namespace Jube.Test.Rag.Building
             foreach (var group in chunks.GroupBy(c => c.RelativePath))
             {
                 RagCorpusWriteBack.Apply(sandbox.CorpusDirectory, group.Key,
-                    group.ToDictionary(c => c.Hash, c => (IReadOnlyList<float>)FakeEmbeddingEngine.VectorFor(c.Markdown)));
+                    group.ToDictionary(c => c.Hash,
+                        c => (IReadOnlyList<float>)FakeEmbeddingEngine.VectorFor(c.Markdown)));
             }
         }
 
         [Fact]
-        public async Task ASourceWrittenBackInSeveralBatchesAndAgainIsByteIdenticalToASingleWriteBackOfTheSameVectors()
+        public async Task
+            ASourceWrittenBackInSeveralBatchesAndAgainIsByteIdenticalToASingleWriteBackOfTheSameVectorsAsync()
         {
             using var batched = new RagCorpusSandbox();
             using var single = new RagCorpusSandbox();
 
             await batched.BuildAsync();
 
-            var targets = batched.Chunked().Where(c => c.IsMatchTarget).OrderBy(c => c.Hash, System.StringComparer.Ordinal).ToList();
+            var targets = batched.Chunked().Where(c => c.IsMatchTarget)
+                .OrderBy(c => c.Hash, System.StringComparer.Ordinal).ToList();
             var first = targets.Where((_, i) => i % 2 == 0).ToList();
             var second = targets.Where((_, i) => i % 2 == 1).ToList();
 
@@ -68,7 +70,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task WritingTheSameBatchAgainChangesNoFile()
+        public async Task WritingTheSameBatchAgainChangesNoFileAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 

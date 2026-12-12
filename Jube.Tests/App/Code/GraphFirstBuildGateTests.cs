@@ -83,7 +83,9 @@ namespace Jube.Test.App.Code
             await started.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             await stop.CancelAsync();
+#pragma warning disable VSTHRD003
             await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
         }
 
         [Fact]
@@ -122,7 +124,9 @@ namespace Jube.Test.App.Code
             gate.IsOpen.Should().BeFalse();
 
             await stop.CancelAsync();
+#pragma warning disable VSTHRD003
             await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
         }
 
         [Fact]
@@ -141,7 +145,9 @@ namespace Jube.Test.App.Code
             await started.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             await stop.CancelAsync();
+#pragma warning disable VSTHRD003
             await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
         }
     }
 }

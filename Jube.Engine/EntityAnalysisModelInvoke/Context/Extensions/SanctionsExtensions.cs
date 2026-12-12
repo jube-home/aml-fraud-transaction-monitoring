@@ -403,11 +403,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             var (maxDistanceRatio, maxCoverageRatio) = ResolveRatios(context, entityAnalysisModelSanction);
 
             var sanctionEntryReturns = new LevenshteinDistance(maxDistanceRatio, maxCoverageRatio,
-                new SanctionMatchOptions(entityAnalysisModelSanction.MatchAlgorithmId,
-                    entityAnalysisModelSanction.MinimumSimilarity, entityAnalysisModelSanction.Transliterate)).CheckMultipartString(
-                multiPartStringValue,
-                entityAnalysisModelSanction.Distance, context.EntityAnalysisModel.Dependencies.SanctionsEntries,
-                context.EntityAnalysisModel.Dependencies.SanctionsStopTokens);
+                    new SanctionMatchOptions(entityAnalysisModelSanction.MatchAlgorithmId,
+                        entityAnalysisModelSanction.MinimumSimilarity, entityAnalysisModelSanction.Transliterate))
+                .CheckMultipartString(
+                    multiPartStringValue,
+                    entityAnalysisModelSanction.Distance, context.EntityAnalysisModel.Dependencies.SanctionsEntries,
+                    context.EntityAnalysisModel.Dependencies.SanctionsStopTokens);
 
             var tenantRegistryId = context.EntityAnalysisModel.Instance.TenantRegistryId;
             var now = DateTime.UtcNow;

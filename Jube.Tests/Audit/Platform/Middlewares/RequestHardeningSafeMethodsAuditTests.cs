@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Middlewares;
@@ -30,7 +29,7 @@ namespace Jube.Test.Audit.Platform.Middlewares
         [InlineData("PUT", false)]
         [InlineData("PATCH", false)]
         [InlineData("DELETE", false)]
-        public async Task ACrossSiteCookieOnlyRequestPassesOnlyForTheSafeMethods(string method, bool passes)
+        public async Task ACrossSiteCookieOnlyRequestPassesOnlyForTheSafeMethodsAsync(string method, bool passes)
         {
             var probe = new MiddlewareProbe();
             var middleware = new RequestHardeningMiddleware(probe.Next, TestDynamicEnvironment.Create());

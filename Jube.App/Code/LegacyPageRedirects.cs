@@ -130,7 +130,7 @@ namespace Jube.App.Code
                 ["/Watcher/Activation"] = "/watcher"
             };
 
-        public static string? Resolve(PathString path, IQueryCollection query)
+        public static string Resolve(PathString path, IQueryCollection query)
         {
             if (!Targets.TryGetValue(path.Value?.TrimEnd('/') ?? string.Empty, out var target))
             {
@@ -159,7 +159,7 @@ namespace Jube.App.Code
             return target;
         }
 
-        public static bool IsLocal(string? url)
+        public static bool IsLocal(string url)
         {
             return !string.IsNullOrEmpty(url) && url[0] == '/'
                                               && (url.Length == 1 || (url[1] != '/' && url[1] != '\\'));

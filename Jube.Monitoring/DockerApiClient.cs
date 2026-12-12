@@ -162,7 +162,8 @@ namespace Jube.Monitoring
                     break;
                 }
 
-                (streamTypeByte == 2 ? stderrBytes : stdoutBytes).Write(raw, offset, length);
+                await (streamTypeByte == 2 ? stderrBytes : stdoutBytes).WriteAsync(raw.AsMemory(offset, length))
+                    .ConfigureAwait(false);
                 offset += length;
             }
 

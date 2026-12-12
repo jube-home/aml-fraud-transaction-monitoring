@@ -30,14 +30,14 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
     private const string Fingerprint = """
-        select concat_ws(',',
-            (select count(*) from "VisualisationRegistry"),
-            (select count(*) from "VisualisationRegistryParameter"),
-            (select count(*) from "VisualisationRegistryDatasource"),
-            (select count(*) from "VisualisationRegistryDatasourceSeries"),
-            (select count(*) from "VisualisationRegistryRole"),
-            (select count(*) from "SeedProvenance"))
-        """;
+                                       select concat_ws(',',
+                                           (select count(*) from "VisualisationRegistry"),
+                                           (select count(*) from "VisualisationRegistryParameter"),
+                                           (select count(*) from "VisualisationRegistryDatasource"),
+                                           (select count(*) from "VisualisationRegistryDatasourceSeries"),
+                                           (select count(*) from "VisualisationRegistryRole"),
+                                           (select count(*) from "SeedProvenance"))
+                                       """;
 
     public static TheoryData<string> Files()
     {
@@ -51,12 +51,13 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
         await using var command = new NpgsqlCommand(sql, connection);
         command.CommandTimeout = 600;
 
-        return Convert.ToString(await command.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+        return Convert.ToString(await command.ExecuteScalarAsync(),
+            System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
     }
 
     [Theory]
     [MemberData(nameof(Files))]
-    public async Task ApplyingTheProvisionSeedAgainAddsNoRowToTheLibraryTablesOrTheProvenance(string file)
+    public async Task ApplyingTheProvisionSeedAgainAddsNoRowToTheLibraryTablesOrTheProvenanceAsync(string file)
     {
         await using var connection = new NpgsqlConnection(fx.ConnectionString);
         await connection.OpenAsync();
@@ -64,7 +65,9 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
 
         var before = await TextAsync(connection, Fingerprint);
 
-        await using (var command = new NpgsqlCommand(SeedScript.ComposeProvisioningDefaultVisualisations(SeedScript.Read(file)), connection))
+        await using (var command =
+                     new NpgsqlCommand(SeedScript.ComposeProvisioningDefaultVisualisations(SeedScript.Read(file)),
+                         connection))
         {
             command.CommandTimeout = 600;
             await command.ExecuteNonQueryAsync();
@@ -76,7 +79,7 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
     }
 
     [Fact]
-    public async Task AnOperatorEditedCommandSurvivesTheSeedBeingAppliedAgain()
+    public async Task AnOperatorEditedCommandSurvivesTheSeedBeingAppliedAgainAsync()
     {
         await using var connection = new NpgsqlConnection(fx.ConnectionString);
         await connection.OpenAsync();
@@ -95,15 +98,19 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
             await edit.ExecuteNonQueryAsync();
         }
 
-        var edited = await TextAsync(connection, $"select md5(\"Command\") from \"VisualisationRegistryDatasource\" where \"Name\" = '{datasource.Name.Replace("'", "''")}' and \"VisualisationRegistryId\" in (select \"Id\" from \"VisualisationRegistry\" where \"Name\" = '{datasource.RegistryName.Replace("'", "''")}')");
+        var edited = await TextAsync(connection,
+            $"select md5(\"Command\") from \"VisualisationRegistryDatasource\" where \"Name\" = '{datasource.Name.Replace("'", "''")}' and \"VisualisationRegistryId\" in (select \"Id\" from \"VisualisationRegistry\" where \"Name\" = '{datasource.RegistryName.Replace("'", "''")}')");
 
-        await using (var command = new NpgsqlCommand(SeedScript.ComposeProvisioningDefaultVisualisations(SeedScript.Read(file)), connection))
+        await using (var command =
+                     new NpgsqlCommand(SeedScript.ComposeProvisioningDefaultVisualisations(SeedScript.Read(file)),
+                         connection))
         {
             command.CommandTimeout = 600;
             await command.ExecuteNonQueryAsync();
         }
 
-        var after = await TextAsync(connection, $"select md5(\"Command\") from \"VisualisationRegistryDatasource\" where \"Name\" = '{datasource.Name.Replace("'", "''")}' and \"VisualisationRegistryId\" in (select \"Id\" from \"VisualisationRegistry\" where \"Name\" = '{datasource.RegistryName.Replace("'", "''")}')");
+        var after = await TextAsync(connection,
+            $"select md5(\"Command\") from \"VisualisationRegistryDatasource\" where \"Name\" = '{datasource.Name.Replace("'", "''")}' and \"VisualisationRegistryId\" in (select \"Id\" from \"VisualisationRegistry\" where \"Name\" = '{datasource.RegistryName.Replace("'", "''")}')");
 
         after.Should().Be(edited);
 

@@ -25,7 +25,6 @@ using Jube.Engine.AdvancedAnalytics.Anomaly;
 using Jube.Engine.AdvancedAnalytics.Anomaly.Models;
 using Jube.Engine.AdvancedAnalytics.Regression;
 using log4net;
-using Jube.Engine.AdvancedAnalytics.Interfaces;
 using Jube.Engine.AdvancedAnalytics.Training.Exceptions;
 using Jube.Engine.AdvancedAnalytics.Training.Models;
 
@@ -49,8 +48,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         private readonly AskJoobyAnalyticsTrainedModelRepository models = new(dbContext, tenantRegistryId, userName);
         private readonly AdvancedAnalyticsTrainingRunRepository runs = new(dbContext, tenantRegistryId, userName);
 
-        private readonly IAdvancedAnalyticsTrainingTrace trace =
-            new AdvancedAnalyticsDatabaseTrainingTrace(dbContext, tenantRegistryId, userName);
+        private readonly AdvancedAnalyticsDatabaseTrainingTrace trace = new(dbContext, tenantRegistryId, userName);
 
         private readonly AdvancedAnalyticsTrainingRunVariableRepository variables = new(dbContext, tenantRegistryId,
             userName);
@@ -61,7 +59,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         public Func<double[][], int[], string[], IsolationForestAnomalyOptions, CancellationToken,
             IsolationForestAnomalyResult> Trainer { get; set; } = IsolationForestAnomalyTrainer.Train;
 
-        private IAdvancedAnalyticsTrialRecorder Recorder { get; set; } = null!;
+        private DbAdvancedAnalyticsTrialRecorder Recorder { get; set; } = null!;
 
         public async Task<AdvancedAnalyticsIsolationForestAnomalyExecutionResult> ExecuteAsync(
             AdvancedAnalyticsTrainingRun run, IsolationForestAnomalyTrainingArguments arguments, double[][] inputs,

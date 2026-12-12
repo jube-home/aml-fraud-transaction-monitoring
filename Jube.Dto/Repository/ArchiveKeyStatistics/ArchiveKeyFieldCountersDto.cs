@@ -31,17 +31,18 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
 
         [Description("The name of the tenant.")]
         [Key(1)]
-        public string TenantName { get; set; }
+        public string TenantName { get; set; } = string.Empty;
 
         [Description("The name of the model.")]
         [Key(2)]
-        public string EntityAnalysisModelName { get; set; }
+        public string EntityAnalysisModelName { get; set; } = string.Empty;
 
         [Description("The name of the field.")]
         [Key(3)]
-        public string Key { get; set; }
+        public string Key { get; set; } = string.Empty;
 
-        [Description("The status of the record: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired.")]
+        [Description(
+            "The status of the record: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired.")]
         [Key(4)]
         public int StatusId { get; set; }
 

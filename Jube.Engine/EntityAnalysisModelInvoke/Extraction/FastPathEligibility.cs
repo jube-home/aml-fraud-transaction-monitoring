@@ -43,7 +43,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 xPaths.Add(model.References.EntryXPath);
 
-                if (model.References.ReferenceDatePayloadLocationTypeId != RequestFieldExtraction.ReferenceDateFromClock)
+                if (model.References.ReferenceDatePayloadLocationTypeId !=
+                    RequestFieldExtraction.ReferenceDateFromClock)
                 {
                     xPaths.Add(model.References.ReferenceDateXpath);
                 }

@@ -122,7 +122,7 @@ namespace Jube.Service.Etcd
                 auditLog, log,
                 serviceChangeBus);
 
-            var endpoints = await new EtcdPatroniDiscovery().DiscoverEtcdEndpointsAsync(dynamicEnvironment, token)
+            var endpoints = await EtcdPatroniDiscovery.DiscoverEtcdEndpointsAsync(dynamicEnvironment, token)
                 .ConfigureAwait(false);
 
             if (endpoints.Count == 0)

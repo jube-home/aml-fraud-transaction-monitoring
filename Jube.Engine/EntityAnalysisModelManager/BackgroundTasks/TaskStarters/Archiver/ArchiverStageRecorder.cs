@@ -19,7 +19,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
     using Dto.Options;
     using Observability;
     using Observability.Models;
-
     using EntityAnalysisModel = EntityAnalysisModel.EntityAnalysisModel;
 
     public static class ArchiverStageRecorder

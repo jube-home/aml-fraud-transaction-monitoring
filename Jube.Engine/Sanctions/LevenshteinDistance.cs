@@ -24,7 +24,9 @@ using Jube.Engine.Sanctions.Models;
 
 namespace Jube.Engine.Sanctions
 {
-    public sealed class LevenshteinDistance(double? maxDistanceRatio = null, double? maxCoverageRatio = null,
+    public sealed class LevenshteinDistance(
+        double? maxDistanceRatio = null,
+        double? maxCoverageRatio = null,
         SanctionMatchOptions options = null)
     {
         public const double DefaultMaxDistanceRatio = 0.3;
@@ -38,12 +40,13 @@ namespace Jube.Engine.Sanctions
         {
             var sanctionsEntriesReturn = new ConcurrentDictionary<int, SanctionEntryReturn>();
 
-            if (string.IsNullOrWhiteSpace(multiPartString) || sanctionsEntries.Count == 0)
+            if (string.IsNullOrWhiteSpace(multiPartString) || sanctionsEntries.IsEmpty)
             {
                 return [];
             }
 
-            var inputTokens = Tokenize(effectiveOptions.Transliterate ? multiPartString.TransliterateToLatin() : multiPartString,
+            var inputTokens = Tokenize(
+                effectiveOptions.Transliterate ? multiPartString.TransliterateToLatin() : multiPartString,
                 stopTokens);
 
             if (inputTokens.Length == 0)
@@ -57,7 +60,7 @@ namespace Jube.Engine.Sanctions
 
                 var entryTokens = stopTokens.IsEmpty
                     ? sourceTokens
-                    : sourceTokens.Where(t => !stopTokens.ContainsKey(t)).ToArray();
+                    : [.. sourceTokens.Where(t => !stopTokens.ContainsKey(t))];
 
                 if (entryTokens.Length == 0)
                 {
@@ -168,6 +171,7 @@ namespace Jube.Engine.Sanctions
                     {
                         var similarity = FuzzyScorers.JaroWinkler(inputToken, entryTokens[i]);
 
+                        // ReSharper disable once CompareOfFloatsByEqualityOperator
                         if (similarity > bestSimilarity || (similarity == bestSimilarity && distance < bestDistance))
                         {
                             bestSimilarity = similarity;
@@ -178,11 +182,13 @@ namespace Jube.Engine.Sanctions
                         continue;
                     }
 
-                    if (distance < bestDistance)
+                    if (distance >= bestDistance)
                     {
-                        bestDistance = distance;
-                        bestIndex = i;
+                        continue;
                     }
+
+                    bestDistance = distance;
+                    bestIndex = i;
                 }
 
                 if (bestIndex == -1)

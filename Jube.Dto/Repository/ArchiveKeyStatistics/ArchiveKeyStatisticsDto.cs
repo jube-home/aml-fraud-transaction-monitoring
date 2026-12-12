@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ArchiveKeyStatistics
 {
-    [Description("The state of the Archive Keys across the platform, read from the database catalogue without reading the keys themselves: table and index sizes, findings, an estimate of the keys per name and the exact counts of the last build of each field. Landlord only.")]
+    [Description(
+        "The state of the Archive Keys across the platform, read from the database catalogue without reading the keys themselves: table and index sizes, findings, an estimate of the keys per name and the exact counts of the last build of each field. Landlord only.")]
     [MessagePackObject]
     public class ArchiveKeyStatisticsDto
     {
@@ -37,24 +38,28 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
         [Key(2)]
         public ArchiveKeyTableStatisticsDto? ArchiveTable { get; set; }
 
-        [Description("The estimated number of keys per archived transaction: the estimated rows of the Archive Keys over the estimated rows of the archive.")]
+        [Description(
+            "The estimated number of keys per archived transaction: the estimated rows of the Archive Keys over the estimated rows of the archive.")]
         [Key(3)]
         public double KeysPerArchivedTransaction { get; set; }
 
         [Description("The indexes on the Archive Keys table.")]
         [Key(4)]
-        public List<ArchiveKeyIndexStatisticsDto> Indexes { get; set; }
+        public List<ArchiveKeyIndexStatisticsDto> Indexes { get; set; } = [];
 
-        [Description("What was found, most pressing first, each with a code, a severity, a sentence, what it means and what to do. Empty when nothing was found.")]
+        [Description(
+            "What was found, most pressing first, each with a code, a severity, a sentence, what it means and what to do. Empty when nothing was found.")]
         [Key(5)]
-        public List<ArchiveKeyFindingDto> Findings { get; set; }
+        public List<ArchiveKeyFindingDto> Findings { get; set; } = [];
 
-        [Description("The estimated rows for the most common key names across every tenant, from the database statistics, not counted.")]
+        [Description(
+            "The estimated rows for the most common key names across every tenant, from the database statistics, not counted.")]
         [Key(6)]
-        public List<ArchiveKeyKeyEstimateDto> KeyEstimates { get; set; }
+        public List<ArchiveKeyKeyEstimateDto> KeyEstimates { get; set; } = [];
 
-        [Description("The exact counts the last build of each field stored, with the archived record and date they are true as of.")]
+        [Description(
+            "The exact counts the last build of each field stored, with the archived record and date they are true as of.")]
         [Key(7)]
-        public List<ArchiveKeyFieldCountersDto> Fields { get; set; }
+        public List<ArchiveKeyFieldCountersDto> Fields { get; set; } = [];
     }
 }

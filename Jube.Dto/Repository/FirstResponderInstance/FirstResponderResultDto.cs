@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.FirstResponderInstance
 {
-    [Description("One check that matched in a run of the first responder report: the value it reduced to and the threshold it was compared with.")]
+    [Description(
+        "One check that matched in a run of the first responder report: the value it reduced to and the threshold it was compared with.")]
     [MessagePackObject]
     public class FirstResponderResultDto
     {
@@ -31,17 +32,18 @@ namespace Jube.Dto.Repository.FirstResponderInstance
 
         [Description("The stable key of the check.")]
         [Key(1)]
-        public string CheckKey { get; set; }
+        public string CheckKey { get; set; } = string.Empty;
 
         [Description("What the match means, in a few words.")]
         [Key(2)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         [Description("How the value is worked out and why crossing the threshold matters.")]
         [Key(3)]
-        public string Meaning { get; set; }
+        public string Meaning { get; set; } = string.Empty;
 
-        [Description("The family of the check: 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby, 17 Baseline.")]
+        [Description(
+            "The family of the check: 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby, 17 Baseline.")]
         [Key(4)]
         public int FamilyId { get; set; }
 
@@ -49,7 +51,8 @@ namespace Jube.Dto.Repository.FirstResponderInstance
         [Key(5)]
         public int SeverityId { get; set; }
 
-        [Description("What the value is about: a node, a model, a queue, a job, a server or a container. Empty when it is about the platform as a whole.")]
+        [Description(
+            "What the value is about: a node, a model, a queue, a job, a server or a container. Empty when it is about the platform as a whole.")]
         [Key(6)]
         public string? Subject { get; set; }
 
@@ -89,11 +92,13 @@ namespace Jube.Dto.Repository.FirstResponderInstance
         [Key(15)]
         public DateTime CreatedDate { get; set; }
 
-        [Description("The value the same check reduced to for the same subject over the contrast window. Empty when there was nothing to evaluate there.")]
+        [Description(
+            "The value the same check reduced to for the same subject over the contrast window. Empty when there was nothing to evaluate there.")]
         [Key(16)]
         public double? ContrastValue { get; set; }
 
-        [Description("True when the contrast value also crossed the threshold, so the match is ongoing; false when it did not, so the match is new; empty when there is no contrast value.")]
+        [Description(
+            "True when the contrast value also crossed the threshold, so the match is ongoing; false when it did not, so the match is new; empty when there is no contrast value.")]
         [Key(17)]
         public bool? ContrastMatched { get; set; }
     }

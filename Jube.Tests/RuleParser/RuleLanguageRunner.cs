@@ -25,22 +25,24 @@ namespace Jube.Test.RuleParser
 {
     internal static class RuleLanguageRunner
     {
-        public static RuleParseResult Parse(string text, int type, RuleParseEnvironmentDto environment = null)
+        public static RuleParseResult Parse(string text, int type, RuleParseEnvironmentDto? environment = null)
         {
             return RuleParse.Execute(text, type, environment ?? RuleLanguageEnvironment.Create(), TestLog.NoOp,
                 RuleParse.DefaultReferences());
         }
 
         public static RuleParseResult ParseForEngine(string text, int type,
-            RuleParseEnvironmentDto environment = null)
+            RuleParseEnvironmentDto? environment = null)
         {
             return RuleParse.Execute(text, type, environment ?? RuleLanguageEnvironment.Create(), TestLog.NoOp,
                 RuleParse.EngineReferences(type), engineWrap: true);
         }
 
+#pragma warning disable AsyncFixer01
         public static async Task<RuleRunResult> RunAsync(string text, int type,
-            IReadOnlyDictionary<string, string> values, Dictionary<string, List<string>> lists = null,
-            RuleParseEnvironmentDto environment = null)
+#pragma warning restore AsyncFixer01
+            IReadOnlyDictionary<string, string> values, Dictionary<string, List<string>>? lists = null,
+            RuleParseEnvironmentDto? environment = null)
         {
             environment ??= RuleLanguageEnvironment.Create();
 

@@ -47,14 +47,14 @@ namespace Jube.Test.DefaultTemplates.Process
             var tenant = await scenario.NewTenantAsync();
 
             await scenario.ProvisionAsync(tenant);
-            var before = await Snapshot(tenant);
+            var before = await SnapshotAsync(tenant);
 
             var outcome = await scenario.ResetAsync(tenant);
 
             outcome.GetProperty("copied").GetInt32().Should().Be(0);
             outcome.GetProperty("replaced").GetInt32().Should().Be(0);
             outcome.GetProperty("kept").GetArrayLength().Should().Be(0);
-            (await Snapshot(tenant)).Should().Be(before);
+            (await SnapshotAsync(tenant)).Should().Be(before);
         }
 
         [Fact]
@@ -134,7 +134,8 @@ namespace Jube.Test.DefaultTemplates.Process
             await scenario.ExecuteAsync("""
                                         UPDATE "ProcessDefinitionVersion" SET "StatusId" = 7, "DecisionReason" = @reason
                                         WHERE "ProcessDefinitionId" = (SELECT "Id" FROM "ProcessDefinition" WHERE "TenantRegistryId" = @tenant AND "DefinitionKey" = @key AND "Deleted" = 0)
-                                        """, ("tenant", tenant), ("key", Key), ("reason", ProcessCatalogueReconciler.HashMismatchReason));
+                                        """, ("tenant", tenant), ("key", Key),
+                ("reason", ProcessCatalogueReconciler.HashMismatchReason));
 
             var outcome = await scenario.ResetAsync(tenant);
 
@@ -185,11 +186,11 @@ namespace Jube.Test.DefaultTemplates.Process
                                         """, ("tenant", tenant));
 
             await scenario.ProvisionAsync(tenant);
-            var before = await Authored(tenant);
+            var before = await AuthoredAsync(tenant);
 
             await scenario.ResetAsync(tenant);
 
-            (await Authored(tenant)).Should().Be(before);
+            (await AuthoredAsync(tenant)).Should().Be(before);
         }
 
         [Fact]
@@ -205,14 +206,14 @@ namespace Jube.Test.DefaultTemplates.Process
                                             now() at time zone 'utc', 'zz-default-process-author', 0)
                                         """, ("tenant", tenant));
 
-            var before = await Wiring(tenant);
+            var before = await WiringAsync(tenant);
 
             await scenario.ExecuteAsync(
                 "UPDATE \"ProcessDefinitionVersion\" SET \"ContentHash\" = 'old' WHERE \"ProcessDefinitionId\" IN (SELECT \"Id\" FROM \"ProcessDefinition\" WHERE \"TenantRegistryId\" = @tenant)",
                 ("tenant", tenant));
             await scenario.ResetAsync(tenant);
 
-            (await Wiring(tenant)).Should().Be(before);
+            (await WiringAsync(tenant)).Should().Be(before);
         }
 
         [Fact]
@@ -227,11 +228,11 @@ namespace Jube.Test.DefaultTemplates.Process
                 "UPDATE \"ProcessDefinitionVersion\" SET \"ContentHash\" = 'old' WHERE \"ProcessDefinitionId\" IN (SELECT \"Id\" FROM \"ProcessDefinition\" WHERE \"TenantRegistryId\" = @tenant)",
                 ("tenant", first));
 
-            var before = await Snapshot(second);
+            var before = await SnapshotAsync(second);
 
             await scenario.ResetAsync(first);
 
-            (await Snapshot(second)).Should().Be(before);
+            (await SnapshotAsync(second)).Should().Be(before);
             (await scenario.VersionsAsync(first, Key)).Should().HaveCount(2);
         }
 
@@ -278,34 +279,34 @@ namespace Jube.Test.DefaultTemplates.Process
             preview.GetProperty("pristine").GetInt32().Should().Be(scenario.TemplateCount - 2);
         }
 
-        private Task<string> Snapshot(int tenant)
+        private Task<string> SnapshotAsync(int tenant)
         {
             return scenario.QueryAsync<string>("""
-                                              SELECT md5(coalesce(string_agg(d."DefinitionKey" || '|' || d."Name" || '|' || d."Guid"::text || '|' || d."Deleted"::text || '|' ||
-                                                  v."VersionNumber"::text || '|' || v."StatusId"::text || '|' || v."ContentHash" || '|' || coalesce(v."DecisionReason", ''), ';'
-                                                  ORDER BY d."DefinitionKey", v."VersionNumber"), ''))
-                                              FROM "ProcessDefinition" d JOIN "ProcessDefinitionVersion" v ON v."ProcessDefinitionId" = d."Id"
-                                              WHERE d."TenantRegistryId" = @tenant
-                                              """, ("tenant", tenant));
+                                               SELECT md5(coalesce(string_agg(d."DefinitionKey" || '|' || d."Name" || '|' || d."Guid"::text || '|' || d."Deleted"::text || '|' ||
+                                                   v."VersionNumber"::text || '|' || v."StatusId"::text || '|' || v."ContentHash" || '|' || coalesce(v."DecisionReason", ''), ';'
+                                                   ORDER BY d."DefinitionKey", v."VersionNumber"), ''))
+                                               FROM "ProcessDefinition" d JOIN "ProcessDefinitionVersion" v ON v."ProcessDefinitionId" = d."Id"
+                                               WHERE d."TenantRegistryId" = @tenant
+                                               """, ("tenant", tenant));
         }
 
-        private Task<string> Authored(int tenant)
+        private Task<string> AuthoredAsync(int tenant)
         {
             return scenario.QueryAsync<string>("""
-                                              SELECT md5(coalesce(string_agg(d."DefinitionKey" || '|' || d."Name" || '|' || d."Guid"::text || '|' || d."Deleted"::text || '|' ||
-                                                  coalesce(d."DefaultTemplateGuid"::text, '') || '|' || v."VersionNumber"::text || '|' || v."StatusId"::text || '|' ||
-                                                  v."Content" || '|' || v."ContentHash", ';' ORDER BY d."DefinitionKey", v."VersionNumber"), ''))
-                                              FROM "ProcessDefinition" d JOIN "ProcessDefinitionVersion" v ON v."ProcessDefinitionId" = d."Id"
-                                              WHERE d."TenantRegistryId" = @tenant AND d."DefaultTemplateGuid" IS NULL
-                                              """, ("tenant", tenant));
+                                               SELECT md5(coalesce(string_agg(d."DefinitionKey" || '|' || d."Name" || '|' || d."Guid"::text || '|' || d."Deleted"::text || '|' ||
+                                                   coalesce(d."DefaultTemplateGuid"::text, '') || '|' || v."VersionNumber"::text || '|' || v."StatusId"::text || '|' ||
+                                                   v."Content" || '|' || v."ContentHash", ';' ORDER BY d."DefinitionKey", v."VersionNumber"), ''))
+                                               FROM "ProcessDefinition" d JOIN "ProcessDefinitionVersion" v ON v."ProcessDefinitionId" = d."Id"
+                                               WHERE d."TenantRegistryId" = @tenant AND d."DefaultTemplateGuid" IS NULL
+                                               """, ("tenant", tenant));
         }
 
-        private Task<string> Wiring(int tenant)
+        private Task<string> WiringAsync(int tenant)
         {
             return scenario.QueryAsync<string>("""
-                                              SELECT md5(coalesce(string_agg(b::text, ';' ORDER BY b."Id"), ''))
-                                              FROM "ProcessBinding" b WHERE b."TenantRegistryId" = @tenant
-                                              """, ("tenant", tenant));
+                                               SELECT md5(coalesce(string_agg(b::text, ';' ORDER BY b."Id"), ''))
+                                               FROM "ProcessBinding" b WHERE b."TenantRegistryId" = @tenant
+                                               """, ("tenant", tenant));
         }
     }
 }

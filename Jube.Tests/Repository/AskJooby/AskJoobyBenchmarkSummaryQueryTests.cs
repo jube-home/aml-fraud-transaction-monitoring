@@ -53,8 +53,10 @@ namespace Jube.Test.Repository.AskJooby
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.AskJoobyBenchmarkProbeResult.Where(w => instanceIds.Contains(w.AskJoobyBenchmarkInstanceId)).DeleteAsync();
-            await dbContext.AskJoobyBenchmarkAskResult.Where(w => instanceIds.Contains(w.AskJoobyBenchmarkInstanceId)).DeleteAsync();
+            await dbContext.AskJoobyBenchmarkProbeResult.Where(w => instanceIds.Contains(w.AskJoobyBenchmarkInstanceId))
+                .DeleteAsync();
+            await dbContext.AskJoobyBenchmarkAskResult.Where(w => instanceIds.Contains(w.AskJoobyBenchmarkInstanceId))
+                .DeleteAsync();
             await dbContext.AskJoobyBenchmarkInstance.Where(w => w.AskJoobyModelProfileId == profileId).DeleteAsync();
             await dbContext.AskJoobyModelProfile.Where(w => w.Id == profileId).DeleteAsync();
         }
@@ -123,7 +125,7 @@ namespace Jube.Test.Repository.AskJooby
             var summary = await new GetAskJoobyBenchmarkSummaryQuery(dbContext, id).ExecuteAsync();
 
             summary.Overall.Should().NotBeNull();
-            summary.Overall.Asks.Should().Be(4);
+            summary.Overall!.Asks.Should().Be(4);
             summary.Overall.Passed.Should().Be(2);
             summary.Overall.PassRate.Should().BeApproximately(0.5, 1e-9);
             summary.Overall.ToolRecall.Should().BeApproximately(5d / 8d, 1e-9);

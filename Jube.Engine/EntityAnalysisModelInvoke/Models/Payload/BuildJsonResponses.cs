@@ -19,7 +19,6 @@ using Jube.Dictionary;
 using Jube.Dto.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-
 using Jube.Svirfd;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
@@ -169,7 +168,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                             case InternalValue.ValueType.None:
                                 break;
                             default:
-                                throw new ArgumentOutOfRangeException();
+                                throw new ArgumentOutOfRangeException(null,
+                                    "The internal value type is not supported.");
                         }
                     }
                 }
@@ -181,7 +181,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelRequestXPaths = context.Snapshot
                 .EntityAnalysisModelRequestXPaths.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelRequestXPaths.Any())
+            if (kvpEntityAnalysisModelRequestXPaths.Length == 0)
             {
                 return;
             }
@@ -248,7 +248,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                         case InternalValue.ValueType.None:
                             break;
                         default:
-                            throw new ArgumentOutOfRangeException();
+                            throw new ArgumentOutOfRangeException(null, "The internal value type is not supported.");
                     }
                 }
             }
@@ -259,7 +259,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelInlineFunctions = context.Snapshot
                 .EntityAnalysisModelInlineFunctions.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelInlineFunctions.Any())
+            if (kvpEntityAnalysisModelInlineFunctions.Length == 0)
             {
                 return;
             }
@@ -331,7 +331,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
                         case InternalValue.ValueType.None:
                             break;
                         default:
-                            throw new ArgumentOutOfRangeException();
+                            throw new ArgumentOutOfRangeException(null, "The internal value type is not supported.");
                     }
                 }
             }
@@ -342,7 +342,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpModelActivationRules = context.Snapshot.ModelActivationRules
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpModelActivationRules.Any())
+            if (kvpModelActivationRules.Length == 0)
             {
                 return;
             }
@@ -398,7 +398,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpExhaustiveModels = context.Snapshot.ExhaustiveModels
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpExhaustiveModels.Any())
+            if (kvpExhaustiveModels.Length == 0)
             {
                 return;
             }
@@ -494,7 +494,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelAdaptations = context.Snapshot
                 .EntityAnalysisModelAdaptations.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelAdaptations.Any())
+            if (kvpEntityAnalysisModelAdaptations.Length == 0)
             {
                 return;
             }
@@ -521,7 +521,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelAbstractionCalculations = context.Snapshot
                 .EntityAnalysisModelAbstractionCalculations.Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelAbstractionCalculations.Any())
+            if (kvpEntityAnalysisModelAbstractionCalculations.Length == 0)
             {
                 return;
             }
@@ -548,7 +548,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpAbstractions = context.Snapshot.ModelAbstractionRules
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpAbstractions.Any())
+            if (kvpAbstractions.Length == 0)
             {
                 return;
             }
@@ -574,7 +574,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpEntityAnalysisModelSanctions = context.Snapshot.EntityAnalysisModelSanctions
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpEntityAnalysisModelSanctions.Any())
+            if (kvpEntityAnalysisModelSanctions.Length == 0)
             {
                 return;
             }
@@ -601,7 +601,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload
             var kvpModelTtlCounters = context.Snapshot.ModelTtlCounters
                 .Where(w => w.ResponsePayload).ToArray();
 
-            if (!kvpModelTtlCounters.Any())
+            if (kvpModelTtlCounters.Length == 0)
             {
                 return;
             }

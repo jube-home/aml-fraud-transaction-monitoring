@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code;
@@ -28,13 +27,14 @@ namespace Jube.Test.Audit.Platform.Code
         {
             var handler = new AuthenticationSchemeHandler();
             var context = new DefaultHttpContext();
-            await handler.InitializeAsync(new AuthenticationScheme("ZzTest", null, typeof(AuthenticationSchemeHandler)), context);
+            await handler.InitializeAsync(new AuthenticationScheme("ZzTest", null, typeof(AuthenticationSchemeHandler)),
+                context);
 
             return (handler, context);
         }
 
         [Fact]
-        public async Task AuthenticateYieldsNoResultAndWritesNothing()
+        public async Task AuthenticateYieldsNoResultAndWritesNothingAsync()
         {
             var (handler, context) = await CreateAsync();
 
@@ -46,7 +46,7 @@ namespace Jube.Test.Audit.Platform.Code
         }
 
         [Fact]
-        public async Task ChallengeSetsUnauthorisedAndForbidSetsForbiddenWithNoHeaderOrBody()
+        public async Task ChallengeSetsUnauthorisedAndForbidSetsForbiddenWithNoHeaderOrBodyAsync()
         {
             var (handler, context) = await CreateAsync();
 

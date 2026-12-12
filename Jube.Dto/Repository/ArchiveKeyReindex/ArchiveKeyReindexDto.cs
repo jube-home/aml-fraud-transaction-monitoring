@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ArchiveKeyReindex
 {
-    [Description("The Archive Keys record of one flagged field: whether the keys of the field have been built for the transactions archived before it was flagged, how far the build has got, and what the last build found.")]
+    [Description(
+        "The Archive Keys record of one flagged field: whether the keys of the field have been built for the transactions archived before it was flagged, how far the build has got, and what the last build found.")]
     [MessagePackObject]
     public class ArchiveKeyReindexDto
     {
@@ -35,13 +36,14 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
 
         [Description("The name of the model the field belongs to.")]
         [Key(2)]
-        public string EntityAnalysisModelName { get; set; }
+        public string EntityAnalysisModelName { get; set; } = string.Empty;
 
         [Description("The name of the tenant the model belongs to.")]
         [Key(3)]
-        public string TenantName { get; set; }
+        public string TenantName { get; set; } = string.Empty;
 
-        [Description("The kind of field: 1 Entry key, 6 Request XPath, 7 Inline script, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
+        [Description(
+            "The kind of field: 1 Entry key, 6 Request XPath, 7 Inline script, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
         [Key(4)]
         public int SourceKindId { get; set; }
 
@@ -51,15 +53,16 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
 
         [Description("The name of the field, which is the key written to the Archive Keys.")]
         [Key(6)]
-        public string Key { get; set; }
+        public string Key { get; set; } = string.Empty;
 
-        [Description("The status of the record: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired.")]
+        [Description(
+            "The status of the record: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired.")]
         [Key(7)]
         public int StatusId { get; set; }
 
         [Description("A plain sentence for the status, including the percentage while it is being built.")]
         [Key(8)]
-        public string StatusPhrase { get; set; }
+        public string StatusPhrase { get; set; } = string.Empty;
 
         [Description("What queued the build: 1 Flag approved, 2 Manual, 3 Definition changed, 4 Upgrade.")]
         [Key(9)]
@@ -71,7 +74,7 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
 
         [Description("Who or what queued the build.")]
         [Key(11)]
-        public string RequestedUser { get; set; }
+        public string RequestedUser { get; set; } = string.Empty;
 
         [Description("When a pending build becomes eligible to start, in UTC.")]
         [Key(12)]
@@ -89,7 +92,8 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
         [Key(15)]
         public DateTime? HeartbeatDate { get; set; }
 
-        [Description("True when the status is Running but no node currently holds the build, so it will be picked up again from where it stopped. It is not dead.")]
+        [Description(
+            "True when the status is Running but no node currently holds the build, so it will be picked up again from where it stopped. It is not dead.")]
         [Key(16)]
         public bool Continuing { get; set; }
 
@@ -113,7 +117,8 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
         [Key(21)]
         public long LastArchiveId { get; set; }
 
-        [Description("How far the build has got, from 0 to 100: the last archived record read over the highest to read.")]
+        [Description(
+            "How far the build has got, from 0 to 100: the last archived record read over the highest to read.")]
         [Key(22)]
         public double Percent { get; set; }
 

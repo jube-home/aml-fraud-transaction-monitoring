@@ -71,7 +71,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 ConcurrentQueues =
                 {
                     PersistToDatabaseAsync = TestRespMessageQueues.Archive(),
-                    PendingEntityInvoke = TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke)
+                    PendingEntityInvoke =
+                        TestRespMessageQueues.Queue<AsyncInvokeMessage>(RespMessageQueueName.AsyncInvoke)
                 },
                 Instance = { Name = "Held", Id = 1, TenantRegistryId = 1, Guid = Guid.NewGuid() },
                 Services =
@@ -165,11 +166,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 "the invocations in flight to return to where they began");
         }
 
-        private static async Task<Exception> OutcomeAsync(Task task)
+        private static async Task<Exception?> OutcomeAsync(Task task)
         {
             try
             {
+#pragma warning disable VSTHRD003
                 await task;
+#pragma warning restore VSTHRD003
 
                 return null;
             }
@@ -297,7 +300,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         }
 
         [Fact]
-        public async Task TwoIdenticalHeldImplicitAsynchronousRequestsAreProcessedOnceAndTheLateDuplicateIsObservedAsync()
+        public async Task
+            TwoIdenticalHeldImplicitAsynchronousRequestsAreProcessedOnceAndTheLateDuplicateIsObservedAsync()
         {
             var evaluations = 0;
 

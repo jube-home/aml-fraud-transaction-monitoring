@@ -17,6 +17,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
     using System.Globalization;
     using System.IO;
     using Jube.Data.Context;
+    using Jube.Data.Helpers;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
@@ -36,7 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
         {
             try
             {
-                var value = Jube.Data.Helpers.BoundedJsonPath.Select(json, xPath)?.ToString();
+                var value = BoundedJsonPath.Select(json, xPath)?.ToString();
 
                 if (value == null && !string.IsNullOrEmpty(defaultValue))
                 {
@@ -80,7 +81,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 case 3:
                 case 6:
                 case 7:
-                    if (double.TryParse(value, out var doubleValue))
+                    if (double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands,
+                            CultureInfo.CurrentCulture,
+                            out var doubleValue))
                     {
                         converted = doubleValue;
 
@@ -90,7 +93,6 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                     converted = null;
 
                     return false;
-                case 8:
                 default:
                     converted = value;
 
@@ -139,7 +141,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 return utcNow;
             }
 
-            var token = Jube.Data.Helpers.BoundedJsonPath.Select(json, referenceDateXPath);
+            var token = BoundedJsonPath.Select(json, referenceDateXPath);
 
             return token == null ? utcNow : ParseDate(token.Value<string>(), assumeLocal, utcNow);
         }

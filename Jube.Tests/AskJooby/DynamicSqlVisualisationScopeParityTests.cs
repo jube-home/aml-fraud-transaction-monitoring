@@ -109,7 +109,8 @@ namespace Jube.Test.AskJooby
             return user;
         }
 
-        private async Task<VisRegistryRow> InsertRegistryAsync(DbContext db, int tenantId, params (Guid Role, byte Deleted)[] grants)
+        private async Task<VisRegistryRow> InsertRegistryAsync(DbContext db, int tenantId,
+            params (Guid Role, byte Deleted)[] grants)
         {
             var registry = await VisSupport.InsertRegistryAsync(db, tenantId, "VisScope", true, true);
             registryIds.Add(registry.Id);
@@ -130,12 +131,12 @@ namespace Jube.Test.AskJooby
             return registry;
         }
 
-        private async Task<List<long>> ScopeAsync(DbContext db, string table, string user, string parentColumn)
+        private Task<List<long>> ScopeAsync(DbContext db, string table, string user, string parentColumn)
         {
             var template = DynamicSqlTableAccess.BuildAllowedTables(user, _ => true)[table];
             var arranged = string.Join(",", registryIds);
 
-            return await db.QueryToListAsync<long>(
+            return db.QueryToListAsync<long>(
                 $"SELECT q.\"{parentColumn}\"::bigint FROM ({template}) q WHERE q.\"{parentColumn}\" IN ({arranged}) ORDER BY 1",
                 CancellationToken.None);
         }

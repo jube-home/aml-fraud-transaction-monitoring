@@ -50,7 +50,7 @@ namespace Jube.Test.App.Middlewares
                 log ?? TestLog.NoOp, null, time, loader);
         }
 
-        private static Task<InvokeUserState> Unreachable(string _)
+        private static Task<InvokeUserState> UnreachableAsync(string _)
         {
             throw new SocketException((int)SocketError.ConnectionRefused);
         }
@@ -151,7 +151,7 @@ namespace Jube.Test.App.Middlewares
         [Fact]
         public Task AUserNotHeldIsRefusedWhenTheDatabaseIsUnreachableAsync()
         {
-            var cache = Cache(new ManualTimeProvider(), Unreachable);
+            var cache = Cache(new ManualTimeProvider(), UnreachableAsync);
 
             var act = async () => await cache.GetAsync("alice");
 
@@ -164,7 +164,7 @@ namespace Jube.Test.App.Middlewares
             var reachable = true;
 
             var cache = Cache(new ManualTimeProvider(),
-                name => reachable ? Task.FromResult(Allowed()) : Unreachable(name));
+                name => reachable ? Task.FromResult(Allowed()) : UnreachableAsync(name));
 
             await cache.GetAsync("alice");
             reachable = false;
@@ -186,7 +186,7 @@ namespace Jube.Test.App.Middlewares
             {
                 reads++;
 
-                return reachable ? Task.FromResult(Blocked()) : Unreachable(name);
+                return reachable ? Task.FromResult(Blocked()) : UnreachableAsync(name);
             });
 
             (await cache.GetAsync("alice")).Blocked.Should().BeTrue();
@@ -210,7 +210,7 @@ namespace Jube.Test.App.Middlewares
             var time = new ManualTimeProvider();
             var reachable = true;
 
-            var cache = Cache(time, name => reachable ? Task.FromResult(Allowed()) : Unreachable(name));
+            var cache = Cache(time, name => reachable ? Task.FromResult(Allowed()) : UnreachableAsync(name));
 
             await cache.GetAsync("alice", false);
             reachable = false;
@@ -232,7 +232,7 @@ namespace Jube.Test.App.Middlewares
             var reachable = true;
             var log = new TestLog();
 
-            var cache = Cache(time, name => reachable ? Task.FromResult(Allowed()) : Unreachable(name), null, log);
+            var cache = Cache(time, name => reachable ? Task.FromResult(Allowed()) : UnreachableAsync(name), null, log);
 
             await cache.GetAsync("alice");
             await cache.GetAsync("bob");
@@ -307,7 +307,7 @@ namespace Jube.Test.App.Middlewares
         [Fact]
         public Task AWindowOfZeroRefusesWhenTheDatabaseIsUnreachableAsync()
         {
-            var cache = Cache(new ManualTimeProvider(), Unreachable, "0");
+            var cache = Cache(new ManualTimeProvider(), UnreachableAsync, "0");
 
             var act = async () => await cache.GetAsync("alice");
 

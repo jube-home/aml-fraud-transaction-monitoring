@@ -13,5 +13,9 @@
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models
 {
-    internal readonly record struct AdaptationHttpClientKey(int MaxConnections, bool ValidateSsl, int Timeout, bool AllowInsecureTargets);
+    internal readonly record struct AdaptationHttpClientKey(
+        int MaxConnections,
+        bool ValidateSsl,
+        int Timeout,
+        bool AllowInsecureTargets);
 }

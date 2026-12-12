@@ -33,17 +33,17 @@ namespace Jube.Test.UploadScan.Models
             Interlocked.Increment(ref calls);
             await content.CopyToAsync(Stream.Null, token);
 
-            return await Respond(token);
+            return await RespondAsync(token);
         }
 
         public Task<UploadScanVerdict> ProbeAsync(UploadScanSettings settings, CancellationToken token)
         {
             Interlocked.Increment(ref calls);
 
-            return Respond(token);
+            return RespondAsync(token);
         }
 
-        private Task<UploadScanVerdict> Respond(CancellationToken token)
+        private Task<UploadScanVerdict> RespondAsync(CancellationToken token)
         {
             return respond?.Invoke(token) ?? Task.FromResult(new UploadScanVerdict(UploadScanOutcome.Clean));
         }

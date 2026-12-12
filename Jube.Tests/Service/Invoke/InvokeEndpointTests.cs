@@ -406,7 +406,10 @@ namespace Jube.Test.Service.Invoke
             await using var instance = await TrainedExhaustiveInstance.CreateAsync(fixture,
                 new TrainedExhaustiveOptions("InvokeTestExhaustive",
                     new ActivationNetwork(new SigmoidFunction(), 2, [], 1),
-                    [new TrainedExhaustiveVariable("Amount", 0, 0, 1), new TrainedExhaustiveVariable("Count", 0, 0, 1)]));
+                    [
+                        new TrainedExhaustiveVariable("Amount", 0, 0, 1),
+                        new TrainedExhaustiveVariable("Count", 0, 0, 1)
+                    ]));
 
             return await action(instance.Guid);
         }
@@ -931,7 +934,7 @@ namespace Jube.Test.Service.Invoke
             var server = store.Multiplexer.GetServers()[0];
             var queued = new List<(RedisKey Key, TagMessage Message)>();
 
-            foreach (var key in server.Keys(store.Database, $"{listKey}:Body:*"))
+            await foreach (var key in server.KeysAsync(store.Database, $"{listKey}:Body:*"))
             {
                 var body = await store.StringGetAsync(key);
 

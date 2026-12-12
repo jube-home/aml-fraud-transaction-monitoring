@@ -61,8 +61,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                 .Equals("False", StringComparison.OrdinalIgnoreCase);
 
                             var result = await RetentionPurge.RunAsync(dbContext,
-                                int.Parse(environment.AppSettings("RetentionArchiveDays")), dryRun,
-                                int.Parse(environment.AppSettings("RetentionPurgeDeleteLimit")), DateTime.UtcNow, token)
+                                    int.Parse(environment.AppSettings("RetentionArchiveDays")), dryRun,
+                                    int.Parse(environment.AppSettings("RetentionPurgeDeleteLimit")), DateTime.UtcNow,
+                                    token)
                                 .ConfigureAwait(false);
 
                             run.Items(result.Archive + result.AskJooby + result.Queue + result.CacheHash);

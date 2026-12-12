@@ -36,9 +36,9 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery.Models
 
         public int Baseline { get; set; }
 
-        public string? CorpusHash { get; set; }
+        public string CorpusHash { get; set; }
 
-        public string? RagBuild { get; set; }
+        public string RagBuild { get; set; }
 
         public System.DateTime? CompletedDate { get; set; }
 

@@ -133,19 +133,6 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[j] = Standardisation.ZScore(value, means[j], deviations[j]);
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -236,17 +223,18 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                     "predict a higher rate of known anomalies."));
             }
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(OneClassSupportVectorWarningCodes.NoTestSet,
-                    "There is no test split, so there are no held-out score statistics; do not promote on training " +
-                    "statistics alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(OneClassSupportVectorWarningCodes.TinyTestSet,
-                    $"The test split has {testX.Length} rows, below {MinimumTestRows}; held-out statistics will be " +
-                    "noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(OneClassSupportVectorWarningCodes.NoTestSet,
+                        "There is no test split, so there are no held-out score statistics; do not promote on training " +
+                        "statistics alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(OneClassSupportVectorWarningCodes.TinyTestSet,
+                        $"The test split has {testX.Length} rows, below {MinimumTestRows}; held-out statistics will be " +
+                        "noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -335,6 +323,19 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
                 TestScores = testScores,
                 TestLabels = testLabels
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[j] = Standardisation.ZScore(value, means[j], deviations[j]);
+                }
+
+                return design;
+            }
         }
 
         private static OneClassSupportVectorScorePercentiles PercentilesOf(double[] values)

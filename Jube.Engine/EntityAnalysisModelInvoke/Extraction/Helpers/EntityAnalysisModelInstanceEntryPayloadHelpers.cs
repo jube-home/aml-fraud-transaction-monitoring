@@ -18,7 +18,6 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel;
 using Jube.GraphRecallProtocol;
 using Jube.HttpAdaptationProtocol;
-
 using Svirfd;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction.Helpers

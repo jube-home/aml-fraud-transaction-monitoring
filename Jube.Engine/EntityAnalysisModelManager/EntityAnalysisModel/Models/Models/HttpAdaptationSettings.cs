@@ -40,33 +40,33 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
             var allowInsecureFlag = ParseBoolean(environment.AppSettings(TenantBaseUrlPolicy.AllowInsecureTargetsKey),
                 false);
 
-            if (!string.IsNullOrWhiteSpace(tenant?.HttpAdaptationUrl))
+            if (string.IsNullOrWhiteSpace(tenant?.HttpAdaptationUrl))
             {
-                var tenantTimeout = tenant.HttpAdaptationTimeoutMilliseconds is > 0
-                    ? tenant.HttpAdaptationTimeoutMilliseconds.Value
-                    : globalTimeout;
-
                 return new HttpAdaptationSettings
                 {
-                    BaseUrl = tenant.HttpAdaptationUrl.Trim(),
-                    Refusal = TenantBaseUrlPolicy.Check(tenant.HttpAdaptationUrl, allowInsecureFlag),
-                    IsTenantUrl = true,
-                    ValidateSsl = tenant.HttpAdaptationValidateSsl != 0,
-                    AllowInsecureTargets = allowInsecureFlag,
-                    TimeoutMilliseconds = tenantTimeout,
-                    Resilience = ResilienceFrom(environment, tenantTimeout)
+                    BaseUrl = globalUrl,
+                    Refusal = TenantBaseUrlPolicy.Check(globalUrl, true),
+                    IsTenantUrl = false,
+                    ValidateSsl = globalValidateSsl,
+                    AllowInsecureTargets = true,
+                    TimeoutMilliseconds = globalTimeout,
+                    Resilience = ResilienceFrom(environment, globalTimeout)
                 };
             }
 
+            var tenantTimeout = tenant.HttpAdaptationTimeoutMilliseconds is > 0
+                ? tenant.HttpAdaptationTimeoutMilliseconds.Value
+                : globalTimeout;
+
             return new HttpAdaptationSettings
             {
-                BaseUrl = globalUrl,
-                Refusal = TenantBaseUrlPolicy.Check(globalUrl, true),
-                IsTenantUrl = false,
-                ValidateSsl = globalValidateSsl,
-                AllowInsecureTargets = true,
-                TimeoutMilliseconds = globalTimeout,
-                Resilience = ResilienceFrom(environment, globalTimeout)
+                BaseUrl = tenant.HttpAdaptationUrl.Trim(),
+                Refusal = TenantBaseUrlPolicy.Check(tenant.HttpAdaptationUrl, allowInsecureFlag),
+                IsTenantUrl = true,
+                ValidateSsl = tenant.HttpAdaptationValidateSsl != 0,
+                AllowInsecureTargets = allowInsecureFlag,
+                TimeoutMilliseconds = tenantTimeout,
+                Resilience = ResilienceFrom(environment, tenantTimeout)
             };
         }
 

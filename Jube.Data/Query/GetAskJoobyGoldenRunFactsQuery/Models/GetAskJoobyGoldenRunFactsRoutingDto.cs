@@ -20,6 +20,6 @@ namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery.Models
     {
         public int? Stage { get; set; }
 
-        public string? AgentType { get; set; }
+        public string AgentType { get; set; }
     }
 }

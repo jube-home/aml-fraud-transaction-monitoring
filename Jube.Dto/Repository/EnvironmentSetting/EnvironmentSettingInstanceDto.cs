@@ -21,13 +21,14 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.EnvironmentSetting
 {
-    [Description("One instance that reports its settings, with how many settings it reports and how many carry an override.")]
+    [Description(
+        "One instance that reports its settings, with how many settings it reports and how many carry an override.")]
     [MessagePackObject]
     public class EnvironmentSettingInstanceDto
     {
         [Description("The instance: the host name of the node.")]
         [Key(0)]
-        public string Instance { get; set; }
+        public string Instance { get; set; } = string.Empty;
 
         [Description("When the instance last reported a change, in UTC.")]
         [Key(1)]

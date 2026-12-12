@@ -71,9 +71,9 @@ namespace Jube.Test.Service.Repository.FirstResponderThreshold
                 new NullServiceChangeBus(), TestLog.NoOp);
         }
 
-        private async Task<FirstResponderThresholdService> LandlordAsync(DbContext dbContext)
+        private Task<FirstResponderThresholdService> LandlordAsync(DbContext dbContext)
         {
-            return await ServiceAsync(dbContext, fx.Seed.LandlordUser);
+            return ServiceAsync(dbContext, fx.Seed.LandlordUser);
         }
 
         [Theory]

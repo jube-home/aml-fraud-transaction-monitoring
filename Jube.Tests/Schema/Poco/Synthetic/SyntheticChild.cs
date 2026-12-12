@@ -22,10 +22,10 @@ namespace Jube.Test.Schema.Poco.Synthetic
         [Column("Renamed")] [PrimaryKey(1)] public int Other { get; set; }
 
         [Association(ThisKey = "ParentId", OtherKey = "Id", CanBeNull = false)]
-        public SyntheticParent Parent { get; set; }
+        public SyntheticParent Parent { get; set; } = null!;
 
         [Association(ThisKey = "ParentId", OtherKey = "Id", CanBeNull = true)]
         [Column]
-        public SyntheticParent AlsoAColumn { get; set; }
+        public SyntheticParent? AlsoAColumn { get; set; }
     }
 }

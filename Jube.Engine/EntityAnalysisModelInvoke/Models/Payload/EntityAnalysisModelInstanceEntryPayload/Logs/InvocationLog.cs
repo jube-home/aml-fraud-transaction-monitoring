@@ -40,8 +40,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
             }
         }
 
-        [Key(0)]
-        public DateTime AnchorDate { get; set; }
+        [Key(0)] public DateTime AnchorDate { get; set; }
 
         [Key(1)]
         public IReadOnlyList<InvocationLogEntry> Entries

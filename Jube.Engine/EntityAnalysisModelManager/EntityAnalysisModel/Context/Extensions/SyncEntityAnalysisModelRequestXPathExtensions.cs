@@ -48,7 +48,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     }
 
                     var records = await
-                        repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key, context.Services.CancellationToken)
+                        repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(key,
+                                context.Services.CancellationToken)
                             .ConfigureAwait(false);
 
                     var shadowEntityAnalysisModelRequestXPath =

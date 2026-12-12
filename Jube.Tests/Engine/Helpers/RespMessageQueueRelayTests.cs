@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -62,11 +61,12 @@ namespace Jube.Test.Engine.Helpers
             }
         }
 
-        private static Task Relay(RespMessageQueue<TestQueueMessage> queue, string name,
+        private static Task RelayAsync(RespMessageQueue<TestQueueMessage> queue, string name,
             Func<RespMessageQueueBatch<TestQueueMessage>, CancellationToken, Task> work, CancellationToken stopping,
             Func<IReadOnlyList<byte[]>, CancellationToken, Task>? deadLetter = null, TimeSpan? drainBudget = null)
         {
-            return RespMessageQueueRelay.RunAsync(queue, 2, work, deadLetter ?? ((_, _) => Task.CompletedTask), name, TestLog.NoOp, stopping, drainBudget, shortBackoff, shortBackoff);
+            return RespMessageQueueRelay.RunAsync(queue, 2, work, deadLetter ?? ((_, _) => Task.CompletedTask), name,
+                TestLog.NoOp, stopping, drainBudget, shortBackoff, shortBackoff);
         }
 
         private static async Task<bool> NothingLeftAsync(TestRespMessageQueueHost host,
@@ -100,7 +100,7 @@ namespace Jube.Test.Engine.Helpers
             var seen = new ConcurrentQueue<int>();
             using var stopping = new CancellationTokenSource();
 
-            var relay = Relay(queue, "ProbeDelivery", (batch, _) =>
+            var relay = RelayAsync(queue, "ProbeDelivery", (batch, _) =>
             {
                 foreach (var item in batch.Items)
                 {
@@ -172,7 +172,7 @@ namespace Jube.Test.Engine.Helpers
             var failures = 0;
             using var stopping = new CancellationTokenSource();
 
-            var relay = Relay(queue, "ProbeRetry", (batch, _) =>
+            var relay = RelayAsync(queue, "ProbeRetry", (batch, _) =>
             {
                 if (Interlocked.Increment(ref failures) <= 3)
                 {
@@ -205,10 +205,12 @@ namespace Jube.Test.Engine.Helpers
             var release = new TaskCompletionSource();
             using var stopping = new CancellationTokenSource();
 
-            var relay = Relay(queue, "ProbeStopFinish", async (_, _) =>
+            var relay = RelayAsync(queue, "ProbeStopFinish", async (_, _) =>
             {
                 started.TrySetResult();
+#pragma warning disable VSTHRD003
                 await release.Task;
+#pragma warning restore VSTHRD003
             }, stopping.Token);
 
             await started.Task.WaitAsync(patience, CancellationToken.None);
@@ -232,7 +234,7 @@ namespace Jube.Test.Engine.Helpers
             var started = new TaskCompletionSource();
             using var stopping = new CancellationTokenSource();
 
-            var relay = Relay(queue, "ProbeStopCancel", async (_, token) =>
+            var relay = RelayAsync(queue, "ProbeStopCancel", async (_, token) =>
             {
                 started.TrySetResult();
                 await Task.Delay(Timeout.Infinite, token);
@@ -256,7 +258,7 @@ namespace Jube.Test.Engine.Helpers
             var worked = 0;
             using var stopping = new CancellationTokenSource();
 
-            var relay = Relay(queue, "ProbeRelayHold", (_, _) =>
+            var relay = RelayAsync(queue, "ProbeRelayHold", (_, _) =>
             {
                 Interlocked.Increment(ref worked);
 
@@ -293,20 +295,21 @@ namespace Jube.Test.Engine.Helpers
             var attempts = 0;
             using var stopping = new CancellationTokenSource();
 
-            var relay = Relay(queue, "ProbeUnreadable", (_, _) => Task.CompletedTask, stopping.Token, (bodies, _) =>
-            {
-                if (Interlocked.Increment(ref attempts) == 1)
+            var relay = RelayAsync(queue, "ProbeUnreadable", (_, _) => Task.CompletedTask, stopping.Token,
+                (bodies, _) =>
                 {
-                    throw new TimeoutException("the dead letter store is down");
-                }
+                    if (Interlocked.Increment(ref attempts) == 1)
+                    {
+                        throw new TimeoutException("the dead letter store is down");
+                    }
 
-                foreach (var body in bodies)
-                {
-                    handed.Enqueue(body);
-                }
+                    foreach (var body in bodies)
+                    {
+                        handed.Enqueue(body);
+                    }
 
-                return Task.CompletedTask;
-            });
+                    return Task.CompletedTask;
+                });
 
             await UntilAsync(async () => !handed.IsEmpty && await NothingLeftAsync(host, queue, owner));
             await stopping.CancelAsync();

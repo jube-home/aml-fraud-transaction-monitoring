@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,46 +34,48 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("GraphRecallTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-
-                    using var run = job.Start();
-
-                    var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
+                    await PlatformHoldGate
+                        .WaitAsync("GraphRecallTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
 
                     var loaded = false;
 
-                    try
                     {
-                        loaded = await LoadAllTenantsAsync(dbContext).ConfigureAwait(false);
+                        using var run = job.Start();
 
-                        if (loaded)
-                        {
-                            context.GraphRecall.LoadedForStartup = true;
-                        }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (Exception ex)
-                    {
-                        run.Failed(ex);
-                        context.Services.Log.Error($"Graph Recall Loader: Error {ex}");
-                    }
-                    finally
-                    {
+                        var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
+
                         try
                         {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
+                            loaded = await LoadAllTenantsAsync(dbContext).ConfigureAwait(false);
+
+                            if (loaded)
+                            {
+                                context.GraphRecall.LoadedForStartup = true;
+                            }
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            run.Failed(ex);
+                            context.Services.Log.Error($"Graph Recall Loader: Error {ex}");
                         }
                         finally
                         {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
                         }
                     }
-
-                    run.Dispose();
 
                     var wait = ResolveWait(context.Services.DynamicEnvironment.AppSettings("GraphRecallLoaderWait"));
 
@@ -155,7 +158,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     failures++;
-                    context.Services.Log.Error($"Graph Recall Loader: tenant {tenantRegistryId} has produced an error {ex}");
+                    context.Services.Log.Error(
+                        $"Graph Recall Loader: tenant {tenantRegistryId} has produced an error {ex}");
                 }
             }
 

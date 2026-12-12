@@ -30,7 +30,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
     public sealed class RagCorpusSyncFullCorpusTests(DatabaseFixture fx)
     {
         [FactIfFullRagCorpus]
-        public async Task TheCommittedCorpusIsSyncedOntoAnEmptyTableAndOntoTheLegacyRowsAndASecondStartUpWritesNothingAndTheTimesAreReportedAsync()
+        public async Task
+            TheCommittedCorpusIsSyncedOntoAnEmptyTableAndOntoTheLegacyRowsAndASecondStartUpWritesNothingAndTheTimesAreReportedAsync()
         {
             var directory = RagCorpusDirectoryLocator.Resolve(null, AppContext.BaseDirectory);
             var report = new StringBuilder();
@@ -41,19 +42,20 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             var digest = Jube.Rag.Building.RagCorpusDigest.Compute(directory);
 
             digestWatch.Stop();
-            report.AppendLine($"directory digest {digest[..12]} computed in {digestWatch.Elapsed.TotalMilliseconds:F0} ms (the whole cost of a start-up on a node in step)");
+            report.AppendLine(
+                $"directory digest {digest[..12]} computed in {digestWatch.Elapsed.TotalMilliseconds:F0} ms (the whole cost of a start-up on a node in step)");
 
             await using var empty = await RagCorpusSyncScenario.CreateAsync(fx);
             await using var legacy = await RagCorpusSyncScenario.CreateAsync(fx);
 
             var copied = await legacy.NonQueryAsync($"""
-                INSERT INTO "{legacy.Schema}"."AskJoobyRagChunk"
-                    ("Hash", "ParentHash", "CategoryId", "KindId", "SourceFile", "StartLine", "EndLine", "QualifiedName",
-                     "Content", "Embedding", "CreatedDate")
-                SELECT "Hash", "ParentHash", "CategoryId", "KindId", "SourceFile", "StartLine", "EndLine",
-                       "QualifiedName", "Content", "Embedding", "CreatedDate"
-                FROM "AskJoobyRagChunk" WHERE "Deleted" = 0
-                """);
+                                                     INSERT INTO "{legacy.Schema}"."AskJoobyRagChunk"
+                                                         ("Hash", "ParentHash", "CategoryId", "KindId", "SourceFile", "StartLine", "EndLine", "QualifiedName",
+                                                          "Content", "Embedding", "CreatedDate")
+                                                     SELECT "Hash", "ParentHash", "CategoryId", "KindId", "SourceFile", "StartLine", "EndLine",
+                                                            "QualifiedName", "Content", "Embedding", "CreatedDate"
+                                                     FROM "AskJoobyRagChunk" WHERE "Deleted" = 0
+                                                     """);
 
             report.AppendLine($"legacy rows copied into the scratch table: {copied}");
 
@@ -63,7 +65,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             {
                 var watch = Stopwatch.StartNew();
 
-                var result = await scenario.Job(null, options, Environment.MachineName, directory: directory).RunAsync();
+                var result = await scenario.Job(null, options, Environment.MachineName, directory: directory)
+                    .RunAsync();
 
                 watch.Stop();
 
@@ -84,18 +87,20 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                 rows.Values.Count(r => r.Deleted == 0).Should().Be(result.Counters.ChunkCount);
 
                 var again = Stopwatch.StartNew();
-                var second = await scenario.Job(null, options, Environment.MachineName, directory: directory).RunAsync();
+                var second = await scenario.Job(null, options, Environment.MachineName, directory: directory)
+                    .RunAsync();
 
                 again.Stop();
 
-                report.AppendLine($"{name}, second start-up with {result.Counters.PendingCount} chunks without a vector in the corpus: {second.Outcome} in {again.Elapsed.TotalMilliseconds:F0} ms, inserted {second.Counters.InsertedCount}, updated {second.Counters.UpdatedCount}, removed {second.Counters.RemovedCount}");
+                report.AppendLine(
+                    $"{name}, second start-up with {result.Counters.PendingCount} chunks without a vector in the corpus: {second.Outcome} in {again.Elapsed.TotalMilliseconds:F0} ms, inserted {second.Counters.InsertedCount}, updated {second.Counters.UpdatedCount}, removed {second.Counters.RemovedCount}");
 
                 second.Counters.InsertedCount.Should().Be(0);
                 second.Counters.UpdatedCount.Should().Be(0);
                 second.Counters.RemovedCount.Should().Be(0);
             }
 
-            File.WriteAllText(Environment.GetEnvironmentVariable(FactIfFullRagCorpusAttribute.Variable)!,
+            await File.WriteAllTextAsync(Environment.GetEnvironmentVariable(FactIfFullRagCorpusAttribute.Variable)!,
                 report.ToString());
         }
     }

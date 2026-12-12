@@ -27,7 +27,7 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
     {
         [Description("The name of the table.")]
         [Key(0)]
-        public string TableName { get; set; }
+        public string TableName { get; set; } = string.Empty;
 
         [Description("The estimated number of rows, not counted.")]
         [Key(1)]

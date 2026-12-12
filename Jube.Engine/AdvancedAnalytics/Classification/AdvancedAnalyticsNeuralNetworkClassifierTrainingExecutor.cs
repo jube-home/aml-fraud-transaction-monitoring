@@ -22,7 +22,6 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.AdvancedAnalytics.Regression;
-using Jube.Engine.AdvancedAnalytics.Interfaces;
 using Jube.Engine.AdvancedAnalytics.Training;
 using Jube.Engine.AdvancedAnalytics.Training.Exceptions;
 using log4net;
@@ -49,8 +48,8 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         private readonly AskJoobyAnalyticsTrainedModelRepository models = new(dbContext, tenantRegistryId, userName);
         private readonly AdvancedAnalyticsTrainingRunRepository runs = new(dbContext, tenantRegistryId, userName);
 
-        private readonly IAdvancedAnalyticsTrainingTrace trace =
-            new AdvancedAnalyticsDatabaseTrainingTrace(dbContext, tenantRegistryId, userName);
+        private readonly AdvancedAnalyticsDatabaseTrainingTrace trace =
+            new(dbContext, tenantRegistryId, userName);
 
         private readonly AdvancedAnalyticsTrainingRunVariableRepository variables = new(dbContext, tenantRegistryId,
             userName);
@@ -61,7 +60,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         public Func<double[][], int[], string[], NeuralNetworkClassifierOptions, CancellationToken,
             NeuralNetworkClassifierResult> Trainer { get; set; } = NeuralNetworkClassifierTrainer.Train;
 
-        private IAdvancedAnalyticsTrialRecorder Recorder { get; set; } = null!;
+        private DbAdvancedAnalyticsTrialRecorder Recorder { get; set; } = null!;
 
         public async Task<NeuralNetworkClassifierExecutionResult> ExecuteAsync(AdvancedAnalyticsTrainingRun run,
             NeuralNetworkClassifierTrainingArguments arguments, double[][] inputs, int[] labels,

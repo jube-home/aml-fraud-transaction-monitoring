@@ -38,7 +38,9 @@ namespace Jube.Test.Infrastructure
         public static async Task<ExhaustiveInstanceDatasetUploadDto> ReadAsync(
             this Task<ExhaustiveInstanceDatasetUploadDto> queued, ExhaustiveInstanceDatasetService service)
         {
+#pragma warning disable VSTHRD003
             var upload = await queued;
+#pragma warning restore VSTHRD003
             int id;
 
             await using (var db = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
@@ -57,7 +59,9 @@ namespace Jube.Test.Infrastructure
         public static async Task<ExhaustiveInstanceDatasetDto> StoredAsync(
             this Task<ExhaustiveInstanceDatasetUploadDto> queued, ExhaustiveInstanceDatasetService service)
         {
+#pragma warning disable VSTHRD003
             var upload = await queued.ReadAsync(service);
+#pragma warning restore VSTHRD003
 
             await RemoveAsync(upload.Guid);
 

@@ -73,10 +73,12 @@ namespace Jube.Engine.Sanctions
                     {
                         run.NamesScreened++;
 
+                        // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
                         foreach (var match in matcher.CheckMultipartString(name, check.Distance, changed, stopTokens))
                         {
                             if (SanctionExemptionSet.Shared.IsExempt(check.TenantRegistryId, name,
-                                    match.SanctionEntry.SanctionEntrySourceId, match.SanctionEntry.SanctionEntryReference,
+                                    match.SanctionEntry.SanctionEntrySourceId,
+                                    match.SanctionEntry.SanctionEntryReference,
                                     now))
                             {
                                 continue;
@@ -97,12 +99,14 @@ namespace Jube.Engine.Sanctions
                                 CreatedDate = now
                             }, token).ConfigureAwait(false);
 
-                            if (inserted != null)
+                            if (inserted == null)
                             {
-                                run.Hits++;
-                                hitsByTenant[check.TenantRegistryId] =
-                                    hitsByTenant.GetValueOrDefault(check.TenantRegistryId) + 1;
+                                continue;
                             }
+
+                            run.Hits++;
+                            hitsByTenant[check.TenantRegistryId] =
+                                hitsByTenant.GetValueOrDefault(check.TenantRegistryId) + 1;
                         }
                     }
                 }

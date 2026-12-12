@@ -27,7 +27,6 @@ using Jube.Engine.AdvancedAnalytics.Regression;
 using log4net;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Jube.Engine.AdvancedAnalytics.Interfaces;
 using Jube.Engine.AdvancedAnalytics.Training.Exceptions;
 using Jube.Engine.AdvancedAnalytics.Regression.Models;
 using Jube.Engine.AdvancedAnalytics.Training.Models;
@@ -56,8 +55,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         private readonly AskJoobyAnalyticsTrainedModelRepository models = new(dbContext, tenantRegistryId, userName);
         private readonly AdvancedAnalyticsTrainingRunRepository runs = new(dbContext, tenantRegistryId, userName);
 
-        private readonly IAdvancedAnalyticsTrainingTrace trace =
-            new AdvancedAnalyticsDatabaseTrainingTrace(dbContext, tenantRegistryId, userName);
+        private readonly AdvancedAnalyticsDatabaseTrainingTrace trace =
+            new(dbContext, tenantRegistryId, userName);
 
         private readonly AdvancedAnalyticsTrainingRunVariableRepository variables = new(dbContext, tenantRegistryId,
             userName);
@@ -69,7 +68,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
             LogisticRegressionResult> Trainer { get; set; } =
             LogisticRegressionTrainer.Train;
 
-        private IAdvancedAnalyticsTrialRecorder Recorder { get; set; } = null!;
+        private DbAdvancedAnalyticsTrialRecorder Recorder { get; set; } = null!;
 
         public async Task<AdvancedAnalyticsExecutionResult> ExecuteAsync(AdvancedAnalyticsTrainingRun run,
             AdvancedAnalyticsTrainingArguments arguments,
@@ -516,20 +515,16 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                 return;
             }
 
-            var index = 0;
-
-            foreach (var bin in metrics.ReliabilityBins.Where(b => b.Count > 0))
-            {
-                rows.Add(new AdvancedAnalyticsTrainingRunCurvePoint
+            rows.AddRange(metrics.ReliabilityBins.Where(b => b.Count > 0).Select((bin, pointIndex) =>
+                new AdvancedAnalyticsTrainingRunCurvePoint
                 {
                     AdvancedAnalyticsTrainingRunId = runId,
                     Curve = AdvancedAnalyticsCurve.Calibration,
                     Split = split,
-                    PointIndex = index++,
+                    PointIndex = pointIndex,
                     X = FiniteOrNull(bin.MeanPredicted ?? double.NaN),
                     Y = FiniteOrNull(bin.ObservedRate ?? double.NaN)
-                });
-            }
+                }));
 
             if (predictions == null || predictions.Labels.Length == 0 || predictions.Labels.Distinct().Count() < 2)
             {
@@ -538,7 +533,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
 
             var curve = BinaryMetrics.RocCurve(predictions.Probabilities, predictions.Labels);
             var step = Math.Max(1, (int)Math.Ceiling(curve.Length / (double)MaxCurvePoints));
-            index = 0;
+            var index = 0;
 
             for (var i = 0; i < curve.Length; i += step)
             {

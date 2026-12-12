@@ -79,7 +79,7 @@ namespace Jube.Test.BackgroundJobs
                 .Should().BeTrue();
         }
 
-        private static Task Relay(RespMessageQueue<TestQueueMessage> queue, string name, ILog log,
+        private static Task RelayAsync(RespMessageQueue<TestQueueMessage> queue, string name, ILog log,
             Action dispatched, CancellationToken stopping)
         {
             return RespMessageQueueRelay.RunAsync(queue, 1, (_, _) =>
@@ -117,7 +117,7 @@ namespace Jube.Test.BackgroundJobs
             PlatformHoldGate.Set(true);
             await stopping.CancelAsync();
 
-            await Relay(queue, "ProbeRelay", log, () => Interlocked.Increment(ref dispatched), stopping.Token)
+            await RelayAsync(queue, "ProbeRelay", log, () => Interlocked.Increment(ref dispatched), stopping.Token)
                 .WaitAsync(TimeSpan.FromSeconds(30));
 
             dispatched.Should().Be(0);
@@ -137,7 +137,7 @@ namespace Jube.Test.BackgroundJobs
 
             PlatformHoldGate.Set(true);
 
-            var relay = Relay(queue, "ProbeRelayParked", TestLog.NoOp, () => Interlocked.Increment(ref dispatched),
+            var relay = RelayAsync(queue, "ProbeRelayParked", TestLog.NoOp, () => Interlocked.Increment(ref dispatched),
                 stopping.Token);
 
             var deadline = DateTime.UtcNow.AddSeconds(30);

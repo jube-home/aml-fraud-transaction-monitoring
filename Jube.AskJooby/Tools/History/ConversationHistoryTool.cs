@@ -36,7 +36,9 @@ namespace Jube.AskJooby.Tools.History
             "conversations, or \"System\" to search every user's conversations tenant-wide. Useful when " +
             "the caller references something discussed before, or you suspect this exact question has " +
             "already been answered.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SearchHistory(
+#pragma warning restore VSTHRD200
             [Description("A natural-language description of what you're looking for.")]
             string query,
             [Description("\"User\" (only this caller's own past conversations) or \"System\" (every " +

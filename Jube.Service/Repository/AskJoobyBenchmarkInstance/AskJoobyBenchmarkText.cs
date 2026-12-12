@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 using Microsoft.Extensions.Localization;
@@ -23,21 +22,21 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
         internal static string? StopCause(IStringLocalizer strings, int? id)
         {
             return id is { } value && Enum.IsDefined(typeof(AskJoobyBenchmarkStopCause), value)
-                ? strings["StopCause" + (AskJoobyBenchmarkStopCause)value]
+                ? strings["StopCause" + (AskJoobyBenchmarkStopCause)value].Value
                 : null;
         }
 
         internal static string? Error(IStringLocalizer strings, int? id)
         {
             return id is { } value && Enum.IsDefined(typeof(AskJoobyBenchmarkError), value)
-                ? strings["Error" + (AskJoobyBenchmarkError)value]
+                ? strings["Error" + (AskJoobyBenchmarkError)value].Value
                 : null;
         }
 
         internal static string? AskError(IStringLocalizer strings, int id)
         {
             return Enum.IsDefined(typeof(AskJoobyBenchmarkAskError), id)
-                ? strings["AskError" + (AskJoobyBenchmarkAskError)id]
+                ? strings["AskError" + (AskJoobyBenchmarkAskError)id].Value
                 : null;
         }
 
@@ -61,7 +60,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             return outcomeId switch
             {
                 (int)AskJoobyProbeOutcome.Warning => probes[Name(probeId) + "HintWarning"],
-                (int)AskJoobyProbeOutcome.Failed or (int)AskJoobyProbeOutcome.Errored => probes[Name(probeId) + "HintFailed"],
+                (int)AskJoobyProbeOutcome.Failed or (int)AskJoobyProbeOutcome.Errored => probes[
+                    Name(probeId) + "HintFailed"],
                 _ => string.Empty
             };
         }
@@ -75,9 +75,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
 
             return (AskJoobyCompatibilityProbe)probeId switch
             {
-                AskJoobyCompatibilityProbe.ThinkingOff => probes["ObservedDialect" + value],
-                AskJoobyCompatibilityProbe.ReasoningLocation => probes["ObservedReasoningField" + value],
-                AskJoobyCompatibilityProbe.ChatPresentation => probes["ObservedPresentation" + value],
+                AskJoobyCompatibilityProbe.ThinkingOff => probes["ObservedDialect" + value].Value,
+                AskJoobyCompatibilityProbe.ReasoningLocation => probes["ObservedReasoningField" + value].Value,
+                AskJoobyCompatibilityProbe.ChatPresentation => probes["ObservedPresentation" + value].Value,
                 _ => null
             };
         }

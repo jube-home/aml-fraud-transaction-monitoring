@@ -118,7 +118,7 @@ namespace Jube.Service.Patroni
             using var op = OperationScope.Start("PatroniAdministrator", "ClusterStatusNow", userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
 
-            var endpoints = await new EtcdPatroniDiscovery().DiscoverPatroniEndpointsAsync(dynamicEnvironment, token)
+            var endpoints = await EtcdPatroniDiscovery.DiscoverPatroniEndpointsAsync(dynamicEnvironment, token)
                 .ConfigureAwait(false);
 
             if (endpoints.Count == 0)

@@ -92,7 +92,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task APromotionWritesTheIntentIssuesTheCommandAndCapturesTheEvent()
+        public async Task APromotionWritesTheIntentIssuesTheCommandAndCapturesTheEventAsync()
         {
             var (session, executor, _, settings) = await CreateAsync("app1");
             await SeedStateAsync(session);
@@ -106,7 +106,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task NoCommandPastTheDeadline()
+        public async Task NoCommandPastTheDeadlineAsync()
         {
             var (session, executor, _, settings) = await CreateAsync("app1");
             await SeedStateAsync(session);
@@ -120,7 +120,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task NoPromotionWithoutItsOwnObservation()
+        public async Task NoPromotionWithoutItsOwnObservationAsync()
         {
             var (session, executor, _, settings) = await CreateAsync("app1");
             await SeedStateAsync(session);
@@ -133,7 +133,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TwoInstancesRacingAnIntentIssueOneCommand()
+        public async Task TwoInstancesRacingAnIntentIssueOneCommandAsync()
         {
             var first = await CreateAsync("app1");
             var second = await CreateAsync("app2");
@@ -150,7 +150,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task NoCommandWhenTheTargetNoLongerQualifies()
+        public async Task NoCommandWhenTheTargetNoLongerQualifiesAsync()
         {
             var (session, executor, _, settings) = await CreateAsync("app1");
             await SeedStateAsync(session);
@@ -165,7 +165,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(RespOrchestratorTopologyKind.RedisReplication, 1)]
         [InlineData(RespOrchestratorTopologyKind.GarnetCluster, 0)]
-        public async Task CompletionEnsuresThePromotionOnlyForRedis(RespOrchestratorTopologyKind kind, int ensured)
+        public async Task CompletionEnsuresThePromotionOnlyForRedisAsync(RespOrchestratorTopologyKind kind, int ensured)
         {
             var cluster = new FakeRespCluster(kind, harness.Clock).Formed();
             var old = cluster.Node(1);
@@ -203,7 +203,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ADemotionIsRefusedUnlessTheStatePrimaryIsStillPrimary()
+        public async Task ADemotionIsRefusedUnlessTheStatePrimaryIsStillPrimaryAsync()
         {
             var (session, executor, _, settings) = await CreateAsync("app1");
             await SeedStateAsync(session);

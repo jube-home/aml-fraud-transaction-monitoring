@@ -72,10 +72,8 @@ namespace Jube.Engine.AdvancedAnalytics.Models
 
             var weightSum = 0d;
 
-            for (var i = 0; i < Components.Length; i++)
+            foreach (var component in Components)
             {
-                var component = Components[i];
-
                 if (component == null)
                 {
                     throw new AdvancedAnalyticsSnapshotException("Snapshot 'Components' contains a missing entry.");

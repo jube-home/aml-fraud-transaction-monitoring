@@ -19,7 +19,6 @@ namespace Jube.Engine.Graph.Models
     [MessagePackObject]
     public class GraphBuildMessage
     {
-        [Key(0)]
-        public Guid[] EntryGuids { get; init; }
+        [Key(0)] public Guid[] EntryGuids { get; init; }
     }
 }

@@ -38,18 +38,24 @@ namespace Jube.Engine.Sanctions.Models
             }
         }
 
-        public string[] Tokens => tokens ??= elementValue
-            .SelectMany(SanctionTextFolding.Tokens)
-            .Distinct()
-            .ToArray();
+        // ReSharper disable once NonAtomicCompoundOperator
+        public string[] Tokens => tokens ??=
+        [
+            .. elementValue
+                .SelectMany(SanctionTextFolding.Tokens)
+                .Distinct()
+        ];
 
         private volatile string[] latinTokens;
 
-        public string[] LatinTokens => latinTokens ??= elementValue
-            .Select(v => v.TransliterateToLatin())
-            .SelectMany(SanctionTextFolding.Tokens)
-            .Distinct()
-            .ToArray();
+        // ReSharper disable once NonAtomicCompoundOperator
+        public string[] LatinTokens => latinTokens ??=
+        [
+            .. elementValue
+                .Select(v => v.TransliterateToLatin())
+                .SelectMany(SanctionTextFolding.Tokens)
+                .Distinct()
+        ];
 
         public int SanctionEntrySourceId { get; set; }
         public string SanctionEntryReference { get; set; }

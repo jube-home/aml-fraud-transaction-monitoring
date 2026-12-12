@@ -34,7 +34,9 @@ namespace Jube.Data.Query.GetArchiveSqlByKeyValueLimitQuery
             try
             {
                 await using var command =
-                    new ResilientNpgsqlCommand((ResilientNpgsqlConnection)dbContext.Connection, sql);
+                    new ResilientNpgsqlCommand(
+                        (ResilientNpgsqlConnection)await dbContext.OpenDbConnectionAsync(token).ConfigureAwait(false),
+                        sql);
                 command.Parameters.AddWithValue("key", key);
                 command.Parameters.AddWithValue("value", value);
                 command.Parameters.AddWithValue("order", order);

@@ -66,7 +66,9 @@ namespace Jube.AskJooby.Tools.Delegation
             "which needs a reason and is allowed only a couple of times a turn. Sending Joobriks to more " +
             "than one stable at once is refused until a plan exists, and once a plan exists a handover to a " +
             "stable it does not name is refused.")]
+#pragma warning disable VSTHRD200
         public async Task<string> WritePlan(
+#pragma warning restore VSTHRD200
             [Description("The turn's plan, in the order its steps will run, each with its current status.")]
             List<PlanStep> steps,
             [Description("Why the steps changed, when this call replaces earlier steps. Leave empty when only " +

@@ -197,7 +197,9 @@ namespace Jube.Service.EntityApproval
 
         private async Task<EntityApproval> PublishedAsync(Task<EntityApproval> decision)
         {
+#pragma warning disable VSTHRD003
             var recorded = await decision.ConfigureAwait(false);
+#pragma warning restore VSTHRD003
 
             Publish((EntityApprovalKind)recorded.EntityApprovalKindId!.Value, recorded.EntityId!.Value,
                 recorded.EntityVersion!.Value);

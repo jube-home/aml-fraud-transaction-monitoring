@@ -82,7 +82,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 context.IdempotencyKeyHash = HashHelper.GetHash(idempotencyKey);
             }
 
-            if (PlatformHoldGate.IsHeld() && UsesImplicitAsync(async, context))
+            if (PlatformHoldGate.IsHeld() && UsesImplicit(async, context))
             {
                 return await InvokeHeldImplicitAsyncAsync(context, requestHash, async,
                         RecreateContextFactory(extractor, inputStream), token)
@@ -129,7 +129,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 RecordParse(extractor.CreateContext(inputStream, entityAnalysisModelInstanceEntryGuid));
         }
 
-        private static bool UsesImplicitAsync(bool async, Context.Context context)
+        private static bool UsesImplicit(bool async, Context.Context context)
         {
             return !async && context.EntityAnalysisModel.Flags.EnableImplicitAsync;
         }
@@ -142,7 +142,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
             Task<Context.Context> gated = null;
 
             await InvokeWithImplicitAsyncTimeoutAsync(context,
-                () => gated = GateClaimAndInvokeAsync(context, requestHash, async, recreateContext, token))
+                    () => gated = GateClaimAndInvokeAsync(context, requestHash, async, recreateContext, token))
                 .ConfigureAwait(false);
 
             if (context.ImplicitAsyncTimedOut)
@@ -254,7 +254,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 entityAnalysisModel.Dependencies.ActiveEntityAnalysisModels,
                 entityAnalysisModel.Services.JubeEnvironment, entityAnalysisModel.Services.Log);
 
-            var context = extractor.CreateContext(dictionaryNoBoxing, entityAnalysisModelReprocessingRuleInstanceId, archived);
+            var context = extractor.CreateContext(dictionaryNoBoxing, entityAnalysisModelReprocessingRuleInstanceId,
+                archived);
             context.EntityAnalysisModelInstanceEntryPayload.ReprocessingArchiveBatch = reprocessingArchiveBatch;
             DetermineSampled(context);
 
@@ -738,7 +739,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke
                 asyncInvocationCallbackToken,
                 context.EntityAnalysisModel.JsonSerializationHelper.ArchiveJsonSerializer);
 
+            // ReSharper disable once MethodHasAsyncOverload
+#pragma warning disable VSTHRD103
             ResponseFinaliser.Apply(context);
+#pragma warning restore VSTHRD103
         }
 
         private static void IncrementModelInvokeCounter(Context.Context context)

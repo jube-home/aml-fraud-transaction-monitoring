@@ -31,7 +31,8 @@ namespace Jube.Test.Audit.Workers.Counters
     [Collection("Database")]
     public sealed class ManageCountersFlushAuditTests(DatabaseFixture fx)
     {
-        private async Task<EntityAnalysisModelProcessingCounter> FlushAsync(Action<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Counters> set,
+        private async Task<EntityAnalysisModelProcessingCounter> FlushAsync(
+            Action<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Counters> set,
             Action<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel> after)
         {
             await using var scaffold = await ModelScaffold.CreateAsync();
@@ -45,7 +46,7 @@ namespace Jube.Test.Audit.Workers.Counters
             model.Counters.LastModelInvokeCountersWritten = DateTime.MinValue;
             model.Counters.LastCountersChecked = DateTime.MinValue;
 
-            EntityAnalysisModelProcessingCounter row = null!;
+            EntityAnalysisModelProcessingCounter? row = null;
             await QueueProbe.UntilAsync(async () =>
             {
                 await using var dbContext = fx.GetDbContext();
@@ -57,7 +58,7 @@ namespace Jube.Test.Audit.Workers.Counters
             });
             after(model);
 
-            return row;
+            return row!;
         }
 
         [RespFact]

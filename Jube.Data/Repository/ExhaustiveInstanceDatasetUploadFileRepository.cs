@@ -43,10 +43,10 @@ namespace Jube.Data.Repository
                 .OrderBy(o => o.Id).ToListAsync(token);
         }
 
-        public async Task<int> InsertImportedAsync(ExhaustiveInstanceDatasetUploadFile model,
+        public Task<int> InsertImportedAsync(ExhaustiveInstanceDatasetUploadFile model,
             CancellationToken token = default)
         {
-            return await dbContext.InsertWithInt32IdentityAsync(model, token: token).ConfigureAwait(false);
+            return dbContext.InsertWithInt32IdentityAsync(model, token: token);
         }
 
         public Task<ExhaustiveInstanceDatasetUploadFile> GetByExhaustiveInstanceDatasetUploadIdAsync(

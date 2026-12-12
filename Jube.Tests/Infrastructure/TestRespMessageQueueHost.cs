@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Concurrent;
 using System.Threading.Tasks;
@@ -73,10 +72,11 @@ namespace Jube.Test.Infrastructure
             await CacheService.DisposeAsync().ConfigureAwait(false);
         }
 
-        public async ValueTask DisposeAsync()
+        public ValueTask DisposeAsync()
         {
             Connection.Dispose();
-            await CacheService.DisposeAsync().ConfigureAwait(false);
+
+            return CacheService.DisposeAsync();
         }
     }
 }

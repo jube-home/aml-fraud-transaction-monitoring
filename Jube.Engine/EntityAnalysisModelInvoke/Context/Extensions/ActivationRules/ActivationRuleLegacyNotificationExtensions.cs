@@ -38,7 +38,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             EntityAnalysisModelActivationRule evaluateActivationRule, bool suppressed)
         {
             if (!evaluateActivationRule.LegacyNotification || suppressed
-                                                             || !context.Effects.Allows(ReplayEffect.ResponseElevationRangeActions))
+                                                           || !context.Effects.Allows(ReplayEffect
+                                                               .ResponseElevationRangeActions))
             {
                 return;
             }
@@ -46,7 +47,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             if (!context.Environment.AppSettings("EnableNotification")
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
-                context.TraceLog($"has not sent the version 1 notification of activation rule {evaluateActivationRule.Id} as notification is disabled.");
+                context.TraceLog(
+                    $"has not sent the version 1 notification of activation rule {evaluateActivationRule.Id} as notification is disabled.");
 
                 return;
             }
@@ -54,9 +56,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
             if (context.Environment.AppSettings("ActivationRuleIdempotency")
                     .Equals("True", StringComparison.OrdinalIgnoreCase)
                 && !await context.ClaimActivationAsync(context.EntityAnalysisModel.Services.CacheService
-                    .CacheActivationNotificationIdempotencyRepository, evaluateActivationRule.Guid).ConfigureAwait(false))
+                        .CacheActivationNotificationIdempotencyRepository, evaluateActivationRule.Guid)
+                    .ConfigureAwait(false))
             {
-                context.TraceLog($"activation rule guid {evaluateActivationRule.Guid} has failed notification idempotency check.");
+                context.TraceLog(
+                    $"activation rule guid {evaluateActivationRule.Guid} has failed notification idempotency check.");
 
                 return;
             }
@@ -81,7 +85,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 context.EntityAnalysisModel.Services.RabbitMqChannel.BasicPublish("", "jubeNotifications", null,
                     Encoding.UTF8.GetBytes(jsonString));
 
-                context.TraceLog($"has sent the version 1 notification of activation rule {evaluateActivationRule.Id} to the notification dispatcher.");
+                context.TraceLog(
+                    $"has sent the version 1 notification of activation rule {evaluateActivationRule.Id} to the notification dispatcher.");
 
                 return;
             }

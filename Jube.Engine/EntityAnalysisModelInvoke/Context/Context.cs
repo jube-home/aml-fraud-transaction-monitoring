@@ -36,8 +36,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context
 
     public class Context
     {
-        internal InlineScriptHookIndex HookIndex;
-        internal Dictionary<(string Key, string KeyValue), LastLocation> ActivationWatcherPreviousLocations;
+        internal InlineScriptHookIndex hookIndex;
+        internal Dictionary<(string Key, string KeyValue), LastLocation> activationWatcherPreviousLocations;
         public readonly List<Task<TimedTaskResult>> PendingReadTasks = [];
         public readonly List<Task<TimedTaskResult>> PendingWriteTasks = [];
         public long LastLogEntryElapsedMicroseconds;

@@ -21,27 +21,31 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ArchiveKeyReindex
 {
-    [Description("The Archive Keys status line of one field: whether a record exists for it yet and, if so, how far it has got. A field with no record yet is returned as not flagged, not as an error.")]
+    [Description(
+        "The Archive Keys status line of one field: whether a record exists for it yet and, if so, how far it has got. A field with no record yet is returned as not flagged, not as an error.")]
     [MessagePackObject]
     public class ArchiveKeyReindexFieldStatusDto
     {
-        [Description("True when a record exists for the field. False when the field has not been flagged as an Archive Key, or has not yet been seen by an engine node.")]
+        [Description(
+            "True when a record exists for the field. False when the field has not been flagged as an Archive Key, or has not yet been seen by an engine node.")]
         [Key(0)]
         public bool HasRecord { get; set; }
 
-        [Description("The status of the record: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired; 0 when there is no record.")]
+        [Description(
+            "The status of the record: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired; 0 when there is no record.")]
         [Key(1)]
         public int StatusId { get; set; }
 
         [Description("A plain sentence for the status, including the percentage while it is being built.")]
         [Key(2)]
-        public string StatusPhrase { get; set; }
+        public string StatusPhrase { get; set; } = string.Empty;
 
         [Description("How far the build has got, from 0 to 100.")]
         [Key(3)]
         public double Percent { get; set; }
 
-        [Description("True when the status is Running but no node currently holds the build, so it will be picked up again from where it stopped.")]
+        [Description(
+            "True when the status is Running but no node currently holds the build, so it will be picked up again from where it stopped.")]
         [Key(4)]
         public bool Continuing { get; set; }
 

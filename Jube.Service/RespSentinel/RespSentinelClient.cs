@@ -37,9 +37,7 @@ namespace Jube.Service.RespSentinel
                 return [];
             }
 
-            var sampler = new RespSentinelStatusSampler();
-
-            return await sampler.SampleAsync(multiplexer, connectedServiceName).ConfigureAwait(false);
+            return await RespSentinelStatusSampler.SampleAsync(multiplexer, connectedServiceName).ConfigureAwait(false);
         }
 
         public async Task<string?> CheckQuorumAsync(string masterName, CancellationToken token = default)

@@ -22,7 +22,6 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Engine.AdvancedAnalytics.Regression;
-using Jube.Engine.AdvancedAnalytics.Interfaces;
 using Jube.Engine.AdvancedAnalytics.Training;
 using Jube.Engine.AdvancedAnalytics.Training.Exceptions;
 using log4net;
@@ -47,8 +46,8 @@ namespace Jube.Engine.AdvancedAnalytics.Density
         private readonly AskJoobyAnalyticsTrainedModelRepository models = new(dbContext, tenantRegistryId, userName);
         private readonly AdvancedAnalyticsTrainingRunRepository runs = new(dbContext, tenantRegistryId, userName);
 
-        private readonly IAdvancedAnalyticsTrainingTrace trace =
-            new AdvancedAnalyticsDatabaseTrainingTrace(dbContext, tenantRegistryId, userName);
+        private readonly AdvancedAnalyticsDatabaseTrainingTrace trace =
+            new(dbContext, tenantRegistryId, userName);
 
         private readonly AdvancedAnalyticsTrainingRunVariableRepository variables = new(dbContext, tenantRegistryId,
             userName);
@@ -336,13 +335,9 @@ namespace Jube.Engine.AdvancedAnalytics.Density
         private static List<AdvancedAnalyticsTrainingRunVariable> VariableRows(int runId,
             GaussianMixtureDensityResult result)
         {
-            var rows = new List<AdvancedAnalyticsTrainingRunVariable>();
-
-            for (var j = 0; j < result.Preprocessing.Length; j++)
-            {
-                var info = result.Preprocessing[j];
-
-                rows.Add(new AdvancedAnalyticsTrainingRunVariable
+            return
+            [
+                .. result.Preprocessing.Select((info, j) => new AdvancedAnalyticsTrainingRunVariable
                 {
                     AdvancedAnalyticsTrainingRunId = runId,
                     VariableSequence = j,
@@ -350,10 +345,8 @@ namespace Jube.Engine.AdvancedAnalytics.Density
                     Mean = FiniteOrNull(info.Mean),
                     StandardDeviation = FiniteOrNull(info.StandardDeviation),
                     RowCount = result.SplitSizes.Train
-                });
-            }
-
-            return rows;
+                })
+            ];
         }
 
         private static double? FiniteOrNull(double value)

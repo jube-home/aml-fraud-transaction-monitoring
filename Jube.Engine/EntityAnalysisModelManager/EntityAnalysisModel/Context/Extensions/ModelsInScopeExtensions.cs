@@ -18,20 +18,23 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 
     public static class ModelsInScopeExtensions
     {
-        public static IEnumerable<KeyValuePair<int, EntityAnalysisModel>> ModelsInScope(this Context context)
+        extension(Context context)
         {
-            var scope = context.EntityAnalysisModels.SynchronisationScope;
+            public IEnumerable<KeyValuePair<int, EntityAnalysisModel>> ModelsInScope()
+            {
+                var scope = context.EntityAnalysisModels.SynchronisationScope;
 
-            return scope == null
-                ? context.EntityAnalysisModels.ActiveEntityAnalysisModels
-                : context.EntityAnalysisModels.ActiveEntityAnalysisModels.Where(w => scope.Contains(w.Key));
-        }
+                return scope == null
+                    ? context.EntityAnalysisModels.ActiveEntityAnalysisModels
+                    : context.EntityAnalysisModels.ActiveEntityAnalysisModels.Where(w => scope.Contains(w.Key));
+            }
 
-        public static bool IsInScope(this Context context, int entityAnalysisModelId)
-        {
-            var scope = context.EntityAnalysisModels.SynchronisationScope;
+            public bool IsInScope(int entityAnalysisModelId)
+            {
+                var scope = context.EntityAnalysisModels.SynchronisationScope;
 
-            return scope == null || scope.Contains(entityAnalysisModelId);
+                return scope == null || scope.Contains(entityAnalysisModelId);
+            }
         }
     }
 }

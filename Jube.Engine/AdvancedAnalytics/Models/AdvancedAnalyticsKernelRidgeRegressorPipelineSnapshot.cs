@@ -122,7 +122,7 @@ namespace Jube.Engine.AdvancedAnalytics.Models
                 throw new AdvancedAnalyticsSnapshotException("Snapshot gamma must be finite and not negative.");
             }
 
-            if (Degree < 1 || Degree > 10)
+            if (Degree is < 1 or > 10)
             {
                 throw new AdvancedAnalyticsSnapshotException("Snapshot degree must be between 1 and 10.");
             }

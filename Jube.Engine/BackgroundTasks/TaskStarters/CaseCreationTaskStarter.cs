@@ -21,7 +21,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
     public class CaseCreationTaskStarter(Context context)
     {
-        public async Task StartAsync()
+        public Task StartAsync()
         {
             var job = context.Services.BackgroundJobs.Register("CaseCreationTask");
 
@@ -31,7 +31,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     context.Services.Log, context.Services.RespMessageQueueConnection),
                 context.Services.Log);
 
-            await RespMessageQueueRelay.RunAsync(context.ConcurrentQueues.PendingCases, 1,
+            return RespMessageQueueRelay.RunAsync(context.ConcurrentQueues.PendingCases, 1,
                 async (batch, token) =>
                 {
                     using var run = job.Start();
@@ -50,8 +50,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 },
                 static (_, _) => Task.CompletedTask, "CaseCreationTask", context.Services.Log,
                 context.Services.TaskCoordinator.CancellationToken, maximumBackoff: TimeSpan.FromSeconds(int.Parse(
-                    context.Services.DynamicEnvironment.AppSettings("RespMessageQueueBackoffMaximumSeconds"))))
-                .ConfigureAwait(false);
+                    context.Services.DynamicEnvironment.AppSettings("RespMessageQueueBackoffMaximumSeconds"))));
         }
     }
 }

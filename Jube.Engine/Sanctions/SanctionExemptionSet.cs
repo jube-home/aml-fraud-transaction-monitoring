@@ -76,12 +76,12 @@ namespace Jube.Engine.Sanctions
             }
 
             return exemptions.TryGetValue(Key(tenantRegistryId, NameKey(screenedName), sourceId, reference),
-                       out var expiry) && (expiry is null || expiry.Value > now);
+                out var expiry) && (expiry is null || expiry.Value > now);
         }
 
         public string Fingerprint(int tenantRegistryId)
         {
-            return fingerprints.TryGetValue(tenantRegistryId, out var value) ? value : "0";
+            return fingerprints.GetValueOrDefault(tenantRegistryId, "0");
         }
 
         private static string Key(int tenantRegistryId, string nameKey, int sourceId, string reference)

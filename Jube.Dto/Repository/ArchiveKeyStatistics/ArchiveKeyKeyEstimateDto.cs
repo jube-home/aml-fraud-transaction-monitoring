@@ -27,7 +27,7 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
     {
         [Description("The key name.")]
         [Key(0)]
-        public string Key { get; set; }
+        public string Key { get; set; } = string.Empty;
 
         [Description("The share of the Archive Keys table the name makes up, from 0 to 1.")]
         [Key(1)]

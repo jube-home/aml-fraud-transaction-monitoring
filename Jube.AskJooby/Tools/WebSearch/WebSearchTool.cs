@@ -55,7 +55,9 @@ namespace Jube.AskJooby.Tools.WebSearch
             "A result may carry the full extracted page alongside its short snippet when the deployment " +
             "has that switched on, not only the short snippet -- read the extracted page when it's there, " +
             "it usually answers more than the snippet alone.")]
+#pragma warning disable VSTHRD200
         public async Task<string> SearchWeb(
+#pragma warning restore VSTHRD200
             [Description("The search query -- a natural-language description of what you need to find.")]
             string query,
             [Description(

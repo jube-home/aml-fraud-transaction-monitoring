@@ -19,20 +19,15 @@
 namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.Logs
 {
     using MessagePack;
+
     [MessagePackObject]
     public class InvocationLogEntry
     {
-        [Key(0)]
-        public long ElapsedMicroseconds { get; set; }
-        [Key(1)]
-        public long SinceLastEntryMicroseconds { get; set; }
-        [Key(2)]
-        public bool CapturedByInfoSampling { get; set; }
-        [Key(3)]
-        public bool CapturedByWarnThreshold { get; set; }
-        [Key(4)]
-        public int ThreadId { get; set; }
-        [Key(5)]
-        public string Message { get; set; }
+        [Key(0)] public long ElapsedMicroseconds { get; set; }
+        [Key(1)] public long SinceLastEntryMicroseconds { get; set; }
+        [Key(2)] public bool CapturedByInfoSampling { get; set; }
+        [Key(3)] public bool CapturedByWarnThreshold { get; set; }
+        [Key(4)] public int ThreadId { get; set; }
+        [Key(5)] public string Message { get; set; }
     }
 }

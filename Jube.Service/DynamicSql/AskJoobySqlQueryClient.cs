@@ -45,7 +45,8 @@ namespace Jube.Service.DynamicSql
 
         private const int MaximumReportedFindings = 5;
 
-        private string ValidationScope => conversationId.HasValue ? "conversation:" + conversationId.Value : "user:" + userName;
+        private string ValidationScope =>
+            conversationId.HasValue ? "conversation:" + conversationId.Value : "user:" + userName;
 
         private static readonly SqlQueryHistory noHistory = new(false, 0, 0, 0, 0, 0);
 
@@ -53,7 +54,7 @@ namespace Jube.Service.DynamicSql
         {
             return
             [
-                ..DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId)
+                .. DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId)
                     .Keys.OrderBy(name => name, StringComparer.Ordinal)
             ];
         }
@@ -138,8 +139,9 @@ namespace Jube.Service.DynamicSql
                 if (log.IsWarnEnabled)
                 {
                     log.Warn(PostgresErrorDescriber.IsStatementTimeout(ex)
-                        ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s while validating, this is not a validator gap user={userName} sqlstate={ex.SqlState}"
-                        : $"AskJoobySqlQueryClient: validator gap, the database rejected a statement the checker passed user={userName} sqlstate={ex.SqlState}", ex);
+                            ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s while validating, this is not a validator gap user={userName} sqlstate={ex.SqlState}"
+                            : $"AskJoobySqlQueryClient: validator gap, the database rejected a statement the checker passed user={userName} sqlstate={ex.SqlState}",
+                        ex);
                 }
 
                 return new SqlValidation(false, DatabaseRejectedMessage, ex.SqlState);
@@ -178,7 +180,7 @@ namespace Jube.Service.DynamicSql
 
             return
             [
-                ..rows.Select(row => new SqlTableStatistic(row.RelationName, row.EstimatedRows, row.IndexScans,
+                .. rows.Select(row => new SqlTableStatistic(row.RelationName, row.EstimatedRows, row.IndexScans,
                     row.SequentialScans))
             ];
         }
@@ -251,8 +253,8 @@ namespace Jube.Service.DynamicSql
 
                 return
                 [
-                    ..rows.Select(IReadOnlyDictionary<string, object?> (row) => row.ToDictionary(
-                        pair => pair.Key, pair => pair.Value))
+                    .. rows.Select(IReadOnlyDictionary<string, object?> (row) => row.ToDictionary(
+                        pair => pair.Key, pair => (object?)pair.Value))
                 ];
             }
             catch (OperationCanceledException)
@@ -261,7 +263,8 @@ namespace Jube.Service.DynamicSql
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"AskJoobySqlQueryClient: the caller cancelled the query after {stopwatch.ElapsedMilliseconds} ms user={userName}");
+                    log.Info(
+                        $"AskJoobySqlQueryClient: the caller cancelled the query after {stopwatch.ElapsedMilliseconds} ms user={userName}");
                 }
 
                 await TryLogAsync(rewrittenSql ?? sql, false, null, stopwatch.ElapsedMilliseconds,
@@ -294,8 +297,9 @@ namespace Jube.Service.DynamicSql
                 if (log.IsWarnEnabled)
                 {
                     log.Warn(timedOut
-                        ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s, this is not a validator gap user={userName} sqlstate={postgresException.SqlState}"
-                        : $"AskJoobySqlQueryClient: validator gap, the database rejected an executed statement user={userName} sqlstate={postgresException.SqlState}", ex);
+                            ? $"AskJoobySqlQueryClient: statement timeout after {Postgres.StatementTimeoutSeconds} s, this is not a validator gap user={userName} sqlstate={postgresException.SqlState}"
+                            : $"AskJoobySqlQueryClient: validator gap, the database rejected an executed statement user={userName} sqlstate={postgresException.SqlState}",
+                        ex);
                 }
 
                 throw new InvalidOperationException(
@@ -335,7 +339,7 @@ namespace Jube.Service.DynamicSql
             var allowedTables =
                 DynamicSqlTableAccess.BuildAllowedTables(userName, hasPermission, conversationId);
 
-            return [..PostgresSqlValidator.CollectTableReferences(sql).Where(allowedTables.ContainsKey)];
+            return [.. PostgresSqlValidator.CollectTableReferences(sql).Where(allowedTables.ContainsKey)];
         }
 
         private async Task<IReadOnlyList<string>> ExplainLinesAsync(string sql, CancellationToken token)

@@ -38,7 +38,9 @@ namespace Jube.AskJooby.Tools.Charting
             "see it; once this returns, just say what the chart shows and let it appear on your " +
             "reply. Aggregate in SQL before charting -- one bar per row, so a chart of raw " +
             "transactions is unreadable where a chart of counts per day is not.")]
+#pragma warning disable VSTHRD200
         public async Task<string> RenderChart(
+#pragma warning restore VSTHRD200
             [Description("The data_pointer returned when the table was cached.")]
             string dataPointer,
             [Description(

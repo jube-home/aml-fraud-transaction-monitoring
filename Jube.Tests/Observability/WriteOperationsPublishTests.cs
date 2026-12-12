@@ -24,7 +24,7 @@ namespace Jube.Test.Observability
     public sealed class WriteOperationsPublishTests
     {
         [Fact]
-        public void EveryWriteOperationThatMarksAChangeNamesTheEntityItChangedSoItIsPublishedAsync()
+        public void EveryWriteOperationThatMarksAChangeNamesTheEntityItChangedSoItIsPublished()
         {
             var service = Path.Combine(Security.PenTest.PenTestPaths.RepositoryRoot, "Jube.Service");
             var silent = new List<string>();

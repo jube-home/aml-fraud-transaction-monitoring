@@ -18,9 +18,9 @@ using StackExchange.Redis;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class RespConnectionMultiplexerMetricSampler
+    public static class RespConnectionMultiplexerMetricSampler
     {
-        public RespConnectionMultiplexerMetric Sample(IConnectionMultiplexer multiplexer,
+        public static RespConnectionMultiplexerMetric Sample(IConnectionMultiplexer multiplexer,
             RespConnectionDiagnosticsCounters diagnostics)
         {
             var counters = multiplexer.GetCounters();

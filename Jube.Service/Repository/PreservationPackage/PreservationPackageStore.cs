@@ -47,10 +47,10 @@ namespace Jube.Service.Repository.PreservationPackage
             return offset == content.Length ? content : null;
         }
 
-        public async Task<PackageRow> CreateExportAsync(int tenantRegistryId, string userName, string fileName,
+        public Task<PackageRow> CreateExportAsync(int tenantRegistryId, string userName, string fileName,
             long sizeBytes, PreservationLimits limits, CancellationToken token)
         {
-            return await packages.InsertAsync(new PackageRow
+            return packages.InsertAsync(new PackageRow
             {
                 TenantRegistryId = tenantRegistryId,
                 PreservationPackageSourceId = (byte)PreservationPackageSource.Export,
@@ -61,7 +61,7 @@ namespace Jube.Service.Repository.PreservationPackage
                 ChunkCount = PreservationPackagePlan.ChunkCount(sizeBytes, limits.UploadChunkBytes),
                 CreatedUser = userName,
                 ExpiryDate = DateTime.UtcNow + limits.PackageRetention
-            }, token).ConfigureAwait(false);
+            }, token);
         }
 
         public async Task WriteAsync(PackageRow package, byte[] content, CancellationToken token)

@@ -1875,7 +1875,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyEnableSuggestions", "True"
                 },
                 {
-                    "AskJoobyValidationModel", "qwen/qwen3.8-27b"
+                    "AskJoobyValidationModel", "google/gemma-4-26b-a4b-it"
                 },
                 {
                     "AskJoobyValidationApiEndpoint", null
@@ -1887,7 +1887,7 @@ namespace Jube.DynamicEnvironment
                     "AskJoobyEnableAiAnalysis", "True"
                 },
                 {
-                    "AskJoobyAiAnalysisModel", "qwen/qwen3.8-27b"
+                    "AskJoobyAiAnalysisModel", "google/gemma-4-26b-a4b-it"
                 },
                 {
                     "AskJoobyAiAnalysisApiEndpoint", null
@@ -2459,11 +2459,11 @@ namespace Jube.DynamicEnvironment
             }
 
             foreach (var (variableName, replaced) in from entry in environment
-                                                     let name = entry.Key
-                                                     let target = LegacyRespSettingAliases.CurrentName(name) ?? name
-                                                     where values.ContainsKey(target)
-                                                     where entry.Value != values[target]
-                                                     select entry)
+                     let name = entry.Key
+                     let target = LegacyRespSettingAliases.CurrentName(name) ?? name
+                     where values.ContainsKey(target)
+                     where entry.Value != values[target]
+                     select entry)
             {
                 var settingName = LegacyRespSettingAliases.CurrentName(variableName) ?? variableName;
 
@@ -2520,7 +2520,8 @@ namespace Jube.DynamicEnvironment
                 {
                     if (announce)
                     {
-                        Console.WriteLine($@"For environment variable {variableName} could not find {path} in container.");
+                        Console.WriteLine(
+                            $@"For environment variable {variableName} could not find {path} in container.");
                     }
 
                     continue;
@@ -2536,7 +2537,8 @@ namespace Jube.DynamicEnvironment
                 {
                     if (announce)
                     {
-                        Console.WriteLine($@"For environment variable {variableName} could not read {path}: {ex.Message}");
+                        Console.WriteLine(
+                            $@"For environment variable {variableName} could not read {path}: {ex.Message}");
                     }
 
                     continue;
@@ -2546,7 +2548,8 @@ namespace Jube.DynamicEnvironment
                 {
                     if (announce)
                     {
-                        Console.WriteLine($@"For environment variable {variableName} path {path} in container but it is empty.");
+                        Console.WriteLine(
+                            $@"For environment variable {variableName} path {path} in container but it is empty.");
                     }
 
                     continue;
@@ -2941,7 +2944,7 @@ namespace Jube.DynamicEnvironment
             var name = LegacyRespSettingAliases.CurrentName(key) ?? key;
 
             return current.Sources.TryGetValue(name, out var source) && source != EnvironmentSettingSource.Default
-                   && current.Values.TryGetValue(name, out var value)
+                                                                     && current.Values.TryGetValue(name, out var value)
                 ? value
                 : null;
         }
@@ -2955,7 +2958,8 @@ namespace Jube.DynamicEnvironment
         {
             string value = null;
 
-            if (Volatile.Read(ref appSettings).TryGetValue(LegacyRespSettingAliases.CurrentName(key) ?? key, out var setting))
+            if (Volatile.Read(ref appSettings)
+                .TryGetValue(LegacyRespSettingAliases.CurrentName(key) ?? key, out var setting))
             {
                 value = setting;
             }

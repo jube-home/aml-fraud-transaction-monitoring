@@ -30,7 +30,8 @@ internal static class SeededExecution
 {
     public const int RowLimit = 100000;
 
-    public static async Task<Dictionary<string, object>> ParametersAsync(DbContext db, SeededDatabaseSnapshot snapshot, VisualisationRegistry registry)
+    public static async Task<Dictionary<string, object>> ParametersAsync(DbContext db, SeededDatabaseSnapshot snapshot,
+        VisualisationRegistry registry)
     {
         var parameters = new Dictionary<string, object>();
 
@@ -64,7 +65,8 @@ internal static class SeededExecution
             return parameters;
         }
 
-        var caseId = await db.GetTable<Jube.Data.Poco.Case>().OrderBy(c => c.Id).Select(c => c.Id).FirstOrDefaultAsync();
+        var caseId = await db.GetTable<Jube.Data.Poco.Case>().OrderBy(c => c.Id).Select(c => c.Id)
+            .FirstOrDefaultAsync();
 
         parameters["Id"] = caseId;
 
@@ -83,13 +85,15 @@ internal static class SeededExecution
         }
         catch (Npgsql.PostgresException e)
         {
-            throw new InvalidOperationException(display + " :: " + e.Message + " :: " + string.Join(", ", parameters.Select(kv => kv.Key + "=" + kv.Value)), e);
+            throw new InvalidOperationException(
+                display + " :: " + e.Message + " :: " +
+                string.Join(", ", parameters.Select(kv => kv.Key + "=" + kv.Value)), e);
         }
     }
 
-    public static async Task<string> AdministratorAsync(DbContext db, int tenantId)
+    public static Task<string> AdministratorAsync(DbContext db, int tenantId)
     {
-        return await db.GetTable<UserInTenant>().Where(u => u.TenantRegistryId == tenantId).OrderBy(u => u.Id)
+        return db.GetTable<UserInTenant>().Where(u => u.TenantRegistryId == tenantId).OrderBy(u => u.Id)
             .Select(u => u.User).FirstAsync();
     }
 }

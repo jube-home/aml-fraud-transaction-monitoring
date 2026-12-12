@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 
 namespace Jube.Engine.Exhaustive
 {
@@ -24,7 +25,8 @@ namespace Jube.Engine.Exhaustive
         {
             var configured = environment?.AppSettings(SettingKey);
 
-            return double.TryParse(configured, out var parsed) && double.IsFinite(parsed) && parsed > 0
+            return double.TryParse(configured, NumberStyles.Float | NumberStyles.AllowThousands,
+                CultureInfo.InvariantCulture, out var parsed) && double.IsFinite(parsed) && parsed > 0
                 ? parsed
                 : DefaultBound;
         }

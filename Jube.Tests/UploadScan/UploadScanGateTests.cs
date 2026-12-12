@@ -168,7 +168,9 @@ namespace Jube.Test.UploadScan
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var scanner = new StubUploadScanner(async _ =>
             {
+#pragma warning disable VSTHRD003
                 await release.Task;
+#pragma warning restore VSTHRD003
 
                 return new UploadScanVerdict(UploadScanOutcome.Clean);
             });

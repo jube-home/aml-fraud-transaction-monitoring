@@ -90,7 +90,6 @@ namespace Accord.Statistics.Models.Regression
         /// <summary>
         ///     Gets the mean vector used to center observations before computations.
         /// </summary>
-        [Obsolete("Please use Intercept instead.")]
         public double[] Offsets { get; private set; }
 
         /// <summary>

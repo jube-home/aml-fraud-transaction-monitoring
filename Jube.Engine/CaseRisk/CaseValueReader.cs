@@ -32,7 +32,8 @@ namespace Jube.Engine.CaseRisk
                 var root = JObject.Parse(caseJson);
 
                 var payload = root.Properties()
-                    .FirstOrDefault(p => p.Name.Equals("Payload", StringComparison.OrdinalIgnoreCase))?.Value as JObject;
+                    .FirstOrDefault(p => p.Name.Equals("Payload", StringComparison.OrdinalIgnoreCase))
+                    ?.Value as JObject;
 
                 var token = payload?.Properties()
                     .FirstOrDefault(p => p.Name.Equals(valueField, StringComparison.OrdinalIgnoreCase))?.Value;

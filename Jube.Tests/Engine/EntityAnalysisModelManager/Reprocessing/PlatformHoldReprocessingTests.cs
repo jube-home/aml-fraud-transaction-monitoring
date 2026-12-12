@@ -39,16 +39,18 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
         private const int Documents = 300;
         private const int Rewritten = Documents - Documents / 100;
 
-        public async Task InitializeAsync()
+        public Task InitializeAsync()
         {
             PlatformHoldGate.Reset();
-            await ClearAsync();
+
+            return ClearAsync();
         }
 
-        public async Task DisposeAsync()
+        public Task DisposeAsync()
         {
             PlatformHoldGate.Reset();
-            await ClearAsync();
+
+            return ClearAsync();
         }
 
         private static DbContext Db()
@@ -141,7 +143,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
 
         private Task<ReprocessingRunResult?> StartRunAsync()
         {
-            return Task.Run(async () =>
+            return Task.Run<ReprocessingRunResult?>(async () =>
             {
                 await using var dbContext = Db();
 

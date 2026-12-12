@@ -21,7 +21,7 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkSummaryQuery
 {
     public class GetAskJoobyBenchmarkSummaryQueryDto
     {
-        public GetAskJoobyBenchmarkSummaryRowDto? Overall { get; set; } = null;
+        public GetAskJoobyBenchmarkSummaryRowDto Overall { get; set; } = null;
 
         public List<GetAskJoobyBenchmarkSummaryRowDto> Areas { get; set; } = [];
 

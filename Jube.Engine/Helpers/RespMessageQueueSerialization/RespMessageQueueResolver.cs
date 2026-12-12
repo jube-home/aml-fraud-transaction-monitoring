@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Engine.Helpers.RespMessageQueueSerialization
 {
     using MessagePack;

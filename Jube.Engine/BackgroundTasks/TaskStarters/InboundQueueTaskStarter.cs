@@ -31,7 +31,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
         {
             var environment = context.Services.DynamicEnvironment;
 
-            var consumer = new InboundQueueConsumer(() => environment.AppSettings("ConnectionString"), context.Services.Log,
+            var consumer = new InboundQueueConsumer(() => environment.AppSettings("ConnectionString"),
+                context.Services.Log,
                 new InboundQueueOptions(Setting("InboundQueueBatchSize"), Setting("InboundQueueConcurrency"),
                     Setting("InboundQueuePollMilliseconds"), Setting("InboundQueueMaximumAttempts"),
                     Setting("InboundQueueVisibilitySeconds")),
@@ -54,11 +55,11 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 context.Services.Log.Error($"InboundQueue: has produced an error {ex}");
             }
+        }
 
-            int Setting(string name)
-            {
-                return int.Parse(environment.AppSettings(name), CultureInfo.InvariantCulture);
-            }
+        private int Setting(string name)
+        {
+            return int.Parse(context.Services.DynamicEnvironment.AppSettings(name), CultureInfo.InvariantCulture);
         }
 
         private InboundModelState StateOf(Guid guid)

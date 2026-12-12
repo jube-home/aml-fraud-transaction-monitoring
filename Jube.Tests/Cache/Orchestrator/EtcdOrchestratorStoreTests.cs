@@ -60,7 +60,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AnEmptyKeyspaceReadsAsNothing()
+        public async Task AnEmptyKeyspaceReadsAsNothingAsync()
         {
             var snapshot = await ReadAsync();
 
@@ -72,7 +72,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ADepartedMarkerIsClearedOnlyWhenNoObserverExists()
+        public async Task ADepartedMarkerIsClearedOnlyWhenNoObserverExistsAsync()
         {
             await store.PublishObservationAsync("here", await LeaseAsync(), new RespObserverReport(),
                 CancellationToken.None);
@@ -86,7 +86,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TheLoserIsToldWhoHoldsLeadership()
+        public async Task TheLoserIsToldWhoHoldsLeadershipAsync()
         {
             var first = await store.TryAcquireLeaderAsync("a", await LeaseAsync(), now, CancellationToken.None);
             var second = await store.TryAcquireLeaderAsync("b", await LeaseAsync(), now, CancellationToken.None);
@@ -96,7 +96,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task StateRoundTripsWithIntentRosterAndUtc()
+        public async Task StateRoundTripsWithIntentRosterAndUtcAsync()
         {
             var state = new RespOrchestratorState
             {
@@ -131,7 +131,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AStaleRevisionIsRefused()
+        public async Task AStaleRevisionIsRefusedAsync()
         {
             var first = await WriteAsync(0, null);
             var second = await WriteAsync(first!.Value, null, "n2");
@@ -145,7 +145,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AMaintenanceWriteIsRefusedOnAStaleTerm()
+        public async Task AMaintenanceWriteIsRefusedOnAStaleTermAsync()
         {
             var oldLease = await LeaseAsync();
             var old = await store.TryAcquireLeaderAsync("a", oldLease, now, CancellationToken.None);
@@ -162,14 +162,14 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ATermOfZeroNeverMeansThereIsNoLeader()
+        public async Task ATermOfZeroNeverMeansThereIsNoLeaderAsync()
         {
             (await WriteAsync(0, 0)).Should().BeNull();
             (await ReadAsync()).State.Should().BeNull();
         }
 
         [Fact]
-        public async Task OfManyConcurrentIntentWritesExactlyOneSucceeds()
+        public async Task OfManyConcurrentIntentWritesExactlyOneSucceedsAsync()
         {
             var revision = (await WriteAsync(0, null))!.Value;
 
@@ -180,7 +180,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ObservationsAreLeaseBoundAndVanishWithTheLease()
+        public async Task ObservationsAreLeaseBoundAndVanishWithTheLeaseAsync()
         {
             var lease = await LeaseAsync();
             var report = new RespObserverReport
@@ -200,7 +200,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public Task AnObservationIsNeverPublishedWithoutALease()
+        public Task AnObservationIsNeverPublishedWithoutALeaseAsync()
         {
             var act = () => store.PublishObservationAsync("a", 0, new RespObserverReport(), CancellationToken.None);
 
@@ -208,7 +208,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task DepartedIsWrittenReadAndClearedByTheNextObservation()
+        public async Task DepartedIsWrittenReadAndClearedByTheNextObservationAsync()
         {
             await store.MarkDepartedAsync("a", now, CancellationToken.None);
             await store.MarkDepartedAsync("b", now, CancellationToken.None);
@@ -223,7 +223,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ReleaseRemovesOwnLeaderAndObservationOnly()
+        public async Task ReleaseRemovesOwnLeaderAndObservationOnlyAsync()
         {
             var mine = await LeaseAsync();
             var theirs = await LeaseAsync();
@@ -240,7 +240,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ReleaseWithAStaleTermLeavesTheSuccessorAlone()
+        public async Task ReleaseWithAStaleTermLeavesTheSuccessorAloneAsync()
         {
             var oldLease = await LeaseAsync();
             var old = await store.TryAcquireLeaderAsync("a", oldLease, now, CancellationToken.None);
@@ -256,7 +256,7 @@ namespace Jube.Test.Cache.Orchestrator
         [InlineData("not json")]
         [InlineData("null")]
         [InlineData("{\"schema\":2}")]
-        public Task AnUnreadableStateIsNeverReadAsNoState(string value)
+        public Task AnUnreadableStateIsNeverReadAsNoStateAsync(string value)
         {
             etcd.PutRaw(Prefix + "state", value);
 
@@ -268,7 +268,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData("not json")]
         [InlineData("{}")]
-        public async Task AnUnreadableObservationIsNeverAVoteAgainstThePrimary(string value)
+        public async Task AnUnreadableObservationIsNeverAVoteAgainstThePrimaryAsync(string value)
         {
             etcd.PutRaw(Prefix + "observers/a", value, await LeaseAsync());
 
@@ -276,7 +276,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AnObservationWithoutALeaseIsNotCounted()
+        public async Task AnObservationWithoutALeaseIsNotCountedAsync()
         {
             etcd.PutRaw(Prefix + "observers/ghost", "{\"primaryReachable\":false}");
 
@@ -284,7 +284,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AnotherClusterSharingAPrefixOfTheNameIsNotRead()
+        public async Task AnotherClusterSharingAPrefixOfTheNameIsNotReadAsync()
         {
             etcd.PutRaw("/jube/resp-orchestrator/test2/state", "{}");
 
@@ -303,7 +303,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TheWatchDeliversPutsAndDeletesAndReportsItsEnd()
+        public async Task TheWatchDeliversPutsAndDeletesAndReportsItsEndAsync()
         {
             using var source = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var start = (await ReadAsync()).Revision + 1;

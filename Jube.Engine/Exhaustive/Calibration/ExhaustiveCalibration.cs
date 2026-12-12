@@ -84,28 +84,32 @@ namespace Jube.Engine.Exhaustive.Calibration
 
             try
             {
-                if (baseRate.HasValue)
+                if (!baseRate.HasValue)
                 {
-                    if (!(baseRate.Value is > 0 and < 1))
-                    {
-                        return Invalid("The stored base rate is not strictly between 0 and 1.");
-                    }
-
-                    if (!calibrationPrior.HasValue || !(calibrationPrior.Value is > 0 and < 1))
-                    {
-                        return Invalid("The stored calibration prior is not strictly between 0 and 1.");
-                    }
+                    return FromMethod();
                 }
 
-                return method switch
+                if (baseRate.Value is not (> 0 and < 1))
                 {
-                    MethodPlatt => FromPlattColumns(input, slope, intercept, epsilon, calibrationPrior, baseRate,
-                        baseRateSource),
-                    MethodIsotonic => FromIsotonicColumns(parametersJson, calibrationPrior, baseRate,
-                        baseRateSource),
-                    MethodBeta => FromBetaColumns(parametersJson, calibrationPrior, baseRate, baseRateSource),
-                    _ => Invalid($"The calibration method '{method}' is not known.")
-                };
+                    return Invalid("The stored base rate is not strictly between 0 and 1.");
+                }
+
+                return calibrationPrior is not (> 0 and < 1)
+                    ? Invalid("The stored calibration prior is not strictly between 0 and 1.")
+                    : FromMethod();
+
+                ExhaustiveCalibration FromMethod()
+                {
+                    return method switch
+                    {
+                        MethodPlatt => FromPlattColumns(input, slope, intercept, epsilon, calibrationPrior, baseRate,
+                            baseRateSource),
+                        MethodIsotonic => FromIsotonicColumns(parametersJson, calibrationPrior, baseRate,
+                            baseRateSource),
+                        MethodBeta => FromBetaColumns(parametersJson, calibrationPrior, baseRate, baseRateSource),
+                        _ => Invalid($"The calibration method '{method}' is not known.")
+                    };
+                }
             }
             catch (ArgumentException ex)
             {
@@ -181,9 +185,9 @@ namespace Jube.Engine.Exhaustive.Calibration
                 return platt.Apply(raw);
             }
 
-            if (isotonicCalibrator is { } isotonic)
+            if (isotonicCalibrator != null)
             {
-                return isotonic.Apply(raw);
+                return isotonicCalibrator.Apply(raw);
             }
 
             if (betaCalibrator is { } beta)

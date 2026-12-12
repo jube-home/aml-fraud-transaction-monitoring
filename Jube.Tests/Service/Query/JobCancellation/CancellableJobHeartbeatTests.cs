@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -60,7 +59,7 @@ namespace Jube.Test.Service.Query.JobCancellation
         }
 
         [Fact]
-        public async Task TheBeatRunsRepeatedlyAndAFailingBeatDoesNotStopIt()
+        public async Task TheBeatRunsRepeatedlyAndAFailingBeatDoesNotStopItAsync()
         {
             var beats = 0;
 
@@ -81,7 +80,7 @@ namespace Jube.Test.Service.Query.JobCancellation
         }
 
         [Fact]
-        public async Task DisposingStopsTheBeat()
+        public async Task DisposingStopsTheBeatAsync()
         {
             var beats = 0;
             var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", Fast, CancellationToken.None,

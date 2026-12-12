@@ -41,153 +41,159 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                        "True", StringComparison.OrdinalIgnoreCase);
         }
 
-        public static async Task<Context> ClaimIdempotencyAsync(this Context context, string requestHash,
-            bool async, Func<Guid, Context> recreateContext)
+        extension(Context context)
         {
-            var stopwatch = Stopwatch.StartNew();
-            var model = context.EntityAnalysisModel;
-            var payload = context.EntityAnalysisModelInstanceEntryPayload;
-
-            var claim = await model.Services.CacheService.CacheInvokeIdempotencyRepository.TryClaimAsync(
-                model.Instance.TenantRegistryId, model.Instance.Guid, requestHash,
-                payload.EntityAnalysisModelInstanceEntryGuid, payload.ReferenceDate,
-                TimeSpan.FromSeconds(Setting(context, "InvokeIdempotencyInFlightLeaseSeconds",
-                    DefaultInFlightLeaseSeconds)),
-                context.TimeProvider.GetUtcNow().UtcDateTime, context.IdempotencyKeyHash).ConfigureAwait(false);
-
-            RecordOutcome(claim.Outcome);
-
-            switch (claim.Outcome)
+            public async Task<Context> ClaimIdempotencyAsync(string requestHash,
+                bool async, Func<Guid, Context> recreateContext)
             {
-                case InvokeIdempotencyOutcome.Claimed:
-                    context.TraceLog($"has claimed invoke idempotency for request hash {requestHash}.");
+                var current = context;
+                var stopwatch = Stopwatch.StartNew();
+                var model = current.EntityAnalysisModel;
+                var payload = current.EntityAnalysisModelInstanceEntryPayload;
 
-                    break;
-                case InvokeIdempotencyOutcome.TakenOver:
-                    Interlocked.Increment(ref model.Counters.ModelInvokeIdempotencyTakeoverCounter);
+                var claim = await model.Services.CacheService.CacheInvokeIdempotencyRepository.TryClaimAsync(
+                    model.Instance.TenantRegistryId, model.Instance.Guid, requestHash,
+                    payload.EntityAnalysisModelInstanceEntryGuid, payload.ReferenceDate,
+                    TimeSpan.FromSeconds(Setting(context, "InvokeIdempotencyInFlightLeaseSeconds",
+                        DefaultInFlightLeaseSeconds)),
+                    current.TimeProvider.GetUtcNow().UtcDateTime, current.IdempotencyKeyHash).ConfigureAwait(false);
 
-                    context.TraceLog(
-                        $"has taken over a failed or abandoned invocation for request hash {requestHash} and will continue as {claim.EntityAnalysisModelInstanceEntryGuid}.");
+                RecordOutcome(claim.Outcome);
 
-                    var recreated = recreateContext(claim.EntityAnalysisModelInstanceEntryGuid);
-                    recreated.AdoptAdmission(context);
-                    context = recreated;
-
-                    break;
-                case InvokeIdempotencyOutcome.Unavailable:
-                    Interlocked.Increment(ref model.Counters.ModelInvokeIdempotencyUnavailableCounter);
-
-                    context.TraceLog(
-                        $"could not claim invoke idempotency for request hash {requestHash} as the cache did not answer, so the request is refused.");
-
-                    throw new InvokeIdempotencyUnavailableException();
-                case InvokeIdempotencyOutcome.KeyMismatch:
-                    context.TraceLog(
-                        $"carries an Idempotency-Key that is already bound to a different request body than hash {requestHash}, so the request is refused.");
-
-                    throw new IdempotencyKeyMismatchException();
-                default:
-                    Interlocked.Increment(ref model.Counters.ModelInvokeDuplicateCounter);
-
-                    context.TraceLog(
-                        $"is a duplicate of {claim.EntityAnalysisModelInstanceEntryGuid} for request hash {requestHash} with outcome {claim.Outcome}, so it is not processed.");
-
-                    throw await BuildDuplicateAsync(context, claim, async).ConfigureAwait(false);
-            }
-
-            context.RequestHash = requestHash;
-            context.IdempotencyKeyHash = claim.IdempotencyKeyHash;
-            context.IdempotencyClaimed = true;
-
-            stopwatch.Stop();
-
-            if (context.LogSampled)
-            {
-                var stages = context.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages ??=
-                    new InvokeStagePerformance();
-
-                stages.Idempotency = new StageDuration
+                switch (claim.Outcome)
                 {
-                    DurationMicroseconds = (long)(stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency))
-                };
+                    case InvokeIdempotencyOutcome.Claimed:
+                        current.TraceLog($"has claimed invoke idempotency for request hash {requestHash}.");
+
+                        break;
+                    case InvokeIdempotencyOutcome.TakenOver:
+                        Interlocked.Increment(ref model.Counters.ModelInvokeIdempotencyTakeoverCounter);
+
+                        current.TraceLog(
+                            $"has taken over a failed or abandoned invocation for request hash {requestHash} and will continue as {claim.EntityAnalysisModelInstanceEntryGuid}.");
+
+                        var recreated = recreateContext(claim.EntityAnalysisModelInstanceEntryGuid);
+                        recreated.AdoptAdmission(current);
+                        current = recreated;
+
+                        break;
+                    case InvokeIdempotencyOutcome.Unavailable:
+                        Interlocked.Increment(ref model.Counters.ModelInvokeIdempotencyUnavailableCounter);
+
+                        current.TraceLog(
+                            $"could not claim invoke idempotency for request hash {requestHash} as the cache did not answer, so the request is refused.");
+
+                        throw new InvokeIdempotencyUnavailableException();
+                    case InvokeIdempotencyOutcome.KeyMismatch:
+                        current.TraceLog(
+                            $"carries an Idempotency-Key that is already bound to a different request body than hash {requestHash}, so the request is refused.");
+
+                        throw new IdempotencyKeyMismatchException();
+                    case InvokeIdempotencyOutcome.InFlight:
+                    case InvokeIdempotencyOutcome.Completed:
+                    default:
+                        Interlocked.Increment(ref model.Counters.ModelInvokeDuplicateCounter);
+
+                        current.TraceLog(
+                            $"is a duplicate of {claim.EntityAnalysisModelInstanceEntryGuid} for request hash {requestHash} with outcome {claim.Outcome}, so it is not processed.");
+
+                        throw await BuildDuplicateAsync(current, claim, async).ConfigureAwait(false);
+                }
+
+                current.RequestHash = requestHash;
+                current.IdempotencyKeyHash = claim.IdempotencyKeyHash;
+                current.IdempotencyClaimed = true;
+
+                stopwatch.Stop();
+
+                if (current.LogSampled)
+                {
+                    var stages = current.EntityAnalysisModelInstanceEntryPayload.InvokeTaskPerformance.Stages ??=
+                        new InvokeStagePerformance();
+
+                    stages.Idempotency = new StageDuration
+                    {
+                        DurationMicroseconds = (long)(stopwatch.ElapsedTicks * (1_000_000.0 / Stopwatch.Frequency))
+                    };
+                }
+
+                current.RecordResponseTime("Idempotency");
+
+                return current;
             }
 
-            context.RecordResponseTime("Idempotency");
-
-            return context;
-        }
-
-        public static async ValueTask RaiseIdempotencyStageAsync(this Context context)
-        {
-            if (!context.IdempotencyClaimed)
+            public async ValueTask RaiseIdempotencyStageAsync()
             {
-                return;
+                if (!context.IdempotencyClaimed)
+                {
+                    return;
+                }
+
+                await context.StageBeforeAsync(InvokeStage.Idempotency, false).ConfigureAwait(false);
+                await context.StageAfterAsync(InvokeStage.Idempotency).ConfigureAwait(false);
             }
 
-            await context.StageBeforeAsync(InvokeStage.Idempotency, false).ConfigureAwait(false);
-            await context.StageAfterAsync(InvokeStage.Idempotency).ConfigureAwait(false);
-        }
-
-        public static async Task CompleteIdempotencyAsync(this Context context)
-        {
-            if (!context.IdempotencyClaimed)
+            public async Task CompleteIdempotencyAsync()
             {
-                return;
+                if (!context.IdempotencyClaimed)
+                {
+                    return;
+                }
+
+                context.IdempotencyClaimed = false;
+
+                var model = context.EntityAnalysisModel;
+                var (body, contentType) = ResponseFinaliser.ResolveCompleted(context);
+
+                await model.Services.CacheService.CacheInvokeIdempotencyRepository.CompleteAsync(
+                    model.Instance.TenantRegistryId, model.Instance.Guid, context.RequestHash,
+                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
+                    body, contentType,
+                    TimeSpan.FromSeconds(Setting(context, "InvokeIdempotencyResponseRetentionSeconds",
+                        DefaultResponseRetentionSeconds)),
+                    context.TimeProvider.GetUtcNow().UtcDateTime, context.IdempotencyKeyHash).ConfigureAwait(false);
+
+                context.TraceLog($"has completed invoke idempotency for request hash {context.RequestHash}.");
             }
 
-            context.IdempotencyClaimed = false;
-
-            var model = context.EntityAnalysisModel;
-            var (body, contentType) = ResponseFinaliser.ResolveCompleted(context);
-
-            await model.Services.CacheService.CacheInvokeIdempotencyRepository.CompleteAsync(
-                model.Instance.TenantRegistryId, model.Instance.Guid, context.RequestHash,
-                context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                body, contentType,
-                TimeSpan.FromSeconds(Setting(context, "InvokeIdempotencyResponseRetentionSeconds",
-                    DefaultResponseRetentionSeconds)),
-                context.TimeProvider.GetUtcNow().UtcDateTime, context.IdempotencyKeyHash).ConfigureAwait(false);
-
-            context.TraceLog($"has completed invoke idempotency for request hash {context.RequestHash}.");
-        }
-
-        public static async Task FailIdempotencyAsync(this Context context)
-        {
-            if (!context.IdempotencyClaimed)
+            public async Task FailIdempotencyAsync()
             {
-                return;
+                if (!context.IdempotencyClaimed)
+                {
+                    return;
+                }
+
+                context.IdempotencyClaimed = false;
+
+                var model = context.EntityAnalysisModel;
+
+                await model.Services.CacheService.CacheInvokeIdempotencyRepository.FailAsync(
+                    model.Instance.TenantRegistryId, model.Instance.Guid, context.RequestHash,
+                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
+                    context.TimeProvider.GetUtcNow().UtcDateTime, context.IdempotencyKeyHash).ConfigureAwait(false);
+
+                context.TraceLog(
+                    $"has marked invoke idempotency as failed for request hash {context.RequestHash}, so a retry may take over.");
             }
 
-            context.IdempotencyClaimed = false;
-
-            var model = context.EntityAnalysisModel;
-
-            await model.Services.CacheService.CacheInvokeIdempotencyRepository.FailAsync(
-                model.Instance.TenantRegistryId, model.Instance.Guid, context.RequestHash,
-                context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid,
-                context.TimeProvider.GetUtcNow().UtcDateTime, context.IdempotencyKeyHash).ConfigureAwait(false);
-
-            context.TraceLog(
-                $"has marked invoke idempotency as failed for request hash {context.RequestHash}, so a retry may take over.");
-        }
-
-        public static async Task ReleaseIdempotencyAsync(this Context context)
-        {
-            if (!context.IdempotencyClaimed)
+            public async Task ReleaseIdempotencyAsync()
             {
-                return;
+                if (!context.IdempotencyClaimed)
+                {
+                    return;
+                }
+
+                context.IdempotencyClaimed = false;
+
+                var model = context.EntityAnalysisModel;
+
+                await model.Services.CacheService.CacheInvokeIdempotencyRepository.ReleaseAsync(
+                    model.Instance.TenantRegistryId, model.Instance.Guid, context.RequestHash,
+                    context.IdempotencyKeyHash).ConfigureAwait(false);
+
+                context.TraceLog(
+                    $"has released invoke idempotency for request hash {context.RequestHash} as the request was rejected before processing.");
             }
-
-            context.IdempotencyClaimed = false;
-
-            var model = context.EntityAnalysisModel;
-
-            await model.Services.CacheService.CacheInvokeIdempotencyRepository.ReleaseAsync(
-                model.Instance.TenantRegistryId, model.Instance.Guid, context.RequestHash,
-                context.IdempotencyKeyHash).ConfigureAwait(false);
-
-            context.TraceLog(
-                $"has released invoke idempotency for request hash {context.RequestHash} as the request was rejected before processing.");
         }
 
         private static async Task<DuplicateInvocationException> BuildDuplicateAsync(Context context,
@@ -214,7 +220,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
             }
 
             var response = await model.Services.CacheService.CacheInvokeIdempotencyRepository.GetResponseAsync(
-                model.Instance.TenantRegistryId, model.Instance.Guid, claim.EntityAnalysisModelInstanceEntryGuid)
+                    model.Instance.TenantRegistryId, model.Instance.Guid, claim.EntityAnalysisModelInstanceEntryGuid)
                 .ConfigureAwait(false);
 
             return new DuplicateInvocationException(claim.EntityAnalysisModelInstanceEntryGuid, false,

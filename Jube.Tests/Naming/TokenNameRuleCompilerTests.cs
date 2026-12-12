@@ -29,7 +29,11 @@ namespace Jube.Test.Naming
     {
         public static IEnumerable<object[]> UnicodeTokens()
         {
-            return new[] { "date_début", "تاريخ_البدء", "თარიღი", "日付", "数量1", "_private", "Größe", "तारीख", "क्षेत्र", "தேதி", "วันที่", "จำนวนเงิน" }
+            return new[]
+                {
+                    "date_début", "تاريخ_البدء", "თარიღი", "日付", "数量1", "_private", "Größe", "तारीख", "क्षेत्र", "தேதி",
+                    "วันที่", "จำนวนเงิน"
+                }
                 .Select(name => new object[] { name });
         }
 
@@ -82,7 +86,7 @@ namespace Jube.Test.Naming
 
         [Theory]
         [MemberData(nameof(UnicodeTokens))]
-        public async Task ARuleOnAUnicodePayloadFieldRunsAgainstThatField(string name)
+        public async Task ARuleOnAUnicodePayloadFieldRunsAgainstThatFieldAsync(string name)
         {
             var environment = RuleLanguageEnvironment.Create();
 

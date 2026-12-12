@@ -129,7 +129,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model  {key} and Dictionary {recordDictionary.Id} added {kvpDictionary.Name} to shadow copy of dictionary.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsDictionaries.AddIfMissing(recordDictionary.Name);
+                            context.Services.Parser.EntityAnalysisModelsDictionaries
+                                .AddIfMissing(recordDictionary.Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {
@@ -158,7 +159,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         }
 
                         var recordsDictionaryKvp = await repositoryDictionaryKvp
-                            .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(i, context.Services.CancellationToken).ConfigureAwait(false);
+                            .GetApprovedByEntityAnalysisModelDictionaryIdOrderByIdAsync(i,
+                                context.Services.CancellationToken).ConfigureAwait(false);
 
                         if (context.Services.Log.IsDebugEnabled)
                         {

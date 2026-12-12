@@ -43,7 +43,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     try
                     {
-                        await PlatformHoldGate.WaitAsync("CountersTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                        await PlatformHoldGate
+                            .WaitAsync("CountersTask", context.Services.TaskCoordinator.CancellationToken)
+                            .ConfigureAwait(false);
 
                         using (var run = job.Start())
                         {
@@ -56,11 +58,14 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                                                DateTime.UtcNow
                                          select modelEntityKvp)
                                 {
-                                    await PlatformHoldGate.WaitWithinRunAsync("CountersTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                                    await PlatformHoldGate.WaitWithinRunAsync("CountersTask",
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                                    ClearResponseElevationCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                                    ClearResponseElevationCounters(value,
+                                        context.Services.TaskCoordinator.CancellationToken);
                                     ClearFrequencyCounters(value, context.Services.TaskCoordinator.CancellationToken);
-                                    ClearActivationWatcherCounters(value, context.Services.TaskCoordinator.CancellationToken);
+                                    ClearActivationWatcherCounters(value,
+                                        context.Services.TaskCoordinator.CancellationToken);
 
                                     await UpdateQueueBalancesInDatabaseAtModelLevelAsync(value,
                                         context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);

@@ -112,7 +112,8 @@ namespace Jube.Test.App.Code
 
             PlatformHoldGate.IsHeld().Should().BeTrue();
 
-            const string unreachable = "Host=127.0.0.1;Port=1;Database=jube;Username=x;Password=x;Timeout=1;Pooling=false";
+            const string unreachable =
+                "Host=127.0.0.1;Port=1;Database=jube;Username=x;Password=x;Timeout=1;Pooling=false";
             var written = await Monitor(unreachable).PollOnceAsync(instance);
 
             written.Should().BeFalse();
@@ -182,7 +183,8 @@ namespace Jube.Test.App.Code
             (await monitor.PollOnceAsync(instance)).Should().BeTrue("the heartbeat is due");
             (await monitor.PollOnceAsync(instance)).Should().BeFalse("the heartbeat restarts from the write");
 
-            PlatformHoldMonitor.HeartbeatSeconds.Should().BeLessThan(Data.Query.EngineInstanceLiveness.ToleranceMinutes * 60);
+            PlatformHoldMonitor.HeartbeatSeconds.Should()
+                .BeLessThan(Data.Query.EngineInstanceLiveness.ToleranceMinutes * 60);
         }
 
         [Fact]
@@ -210,7 +212,8 @@ namespace Jube.Test.App.Code
 
             await Monitor().PollOnceAsync(instance);
 
-            const string unreachable = "Host=127.0.0.1;Port=1;Database=jube;Username=x;Password=x;Timeout=1;Pooling=false";
+            const string unreachable =
+                "Host=127.0.0.1;Port=1;Database=jube;Username=x;Password=x;Timeout=1;Pooling=false";
             var monitor = Monitor(unreachable);
 
             await monitor.PollOnceAsync(instance);
@@ -247,7 +250,8 @@ namespace Jube.Test.App.Code
 
             using var exemptRuns = new CompositeRuns(exempt.Select(s => s.Start()));
 
-            monitor.Build(5, true).Quiesced.Should().BeTrue("the monitor and the refresh service never count themselves");
+            monitor.Build(5, true).Quiesced.Should()
+                .BeTrue("the monitor and the refresh service never count themselves");
 
             using (job.Start())
             {
@@ -305,7 +309,8 @@ namespace Jube.Test.App.Code
 
             await monitor.PollOnceAsync(instance);
 
-            PlatformHoldGate.IsHeld().Should().BeFalse("the row did not change, so the monitor did not set the gate again");
+            PlatformHoldGate.IsHeld().Should()
+                .BeFalse("the row did not change, so the monitor did not set the gate again");
 
             await SetSwitchAsync(false);
             await monitor.PollOnceAsync(instance);
@@ -340,7 +345,9 @@ namespace Jube.Test.App.Code
 
             await cancel.CancelAsync();
 
+#pragma warning disable VSTHRD003
             var act = () => parked;
+#pragma warning restore VSTHRD003
 
             await act.Should().ThrowAsync<OperationCanceledException>();
 

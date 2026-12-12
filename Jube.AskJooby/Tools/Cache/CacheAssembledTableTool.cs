@@ -34,7 +34,9 @@ namespace Jube.AskJooby.Tools.Cache
             "never have to re-derive the data if asked to visualise or export it a moment later. " +
             "Afterwards use InspectDataSchema/PreviewDataRows/QueryCachedData with the data_pointer " +
             "this returns to look at what you cached.")]
+#pragma warning disable VSTHRD200
         public async Task<string> CacheAssembledTable(
+#pragma warning restore VSTHRD200
             [Description(
                 "JSON array of objects, one per row, all sharing the same keys -- e.g. " +
                 "[{\"RuleType\":\"Activation Rule\",\"Count\":9}, {\"RuleType\":\"Gateway Rule\"," +

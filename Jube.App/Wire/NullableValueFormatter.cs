@@ -16,6 +16,7 @@ using MessagePack.Formatters;
 
 namespace Jube.App.Wire
 {
+#pragma warning disable MsgPack013
     public sealed class NullableValueFormatter<T>(IMessagePackFormatter<T> inner) : IMessagePackFormatter<T?>
         where T : struct
     {
@@ -41,4 +42,5 @@ namespace Jube.App.Wire
             return inner.Deserialize(ref reader, options);
         }
     }
+#pragma warning restore MsgPack013
 }

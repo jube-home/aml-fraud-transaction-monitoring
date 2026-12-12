@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.EnvironmentSetting
 {
-    [Description("One setting of the platform as one running instance reports it, with the override a landlord has set for it.")]
+    [Description(
+        "One setting of the platform as one running instance reports it, with the override a landlord has set for it.")]
     [MessagePackObject]
     public class EnvironmentSettingDto
     {
@@ -31,15 +32,16 @@ namespace Jube.Dto.Repository.EnvironmentSetting
 
         [Description("The instance that reports the setting: the host name of the node.")]
         [Key(1)]
-        public string Instance { get; set; }
+        public string Instance { get; set; } = string.Empty;
 
         [Description("The name of the setting, the same as its environment variable.")]
         [Key(2)]
-        public string Key { get; set; }
+        public string Key { get; set; } = string.Empty;
 
-        [Description("What the instance is running, with any [@Token@] placeholder unresolved. Empty when the setting has no value.")]
+        [Description(
+            "What the instance is running, with any [@Token@] placeholder unresolved. Empty when the setting has no value.")]
         [Key(3)]
-        public string Value { get; set; }
+        public string Value { get; set; } = string.Empty;
 
         [Description("Where the running value came from: 1 Default, 2 Environment variable, 3 Override.")]
         [Key(4)]
@@ -47,13 +49,14 @@ namespace Jube.Dto.Repository.EnvironmentSetting
 
         [Description("The value a landlord has asked the instance to run. Empty when there is no override.")]
         [Key(5)]
-        public string OverrideValue { get; set; }
+        public string OverrideValue { get; set; } = string.Empty;
 
         [Description("When the instance last reported this setting, in UTC.")]
         [Key(6)]
         public DateTime ReportedDate { get; set; }
 
-        [Description("The number of the latest change made to the override. Send it back when changing the override so that two landlords cannot save over each other.")]
+        [Description(
+            "The number of the latest change made to the override. Send it back when changing the override so that two landlords cannot save over each other.")]
         [Key(7)]
         public int Version { get; set; }
 
@@ -63,6 +66,6 @@ namespace Jube.Dto.Repository.EnvironmentSetting
 
         [Description("The user who last changed the override.")]
         [Key(9)]
-        public string UpdatedUser { get; set; }
+        public string UpdatedUser { get; set; } = string.Empty;
     }
 }

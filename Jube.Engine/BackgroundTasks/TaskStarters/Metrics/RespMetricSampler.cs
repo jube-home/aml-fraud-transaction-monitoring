@@ -29,7 +29,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
         private DateTime? lastKnownAofRewriteDate;
         private (long Hits, long Misses)? lastSample;
         private long lastSeenSlowLogId = -1;
-        private IConnectionMultiplexer multiplexer;
+        private ConnectionMultiplexer multiplexer;
 
         public RespMetricSampler(string connectionString) : this(() => connectionString)
         {
@@ -54,7 +54,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
                 }
                 finally
                 {
-                    dropped.Dispose();
+                    await dropped.DisposeAsync().ConfigureAwait(false);
                 }
             }
         }

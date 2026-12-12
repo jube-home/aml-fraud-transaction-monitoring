@@ -42,12 +42,14 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             @"'\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(\.\d+)?'|'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'",
             RegexOptions.Compiled, TimeSpan.FromSeconds(1));
 
-        public static string ConnectionString { get; } = Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? string.Empty;
+        public static string ConnectionString { get; } =
+            Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? string.Empty;
 
         public static DbContext Open(List<string> log)
         {
             var options = new DataOptions()
-                .UseConnectionFactory(PostgreSQLTools.GetDataProvider(PostgreSQLVersion.v95), _ => new NpgsqlConnection(ConnectionString))
+                .UseConnectionFactory(PostgreSQLTools.GetDataProvider(PostgreSQLVersion.v95),
+                    _ => new NpgsqlConnection(ConnectionString))
                 .WithOptions<PostgreSQLOptions>(o => o with { NormalizeTimestampData = false })
                 .UseTracing(System.Diagnostics.TraceLevel.Verbose, info =>
                 {
@@ -62,7 +64,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                             $"{p.ParameterName}:{(p is NpgsqlParameter n ? n.NpgsqlDbType.ToString() : p.DbType.ToString())}"));
 
                     var sql = info.SqlText.Split('\n').Where(l => !l.StartsWith("DECLARE", StringComparison.Ordinal) &&
-                                                                 !l.StartsWith("SET ", StringComparison.Ordinal)).ToList();
+                                                                  !l.StartsWith("SET ", StringComparison.Ordinal))
+                        .ToList();
 
                     log.Add(string.Join("\n", sql).Trim() + "\nPARAMS " + parameters);
                 });
@@ -72,7 +75,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
         public static Dictionary<string, string> Capture(Type type)
         {
-            return (Dictionary<string, string>)typeof(PocoSqlCapture).GetMethod(nameof(CaptureOf), BindingFlags.NonPublic | BindingFlags.Static)!
+            return (Dictionary<string, string>)typeof(PocoSqlCapture).GetMethod(nameof(CaptureOf),
+                    BindingFlags.NonPublic | BindingFlags.Static)!
                 .MakeGenericMethod(type).Invoke(null, null)!;
         }
 
@@ -87,7 +91,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                          .Where(p => p.SetMethod != null && p.GetCustomAttribute<ColumnAttribute>() != null &&
-                                     p.GetCustomAttribute<NotColumnAttribute>() == null && p.GetCustomAttribute<AssociationAttribute>() == null))
+                                     p.GetCustomAttribute<NotColumnAttribute>() == null &&
+                                     p.GetCustomAttribute<AssociationAttribute>() == null))
             {
                 var value = Value(property.PropertyType, property.Name);
 
@@ -106,7 +111,8 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
             if (underlying == typeof(string))
             {
-                return name.Contains("Json", StringComparison.Ordinal) || name is "Bins" or "Parameters" or "Pinned" or "Statistics" or "Content"
+                return name.Contains("Json", StringComparison.Ordinal) ||
+                       name is "Bins" or "Parameters" or "Pinned" or "Statistics" or "Content"
                     ? "{}"
                     : "x";
             }
@@ -174,15 +180,21 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             Step("SelectAll", c => c.GetTable<T>().Take(1).ToList());
             Step("SelectByKey", KeyedSelect<T>);
             Step("BulkCopy", c => c.BulkCopy([Make()]));
-            Step("BulkCopyMultipleRows", c => c.BulkCopy(new BulkCopyOptions { BulkCopyType = BulkCopyType.MultipleRows }, [Make()]));
-            Step("BulkCopyProviderSpecific", c => c.BulkCopy(new BulkCopyOptions { BulkCopyType = BulkCopyType.ProviderSpecific }, [Make()]));
+            Step("BulkCopyMultipleRows",
+                c => c.BulkCopy(new BulkCopyOptions { BulkCopyType = BulkCopyType.MultipleRows }, [Make()]));
+            Step("BulkCopyProviderSpecific",
+                c => c.BulkCopy(new BulkCopyOptions { BulkCopyType = BulkCopyType.ProviderSpecific }, [Make()]));
 
             Step("InsertOrReplace", c => c.InsertOrReplace(Make()));
 
             if (typeof(T) == typeof(Jube.Data.Poco.HashCacheAssemblyInstanceEntry))
             {
-                Step("RepositoryInsertOrUpdate", c => new Jube.Data.Repository.HashCacheAssemblyInstanceEntryRepository(c)
-                    .UpsertAsync((Jube.Data.Poco.HashCacheAssemblyInstanceEntry)(object)Make()).GetAwaiter().GetResult());
+                Step("RepositoryInsertOrUpdate", c =>
+                    new Jube.Data.Repository.HashCacheAssemblyInstanceEntryRepository(c)
+#pragma warning disable VSTHRD002
+                        .UpsertAsync((Jube.Data.Poco.HashCacheAssemblyInstanceEntry)(object)Make()).GetAwaiter()
+                        .GetResult());
+#pragma warning restore VSTHRD002
             }
 
             return results;
@@ -231,10 +243,13 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
 
             var parameter = Expression.Parameter(typeof(T), "x");
             var underlying = Nullable.GetUnderlyingType(key.MemberType) ?? key.MemberType;
-            var property = typeof(Sql).GetMethods().Single(m => m is { Name: "Property", IsGenericMethodDefinition: true }).MakeGenericMethod(underlying);
-            var value = Expression.Constant(Value(underlying, key.MemberName) ?? Activator.CreateInstance(underlying), underlying);
+            var property = typeof(Sql).GetMethods()
+                .Single(m => m is { Name: "Property", IsGenericMethodDefinition: true }).MakeGenericMethod(underlying);
+            var value = Expression.Constant(Value(underlying, key.MemberName) ?? Activator.CreateInstance(underlying),
+                underlying);
 
-            var body = Expression.Equal(Expression.Call(property, parameter, Expression.Constant(key.MemberName)), value);
+            var body = Expression.Equal(Expression.Call(property, parameter, Expression.Constant(key.MemberName)),
+                value);
             var predicate = Expression.Lambda<Func<T, bool>>(body, parameter);
 
             context.GetTable<T>().Where(predicate).ToList();

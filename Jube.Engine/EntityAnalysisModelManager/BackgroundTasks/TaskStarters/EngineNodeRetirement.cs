@@ -33,7 +33,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"EngineNodeRetirement: instance {instance} stopped cleanly and retired {retired} heartbeat rows.");
+                    log.Info(
+                        $"EngineNodeRetirement: instance {instance} stopped cleanly and retired {retired} heartbeat rows.");
                 }
             }
             catch (Exception ex)

@@ -25,79 +25,83 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction.Extensions
     {
         public static class ArchiveKeyExtensions
         {
-            public static void AddArchiveKey(
-                this List<ArchiveKey> reportDatabaseValues,
-                EntityAnalysisModelRequestXPath xPath,
-                EntityAnalysisModelInstanceEntryPayload payload,
-                string valueString = null,
-                int? valueInt = null,
-                double? valueFloat = null,
-                DateTime? valueDate = null,
-                bool? valueBool = null)
+            extension(List<ArchiveKey> reportDatabaseValues)
             {
-                if (!xPath.ReportTable)
+                public void AddArchiveKey(
+                    EntityAnalysisModelRequestXPath xPath,
+                    EntityAnalysisModelInstanceEntryPayload payload,
+                    string valueString = null,
+                    int? valueInt = null,
+                    double? valueFloat = null,
+                    DateTime? valueDate = null,
+                    bool? valueBool = null)
                 {
-                    return;
+                    if (!xPath.ReportTable)
+                    {
+                        return;
+                    }
+
+                    var key = new ArchiveKey
+                    {
+                        ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
+                        Key = xPath.Name,
+                        EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid,
+                        Version = 1
+                    };
+
+                    if (valueString != null)
+                    {
+                        key.KeyValueString = valueString;
+                    }
+                    else if (valueInt.HasValue)
+                    {
+                        key.KeyValueInteger = valueInt.Value;
+                    }
+                    else if (valueFloat.HasValue)
+                    {
+                        key.KeyValueFloat = valueFloat.Value;
+                    }
+                    else if (valueDate.HasValue)
+                    {
+                        key.KeyValueDate = valueDate.Value;
+                    }
+                    else if (valueBool.HasValue)
+                    {
+                        key.KeyValueBoolean = (byte)(valueBool.Value ? 1 : 0);
+                    }
+
+                    reportDatabaseValues.Add(key);
                 }
 
-                var key = new ArchiveKey
+                public void AddArchiveKey(
+                    EntityAnalysisModelRequestXPath xPath,
+                    EntityAnalysisModelInstanceEntryPayload payload,
+                    InternalValue value)
                 {
-                    ProcessingTypeId = (byte)ArchiveKeyProcessingType.Payload,
-                    Key = xPath.Name,
-                    EntityAnalysisModelInstanceEntryGuid = payload.EntityAnalysisModelInstanceEntryGuid,
-                    Version = 1
-                };
-
-                if (valueString != null)
-                {
-                    key.KeyValueString = valueString;
-                }
-                else if (valueInt.HasValue)
-                {
-                    key.KeyValueInteger = valueInt.Value;
-                }
-                else if (valueFloat.HasValue)
-                {
-                    key.KeyValueFloat = valueFloat.Value;
-                }
-                else if (valueDate.HasValue)
-                {
-                    key.KeyValueDate = valueDate.Value;
-                }
-                else if (valueBool.HasValue)
-                {
-                    key.KeyValueBoolean = (byte)(valueBool.Value ? 1 : 0);
-                }
-
-                reportDatabaseValues.Add(key);
-            }
-
-            public static void AddArchiveKey(
-                this List<ArchiveKey> reportDatabaseValues,
-                EntityAnalysisModelRequestXPath xPath,
-                EntityAnalysisModelInstanceEntryPayload payload,
-                InternalValue value)
-            {
-                switch (value.Type)
-                {
-                    case InternalValue.ValueType.String:
-                        reportDatabaseValues.AddArchiveKey(xPath, payload, value.AsString());
-                        break;
-                    case InternalValue.ValueType.Int:
-                        reportDatabaseValues.AddArchiveKey(xPath, payload, valueInt: value.AsInt());
-                        break;
-                    case InternalValue.ValueType.Double:
-                        reportDatabaseValues.AddArchiveKey(xPath, payload, valueFloat: value.AsDouble());
-                        break;
-                    case InternalValue.ValueType.Bool:
-                        reportDatabaseValues.AddArchiveKey(xPath, payload, valueBool: value.AsBool());
-                        break;
-                    case InternalValue.ValueType.DateTime:
-                        reportDatabaseValues.AddArchiveKey(xPath, payload, valueDate: value.AsDateTime());
-                        break;
-                    case InternalValue.ValueType.Guid:
-                        reportDatabaseValues.AddArchiveKey(xPath, payload, value.AsGuid().ToString());
-                        break;
+                    switch (value.Type)
+                    {
+                        case InternalValue.ValueType.String:
+                            reportDatabaseValues.AddArchiveKey(xPath, payload, value.AsString());
+                            break;
+                        case InternalValue.ValueType.Int:
+                            reportDatabaseValues.AddArchiveKey(xPath, payload, valueInt: value.AsInt());
+                            break;
+                        case InternalValue.ValueType.Double:
+                            reportDatabaseValues.AddArchiveKey(xPath, payload, valueFloat: value.AsDouble());
+                            break;
+                        case InternalValue.ValueType.Bool:
+                            reportDatabaseValues.AddArchiveKey(xPath, payload, valueBool: value.AsBool());
+                            break;
+                        case InternalValue.ValueType.DateTime:
+                            reportDatabaseValues.AddArchiveKey(xPath, payload, valueDate: value.AsDateTime());
+                            break;
+                        case InternalValue.ValueType.Guid:
+                            reportDatabaseValues.AddArchiveKey(xPath, payload, value.AsGuid().ToString());
+                            break;
+                        case InternalValue.ValueType.None:
+                        default:
+                            break;
+                    }
                 }
             }
         }

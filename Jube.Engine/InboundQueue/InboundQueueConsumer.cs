@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
@@ -73,31 +72,32 @@ namespace Jube.Engine.InboundQueue
                     break;
                 }
 
-                using var run = job.Start();
                 var processed = 0;
 
-                try
                 {
-                    processed = await RunOnceAsync(token).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    run.Failed(ex);
-                    log.Error("InboundQueue: the cycle failed; will try again.", ex);
-                }
+                    using var run = job.Start();
 
-                run.Items(processed);
+                    try
+                    {
+                        processed = await RunOnceAsync(token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        run.Failed(ex);
+                        log.Error("InboundQueue: the cycle failed; will try again.", ex);
+                    }
 
-                if (processed == 0)
-                {
-                    run.Skipped();
+                    run.Items(processed);
+
+                    if (processed == 0)
+                    {
+                        run.Skipped();
+                    }
                 }
-
-                run.Dispose();
 
                 if (processed > 0)
                 {
@@ -139,7 +139,14 @@ namespace Jube.Engine.InboundQueue
 
             using var gate = new SemaphoreSlim(Math.Max(1, options.Concurrency));
 
-            await Task.WhenAll(rows.Select(row => ProcessAsync(row, gate, token))).ConfigureAwait(false);
+            var tasks = new Task[rows.Count];
+
+            for (var i = 0; i < tasks.Length; i++)
+            {
+                tasks[i] = ProcessAsync(rows[i], gate, token);
+            }
+
+            await Task.WhenAll(tasks).ConfigureAwait(false);
 
             return rows.Count;
         }

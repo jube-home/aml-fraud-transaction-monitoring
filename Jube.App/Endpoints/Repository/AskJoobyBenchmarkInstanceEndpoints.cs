@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -46,15 +45,16 @@ namespace Jube.App.Endpoints.Repository
                 .WithTags("AskJoobyBenchmarkInstance");
 
             group.MapGet("", (Guid? profileGuid, HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e,
-                    IStringLocalizerFactory f, IServiceChangeBus b, CancellationToken t) =>
-                    RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.ListAsync(profileGuid, token: t)), t))
+                        IStringLocalizerFactory f, IServiceChangeBus b, CancellationToken t) =>
+                    RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.ListAsync(profileGuid, token: t)),
+                        t))
                 .Produces<List<AskJoobyBenchmarkInstanceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceList");
 
             group.MapGet("ByGuid/{guid:guid}", (Guid guid, int? waitSeconds, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b,
                         async s => TypedResults.Ok(await s.GetAsync(guid, waitSeconds ?? 0, t)), t))
                 .Produces<AskJoobyBenchmarkInstanceDto>()
@@ -63,27 +63,29 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyBenchmarkInstanceGet");
 
             group.MapGet("ByGuid/{guid:guid}/ProbeResults", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
-                    RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.ListProbeResultsAsync(guid, t)), t))
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
+                    RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.ListProbeResultsAsync(guid, t)),
+                        t))
                 .Produces<List<AskJoobyBenchmarkProbeResultDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceListProbeResults");
 
             group.MapGet("ByGuid/{guid:guid}/AskResults", (Guid guid, int? areaId, bool? passed, int? take,
-                    HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f,
-                    IServiceChangeBus b, CancellationToken t) =>
+                        HttpContext c, ILog l, DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f,
+                        IServiceChangeBus b, CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b,
-                        async s => TypedResults.Ok(await s.ListAskResultsAsync(guid, areaId, passed, take ?? 500, t)), t))
+                        async s => TypedResults.Ok(await s.ListAskResultsAsync(guid, areaId, passed, take ?? 500, t)),
+                        t))
                 .Produces<List<AskJoobyBenchmarkAskResultDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceListAskResults");
 
             group.MapGet("ByGuid/{guid:guid}/Summary", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.SummaryAsync(guid, t)), t))
                 .Produces<AskJoobyBenchmarkSummaryDto>()
                 .Produces((int)HttpStatusCode.NotFound)
@@ -91,8 +93,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyBenchmarkInstanceSummary");
 
             group.MapPost("Compare", (AskJoobyBenchmarkCompareRequestDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b, async s => TypedResults.Ok(await s.CompareAsync(model, t)), t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
@@ -103,8 +105,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyBenchmarkInstanceCompare");
 
             group.MapPost("Compare/Export", (AskJoobyBenchmarkCompareRequestDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b,
                         async s => (IResult)TypedResults.File(
                             System.Text.Encoding.UTF8.GetBytes(await s.ExportCsvAsync(model, t)), "text/csv",
@@ -117,8 +119,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyBenchmarkInstanceExport");
 
             group.MapPost("", (AskJoobyBenchmarkInstanceRequestDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b, async s =>
                     {
                         var guid = await s.StartAsync(model, t);
@@ -135,8 +137,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyBenchmarkInstanceStart");
 
             group.MapPost("ByGuid/{guid:guid}/Cancel", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b, async s =>
                     {
                         await s.CancelAsync(guid, t);
@@ -150,8 +152,8 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("AskJoobyBenchmarkInstanceCancel");
 
             group.MapDelete("ByGuid/{guid:guid}", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     RunAsync("DELETE", c, l, e, f, b, async s =>
                     {
                         await s.DeleteAsync(guid, t);
@@ -215,7 +217,7 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static IResult Refuse(ILog log, string verb, string outcome, string? user, IResult result)
+        private static IResult Refuse(ILog log, string verb, string outcome, string user, IResult result)
         {
             if (log.IsWarnEnabled)
             {

@@ -11,15 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
     internal struct FastPathFrame(FastPathPlanNode node, bool isArray)
     {
-        internal FastPathPlanNode Node = node;
-        internal FastPathPlanNode Child;
-        internal readonly bool IsArray = isArray;
-        internal int Index = -1;
-        internal ulong Seen;
+        internal FastPathPlanNode node = node;
+        internal FastPathPlanNode child;
+        internal readonly bool isArray = isArray;
+        internal int index = -1;
+        internal ulong seen;
     }
 }

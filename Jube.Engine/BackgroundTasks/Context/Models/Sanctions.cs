@@ -24,13 +24,13 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
     public class Sanctions
     {
         public readonly ConcurrentDictionary<int, SanctionEntry> SanctionsEntries =
-            new ConcurrentDictionary<int, SanctionEntry>();
+            new();
 
         public readonly ConcurrentDictionary<int, SanctionEntriesSource> SanctionsSources =
-            new ConcurrentDictionary<int, SanctionEntriesSource>();
+            new();
 
         public readonly ConcurrentDictionary<string, byte> SanctionsStopTokens =
-            new ConcurrentDictionary<string, byte>();
+            new();
 
         public bool SanctionsLoadedForStartup { get; set; }
     }

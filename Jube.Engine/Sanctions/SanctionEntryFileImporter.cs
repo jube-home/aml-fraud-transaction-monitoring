@@ -88,49 +88,59 @@ namespace Jube.Engine.Sanctions
 
                         if (isDataRow)
                         {
-                            if (data is { Length: > 1 } && !PassesFilter(data, options))
+                            switch (data)
                             {
-                                if (log.IsDebugEnabled)
+                                case { Length: > 1 } when !PassesFilter(data, options):
                                 {
-                                    log.Debug($"Sanctions Loader: record {i} is filtered out by the source filter.");
-                                }
-                            }
-                            else if (data is { Length: > 1 })
-                            {
-                                var record = BuildRecord(data, sanctionEntrySourceId, multiPartStringIndex,
-                                    referenceIndex);
-
-                                if (record != null)
-                                {
-                                    seenHashes.Add(record.Hash);
-                                    await onRecordAsync(record, token).ConfigureAwait(false);
-
-                                    foreach (var alias in BuildAliasRecords(data, sanctionEntrySourceId, record,
-                                                 options))
+                                    if (log.IsDebugEnabled)
                                     {
-                                        seenHashes.Add(alias.Hash);
-                                        await onRecordAsync(alias, token).ConfigureAwait(false);
+                                        log.Debug(
+                                            $"Sanctions Loader: record {i} is filtered out by the source filter.");
                                     }
+
+                                    break;
                                 }
-                                else
+                                case { Length: > 1 }:
+                                {
+                                    var record = BuildRecord(data, sanctionEntrySourceId, multiPartStringIndex,
+                                        referenceIndex);
+
+                                    if (record != null)
+                                    {
+                                        seenHashes.Add(record.Hash);
+                                        await onRecordAsync(record, token).ConfigureAwait(false);
+
+                                        foreach (var alias in BuildAliasRecords(data, sanctionEntrySourceId, record,
+                                                     options))
+                                        {
+                                            seenHashes.Add(alias.Hash);
+                                            await onRecordAsync(alias, token).ConfigureAwait(false);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        rejected = true;
+
+                                        await RejectAsync(onRejectedAsync, i, data,
+                                                SanctionEntryRejectionReason.NoReferenceIndexConfigured, token)
+                                            .ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                                default:
                                 {
                                     rejected = true;
 
                                     await RejectAsync(onRejectedAsync, i, data,
-                                            SanctionEntryRejectionReason.NoReferenceIndexConfigured, token)
-                                        .ConfigureAwait(false);
-                                }
-                            }
-                            else
-                            {
-                                rejected = true;
+                                        SanctionEntryRejectionReason.InsufficientFields, token).ConfigureAwait(false);
 
-                                await RejectAsync(onRejectedAsync, i, data,
-                                    SanctionEntryRejectionReason.InsufficientFields, token).ConfigureAwait(false);
+                                    if (log.IsInfoEnabled)
+                                    {
+                                        log.Info($"Sanctions Loader: record {i} has no data.");
+                                    }
 
-                                if (log.IsInfoEnabled)
-                                {
-                                    log.Info($"Sanctions Loader: record {i} has no data.");
+                                    break;
                                 }
                             }
                         }
@@ -302,8 +312,11 @@ namespace Jube.Engine.Sanctions
                     continue;
                 }
 
-                yield return new SanctionEntryFileRecord(alias, primary.Reference,
-                    HashHelper.GetHash(sanctionEntrySourceId + alias + primary.Reference), primary.Payload);
+                yield return primary with
+                {
+                    ElementValue = alias,
+                    Hash = HashHelper.GetHash(sanctionEntrySourceId + alias + primary.Reference)
+                };
             }
         }
 

@@ -28,7 +28,6 @@ using RabbitMQ.Client;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
-
 using Jube.Svirfd.Interfaces;
 
 namespace Jube.Engine.BackgroundTasks.Context.Models
@@ -46,6 +45,7 @@ namespace Jube.Engine.BackgroundTasks.Context.Models
         public DefaultContractResolver ContractResolver { get; set; }
         public ConcurrentDictionary<string, Assembly> HashCacheAssembly { get; } = new();
         public ConcurrentDictionary<string, HashCacheAssemblyPayload> HashCacheAssemblyMetadata { get; } = new();
+
         public string ReportConnectionString
         {
             get => field ?? DynamicEnvironment?.AppSettings("ReportConnectionString");

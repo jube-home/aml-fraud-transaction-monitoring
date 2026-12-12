@@ -44,7 +44,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheFirstBuildWritesOneCorpusFileForEverySourceHoldingEveryChunkOfIt()
+        public async Task TheFirstBuildWritesOneCorpusFileForEverySourceHoldingEveryChunkOfItAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -76,7 +76,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task EveryRowCarriesTheLinesAndParentOfItsChunkAndNoVector()
+        public async Task EveryRowCarriesTheLinesAndParentOfItsChunkAndNoVectorAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -99,7 +99,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task RowsAreInStartLineOrder()
+        public async Task RowsAreInStartLineOrderAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -112,7 +112,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task EveryFileNamesTheSourceHashTheRouteAndTheRoutingDomainOfItsSource()
+        public async Task EveryFileNamesTheSourceHashTheRouteAndTheRoutingDomainOfItsSourceAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             sandbox.Write(CaseCode,
@@ -139,7 +139,8 @@ namespace Jube.Test.Rag.Building
                 }
             }
 
-            sandbox.Read(CaseCode).Rows.Should().OnlyContain(r => r.RoutingDomainId == RagChunkIds.RoutingDomains["case-analyst"]);
+            sandbox.Read(CaseCode).Rows.Should()
+                .OnlyContain(r => r.RoutingDomainId == RagChunkIds.RoutingDomains["case-analyst"]);
             sandbox.Read(RagCorpusSandbox.WidgetCode).Rows.Should().OnlyContain(r => r.RoutingDomainId == null);
             sandbox.Rows().Values.Should().Contain(r => r.SourceRoute != null);
         }
@@ -161,7 +162,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task AMatchTargetWithNoVectorIsStateTwoAndAReadingTierChunkStateZero()
+        public async Task AMatchTargetWithNoVectorIsStateTwoAndAReadingTierChunkStateZeroAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -181,7 +182,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task NoRowCarriesAVectorUntilOneIsWrittenBackAndThenOnlyMatchTargetsDoAtHalfPrecision()
+        public async Task NoRowCarriesAVectorUntilOneIsWrittenBackAndThenOnlyMatchTargetsDoAtHalfPrecisionAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -213,7 +214,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task AWriteBackThroughTheWriterFollowedByAGeneratorRunChangesNothing()
+        public async Task AWriteBackThroughTheWriterFollowedByAGeneratorRunChangesNothingAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -238,7 +239,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task AFileWrittenBackIsByteIdenticalToTheCodecWritingTheSameFileWithTheVectors()
+        public async Task AFileWrittenBackIsByteIdenticalToTheCodecWritingTheSameFileWithTheVectorsAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -264,7 +265,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task WritingBackAVectorForANonMatchTargetOrAnUnknownHashChangesNothing()
+        public async Task WritingBackAVectorForANonMatchTargetOrAnUnknownHashChangesNothingAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -279,7 +280,8 @@ namespace Jube.Test.Rag.Building
                 });
 
             written.Should().Be(0);
-            RagCorpusWriteBack.Apply(sandbox.CorpusDirectory, "no/such/source.cs", new Dictionary<string, IReadOnlyList<float>>()).Should().Be(0);
+            RagCorpusWriteBack.Apply(sandbox.CorpusDirectory, "no/such/source.cs",
+                new Dictionary<string, IReadOnlyList<float>>()).Should().Be(0);
             sandbox.Files().Should().HaveCount(before.Count);
 
             foreach (var (path, content) in sandbox.Files())
@@ -289,7 +291,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task AWriteBackOfAVectorOfTheWrongWidthIsSkipped()
+        public async Task AWriteBackOfAVectorOfTheWrongWidthIsSkippedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -305,7 +307,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task PendingRowsAreCountedInTheFilesAndShrinkAsVectorsAreWrittenBack()
+        public async Task PendingRowsAreCountedInTheFilesAndShrinkAsVectorsAreWrittenBackAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -319,7 +321,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TwoBuildsOfTheSameTreeGiveByteIdenticalDirectoriesWhateverTheParallelism()
+        public async Task TwoBuildsOfTheSameTreeGiveByteIdenticalDirectoriesWhateverTheParallelismAsync()
         {
             using var first = new RagCorpusSandbox();
             using var second = new RagCorpusSandbox();
@@ -334,7 +336,8 @@ namespace Jube.Test.Rag.Building
 
             await second.BuildAsync(new RagCorpusOptions
             {
-                CorpusDirectory = parallel.CorpusDirectory, Chunking = parallel.Chunking, Dimensions = 8, MaxParallelism = 8
+                CorpusDirectory = parallel.CorpusDirectory, Chunking = parallel.Chunking, Dimensions = 8,
+                MaxParallelism = 8
             });
 
             var left = first.Files();
@@ -351,7 +354,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ASecondBuildOverAnUnchangedTreeWritesAndDeletesNothingAndLeavesEveryFileByteIdentical()
+        public async Task ASecondBuildOverAnUnchangedTreeWritesAndDeletesNothingAndLeavesEveryFileByteIdenticalAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -376,7 +379,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ChangingOneSourceRewritesOnlyItsFileAndKeepsTheVectorsOfItsUnchangedChunks()
+        public async Task ChangingOneSourceRewritesOnlyItsFileAndKeepsTheVectorsOfItsUnchangedChunksAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -401,13 +404,15 @@ namespace Jube.Test.Rag.Building
             after[gadget].Bytes.Should().NotEqual(before[gadget].Bytes);
             report.FilesWritten.Should().Be(1);
             report.FilesDeleted.Should().Be(0);
-            report.PendingCount.Should().Be(sandbox.Chunked().Count(c => c.IsMatchTarget && !oldTexts.Contains(c.Markdown)));
+            report.PendingCount.Should()
+                .Be(sandbox.Chunked().Count(c => c.IsMatchTarget && !oldTexts.Contains(c.Markdown)));
             report.PendingCount.Should().BeGreaterThan(0);
-            report.ReusedVectorCount.Should().Be(sandbox.Chunked().Count(c => c.IsMatchTarget && oldTexts.Contains(c.Markdown)));
+            report.ReusedVectorCount.Should()
+                .Be(sandbox.Chunked().Count(c => c.IsMatchTarget && oldTexts.Contains(c.Markdown)));
         }
 
         [Fact]
-        public async Task ShiftingEveryLineOfACodeFileRewritesItsFileAndKeepsEveryVector()
+        public async Task ShiftingEveryLineOfACodeFileRewritesItsFileAndKeepsEveryVectorAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -441,7 +446,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task WithNoVectorsTheBuildSucceedsWarnsOfMissingVectorsAndNamesTheEmbedBuild()
+        public async Task WithNoVectorsTheBuildSucceedsWarnsOfMissingVectorsAndNamesTheEmbedBuildAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -449,12 +454,13 @@ namespace Jube.Test.Rag.Building
 
             report.Warnings.Should().Contain(w => w.Code == RagCorpusWarningCodes.MissingVectors);
             report.Warnings.Single(w => w.Code == RagCorpusWarningCodes.MissingVectors).Message
-                .Should().Contain(report.PendingCount.ToString()).And.Contain("-p:RagEmbed=true").And.Contain("commit Jube.App/Rag/Corpus");
+                .Should().Contain(report.PendingCount.ToString()).And.Contain("-p:RagEmbed=true").And
+                .Contain("commit Jube.App/Rag/Corpus");
             report.PendingCount.Should().BeGreaterThan(0);
         }
 
         [Fact]
-        public async Task AFullyEmbeddedCorpusRaisesNoWarning()
+        public async Task AFullyEmbeddedCorpusRaisesNoWarningAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -467,7 +473,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ACorruptCorpusFileIsRewrittenWholeWithItsMatchTargetsPendingAgain()
+        public async Task ACorruptCorpusFileIsRewrittenWholeWithItsMatchTargetsPendingAgainAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -478,13 +484,14 @@ namespace Jube.Test.Rag.Building
             var report = await sandbox.BuildAsync();
 
             report.FilesWritten.Should().Be(1);
-            report.PendingCount.Should().Be(sandbox.Chunked().Count(c => c is { IsMatchTarget: true, RelativePath: RagCorpusSandbox.WidgetCode }));
+            report.PendingCount.Should().Be(sandbox.Chunked()
+                .Count(c => c is { IsMatchTarget: true, RelativePath: RagCorpusSandbox.WidgetCode }));
             report.PendingCount.Should().BeGreaterThan(0);
             sandbox.Read(RagCorpusSandbox.WidgetCode).SourceFile.Should().Be(RagCorpusSandbox.WidgetCode);
         }
 
         [Fact]
-        public async Task CheckModeWritesNothingEvenToACorpusThatDoesNotExist()
+        public async Task CheckModeWritesNothingEvenToACorpusThatDoesNotExistAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -497,7 +504,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task CheckModeFindsACurrentCorpusCurrentAndAStaleOneStaleWithoutTouchingIt()
+        public async Task CheckModeFindsACurrentCorpusCurrentAndAStaleOneStaleWithoutTouchingItAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -508,7 +515,8 @@ namespace Jube.Test.Rag.Building
             current.Warnings.Should().NotContain(w => w.Code == RagCorpusWarningCodes.StaleCorpus);
             current.Warnings.Should().Contain(w => w.Code == RagCorpusWarningCodes.MissingVectors);
 
-            sandbox.Write(RagCorpusSandbox.OtherDocument, RagCorpusSandbox.Other + "\nA new paragraph about something that is now documented.\n");
+            sandbox.Write(RagCorpusSandbox.OtherDocument,
+                RagCorpusSandbox.Other + "\nA new paragraph about something that is now documented.\n");
             var before = sandbox.Files();
 
             var stale = await sandbox.BuildAsync(sandbox.Options(check: true));
@@ -525,7 +533,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task CheckModeFindsAMissingFileAndAnExtraOneStaleButPendingVectorsAloneAreNotStale()
+        public async Task CheckModeFindsAMissingFileAndAnExtraOneStaleButPendingVectorsAloneAreNotStaleAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -542,7 +550,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task EveryHashHasExactlyOneRowInTheWholeCorpus()
+        public async Task EveryHashHasExactlyOneRowInTheWholeCorpusAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             sandbox.Write("docs/Dupes.md",
@@ -551,17 +559,20 @@ namespace Jube.Test.Rag.Building
 
             await sandbox.BuildAsync();
 
-            var hashes = sandbox.CorpusFiles()
-                .SelectMany(f => RagCorpusCodec.ReadFile(File.ReadAllBytes(Path.Combine(sandbox.CorpusDirectory, f))).Rows)
-                .Select(r => r.Hash)
-                .ToList();
+            var hashes = new List<string>();
+
+            foreach (var file in sandbox.CorpusFiles())
+            {
+                var bytes = await File.ReadAllBytesAsync(Path.Combine(sandbox.CorpusDirectory, file));
+                hashes.AddRange(RagCorpusCodec.ReadFile(bytes).Rows.Select(r => r.Hash));
+            }
 
             hashes.Should().OnlyHaveUniqueItems();
             hashes.Should().BeEquivalentTo(sandbox.Chunked().Select(c => c.Hash));
         }
 
         [Fact]
-        public async Task TheFileOfADeletedSourceIsRemovedAndEmptyParentsArePruned()
+        public async Task TheFileOfADeletedSourceIsRemovedAndEmptyParentsArePrunedAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -580,7 +591,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task StrayCorpusAndTemporaryFilesAreDeletedAndFilesNobodyOwnsAreLeftAlone()
+        public async Task StrayCorpusAndTemporaryFilesAreDeletedAndFilesNobodyOwnsAreLeftAloneAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
@@ -607,11 +618,12 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ParentLinksSurviveTheWriteAndTheReadIncludingTheChunksOfOversizedSplits()
+        public async Task ParentLinksSurviveTheWriteAndTheReadIncludingTheChunksOfOversizedSplitsAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             var paragraphs = string.Join("\n\n", Enumerable.Range(0, 120)
-                .Select(i => $"Paragraph number {i} talks at some length about the archive and the retention of records for case {i}."));
+                .Select(i =>
+                    $"Paragraph number {i} talks at some length about the archive and the retention of records for case {i}."));
             sandbox.Write("docs/Long.md", $"# Long\n\n## Everything\n\n{paragraphs}\n");
 
             await sandbox.BuildAsync();
@@ -644,7 +656,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ACorpusDirectoryInsideTheScannedTreeIsNotScannedItself()
+        public async Task ACorpusDirectoryInsideTheScannedTreeIsNotScannedItselfAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             var inTree = new RagCorpusOptions
@@ -660,9 +672,12 @@ namespace Jube.Test.Rag.Building
 
             await RagCorpusBuilder.BuildAsync(sandbox.Root, inTree, CancellationToken.None);
             Directory.CreateDirectory(Path.Combine(inTree.CorpusDirectory, "docs", "A.md"));
-            await File.WriteAllTextAsync(Path.Combine(inTree.CorpusDirectory, "docs", "A.md", "README.md"), "# Not a source\n\nThis must not be chunked.\n");
+            await File.WriteAllTextAsync(Path.Combine(inTree.CorpusDirectory, "docs", "A.md", "README.md"),
+                "# Not a source\n\nThis must not be chunked.\n");
             Directory.CreateDirectory(Path.Combine(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml"));
-            await File.WriteAllTextAsync(Path.Combine(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml", "index.msgpack"), "looks like text");
+            await File.WriteAllTextAsync(
+                Path.Combine(inTree.CorpusDirectory, "Jube.Cluster", "patroni.yml", "index.msgpack"),
+                "looks like text");
 
             var report = await RagCorpusBuilder.BuildAsync(sandbox.Root, inTree, CancellationToken.None);
 
@@ -675,10 +690,12 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task APageUnderTheSchemaDocumentsIsWrittenWithTheSchemaCategoryAndOtherPagesWithTheDocumentCategory()
+        public async Task
+            APageUnderTheSchemaDocumentsIsWrittenWithTheSchemaCategoryAndOtherPagesWithTheDocumentCategoryAsync()
         {
             using var sandbox = new RagCorpusSandbox();
-            sandbox.Write("docs/Schema/Case/Case.md", "# Case\n\nThe Case table holds one row for each case that has been opened by an analyst.\n");
+            sandbox.Write("docs/Schema/Case/Case.md",
+                "# Case\n\nThe Case table holds one row for each case that has been opened by an analyst.\n");
 
             await sandbox.BuildAsync();
 
@@ -704,7 +721,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ThePhasesAreLoggedAsPlainTextLines()
+        public async Task ThePhasesAreLoggedAsPlainTextLinesAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             var lines = new List<string>();
@@ -722,7 +739,7 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task TheReportCountsAddUp()
+        public async Task TheReportCountsAddUpAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 

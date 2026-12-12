@@ -35,9 +35,14 @@ using log4net;
 
 namespace Jube.Service.Query.RagCorpusSync
 {
-    public sealed class RagCorpusSyncJob(ConnectionStringSource connectionString, ILog log,
-        RagCorpusSyncOptions options, string corpusDirectory, string hostName,
-        Action<RagCorpusSyncProgress>? progress = null, Action<string>? console = null)
+    public sealed class RagCorpusSyncJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        RagCorpusSyncOptions options,
+        string corpusDirectory,
+        string hostName,
+        Action<RagCorpusSyncProgress>? progress = null,
+        Action<string>? console = null)
     {
         public const long AdvisoryLockKey = 7304031;
 
@@ -94,7 +99,8 @@ namespace Jube.Service.Query.RagCorpusSync
 
             if (digest.Length > 0 && latest is not null && latest.Sha256 == digest)
             {
-                Say($"the corpus digest {digest[..12]} is the corpus already applied by {latest.HostName}, so there is nothing to do ({watch.ElapsedMilliseconds} ms to digest the directory).");
+                Say(
+                    $"the corpus digest {digest[..12]} is the corpus already applied by {latest.HostName}, so there is nothing to do ({watch.ElapsedMilliseconds} ms to digest the directory).");
 
                 return new RagCorpusSyncResult(RagCorpusSyncOutcome.InStep, null, latest.Id, digest, empty);
             }
@@ -115,7 +121,8 @@ namespace Jube.Service.Query.RagCorpusSync
 
             var run = new RagCorpusSyncRun(row, runs, log, progress, options.ProgressSeconds, Say);
 
-            Say($"START host {hostName}; corpus directory {corpusDirectory}; digest {(digest.Length > 0 ? digest[..12] : "(none)")}.");
+            Say(
+                $"START host {hostName}; corpus directory {corpusDirectory}; digest {(digest.Length > 0 ? digest[..12] : "(none)")}.");
 
             run.StartTicker();
 
@@ -145,8 +152,10 @@ namespace Jube.Service.Query.RagCorpusSync
 
                 if (failure == RagCorpusSyncFailure.DatabaseFailure)
                 {
-                    Say($"FAILED: the sync stopped on a database failure (SQLSTATE {ArchiveKeyReindexErrorCodes.Of(ex)}, {ex.GetType().Name}); nothing further was written.");
-                    log.Error($"RagCorpusSyncJob: the sync stopped on a database failure (SQLSTATE {ArchiveKeyReindexErrorCodes.Of(ex)}, {ex.GetType().Name}).");
+                    Say(
+                        $"FAILED: the sync stopped on a database failure (SQLSTATE {ArchiveKeyReindexErrorCodes.Of(ex)}, {ex.GetType().Name}); nothing further was written.");
+                    log.Error(
+                        $"RagCorpusSyncJob: the sync stopped on a database failure (SQLSTATE {ArchiveKeyReindexErrorCodes.Of(ex)}, {ex.GetType().Name}).");
                 }
                 else
                 {
@@ -185,7 +194,8 @@ namespace Jube.Service.Query.RagCorpusSync
                 r.PendingCount = snapshot.PendingCount;
             });
 
-            Say($"read {snapshot.FileCount} corpus files and {snapshot.Entries.Count} chunks ({snapshot.PendingCount} without a vector in the corpus) in {phase.Elapsed.TotalSeconds:F1} s.");
+            Say(
+                $"read {snapshot.FileCount} corpus files and {snapshot.Entries.Count} chunks ({snapshot.PendingCount} without a vector in the corpus) in {phase.Elapsed.TotalSeconds:F1} s.");
 
             phase.Restart();
 
@@ -208,7 +218,8 @@ namespace Jube.Service.Query.RagCorpusSync
             foreach (var entry in snapshot.Entries)
             {
                 if (!stored.TryGetValue(entry.Hash, out var existing) || existing.Deleted != 0
-                    || (!existing.HasEmbedding && entry.State == RagEmbeddingState.Embedded))
+                                                                      || (!existing.HasEmbedding &&
+                                                                          entry.State == RagEmbeddingState.Embedded))
                 {
                     inserts.Add(entry);
                 }
@@ -237,7 +248,8 @@ namespace Jube.Service.Query.RagCorpusSync
                 r.UnchangedCount = snapshot.Entries.Count - inserts.Count - updates.Count;
             });
 
-            Say($"compared with {stored.Count} rows in {phase.Elapsed.TotalSeconds:F1} s: {inserts.Count} to insert, {updates.Count} to update, {removes.Count} to remove, {snapshot.Entries.Count - inserts.Count - updates.Count} unchanged.");
+            Say(
+                $"compared with {stored.Count} rows in {phase.Elapsed.TotalSeconds:F1} s: {inserts.Count} to insert, {updates.Count} to update, {removes.Count} to remove, {snapshot.Entries.Count - inserts.Count - updates.Count} unchanged.");
 
             phase.Restart();
 
@@ -307,7 +319,8 @@ namespace Jube.Service.Query.RagCorpusSync
                 await run.BatchDoneAsync(token).ConfigureAwait(false);
             }
 
-            Say($"removed {run.Counters().RemovedCount} chunks in {phase.Elapsed.TotalSeconds:F1} s; the load is complete.");
+            Say(
+                $"removed {run.Counters().RemovedCount} chunks in {phase.Elapsed.TotalSeconds:F1} s; the load is complete.");
         }
 
         private async Task<UpsertRagCorpusChunkBatch> ReadBatchAsync(RagCorpusEntry[] batch, CancellationToken token)
@@ -326,7 +339,8 @@ namespace Jube.Service.Query.RagCorpusSync
                 EndLines = [.. batch.Select(e => e.EndLine)],
                 QualifiedNames = [.. chunks.Select(c => c.QualifiedName)],
                 Contents = [.. chunks.Select(c => c.Content)],
-                Embeddings = [.. chunks.Select(c => c.Embedding is null ? null : RagCorpusReader.VectorText(c.Embedding))],
+                Embeddings =
+                    [.. chunks.Select(c => c.Embedding is null ? null : RagCorpusReader.VectorText(c.Embedding))],
                 RoutingDomainIds = [.. batch.Select(e => (short?)e.RoutingDomainId)],
                 SourceRoutes = [.. batch.Select(e => e.SourceRoute)],
                 SourceHashes = [.. batch.Select(e => e.SourceHash)]
@@ -357,7 +371,7 @@ namespace Jube.Service.Query.RagCorpusSync
                     RagCorpusProblem.ChunkInvalid => RagCorpusSyncFailure.ChunkInvalid,
                     _ => RagCorpusSyncFailure.DuplicateHash
                 },
-                AggregateException { InnerException: not null } aggregate => Classify(aggregate.InnerException),
+                AggregateException { InnerException: { } inner } => Classify(inner),
                 IOException => RagCorpusSyncFailure.FileMissing,
                 _ => RagCorpusSyncFailure.DatabaseFailure
             };
@@ -372,7 +386,8 @@ namespace Jube.Service.Query.RagCorpusSync
             }
             catch (Exception ex)
             {
-                log.Warn($"RagCorpusSyncJob: releasing the advisory lock failed ({ex.GetType().Name}); it is released when the connection closes.");
+                log.Warn(
+                    $"RagCorpusSyncJob: releasing the advisory lock failed ({ex.GetType().Name}); it is released when the connection closes.");
             }
         }
     }

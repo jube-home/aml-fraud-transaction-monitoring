@@ -61,9 +61,10 @@ namespace Jube.Dto.Repository.FirstResponderInstance
         [Key(8)]
         public int ResultsDropped { get; set; }
 
-        [Description("A fingerprint of the checks and default thresholds that ran, the same for two runs of the same catalogue.")]
+        [Description(
+            "A fingerprint of the checks and default thresholds that ran, the same for two runs of the same catalogue.")]
         [Key(9)]
-        public string CatalogueHash { get; set; }
+        public string CatalogueHash { get; set; } = string.Empty;
 
         [Description("The share of the run completed, from 0 to 1.")]
         [Key(10)]
@@ -75,7 +76,7 @@ namespace Jube.Dto.Repository.FirstResponderInstance
 
         [Description("The user who asked for the run.")]
         [Key(12)]
-        public string CreatedUser { get; set; }
+        public string CreatedUser { get; set; } = string.Empty;
 
         [Description("When the run was asked for, in UTC.")]
         [Key(13)]
@@ -101,7 +102,8 @@ namespace Jube.Dto.Repository.FirstResponderInstance
         [Key(18)]
         public int NewAlertCount { get; set; }
 
-        [Description("A fingerprint of the threshold overrides in force when the run started, the same for two runs with the same overrides. Null when every check used its default.")]
+        [Description(
+            "A fingerprint of the threshold overrides in force when the run started, the same for two runs with the same overrides. Null when every check used its default.")]
         [Key(19)]
         public string? ThresholdHash { get; set; }
 

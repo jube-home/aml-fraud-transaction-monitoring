@@ -38,10 +38,6 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
     {
         private const int SampleIntervalMilliseconds = 60000;
         private const int GroupTimeoutMilliseconds = 45000;
-        private readonly DotNetRuntimeMetricSampler dotNetRuntimeMetricSampler = new();
-        private readonly EtcdPatroniDiscovery etcdPatroniDiscovery = new();
-        private readonly RespConnectionMultiplexerMetricSampler respConnectionMultiplexerMetricSampler = new();
-        private readonly RespSentinelStatusSampler respSentinelStatusSampler = new();
         private EtcdMetricSampler etcdMetricSampler;
         private DockerContainerMetricSampler dockerContainerMetricSampler;
         private DockerEventSampler dockerEventSampler;
@@ -91,9 +87,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitAsync("InfrastructureHealthMetricsTask",
+                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                    using var run = job.Start();
+                    var run = job.Start();
 
                     try
                     {
@@ -112,6 +109,10 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                         context.Services.Log.Error(
                             $"InfrastructureHealthMetricsStarter: An error in infrastructure health metrics sampling has been observed as {ex}.");
+                    }
+                    finally
+                    {
+                        run.Dispose();
                     }
                 }
             }
@@ -171,7 +172,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             EngineDiagnostics.TagCurrentCodeLocation(cycleActivity);
 
             var etcdEndpointsTask =
-                etcdPatroniDiscovery.DiscoverEtcdEndpointsAsync(context.Services.DynamicEnvironment, token);
+                EtcdPatroniDiscovery.DiscoverEtcdEndpointsAsync(context.Services.DynamicEnvironment, token);
 
             Task[] groups =
             [
@@ -390,7 +391,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
-                var metric = dotNetRuntimeMetricSampler.Sample();
+                var metric = DotNetRuntimeMetricSampler.Sample();
                 metric.Instance = instance;
                 metric.CreatedDate = createdDate;
 
@@ -614,7 +615,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     return;
                 }
 
-                var metric = respConnectionMultiplexerMetricSampler.Sample(multiplexer,
+                var metric = RespConnectionMultiplexerMetricSampler.Sample(multiplexer,
                     context.Services.CacheService.ConnectionDiagnostics);
 
                 metric.Instance = instance;
@@ -652,7 +653,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 var replicationLagByEndpoint = await respMetricSampler.SampleReplicationLagAsync()
                     .ConfigureAwait(false);
 
-                var entries = await respSentinelStatusSampler
+                var entries = await RespSentinelStatusSampler
                     .SampleAsync(cacheService.SentinelMultiplexer, cacheService.SentinelServiceName,
                         replicationLagByEndpoint)
                     .ConfigureAwait(false);
@@ -1306,7 +1307,7 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
             try
             {
-                var endpoints = await etcdPatroniDiscovery
+                var endpoints = await EtcdPatroniDiscovery
                     .DiscoverPatroniEndpointsAsync(context.Services.DynamicEnvironment, token)
                     .ConfigureAwait(false);
 

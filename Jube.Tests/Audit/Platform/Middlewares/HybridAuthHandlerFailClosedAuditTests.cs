@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -28,7 +27,7 @@ namespace Jube.Test.Audit.Platform.Middlewares
     public sealed class HybridAuthHandlerFailClosedAuditTests
     {
         [Fact]
-        public async Task AFailingUserStateLookupFailsTheApiKeyClosedLogsOneErrorAndLeaksNothingToTheClient()
+        public async Task AFailingUserStateLookupFailsTheApiKeyClosedLogsOneErrorAndLeaksNothingToTheClientAsync()
         {
             var log = new TestLog();
             var host = new HybridAuthHandlerHost(PlatformEnvironment.Create(), log,

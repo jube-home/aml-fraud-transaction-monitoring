@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Linq;
 using Jube.Analytics;
 using Jube.Engine.AdvancedAnalytics.Anomaly.Models;
 
@@ -28,17 +29,12 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
 
         internal static double AveragePath(int n)
         {
-            if (n <= 1)
+            return n switch
             {
-                return 0d;
-            }
-
-            if (n == 2)
-            {
-                return 1d;
-            }
-
-            return 2d * (Math.Log(n - 1) + 0.5772156649015329) - 2d * (n - 1) / n;
+                <= 1 => 0d,
+                2 => 1d,
+                _ => 2d * (Math.Log(n - 1) + 0.5772156649015329) - 2d * (n - 1) / n
+            };
         }
 
         private double[] Prepare(double[] row)
@@ -71,12 +67,7 @@ namespace Jube.Engine.AdvancedAnalytics.Anomaly
 
             var prepared = Prepare(row);
             var contributions = new double[count];
-            var totalPath = 0d;
-
-            foreach (var tree in trees)
-            {
-                totalPath += tree.Path(prepared, contributions);
-            }
+            var totalPath = trees.Sum(tree => tree.Path(prepared, contributions));
 
             var averagePath = totalPath / trees.Length;
             var score = Math.Pow(2d, -averagePath / normaliser);

@@ -21,61 +21,62 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
     public static class DictionaryKvpExtensions
     {
-        public static void ResolveDictionaryValueForField(
-            this EntityAnalysisModel entityAnalysisModel,
-            EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
-            ILog log,
-            string fieldName)
+        extension(EntityAnalysisModel entityAnalysisModel)
         {
-            entityAnalysisModel.ResolveDictionaryValueForField(entityAnalysisModel.Snapshot,
-                entityAnalysisModelInstanceEntryPayload, log, fieldName);
-        }
-
-        public static void ResolveDictionaryValueForField(
-            this EntityAnalysisModel entityAnalysisModel,
-            Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.ModelSnapshot snapshot,
-            EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
-            ILog log,
-            string fieldName)
-        {
-            foreach (var (i, kvpDictionary) in snapshot.KvpDictionaries)
+            public void ResolveDictionaryValueForField(
+                EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
+                ILog log,
+                string fieldName)
             {
-                if (!string.Equals(kvpDictionary.DataName, fieldName, StringComparison.Ordinal))
-                {
-                    continue;
-                }
+                entityAnalysisModel.ResolveDictionaryValueForField(entityAnalysisModel.Snapshot,
+                    entityAnalysisModelInstanceEntryPayload, log, fieldName);
+            }
 
-                try
+            public void ResolveDictionaryValueForField(
+                Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.ModelSnapshot snapshot,
+                EntityAnalysisModelInstanceEntryPayload entityAnalysisModelInstanceEntryPayload,
+                ILog log,
+                string fieldName)
+            {
+                foreach (var (i, kvpDictionary) in snapshot.KvpDictionaries)
                 {
-                    if (entityAnalysisModelInstanceEntryPayload.Dictionary.ContainsKey(kvpDictionary.Name))
+                    if (!string.Equals(kvpDictionary.DataName, fieldName, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        if (entityAnalysisModelInstanceEntryPayload.Dictionary.ContainsKey(kvpDictionary.Name))
+                        {
+                            if (log.IsInfoEnabled)
+                            {
+                                log.Info(
+                                    $"Entity Invoke: GUID {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {entityAnalysisModel.Instance.Id} is skipping dictionary kvp key of {i} as {kvpDictionary.Name} has already been resolved.");
+                            }
+
+                            continue;
+                        }
+
+                        if (log.IsInfoEnabled)
+                        {
+                            log.Info(
+                                $"Entity Invoke: GUID {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {entityAnalysisModel.Instance.Id} is evaluating dictionary kvp key of {i} for field {fieldName}.");
+                        }
+
+                        var value = LookupFromTheLocalCacheOfDictionaryKeyValuePairs(entityAnalysisModel,
+                            entityAnalysisModelInstanceEntryPayload, log, kvpDictionary, i);
+
+                        AddToResponsesIfNotAdded(entityAnalysisModel, entityAnalysisModelInstanceEntryPayload, log,
+                            kvpDictionary, value, i);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         if (log.IsInfoEnabled)
                         {
                             log.Info(
-                                $"Entity Invoke: GUID {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {entityAnalysisModel.Instance.Id} is skipping dictionary kvp key of {i} as {kvpDictionary.Name} has already been resolved.");
+                                $"Entity Invoke: GUID {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {entityAnalysisModel.Instance.Id} has caused an error in Dictionary KVP as {ex}.");
                         }
-
-                        continue;
-                    }
-
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info(
-                            $"Entity Invoke: GUID {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {entityAnalysisModel.Instance.Id} is evaluating dictionary kvp key of {i} for field {fieldName}.");
-                    }
-
-                    var value = LookupFromTheLocalCacheOfDictionaryKeyValuePairs(entityAnalysisModel,
-                        entityAnalysisModelInstanceEntryPayload, log, kvpDictionary, i);
-
-                    AddToResponsesIfNotAdded(entityAnalysisModel, entityAnalysisModelInstanceEntryPayload, log,
-                        kvpDictionary, value, i);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info(
-                            $"Entity Invoke: GUID {entityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid} and model {entityAnalysisModel.Instance.Id} has caused an error in Dictionary KVP as {ex}.");
                     }
                 }
             }

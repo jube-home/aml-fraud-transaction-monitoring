@@ -25,13 +25,13 @@ namespace Jube.Test.DefaultTemplates.Provision
     public sealed class DefaultTemplatePocoTests
     {
         [Fact]
-        public void TheMarkerOfTheRegistryHoldsTheNextUnusedKeyAsync()
+        public void TheMarkerOfTheRegistryHoldsTheNextUnusedKey()
         {
             AssertKeys(typeof(VisualisationRegistry), "DefaultTemplateGuid", 27);
         }
 
         [Fact]
-        public void TheMarkerOfTheRegistryVersionHoldsTheNextUnusedKeyAsync()
+        public void TheMarkerOfTheRegistryVersionHoldsTheNextUnusedKey()
         {
             AssertKeys(typeof(VisualisationRegistryVersion), "DefaultTemplateGuid", 19);
         }

@@ -96,15 +96,15 @@ rule text.
 
 `Jube.Test.RuleParser.RuleLanguageSmugglingTests` — 7 tests. Category: Unit.
 
-| Test                                                | Kind   | Verifies                                                   |
-|-----------------------------------------------------|--------|------------------------------------------------------------|
-| `ABuilderValueThatWouldLeaveItsLiteralIsRefused`    | Theory | A builder value that would leave its literal is refused.   |
-| `ABuilderValueWithStraightQuotesMatchesOnlyItself`  | Theory | A builder value with straight quotes matches only itself.  |
-| `AReferenceInsideALiteralKeepsTheLiteralUnchanged`  | Theory | A reference inside a literal keeps the literal unchanged.  |
-| `ATokenSmuggledPastALiteralBoundaryNeverCompiles`   | Theory | A token smuggled past a literal boundary never compiles.   |
-| `AnAllowedWordCannotBeTurnedAgainstTheEngine`       | Theory | An allowed word cannot be turned against the engine.       |
-| `DataWrittenDirectlyCompilesAndReadsOnlyThePayload` | Fact   | Data written directly compiles and reads only the payload. |
-| `TheWrapperCannotBeClosedFromTheRule`               | Theory | The wrapper cannot be closed from the rule.                |
+| Test                                                     | Kind   | Verifies                                                   |
+|----------------------------------------------------------|--------|------------------------------------------------------------|
+| `ABuilderValueThatWouldLeaveItsLiteralIsRefused`         | Theory | A builder value that would leave its literal is refused.   |
+| `ABuilderValueWithStraightQuotesMatchesOnlyItselfAsync`  | Theory | A builder value with straight quotes matches only itself.  |
+| `AReferenceInsideALiteralKeepsTheLiteralUnchangedAsync`  | Theory | A reference inside a literal keeps the literal unchanged.  |
+| `ATokenSmuggledPastALiteralBoundaryNeverCompiles`        | Theory | A token smuggled past a literal boundary never compiles.   |
+| `AnAllowedWordCannotBeTurnedAgainstTheEngine`            | Theory | An allowed word cannot be turned against the engine.       |
+| `DataWrittenDirectlyCompilesAndReadsOnlyThePayloadAsync` | Fact   | Data written directly compiles and reads only the payload. |
+| `TheWrapperCannotBeClosedFromTheRule`                    | Theory | The wrapper cannot be closed from the rule.                |
 
 ### RuleLanguageRejectionTests
 
@@ -175,7 +175,7 @@ rule text.
 | Test                                                   | Kind   | Verifies                                                        |
 |--------------------------------------------------------|--------|-----------------------------------------------------------------|
 | `TheAbstractionCursorWordsMarkTheRuleAsUsingTheCursor` | Fact   | The abstraction cursor words mark the rule as using the cursor. |
-| `TheConstructBehavesAsWritten`                         | Theory | The construct behaves as written.                               |
+| `TheConstructBehavesAsWrittenAsync`                    | Theory | The construct behaves as written.                               |
 | `TheConstructCompiles`                                 | Theory | The construct compiles.                                         |
 | `TheLimitTextIsExactlyTheMaximumLength`                | Fact   | The limit text is exactly the maximum length.                   |
 
@@ -606,19 +606,20 @@ rule text.
 
 `Jube.Test.RuleParser.ThresholdBreachRuleTests` — 3 tests. Category: Unit. Collection: EvalExpressionRegistry.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AScoreThatBreachedItsThresholdReadsTrueInARule` | Fact | `ThresholdBreach` with the name of a score that breached its threshold compiles and reads true. |
-| `AScoreThatDidNotBreachItsThresholdReadsFalseInARule` | Fact | A score that did not breach reads false, and can be negated. |
-| `AScoreTheModelDoesNotHaveIsAnErrorAtItsName` | Fact | A score the model does not have is a parse error. |
+| Test                                                  | Kind | Verifies                                                                                        |
+|-------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
+| `AScoreThatBreachedItsThresholdReadsTrueInARule`      | Fact | `ThresholdBreach` with the name of a score that breached its threshold compiles and reads true. |
+| `AScoreThatDidNotBreachItsThresholdReadsFalseInARule` | Fact | A score that did not breach reads false, and can be negated.                                    |
+| `AScoreTheModelDoesNotHaveIsAnErrorAtItsName`         | Fact | A score the model does not have is a parse error.                                               |
 
 ### HttpAdaptationSuppressedValueRuleTests
 
-`Jube.Test.RuleParser.HttpAdaptationSuppressedValueRuleTests` — 4 tests. Category: Unit. Collection: EvalExpressionRegistry.
+`Jube.Test.RuleParser.HttpAdaptationSuppressedValueRuleTests` — 4 tests. Category: Unit. Collection:
+EvalExpressionRegistry.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheNameAloneReadAsANumberWithOrNaNComparesAndIsFalseWhenSuppressed` | Theory | The name alone read as a number with or na n compares and is false when suppressed. |
-| `TheNameAloneReadAsANumberWithOrZeroComparesAndIsFalseWhenSuppressed` | Theory | The name alone read as a number with or zero compares and is false when suppressed. |
-| `TheFormWithValueBeforeOrNaNDoesNotCompileWhichIsWhyTheDocumentationNoLongerShowsIt` | Fact | The form with value before or na n does not compile which is why the documentation no longer shows it. |
-| `TheValueTokenAloneStillCompilesAndThrowsForASuppressedAdaptation` | Fact | The value token alone still compiles and throws for a suppressed adaptation. |
+| Test                                                                                 | Kind   | Verifies                                                                                               |
+|--------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------|
+| `TheNameAloneReadAsANumberWithOrNaNComparesAndIsFalseWhenSuppressed`                 | Theory | The name alone read as a number with or na n compares and is false when suppressed.                    |
+| `TheNameAloneReadAsANumberWithOrZeroComparesAndIsFalseWhenSuppressed`                | Theory | The name alone read as a number with or zero compares and is false when suppressed.                    |
+| `TheFormWithValueBeforeOrNaNDoesNotCompileWhichIsWhyTheDocumentationNoLongerShowsIt` | Fact   | The form with value before or na n does not compile which is why the documentation no longer shows it. |
+| `TheValueTokenAloneStillCompilesAndThrowsForASuppressedAdaptation`                   | Fact   | The value token alone still compiles and throws for a suppressed adaptation.                           |

@@ -14,6 +14,7 @@
 using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Jube.Cache;
 using Jube.Dictionary;
@@ -81,8 +82,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                 }
 
                 var (cancel, incrementValue) = await context.RaiseBeforeAsync(InlineScriptEventKind.TtlCounterIncrement,
-                    evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
-                    ResolveIncrementValue(foundTtlCounter, context.EntityAnalysisModelInstanceEntryPayload.Payload))
+                        evaluateActivationRule.Id, evaluateActivationRule.Guid, evaluateActivationRule.Name,
+                        ResolveIncrementValue(foundTtlCounter, context.EntityAnalysisModelInstanceEntryPayload.Payload))
                     .ConfigureAwait(false);
 
                 if (cancel)
@@ -213,13 +214,11 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
 
             lock (archiveKeys)
             {
-                foreach (var archiveKey in archiveKeys)
+                foreach (var archiveKey in archiveKeys.Where(archiveKey =>
+                             archiveKey.ProcessingTypeId == (byte)ArchiveKeyProcessingType.TtlCounter
+                             && string.Equals(archiveKey.Key, name, StringComparison.Ordinal)))
                 {
-                    if (archiveKey.ProcessingTypeId == (byte)ArchiveKeyProcessingType.TtlCounter
-                        && string.Equals(archiveKey.Key, name, StringComparison.Ordinal))
-                    {
-                        archiveKey.KeyValueLong = (long)value;
-                    }
+                    archiveKey.KeyValueLong = (long)value;
                 }
             }
         }
@@ -241,12 +240,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     ? pinned
                     : model.Snapshot;
 
-                foreach (var candidate in snapshot.ModelTtlCounters)
+                foreach (var candidate in snapshot.ModelTtlCounters.Where(candidate =>
+                             evaluateActivationRule.EntityAnalysisModelTtlCounterGuid == candidate.Guid))
                 {
-                    if (evaluateActivationRule.EntityAnalysisModelTtlCounterGuid == candidate.Guid)
-                    {
-                        return (model, candidate);
-                    }
+                    return (model, candidate);
                 }
             }
 

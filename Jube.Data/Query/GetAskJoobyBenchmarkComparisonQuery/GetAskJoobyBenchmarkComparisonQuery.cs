@@ -22,8 +22,10 @@ using LinqToDB.Data;
 
 namespace Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery
 {
-    public class GetAskJoobyBenchmarkComparisonQuery(DbContext dbContext, IReadOnlyList<long> instanceIds,
-        IReadOnlyCollection<string>? commonAskIds = null)
+    public class GetAskJoobyBenchmarkComparisonQuery(
+        DbContext dbContext,
+        IReadOnlyList<long> instanceIds,
+        IReadOnlyCollection<string> commonAskIds = null)
     {
         private const string SqlTemplate = """
                                            SELECT i."Id" AS "InstanceId",
@@ -105,7 +107,8 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery
 
             var list = string.Join(",", instanceIds.Select(s => s.ToString(CultureInfo.InvariantCulture)));
 
-            var safe = commonAskIds?.Where(w => w.Length is > 0 and <= 32 && w.All(a => char.IsLetterOrDigit(a) || a is '-' or '_' or '.'))
+            var safe = commonAskIds?.Where(w =>
+                    w.Length is > 0 and <= 32 && w.All(a => char.IsLetterOrDigit(a) || a is '-' or '_' or '.'))
                 .ToList();
 
             var filter = safe is null
@@ -114,7 +117,8 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery
 
             var planned = safe is null ? "i.\"AsksTotal\"" : safe.Count.ToString(CultureInfo.InvariantCulture);
 
-            var rows = await new CommandInfo(dbContext, string.Format(CultureInfo.InvariantCulture, SqlTemplate, list, filter, planned))
+            var rows = await new CommandInfo(dbContext,
+                    string.Format(CultureInfo.InvariantCulture, SqlTemplate, list, filter, planned))
                 .QueryToListAsync<GetAskJoobyBenchmarkComparisonRowDto>(token).ConfigureAwait(false);
 
             return new GetAskJoobyBenchmarkComparisonQueryDto { Rows = rows };

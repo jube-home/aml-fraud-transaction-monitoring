@@ -54,7 +54,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ExactlyOneWins()
+        public async Task ExactlyOneWinsAsync()
         {
             var instances = Enumerable.Range(0, 8).Select(index => Instance($"app{index}").Election).ToList();
 
@@ -74,7 +74,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task NoLeaseNoCampaign()
+        public async Task NoLeaseNoCampaignAsync()
         {
             var election = Instance("a").Election;
 
@@ -86,7 +86,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task CampaigningAgainKeepsTheTermAndTheToken()
+        public async Task CampaigningAgainKeepsTheTermAndTheTokenAsync()
         {
             var election = Instance("a").Election;
             await JoinAsync(election);
@@ -100,7 +100,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task DeadlinePassingEndsLeadershipAndTheLeaseBeforeEtcdExpiresIt()
+        public async Task DeadlinePassingEndsLeadershipAndTheLeaseBeforeEtcdExpiresItAsync()
         {
             var election = Instance("a").Election;
             await JoinAsync(election);
@@ -120,7 +120,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TheDeadlineIsTakenBeforeTheKeepAliveIsSent()
+        public async Task TheDeadlineIsTakenBeforeTheKeepAliveIsSentAsync()
         {
             var (election, link) = Instance("a");
             await JoinAsync(election);
@@ -137,7 +137,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AKeepAliveAnsweredAfterTheOldDeadlineDoesNotKeepLeadership()
+        public async Task AKeepAliveAnsweredAfterTheOldDeadlineDoesNotKeepLeadershipAsync()
         {
             var (election, link) = Instance("a");
             await JoinAsync(election);
@@ -152,7 +152,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AGrantWhoseReplyComesTooLateIsNotValid()
+        public async Task AGrantWhoseReplyComesTooLateIsNotValidAsync()
         {
             var (election, link) = Instance("a");
             link.ReplyDelayMilliseconds = 4000;
@@ -164,7 +164,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ACampaignAnsweredAfterTheDeadlineDoesNotLead()
+        public async Task ACampaignAnsweredAfterTheDeadlineDoesNotLeadAsync()
         {
             var (election, link) = Instance("a");
             await election.RenewAsync(CancellationToken.None);
@@ -176,7 +176,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ALapsedLeaderMustCampaignAgainEvenWhenItsLeaseSurvived()
+        public async Task ALapsedLeaderMustCampaignAgainEvenWhenItsLeaseSurvivedAsync()
         {
             var election = Instance("a").Election;
             await JoinAsync(election);
@@ -192,7 +192,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task LeaseExpiryFreesTheKeyAndTheTermGrows()
+        public async Task LeaseExpiryFreesTheKeyAndTheTermGrowsAsync()
         {
             var (first, firstLink) = Instance("a");
             var (second, _) = Instance("b");
@@ -220,7 +220,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task FailureNeverYieldsLeadership()
+        public async Task FailureNeverYieldsLeadershipAsync()
         {
             var (election, link) = Instance("a");
             etcd.Unavailable = true;
@@ -240,7 +240,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ACampaignAppliedButUnansweredIsNotLeadershipUntilConfirmed()
+        public async Task ACampaignAppliedButUnansweredIsNotLeadershipUntilConfirmedAsync()
         {
             var (election, link) = Instance("a");
             await election.RenewAsync(CancellationToken.None);
@@ -256,7 +256,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task FailedKeepAlivesDoNotExtendTheDeadline()
+        public async Task FailedKeepAlivesDoNotExtendTheDeadlineAsync()
         {
             var (election, link) = Instance("a");
             await JoinAsync(election);
@@ -273,7 +273,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ObservingAnotherLeaderOrNoneDropsLeadershipAndNeverGrantsIt()
+        public async Task ObservingAnotherLeaderOrNoneDropsLeadershipAndNeverGrantsItAsync()
         {
             var election = Instance("a").Election;
             await JoinAsync(election);
@@ -292,7 +292,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ReleaseGivesUpLeadershipAtOnceAndFreesTheKey()
+        public async Task ReleaseGivesUpLeadershipAtOnceAndFreesTheKeyAsync()
         {
             var first = Instance("a").Election;
             var second = Instance("b").Election;
@@ -309,7 +309,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ReleaseWhileCutOffStillGivesUpLeadershipLocally()
+        public async Task ReleaseWhileCutOffStillGivesUpLeadershipLocallyAsync()
         {
             var (election, link) = Instance("a");
             await JoinAsync(election);
@@ -331,7 +331,7 @@ namespace Jube.Test.Cache.Orchestrator
         [InlineData(6)]
         [InlineData(7)]
         [InlineData(8)]
-        public async Task NeverTwoLeadersUnderRandomPartitionsDelaysAndLostReplies(int seed)
+        public async Task NeverTwoLeadersUnderRandomPartitionsDelaysAndLostRepliesAsync(int seed)
         {
             var random = new Random(seed);
             var instances = Enumerable.Range(0, 5).Select(index => Instance($"app{index}")).ToList();

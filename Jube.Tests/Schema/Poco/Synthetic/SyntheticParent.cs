@@ -20,12 +20,12 @@ namespace Jube.Test.Schema.Poco.Synthetic
     public class SyntheticParent
     {
         [Column] [PrimaryKey] [Identity] public int Id { get; set; }
-        [Column] [Nullable] public string Name { get; set; }
-        [Column] [NotNull] public string Required { get; set; }
+        [Column] [Nullable] public string? Name { get; set; }
+        [Column] [NotNull] public string Required { get; set; } = string.Empty;
         [Column] public int Plain { get; set; }
-        public string NotMapped { get; set; }
+        public string NotMapped { get; set; } = string.Empty;
 
         [Association(ThisKey = "Id", OtherKey = "ParentId", CanBeNull = true)]
-        public IEnumerable<SyntheticChild> Children { get; set; }
+        public IEnumerable<SyntheticChild> Children { get; set; } = [];
     }
 }

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,7 +31,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                 context.Services.Parser.EntityAnalysisModelsGraph = [];
 
                 var distanceCap =
-                    GraphRecallPlan.ResolveDistanceCap(context.Services.DynamicEnvironment?.AppSettings("GraphDistanceCap"));
+                    GraphRecallPlan.ResolveDistanceCap(
+                        context.Services.DynamicEnvironment?.AppSettings("GraphDistanceCap"));
 
                 var definitions = new Dictionary<int, IReadOnlyList<GraphRecallEdgeKeys>>();
 
@@ -49,11 +51,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     {
                         edges =
                         [
-                            ..(await new GetGraphRecallDefinitionsQuery(context.Services.DbContext)
-                                    .ExecuteAsync(tenantRegistryId, context.Services.CancellationToken)
-                                    .ConfigureAwait(false))
-                                .Select(d => new GraphRecallEdgeKeys(d.RegistryGuid, d.EntityAnalysisModelGuid,
-                                    d.FromKey, d.ToKey, d.FromNodeKey, d.ToNodeKey))
+                            .. (await new GetGraphRecallDefinitionsQuery(context.Services.DbContext)
+                                .ExecuteAsync(tenantRegistryId, context.Services.CancellationToken)
+                                .ConfigureAwait(false))
+                            .Select(d => new GraphRecallEdgeKeys(d.RegistryGuid, d.EntityAnalysisModelGuid,
+                                d.FromKey, d.ToKey, d.FromNodeKey, d.ToNodeKey))
                         ];
                         definitions[tenantRegistryId] = edges;
                     }

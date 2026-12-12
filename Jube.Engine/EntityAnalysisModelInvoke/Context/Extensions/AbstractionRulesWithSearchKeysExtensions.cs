@@ -349,7 +349,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                         {
                             AddComputedValuesToAbstractionRulePayload(context, abstractionRule,
                                 (await context.RaiseAfterAsync(InlineScriptEventKind.AbstractionRule,
-                                    abstractionRule.Id, null, abstractionRule.Name, cachedValue)
+                                        abstractionRule.Id, null, abstractionRule.Name, cachedValue)
                                     .ConfigureAwait(false)).Value);
                         }
                     }
@@ -393,13 +393,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
 
             try
             {
-                foreach (var abstractionRule in context.Snapshot.ModelAbstractionRules)
+                foreach (var abstractionRule in context.Snapshot.ModelAbstractionRules.Where(rule => rule.Search))
                 {
-                    if (!abstractionRule.Search)
-                    {
-                        continue;
-                    }
-
                     try
                     {
                         var isCacheBacked = context.Snapshot.DistinctSearchKeys

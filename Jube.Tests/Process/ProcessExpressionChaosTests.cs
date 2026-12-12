@@ -38,7 +38,7 @@ namespace Jube.Test.Process
         private static readonly Regex engineShape = new(@"^\$\{[A-Za-z0-9_ ()'.:/@+,\-\p{L}\p{Nd}]*\}$",
             RegexOptions.Compiled, TimeSpan.FromSeconds(2));
 
-        private static async Task<T> Bounded<T>(Func<T> action, int iteration, string input)
+        private static async Task<T> BoundedAsync<T>(Func<T> action, int iteration, string input)
         {
             try
             {
@@ -70,7 +70,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task TheParserAndPrinterHoldTheirPropertiesUnderChaos()
+        public async Task TheParserAndPrinterHoldTheirPropertiesUnderChaosAsync()
         {
             var chaos = new ProcessChaos();
             var accepted = 0;
@@ -78,7 +78,7 @@ namespace Jube.Test.Process
             for (var iteration = 0; iteration < Iterations; iteration++)
             {
                 var input = chaos.Input();
-                var tree = await Bounded(() => Parse(input), iteration, input);
+                var tree = await BoundedAsync(() => Parse(input), iteration, input);
 
                 tree.Should().Match<ExpressionNode?>(t => t != null == ConditionOracle.Accepts(input),
                     Context(iteration, input));
@@ -114,7 +114,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task TheDecisionCellParserRaisesOnlyItsOwnRefusalUnderChaos()
+        public async Task TheDecisionCellParserRaisesOnlyItsOwnRefusalUnderChaosAsync()
         {
             var chaos = new ProcessChaos();
 
@@ -122,7 +122,7 @@ namespace Jube.Test.Process
             {
                 var input = chaos.Input();
 
-                var accepted = await Bounded(() =>
+                var accepted = await BoundedAsync(() =>
                 {
                     var count = 0;
 
@@ -156,7 +156,7 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task TheGuardAlwaysAnswersAndNeverLetsAnUnprintedExpressionThroughUnderChaos()
+        public async Task TheGuardAlwaysAnswersAndNeverLetsAnUnprintedExpressionThroughUnderChaosAsync()
         {
             var chaos = new ProcessChaos();
             var accepted = 0;
@@ -172,7 +172,7 @@ namespace Jube.Test.Process
                         ProcessDocuments.Dmn.Replace("<text>\"HIGH\"</text>", $"<text>{value}</text>"))
                     : ProcessDocuments.Bpmn(Document(position, value));
 
-                var result = await Bounded(() => guard.Inspect(submission), iteration, input);
+                var result = await BoundedAsync(() => guard.Inspect(submission), iteration, input);
 
                 if (!result.IsAccepted)
                 {

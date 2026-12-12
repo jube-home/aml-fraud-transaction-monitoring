@@ -20,13 +20,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters.Models
     [MessagePackObject]
     public class HoldLegMessage
     {
-        [Key(0)]
-        public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
-        [Key(1)]
-        public ResponseHoldLeg Leg { get; init; }
-        [Key(2)]
-        public DateTime EnqueuedDate { get; set; }
-        [Key(3)]
-        public DateTime? AttemptedDate { get; set; }
+        [Key(0)] public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(1)] public ResponseHoldLeg Leg { get; init; }
+        [Key(2)] public DateTime EnqueuedDate { get; set; }
+        [Key(3)] public DateTime? AttemptedDate { get; set; }
     }
 }

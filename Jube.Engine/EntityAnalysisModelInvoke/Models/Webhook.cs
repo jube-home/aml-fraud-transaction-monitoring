@@ -24,23 +24,14 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models
     [MessagePackObject]
     public class Webhook
     {
-        [Key(0)]
-        public string Url { get; init; }
-        [Key(1)]
-        public int HttpEndpointTypeId { get; init; }
-        [Key(2)]
-        public string Body { get; init; }
-        [Key(3)]
-        public string HeaderName { get; init; }
-        [Key(4)]
-        public string SecretEnvironmentVariable { get; init; }
-        [Key(5)]
-        public int TenantRegistryId { get; init; }
-        [Key(6)]
-        public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
-        [Key(7)]
-        public Guid IdempotencyKey { get; init; }
-        [Key(8)]
-        public Guid EntityAnalysisModelGuid { get; init; }
+        [Key(0)] public string Url { get; init; }
+        [Key(1)] public int HttpEndpointTypeId { get; init; }
+        [Key(2)] public string Body { get; init; }
+        [Key(3)] public string HeaderName { get; init; }
+        [Key(4)] public string SecretEnvironmentVariable { get; init; }
+        [Key(5)] public int TenantRegistryId { get; init; }
+        [Key(6)] public Guid EntityAnalysisModelInstanceEntryGuid { get; init; }
+        [Key(7)] public Guid IdempotencyKey { get; init; }
+        [Key(8)] public Guid EntityAnalysisModelGuid { get; init; }
     }
 }

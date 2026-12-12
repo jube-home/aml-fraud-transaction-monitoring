@@ -29,9 +29,9 @@ namespace Jube.Test.Audit.Pipeline.InlineScriptEvents
             .EntityAnalysisModelInlineScript.EntityAnalysisModelInlineScript Hook(string name, int priority)
         {
             return InlineScriptEventTestHost.Script(name, $$"""
-                    [StageEvent(Stage = InvokeStage.Gateway, Phase = EventPhase.After, Priority = {{priority}})]
-                    public Task<bool> Run(Context context, InlineScriptEvent e) { return Task.FromResult(true); }
-                """);
+                                                                [StageEvent(Stage = InvokeStage.Gateway, Phase = EventPhase.After, Priority = {{priority}})]
+                                                                public Task<bool> Run(Context context, InlineScriptEvent e) { return Task.FromResult(true); }
+                                                            """);
         }
 
         [Fact]
@@ -42,7 +42,7 @@ namespace Jube.Test.Audit.Pipeline.InlineScriptEvents
             var first = InlineScriptHookIndex.Of(context).For(InvokeStage.Gateway, EventPhase.After);
 
             context.Snapshot.EntityAnalysisModelInlineScripts.Add(Hook("Third", 3));
-            context.HookIndex = null;
+            context.hookIndex = null;
             var second = InlineScriptHookIndex.Of(context).For(InvokeStage.Gateway, EventPhase.After);
 
             first.Select(h => h.Priority).Should().Equal(1, 2);

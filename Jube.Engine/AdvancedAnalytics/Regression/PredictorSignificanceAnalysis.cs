@@ -108,32 +108,26 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 var missing = inputs.Length - keep.Length;
                 var positives = y.Sum();
 
-                PredictorSignificance Undefined(string note)
-                {
-                    return new PredictorSignificance(variableNames[j], keep.Length, missing, null, null, null, null,
-                        null, null, null, null,
-                        null,
-                        note);
-                }
-
                 if (positives < 2 || y.Length - positives < 2)
                 {
-                    results[j] = Undefined("Fewer than two rows of one class remain after dropping missing values.");
+                    results[j] = Undefined(variableNames[j], keep.Length, missing,
+                        "Fewer than two rows of one class remain after dropping missing values.");
                     continue;
                 }
 
-                if (x.Distinct().Count() < 2)
+                if (!x.Distinct().Skip(1).Any())
                 {
-                    results[j] = Undefined("The variable is constant over the usable rows.");
+                    results[j] = Undefined(variableNames[j], keep.Length, missing,
+                        "The variable is constant over the usable rows.");
                     continue;
                 }
 
                 var auc = BinaryMetrics.RocAuc(x, y);
 
-                if (auc >= 1d || auc <= 0d)
+                if (auc is >= 1d or <= 0d)
                 {
                     results[j] =
-                        Undefined(
+                        Undefined(variableNames[j], keep.Length, missing,
                                 "Complete separation: the variable alone perfectly splits the classes, so its Wald statistics are not defined.")
                             with
                             {
@@ -147,7 +141,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
                 if (!fit.Success)
                 {
-                    results[j] = Undefined("The univariate fit did not converge.") with { RocAuc = auc };
+                    results[j] =
+                        Undefined(variableNames[j], keep.Length, missing, "The univariate fit did not converge.") with
+                        {
+                            RocAuc = auc
+                        };
                     continue;
                 }
 
@@ -172,6 +170,14 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             }
 
             return results;
+        }
+
+        private static PredictorSignificance Undefined(string name, int rows, int missing, string note)
+        {
+            return new PredictorSignificance(name, rows, missing, null, null, null, null,
+                null, null, null, null,
+                null,
+                note);
         }
 
         public static double?[] BenjaminiHochberg(double?[] pValues)

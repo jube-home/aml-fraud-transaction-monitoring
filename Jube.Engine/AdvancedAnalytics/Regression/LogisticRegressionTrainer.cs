@@ -170,31 +170,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var standardise = options.Standardise;
             var trainingCount = trainY.Length;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[columnCount];
-                var position = 0;
-
-                foreach (var j in activeInputs)
-                {
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-
-                    if (standardise)
-                    {
-                        value = Standardisation.ZScore(value, means[j], deviations[j]);
-                    }
-
-                    design[position++] = value;
-                }
-
-                foreach (var j in indicators)
-                {
-                    design[position++] = double.IsFinite(row[j]) ? 0d : 1d;
-                }
-
-                return design;
-            }
-
             var design = new double[trainingCount][];
 
             for (var i = 0; i < trainingCount; i++)
@@ -206,13 +181,11 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            var fitOutcome = options.RidgeLambda > 0
+            var (beta, converged, iterations) = options.RidgeLambda > 0
                 ? FitPenalised(design, trainY, trainWeights, options, cancellationToken)
                 : FitIrls(design, trainY, trainWeights, options, cancellationToken);
 
             cancellationToken.ThrowIfCancellationRequested();
-
-            var beta = fitOutcome.Beta;
 
             if (beta.Any(v => !double.IsFinite(v)))
             {
@@ -238,11 +211,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
 
             var trainRate = trainPositives / (double)trainingCount;
             var reject = options.MissingValuePolicy == LogisticMissingValuePolicy.Reject;
-
-            double[] Logits(LogisticRegressionPipeline pipeline, double[][] rows)
-            {
-                return [.. rows.Select(pipeline.FinalLogit)];
-            }
 
             var preliminary = new LogisticRegressionPipeline(standardise, reject, fill, means, deviations,
                 [.. indicators], fullWeights, beta[0], null, 0.5, 0.5);
@@ -296,12 +264,12 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var baseRate = options.BaseRateOverride ?? pooled;
             var baseSource = options.BaseRateOverride.HasValue ? "Override" : "TrainAndValidationRate";
 
-            if (effectivePrior <= 0 || effectivePrior >= 1)
+            if (effectivePrior is <= 0 or >= 1)
             {
                 effectivePrior = trainRate;
             }
 
-            if (baseRate <= 0 || baseRate >= 1)
+            if (baseRate is <= 0 or >= 1)
             {
                 throw new ArgumentException("The base rate must be strictly between 0 and 1.");
             }
@@ -342,10 +310,8 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     activePosition < 0 ? null : correlationInfo?[activePosition]);
             }
 
-            var predictorCount = columnCount;
             var events = Math.Min(trainPositives, trainNegatives);
-            var eventsPerVariable = events / (double)predictorCount;
-            var converged = fitOutcome.Converged;
+            var eventsPerVariable = events / (double)columnCount;
 
             AddFitWarnings(warnings, options, converged, beta, standardise,
                 deviations, activeInputs, trainLogits, trainY, eventsPerVariable, covariance, trainY.Length,
@@ -371,14 +337,14 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         "The calibrator has a non-positive slope: on the validation split the model ranks cases the wrong way round."));
                 }
 
-                if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new LogisticWarning(LogisticWarningCodes.CalibrationSlopeFar,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the raw scores were over- or under-confident."));
                 }
             }
-            else if (testMetrics?.CalibrationSlope is { } testSlope &&
-                     (testSlope < CalibrationSlopeLow || testSlope > CalibrationSlopeHigh))
+            else if (testMetrics?.CalibrationSlope is { } testSlope
+                     and (< CalibrationSlopeLow or > CalibrationSlopeHigh))
             {
                 warnings.Add(new LogisticWarning(LogisticWarningCodes.CalibrationSlopeFar,
                     $"The test calibration slope is {testSlope:0.###}, far from 1: the probabilities are over- or under-confident."));
@@ -426,8 +392,8 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 Calibration = new LogisticCalibrationInfo(calibrator.HasValue,
                     calibrator?.Slope, calibrator?.Intercept, calibrationRows, calibrationReason),
                 Priors = new LogisticPriors(trainRate, effectivePrior, baseRate, baseSource),
-                Fit = new LogisticFitInfo(converged, fitOutcome.Iterations, options.MaximumIterations,
-                    maximumGradient, options.RidgeLambda > 0, options.RidgeLambda, predictorCount, eventsPerVariable,
+                Fit = new LogisticFitInfo(converged, iterations, options.MaximumIterations,
+                    maximumGradient, options.RidgeLambda > 0, options.RidgeLambda, columnCount, eventsPerVariable,
                     StandardErrorBasis(options)),
                 Warnings = [.. warnings],
                 SnapshotJson = snapshotJson,
@@ -441,6 +407,36 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 Weights = pipeline.Weights,
                 Intercept = pipeline.Intercept
             };
+
+            double[] Design(double[] row)
+            {
+                var designRow = new double[columnCount];
+                var position = 0;
+
+                foreach (var j in activeInputs)
+                {
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+
+                    if (standardise)
+                    {
+                        value = Standardisation.ZScore(value, means[j], deviations[j]);
+                    }
+
+                    designRow[position++] = value;
+                }
+
+                foreach (var j in indicators)
+                {
+                    designRow[position++] = double.IsFinite(row[j]) ? 0d : 1d;
+                }
+
+                return designRow;
+            }
+
+            double[] Logits(LogisticRegressionPipeline scorer, double[][] rows)
+            {
+                return [.. rows.Select(scorer.FinalLogit)];
+            }
         }
 
         private static string StandardErrorBasis(LogisticRegressionOptions options)
@@ -513,15 +509,17 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         $"Row {i} has {inputs[i].Length} values but there are {variableNames.Length} variable names (rows must all be the same length).");
                 }
 
-                if (options.MissingValuePolicy == LogisticMissingValuePolicy.Reject)
+                if (options.MissingValuePolicy != LogisticMissingValuePolicy.Reject)
                 {
-                    for (var j = 0; j < inputs[i].Length; j++)
+                    continue;
+                }
+
+                for (var j = 0; j < inputs[i].Length; j++)
+                {
+                    if (!double.IsFinite(inputs[i][j]))
                     {
-                        if (!double.IsFinite(inputs[i][j]))
-                        {
-                            throw new ArgumentException(
-                                $"Row {i}, variable '{variableNames[j]}' is missing (NaN or infinite) and the missing value policy is Reject.");
-                        }
+                        throw new ArgumentException(
+                            $"Row {i}, variable '{variableNames[j]}' is missing (NaN or infinite) and the missing value policy is Reject.");
                     }
                 }
             }
@@ -607,12 +605,8 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 token.ThrowIfCancellationRequested();
                 iterations = iteration;
 
-                var largest = 0d;
-
-                foreach (var update in learner.Updates)
-                {
-                    largest = double.IsNaN(update) ? double.NaN : Math.Max(largest, Math.Abs(update));
-                }
+                var largest = learner.Updates.Aggregate(0d,
+                    (current, update) => double.IsNaN(update) ? double.NaN : Math.Max(current, Math.Abs(update)));
 
                 if (double.IsNaN(largest) || double.IsInfinity(largest))
                 {
@@ -620,11 +614,13 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                         "The fit diverged to non-finite coefficients, which usually means the classes are separable.");
                 }
 
-                if (largest <= options.Tolerance)
+                if (!(largest <= options.Tolerance))
                 {
-                    converged = true;
-                    break;
+                    continue;
                 }
+
+                converged = true;
+                break;
             }
 
             var beta = new double[design[0].Length + 1];
@@ -652,31 +648,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             }
 
             beta[0] = Math.Log(positives / (total - positives));
-
-            double Objective(double[] b)
-            {
-                var sum = 0d;
-
-                for (var i = 0; i < n; i++)
-                {
-                    var eta = b[0];
-
-                    for (var c = 1; c < p; c++)
-                    {
-                        eta += b[c] * design[i][c - 1];
-                    }
-
-                    var softplus = eta > 0 ? eta + Math.Log(1d + Math.Exp(-eta)) : Math.Log(1d + Math.Exp(eta));
-                    sum += (weights?[i] ?? 1d) * (softplus - y[i] * eta);
-                }
-
-                for (var c = 1; c < p; c++)
-                {
-                    sum += lambda / 2d * b[c] * b[c];
-                }
-
-                return sum;
-            }
 
             var current = Objective(beta);
             var converged = false;
@@ -775,14 +746,41 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     break;
                 }
 
-                if (direction.Max(Math.Abs) * step <= options.Tolerance)
+                if (!(direction.Max(Math.Abs) * step <= options.Tolerance))
                 {
-                    converged = true;
-                    break;
+                    continue;
                 }
+
+                converged = true;
+                break;
             }
 
             return new FitOutcome(beta, converged, iterations);
+
+            double Objective(double[] b)
+            {
+                var sum = 0d;
+
+                for (var i = 0; i < n; i++)
+                {
+                    var eta = b[0];
+
+                    for (var c = 1; c < p; c++)
+                    {
+                        eta += b[c] * design[i][c - 1];
+                    }
+
+                    var softplus = eta > 0 ? eta + Math.Log(1d + Math.Exp(-eta)) : Math.Log(1d + Math.Exp(eta));
+                    sum += (weights?[i] ?? 1d) * (softplus - y[i] * eta);
+                }
+
+                for (var c = 1; c < p; c++)
+                {
+                    sum += lambda / 2d * b[c] * b[c];
+                }
+
+                return sum;
+            }
         }
 
         private static double[][] InformationMatrix(double[][] design, double[] beta, double[] weights, double lambda)
@@ -874,7 +872,19 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             bool standardise)
         {
             var p = beta.Length;
-            var rows = new List<LogisticCoefficient>();
+
+            List<LogisticCoefficient> rows = [Row("(Intercept)", "Intercept", -1)];
+
+            var activeLookup = activeInputs.Select((j, k) => (j, k)).ToDictionary(t => t.j, t => t.k);
+
+            rows.AddRange(names.Select((name, j) => activeLookup.TryGetValue(j, out var position)
+                ? Row(name, "Predictor", position)
+                : new LogisticCoefficient(name, "Predictor", 0d, null, null, null, null, null, null)));
+
+            rows.AddRange(indicators.Select((indicator, k) =>
+                Row(names[indicator] + "__missing", "MissingIndicator", activeInputs.Length + k)));
+
+            return [.. rows];
 
             double[] Jacobian(int c)
             {
@@ -916,44 +926,28 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                     estimate += t[a] * beta[a];
                 }
 
+                if (covariance == null)
+                {
+                    return Describe(name, kind, estimate, null);
+                }
+
+                var variance = 0d;
+
+                for (var a = 0; a < p; a++)
+                for (var b = 0; b < p; b++)
+                {
+                    variance += t[a] * t[b] * covariance[a][b];
+                }
+
                 double? standardError = null;
 
-                if (covariance != null)
+                if (variance > 0 && double.IsFinite(variance))
                 {
-                    var variance = 0d;
-
-                    for (var a = 0; a < p; a++)
-                    for (var b = 0; b < p; b++)
-                    {
-                        variance += t[a] * t[b] * covariance[a][b];
-                    }
-
-                    if (variance > 0 && double.IsFinite(variance))
-                    {
-                        standardError = Math.Sqrt(variance);
-                    }
+                    standardError = Math.Sqrt(variance);
                 }
 
                 return Describe(name, kind, estimate, standardError);
             }
-
-            rows.Add(Row("(Intercept)", "Intercept", -1));
-
-            var activeLookup = activeInputs.Select((j, k) => (j, k)).ToDictionary(t => t.j, t => t.k);
-
-            for (var j = 0; j < names.Length; j++)
-            {
-                rows.Add(activeLookup.TryGetValue(j, out var position)
-                    ? Row(names[j], "Predictor", position)
-                    : new LogisticCoefficient(names[j], "Predictor", 0d, null, null, null, null, null, null));
-            }
-
-            for (var k = 0; k < indicators.Count; k++)
-            {
-                rows.Add(Row(names[indicators[k]] + "__missing", "MissingIndicator", activeInputs.Length + k));
-            }
-
-            return [.. rows];
         }
 
         internal static LogisticCoefficient Describe(string name, string kind, double estimate, double? standardError)
@@ -1152,11 +1146,6 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
 
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
-
             double? auc = null, se = null, lower = null, upper = null, ap = null;
 
             if (bothClasses)
@@ -1192,13 +1181,18 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 Number(confusion.F1), Number(confusion.Mcc),
                 costs.HasValue ? Number(confusion.ExpectedCost(costs.Value)) : null,
                 line?.Slope, line?.Intercept, probabilities.Average());
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static (double Slope, double Intercept)? CalibrationLine(double[] logits, int[] labels)
         {
             var positives = labels.Sum();
 
-            if (positives == 0 || positives == labels.Length || logits.Distinct().Count() < 2)
+            if (positives == 0 || positives == labels.Length || logits.Distinct().Length < 2)
             {
                 return null;
             }

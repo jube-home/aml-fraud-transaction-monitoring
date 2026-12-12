@@ -90,7 +90,9 @@ namespace Jube.Test.BackgroundJobs
 
             await cts.CancelAsync();
 
+#pragma warning disable VSTHRD003
             await ((Func<Task>)(() => wait)).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
             PlatformHoldGate.Snapshot().ParkedNames.Should().NotContain(name);
             PlatformHoldGate.IsHeld().Should().BeTrue();
         }
@@ -233,7 +235,9 @@ namespace Jube.Test.BackgroundJobs
                     PlatformHoldGate.Set(false);
                 });
 
+#pragma warning disable VSTHRD002
                 set.Wait(TimeSpan.FromSeconds(30)).Should().BeTrue();
+#pragma warning restore VSTHRD002
             }
             finally
             {

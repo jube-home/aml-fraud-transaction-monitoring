@@ -98,47 +98,52 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             while (position < xPath.Length)
             {
-                if (xPath[position] == '.')
+                switch (xPath[position])
                 {
-                    var start = ++position;
-
-                    if (position >= xPath.Length || !IsNameStart(xPath[position]))
+                    case '.':
                     {
-                        return null;
+                        var start = ++position;
+
+                        if (position >= xPath.Length || !IsNameStart(xPath[position]))
+                        {
+                            return null;
+                        }
+
+                        while (position < xPath.Length && IsNamePart(xPath[position]))
+                        {
+                            position++;
+                        }
+
+                        steps.Add(new FastPathStep(xPath.Substring(start, position - start), 0));
+
+                        break;
                     }
-
-                    while (position < xPath.Length && IsNamePart(xPath[position]))
+                    case '[':
                     {
+                        var start = ++position;
+
+                        while (position < xPath.Length && xPath[position] >= '0' && xPath[position] <= '9')
+                        {
+                            position++;
+                        }
+
+                        var digits = position - start;
+
+                        if (digits is 0 or > MaximumIndexDigits || position >= xPath.Length || xPath[position] != ']' ||
+                            (digits > 1 && xPath[start] == '0'))
+                        {
+                            return null;
+                        }
+
+                        steps.Add(new FastPathStep(null,
+                            int.Parse(xPath.AsSpan(start, digits), NumberStyles.None, CultureInfo.InvariantCulture)));
+
                         position++;
+
+                        break;
                     }
-
-                    steps.Add(new FastPathStep(xPath.Substring(start, position - start), 0));
-                }
-                else if (xPath[position] == '[')
-                {
-                    var start = ++position;
-
-                    while (position < xPath.Length && xPath[position] >= '0' && xPath[position] <= '9')
-                    {
-                        position++;
-                    }
-
-                    var digits = position - start;
-
-                    if (digits is 0 or > MaximumIndexDigits || position >= xPath.Length || xPath[position] != ']' ||
-                        (digits > 1 && xPath[start] == '0'))
-                    {
+                    default:
                         return null;
-                    }
-
-                    steps.Add(new FastPathStep(null,
-                        int.Parse(xPath.AsSpan(start, digits), NumberStyles.None, CultureInfo.InvariantCulture)));
-
-                    position++;
-                }
-                else
-                {
-                    return null;
                 }
             }
 

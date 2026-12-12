@@ -21,7 +21,8 @@ using MessagePack;
 
 namespace Jube.Dto.Repository.ArchiveKeyReindex
 {
-    [Description("The Archive Keys summary of one model: how many of its flagged fields are in each status, and the fields themselves.")]
+    [Description(
+        "The Archive Keys summary of one model: how many of its flagged fields are in each status, and the fields themselves.")]
     [MessagePackObject]
     public class ArchiveKeyReindexModelSummaryDto
     {
@@ -31,7 +32,7 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
 
         [Description("The name of the model.")]
         [Key(1)]
-        public string EntityAnalysisModelName { get; set; }
+        public string EntityAnalysisModelName { get; set; } = string.Empty;
 
         [Description("How many fields of the model have a record, retired ones excluded.")]
         [Key(2)]
@@ -61,12 +62,13 @@ namespace Jube.Dto.Repository.ArchiveKeyReindex
         [Key(8)]
         public int Retired { get; set; }
 
-        [Description("How many are awaiting synchronisation, queued or being built, which is the number a tile shows while anything is in flight.")]
+        [Description(
+            "How many are awaiting synchronisation, queued or being built, which is the number a tile shows while anything is in flight.")]
         [Key(9)]
         public int Indexing { get; set; }
 
         [Description("The records of the model, retired ones included.")]
         [Key(10)]
-        public List<ArchiveKeyReindexDto> Fields { get; set; }
+        public List<ArchiveKeyReindexDto> Fields { get; set; } = [];
     }
 }

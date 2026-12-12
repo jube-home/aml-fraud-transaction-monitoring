@@ -10,7 +10,14 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Engine.Svirfd.Models
 {
-    public sealed record SvirfdEntity(int Id, string Name, string Field, bool ResponsePayload, bool ReportTable, bool Narrative);
+    public sealed record SvirfdEntity(
+        int Id,
+        string Name,
+        string Field,
+        bool ResponsePayload,
+        bool ReportTable,
+        bool Narrative);
 }

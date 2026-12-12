@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -56,7 +55,7 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
         [Theory]
         [InlineData("/Async")]
         [InlineData("/Anything")]
-        public async Task AnySecondRouteSegmentCountsAsAnAsyncCallAndOnlyAsyncAnswersWithAToken(string segment)
+        public async Task AnySecondRouteSegmentCountsAsAnAsyncCallAndOnlyAsyncAnswersWithATokenAsync(string segment)
         {
             var (model, modelAsync) = (Model, ModelAsync);
             var scaffold = fixture.Shared;
@@ -66,7 +65,8 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
 
             response.Status.Should().Be(200);
             (Model - model, ModelAsync - modelAsync).Should().Be((1, 1));
-            response.PropertyNames.ToList().Contains("entityAnalysisModelInstanceEntryGuid").Should().Be(segment == "/Async");
+            response.PropertyNames.ToList().Contains("entityAnalysisModelInstanceEntryGuid").Should()
+                .Be(segment == "/Async");
         }
 
         [Fact]

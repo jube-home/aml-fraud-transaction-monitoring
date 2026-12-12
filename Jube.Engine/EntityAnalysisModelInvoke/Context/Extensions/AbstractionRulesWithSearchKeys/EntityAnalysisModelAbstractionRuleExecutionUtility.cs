@@ -107,7 +107,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
 
                             if (Context.Effects.IsReplay)
                             {
-                                var limit = EntityAnalysisModel.Cache.CacheTtlLimit < DistinctSearchKey.SearchKeyFetchLimit
+                                var limit = EntityAnalysisModel.Cache.CacheTtlLimit <
+                                            DistinctSearchKey.SearchKeyFetchLimit
                                     ? EntityAnalysisModel.Cache.CacheTtlLimit
                                     : DistinctSearchKey.SearchKeyFetchLimit;
 
@@ -154,19 +155,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.AbstractionRu
 
         private DateTime? OldestReferenceDate(List<DictionaryNoBoxing<string>> documents)
         {
-            DateTime? oldest = null;
-
-            foreach (var document in documents)
+            if (documents.Count == 0)
             {
-                var date = document[EntityAnalysisModel.References.ReferenceDateName].AsDateTime();
-
-                if (!oldest.HasValue || date < oldest.Value)
-                {
-                    oldest = date;
-                }
+                return null;
             }
 
-            return oldest;
+            return documents.Min(document => document[EntityAnalysisModel.References.ReferenceDateName].AsDateTime());
         }
 
         private DateTime GetFromDate(EntityAnalysisModelAbstractionRule evaluateAbstractionRule)

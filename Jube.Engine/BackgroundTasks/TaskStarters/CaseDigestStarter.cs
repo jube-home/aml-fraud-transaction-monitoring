@@ -42,45 +42,45 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("CaseDigestTask", token).ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        var now = DateTime.UtcNow;
+                        using var run = job.Start();
 
-                        if (CaseDigest.IsDue(now, int.Parse(environment.AppSettings("CaseDigestHourUtc")),
-                                environment.AppSettings("CaseDigestDays"), lastRun))
+                        try
                         {
-                            lastRun = now;
+                            var now = DateTime.UtcNow;
 
-                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                                environment.AppSettings("ConnectionString"), log);
+                            if (CaseDigest.IsDue(now, int.Parse(environment.AppSettings("CaseDigestHourUtc")),
+                                    environment.AppSettings("CaseDigestDays"), lastRun))
+                            {
+                                lastRun = now;
 
-                            var email = environment.AppSettings("CaseDigestEmail")
-                                .Equals("True", StringComparison.OrdinalIgnoreCase);
+                                await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                    environment.AppSettings("ConnectionString"), log);
 
-                            var mail = new SendMail(environment, log);
+                                var email = environment.AppSettings("CaseDigestEmail")
+                                    .Equals("True", StringComparison.OrdinalIgnoreCase);
 
-                            var result = await CaseDigest.RunAsync(dbContext, now, email,
-                                (to, subject, body) => mail.TrySend(to, subject, body, false).Ok, token)
-                                .ConfigureAwait(false);
+                                var mail = new SendMail(environment, log);
 
-                            run.Items(result.Notified);
+                                var result = await CaseDigest.RunAsync(dbContext, now, email,
+                                        (to, subject, body) => mail.TrySend(to, subject, body, false).Ok, token)
+                                    .ConfigureAwait(false);
 
-                            log.Info($"Case Digest: notified {result.Notified} and emailed {result.Emailed}.");
+                                run.Items(result.Notified);
+
+                                log.Info($"Case Digest: notified {result.Notified} and emailed {result.Emailed}.");
+                            }
+                            else
+                            {
+                                run.Skipped();
+                            }
                         }
-                        else
+                        catch (Exception ex) when (ex is not OperationCanceledException)
                         {
-                            run.Skipped();
+                            run.Failed(ex);
+                            log.Error($"Case Digest: has created an error inside the loop {ex}");
                         }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
-                        log.Error($"Case Digest: has created an error inside the loop {ex}");
-                    }
-
-                    run.Dispose();
 
                     await Task.Delay(TimeSpan.FromSeconds(60), token).ConfigureAwait(false);
                 }

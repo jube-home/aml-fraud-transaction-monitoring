@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Engine.GraphRecall.Models
 {
     public readonly record struct GraphRecallTag(string Tag, short Distance, int Within1, int Within2, int Within3);

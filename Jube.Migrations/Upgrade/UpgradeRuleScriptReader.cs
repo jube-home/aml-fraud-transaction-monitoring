@@ -72,12 +72,20 @@ namespace Jube.Migrations.Upgrade
 
             while (await reader.ReadAsync(token).ConfigureAwait(false))
             {
-                rows.Add((reader.GetInt32(0), reader.IsDBNull(1) ? null : reader.GetString(1),
-                    reader.IsDBNull(2) ? null : reader.GetString(2), reader.IsDBNull(3) ? null : reader.GetString(3),
-                    reader.IsDBNull(4) ? null : reader.GetString(4)));
+                rows.Add((reader.GetInt32(0), await TextAsync(reader, 1, token).ConfigureAwait(false),
+                    await TextAsync(reader, 2, token).ConfigureAwait(false),
+                    await TextAsync(reader, 3, token).ConfigureAwait(false),
+                    await TextAsync(reader, 4, token).ConfigureAwait(false)));
             }
 
             return rows;
+        }
+
+        private static async Task<string> TextAsync(NpgsqlDataReader reader, int ordinal, CancellationToken token)
+        {
+            return await reader.IsDBNullAsync(ordinal, token).ConfigureAwait(false)
+                ? null
+                : reader.GetString(ordinal);
         }
 
         private static string NamesSql(string table)
@@ -148,27 +156,28 @@ namespace Jube.Migrations.Upgrade
             var tokens = await TokensAsync(token).ConfigureAwait(false);
 
             foreach (var row in await RowsAsync("EntityAnalysisModelRequestXpath", $"""
-                         select {Model}, to_jsonb(t) ->> 'Name',
-                                to_jsonb(t) ->> 'DataTypeId', to_jsonb(t) ->> 'DefaultValue', to_jsonb(t) ->> 'Cache'
-                         from "EntityAnalysisModelRequestXpath" t where {Live}
-                         """, token).ConfigureAwait(false))
+                          select {Model}, to_jsonb(t) ->> 'Name',
+                                 to_jsonb(t) ->> 'DataTypeId', to_jsonb(t) ->> 'DefaultValue', to_jsonb(t) ->> 'Cache'
+                          from "EntityAnalysisModelRequestXpath" t where {Live}
+                          """, token).ConfigureAwait(false))
             {
                 if (row.Name != null)
                 {
-                    Environment(row.Model, tokens).RequestXPaths.TryAdd(row.Name, new RuleParseEnvironmentRequestXPathDto
-                    {
-                        DataTypeId = int.TryParse(row.Value, out var dataType) ? dataType : 1,
-                        DefaultValue = row.Extra,
-                        Cache = row.Third == "1"
-                    });
+                    Environment(row.Model, tokens).RequestXPaths.TryAdd(row.Name,
+                        new RuleParseEnvironmentRequestXPathDto
+                        {
+                            DataTypeId = int.TryParse(row.Value, out var dataType) ? dataType : 1,
+                            DefaultValue = row.Extra,
+                            Cache = row.Third == "1"
+                        });
                 }
             }
 
             foreach (var row in await RowsAsync("EntityAnalysisModelInlineFunction", $"""
-                         select {Model}, to_jsonb(t) ->> 'Name',
-                                to_jsonb(t) ->> 'ReturnDataTypeId', null, null
-                         from "EntityAnalysisModelInlineFunction" t where {Live}
-                         """, token).ConfigureAwait(false))
+                          select {Model}, to_jsonb(t) ->> 'Name',
+                                 to_jsonb(t) ->> 'ReturnDataTypeId', null, null
+                          from "EntityAnalysisModelInlineFunction" t where {Live}
+                          """, token).ConfigureAwait(false))
             {
                 if (row.Name != null && int.TryParse(row.Value, out var returnType))
                 {
@@ -179,12 +188,12 @@ namespace Jube.Migrations.Upgrade
             if (await HasAsync("EntityAnalysisInlineScript", token).ConfigureAwait(false))
             {
                 foreach (var row in await RowsAsync("EntityAnalysisModelInlineScript", $"""
-                             select {Model}, null,
-                                    to_jsonb(s) ->> 'Code', to_jsonb(s) ->> 'LanguageId', null
-                             from "EntityAnalysisModelInlineScript" t
-                             join "EntityAnalysisInlineScript" s on s."Id" = (to_jsonb(t) ->> 'EntityAnalysisInlineScriptId')::integer
-                             where {Live}
-                             """, token).ConfigureAwait(false))
+                              select {Model}, null,
+                                     to_jsonb(s) ->> 'Code', to_jsonb(s) ->> 'LanguageId', null
+                              from "EntityAnalysisModelInlineScript" t
+                              join "EntityAnalysisInlineScript" s on s."Id" = (to_jsonb(t) ->> 'EntityAnalysisInlineScriptId')::integer
+                              where {Live}
+                              """, token).ConfigureAwait(false))
                 {
                     if (row.Value == null)
                     {

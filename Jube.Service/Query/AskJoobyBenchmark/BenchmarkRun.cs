@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,14 +42,15 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 services.ConnectionString, services.Log);
 
-            var refusal = await DemonstrationCheck(instance).ConfigureAwait(false);
+            var refusal = await DemonstrationCheckAsync(instance).ConfigureAwait(false);
 
             var instances = new AskJoobyBenchmarkInstanceRepository(dbContext);
             var results = new AskJoobyBenchmarkAskResultRepository(dbContext);
 
             if (refusal is not null)
             {
-                return new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Failed, AskJoobyBenchmarkStopCause.Failed, refusal);
+                return new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Failed, AskJoobyBenchmarkStopCause.Failed,
+                    refusal);
             }
 
             var corpus = GoldenCorpus.Load();
@@ -152,7 +152,9 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                     FailureIds = record.FailureKinds.Count == 0
                         ? null
                         : string.Join(",", record.FailureKinds.Select(s => (int)s)),
-                    AnswerExcerpt = record.AnswerExcerpt.Length > 700 ? record.AnswerExcerpt[..700] : record.AnswerExcerpt,
+                    AnswerExcerpt = record.AnswerExcerpt.Length > 700
+                        ? record.AnswerExcerpt[..700]
+                        : record.AnswerExcerpt,
                     AskJoobyConversationId = record.ConversationId,
                     CreatedDate = DateTime.UtcNow
                 }, token).ConfigureAwait(false);
@@ -186,7 +188,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 }
             }
 
-            return new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Succeeded, AskJoobyBenchmarkStopCause.Completed, null);
+            return new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Succeeded, AskJoobyBenchmarkStopCause.Completed,
+                null);
         }
 
         private async Task<AskAttempt?> RunAskAsync(DbContext dbContext, GoldenAsk ask,
@@ -234,7 +237,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             }
         }
 
-        private async Task<AskJoobyBenchmarkError?> DemonstrationCheck(AskJoobyBenchmarkInstance instance)
+        private async Task<AskJoobyBenchmarkError?> DemonstrationCheckAsync(AskJoobyBenchmarkInstance instance)
         {
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 services.ConnectionString, services.Log);

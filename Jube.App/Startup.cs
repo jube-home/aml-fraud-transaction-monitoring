@@ -377,7 +377,8 @@ namespace Jube.App
 
                 app.Use(async (httpContext, next) =>
                 {
-                    var target = HttpMethods.IsGet(httpContext.Request.Method) || HttpMethods.IsHead(httpContext.Request.Method)
+                    var target = HttpMethods.IsGet(httpContext.Request.Method) ||
+                                 HttpMethods.IsHead(httpContext.Request.Method)
                         ? LegacyPageRedirects.Resolve(httpContext.Request.Path, httpContext.Request.Query)
                         : null;
 
@@ -847,8 +848,8 @@ namespace Jube.App
                     var wireWarmupJob = app.ApplicationServices.GetRequiredService<IBackgroundJobRegistry>()
                         .Register("Startup:WireSchemaWarmup", oneShot: true);
 
-                    app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStarted.Register(
-                        () => _ = Task.Run(() =>
+                    app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStarted
+                        .Register(() => _ = Task.Run(() =>
                         {
                             wireWarmupJob.Started();
                             using var run = wireWarmupJob.Start();
@@ -954,7 +955,8 @@ namespace Jube.App
                 services.AddSingleton<IServiceChangeBus>(new NullServiceChangeBus(backgroundJobs));
 
                 Engine.CaseEscalation.CaseChecklistSlaSweepRegistry.Current =
-                    new Service.Query.CaseChecklist.ServiceCaseChecklistSlaSweep(new NullServiceChangeBus(backgroundJobs));
+                    new Service.Query.CaseChecklist.ServiceCaseChecklistSlaSweep(
+                        new NullServiceChangeBus(backgroundJobs));
 
                 Engine.ModelSynchronisation.ModelSynchronisationSignalRegistry.Current =
                     new Service.Repository.EntityAnalysisModelSynchronisationSchedule.ServiceModelSynchronisationSignal(
@@ -1101,7 +1103,8 @@ namespace Jube.App
                 services.AddKeyedSingleton("validation", validationChatClient);
             }
 
-            var analysisEnabled = !"False".Equals(AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyEnableAiAnalysis"),
+            var analysisEnabled = !"False".Equals(
+                AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyEnableAiAnalysis"),
                 StringComparison.OrdinalIgnoreCase);
 
             if (!analysisEnabled)
@@ -1390,7 +1393,8 @@ namespace Jube.App
             services.AddSingleton(dropListener);
 
             _ = taskCoordinator.RunAsync("OtlpDispatchCounterFlushTask",
-                token => FlushOtlpDispatchCountersAsync(dynamicEnvironment, log, taskCoordinator.BackgroundJobs, token));
+                token => FlushOtlpDispatchCountersAsync(dynamicEnvironment, log, taskCoordinator.BackgroundJobs,
+                    token));
 
             var tracingExporter = new DispatchTrackingExporter<Activity>(
                 new OtlpTraceExporter(BuildOtlpExporterOptions(backendEndpoint, "v1/traces")), "traces", log);
@@ -1467,7 +1471,8 @@ namespace Jube.App
                 {
                     await Task.Delay(flushIntervalMilliseconds, token).ConfigureAwait(false);
 
-                    await PlatformHoldGate.WaitAsync("BackgroundJobAndSqlCounterFlushTask", token).ConfigureAwait(false);
+                    await PlatformHoldGate.WaitAsync("BackgroundJobAndSqlCounterFlushTask", token)
+                        .ConfigureAwait(false);
 
                     run = job.Start();
 
@@ -1477,15 +1482,17 @@ namespace Jube.App
                     await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                         dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-                    await JobAndSqlCounterFlush.FlushBackgroundJobsAsync(dbContext, instance, createdDate, log, backgroundJobs, token)
+                    await JobAndSqlCounterFlush
+                        .FlushBackgroundJobsAsync(dbContext, instance, createdDate, log, backgroundJobs, token)
                         .ConfigureAwait(false);
 
                     await JobAndSqlCounterFlush.FlushDynamicSqlAsync(dbContext, instance, createdDate, token)
                         .ConfigureAwait(false);
 
-                    await BackgroundQueueFlush.FlushAsync(dbContext, instance, createdDate, log, null, backgroundJobs.Queues,
-                        BackgroundQueueFlush.ParseDepthWarnThreshold(
-                            dynamicEnvironment.AppSettings("BackgroundQueueDepthWarnThreshold")), token)
+                    await BackgroundQueueFlush.FlushAsync(dbContext, instance, createdDate, log, null,
+                            backgroundJobs.Queues,
+                            BackgroundQueueFlush.ParseDepthWarnThreshold(
+                                dynamicEnvironment.AppSettings("BackgroundQueueDepthWarnThreshold")), token)
                         .ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
@@ -1612,9 +1619,8 @@ namespace Jube.App
             IServiceCollection services, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             CacheService cacheService, TaskCoordinator taskCoordinator)
         {
-            var etcdDiscovery = new EtcdPatroniDiscovery();
             var settings = new RespOrchestratorSettingsSource(dynamicEnvironment.AppSettings,
-                token => etcdDiscovery.DiscoverEtcdEndpointsAsync(dynamicEnvironment, token), log);
+                token => EtcdPatroniDiscovery.DiscoverEtcdEndpointsAsync(dynamicEnvironment, token), log);
 
             var orchestrator = new RespOrchestrator(settings.Current, RespOrchestrator.CreateEtcdGateway,
                 RespTopologyAdminFactory.CreateAsync, cacheService.ReconfigureAsync,
@@ -1649,7 +1655,9 @@ namespace Jube.App
             wait.WaitUntilWritable(() =>
             {
                 cancellationTokenProvider.Cancel();
+#pragma warning disable VSTHRD002
                 Task.WaitAny([orchestratorRun], TimeSpan.FromSeconds(5));
+#pragma warning restore VSTHRD002
             });
         }
 
@@ -1943,7 +1951,7 @@ namespace Jube.App
             }
 
             if (!dynamicEnvironment.AppSettings("OAuthAuthentication")
-                .Equals("True", StringComparison.OrdinalIgnoreCase))
+                    .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
@@ -2252,7 +2260,8 @@ namespace Jube.App
                     .Equals("True", StringComparison.OrdinalIgnoreCase))
             {
                 _ = taskCoordinator.RunAsync("BackgroundJobAndSqlCounterFlushTask",
-                    token => FlushJobAndSqlCountersAsync(dynamicEnvironment, log, taskCoordinator.BackgroundJobs, token));
+                    token => FlushJobAndSqlCountersAsync(dynamicEnvironment, log, taskCoordinator.BackgroundJobs,
+                        token));
 
                 return;
             }
@@ -2273,7 +2282,9 @@ namespace Jube.App
 
             try
             {
+#pragma warning disable VSTHRD002
                 openTelemetryExcludeCache.RefreshAsync(CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
             }
             catch (Exception ex)
             {
@@ -2293,7 +2304,8 @@ namespace Jube.App
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, TaskCoordinator taskCoordinator,
             OpenTelemetryExcludeCache openTelemetryExcludeCache)
         {
-            var logCounterRuleCache = new LogCounterRuleCache(() => dynamicEnvironment.AppSettings("ConnectionString"), log,
+            var logCounterRuleCache = new LogCounterRuleCache(() => dynamicEnvironment.AppSettings("ConnectionString"),
+                log,
                 backgroundJobs: taskCoordinator.BackgroundJobs)
             {
                 ExcludeCache = openTelemetryExcludeCache
@@ -2484,10 +2496,7 @@ namespace Jube.App
             }
 
             PlatformHoldBoot.MigrateThenWait(dynamicEnvironment,
-                () =>
-                {
-                    RunFluentMigrator(dynamicEnvironment, cacheService, log);
-                }, log);
+                () => { RunFluentMigrator(dynamicEnvironment, cacheService, log); }, log);
 
             ApplicationSchemaStartup.AssertOtherConnections(dynamicEnvironment, log);
 
@@ -3097,7 +3106,9 @@ namespace Jube.App
                 using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
 
                 var notApplied = new SeedProvenanceRepository(dbContext)
+#pragma warning disable VSTHRD002
                     .GetByTargetIdOrderBySeedKeyAsync(3).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
 
                 foreach (var seed in notApplied.Where(_ => log.IsWarnEnabled))
                 {

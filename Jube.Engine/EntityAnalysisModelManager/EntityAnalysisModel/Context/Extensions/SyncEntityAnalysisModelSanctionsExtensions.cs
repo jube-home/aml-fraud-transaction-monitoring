@@ -300,8 +300,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                                     $"Entity Start: Model {key} and Sanctions {entityAnalysisModelSanctions.EntityAnalysisModelSanctionsId} has been added to a shadow list of Sanctions.");
                             }
 
-                            context.Services.Parser.EntityAnalysisModelsSanctions.AddIfMissing(entityAnalysisModelSanctions
-                                .Name);
+                            context.Services.Parser.EntityAnalysisModelsSanctions.AddIfMissing(
+                                entityAnalysisModelSanctions
+                                    .Name);
 
                             if (context.Services.Log.IsDebugEnabled)
                             {

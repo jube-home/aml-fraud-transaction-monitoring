@@ -27,7 +27,7 @@ namespace Jube.Engine.Helpers
 
     public static class DispatchNotificationHelpers
     {
-        internal static HttpClient HttpClient = new();
+        internal static HttpClient HttpClient { get; set; } = new();
 
         public static async Task DispatchNotificationAsync(Context context, Notification notification,
             Action<Exception> onFailed = null, bool retried = false,

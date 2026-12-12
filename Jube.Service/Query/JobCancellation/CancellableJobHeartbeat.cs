@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using log4net;
 
 namespace Jube.Service.Query.JobCancellation
@@ -47,7 +46,9 @@ namespace Jube.Service.Query.JobCancellation
         public async ValueTask DisposeAsync()
         {
             await stop.CancelAsync().ConfigureAwait(false);
+#pragma warning disable VSTHRD003
             await loop.ConfigureAwait(false);
+#pragma warning restore VSTHRD003
 
             stop.Dispose();
             cancel.Dispose();

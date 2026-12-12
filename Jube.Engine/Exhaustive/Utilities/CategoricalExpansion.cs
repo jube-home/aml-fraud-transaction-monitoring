@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Jube.Analytics.Categorical;
 using Jube.Analytics.Categorical.Models;
+using Jube.Data.Helpers;
 using Jube.Engine.Exhaustive.Algorithms.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -115,7 +116,7 @@ namespace Jube.Engine.Exhaustive.Utilities
         {
             try
             {
-                return Jube.Data.Helpers.BoundedJsonPath.Select(jObject, path);
+                return BoundedJsonPath.Select(jObject, path);
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException)
             {

@@ -37,6 +37,6 @@ namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery
 
         public List<short> TurnEventKindIds { get; set; } = [];
 
-        public GetAskJoobyGoldenRunFactsRoutingDto? FirstRouting { get; set; }
+        public GetAskJoobyGoldenRunFactsRoutingDto FirstRouting { get; set; }
     }
 }

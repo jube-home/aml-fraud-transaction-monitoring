@@ -72,7 +72,8 @@ namespace Jube.Test.Rag.Embedding
                     {
                         context = await listener.GetContextAsync();
                     }
-                    catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException or InvalidOperationException)
+                    catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException
+                                                   or InvalidOperationException)
                     {
                         return;
                     }
@@ -98,7 +99,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ARealRoundTripOverLoopbackSendsTheBearerKeyAndReadsTheVectors()
+        public async Task ARealRoundTripOverLoopbackSendsTheBearerKeyAndReadsTheVectorsAsync()
         {
             var port = FreePort();
             using var client = RagEmbeddingClient.Create(Options(port));
@@ -108,8 +109,10 @@ namespace Jube.Test.Rag.Embedding
             var seen = await ServeAsync(port, async (context, body) =>
             {
                 using var document = JsonDocument.Parse(body);
-                var texts = document.RootElement.GetProperty("input").EnumerateArray().Select(e => e.GetString()!).ToArray();
-                var data = texts.Select((t, i) => new { index = i, embedding = FakeEmbeddingEngine.VectorFor(t) }).Reverse();
+                var texts = document.RootElement.GetProperty("input").EnumerateArray().Select(e => e.GetString()!)
+                    .ToArray();
+                var data = texts.Select((t, i) => new { index = i, embedding = FakeEmbeddingEngine.VectorFor(t) })
+                    .Reverse();
                 var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { data }));
                 context.Response.ContentType = "application/json";
                 await context.Response.OutputStream.WriteAsync(bytes);
@@ -123,7 +126,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ARefusedConnectionIsAnOutcomeNotAnException()
+        public async Task ARefusedConnectionIsAnOutcomeNotAnExceptionAsync()
         {
             using var client = RagEmbeddingClient.Create(Options(FreePort()));
             var inputs = EmbeddingKit.Inputs(3);
@@ -136,11 +139,12 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task AnUnresolvableHostIsAnOutcomeNotAnException()
+        public async Task AnUnresolvableHostIsAnOutcomeNotAnExceptionAsync()
         {
             var options = new RagEmbeddingOptions
             {
-                Endpoint = "https://no-such-host.invalid/v1", ApiKey = EmbeddingKit.Key, Model = "bge-m3", Dimensions = 8, Concurrency = 1,
+                Endpoint = "https://no-such-host.invalid/v1", ApiKey = EmbeddingKit.Key, Model = "bge-m3",
+                Dimensions = 8, Concurrency = 1,
                 BaseDelay = TimeSpan.FromMilliseconds(1), MaxTransportRetries = 1
             };
             using var client = RagEmbeddingClient.Create(options);
@@ -151,7 +155,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ARejectedKeyOverTheWireIsReportedAndTheBodyTextIsNotCarried()
+        public async Task ARejectedKeyOverTheWireIsReportedAndTheBodyTextIsNotCarriedAsync()
         {
             var port = FreePort();
             using var client = RagEmbeddingClient.Create(Options(port));
@@ -168,7 +172,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ARedirectIsNotFollowedSoTheKeyGoesNowhereElse()
+        public async Task ARedirectIsNotFollowedSoTheKeyGoesNowhereElseAsync()
         {
             var port = FreePort();
             var other = FreePort();
@@ -195,19 +199,21 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ARequestThatTimesOutOverTheWireIsAnOutcome()
+        public async Task ARequestThatTimesOutOverTheWireIsAnOutcomeAsync()
         {
             var port = FreePort();
             var options = new RagEmbeddingOptions
             {
-                Endpoint = $"http://127.0.0.1:{port}/v1", ApiKey = EmbeddingKit.Key, Model = "bge-m3", Dimensions = 8, Concurrency = 1,
+                Endpoint = $"http://127.0.0.1:{port}/v1", ApiKey = EmbeddingKit.Key, Model = "bge-m3", Dimensions = 8,
+                Concurrency = 1,
                 BaseDelay = TimeSpan.FromMilliseconds(1), MaxTransportRetries = 1,
                 RequestTimeout = TimeSpan.FromMilliseconds(150)
             };
             using var client = RagEmbeddingClient.Create(options);
             RagEmbeddingResult? result = null;
 
-            await ServeAsync(port, async (_, _) => await Task.Delay(600), async () => result = await client.EmbedAsync(EmbeddingKit.Inputs(1)));
+            await ServeAsync(port, async (_, _) => await Task.Delay(600),
+                async () => result = await client.EmbedAsync(EmbeddingKit.Inputs(1)));
 
             result!.Items.Single().PendingReason.Should().Be(RagEmbeddingWarningCode.Timeout);
         }

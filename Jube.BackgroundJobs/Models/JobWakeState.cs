@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.BackgroundJobs.Models
 {
     using System.Threading.Tasks;
@@ -34,13 +35,15 @@ namespace Jube.BackgroundJobs.Models
             released.TrySetResult();
         }
 
-        internal Task? Enter()
+        internal Task? EnterAsync()
         {
             lock (gate)
             {
                 if (!pending)
                 {
+#pragma warning disable VSTHRD003
                     return waiters.Task;
+#pragma warning restore VSTHRD003
                 }
 
                 pending = false;

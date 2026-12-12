@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +27,8 @@ namespace Jube.Test.Rag.Embedding
     public sealed class RagEmbeddingBatchCallbackTests
     {
         [Fact]
-        public async Task EveryReturnedBatchIsReportedAtOnceAndARateLimitLaterLeavesTheEarlierBatchesWithTheCaller()
+        public async Task
+            EveryReturnedBatchIsReportedAtOnceAndARateLimitLaterLeavesTheEarlierBatchesWithTheCallerAsync()
         {
             var engine = new FakeEmbeddingEngine();
             engine.Script = call =>
@@ -46,7 +46,8 @@ namespace Jube.Test.Rag.Embedding
 
             using var kit = new EmbeddingKit(engine, o => new RagEmbeddingOptions
             {
-                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1, BatchSize = 2
+                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1,
+                BatchSize = 2
             });
 
             var inputs = EmbeddingKit.Inputs(6);
@@ -72,10 +73,11 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ABatchWithTheSameTextTwiceReportsBothInputsOfTheSharedVector()
+        public async Task ABatchWithTheSameTextTwiceReportsBothInputsOfTheSharedVectorAsync()
         {
             using var kit = new EmbeddingKit();
-            var inputs = new List<RagEmbeddingInput> { new("a", "same text"), new("b", "same text"), new("c", "other text") };
+            var inputs = new List<RagEmbeddingInput>
+                { new("a", "same text"), new("b", "same text"), new("c", "other text") };
             var reported = new List<string>();
 
             await kit.Client.EmbedAsync(inputs, (items, _) =>
@@ -89,7 +91,8 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task ARetryAfterWithinTheCapIsStillWaitedOutByTheClientAndNothingIsReportedForTheFailedRequest()
+        public async Task
+            ARetryAfterWithinTheCapIsStillWaitedOutByTheClientAndNothingIsReportedForTheFailedRequestAsync()
         {
             var engine = new FakeEmbeddingEngine();
             engine.Script = call =>

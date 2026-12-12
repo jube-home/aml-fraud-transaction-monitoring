@@ -26,7 +26,7 @@ namespace Jube.Test.Rag.Building
     public sealed class RagCorpusLockTests
     {
         [Fact]
-        public async Task TwoBuildsStartedTogetherOverOneCorpusBothSucceedAndLeaveExactlyTheCorpusOfOneBuild()
+        public async Task TwoBuildsStartedTogetherOverOneCorpusBothSucceedAndLeaveExactlyTheCorpusOfOneBuildAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             using var reference = new RagCorpusSandbox();
@@ -50,12 +50,13 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task ABuildWaitsForTheLockAndGivesUpWithAnErrorWhenItIsNotReleasedInTime()
+        public async Task ABuildWaitsForTheLockAndGivesUpWithAnErrorWhenItIsNotReleasedInTimeAsync()
         {
             using var sandbox = new RagCorpusSandbox();
             var options = sandbox.Options();
 
-            using (await RagCorpusLock.AcquireAsync(sandbox.CorpusDirectory, TimeSpan.FromSeconds(5), CancellationToken.None))
+            using (await RagCorpusLock.AcquireAsync(sandbox.CorpusDirectory, TimeSpan.FromSeconds(5),
+                       CancellationToken.None))
             {
                 var impatient = new Jube.Rag.Building.Models.RagCorpusOptions
                 {
@@ -77,11 +78,12 @@ namespace Jube.Test.Rag.Building
         }
 
         [Fact]
-        public async Task CheckingDoesNotWaitForTheLockBecauseItWritesNothing()
+        public async Task CheckingDoesNotWaitForTheLockBecauseItWritesNothingAsync()
         {
             using var sandbox = new RagCorpusSandbox();
 
-            using (await RagCorpusLock.AcquireAsync(sandbox.CorpusDirectory, TimeSpan.FromSeconds(5), CancellationToken.None))
+            using (await RagCorpusLock.AcquireAsync(sandbox.CorpusDirectory, TimeSpan.FromSeconds(5),
+                       CancellationToken.None))
             {
                 var report = await sandbox.BuildAsync(sandbox.Options(check: true));
 

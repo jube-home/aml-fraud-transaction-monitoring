@@ -144,27 +144,22 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
                 }
             }
 
-            string responseBody = null;
-            string responseContentType = null;
-            string rejected = null;
-
-            if (succeeded && context.ScriptedResponseBody != null)
+            if (!succeeded || context.ScriptedResponseBody == null)
             {
-                if (Response.ResponseScriptRunner.TryAccept(context.ScriptedResponseBody,
-                        context.ScriptedResponseContentType,
-                        Response.ResponseFinaliser.DefaultContentType(context), out var accepted, out var reason))
-                {
-                    responseBody = System.Text.Encoding.UTF8.GetString(context.ScriptedResponseBody);
-                    responseContentType = accepted;
-                }
-                else
-                {
-                    rejected = reason;
-                }
+                return Result(null, null, null);
             }
 
-            return new InlineScriptRunResult(true, null, succeeded, properties, null, false, Microseconds(stopwatch),
-                responseBody, responseContentType, rejected);
+            return Response.ResponseScriptRunner.TryAccept(context.ScriptedResponseBody,
+                context.ScriptedResponseContentType,
+                Response.ResponseFinaliser.DefaultContentType(context), out var accepted, out var reason)
+                ? Result(System.Text.Encoding.UTF8.GetString(context.ScriptedResponseBody), accepted, null)
+                : Result(null, null, reason);
+
+            InlineScriptRunResult Result(string responseBody, string responseContentType, string rejected)
+            {
+                return new InlineScriptRunResult(true, null, succeeded, properties, null, false,
+                    Microseconds(stopwatch), responseBody, responseContentType, rejected);
+            }
         }
 
         private static Newtonsoft.Json.Linq.JObject ResponseOf(RuleRunInputs inputs)
@@ -194,7 +189,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Simulation
             return new Newtonsoft.Json.Linq.JObject { ["Payload"] = payload };
         }
 
-        private static IReadOnlyDictionary<string, object> Empty()
+        private static Dictionary<string, object> Empty()
         {
             return new Dictionary<string, object>();
         }

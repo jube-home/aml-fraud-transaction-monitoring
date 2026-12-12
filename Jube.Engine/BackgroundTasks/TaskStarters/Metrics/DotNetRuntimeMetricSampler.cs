@@ -18,9 +18,9 @@ using Jube.DynamicEnvironment.Container;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class DotNetRuntimeMetricSampler
+    public static class DotNetRuntimeMetricSampler
     {
-        public DotNetRuntimeMetric Sample()
+        public static DotNetRuntimeMetric Sample()
         {
             var gcMemoryInfo = GC.GetGCMemoryInfo();
             using var process = System.Diagnostics.Process.GetCurrentProcess();

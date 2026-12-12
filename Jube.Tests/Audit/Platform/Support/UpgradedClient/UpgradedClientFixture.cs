@@ -61,7 +61,8 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
             Database = await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
 
             WorkflowGuid = Guid.Parse(await Database.ScalarAsync<string>(
-                $"""select "Guid"::text from "CaseWorkflow" where "Name" = '{WorkflowName}' and coalesce("Deleted", 0) = 0""") ?? string.Empty);
+                                          $"""select "Guid"::text from "CaseWorkflow" where "Name" = '{WorkflowName}' and coalesce("Deleted", 0) = 0""") ??
+                                      string.Empty);
 
             ModelId = await Database.ScalarAsync<int>(
                 $"""select "Id" from "EntityAnalysisModel" where "Name" = '{ModelName}'""");
@@ -103,21 +104,21 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
             await connection.OpenAsync();
 
             await using var command = new NpgsqlCommand("""
-                select u."Name", coalesce(array_agg(distinct p."PermissionSpecificationId")
-                                          filter (where p."PermissionSpecificationId" is not null), '{}')
-                from "UserRegistry" u
-                left join "RoleRegistry" r on r."Guid" = u."RoleRegistryGuid"
-                left join "RoleRegistryPermission" p on p."RoleRegistryId" = r."Id"
-                     and coalesce(p."Deleted", 0) = 0 and coalesce(p."Active", 0) = 1
-                where u."Name" like 'zzclient.%'
-                group by u."Name"
-                """, connection);
+                                                        select u."Name", coalesce(array_agg(distinct p."PermissionSpecificationId")
+                                                                                  filter (where p."PermissionSpecificationId" is not null), '{}')
+                                                        from "UserRegistry" u
+                                                        left join "RoleRegistry" r on r."Guid" = u."RoleRegistryGuid"
+                                                        left join "RoleRegistryPermission" p on p."RoleRegistryId" = r."Id"
+                                                             and coalesce(p."Deleted", 0) = 0 and coalesce(p."Active", 0) = 1
+                                                        where u."Name" like 'zzclient.%'
+                                                        group by u."Name"
+                                                        """, connection);
 
             await using var reader = await command.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
             {
-                permissions[reader.GetString(0)] = reader.GetFieldValue<int[]>(1);
+                permissions[reader.GetString(0)] = await reader.GetFieldValueAsync<int[]>(1);
             }
 
             return permissions;
@@ -131,14 +132,14 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
             await connection.OpenAsync();
 
             await using var command = new NpgsqlCommand($"""
-                select c."Id", c."CaseKey", c."CaseKeyValue", c."CaseWorkflowStatusGuid"::text,
-                       coalesce(c."Locked", 0), coalesce(c."Diary", 0), coalesce(c."ClosedStatusId", 0),
-                       (select count(*) from "CaseNote" n where n."CaseId" = c."Id"),
-                       (select count(*) from "CaseEvent" e where e."CaseId" = c."Id"),
-                       coalesce((select array_agg(md5(f."Object") order by f."Id") from "CaseFile" f
-                                 where f."CaseId" = c."Id" and coalesce(f."Deleted", 0) = 0), array[]::text[])
-                from "Case" c where c."CaseWorkflowGuid" = '{WorkflowGuid}' order by c."Id"
-                """, connection);
+                                                         select c."Id", c."CaseKey", c."CaseKeyValue", c."CaseWorkflowStatusGuid"::text,
+                                                                coalesce(c."Locked", 0), coalesce(c."Diary", 0), coalesce(c."ClosedStatusId", 0),
+                                                                (select count(*) from "CaseNote" n where n."CaseId" = c."Id"),
+                                                                (select count(*) from "CaseEvent" e where e."CaseId" = c."Id"),
+                                                                coalesce((select array_agg(md5(f."Object") order by f."Id") from "CaseFile" f
+                                                                          where f."CaseId" = c."Id" and coalesce(f."Deleted", 0) = 0), array[]::text[])
+                                                         from "Case" c where c."CaseWorkflowGuid" = '{WorkflowGuid}' order by c."Id"
+                                                         """, connection);
 
             await using var reader = await command.ExecuteReaderAsync();
 
@@ -147,7 +148,7 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
                 cases.Add(new ClientCaseFacts(reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
                     reader.GetString(3), Convert.ToInt32(reader.GetValue(4)), Convert.ToInt32(reader.GetValue(5)),
                     Convert.ToInt32(reader.GetValue(6)), (int)reader.GetInt64(7), (int)reader.GetInt64(8),
-                    reader.GetFieldValue<string[]>(9)));
+                    await reader.GetFieldValueAsync<string[]>(9)));
             }
 
             return cases;
@@ -156,10 +157,10 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
         private async Task<List<string>> ReadXPathNamesAsync()
         {
             var rows = await Database.QueryRowsAsync($"""
-                select "Name" from "CaseWorkflowXPath" x
-                where x."CaseWorkflowId" = (select "Id" from "CaseWorkflow" where "Guid" = '{WorkflowGuid}')
-                  and coalesce(x."Deleted", 0) = 0 and x."Active" = 1 order by 1
-                """);
+                                                      select "Name" from "CaseWorkflowXPath" x
+                                                      where x."CaseWorkflowId" = (select "Id" from "CaseWorkflow" where "Guid" = '{WorkflowGuid}')
+                                                        and coalesce(x."Deleted", 0) = 0 and x."Active" = 1 order by 1
+                                                      """);
 
             return rows.ToList();
         }

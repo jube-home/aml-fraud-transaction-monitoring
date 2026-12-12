@@ -42,9 +42,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                     .GetApprovedAsync(context.Services.CancellationToken)
                     .ConfigureAwait(false);
 
-                context.EntityAnalysisModels.QueueOwners = await new EntityAnalysisModelRepository(context.Services.DbContext)
-                    .GetQueueOwnersAsync(context.Services.CancellationToken)
-                    .ConfigureAwait(false);
+                context.EntityAnalysisModels.QueueOwners =
+                    await new EntityAnalysisModelRepository(context.Services.DbContext)
+                        .GetQueueOwnersAsync(context.Services.CancellationToken)
+                        .ConfigureAwait(false);
 
                 foreach (var record in records.Where(w => context.IsInScope(w.Id)))
                 {

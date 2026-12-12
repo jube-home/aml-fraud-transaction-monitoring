@@ -21,11 +21,13 @@ using MessagePack;
 
 namespace Jube.Dto.Query.Health
 {
-    [Description("The health of the platform now: every First Responder check evaluated over a window ending now, with one breach flag.")]
+    [Description(
+        "The health of the platform now: every First Responder check evaluated over a window ending now, with one breach flag.")]
     [MessagePackObject]
     public class HealthDto
     {
-        [Description("True when any Alert check crossed its active threshold. Timed out and errored sources never set it.")]
+        [Description(
+            "True when any Alert check crossed its active threshold. Timed out and errored sources never set it.")]
         [Key(0)]
         public bool Breach { get; set; }
 
@@ -45,9 +47,10 @@ namespace Jube.Dto.Query.Health
         [Key(4)]
         public bool Cached { get; set; }
 
-        [Description("A hash of the check catalogue, so a change of checks can be told apart from a change in the platform.")]
+        [Description(
+            "A hash of the check catalogue, so a change of checks can be told apart from a change in the platform.")]
         [Key(5)]
-        public string CatalogueHash { get; set; }
+        public string CatalogueHash { get; set; } = string.Empty;
 
         [Description("A hash of the threshold overrides in force. Empty when every check uses its default.")]
         [Key(6)]

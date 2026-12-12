@@ -33,7 +33,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
     using log4net;
     using RespMessageQueue;
     using RespMessageQueue.Models;
-
     using EntityAnalysisModel = EntityAnalysisModel.EntityAnalysisModel;
 
     public class ArchiveQueueWork(
@@ -91,8 +90,10 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                             .. rdbms.Select(s => s.Payload.EntityAnalysisModelInstanceEntryGuid)
                         ], token).ConfigureAwait(false);
 
-                        await WriteAsync([.. rdbms.Where(w =>
-                                !alreadyArchived.Contains(w.Payload.EntityAnalysisModelInstanceEntryGuid))], token)
+                        await WriteAsync([
+                                .. rdbms.Where(w =>
+                                    !alreadyArchived.Contains(w.Payload.EntityAnalysisModelInstanceEntryGuid))
+                            ], token)
                             .ConfigureAwait(false);
                     }
                 }
@@ -102,9 +103,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                         !alreadyArchived.Contains(w.Payload.EntityAnalysisModelInstanceEntryGuid)).ToList();
 
                     await deadLetters.WriteAsync(RespMessageQueueName.Archive, batch.Owner,
-                        RespMessageQueueFailure.Reason(ex).GetValueOrDefault(),
-                        [.. remaining.Select(s =>
-                            (s.Body, (Guid?)s.Payload.EntityAnalysisModelInstanceEntryGuid))], ex, token)
+                            RespMessageQueueFailure.Reason(ex).GetValueOrDefault(),
+                            [
+                                .. remaining.Select(s =>
+                                    (s.Body, (Guid?)s.Payload.EntityAnalysisModelInstanceEntryGuid))
+                            ], ex, token)
                         .ConfigureAwait(false);
 
                     rejected = [.. remaining.Select(s => s.Payload.EntityAnalysisModelInstanceEntryGuid)];
@@ -126,7 +129,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                 payload.CreateCase.Json = json;
 
                 await EnqueueAfterCommitAsync(pendingCases, batch.Owner, payload.CreateCase,
-                    $"the case message of entry {payload.CreateCase.EntityAnalysisModelInstanceEntryGuid}", token)
+                        $"the case message of entry {payload.CreateCase.EntityAnalysisModelInstanceEntryGuid}", token)
                     .ConfigureAwait(false);
 
                 ArchiverStageRecorder.Record(findModel(payload.EntityAnalysisModelId), dynamicEnvironment,
@@ -164,7 +167,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
         }
 
         private async Task WriteAsync(
-            IReadOnlyList<(EntityAnalysisModelInstanceEntryPayload Payload, byte[] Body, string Json)> messages,
+            List<(EntityAnalysisModelInstanceEntryPayload Payload, byte[] Body, string Json)> messages,
             CancellationToken token)
         {
             if (messages.Count == 0)
@@ -229,8 +232,11 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Ar
                 DataConnectionDbContext.GetResilientDbContextDataConnection(
                     dynamicEnvironment.AppSettings("ConnectionString"), log, 0);
 
-            return [.. await new ArchiveRepository(dbContext)
-                .GetExistingEntityAnalysisModelInstanceEntryGuidsAsync(entryGuids, token).ConfigureAwait(false)];
+            return
+            [
+                .. await new ArchiveRepository(dbContext)
+                    .GetExistingEntityAnalysisModelInstanceEntryGuidsAsync(entryGuids, token).ConfigureAwait(false)
+            ];
         }
 
         private async Task EnqueueAfterCommitAsync<T>(RespMessageQueue<T> queue, RespMessageQueueOwner owner,

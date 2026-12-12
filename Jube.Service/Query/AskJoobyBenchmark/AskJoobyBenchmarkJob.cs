@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Cryptography.Exceptions;
 using Jube.Cryptography.Interfaces;
@@ -123,7 +122,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 }
                 catch (Exception ex) when (ex is InvalidDecryptionException or InvalidOperationException)
                 {
-                    Log.Error($"AskJoobyBenchmarkJob: the key of the profile of run {instance.Guid} could not be opened.");
+                    Log.Error(
+                        $"AskJoobyBenchmarkJob: the key of the profile of run {instance.Guid} could not be opened.");
 
                     await CompleteAsync(id, new BenchmarkRunOutcome(AskJoobyBenchmarkStatus.Failed,
                         AskJoobyBenchmarkStopCause.Failed, AskJoobyBenchmarkError.KeyUnreadable)).ConfigureAwait(false);
@@ -133,7 +133,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             }
 
             await using var heartbeat = new CancellableJobHeartbeat(Log, "AskJoobyBenchmarkJob", heartbeatEvery, node,
-                BeatAsync(id), IsCancelRequestedAsync(id));
+                Beat(id), IsCancelRequested(id));
 
             BenchmarkRunOutcome outcome;
 
@@ -172,7 +172,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             await CompleteAsync(id, outcome).ConfigureAwait(false);
         }
 
-        private async Task<BenchmarkRunOutcome> DispatchAsync(AskJoobyBenchmarkInstance instance,
+        private Task<BenchmarkRunOutcome> DispatchAsync(AskJoobyBenchmarkInstance instance,
             AskJoobyModelProfile profile, string? apiKey, CancellationToken token)
         {
             var chat = chatClientFactory is null
@@ -182,16 +182,15 @@ namespace Jube.Service.Query.AskJoobyBenchmark
 
             if ((AskJoobyBenchmarkKind)instance.KindId == AskJoobyBenchmarkKind.Compatibility)
             {
-                return await new CompatibilityRun(services, chat, CompatibilityProbeCatalogue.All, ProbeToolbox.Build(),
-                    ProbeInstructions.Root(), ProbeInstructions.LargestLeaf())
-                    .RunAsync(instance, profile.ContextWindowTokens, token).ConfigureAwait(false);
+                return new CompatibilityRun(services, chat, CompatibilityProbeCatalogue.All, ProbeToolbox.Build(),
+                        ProbeInstructions.Root(), ProbeInstructions.LargestLeaf())
+                    .RunAsync(instance, profile.ContextWindowTokens, token);
             }
 
-            return await new BenchmarkRun(services, chat, instance.CreatedUser).RunAsync(instance, token)
-                .ConfigureAwait(false);
+            return new BenchmarkRun(services, chat, instance.CreatedUser).RunAsync(instance, token);
         }
 
-        private Func<CancellationToken, Task> BeatAsync(long id)
+        private Func<CancellationToken, Task> Beat(long id)
         {
             return async stop =>
             {
@@ -202,7 +201,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             };
         }
 
-        private Func<CancellationToken, Task<bool>> IsCancelRequestedAsync(long id)
+        private Func<CancellationToken, Task<bool>> IsCancelRequested(long id)
         {
             return async stop =>
             {

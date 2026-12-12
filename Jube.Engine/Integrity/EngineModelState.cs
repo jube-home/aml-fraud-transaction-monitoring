@@ -43,25 +43,25 @@ namespace Jube.Engine.Integrity
             var collections = model.Snapshot;
             List<EngineLoadedEntity> loaded =
             [
-                ..collections.EntityAnalysisModelRequestXPaths.Select(x =>
+                .. collections.EntityAnalysisModelRequestXPaths.Select(x =>
                     new EngineLoadedEntity("RequestXPath", x.Id, x.Name)),
-                ..collections.EntityAnalysisModelInlineFunctions.Select(x =>
+                .. collections.EntityAnalysisModelInlineFunctions.Select(x =>
                     new EngineLoadedEntity("InlineFunction", x.Id, x.Name)),
-                ..collections.EntityAnalysisModelInlineScripts.Select(x =>
+                .. collections.EntityAnalysisModelInlineScripts.Select(x =>
                     new EngineLoadedEntity("InlineScript", x.Id, x.Name)),
-                ..collections.ModelGatewayRules.Select(x =>
+                .. collections.ModelGatewayRules.Select(x =>
                     new EngineLoadedEntity("GatewayRule", x.EntityAnalysisModelGatewayRuleId, x.Name)),
-                ..collections.ModelAbstractionRules.Select(x =>
+                .. collections.ModelAbstractionRules.Select(x =>
                     new EngineLoadedEntity("AbstractionRule", x.Id, x.Name)),
-                ..collections.EntityAnalysisModelAbstractionCalculations.Select(x =>
+                .. collections.EntityAnalysisModelAbstractionCalculations.Select(x =>
                     new EngineLoadedEntity("AbstractionCalculation", x.Id, x.Name)),
-                ..collections.ModelTtlCounters.Select(x =>
+                .. collections.ModelTtlCounters.Select(x =>
                     new EngineLoadedEntity("TtlCounter", x.Id, x.Name)),
-                ..collections.EntityAnalysisModelSanctions.Select(x =>
+                .. collections.EntityAnalysisModelSanctions.Select(x =>
                     new EngineLoadedEntity("Sanction", x.EntityAnalysisModelSanctionsId, x.Name)),
-                ..collections.EntityAnalysisModelAdaptations.Select(x =>
+                .. collections.EntityAnalysisModelAdaptations.Select(x =>
                     new EngineLoadedEntity("HttpAdaptation", x.Id, x.Name)),
-                ..collections.ModelActivationRules.Select(x =>
+                .. collections.ModelActivationRules.Select(x =>
                     new EngineLoadedEntity("ActivationRule", x.Id, x.Name))
             ];
 

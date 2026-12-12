@@ -20,7 +20,8 @@ using Npgsql;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Metrics
 {
-    public sealed class PostgresMetricSampler(global::Jube.Data.Context.ConnectionStringSource connectionString) : IAsyncDisposable
+    public sealed class PostgresMetricSampler(global::Jube.Data.Context.ConnectionStringSource connectionString)
+        : IAsyncDisposable
     {
         private const string StatsQuery = """
                                           SELECT

@@ -71,10 +71,10 @@
       - AskJoobyModel=${DockerComposeAskJoobyModel:-qwen/qwen3.8-27b}
       - AskJoobyThinkingDialect=${DockerComposeAskJoobyThinkingDialect:-4}
       - AskJoobyValidationApiEndpoint=${DockerComposeAskJoobyValidationApiEndpoint:-}
-      - AskJoobyValidationModel=${DockerComposeAskJoobyValidationModel:-qwen/qwen3.8-27b}
+      - AskJoobyValidationModel=${DockerComposeAskJoobyValidationModel:-google/gemma-4-26b-a4b-it}
       - AskJoobyValidationApiKey=${DockerComposeAskJoobyValidationApiKey:-}
       - AskJoobyAiAnalysisApiEndpoint=${DockerComposeAskJoobyAiAnalysisApiEndpoint:-}
-      - AskJoobyAiAnalysisModel=${DockerComposeAskJoobyAiAnalysisModel:-qwen/qwen3.8-27b}
+      - AskJoobyAiAnalysisModel=${DockerComposeAskJoobyAiAnalysisModel:-google/gemma-4-26b-a4b-it}
       - AskJoobyAiAnalysisApiKey=${DockerComposeAskJoobyAiAnalysisApiKey:-}
       - AskJoobyRerankerApiEndpoint=${DockerComposeAskJoobyRerankerApiEndpoint:-https://openrouter.ai/api/v1/rerank}
       - AskJoobyRerankerModel=${DockerComposeAskJoobyRerankerModel:-qwen/qwen3-reranker-0.6b}
@@ -123,7 +123,7 @@
     volumes:
       - svirfd:/var/lib/jube/svirfd
     healthcheck:
-      test: ["CMD-SHELL", "dotnet /app/HealthCheck/Jube.HealthCheck.dll || exit 1"]
+      test: [ "CMD-SHELL", "dotnet /app/HealthCheck/Jube.HealthCheck.dll || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -144,8 +144,8 @@
     depends_on:
       jube:
         condition: service_healthy
-    entrypoint: ["/fluxnova/start.sh"]
-    command: ["--rest", "--production"]
+    entrypoint: [ "/fluxnova/start.sh" ]
+    command: [ "--rest", "--production" ]
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres?currentSchema=fluxnova
       SPRING_DATASOURCE_USERNAME: postgres

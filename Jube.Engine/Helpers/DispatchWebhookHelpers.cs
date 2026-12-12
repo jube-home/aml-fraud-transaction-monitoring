@@ -35,7 +35,9 @@ namespace Jube.Engine.Helpers
             try
             {
                 var headerName = HookCredentials.IsAllowedHeaderName(webhook.HeaderName) ? webhook.HeaderName : null;
-                var secret = headerName == null ? null : HookCredentials.ReadSecret(webhook.SecretEnvironmentVariable, webhook.TenantRegistryId);
+                var secret = headerName == null
+                    ? null
+                    : HookCredentials.ReadSecret(webhook.SecretEnvironmentVariable, webhook.TenantRegistryId);
 
                 var guarded = GuardedHttpEndpoint.For(context.Services.DynamicEnvironment);
                 Guid? idempotencyKey = webhook.IdempotencyKey == Guid.Empty ? null : webhook.IdempotencyKey;
@@ -65,17 +67,17 @@ namespace Jube.Engine.Helpers
             await HoldLegRecorder.RecordAsync(context,
                 new RespMessageQueueOwner(webhook.TenantRegistryId, webhook.EntityAnalysisModelGuid),
                 webhook.EntityAnalysisModelInstanceEntryGuid, new ResponseHoldLeg
-            {
-                KindId = (int)ResponseHoldLegKind.Webhook,
-                OutcomeId = (int)(result.Ok
-                    ? ResponseHoldLegOutcome.Sent
-                    : result.Refusal != null
-                        ? ResponseHoldLegOutcome.Refused
-                        : ResponseHoldLegOutcome.Failed),
-                Date = DateTime.UtcNow,
-                HttpStatus = result.Status,
-                Detail = result.Ok ? null : result.Error
-            }, token).ConfigureAwait(false);
+                {
+                    KindId = (int)ResponseHoldLegKind.Webhook,
+                    OutcomeId = (int)(result.Ok
+                        ? ResponseHoldLegOutcome.Sent
+                        : result.Refusal != null
+                            ? ResponseHoldLegOutcome.Refused
+                            : ResponseHoldLegOutcome.Failed),
+                    Date = DateTime.UtcNow,
+                    HttpStatus = result.Status,
+                    Detail = result.Ok ? null : result.Error
+                }, token).ConfigureAwait(false);
 
             return result;
         }

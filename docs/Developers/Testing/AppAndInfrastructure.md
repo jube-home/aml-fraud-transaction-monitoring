@@ -28,68 +28,68 @@ validations and the web application firewall.
 
 `Jube.Test.App.BackgroundJobStartListTests` — 7 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `AnEntryThatCannotBeStartedLeavesTheEntriesAfterItToStartAsync` | Fact | An entry of the start list that throws while starting is logged by name and does not stop the entries after it. |
-| `AnEntryThatIsSwitchedOffIsNeitherPreparedNorRegistered` | Theory | A job whose enable setting is not True is neither prepared nor registered. |
-| `AJobThatCannotBeResolvedFailsTheStartRatherThanBeingSkipped` | Fact | A job whose class or dependencies cannot be resolved throws while the start list is composed, so the host does not start without it. |
-| `TheJobsAreResolvedWhereAFailureStopsTheStart` | Fact | The jobs needed before the server listens are started from Program ahead of the host, and the rest are composed before the try in Configure, so a resolution failure stops the start. |
-| `TheServerListensOnlyAfterTheWaitForTheIpIntelligenceIndex` | Fact | The server starts listening only after the wait for the IP intelligence index, and a stop signal is heard during that wait. |
-| `TheRevokedSessionSweepRunsOnlyWithAPositiveInterval` | Theory | The revoked session sweep is started only with a positive interval. |
-| `ARegistryRefreshThatFailsOnTheFirstLoadIsTriedAgainAsync` | Fact | A web application firewall registry load that fails the first time is recorded and tried again on the next interval. |
+| Test                                                            | Kind   | Verifies                                                                                                                                                                              |
+|-----------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `AnEntryThatCannotBeStartedLeavesTheEntriesAfterItToStartAsync` | Fact   | An entry of the start list that throws while starting is logged by name and does not stop the entries after it.                                                                       |
+| `AnEntryThatIsSwitchedOffIsNeitherPreparedNorRegistered`        | Theory | A job whose enable setting is not True is neither prepared nor registered.                                                                                                            |
+| `AJobThatCannotBeResolvedFailsTheStartRatherThanBeingSkipped`   | Fact   | A job whose class or dependencies cannot be resolved throws while the start list is composed, so the host does not start without it.                                                  |
+| `TheJobsAreResolvedWhereAFailureStopsTheStart`                  | Fact   | The jobs needed before the server listens are started from Program ahead of the host, and the rest are composed before the try in Configure, so a resolution failure stops the start. |
+| `TheServerListensOnlyAfterTheWaitForTheIpIntelligenceIndex`     | Fact   | The server starts listening only after the wait for the IP intelligence index, and a stop signal is heard during that wait.                                                           |
+| `TheRevokedSessionSweepRunsOnlyWithAPositiveInterval`           | Theory | The revoked session sweep is started only with a positive interval.                                                                                                                   |
+| `ARegistryRefreshThatFailsOnTheFirstLoadIsTriedAgainAsync`      | Fact   | A web application firewall registry load that fails the first time is recorded and tried again on the next interval.                                                                  |
 
 ### FirstResponderThresholdChangeDtoValidatorTests
 
 `Jube.Test.Validations.FirstResponderThresholdChangeDtoValidatorTests` — 7 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AThresholdWithinItsLimitsIsAccepted` | Theory | A threshold within its limits is accepted. |
+| Test                                               | Kind   | Verifies                                                   |
+|----------------------------------------------------|--------|------------------------------------------------------------|
+| `AThresholdWithinItsLimitsIsAccepted`              | Theory | A threshold within its limits is accepted.                 |
 | `AThresholdOutsideItsLimitsIsRefusedWithOneReason` | Theory | A threshold outside its limits is refused with one reason. |
-| `TheMaximumIsTheOneGivenForTheUnit` | Fact | The maximum is the one given for the unit. |
-| `SwitchingACheckOffNeedsNoThreshold` | Fact | Switching a check off needs no threshold. |
-| `AChangeThatLeavesTheDefaultIsRefused` | Fact | A change that leaves the default is refused. |
-| `AFixedThresholdCannotBeGivenAValue` | Fact | A fixed threshold cannot be given a value. |
-| `ANoteLongerThanFiveHundredCharactersIsRefused` | Fact | A note longer than five hundred characters is refused. |
+| `TheMaximumIsTheOneGivenForTheUnit`                | Fact   | The maximum is the one given for the unit.                 |
+| `SwitchingACheckOffNeedsNoThreshold`               | Fact   | Switching a check off needs no threshold.                  |
+| `AChangeThatLeavesTheDefaultIsRefused`             | Fact   | A change that leaves the default is refused.               |
+| `AFixedThresholdCannotBeGivenAValue`               | Fact   | A fixed threshold cannot be given a value.                 |
+| `ANoteLongerThanFiveHundredCharactersIsRefused`    | Fact   | A note longer than five hundred characters is refused.     |
 
 ### HealthRequestDtoValidatorTests
 
 `Jube.Test.Validations.HealthRequestDtoValidatorTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AWindowFromOneToSixtyMinutesOrNoneIsAccepted` | Theory | A window from one to sixty minutes or none is accepted. |
-| `AWindowOutsideOneToSixtyMinutesIsRefused` | Theory | A window outside one to sixty minutes is refused. |
-| `KnownFamiliesAreAcceptedAndUnknownOrRepeatedOnesAreRefused` | Fact | Known families are accepted and unknown or repeated ones are refused. |
+| Test                                                         | Kind   | Verifies                                                              |
+|--------------------------------------------------------------|--------|-----------------------------------------------------------------------|
+| `AWindowFromOneToSixtyMinutesOrNoneIsAccepted`               | Theory | A window from one to sixty minutes or none is accepted.               |
+| `AWindowOutsideOneToSixtyMinutesIsRefused`                   | Theory | A window outside one to sixty minutes is refused.                     |
+| `KnownFamiliesAreAcceptedAndUnknownOrRepeatedOnesAreRefused` | Fact   | Known families are accepted and unknown or repeated ones are refused. |
 
 ### WafAttackFlushServiceTests
 
 `Jube.Test.App.Code.WafAttackFlushServiceTests` — 1 test. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                                                   | Kind | Verifies                                                                                                                                                                            |
+|------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AttacksCapturedBeforeTheJobIsCancelledAreFlushedByTheFinalFlushAsync` | Fact | Attacks still queued when the job is cancelled, after requests have drained, are written by the final flush, which runs in a finally because the timer wait throws on cancellation. |
 
 ### GraphFirstBuildGateTests
 
 `Jube.Test.App.Code.GraphFirstBuildGateTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `TheGateIsClosedUntilABuildCycleSucceeds` | Fact | The gate stays closed for a skipped, a failed and an incomplete build cycle and opens on the first complete, successful one. |
-| `TheHubsCycleWaitsForTheFirstSuccessfulBuildAndThenRunsAtOnceAsync` | Fact | A job with the gate does not start its first cycle until the gate opens, and starts at once when it does. |
+| Test                                                                       | Kind | Verifies                                                                                                                                                                                                                                       |
+|----------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheGateIsClosedUntilABuildCycleSucceeds`                                  | Fact | The gate stays closed for a skipped, a failed and an incomplete build cycle and opens on the first complete, successful one.                                                                                                                   |
+| `TheHubsCycleWaitsForTheFirstSuccessfulBuildAndThenRunsAtOnceAsync`        | Fact | A job with the gate does not start its first cycle until the gate opens, and starts at once when it does.                                                                                                                                      |
 | `TheHubsCycleStopsWaitingAfterTheLongestWaitWhenNoBuildEverCompletesAsync` | Fact | Where no build cycle ever completes (here one that is skipped for want of the archive key index), a job with the gate still starts its first cycle once the longest wait has passed on a stepped clock, not before, and the gate stays closed. |
-| `ACycleWithNoGateRunsAtOnceAsync` | Fact | A job with no gate starts its first cycle at once. |
+| `ACycleWithNoGateRunsAtOnceAsync`                                          | Fact | A job with no gate starts its first cycle at once.                                                                                                                                                                                             |
 
 ### CaseNarrativeRefreshJobsTests
 
 `Jube.Test.App.Code.CaseNarrativeRefreshJobsTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                                          | Kind | Verifies                                                                                                                      |
+|---------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------|
 | `ACaseVisibleOnlyToALaterConfiguredUserIsStillRefreshedAsync` | Fact | A requested refresh tries each configured narrative user in order, so a case visible only to a later user is still refreshed. |
-| `ACaseNoConfiguredUserCanSeeLogsAWarningNamingTheCaseAsync` | Fact | When every configured user finds the case not eligible the refresh logs a warning naming the case id. |
-| `AnyOutcomeOtherThanNotEligibleStopsTheSearchAsync` | Fact | Any outcome other than not eligible ends the search over the configured users. |
+| `ACaseNoConfiguredUserCanSeeLogsAWarningNamingTheCaseAsync`   | Fact | When every configured user finds the case not eligible the refresh logs a warning naming the case id.                         |
+| `AnyOutcomeOtherThanNotEligibleStopsTheSearchAsync`           | Fact | Any outcome other than not eligible ends the search over the configured users.                                                |
 
 ### UtcDateTimeJsonConverterTests
 
@@ -345,10 +345,10 @@ Category: Unit.
 
 `Jube.Test.App.Wire.WireMediaTypeTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `AMessagePackBodyIsRecognisedOnlyByItsExactMediaType` | Theory | A MessagePack body is recognised only when its Content-Type parses to exactly application/x-msgpack; a prefix with trailing text is not. |
-| `AnEncryptedBodyIsRecognisedOnlyByItsExactMediaType` | Theory | An encrypted body is recognised only when its Content-Type parses to exactly application/x-jube-encrypted. |
+| Test                                                  | Kind   | Verifies                                                                                                                                      |
+|-------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `AMessagePackBodyIsRecognisedOnlyByItsExactMediaType` | Theory | A MessagePack body is recognised only when its Content-Type parses to exactly application/x-msgpack; a prefix with trailing text is not.      |
+| `AnEncryptedBodyIsRecognisedOnlyByItsExactMediaType`  | Theory | An encrypted body is recognised only when its Content-Type parses to exactly application/x-jube-encrypted.                                    |
 | `AnAcceptedFormatIsRecognisedOnlyByItsExactMediaType` | Theory | MessagePack and columnar JSON answers are chosen only when the Accept header parses and names the exact media type with a quality above zero. |
 
 ### WireModeTests
@@ -395,19 +395,19 @@ Category: Unit.
 | `ADeeplyNestedBodyIsRejectedAs400Async`                            | Fact   | Adeeply nested body is rejected as400.                                  |
 | `AMessagePackBodyToAnEndpointThatTakesNoBodyIsRejectedAs415Async`  | Fact   | Amessage pack body to an endpoint that takes no body is rejected as415. |
 | `AJsonRequestPassesThroughUntouchedAsync`                          | Fact   | Ajson request passes through untouched.                                 |
-| `ANumberJsonCannotCarryIsRejectedAs400LikeTheJsonModeAsync` | Theory | A number json cannot carry is rejected as400 like the json mode. |
+| `ANumberJsonCannotCarryIsRejectedAs400LikeTheJsonModeAsync`        | Theory | A number json cannot carry is rejected as400 like the json mode.        |
 
 ### WireRequestDefaultsTests
 
 `Jube.Test.App.Wire.WireRequestDefaultsTests` — 5 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `TheSnapshotRequestCarriesItsInitialisers` | Fact | The snapshot request carries its initialisers. |
+| Test                                                                     | Kind | Verifies                                                                               |
+|--------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------|
+| `TheSnapshotRequestCarriesItsInitialisers`                               | Fact | The snapshot request carries its initialisers.                                         |
 | `AnEmptyBodyOverMessagePackEqualsAnEmptyBodyOverJsonForEveryRequestType` | Fact | An empty body over message pack equals an empty body over json for every request type. |
-| `DefaultsAreTheSameOnASecondRegistry` | Fact | Defaults are the same on a second registry. |
-| `GenerationCarriesNoDefaults` | Fact | Generation carries no defaults. |
-| `TheSchemaSurvivesBothTransports` | Fact | The schema survives both transports. |
+| `DefaultsAreTheSameOnASecondRegistry`                                    | Fact | Defaults are the same on a second registry.                                            |
+| `GenerationCarriesNoDefaults`                                            | Fact | Generation carries no defaults.                                                        |
+| `TheSchemaSurvivesBothTransports`                                        | Fact | The schema survives both transports.                                                   |
 
 ### WireResponseFilterTests
 
@@ -458,27 +458,27 @@ Category: Unit.
 
 `Jube.Test.Middlewares.PlatformHoldMiddlewareTests` — 8 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryRouteOfTheOpenSetCarriesTheMetadataAndNoOtherRouteDoes` | Fact | Every route of the open set carries the metadata and no other route does. |
-| `WhenHeldAnOrdinaryApiCallGetsTheMaintenanceResponseAndNeverReachesTheEndpointAsync` | Fact | When held an ordinary api call gets the maintenance response and never reaches the endpoint. |
-| `WhenHeldEveryClosedRouteAndAnUnmatchedApiPathIsTurnedAwayAsync` | Fact | When held every closed route and an unmatched api path is turned away. |
-| `WhenHeldEachOpenEndpointStillPassesAsync` | Theory | When held each open endpoint still passes. |
-| `WhenHeldNothingOutsideTheApiIsTurnedAwayAsync` | Theory | When held nothing outside the api is turned away. |
-| `WhenNotHeldEverythingPassesAsync` | Fact | When not held everything passes. |
-| `TheResponseIsPlainJsonEvenWhenTheCallerAsksForMessagePackAsync` | Fact | The response is plain json even when the caller asks for message pack. |
-| `TheMessageFollowsTheCultureOfTheRequestAsync` | Fact | The message follows the culture of the request. |
+| Test                                                                                 | Kind   | Verifies                                                                                     |
+|--------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------|
+| `EveryRouteOfTheOpenSetCarriesTheMetadataAndNoOtherRouteDoes`                        | Fact   | Every route of the open set carries the metadata and no other route does.                    |
+| `WhenHeldAnOrdinaryApiCallGetsTheMaintenanceResponseAndNeverReachesTheEndpointAsync` | Fact   | When held an ordinary api call gets the maintenance response and never reaches the endpoint. |
+| `WhenHeldEveryClosedRouteAndAnUnmatchedApiPathIsTurnedAwayAsync`                     | Fact   | When held every closed route and an unmatched api path is turned away.                       |
+| `WhenHeldEachOpenEndpointStillPassesAsync`                                           | Theory | When held each open endpoint still passes.                                                   |
+| `WhenHeldNothingOutsideTheApiIsTurnedAwayAsync`                                      | Theory | When held nothing outside the api is turned away.                                            |
+| `WhenNotHeldEverythingPassesAsync`                                                   | Fact   | When not held everything passes.                                                             |
+| `TheResponseIsPlainJsonEvenWhenTheCallerAsksForMessagePackAsync`                     | Fact   | The response is plain json even when the caller asks for message pack.                       |
+| `TheMessageFollowsTheCultureOfTheRequestAsync`                                       | Fact   | The message follows the culture of the request.                                              |
 
 ### RequestTrackingMiddlewareTests
 
 `Jube.Test.Middlewares.RequestTrackingMiddlewareTests` — 4 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AnOrdinaryApiRequestCountsAsBothActiveAndHoldRelevantAsync` | Fact | An ordinary api request counts as both active and hold relevant, and leaves both counts as it found them. |
-| `ARequestToAnEndpointOpenDuringTheHoldCountsAsActiveButNotHoldRelevantAsync` | Fact | A request to an endpoint open during the hold counts as active but not hold relevant. |
-| `ARequestOutsideTheApiCountsAsActiveButNotHoldRelevantAsync` | Fact | A request outside the api counts as active but not hold relevant. |
-| `AFailedRequestIsStillTakenOffBothCountsAsync` | Fact | A failed request is still taken off both counts. |
+| Test                                                                         | Kind | Verifies                                                                                                  |
+|------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------|
+| `AnOrdinaryApiRequestCountsAsBothActiveAndHoldRelevantAsync`                 | Fact | An ordinary api request counts as both active and hold relevant, and leaves both counts as it found them. |
+| `ARequestToAnEndpointOpenDuringTheHoldCountsAsActiveButNotHoldRelevantAsync` | Fact | A request to an endpoint open during the hold counts as active but not hold relevant.                     |
+| `ARequestOutsideTheApiCountsAsActiveButNotHoldRelevantAsync`                 | Fact | A request outside the api counts as active but not hold relevant.                                         |
+| `AFailedRequestIsStillTakenOffBothCountsAsync`                               | Fact | A failed request is still taken off both counts.                                                          |
 
 ### FormAreaVersionTests
 
@@ -513,8 +513,8 @@ Category: Unit.
 
 `Jube.Test.Case.HookCredentialMessageTests` — 1 test. Category: Unit.
 
-| Test                                                    | Kind   | Verifies                                                                                                  |
-|---------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
+| Test                                                    | Kind   | Verifies                                                                                                         |
+|---------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------|
 | `TheCredentialMessageOfEveryLocaleNamesTheTenantPrefix` | Theory | The credential message of every locale names the tenant prefix, for release hooks and response elevation ranges. |
 
 ### IpClassifierTests
@@ -565,32 +565,32 @@ Category: Unit.
 
 `Jube.Test.Case.GuardedHttpEndpointTests` — 13 tests. Category: Unit.
 
-| Test                                                                   | Kind   | Verifies                                                                        |
-|------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------|
-| `ANamedHostIsConnectedToTheAddressTheResolverReturnedAndNoOtherAsync`  | Fact   | A named host is connected to the address the resolver returned and no other.    |
-| `ANameThatResolvesToAnInternalAddressIsRefusedAndNeverConnectedAsync`  | Fact   | A name that resolves to an internal address is refused and never connected.     |
-| `EveryInternalAnswerFromTheResolverIsRefusedAsync`                     | Theory | Every internal answer from the resolver is refused.                             |
-| `ANameThatResolvesToNothingIsRefusedAsync`                             | Fact   | A name that resolves to nothing is refused.                                     |
-| `ARebindingAnswerIsCheckedAtConnectTimeNotJustAtSaveTimeAsync`         | Fact   | A rebinding answer is checked at connect time not just at save time.            |
-| `AMixedAnswerIsPinnedToThePermittedAddressOnlyAsync`                   | Fact   | A mixed answer is pinned to the permitted address only.                         |
-| `ALiteralInternalOrDisallowedTargetIsRefusedBeforeAnySocketIsOpenedAsync`   | Theory | A literal internal or disallowed target is refused before any socket is opened. |
-| `ARelativeAddressIsRefusedAsync`                                       | Fact   | A relative address is refused.                                                  |
-| `ARedirectIsRefusedAndTheLocationIsNeverFollowedAsync`                 | Theory | A redirect is refused and the location is never followed.                       |
-| `ARedirectToTheMetadataAddressIsNotFollowedEitherAsync`                | Fact   | A redirect to the metadata address is not followed either.                      |
-| `AnAllowListedCidrPermitsALoopbackReceiverAndASuccessIsReportedAsync`  | Fact   | An allow listed cidr permits a loopback receiver and a success is reported.     |
-| `ANon2xxFromAPermittedHostIsAFailureNotARefusalAsync`                  | Fact   | A non2xx from a permitted host is a failure not a refusal.                      |
-| `TheSharedEndpointForAnEnvironmentWithNoAllowListRefusesLoopbackAsync` | Fact   | The shared endpoint for an environment with no allow list refuses loopback.     |
+| Test                                                                      | Kind   | Verifies                                                                        |
+|---------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------|
+| `ANamedHostIsConnectedToTheAddressTheResolverReturnedAndNoOtherAsync`     | Fact   | A named host is connected to the address the resolver returned and no other.    |
+| `ANameThatResolvesToAnInternalAddressIsRefusedAndNeverConnectedAsync`     | Fact   | A name that resolves to an internal address is refused and never connected.     |
+| `EveryInternalAnswerFromTheResolverIsRefusedAsync`                        | Theory | Every internal answer from the resolver is refused.                             |
+| `ANameThatResolvesToNothingIsRefusedAsync`                                | Fact   | A name that resolves to nothing is refused.                                     |
+| `ARebindingAnswerIsCheckedAtConnectTimeNotJustAtSaveTimeAsync`            | Fact   | A rebinding answer is checked at connect time not just at save time.            |
+| `AMixedAnswerIsPinnedToThePermittedAddressOnlyAsync`                      | Fact   | A mixed answer is pinned to the permitted address only.                         |
+| `ALiteralInternalOrDisallowedTargetIsRefusedBeforeAnySocketIsOpenedAsync` | Theory | A literal internal or disallowed target is refused before any socket is opened. |
+| `ARelativeAddressIsRefusedAsync`                                          | Fact   | A relative address is refused.                                                  |
+| `ARedirectIsRefusedAndTheLocationIsNeverFollowedAsync`                    | Theory | A redirect is refused and the location is never followed.                       |
+| `ARedirectToTheMetadataAddressIsNotFollowedEitherAsync`                   | Fact   | A redirect to the metadata address is not followed either.                      |
+| `AnAllowListedCidrPermitsALoopbackReceiverAndASuccessIsReportedAsync`     | Fact   | An allow listed cidr permits a loopback receiver and a success is reported.     |
+| `ANon2xxFromAPermittedHostIsAFailureNotARefusalAsync`                     | Fact   | A non2xx from a permitted host is a failure not a refusal.                      |
+| `TheSharedEndpointForAnEnvironmentWithNoAllowListRefusesLoopbackAsync`    | Fact   | The shared endpoint for an environment with no allow list refuses loopback.     |
 
 ### PayloadEndpointCallTests
 
 `Jube.Test.Case.PayloadEndpointCallTests` — 4 tests. Category: Unit.
 
-| Test                                                         | Kind   | Verifies                                                                                                                               |
-|--------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------|
-| `AnInternalLiteralTargetIsRefusedAndNeverCalledAsync`        | Theory | Loopback, private, metadata, localhost and decimal-spelled targets in a payload-mode endpoint are refused by the outbound host policy. |
+| Test                                                              | Kind   | Verifies                                                                                                                               |
+|-------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------|
+| `AnInternalLiteralTargetIsRefusedAndNeverCalledAsync`             | Theory | Loopback, private, metadata, localhost and decimal-spelled targets in a payload-mode endpoint are refused by the outbound host policy. |
 | `AHostThatTheTransactionCouldChooseOrAnotherSchemeIsRefusedAsync` | Theory | A token in the host or authority, a non http scheme and userinfo are refused.                                                          |
-| `ATokenInThePathIsRenderedAndAnAllowedHostIsCalledAsync`     | Fact   | A token in the path is rendered and an allow-listed host is called.                                                                    |
-| `ARepeatedlyFailingHostIsSuspendedAndNoLongerCalledAsync`    | Fact   | The per-host breaker of Jube.ResilientHttp opens after repeated 5xx answers and stops further calls.                                   |
+| `ATokenInThePathIsRenderedAndAnAllowedHostIsCalledAsync`          | Fact   | A token in the path is rendered and an allow-listed host is called.                                                                    |
+| `ARepeatedlyFailingHostIsSuspendedAndNoLongerCalledAsync`         | Fact   | The per-host breaker of Jube.ResilientHttp opens after repeated 5xx answers and stops further calls.                                   |
 
 ## Cluster
 
@@ -598,15 +598,15 @@ Category: Unit.
 
 `Jube.Test.Cluster.ClusterComposeSecretTests` — 7 tests. Category: Unit.
 
-| Test                                                         | Kind   | Verifies                                                                                  |
-|--------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------|
+| Test                                                         | Kind   | Verifies                                                                                        |
+|--------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
 | `TheClusterDeploymentCarriesNoRespOrchestratorWiring`        | Fact   | The cluster deployment carries no RESP orchestrator wiring, because Sentinel manages the cache. |
-| `EveryDeclaredSecretIsCreatedBySecretsInit`                  | Fact   | Every declared secret is created by secrets init.                                         |
-| `NoClusterManagerServiceRemains`                             | Theory | No cluster manager service remains.                                                       |
-| `NoClusterManagerFileRemains`                                | Fact   | No cluster manager file remains.                                                          |
-| `EveryComposeServiceRunningTheEngineAuthenticatesToEtcd`     | Fact   | Every compose service running the engine authenticates to etcd.                           |
-| `EveryComposeServiceMountsTheSecretsItsEnvironmentTokenises` | Fact   | Every compose service mounts the secrets its environment tokenises.                       |
-| `EveryComposeServiceSecretIsDeclaredOnce`                    | Fact   | Every compose service secret is declared once.                                            |
+| `EveryDeclaredSecretIsCreatedBySecretsInit`                  | Fact   | Every declared secret is created by secrets init.                                               |
+| `NoClusterManagerServiceRemains`                             | Theory | No cluster manager service remains.                                                             |
+| `NoClusterManagerFileRemains`                                | Fact   | No cluster manager file remains.                                                                |
+| `EveryComposeServiceRunningTheEngineAuthenticatesToEtcd`     | Fact   | Every compose service running the engine authenticates to etcd.                                 |
+| `EveryComposeServiceMountsTheSecretsItsEnvironmentTokenises` | Fact   | Every compose service mounts the secrets its environment tokenises.                             |
+| `EveryComposeServiceSecretIsDeclaredOnce`                    | Fact   | Every compose service secret is declared once.                                                  |
 
 ### ClusterPatroniImageTests
 
@@ -653,52 +653,52 @@ Category: Unit.
 
 `Jube.Test.Cryptography.JempAesEncryptionTests` — 32 tests. Category: Unit.
 
-| Test                                                                           | Kind   | Verifies                                                                              |
-|--------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------|
-| `EncryptThenDecryptRoundTripsTheOriginalData`                                  | Fact   | Encrypt then decrypt round trips the original data.                                   |
-| `EncryptThenDecryptRoundTripsEmptyData`                                        | Fact   | Encrypt then decrypt round trips empty data.                                          |
-| `DecryptNeedsOnlyThePasswordFromAnotherInstance`                               | Fact   | Decrypt needs only the password from another instance.                                |
-| `EncryptCarriesTheFormatMarkerAndVersionInTheClear`                            | Fact   | Encrypt carries the format marker and version in the clear.                           |
-| `EncryptingTwiceGivesADifferentSaltNonceAndCipherText`                         | Fact   | Encrypting twice gives a different salt nonce and cipher text.                        |
-| `EncryptRefusesAPasswordShorterThanTheMinimum`                                 | Theory | Encrypt refuses a password shorter than the minimum.                                  |
-| `EncryptAcceptsAPasswordOfExactlyTheMinimumLength`                             | Fact   | Encrypt accepts a password of exactly the minimum length.                             |
-| `IsAcceptablePasswordAppliesTheMinimum`                                        | Fact   | Is acceptable password applies the minimum.                                           |
-| `EncryptOfNullDataThrowsInvalidEncryptionException`                            | Fact   | Encrypt of null data throws invalid encryption exception.                             |
-| `DecryptWithAWrongPasswordThrowsInvalidDecryptionException`                    | Fact   | Decrypt with a wrong password throws invalid decryption exception.                    |
-| `DecryptOfAnyTamperedByteThrowsInvalidDecryptionException`                     | Theory | Decrypt of any tampered byte throws invalid decryption exception.                     |
-| `DecryptOfATamperedTagThrowsInvalidDecryptionException`                        | Fact   | Decrypt of a tampered tag throws invalid decryption exception.                        |
-| `DecryptOfATruncatedPackageThrowsInvalidDecryptionException`                   | Fact   | Decrypt of a truncated package throws invalid decryption exception.                   |
-| `DecryptOfTooShortDataThrowsInvalidDecryptionException`                        | Fact   | Decrypt of too short data throws invalid decryption exception.                        |
-| `DecryptOfNullDataThrowsInvalidDecryptionException`                            | Fact   | Decrypt of null data throws invalid decryption exception.                             |
+| Test                                                                                       | Kind   | Verifies                                                                                                 |
+|--------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------|
+| `EncryptThenDecryptRoundTripsTheOriginalData`                                              | Fact   | Encrypt then decrypt round trips the original data.                                                      |
+| `EncryptThenDecryptRoundTripsEmptyData`                                                    | Fact   | Encrypt then decrypt round trips empty data.                                                             |
+| `DecryptNeedsOnlyThePasswordFromAnotherInstance`                                           | Fact   | Decrypt needs only the password from another instance.                                                   |
+| `EncryptCarriesTheFormatMarkerAndVersionInTheClear`                                        | Fact   | Encrypt carries the format marker and version in the clear.                                              |
+| `EncryptingTwiceGivesADifferentSaltNonceAndCipherText`                                     | Fact   | Encrypting twice gives a different salt nonce and cipher text.                                           |
+| `EncryptRefusesAPasswordShorterThanTheMinimum`                                             | Theory | Encrypt refuses a password shorter than the minimum.                                                     |
+| `EncryptAcceptsAPasswordOfExactlyTheMinimumLength`                                         | Fact   | Encrypt accepts a password of exactly the minimum length.                                                |
+| `IsAcceptablePasswordAppliesTheMinimum`                                                    | Fact   | Is acceptable password applies the minimum.                                                              |
+| `EncryptOfNullDataThrowsInvalidEncryptionException`                                        | Fact   | Encrypt of null data throws invalid encryption exception.                                                |
+| `DecryptWithAWrongPasswordThrowsInvalidDecryptionException`                                | Fact   | Decrypt with a wrong password throws invalid decryption exception.                                       |
+| `DecryptOfAnyTamperedByteThrowsInvalidDecryptionException`                                 | Theory | Decrypt of any tampered byte throws invalid decryption exception.                                        |
+| `DecryptOfATamperedTagThrowsInvalidDecryptionException`                                    | Fact   | Decrypt of a tampered tag throws invalid decryption exception.                                           |
+| `DecryptOfATruncatedPackageThrowsInvalidDecryptionException`                               | Fact   | Decrypt of a truncated package throws invalid decryption exception.                                      |
+| `DecryptOfTooShortDataThrowsInvalidDecryptionException`                                    | Fact   | Decrypt of too short data throws invalid decryption exception.                                           |
+| `DecryptOfNullDataThrowsInvalidDecryptionException`                                        | Fact   | Decrypt of null data throws invalid decryption exception.                                                |
 | `DecryptOfBytesThatAreNeitherTheCurrentNorAnEarlierFormatThrowsInvalidDecryptionException` | Fact   | Decrypt of bytes that are neither the current nor an earlier format throws invalid decryption exception. |
-| `DecryptRefusesAnIterationCountOutsideTheSupportedRange`                       | Fact   | Decrypt refuses an iteration count outside the supported range.                       |
-| `DecryptRefusesAnIterationCountJustOutsideTheSupportedRangeBeforeDerivingAKey` | Theory | Decrypt refuses an iteration count of 99,999 or 1,000,001 before deriving a key.      |
-| `DecryptOfAnIterationCountEditedWithinTheSupportedRangeFailsAuthentication`    | Fact   | Decrypt of an iteration count edited within the supported range fails authentication. |
-| `APackageWrittenByMasterWithTheRandomVectorLayoutIsStillReadWithItsSalt` | Fact | A package written by master with the random vector layout is still read with its salt. |
-| `APackageWrittenByMasterWithNoSaltConfiguredIsReadWithAnEmptySalt` | Fact | A package written by master with no salt configured is read with an empty salt. |
-| `APackageWrittenByAnEarlierReleaseWithAFixedVectorIsReadWhileTheFallbackIsOn` | Fact | A package written by an earlier release with a fixed vector is read while the fallback is on. |
-| `APackageWrittenByAnEarlierReleaseWithAFixedVectorIsRefusedWhileTheFallbackIsOff` | Fact | A package written by an earlier release with a fixed vector is refused while the fallback is off. |
-| `APackageWrittenByMasterIsRefusedWithAWrongPasswordOrSalt` | Theory | A package written by master is refused with a wrong password or salt. |
-| `ATamperedPackageWrittenByMasterIsRefused` | Fact | A tampered package written by master is refused. |
-| `ThePackageThisReleaseWritesIsNeverReadByTheMasterLayoutPath` | Fact | The package this release writes is read by its own format whatever salt is configured. |
-| `APackageSealedWithADerivedKeyOpensWithThePasswordAndTheReverse` | Fact | A package sealed with a derived key opens with the password, and the reverse, so the format is one. |
-| `CreateHeaderCarriesTheMarkerTheVersionAndAFreshSaltAndNonce` | Fact | A new header carries the marker, version, iteration count and a fresh salt and nonce. |
-| `DeriveKeyRefusesABadMarkerVersionOrIterationCount` | Theory | A key is not derived from a header with a bad marker, version or iteration count. |
-| `AWrongKeyIsRefused` | Fact | A wrong key is refused. |
-| `DecryptingInPlaceGivesTheSameBytesInsideTheSameArray` | Fact | Decrypting in place gives the same bytes inside the same array. |
-| `ALegacyPackageOpensWithDerivedKeyMaterialAsItDoesWithThePassword` | Fact | An earlier format package opens with derived key material as it does with the password. |
+| `DecryptRefusesAnIterationCountOutsideTheSupportedRange`                                   | Fact   | Decrypt refuses an iteration count outside the supported range.                                          |
+| `DecryptRefusesAnIterationCountJustOutsideTheSupportedRangeBeforeDerivingAKey`             | Theory | Decrypt refuses an iteration count of 99,999 or 1,000,001 before deriving a key.                         |
+| `DecryptOfAnIterationCountEditedWithinTheSupportedRangeFailsAuthentication`                | Fact   | Decrypt of an iteration count edited within the supported range fails authentication.                    |
+| `APackageWrittenByMasterWithTheRandomVectorLayoutIsStillReadWithItsSalt`                   | Fact   | A package written by master with the random vector layout is still read with its salt.                   |
+| `APackageWrittenByMasterWithNoSaltConfiguredIsReadWithAnEmptySalt`                         | Fact   | A package written by master with no salt configured is read with an empty salt.                          |
+| `APackageWrittenByAnEarlierReleaseWithAFixedVectorIsReadWhileTheFallbackIsOn`              | Fact   | A package written by an earlier release with a fixed vector is read while the fallback is on.            |
+| `APackageWrittenByAnEarlierReleaseWithAFixedVectorIsRefusedWhileTheFallbackIsOff`          | Fact   | A package written by an earlier release with a fixed vector is refused while the fallback is off.        |
+| `APackageWrittenByMasterIsRefusedWithAWrongPasswordOrSalt`                                 | Theory | A package written by master is refused with a wrong password or salt.                                    |
+| `ATamperedPackageWrittenByMasterIsRefused`                                                 | Fact   | A tampered package written by master is refused.                                                         |
+| `ThePackageThisReleaseWritesIsNeverReadByTheMasterLayoutPath`                              | Fact   | The package this release writes is read by its own format whatever salt is configured.                   |
+| `APackageSealedWithADerivedKeyOpensWithThePasswordAndTheReverse`                           | Fact   | A package sealed with a derived key opens with the password, and the reverse, so the format is one.      |
+| `CreateHeaderCarriesTheMarkerTheVersionAndAFreshSaltAndNonce`                              | Fact   | A new header carries the marker, version, iteration count and a fresh salt and nonce.                    |
+| `DeriveKeyRefusesABadMarkerVersionOrIterationCount`                                        | Theory | A key is not derived from a header with a bad marker, version or iteration count.                        |
+| `AWrongKeyIsRefused`                                                                       | Fact   | A wrong key is refused.                                                                                  |
+| `DecryptingInPlaceGivesTheSameBytesInsideTheSameArray`                                     | Fact   | Decrypting in place gives the same bytes inside the same array.                                          |
+| `ALegacyPackageOpensWithDerivedKeyMaterialAsItDoesWithThePassword`                         | Fact   | An earlier format package opens with derived key material as it does with the password.                  |
 
 ### OperationKeyProtectorTests
 
 `Jube.Test.Cryptography.OperationKeyProtectorTests` — 5 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AProtectedKeyOpensAgainForTheSameOperationAndSecret` | Fact | A wrapped package key opens for the same operation and server secret and does not show the key. |
-| `AProtectedKeyMovedToAnotherOperationDoesNotOpen` | Fact | A wrapped key moved to another operation does not open. |
-| `AnotherServerSecretDoesNotOpenTheKey` | Fact | Another server secret does not open the key. |
-| `AnEmptyServerSecretIsRefused` | Theory | Nothing is wrapped without a server secret. |
-| `ProtectingOneKeyTwiceGivesDifferentText` | Fact | Wrapping one key twice gives different text. |
+| Test                                                  | Kind   | Verifies                                                                                        |
+|-------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
+| `AProtectedKeyOpensAgainForTheSameOperationAndSecret` | Fact   | A wrapped package key opens for the same operation and server secret and does not show the key. |
+| `AProtectedKeyMovedToAnotherOperationDoesNotOpen`     | Fact   | A wrapped key moved to another operation does not open.                                         |
+| `AnotherServerSecretDoesNotOpenTheKey`                | Fact   | Another server secret does not open the key.                                                    |
+| `AnEmptyServerSecretIsRefused`                        | Theory | Nothing is wrapped without a server secret.                                                     |
+| `ProtectingOneKeyTwiceGivesDifferentText`             | Fact   | Wrapping one key twice gives different text.                                                    |
 
 ### CiCategoryCoverageTests
 
@@ -723,31 +723,31 @@ Category: Unit.
 
 `Jube.Test.Documentation.InlineScriptEventDocumentationTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                       | Kind | Verifies                                                                 |
+|------------------------------------------------------------|------|--------------------------------------------------------------------------|
 | `EveryExampleOfTheSandboxIsListedOnThePageAsItIsInTheFile` | Fact | Every example of the sandbox is listed on the page as it is in the file. |
-| `EveryEventHasASectionAndARowInTheTableOfEvents` | Fact | Every event has a section and a row in the table of events. |
-| `ThePhasesGivenForEachEventAreThePhasesTheEngineRaises` | Fact | The phases given for each event are the phases the engine raises. |
+| `EveryEventHasASectionAndARowInTheTableOfEvents`           | Fact | Every event has a section and a row in the table of events.              |
+| `ThePhasesGivenForEachEventAreThePhasesTheEngineRaises`    | Fact | The phases given for each event are the phases the engine raises.        |
 
 ### VueProtocolsDocumentationTests
 
 `Jube.Test.Documentation.VueProtocolsDocumentationTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryFileThePageNamesExists` | Fact | Every file the Vue Protocols page names exists in the repository. |
-| `EveryRouteThePageNamesIsServed` | Fact | Every route the page names is served. |
-| `TheRoutesThatWereRemovedAreNotServed` | Fact | The routes that were removed are not served. |
+| Test                                   | Kind | Verifies                                                          |
+|----------------------------------------|------|-------------------------------------------------------------------|
+| `EveryFileThePageNamesExists`          | Fact | Every file the Vue Protocols page names exists in the repository. |
+| `EveryRouteThePageNamesIsServed`       | Fact | Every route the page names is served.                             |
+| `TheRoutesThatWereRemovedAreNotServed` | Fact | The routes that were removed are not served.                      |
 
 ### SandboxExampleTests
 
 `Jube.Test.Sandbox.SandboxExampleTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryExampleLoadsThroughTheCompilerOfTheEngine` | Fact | Every example loads through the compiler of the engine. |
-| `TheExamplesCoverEveryEvent` | Fact | The examples cover every event. |
-| `EveryExampleIsNamedAfterItsFileAndCarriesNoComments` | Fact | Every example is named after its file and carries no comments. |
+| Test                                                                            | Kind | Verifies                                                                                        |
+|---------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------|
+| `EveryExampleLoadsThroughTheCompilerOfTheEngine`                                | Fact | Every example loads through the compiler of the engine.                                         |
+| `TheExamplesCoverEveryEvent`                                                    | Fact | The examples cover every event.                                                                 |
+| `EveryExampleIsNamedAfterItsFileAndCarriesNoComments`                           | Fact | Every example is named after its file and carries no comments.                                  |
 | `ThePropertiesOfTheExamplesAreNullableSoThatAnUnsetValueIsNotAddedToThePayload` | Fact | The properties of the examples are nullable so that an unset value is not added to the payload. |
 
 ### TestDocumentationTests
@@ -773,46 +773,49 @@ Category: Unit.
 
 ### LegacyRespSettingAliasesTests
 
-`Jube.Test.DynamicEnvironment.LegacyRespSettingAliasesTests` — 4 tests. Category: Unit. Collection: EvalExpressionRegistry.
+`Jube.Test.DynamicEnvironment.LegacyRespSettingAliasesTests` — 4 tests. Category: Unit. Collection:
+EvalExpressionRegistry.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ThereAreFourteenAliasesAndEveryReplacementIsARealSetting` | Fact | There are fourteen aliases and every replacement is a real setting. |
+| Test                                                             | Kind   | Verifies                                                                                                     |
+|------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------|
+| `ThereAreFourteenAliasesAndEveryReplacementIsARealSetting`       | Fact   | There are fourteen aliases and every replacement is a real setting.                                          |
 | `AnOldRedisNameStillSetsTheRespSettingAndIsReportedAsDeprecated` | Theory | An old Redis name still sets the Resp setting and is reported as deprecated, for each of the fourteen names. |
-| `TheNewNameWinsWhenBothAreSetAndTheOldOneIsReportedAsIgnored` | Fact | The new name wins when both are set and the old one is reported as ignored. |
-| `NothingIsReportedWhenNoOldNameIsSet` | Fact | Nothing is reported when no old name is set. |
+| `TheNewNameWinsWhenBothAreSetAndTheOldOneIsReportedAsIgnored`    | Fact   | The new name wins when both are set and the old one is reported as ignored.                                  |
+| `NothingIsReportedWhenNoOldNameIsSet`                            | Fact   | Nothing is reported when no old name is set.                                                                 |
 
 ### RetentionDocumentationTests
 
-`Jube.Test.DynamicEnvironment.RetentionDocumentationTests` — 3 tests. Category: Unit. Collection: EvalExpressionRegistry.
+`Jube.Test.DynamicEnvironment.RetentionDocumentationTests` — 3 tests. Category: Unit. Collection:
+EvalExpressionRegistry.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryRetentionSettingThePurgeReadsIsOnTheRetentionPageAndNothingElseIs` | Fact | Every retention setting the purge reads is on the Retention page and nothing else is. |
-| `TheDefaultOfEveryRetentionPeriodOnTheRetentionPageIsTheDefaultInCode` | Fact | The default of every retention period on the Retention page is the default in code. |
+| Test                                                                                        | Kind | Verifies                                                                                         |
+|---------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------|
+| `EveryRetentionSettingThePurgeReadsIsOnTheRetentionPageAndNothingElseIs`                    | Fact | Every retention setting the purge reads is on the Retention page and nothing else is.            |
+| `TheDefaultOfEveryRetentionPeriodOnTheRetentionPageIsTheDefaultInCode`                      | Fact | The default of every retention period on the Retention page is the default in code.              |
 | `ThePurgeIsOnByDefaultAndEvidenceIsKeptForSixYearsWhileOperationalLogsAreKeptForThirtyDays` | Fact | The purge is on by default, evidence is kept for six years and operational logs for thirty days. |
 
 ### ApiKeyUserStateCacheTests
 
 `Jube.Test.App.Middlewares.ApiKeyUserStateCacheTests` — 15 tests. Category: Unit. Collection: EvalExpressionRegistry.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ASecondRequestOfTheSameUserWithinTheWindowDoesNotReadTheDatabaseAsync` | Fact | A second request of the same user within the window does not read the database. |
-| `TheStateIsReadAgainOnceTheWindowHasPassedAsync` | Fact | The state is read again once the window has passed. |
-| `AChangeAnnouncedForAUserIsReadAtOnceWithoutWaitingForTheWindowAsync` | Fact | A change announced for a user is read at once without waiting for the window. |
-| `AChangeAnnouncedForOneUserLeavesTheOthersHeldAsync` | Fact | A change announced for one user leaves the state held for the others. |
-| `AChangeAnnouncedForNoUserInParticularReadsEveryUserAgainAsync` | Fact | A change announced for no user in particular drops the state held for every user. |
-| `AUserNotHeldIsRefusedWhenTheDatabaseIsUnreachableAsync` | Fact | A user whose state is not held is refused when the database is unreachable. |
-| `AUserWhoseChangeWasAnnouncedIsRefusedWhenTheDatabaseIsUnreachableAsync` | Fact | A user whose change was announced is refused when the database is unreachable. |
-| `AnExpiredStateIsServedWhileTheDatabaseIsUnreachableAndNotReadAgainUntilTheNextWindowAsync` | Fact | An expired state is served while the database is unreachable and is not read again until the next window. |
-| `AnExpiredStateIsNotServedWhenTheCallerAsksForItNotToBeAsync` | Fact | An expired state is not served when the caller asks for it not to be, as outside the invoke endpoints. |
-| `TheDatabaseBeingUnreachableIsWarnedOnceInAWhileAsync` | Fact | The database being unreachable is warned once in a while and not for every user. |
-| `AConnectionAcquisitionTimeoutIsNotAnsweredWithTheStateHeldAsync` | Fact | A connection acquisition timeout, which is pool exhaustion, is thrown and not answered with the state held. |
-| `AnErrorThatIsNotUnavailabilityIsNotAnsweredWithTheStateHeldAsync` | Fact | An error other than unavailability is thrown and not answered with the state held. |
-| `AWindowOfZeroReadsTheDatabaseOnEveryRequestAndNeverServesWhatIsHeldAsync` | Fact | A window of zero reads the database on every request. |
-| `AWindowOfZeroRefusesWhenTheDatabaseIsUnreachableAsync` | Fact | A window of zero refuses when the database is unreachable. |
-| `TheWindowIsReadFromTheSettingAndKeptWithinItsBounds` | Theory | The window is read from the setting and kept within its bounds. |
+| Test                                                                                        | Kind   | Verifies                                                                                                    |
+|---------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------|
+| `ASecondRequestOfTheSameUserWithinTheWindowDoesNotReadTheDatabaseAsync`                     | Fact   | A second request of the same user within the window does not read the database.                             |
+| `TheStateIsReadAgainOnceTheWindowHasPassedAsync`                                            | Fact   | The state is read again once the window has passed.                                                         |
+| `AChangeAnnouncedForAUserIsReadAtOnceWithoutWaitingForTheWindowAsync`                       | Fact   | A change announced for a user is read at once without waiting for the window.                               |
+| `AChangeAnnouncedForOneUserLeavesTheOthersHeldAsync`                                        | Fact   | A change announced for one user leaves the state held for the others.                                       |
+| `AChangeAnnouncedForNoUserInParticularReadsEveryUserAgainAsync`                             | Fact   | A change announced for no user in particular drops the state held for every user.                           |
+| `AUserNotHeldIsRefusedWhenTheDatabaseIsUnreachableAsync`                                    | Fact   | A user whose state is not held is refused when the database is unreachable.                                 |
+| `AUserWhoseChangeWasAnnouncedIsRefusedWhenTheDatabaseIsUnreachableAsync`                    | Fact   | A user whose change was announced is refused when the database is unreachable.                              |
+| `AnExpiredStateIsServedWhileTheDatabaseIsUnreachableAndNotReadAgainUntilTheNextWindowAsync` | Fact   | An expired state is served while the database is unreachable and is not read again until the next window.   |
+| `AnExpiredStateIsNotServedWhenTheCallerAsksForItNotToBeAsync`                               | Fact   | An expired state is not served when the caller asks for it not to be, as outside the invoke endpoints.      |
+| `TheDatabaseBeingUnreachableIsWarnedOnceInAWhileAsync`                                      | Fact   | The database being unreachable is warned once in a while and not for every user.                            |
+| `AConnectionAcquisitionTimeoutIsNotAnsweredWithTheStateHeldAsync`                           | Fact   | A connection acquisition timeout, which is pool exhaustion, is thrown and not answered with the state held. |
+| `AnErrorThatIsNotUnavailabilityIsNotAnsweredWithTheStateHeldAsync`                          | Fact   | An error other than unavailability is thrown and not answered with the state held.                          |
+| `AWindowOfZeroReadsTheDatabaseOnEveryRequestAndNeverServesWhatIsHeldAsync`                  | Fact   | A window of zero reads the database on every request.                                                       |
+| `AWindowOfZeroRefusesWhenTheDatabaseIsUnreachableAsync`                                     | Fact   | A window of zero refuses when the database is unreachable.                                                  |
+| `TheWindowIsReadFromTheSettingAndKeptWithinItsBounds`                                       | Theory | The window is read from the setting and kept within its bounds.                                             |
+
 ### EnvironmentVariablesDocumentationTests
 
 `Jube.Test.DynamicEnvironment.EnvironmentVariablesDocumentationTests` — 6 tests. Category: Unit. Collection:
@@ -847,7 +850,7 @@ tests. Category: Unit. Each test serves a canned response from a loopback socket
 | `StrictModeRefusesALoopbackTargetAtConnectTimeAsync`                          | Fact   | Strict mode refuses aloopback target at connect time.                               |
 | `StrictModeRefusesAHostNameThatResolvesToLoopbackAsync`                       | Fact   | Strict mode refuses ahost name that resolves to loopback.                           |
 | `BreakerOpensAfterRepeatedFailuresAndIsKeyedPerBreakerKeyAsync`               | Fact   | Breaker opens after repeated failures and is keyed per breaker key.                 |
-| `ARetryAfterATransientFailurePostsAgainInsteadOfReusingADisposedBodyAsync` | Fact | A retry after a transient failure posts again instead of reusing a disposed body. |
+| `ARetryAfterATransientFailurePostsAgainInsteadOfReusingADisposedBodyAsync`    | Fact   | A retry after a transient failure posts again instead of reusing a disposed body.   |
 
 ### AdaptationHttpClientCacheTests
 
@@ -1117,16 +1120,16 @@ Category: Unit.
 
 `Jube.Test.Middlewares.PermissionEndpointExtensionsTests` — 8 tests. Category: Unit.
 
-| Test                                                                     | Kind | Verifies                                                                        |
-|--------------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
-| `AUserHoldingNoListedPermissionIsRefusedBeforeAnInvalidBodyIsBoundAsync` | Fact | A user holding no listed permission is refused before an invalid body is bound. |
-| `AUserHoldingAnyListedPermissionPassesAndOnlyThenIsTheBodyCheckedAsync`  | Fact | A user holding any listed permission passes and only then is the body checked.  |
-| `AnAnonymousRequestStaysUnauthorisedAndReadsNoPermissionsAsync`          | Fact | An anonymous request stays unauthorised and reads no permissions.               |
-| `TheLandlordGateAdmitsALandlordAndRefusesEveryoneElseAsync`              | Fact | The landlord gate admits a landlord and refuses everyone else.                  |
-| `CombinedGatesNeedEveryRequirementAndReadThePermissionsOnceAsync`        | Fact | Combined gates need every requirement and read the permissions once.            |
-| `AUserInNoTenantIsRefusedWhateverItsRoleHoldsAsync` | Fact | A user in no tenant is refused by the permission and landlord gates before anything is bound, whatever its role holds. |
-| `AnUnreadablePermissionStoreNeverOpensTheGateAsync`                      | Fact | An unreadable permission store never opens the gate.                            |
-| `AnEmptyPermissionListIsRefusedWhenTheEndpointIsDeclared`                | Fact | An empty permission list is refused when the endpoint is declared.              |
+| Test                                                                     | Kind | Verifies                                                                                                               |
+|--------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------|
+| `AUserHoldingNoListedPermissionIsRefusedBeforeAnInvalidBodyIsBoundAsync` | Fact | A user holding no listed permission is refused before an invalid body is bound.                                        |
+| `AUserHoldingAnyListedPermissionPassesAndOnlyThenIsTheBodyCheckedAsync`  | Fact | A user holding any listed permission passes and only then is the body checked.                                         |
+| `AnAnonymousRequestStaysUnauthorisedAndReadsNoPermissionsAsync`          | Fact | An anonymous request stays unauthorised and reads no permissions.                                                      |
+| `TheLandlordGateAdmitsALandlordAndRefusesEveryoneElseAsync`              | Fact | The landlord gate admits a landlord and refuses everyone else.                                                         |
+| `CombinedGatesNeedEveryRequirementAndReadThePermissionsOnceAsync`        | Fact | Combined gates need every requirement and read the permissions once.                                                   |
+| `AUserInNoTenantIsRefusedWhateverItsRoleHoldsAsync`                      | Fact | A user in no tenant is refused by the permission and landlord gates before anything is bound, whatever its role holds. |
+| `AnUnreadablePermissionStoreNeverOpensTheGateAsync`                      | Fact | An unreadable permission store never opens the gate.                                                                   |
+| `AnEmptyPermissionListIsRefusedWhenTheEndpointIsDeclared`                | Fact | An empty permission list is refused when the endpoint is declared.                                                     |
 
 ### MissingRowEndpointExtensionsTests
 
@@ -1165,15 +1168,15 @@ Category: Unit.
 
 `Jube.Test.Mocks.MockEndpointsGoldenTests` — 7 tests. Category: Unit.
 
-| Test                                                  | Kind   | Verifies                                                      |
-|-------------------------------------------------------|--------|---------------------------------------------------------------|
-| `ResponseIsByteIdenticalToTheLegacyControllerAsync`   | Theory | Response is byte identical to the legacy controller.          |
-| `EveryCaseHasAGoldenAndNothingElse`                   | Fact   | Every case has a golden and nothing else.                     |
-| `HttpAdaptationRoutesAndVerbsAreExactlyTheLegacyOnes` | Fact   | Http adaptation routes and verbs are exactly the legacy ones. |
-| `MfaIsASinglePostRoute`                               | Fact   | Mfa is a single post route.                                   |
-| `TheMockBankIsTwoPostRoutes`                          | Fact   | The mock bank is two post routes, release and refuse.         |
-| `TheMockBankAcceptsWithAFixedBodyThatEchoesNothingAsync` | Theory | The mock bank accepts with a fixed body that echoes nothing. |
-| `EveryMockEndpointIsExplicitlyAnonymous`              | Fact   | Every mock endpoint is explicitly anonymous.                  |
+| Test                                                     | Kind   | Verifies                                                      |
+|----------------------------------------------------------|--------|---------------------------------------------------------------|
+| `ResponseIsByteIdenticalToTheLegacyControllerAsync`      | Theory | Response is byte identical to the legacy controller.          |
+| `EveryCaseHasAGoldenAndNothingElse`                      | Fact   | Every case has a golden and nothing else.                     |
+| `HttpAdaptationRoutesAndVerbsAreExactlyTheLegacyOnes`    | Fact   | Http adaptation routes and verbs are exactly the legacy ones. |
+| `MfaIsASinglePostRoute`                                  | Fact   | Mfa is a single post route.                                   |
+| `TheMockBankIsTwoPostRoutes`                             | Fact   | The mock bank is two post routes, release and refuse.         |
+| `TheMockBankAcceptsWithAFixedBodyThatEchoesNothingAsync` | Theory | The mock bank accepts with a fixed body that echoes nothing.  |
+| `EveryMockEndpointIsExplicitlyAnonymous`                 | Fact   | Every mock endpoint is explicitly anonymous.                  |
 
 ## Network golden
 
@@ -1231,38 +1234,38 @@ Category: Unit.
 
 `Jube.Test.Validations.SanctionSearchRequestDtoValidatorTests` — 5 tests. Category: Unit.
 
-| Test                                             | Kind   | Verifies                                                                      |
-|--------------------------------------------------|--------|-------------------------------------------------------------------------------|
-| `ARequestWithoutTheMatchingOptionsIsValid`       | Fact   | A search without the matching options is accepted.                            |
-| `TheMatchingOptionsOfASanctionCheckAreValid`     | Theory | The values a sanction check allows, and empty values, are accepted.           |
-| `AnUndefinedMatchAlgorithmIsRefused`             | Theory | A match algorithm other than 1, 2 or 3 is refused.                            |
-| `AMinimumSimilarityOutsideZeroToOneIsRefused`    | Theory | A minimum similarity that is not a finite number from 0 to 1 is refused.      |
-| `ATransliterateThatIsNotTrueOrFalseIsRefused`    | Theory | A transliterate value other than true or false is refused.                    |
+| Test                                          | Kind   | Verifies                                                                 |
+|-----------------------------------------------|--------|--------------------------------------------------------------------------|
+| `ARequestWithoutTheMatchingOptionsIsValid`    | Fact   | A search without the matching options is accepted.                       |
+| `TheMatchingOptionsOfASanctionCheckAreValid`  | Theory | The values a sanction check allows, and empty values, are accepted.      |
+| `AnUndefinedMatchAlgorithmIsRefused`          | Theory | A match algorithm other than 1, 2 or 3 is refused.                       |
+| `AMinimumSimilarityOutsideZeroToOneIsRefused` | Theory | A minimum similarity that is not a finite number from 0 to 1 is refused. |
+| `ATransliterateThatIsNotTrueOrFalseIsRefused` | Theory | A transliterate value other than true or false is refused.               |
 
 ### ArchiveKeyReindexFieldRequestDtoValidatorTests
 
 `Jube.Test.Validations.ArchiveKeyReindexFieldRequestDtoValidatorTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AKnownKindWithAGuidIsValid` | Theory | A known kind of field with a guid is valid. |
-| `AnUnknownKindIsRefusedWithItsErrorCode` | Fact | An unknown kind is refused with its error code. |
-| `AnEmptyGuidIsRefusedWithItsErrorCode` | Fact | An empty guid is refused with its error code. |
+| Test                                     | Kind   | Verifies                                        |
+|------------------------------------------|--------|-------------------------------------------------|
+| `AKnownKindWithAGuidIsValid`             | Theory | A known kind of field with a guid is valid.     |
+| `AnUnknownKindIsRefusedWithItsErrorCode` | Fact   | An unknown kind is refused with its error code. |
+| `AnEmptyGuidIsRefusedWithItsErrorCode`   | Fact   | An empty guid is refused with its error code.   |
 
 ### CitationAddressTests
 
 `Jube.Test.Validations.CitationAddressTests` — 8 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AnAbsoluteWebAddressWithAHostIsAccepted` | Theory | An absolute http or https address with a host is accepted. |
-| `ANullEmptyOrBlankAddressIsRefused` | Theory | A null, empty or blank address is refused. |
-| `AnySchemeOtherThanHttpOrHttpsIsRefused` | Theory | Script, data, file, ftp and mail addresses are refused. |
-| `AnAddressThatIsNotAbsoluteIsRefused` | Theory | A host without a scheme, a relative path and a scheme-relative address are refused. |
-| `AnAddressCarryingCredentialsIsRefused` | Theory | An address with a user name or password in it is refused. |
-| `AnAddressWithWhitespaceControlOrMarkupCharactersIsRefused` | Theory | An address with whitespace, control characters, angle brackets, quotes, back ticks or back slashes is refused. |
-| `AnAddressOfExactlyTheMaximumLengthIsAcceptedAndOneCharacterMoreIsRefused` | Fact | An address of exactly the maximum length is accepted and one character more is refused. |
-| `TheLimitsAreTheDocumentedOnes` | Fact | The address, title and per-research limits are 2000, 300 and 10. |
+| Test                                                                       | Kind   | Verifies                                                                                                       |
+|----------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------|
+| `AnAbsoluteWebAddressWithAHostIsAccepted`                                  | Theory | An absolute http or https address with a host is accepted.                                                     |
+| `ANullEmptyOrBlankAddressIsRefused`                                        | Theory | A null, empty or blank address is refused.                                                                     |
+| `AnySchemeOtherThanHttpOrHttpsIsRefused`                                   | Theory | Script, data, file, ftp and mail addresses are refused.                                                        |
+| `AnAddressThatIsNotAbsoluteIsRefused`                                      | Theory | A host without a scheme, a relative path and a scheme-relative address are refused.                            |
+| `AnAddressCarryingCredentialsIsRefused`                                    | Theory | An address with a user name or password in it is refused.                                                      |
+| `AnAddressWithWhitespaceControlOrMarkupCharactersIsRefused`                | Theory | An address with whitespace, control characters, angle brackets, quotes, back ticks or back slashes is refused. |
+| `AnAddressOfExactlyTheMaximumLengthIsAcceptedAndOneCharacterMoreIsRefused` | Fact   | An address of exactly the maximum length is accepted and one character more is refused.                        |
+| `TheLimitsAreTheDocumentedOnes`                                            | Fact   | The address, title and per-research limits are 2000, 300 and 10.                                               |
 
 ### EntityAnalysisModelActivationRuleOverrideDtoValidatorTests
 
@@ -1300,7 +1303,8 @@ Collection: Database.
 
 ### EntityAnalysisModelRequestXPathDtoValidatorPayloadFormatTests
 
-`Jube.Test.Validations.EntityAnalysisModelRequestXPathDtoValidatorPayloadFormatTests` — 7 tests. Category: Service. Collection: Database.
+`Jube.Test.Validations.EntityAnalysisModelRequestXPathDtoValidatorPayloadFormatTests` — 7 tests. Category: Service.
+Collection: Database.
 
 | Test                                                                         | Kind   | Verifies                                                                                |
 |------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------|
@@ -1417,24 +1421,24 @@ Collection: Database.
 
 `Jube.Test.Waf.WafMiddlewareTests` — 6 tests. Category: Unit.
 
-| Test                                                                   | Kind | Verifies                                                                      |
-|------------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
-| `AJsonBodyAttackIsBlockedWithForbiddenAndDoesNotReachTheEndpointAsync` | Fact | A json body attack is blocked with forbidden and does not reach the endpoint. |
-| `ABenignJsonBodyReachesTheEndpointWithTheBodyStillReadableAsync`       | Fact | A benign json body reaches the endpoint with the body still readable.         |
-| `WhenDisabledAnAttackPassesThroughAsync`                               | Fact | When disabled an attack passes through.                                       |
-| `AQueryStringAttackIsBlockedAsync`                                     | Fact | A query string attack is blocked.                                             |
-| `APathTraversalAttackIsBlockedAsync`                                   | Fact | A path traversal attack is blocked.                                           |
-| `ACaseUpdateCarryingTemplateBracesInItsArchiveJsonPassesButNoOtherFieldOrRouteDoesAsync`   | Fact | A case update carrying template braces in its archive json passes but no other field or route does. |
+| Test                                                                                     | Kind | Verifies                                                                                            |
+|------------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------|
+| `AJsonBodyAttackIsBlockedWithForbiddenAndDoesNotReachTheEndpointAsync`                   | Fact | A json body attack is blocked with forbidden and does not reach the endpoint.                       |
+| `ABenignJsonBodyReachesTheEndpointWithTheBodyStillReadableAsync`                         | Fact | A benign json body reaches the endpoint with the body still readable.                               |
+| `WhenDisabledAnAttackPassesThroughAsync`                                                 | Fact | When disabled an attack passes through.                                                             |
+| `AQueryStringAttackIsBlockedAsync`                                                       | Fact | A query string attack is blocked.                                                                   |
+| `APathTraversalAttackIsBlockedAsync`                                                     | Fact | A path traversal attack is blocked.                                                                 |
+| `ACaseUpdateCarryingTemplateBracesInItsArchiveJsonPassesButNoOtherFieldOrRouteDoesAsync` | Fact | A case update carrying template braces in its archive json passes but no other field or route does. |
 
 ### WafProcessDocumentTests
 
 `Jube.Test.Waf.WafProcessDocumentTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                  | Kind   | Verifies                                                                                                                    |
+|-----------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------|
 | `EveryLibraryDocumentSentAsJsonTripsNoSeededSignatureWithNoException` | Theory | Every library document sent as JSON to the upload, dry run and backtest routes trips no seeded signature with no exception. |
-| `ADocumentInTheEarlierExpressionFormIsRefusedByTheTemplateSignature` | Theory | A document holding the earlier expression form is refused by the template signature. |
-| `ARunOfAStoredVersionCarriesNothingTheFirewallRefuses` | Theory | A run of a stored version carries nothing the firewall refuses. |
+| `ADocumentInTheEarlierExpressionFormIsRefusedByTheTemplateSignature`  | Theory | A document holding the earlier expression form is refused by the template signature.                                        |
+| `ARunOfAStoredVersionCarriesNothingTheFirewallRefuses`                | Theory | A run of a stored version carries nothing the firewall refuses.                                                             |
 
 ### WafRegistryAndTimeoutTests
 
@@ -1486,35 +1490,35 @@ Collection: Database.
 
 `Jube.Test.Code.ClientShellPathTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                             | Kind   | Verifies                                                                                                                                                                 |
+|--------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `APathWithAnApiSegmentAfterDecodingIsRecognised` | Theory | A path with an api segment once percent-decoded, trimmed of blanks and dots and stripped of a path parameter is recognised, whatever separator or encoding disguises it. |
-| `AClientRouteIsNotRecognised` | Theory | Client routes, including ones whose segments merely begin with api, are not recognised. |
-| `APathThatKeepsDecodingIsTreatedAsAnApiPath` | Fact | A path still changing after the last decoding pass is treated as an api path. |
+| `AClientRouteIsNotRecognised`                    | Theory | Client routes, including ones whose segments merely begin with api, are not recognised.                                                                                  |
+| `APathThatKeepsDecodingIsTreatedAsAnApiPath`     | Fact   | A path still changing after the last decoding pass is treated as an api path.                                                                                            |
 
 ### ClientRouteTableTests
 
 `Jube.Test.Code.ClientRouteTableTests` — 6 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `APathOfAClientRouteMatches` | Theory | The root, literal routes, a trailing slash, another letter case and a parameter segment that satisfies its pattern match the route table. |
-| `APathThatIsNotAClientRouteDoesNotMatch` | Theory | An empty or relative path, an unknown path, a parameter that fails its pattern, an extra or missing segment and an empty segment do not match. |
-| `ARouteTheTableCannotMatchAsSingleSegmentsIsRefused` | Theory | A catch-all, a repeatable or optional parameter, an empty segment, a relative path or a literal with pattern characters is refused when the table is parsed. |
-| `AWebRootWithoutAManifestAnswersNoPathAsAClientRoute` | Fact | A web root without client-routes.json matches no path, so the server answers every non-api path 404. |
-| `AManifestInTheWebRootIsReadAsTheRouteTable` | Fact | The client-routes.json of the web root is read as the route table. |
-| `TheManifestOfTheRouterParsesAndServesItsDeepLinks` | Fact | The manifest generated from the Vue router parses and matches its deep links, and not an unknown path. |
+| Test                                                  | Kind   | Verifies                                                                                                                                                     |
+|-------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `APathOfAClientRouteMatches`                          | Theory | The root, literal routes, a trailing slash, another letter case and a parameter segment that satisfies its pattern match the route table.                    |
+| `APathThatIsNotAClientRouteDoesNotMatch`              | Theory | An empty or relative path, an unknown path, a parameter that fails its pattern, an extra or missing segment and an empty segment do not match.               |
+| `ARouteTheTableCannotMatchAsSingleSegmentsIsRefused`  | Theory | A catch-all, a repeatable or optional parameter, an empty segment, a relative path or a literal with pattern characters is refused when the table is parsed. |
+| `AWebRootWithoutAManifestAnswersNoPathAsAClientRoute` | Fact   | A web root without client-routes.json matches no path, so the server answers every non-api path 404.                                                         |
+| `AManifestInTheWebRootIsReadAsTheRouteTable`          | Fact   | The client-routes.json of the web root is read as the route table.                                                                                           |
+| `TheManifestOfTheRouterParsesAndServesItsDeepLinks`   | Fact   | The manifest generated from the Vue router parses and matches its deep links, and not an unknown path.                                                       |
 
 ### AllowedHostListTests
 
 `Jube.Test.Code.AllowedHostListTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `NoValueMeansTheMachineItselfOnly` | Theory | An absent, empty or separator-only value allows localhost, 127.0.0.1 and [::1] only. |
-| `AListIsSplitOnSemicolonsAndCommasTrimmedAndDeduplicated` | Fact | A list is split on semicolons and commas, trimmed, and deduplicated without regard to case. |
-| `AnExplicitWildcardIsKeptAsTheOperatorsChoice` | Fact | An explicit * is kept. |
-| `TheDynamicEnvironmentDefaultIsTheMachineItself` | Fact | The AllowedHosts default of the dynamic environment parses to the machine's own names. |
+| Test                                                      | Kind   | Verifies                                                                                    |
+|-----------------------------------------------------------|--------|---------------------------------------------------------------------------------------------|
+| `NoValueMeansTheMachineItselfOnly`                        | Theory | An absent, empty or separator-only value allows localhost, 127.0.0.1 and [::1] only.        |
+| `AListIsSplitOnSemicolonsAndCommasTrimmedAndDeduplicated` | Fact   | A list is split on semicolons and commas, trimmed, and deduplicated without regard to case. |
+| `AnExplicitWildcardIsKeptAsTheOperatorsChoice`            | Fact   | An explicit * is kept.                                                                      |
+| `TheDynamicEnvironmentDefaultIsTheMachineItself`          | Fact   | The AllowedHosts default of the dynamic environment parses to the machine's own names.      |
 
 ### ClientAssetStoreTests
 
@@ -1530,30 +1534,30 @@ Collection: Database.
 | `ABadOrUnknownRequestIsNeverServedAsync`                                         | Theory | A path with traversal or illegal characters, a malformed or empty build identifier, and a build that was never published all return nothing.                                                                           |
 | `AMissingBuildIdPublishesNothingAndDoesNotThrowAsync`                            | Fact   | Publishing from a web root with no build identifier file writes nothing to the cache and raises no error.                                                                                                              |
 | `OnlyContentHashedNamesAreTreatedAsImmutable`                                    | Theory | Only file names carrying a content hash are recognised as immutable; plain names such as an image or the favicon are not.                                                                                              |
-| `OnlyTheNewestTwoBuildsAreKeptAndTheOldestOnesFilesGoWithItAsync` | Fact | Only the newest two builds are kept and the oldest ones files go with it. |
-| `BuildsPublishedBeforeTheIndexExistedAreFoundAndRetiredLikeAnyOtherAsync` | Fact | Builds that predate the index are found by a key scan on the first publish after the upgrade and retired, newest two kept. |
+| `OnlyTheNewestTwoBuildsAreKeptAndTheOldestOnesFilesGoWithItAsync`                | Fact   | Only the newest two builds are kept and the oldest ones files go with it.                                                                                                                                              |
+| `BuildsPublishedBeforeTheIndexExistedAreFoundAndRetiredLikeAnyOtherAsync`        | Fact   | Builds that predate the index are found by a key scan on the first publish after the upgrade and retired, newest two kept.                                                                                             |
 
 ### ClientBuildAssetMiddlewareTests
 
 `Jube.Test.Code.ClientBuildAssetMiddlewareTests` — 7 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test                                                          | Kind   | Verifies                                                                                                                                                                                      |
-|---------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ATabOnAnOlderBuildGetsThatBuildsFileFromTheStoreAsync`       | Fact   | A request whose build cookie names an older build is answered from the store with that build's file, the right content type and a no-cache header, without reaching the rest of the pipeline. |
-| `ATabOnThisReplicasOwnBuildIsLeftToTheNormalStaticFilesAsync` | Fact   | A request whose build cookie matches the replica's own build is passed on to the normal static file handling.                                                                                 |
-| `ARequestWithNoBuildCookieIsLeftToTheNormalStaticFilesAsync`  | Fact   | A request carrying no build cookie is passed on to the normal static file handling.                                                                                                           |
-| `AFileTheOlderBuildNeverHadFallsThroughToThisReplicaAsync`    | Fact   | A request from an older build for a file that build never published is passed on to the replica rather than refused.                                                                          |
-| `ApiCallsAndWritesAreNeverServedFromTheStoreAsync`            | Theory | API paths and non-read methods are always passed on, even when the build cookie names an older build.                                                                                         |
-| `ABadCookieIsIgnoredAsync`                                    | Fact   | A build cookie that is not a valid build identifier is ignored and the request is passed on.                                                                                                  |
-| `WhileThePlatformIsHeldAnOlderBuildIsLeftToTheNormalStaticFilesAndTheStoreIsNotReadAsync` | Fact | While the platform is held a request from an older build is passed on to the normal static files and the shared store is not read. |
+| Test                                                                                      | Kind   | Verifies                                                                                                                                                                                      |
+|-------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ATabOnAnOlderBuildGetsThatBuildsFileFromTheStoreAsync`                                   | Fact   | A request whose build cookie names an older build is answered from the store with that build's file, the right content type and a no-cache header, without reaching the rest of the pipeline. |
+| `ATabOnThisReplicasOwnBuildIsLeftToTheNormalStaticFilesAsync`                             | Fact   | A request whose build cookie matches the replica's own build is passed on to the normal static file handling.                                                                                 |
+| `ARequestWithNoBuildCookieIsLeftToTheNormalStaticFilesAsync`                              | Fact   | A request carrying no build cookie is passed on to the normal static file handling.                                                                                                           |
+| `AFileTheOlderBuildNeverHadFallsThroughToThisReplicaAsync`                                | Fact   | A request from an older build for a file that build never published is passed on to the replica rather than refused.                                                                          |
+| `ApiCallsAndWritesAreNeverServedFromTheStoreAsync`                                        | Theory | API paths and non-read methods are always passed on, even when the build cookie names an older build.                                                                                         |
+| `ABadCookieIsIgnoredAsync`                                                                | Fact   | A build cookie that is not a valid build identifier is ignored and the request is passed on.                                                                                                  |
+| `WhileThePlatformIsHeldAnOlderBuildIsLeftToTheNormalStaticFilesAndTheStoreIsNotReadAsync` | Fact   | While the platform is held a request from an older build is passed on to the normal static files and the shared store is not read.                                                            |
 
 ### SvirfdVendoredSourceConventionTests
 
 `Jube.Test.Convention.SvirfdVendoredSourceConventionTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `NoProjectReferencesTheSvirfdPackage` | Fact | No project references the Svirfd package, so the vendored source is the only copy. |
+| Test                                                                | Kind | Verifies                                                                                             |
+|---------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------|
+| `NoProjectReferencesTheSvirfdPackage`                               | Fact | No project references the Svirfd package, so the vendored source is the only copy.                   |
 | `TheLibraryIsCompiledIntoTheSvirfdProjectUnderItsOwnProductVersion` | Fact | The library is compiled into Jube.Svirfd under its own product version with its data files embedded. |
 
 ### TokenNameEscapeConventionTests
@@ -1570,43 +1574,43 @@ Collection: Database.
 
 `Jube.Test.Code.ClientPrecompressedAssetMiddlewareTests` — 15 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `TheBestAcceptedVariantIsServedAndDecodesToTheOriginalAsync` | Theory | For each Accept-Encoding offer the best accepted precompressed variant is sent with that Content-Encoding, a text/javascript content type and an exact Content-Length, and decodes back to the original bundle. |
-| `TheBrotliVariantIsSmallerThanTheGzipVariantAndBothAreSmallerThanTheSourceAsync` | Fact | The stored brotli variant is smaller than the stored gzip variant and both are much smaller than the source. |
-| `AHashedAssetIsImmutableAndEveryResponseVariesOnAcceptEncodingAsync` | Fact | A hashed asset keeps the one year immutable cache control and carries Vary Accept-Encoding, an ETag and a Last-Modified. |
-| `OnlyAssetsAreCompressedOnceSoOtherFilesAreServedByTheNormalPathAsync` | Fact | Only script, style and similar text files under assets are precompressed; fonts already compressed and files outside assets are left to the normal static files. |
-| `AClientThatAcceptsNeitherVariantGetsTheOriginalBytesAsync` | Theory | A client sending no Accept-Encoding, identity, deflate or refusing both with q=0 receives the original uncompressed bytes. |
-| `ARepeatedRequestHasTheSameBytesAndValidatorBecauseNothingIsRecompressedAsync` | Fact | Two requests for the bundle return identical bytes and the same ETag with a known Content-Length, since the variant is compressed once. |
-| `EachEncodingHasItsOwnValidatorAsync` | Fact | The brotli and gzip variants of one file carry different ETags. |
-| `AMatchingEntityTagGetsANotModifiedWithNoBodyAsync` | Fact | A request whose If-None-Match matches the variant ETag gets 304 with no body and the ETag and cache headers. |
-| `AnEntityTagFromAnotherEncodingDoesNotMatchAsync` | Fact | An ETag belonging to the gzip variant does not produce a 304 for a brotli request. |
-| `ANotModifiedSinceTheLastModifiedGetsANotModifiedAsync` | Fact | A request whose If-Modified-Since is the file's Last-Modified gets 304. |
-| `AHeadRequestCarriesTheHeadersAndNoBodyAsync` | Fact | A HEAD request returns the encoding and length headers and no body. |
-| `ARangeRequestIsLeftToTheNormalStaticFilesAsync` | Fact | A request with a Range header is passed to the normal static files and answered 206 uncompressed. |
-| `AVariantThatIsNotReadyFallsBackToDynamicCompressionOfTheOriginalAsync` | Fact | Before the background compression has produced a variant, the file is served by the existing dynamic compressor and still decodes to the original, with the static file's own validator rather than a precompressed one. |
-| `WhenCompressionIsConfiguredOffNothingIsPrecompressedAndTheOriginalIsServedAsync` | Fact | With HTTP compression configured off no variant is produced or served. |
-| `ApiResponsesAreStillCompressedDynamicallyAsync` | Fact | An API response is still compressed on the fly by the response compression middleware, with no precompressed validator. |
+| Test                                                                              | Kind   | Verifies                                                                                                                                                                                                                 |
+|-----------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheBestAcceptedVariantIsServedAndDecodesToTheOriginalAsync`                      | Theory | For each Accept-Encoding offer the best accepted precompressed variant is sent with that Content-Encoding, a text/javascript content type and an exact Content-Length, and decodes back to the original bundle.          |
+| `TheBrotliVariantIsSmallerThanTheGzipVariantAndBothAreSmallerThanTheSourceAsync`  | Fact   | The stored brotli variant is smaller than the stored gzip variant and both are much smaller than the source.                                                                                                             |
+| `AHashedAssetIsImmutableAndEveryResponseVariesOnAcceptEncodingAsync`              | Fact   | A hashed asset keeps the one year immutable cache control and carries Vary Accept-Encoding, an ETag and a Last-Modified.                                                                                                 |
+| `OnlyAssetsAreCompressedOnceSoOtherFilesAreServedByTheNormalPathAsync`            | Fact   | Only script, style and similar text files under assets are precompressed; fonts already compressed and files outside assets are left to the normal static files.                                                         |
+| `AClientThatAcceptsNeitherVariantGetsTheOriginalBytesAsync`                       | Theory | A client sending no Accept-Encoding, identity, deflate or refusing both with q=0 receives the original uncompressed bytes.                                                                                               |
+| `ARepeatedRequestHasTheSameBytesAndValidatorBecauseNothingIsRecompressedAsync`    | Fact   | Two requests for the bundle return identical bytes and the same ETag with a known Content-Length, since the variant is compressed once.                                                                                  |
+| `EachEncodingHasItsOwnValidatorAsync`                                             | Fact   | The brotli and gzip variants of one file carry different ETags.                                                                                                                                                          |
+| `AMatchingEntityTagGetsANotModifiedWithNoBodyAsync`                               | Fact   | A request whose If-None-Match matches the variant ETag gets 304 with no body and the ETag and cache headers.                                                                                                             |
+| `AnEntityTagFromAnotherEncodingDoesNotMatchAsync`                                 | Fact   | An ETag belonging to the gzip variant does not produce a 304 for a brotli request.                                                                                                                                       |
+| `ANotModifiedSinceTheLastModifiedGetsANotModifiedAsync`                           | Fact   | A request whose If-Modified-Since is the file's Last-Modified gets 304.                                                                                                                                                  |
+| `AHeadRequestCarriesTheHeadersAndNoBodyAsync`                                     | Fact   | A HEAD request returns the encoding and length headers and no body.                                                                                                                                                      |
+| `ARangeRequestIsLeftToTheNormalStaticFilesAsync`                                  | Fact   | A request with a Range header is passed to the normal static files and answered 206 uncompressed.                                                                                                                        |
+| `AVariantThatIsNotReadyFallsBackToDynamicCompressionOfTheOriginalAsync`           | Fact   | Before the background compression has produced a variant, the file is served by the existing dynamic compressor and still decodes to the original, with the static file's own validator rather than a precompressed one. |
+| `WhenCompressionIsConfiguredOffNothingIsPrecompressedAndTheOriginalIsServedAsync` | Fact   | With HTTP compression configured off no variant is produced or served.                                                                                                                                                   |
+| `ApiResponsesAreStillCompressedDynamicallyAsync`                                  | Fact   | An API response is still compressed on the fly by the response compression middleware, with no precompressed validator.                                                                                                  |
 
 ### SubscriptionStreamShutdownConventionTests
 
 `Jube.Test.Convention.SubscriptionStreamShutdownConventionTests` — 1 test. Category: Convention.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                                         | Kind | Verifies                                                                                                                            |
+|--------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `EveryStreamHeldOpenForASubscriberEndsWhenTheHostIsStopping` | Fact | Every server sent event stream held open for a subscriber links the host stopping signal, so an open tab does not hold up shutdown. |
 
 ### FirstLoadConventionTests
 
 `Jube.Test.Convention.FirstLoadConventionTests` — 5 tests. Category: Convention.
 
-| Test                                                                       | Kind | Verifies                                                                                                                                                         |
-|----------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `TheBuildIdentifierIsReadFromDiskOnceHoweverManyRequestsAskForIt`          | Fact | Reading the build identifier fifty times through one file provider looks the file up a single time, so the page shell never touches the disk to find its build.   |
-| `PublishingTheBuildToTheSharedStoreRunsOffTheStartupThread`                | Fact | The job that copies the static files into the shared store hands the work to a background task and returns at once, so startup does not wait for it.            |
-| `TheBuildAssetMiddlewareDoesNoFileWorkOfItsOwnOnTheRequestPath`            | Fact | The middleware that serves an older build's files reads from the store only and contains no file system calls of its own.                                          |
-| `TheBrowserBundleStaysOneFileThatIsNotPreloadedChunkByChunk`               | Fact | The client build configuration keeps the single self contained bundle and turns off chunk preloading, so a browser never holds chunks from two different builds.   |
-| `TheTableAnalyserRunsOnceAfterTheMigrationsAndNeverFromARequestHandler`    | Fact | The only caller of the unanalysed table analyser in the application is the startup migration step, never an endpoint or middleware.                                |
+| Test                                                                    | Kind | Verifies                                                                                                                                                         |
+|-------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheBuildIdentifierIsReadFromDiskOnceHoweverManyRequestsAskForIt`       | Fact | Reading the build identifier fifty times through one file provider looks the file up a single time, so the page shell never touches the disk to find its build.  |
+| `PublishingTheBuildToTheSharedStoreRunsOffTheStartupThread`             | Fact | The job that copies the static files into the shared store hands the work to a background task and returns at once, so startup does not wait for it.             |
+| `TheBuildAssetMiddlewareDoesNoFileWorkOfItsOwnOnTheRequestPath`         | Fact | The middleware that serves an older build's files reads from the store only and contains no file system calls of its own.                                        |
+| `TheBrowserBundleStaysOneFileThatIsNotPreloadedChunkByChunk`            | Fact | The client build configuration keeps the single self contained bundle and turns off chunk preloading, so a browser never holds chunks from two different builds. |
+| `TheTableAnalyserRunsOnceAfterTheMigrationsAndNeverFromARequestHandler` | Fact | The only caller of the unanalysed table analyser in the application is the startup migration step, never an endpoint or middleware.                              |
 
 ## Svirfd
 
@@ -1726,14 +1730,14 @@ settings, cache, circuit and narrative.
 
 `Jube.Test.Svirfd.SvirfdStartupTests` — 6 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ADisabledIndexIsNeitherStartedNorWaitedForAsync` | Fact | With the IP intelligence index disabled no job is registered and the start is not held. |
-| `WithoutWaitForReadyTheStartIsNotHeldAsync` | Fact | Without SvirfdWaitForReady the start is not held for the index. |
-| `WithWaitForReadyTheStartIsHeldUntilTheIndexHasLoadedAsync` | Fact | With SvirfdWaitForReady the start is held until the index has loaded. |
-| `AnIndexThatDoesNotLoadInTimeLetsTheStartGoOnWithAWarnAsync` | Fact | An index that does not load within SvirfdStartupWait lets the start go on with a warn. |
-| `AStopSignalEndsTheWaitWithoutAnErrorAsync` | Fact | A stop signal ends the wait at once without a warn or an error. |
-| `ALoadThatFailsReleasesTheStartAsync` | Fact | A load that fails releases the start rather than holding it for the whole wait. |
+| Test                                                         | Kind | Verifies                                                                                |
+|--------------------------------------------------------------|------|-----------------------------------------------------------------------------------------|
+| `ADisabledIndexIsNeitherStartedNorWaitedForAsync`            | Fact | With the IP intelligence index disabled no job is registered and the start is not held. |
+| `WithoutWaitForReadyTheStartIsNotHeldAsync`                  | Fact | Without SvirfdWaitForReady the start is not held for the index.                         |
+| `WithWaitForReadyTheStartIsHeldUntilTheIndexHasLoadedAsync`  | Fact | With SvirfdWaitForReady the start is held until the index has loaded.                   |
+| `AnIndexThatDoesNotLoadInTimeLetsTheStartGoOnWithAWarnAsync` | Fact | An index that does not load within SvirfdStartupWait lets the start go on with a warn.  |
+| `AStopSignalEndsTheWaitWithoutAnErrorAsync`                  | Fact | A stop signal ends the wait at once without a warn or an error.                         |
+| `ALoadThatFailsReleasesTheStartAsync`                        | Fact | A load that fails releases the start rather than holding it for the whole wait.         |
 
 ### SvirfdSupportTests
 
@@ -1788,201 +1792,201 @@ settings, cache, circuit and narrative.
 
 `Jube.Test.App.CaseNarrativeRefreshQueueTests` — 1 test. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                             | Kind | Verifies                                                                      |
+|------------------------------------------------------------------|------|-------------------------------------------------------------------------------|
 | `ARejectionBecauseTheQueueIsFullLeavesAWarnAndADuplicateDoesNot` | Fact | A rejection because the queue is full leaves a warn and a duplicate does not. |
 
 ### DynamicEnvironmentNumberTests
 
 `Jube.Test.DynamicEnvironment.DynamicEnvironmentNumberTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AValidNumberIsReadWithoutAWarn` | Fact | A valid number is read without a warn. |
+| Test                                                       | Kind   | Verifies                                                               |
+|------------------------------------------------------------|--------|------------------------------------------------------------------------|
+| `AValidNumberIsReadWithoutAWarn`                           | Fact   | A valid number is read without a warn.                                 |
 | `ABadNumberFallsBackToTheDefaultWithAWarnNamingTheSetting` | Theory | A bad number falls back to the default with a warn naming the setting. |
 
 ### RemovedEnableCallbackSettingTests
 
 `Jube.Test.DynamicEnvironment.RemovedEnableCallbackSettingTests` — 3 tests. Category: Convention.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheApplicationHasNoDefaultForEnableCallback` | Fact | The application has no default for enable callback. |
-| `NoDeploymentFileSetsEnableCallback` | Theory | No deployment file sets enable callback. |
-| `NoSourceFileReadsEnableCallback` | Fact | No source file reads enable callback. |
+| Test                                          | Kind   | Verifies                                            |
+|-----------------------------------------------|--------|-----------------------------------------------------|
+| `TheApplicationHasNoDefaultForEnableCallback` | Fact   | The application has no default for enable callback. |
+| `NoDeploymentFileSetsEnableCallback`          | Theory | No deployment file sets enable callback.            |
+| `NoSourceFileReadsEnableCallback`             | Fact   | No source file reads enable callback.               |
 
 ### DynamicEnvironmentRefreshTests
 
 `Jube.Test.DynamicEnvironment.DynamicEnvironmentRefreshTests` — 9 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AnOverrideIsAppliedAndReportedAsAnOverrideAsync` | Fact | An override is applied and reported as an override. |
-| `ClearingAnOverrideRevertsToTheEnvironmentValue` | Fact | Clearing an override reverts to the environment value. |
-| `AnInvalidOverrideRejectsTheWholeCandidate` | Fact | An invalid override rejects the whole candidate. |
-| `AnUnknownKeyIsIgnoredAndNeverReported` | Fact | An unknown key is ignored and never reported. |
-| `ATokenIsReResolvedEachTimeAndTheReportKeepsTheToken` | Fact | Atoken is re resolved each time and the report keeps the token. |
+| Test                                                                      | Kind | Verifies                                                                              |
+|---------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------|
+| `AnOverrideIsAppliedAndReportedAsAnOverride`                              | Fact | An override is applied and reported as an override.                                   |
+| `ClearingAnOverrideRevertsToTheEnvironmentValue`                          | Fact | Clearing an override reverts to the environment value.                                |
+| `AnInvalidOverrideRejectsTheWholeCandidate`                               | Fact | An invalid override rejects the whole candidate.                                      |
+| `AnUnknownKeyIsIgnoredAndNeverReported`                                   | Fact | An unknown key is ignored and never reported.                                         |
+| `ATokenIsReResolvedEachTimeAndTheReportKeepsTheToken`                     | Fact | Atoken is re resolved each time and the report keeps the token.                       |
 | `EveryKeyIsReportedWithItsValueBeforeTokenSubstitutionAndNothingIsMasked` | Fact | Every key is reported with its value before token substitution and nothing is masked. |
-| `AChangedConnectionStringAndOtherKeysAreAppliedInOneSwap` | Fact | Achanged connection string and other keys are applied in one swap. |
-| `ApplyingTheSameOverridesAgainChangesNothing` | Fact | Applying the same overrides again changes nothing. |
-| `ReadersDuringManySwapsOnlyEverSeeWholeSnapshotsAsync` | Fact | Readers during many swaps only ever see whole snapshots. |
+| `AChangedConnectionStringAndOtherKeysAreAppliedInOneSwap`                 | Fact | Achanged connection string and other keys are applied in one swap.                    |
+| `ApplyingTheSameOverridesAgainChangesNothing`                             | Fact | Applying the same overrides again changes nothing.                                    |
+| `ReadersDuringManySwapsOnlyEverSeeWholeSnapshotsAsync`                    | Fact | Readers during many swaps only ever see whole snapshots.                              |
 
 ### DynamicEnvironmentRefreshServiceTests
 
 `Jube.Test.App.Code.DynamicEnvironmentRefreshServiceTests` — 3 tests. Category: Service. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheFirstRefreshSeedsEveryKeyAndALaterOneAppliesAndClearsAnOverrideAsync` | Fact | The first refresh seeds every key and alater one applies and clears an override. |
-| `TheRefreshKeepsRunningWhileThePlatformIsHeldAndEndsWhenItsTokenIsCancelledAsync` | Fact | The refresh keeps running while the platform is held and ends when its token is cancelled. |
-| `AnIntervalOfZeroOrLessReturnsWithoutARunAsync` | Theory | An interval of zero or less returns without a run. |
+| Test                                                                              | Kind   | Verifies                                                                                   |
+|-----------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------|
+| `TheFirstRefreshSeedsEveryKeyAndALaterOneAppliesAndClearsAnOverrideAsync`         | Fact   | The first refresh seeds every key and alater one applies and clears an override.           |
+| `TheRefreshKeepsRunningWhileThePlatformIsHeldAndEndsWhenItsTokenIsCancelledAsync` | Fact   | The refresh keeps running while the platform is held and ends when its token is cancelled. |
+| `AnIntervalOfZeroOrLessReturnsWithoutARunAsync`                                   | Theory | An interval of zero or less returns without a run.                                         |
 
 ### EnvironmentSettingCarryForwardTests
 
 `Jube.Test.App.Code.EnvironmentSettingCarryForwardTests` — 3 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                                         | Kind | Verifies                                                                                               |
+|----------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------|
 | `AnInstancePointedAtACopyCarriesItsWholeOverrideSetForwardAtTheVersionsFromTheOriginalAsync` | Fact | An instance pointed at acopy carries its whole override set forward at the versions from the original. |
-| `ARowAtAnEqualOrHigherVersionIsNeverOverwrittenByTheCarriedSetAsync` | Fact | Arow at an equal or higher version is never overwritten by the carried set. |
-| `NoKeyIsNamedInTheRefreshExceptTheConnectionAndTheIntervalItNeeds` | Fact | No key is named in the refresh except the connection and the interval it needs. |
+| `ARowAtAnEqualOrHigherVersionIsNeverOverwrittenByTheCarriedSetAsync`                         | Fact | Arow at an equal or higher version is never overwritten by the carried set.                            |
+| `NoKeyIsNamedInTheRefreshExceptTheConnectionAndTheIntervalItNeeds`                           | Fact | No key is named in the refresh except the connection and the interval it needs.                        |
 
 ### PlatformHoldBootTests
 
 `Jube.Test.App.Code.PlatformHoldBootTests` — 8 tests. Category: Service. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AMissingTableMeansNotHeldAsync` | Fact | Amissing table means not held. |
-| `TheRowIsReadAndANodeWaitsWhileHeldUntilReleasedAsync` | Fact | The row is read and anode waits while held until released. |
-| `AHeldNodeStopsWaitingWhenItIsShuttingDownAsync` | Fact | Aheld node stops waiting when it is shutting down. |
-| `AZeroPollIntervalDisablesTheBootWaitEvenWhenTheRowIsHeldAsync` | Fact | A zero poll interval skips the boot wait even when the row is held. |
+| Test                                                                 | Kind | Verifies                                                                         |
+|----------------------------------------------------------------------|------|----------------------------------------------------------------------------------|
+| `AMissingTableMeansNotHeldAsync`                                     | Fact | Amissing table means not held.                                                   |
+| `TheRowIsReadAndANodeWaitsWhileHeldUntilReleasedAsync`               | Fact | The row is read and anode waits while held until released.                       |
+| `AHeldNodeStopsWaitingWhenItIsShuttingDownAsync`                     | Fact | Aheld node stops waiting when it is shutting down.                               |
+| `AZeroPollIntervalDisablesTheBootWaitEvenWhenTheRowIsHeldAsync`      | Fact | A zero poll interval skips the boot wait even when the row is held.              |
 | `ATestEnvironmentDisablesTheMonitorByDefaultAndAnOrdinaryOneDoesNot` | Fact | A test environment disables the monitor by default and an ordinary one does not. |
-| `AHeldMigratingNodeMigratesAndThenWaitsForTheReleaseAsync` | Fact | A held migrating node migrates and then waits for the release. |
-| `AHeldNodeThatDoesNotMigrateWaitsAndMigratesNothingAsync` | Fact | A held node that does not migrate waits and migrates nothing. |
-| `AFailedMigrationLeavesThePlatformHeldAsync` | Fact | A failed migration leaves the platform held. |
+| `AHeldMigratingNodeMigratesAndThenWaitsForTheReleaseAsync`           | Fact | A held migrating node migrates and then waits for the release.                   |
+| `AHeldNodeThatDoesNotMigrateWaitsAndMigratesNothingAsync`            | Fact | A held node that does not migrate waits and migrates nothing.                    |
+| `AFailedMigrationLeavesThePlatformHeldAsync`                         | Fact | A failed migration leaves the platform held.                                     |
 
 ### ConnectionStringChangeReactionTests
 
 `Jube.Test.App.Code.ConnectionStringChangeReactionTests` — 9 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EitherPostgresConnectionStringKeyClearsThePoolsAndInvalidatesTheSchemaSnapshotsOnce` | Theory | Either Postgres connection string key clears the pools and invalidates the schema snapshots once. |
-| `BothKeysInOneChangeReactOnceNotTwice` | Fact | Both keys in one change react once and not twice. |
-| `AnyOtherKeyDoesNothing` | Theory | Any other key, including the cache and migration connection strings, does nothing and logs nothing. |
-| `TheLogLineNamesTheKeysAndNeverAValue` | Fact | The log line names the keys and never a value. |
-| `AThrowingPoolClearIsLoggedAndTheInvalidationStillRuns` | Fact | A throwing pool clear is logged and the invalidation still runs. |
-| `AThrowingReactionDoesNotBreakApplyAndTheNewValueIsStillPublished` | Fact | A throwing reaction does not break apply and the new value is still published. |
-| `ApplyingAnUnrelatedOverrideThroughARealEnvironmentDoesNotReact` | Fact | Applying an unrelated override through a real environment does not react. |
-| `ApplyingAConnectionStringOverrideThroughARealEnvironmentReactsOnce` | Fact | Applying a connection string override through a real environment reacts once and applying it again does nothing. |
-| `TheConsumedKeysAreExactlyTheTwoPostgresConnectionStrings` | Fact | The consumed keys are exactly the two Postgres connection strings. |
+| Test                                                                                  | Kind   | Verifies                                                                                                         |
+|---------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------|
+| `EitherPostgresConnectionStringKeyClearsThePoolsAndInvalidatesTheSchemaSnapshotsOnce` | Theory | Either Postgres connection string key clears the pools and invalidates the schema snapshots once.                |
+| `BothKeysInOneChangeReactOnceNotTwice`                                                | Fact   | Both keys in one change react once and not twice.                                                                |
+| `AnyOtherKeyDoesNothing`                                                              | Theory | Any other key, including the cache and migration connection strings, does nothing and logs nothing.              |
+| `TheLogLineNamesTheKeysAndNeverAValue`                                                | Fact   | The log line names the keys and never a value.                                                                   |
+| `AThrowingPoolClearIsLoggedAndTheInvalidationStillRuns`                               | Fact   | A throwing pool clear is logged and the invalidation still runs.                                                 |
+| `AThrowingReactionDoesNotBreakApplyAndTheNewValueIsStillPublished`                    | Fact   | A throwing reaction does not break apply and the new value is still published.                                   |
+| `ApplyingAnUnrelatedOverrideThroughARealEnvironmentDoesNotReact`                      | Fact   | Applying an unrelated override through a real environment does not react.                                        |
+| `ApplyingAConnectionStringOverrideThroughARealEnvironmentReactsOnce`                  | Fact   | Applying a connection string override through a real environment reacts once and applying it again does nothing. |
+| `TheConsumedKeysAreExactlyTheTwoPostgresConnectionStrings`                            | Fact   | The consumed keys are exactly the two Postgres connection strings.                                               |
 
 ### RespConnectionStringChangeReactionTests
 
 `Jube.Test.App.Code.RespConnectionStringChangeReactionTests` — 11 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AnyOtherKeyDoesNothingAsync` | Theory | Any other key, including the Postgres connection strings, does nothing and logs nothing. |
-| `TheCurrentNameOrTheLegacyNameReconnectsToTheCurrentValueAsync` | Theory | The current name or the legacy Redis name of the setting reconnects to the current value. |
-| `TheLogLineNamesTheKeyAndNeverAValueAsync` | Fact | The log line names the key and never a value. |
-| `AFailedReconnectIsRetriedUntilItSucceedsAsync` | Fact | A failed reconnect is retried until it succeeds. |
-| `ARetryThatNeverSucceedsStopsAtTheLimitAndLogsOneErrorWithNoValueAsync` | Fact | A retry that never succeeds stops at the limit and logs one error with no value. |
-| `ARetryStopsWhenTheSettingHasMovedOnAsync` | Fact | A retry stops when the setting has moved on to another value. |
-| `AThrowingReconnectIsLoggedAndNotLostAsync` | Fact | A throwing reconnect is logged and not lost. |
-| `AThrowingReconnectDoesNotBreakApplyAndTheNewValueIsStillPublishedAsync` | Fact | A throwing reconnect does not break apply and the new value is still published. |
-| `ApplyingTheSameOverrideTwiceReactsOnceAsync` | Fact | Applying the same override twice reacts once. |
-| `ApplyingAnUnrelatedOverrideThroughARealEnvironmentDoesNotReactAsync` | Fact | Applying an unrelated override through a real environment does not react. |
-| `DisposingTheReactionCancelsAPendingRetryAsync` | Fact | Disposing the reaction cancels a pending retry. |
+| Test                                                                     | Kind   | Verifies                                                                                  |
+|--------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------|
+| `AnyOtherKeyDoesNothingAsync`                                            | Theory | Any other key, including the Postgres connection strings, does nothing and logs nothing.  |
+| `TheCurrentNameOrTheLegacyNameReconnectsToTheCurrentValueAsync`          | Theory | The current name or the legacy Redis name of the setting reconnects to the current value. |
+| `TheLogLineNamesTheKeyAndNeverAValueAsync`                               | Fact   | The log line names the key and never a value.                                             |
+| `AFailedReconnectIsRetriedUntilItSucceedsAsync`                          | Fact   | A failed reconnect is retried until it succeeds.                                          |
+| `ARetryThatNeverSucceedsStopsAtTheLimitAndLogsOneErrorWithNoValueAsync`  | Fact   | A retry that never succeeds stops at the limit and logs one error with no value.          |
+| `ARetryStopsWhenTheSettingHasMovedOnAsync`                               | Fact   | A retry stops when the setting has moved on to another value.                             |
+| `AThrowingReconnectIsLoggedAndNotLostAsync`                              | Fact   | A throwing reconnect is logged and not lost.                                              |
+| `AThrowingReconnectDoesNotBreakApplyAndTheNewValueIsStillPublishedAsync` | Fact   | A throwing reconnect does not break apply and the new value is still published.           |
+| `ApplyingTheSameOverrideTwiceReactsOnceAsync`                            | Fact   | Applying the same override twice reacts once.                                             |
+| `ApplyingAnUnrelatedOverrideThroughARealEnvironmentDoesNotReactAsync`    | Fact   | Applying an unrelated override through a real environment does not react.                 |
+| `DisposingTheReactionCancelsAPendingRetryAsync`                          | Fact   | Disposing the reaction cancels a pending retry.                                           |
 
 ### PlatformHoldMonitorConnectionStringTests
 
 `Jube.Test.App.Code.PlatformHoldMonitorConnectionStringTests` — 1 test. Category: Service. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                      | Kind | Verifies                                                                                                              |
+|---------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------|
 | `ANewConnectionStringMakesTheMonitorWriteItsUnchangedReportOnceMoreAsync` | Fact | A new connection string makes the monitor write its unchanged report once more and then only when the report changes. |
 
 ### PlatformHoldMonitorTests
 
 `Jube.Test.App.Code.PlatformHoldMonitorTests` — 12 tests. Category: Service. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AQuietNodeRefreshesItsRowOnTheHeartbeatAndNotBeforeAsync` | Fact | A quiet node refreshes its row on the heartbeat and not before, and the heartbeat is shorter than the two minutes after which a node is ignored. |
-| `AStoppingNodeMarksItsOwnRowStoppedAndStartingAgainClearsItAsync` | Fact | A stopping node marks its own row stopped and a node that starts again clears it. |
-| `AStoppingNodeNeverThrowsWhenTheStoreIsUnreachableOrItNeverReportedAsync` | Fact | Marking a node stopped never throws, whether the store is unreachable or the node never reported. |
-| `TheSwitchRowDrivesTheGateBothWaysAsync` | Fact | The switch row drives the gate both ways. |
-| `AFailedReadKeepsTheLastKnownStateAndWritesNothingAsync` | Fact | Afailed read keeps the last known state and writes nothing. |
-| `TheNodeRowIsWrittenOnlyWhenTheReportChangesAsync` | Fact | The node row is written only when the report changes. |
-| `ANodeThatIsNotHeldReportsNoCountsSoARunningNodeDoesNotWriteEveryPollAsync` | Fact | Anode that is not held reports no counts so arunning node does not write every poll. |
-| `QuiescedIsComputedFromTheThreeCountsAndIgnoresTheExemptJobs` | Fact | Quiesced is computed from the three counts and ignores the exempt jobs. |
-| `AMonitorWhosePollIntervalIsZeroRegistersAndReturnsWithoutTouchingTheGateAsync` | Fact | A monitor whose poll interval is zero registers and returns without touching the gate. |
-| `TheGateIsSetOnlyWhenTheStateReadDiffersFromTheStateLastAppliedAsync` | Fact | The gate is set only when the state read differs from the state last applied. |
-| `ARunParkedInsideTheGateIsNotCountedAsRunningSoAHeldNodeReportsQuiescedAsync` | Fact | A run parked inside the gate is not counted as running, so a held node reports quiesced. |
-| `ARunningMonitorPollsThroughAHoldAndMarksTheNodeStoppedWhenItsTokenIsCancelledAsync` | Fact | A running monitor polls through a hold and marks the node stopped when its token is cancelled. |
+| Test                                                                                 | Kind | Verifies                                                                                                                                         |
+|--------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| `AQuietNodeRefreshesItsRowOnTheHeartbeatAndNotBeforeAsync`                           | Fact | A quiet node refreshes its row on the heartbeat and not before, and the heartbeat is shorter than the two minutes after which a node is ignored. |
+| `AStoppingNodeMarksItsOwnRowStoppedAndStartingAgainClearsItAsync`                    | Fact | A stopping node marks its own row stopped and a node that starts again clears it.                                                                |
+| `AStoppingNodeNeverThrowsWhenTheStoreIsUnreachableOrItNeverReportedAsync`            | Fact | Marking a node stopped never throws, whether the store is unreachable or the node never reported.                                                |
+| `TheSwitchRowDrivesTheGateBothWaysAsync`                                             | Fact | The switch row drives the gate both ways.                                                                                                        |
+| `AFailedReadKeepsTheLastKnownStateAndWritesNothingAsync`                             | Fact | Afailed read keeps the last known state and writes nothing.                                                                                      |
+| `TheNodeRowIsWrittenOnlyWhenTheReportChangesAsync`                                   | Fact | The node row is written only when the report changes.                                                                                            |
+| `ANodeThatIsNotHeldReportsNoCountsSoARunningNodeDoesNotWriteEveryPollAsync`          | Fact | Anode that is not held reports no counts so arunning node does not write every poll.                                                             |
+| `QuiescedIsComputedFromTheThreeCountsAndIgnoresTheExemptJobs`                        | Fact | Quiesced is computed from the three counts and ignores the exempt jobs.                                                                          |
+| `AMonitorWhosePollIntervalIsZeroRegistersAndReturnsWithoutTouchingTheGateAsync`      | Fact | A monitor whose poll interval is zero registers and returns without touching the gate.                                                           |
+| `TheGateIsSetOnlyWhenTheStateReadDiffersFromTheStateLastAppliedAsync`                | Fact | The gate is set only when the state read differs from the state last applied.                                                                    |
+| `ARunParkedInsideTheGateIsNotCountedAsRunningSoAHeldNodeReportsQuiescedAsync`        | Fact | A run parked inside the gate is not counted as running, so a held node reports quiesced.                                                         |
+| `ARunningMonitorPollsThroughAHoldAndMarksTheNodeStoppedWhenItsTokenIsCancelledAsync` | Fact | A running monitor polls through a hold and marks the node stopped when its token is cancelled.                                                   |
 
 ### ShutdownSequenceTests
 
 `Jube.Test.App.Code.ShutdownSequenceTests` — 2 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                               | Kind | Verifies                                                                                                                             |
+|------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------|
 | `TheStoppingSignalIsActedOnBeforeTheHostStopsAndBeforeOtherTasksAreCancelledAsync` | Fact | A task that stops on the early signal has stopped before the host is asked to stop, and the other tasks are cancelled only after it. |
-| `WorkThatIgnoresCancellationIsAbandonedWithinTheBudgetAndNamedAsync` | Fact | A request, a host stop and a task that never finish are abandoned when the budget runs out and are named in the log. |
+| `WorkThatIgnoresCancellationIsAbandonedWithinTheBudgetAndNamedAsync`               | Fact | A request, a host stop and a task that never finish are abandoned when the budget runs out and are named in the log.                 |
 
 ### CaseWorkflowDtoValidatorTests
 
 `Jube.Test.Validations.CaseWorkflowDtoValidatorTests` — 10 tests. Category: Unit.
 
-| Test                                                      | Kind   | Verifies                                                      |
-|-----------------------------------------------------------|--------|---------------------------------------------------------------|
-| `AnEmptyOrKnownValueFieldPassesAsync`                     | Theory | An empty or known Value field passes, whatever its case.      |
-| `AValueFieldThatIsNotANumericFieldOfTheModelFailsAsync`   | Theory | A Value field that is not a numeric field of the model fails. |
-| `AValueFieldOverOneHundredCharactersFailsAsync`           | Fact   | A Value field over 100 characters fails.                      |
-| `TypologySeverityMustBeADefinedBandAsync`                 | Theory | The typology severity must be a defined band.                 |
-| `TheResolutionTargetIsNotShorterThanAnEarlierTargetAsync` | Theory | The resolution target is not shorter than an earlier target.  |
-| `TheResolutionTargetIsComparedAcrossUnitsAsync` | Fact | The resolution target is compared with an earlier target across units. |
-| `AServiceLevelValueIsHeldToTheOldMinuteBoundsAsync` | Theory | A service level value is held to one minute to 365 days in whatever unit it is given. |
-| `AnIntervalThatIsNotOfferedIsRefusedAsync` | Theory | A unit the field does not offer is refused. |
-| `TheDeadlineNearWindowKeepsItsBoundsInDaysAsync` | Theory | The deadline near window is held to 0 to 365 days. |
-| `TheKeyHistoryHalfLifeKeepsItsBoundsInDaysAsync` | Theory | The key history half life is held to its bounds in days. |
+| Test                                                      | Kind   | Verifies                                                                              |
+|-----------------------------------------------------------|--------|---------------------------------------------------------------------------------------|
+| `AnEmptyOrKnownValueFieldPassesAsync`                     | Theory | An empty or known Value field passes, whatever its case.                              |
+| `AValueFieldThatIsNotANumericFieldOfTheModelFailsAsync`   | Theory | A Value field that is not a numeric field of the model fails.                         |
+| `AValueFieldOverOneHundredCharactersFailsAsync`           | Fact   | A Value field over 100 characters fails.                                              |
+| `TypologySeverityMustBeADefinedBandAsync`                 | Theory | The typology severity must be a defined band.                                         |
+| `TheResolutionTargetIsNotShorterThanAnEarlierTargetAsync` | Theory | The resolution target is not shorter than an earlier target.                          |
+| `TheResolutionTargetIsComparedAcrossUnitsAsync`           | Fact   | The resolution target is compared with an earlier target across units.                |
+| `AServiceLevelValueIsHeldToTheOldMinuteBoundsAsync`       | Theory | A service level value is held to one minute to 365 days in whatever unit it is given. |
+| `AnIntervalThatIsNotOfferedIsRefusedAsync`                | Theory | A unit the field does not offer is refused.                                           |
+| `TheDeadlineNearWindowKeepsItsBoundsInDaysAsync`          | Theory | The deadline near window is held to 0 to 365 days.                                    |
+| `TheKeyHistoryHalfLifeKeepsItsBoundsInDaysAsync`          | Theory | The key history half life is held to its bounds in days.                              |
 
 ### CaseResearchDtoValidatorTests
 
 `Jube.Test.Validations.CaseResearchDtoValidatorTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `FiftySourcesAreAccepted` | Fact | Fifty sources are accepted. |
+| Test                        | Kind | Verifies                       |
+|-----------------------------|------|--------------------------------|
+| `FiftySourcesAreAccepted`   | Fact | Fifty sources are accepted.    |
 | `FiftyOneSourcesAreRefused` | Fact | Fifty one sources are refused. |
 
 ### DurationValidatorTests
 
 `Jube.Test.Validations.DurationValidatorTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheStatusDwellPairIsCheckedAsync` | Theory | The longest stay in a status is checked for its unit, value and bounds. |
-| `TheChecklistSlaPairIsCheckedAsync` | Theory | The checklist item SLA is checked for its unit and value. |
-| `TheGraphWindowPairIsCheckedAndRequiredAsync` | Theory | The graph time window is required and checked for its unit, value and bounds. |
-| `TheEdgeHalfLifePairIsCheckedAndRequiredAsync` | Theory | The edge half-life is required and checked for its unit, value and bounds. |
+| Test                                           | Kind   | Verifies                                                                      |
+|------------------------------------------------|--------|-------------------------------------------------------------------------------|
+| `TheStatusDwellPairIsCheckedAsync`             | Theory | The longest stay in a status is checked for its unit, value and bounds.       |
+| `TheChecklistSlaPairIsCheckedAsync`            | Theory | The checklist item SLA is checked for its unit and value.                     |
+| `TheGraphWindowPairIsCheckedAndRequiredAsync`  | Theory | The graph time window is required and checked for its unit, value and bounds. |
+| `TheEdgeHalfLifePairIsCheckedAndRequiredAsync` | Theory | The edge half-life is required and checked for its unit, value and bounds.    |
 
 ### RespOrchestratorSettingsValidationTests
 
 `Jube.Test.DynamicEnvironment.RespOrchestratorSettingsValidationTests` — 8 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheKeyIsRegisteredWithItsDefault` | Theory | The key is registered with its default. |
-| `TheDefaultsAreValidWithTheSwitchOn` | Fact | The defaults are valid with the switch on. |
-| `AnInvalidValueStopsTheStartWithTheSwitchOnAndNamesTheSetting` | Theory | An invalid value stops the start with the switch on and names the setting. |
-| `NothingIsValidatedWithTheSwitchOff` | Theory | Nothing is validated with the switch off. |
-| `AValueAtTheBoundaryIsAccepted` | Theory | A value at the boundary is accepted. |
-| `AShortestLeaseNeedsACommandTimeoutBelowItsLimit` | Fact | A shortest lease needs a command timeout below its limit. |
-| `AClusterNameLongerThanSixtyFourCharactersIsRejected` | Fact | A cluster name longer than sixty four characters is rejected. |
-| `AnInvalidLiveOverrideThatSwitchesTheOrchestratorOnIsRejectedWhole` | Fact | An invalid live override that switches the orchestrator on is rejected whole. |
+| Test                                                                | Kind   | Verifies                                                                      |
+|---------------------------------------------------------------------|--------|-------------------------------------------------------------------------------|
+| `TheKeyIsRegisteredWithItsDefault`                                  | Theory | The key is registered with its default.                                       |
+| `TheDefaultsAreValidWithTheSwitchOn`                                | Fact   | The defaults are valid with the switch on.                                    |
+| `AnInvalidValueStopsTheStartWithTheSwitchOnAndNamesTheSetting`      | Theory | An invalid value stops the start with the switch on and names the setting.    |
+| `NothingIsValidatedWithTheSwitchOff`                                | Theory | Nothing is validated with the switch off.                                     |
+| `AValueAtTheBoundaryIsAccepted`                                     | Theory | A value at the boundary is accepted.                                          |
+| `AShortestLeaseNeedsACommandTimeoutBelowItsLimit`                   | Fact   | A shortest lease needs a command timeout below its limit.                     |
+| `AClusterNameLongerThanSixtyFourCharactersIsRejected`               | Fact   | A cluster name longer than sixty four characters is rejected.                 |
+| `AnInvalidLiveOverrideThatSwitchesTheOrchestratorOnIsRejectedWhole` | Fact   | An invalid live override that switches the orchestrator on is rejected whole. |
 
 ## Upload scanning
 
@@ -1990,103 +1994,103 @@ settings, cache, circuit and narrative.
 
 `Jube.Test.UploadScan.ClamAvUploadScannerTests` — 8 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `TheContentIsSentAsLengthPrefixedChunksWithATerminatorAsync` | Theory | The content reaches clamd as INSTREAM chunks of at most 64 KiB, each prefixed with its length, ended by an empty chunk. |
-| `TheTestFileIsReportedInfectedWithItsSignatureAsync` | Fact | The EICAR test file is infected and carries the name of the threat. |
-| `AReplyThatIsNotExactlyOkIsNeverCleanAsync` | Theory | A size limit, an error or any other reply is never clean. |
-| `ASizeLimitReachedPartWayThroughTheStreamIsTooLargeAsync` | Fact | A daemon that stops the stream at its limit gives too large. |
-| `AServerThatClosesWithoutReplyingIsUnavailableAsync` | Fact | No reply is unavailable. |
-| `TheProbeExpectsPongAsync` | Theory | The probe sends PING and accepts only PONG. |
-| `ARefusedConnectionIsUnavailableThroughTheGateAsync` | Fact | A refused connection refuses the upload as unavailable. |
-| `AServerThatNeverRepliesTimesOutWithinTheConfiguredTimeAsync` | Fact | A silent daemon times out within the configured time. |
+| Test                                                          | Kind   | Verifies                                                                                                                |
+|---------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------|
+| `TheContentIsSentAsLengthPrefixedChunksWithATerminatorAsync`  | Theory | The content reaches clamd as INSTREAM chunks of at most 64 KiB, each prefixed with its length, ended by an empty chunk. |
+| `TheTestFileIsReportedInfectedWithItsSignatureAsync`          | Fact   | The EICAR test file is infected and carries the name of the threat.                                                     |
+| `AReplyThatIsNotExactlyOkIsNeverCleanAsync`                   | Theory | A size limit, an error or any other reply is never clean.                                                               |
+| `ASizeLimitReachedPartWayThroughTheStreamIsTooLargeAsync`     | Fact   | A daemon that stops the stream at its limit gives too large.                                                            |
+| `AServerThatClosesWithoutReplyingIsUnavailableAsync`          | Fact   | No reply is unavailable.                                                                                                |
+| `TheProbeExpectsPongAsync`                                    | Theory | The probe sends PING and accepts only PONG.                                                                             |
+| `ARefusedConnectionIsUnavailableThroughTheGateAsync`          | Fact   | A refused connection refuses the upload as unavailable.                                                                 |
+| `AServerThatNeverRepliesTimesOutWithinTheConfiguredTimeAsync` | Fact   | A silent daemon times out within the configured time.                                                                   |
 
 ### IcapUploadScannerTests
 
 `Jube.Test.UploadScan.IcapUploadScannerTests` — 7 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `NoModificationIsCleanAndTheContentArrivesWholeAsync` | Fact | Status 204 is clean and the chunked content arrives whole. |
-| `AnInfectionHeaderIsInfectedWithTheSignatureAsync` | Theory | A 200 with an infection header is infected with the name of the threat where one is given. |
-| `OnlyNoModificationIsCleanAsync` | Theory | Every other status is a refusal. |
+| Test                                                                      | Kind   | Verifies                                                                                                           |
+|---------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------|
+| `NoModificationIsCleanAndTheContentArrivesWholeAsync`                     | Fact   | Status 204 is clean and the chunked content arrives whole.                                                         |
+| `AnInfectionHeaderIsInfectedWithTheSignatureAsync`                        | Theory | A 200 with an infection header is infected with the name of the threat where one is given.                         |
+| `OnlyNoModificationIsCleanAsync`                                          | Theory | Every other status is a refusal.                                                                                   |
 | `TheEncapsulatedOffsetsAreTheRealBytePositionsAndNoNameOrUserIsSentAsync` | Theory | The Encapsulated offsets match the bytes for RESPMOD and REQMOD, and no file name, user or client address is sent. |
-| `TheExtraHeaderIsSentOnlyWhenSetAsync` | Theory | The configured header is sent only when it is set. |
-| `ResponseHeadersBeyondTheCapAreNotCleanAsync` | Fact | Response headers beyond 16 KiB are not clean. |
-| `TheProbeAsksForTheOptionsOfTheServiceAsync` | Fact | The probe sends OPTIONS and accepts 200. |
+| `TheExtraHeaderIsSentOnlyWhenSetAsync`                                    | Theory | The configured header is sent only when it is set.                                                                 |
+| `ResponseHeadersBeyondTheCapAreNotCleanAsync`                             | Fact   | Response headers beyond 16 KiB are not clean.                                                                      |
+| `TheProbeAsksForTheOptionsOfTheServiceAsync`                              | Fact   | The probe sends OPTIONS and accepts 200.                                                                           |
 
 ### UploadScanTransportSecurityTests
 
 `Jube.Test.UploadScan.UploadScanTransportSecurityTests` — 4 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `ACertificateTrustedThroughTheCertificateAuthorityFileIsAcceptedAsync` | Fact | A certificate trusted through the configured authority file is accepted. |
-| `AnUntrustedCertificateOrAWrongNameFailsClosedAsync` | Fact | An untrusted certificate or a wrong name refuses the upload and sends nothing. |
-| `AServerThatSpeaksPlainTextFailsClosedAsync` | Fact | A scanner that does not speak TLS when TLS is on refuses the upload. |
-| `TheClientCertificateIsPresentedForMutualAuthenticationAsync` | Fact | The client certificate is presented. |
+| Test                                                                   | Kind | Verifies                                                                       |
+|------------------------------------------------------------------------|------|--------------------------------------------------------------------------------|
+| `ACertificateTrustedThroughTheCertificateAuthorityFileIsAcceptedAsync` | Fact | A certificate trusted through the configured authority file is accepted.       |
+| `AnUntrustedCertificateOrAWrongNameFailsClosedAsync`                   | Fact | An untrusted certificate or a wrong name refuses the upload and sends nothing. |
+| `AServerThatSpeaksPlainTextFailsClosedAsync`                           | Fact | A scanner that does not speak TLS when TLS is on refuses the upload.           |
+| `TheClientCertificateIsPresentedForMutualAuthenticationAsync`          | Fact | The client certificate is presented.                                           |
 
 ### UploadScanSettingsReaderTests
 
 `Jube.Test.UploadScan.UploadScanSettingsReaderTests` — 5 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `ScanningIsOffUnlessSwitchedOnWithTrue` | Theory | Scanning is off unless the switch is True. |
-| `TheDefaultsApplyWhereOnlyTheHostIsGiven` | Fact | The documented defaults apply. |
-| `TheIcapProviderHasItsOwnPort` | Fact | The ICAP provider defaults to port 1344. |
+| Test                                                 | Kind   | Verifies                                                                    |
+|------------------------------------------------------|--------|-----------------------------------------------------------------------------|
+| `ScanningIsOffUnlessSwitchedOnWithTrue`              | Theory | Scanning is off unless the switch is True.                                  |
+| `TheDefaultsApplyWhereOnlyTheHostIsGiven`            | Fact   | The documented defaults apply.                                              |
+| `TheIcapProviderHasItsOwnPort`                       | Fact   | The ICAP provider defaults to port 1344.                                    |
 | `ASettingThatCannotBeUsedLeavesScanningOnAndInvalid` | Theory | An unusable setting leaves scanning on and invalid, so uploads are refused. |
-| `AMissingCertificateFileIsInvalid` | Theory | A certificate file that does not exist is invalid. |
+| `AMissingCertificateFileIsInvalid`                   | Theory | A certificate file that does not exist is invalid.                          |
 
 ### UploadScanGateTests
 
 `Jube.Test.UploadScan.UploadScanGateTests` — 12 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `WhenOffNeitherTheStreamNorTheScannerIsTouchedAsync` | Fact | With scanning off nothing is read, contacted, logged or recorded. |
-| `ContentOverTheLimitIsRefusedWithoutAConnectionAsync` | Fact | Content over the limit is refused without contacting the scanner. |
-| `AStreamLongerThanDeclaredIsRefusedAsync` | Fact | A stream longer than declared is refused and rewound. |
-| `EveryOutcomeThatIsNotCleanThrowsAndWritesOneEventAsync` | Theory | Every outcome other than clean refuses and writes one event with the hash of the content. |
-| `CleanWritesNothingAndLeavesTheStreamWhereItWasAsync` | Fact | A clean verdict records nothing and leaves the stream in place. |
-| `AScannerThatThrowsOrSettingsThatAreInvalidRefuseAsUnavailableAsync` | Fact | A scanner failure or invalid settings refuse as unavailable. |
-| `ARecordThatCannotBeWrittenStillRefusesAsync` | Fact | A refusal stands when its record cannot be written. |
-| `CancellationByTheCallerIsNotARefusalAsync` | Fact | Cancellation by the caller surfaces as cancellation and records nothing. |
-| `TheConcurrencyLimitHoldsAndWaitingCountsAgainstTheTimeoutAsync` | Fact | The concurrency limit holds and the wait for a slot counts against the timeout. |
-| `NeitherTheAuditLineNorTheEventCarriesTheFileNameAsync` | Fact | Neither the audit line nor the event carries the file name, and the name of the threat is stripped of control characters. |
-| `TheExtraHeaderValueIsNeverLoggedOrRecordedAsync` | Fact | The header value is never logged. |
-| `TheProbeRecordsOnlyAFailureAndDoesNothingWhenOffAsync` | Fact | The probe does nothing while scanning is off and records only a failure. |
+| Test                                                                 | Kind   | Verifies                                                                                                                  |
+|----------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------|
+| `WhenOffNeitherTheStreamNorTheScannerIsTouchedAsync`                 | Fact   | With scanning off nothing is read, contacted, logged or recorded.                                                         |
+| `ContentOverTheLimitIsRefusedWithoutAConnectionAsync`                | Fact   | Content over the limit is refused without contacting the scanner.                                                         |
+| `AStreamLongerThanDeclaredIsRefusedAsync`                            | Fact   | A stream longer than declared is refused and rewound.                                                                     |
+| `EveryOutcomeThatIsNotCleanThrowsAndWritesOneEventAsync`             | Theory | Every outcome other than clean refuses and writes one event with the hash of the content.                                 |
+| `CleanWritesNothingAndLeavesTheStreamWhereItWasAsync`                | Fact   | A clean verdict records nothing and leaves the stream in place.                                                           |
+| `AScannerThatThrowsOrSettingsThatAreInvalidRefuseAsUnavailableAsync` | Fact   | A scanner failure or invalid settings refuse as unavailable.                                                              |
+| `ARecordThatCannotBeWrittenStillRefusesAsync`                        | Fact   | A refusal stands when its record cannot be written.                                                                       |
+| `CancellationByTheCallerIsNotARefusalAsync`                          | Fact   | Cancellation by the caller surfaces as cancellation and records nothing.                                                  |
+| `TheConcurrencyLimitHoldsAndWaitingCountsAgainstTheTimeoutAsync`     | Fact   | The concurrency limit holds and the wait for a slot counts against the timeout.                                           |
+| `NeitherTheAuditLineNorTheEventCarriesTheFileNameAsync`              | Fact   | Neither the audit line nor the event carries the file name, and the name of the threat is stripped of control characters. |
+| `TheExtraHeaderValueIsNeverLoggedOrRecordedAsync`                    | Fact   | The header value is never logged.                                                                                         |
+| `TheProbeRecordsOnlyAFailureAndDoesNothingWhenOffAsync`              | Fact   | The probe does nothing while scanning is off and records only a failure.                                                  |
 
 ### SanctionFileScanTests
 
 `Jube.Test.UploadScan.SanctionFileScanTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
-| `AClearedFileIsHandedBackAtItsStartAndARefusedOneIsLeftInPlaceAsync` | Fact | A cleared sanctions file is read from its start and a refused one stays where it is. |
-| `ADownloadIsRefusedBeforeItCanBeReadAsync` | Fact | A downloaded list is refused before it is parsed, and is untouched while scanning is off. |
+| Test                                                                 | Kind | Verifies                                                                                  |
+|----------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------|
+| `AClearedFileIsHandedBackAtItsStartAndARefusedOneIsLeftInPlaceAsync` | Fact | A cleared sanctions file is read from its start and a refused one stays where it is.      |
+| `ADownloadIsRefusedBeforeItCanBeReadAsync`                           | Fact | A downloaded list is refused before it is parsed, and is untouched while scanning is off. |
 
 ### UploadScanEventStoreTests
 
 `Jube.Test.UploadScan.UploadScanEventStoreTests` — 1 test. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                                         | Kind | Verifies                                                                    |
+|--------------------------------------------------------------|------|-----------------------------------------------------------------------------|
 | `ARefusalIsStoredThroughTheWriterOnAConnectionOfItsOwnAsync` | Fact | A refusal is stored even when the transaction of the caller is rolled back. |
 
 ### ComposeUploadScanConventionTests
 
 `Jube.Test.Convention.ComposeUploadScanConventionTests` — 2 tests. Category: Convention.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                                                 | Kind | Verifies                                                                                       |
+|----------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
 | `EveryUploadScanSettingIsPassedThroughAComposeVariableOfTheSameName` | Fact | Every upload scan setting can be set by a Compose variable, and none is named after a product. |
-| `TheScannerIsNamedOnlyInItsOwnServiceBlockAndNothingDependsOnIt` | Fact | The default Compose file names the scanner product only in its own service block. |
+| `TheScannerIsNamedOnlyInItsOwnServiceBlockAndNothingDependsOnIt`     | Fact | The default Compose file names the scanner product only in its own service block.              |
 
 ### HostConfigurationReloadOffTests
 
 `Jube.Test.Infrastructure.HostConfiguration.HostConfigurationReloadOffTests` — 1 test. Category: Unit.
 
-| Test | Kind | Verifies |
-|---|---|---|
+| Test                                    | Kind | Verifies                                                                                                                                      |
+|-----------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | `ATestHostDoesNotWatchItsSettingsFiles` | Fact | A host built in the tests does not watch its settings files, so the hosts of a parallel run do not exhaust the inotify instances of the user. |

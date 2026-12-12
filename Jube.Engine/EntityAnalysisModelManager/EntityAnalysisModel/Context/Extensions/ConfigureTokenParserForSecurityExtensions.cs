@@ -21,63 +21,66 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
 {
     public static class ConfigureTokenParserForSecurityExtensions
     {
-        public static async Task<Context> ConfigureTokenParserForSecurityAsync(this Context context)
+        extension(Context context)
         {
-            try
-            {
-                if (EvalExpressionRegistry.Enabled)
-                {
-                    await context.RegisterDictionaryEvalExpressionsAsync().ConfigureAwait(false);
-                }
-
-                var repository = new RuleScriptTokenRepository(context.Services.DbContext);
-
-                var tokens = (await repository.GetAsync(context.Services.CancellationToken).ConfigureAwait(false))
-                    .Select(s => s.Token).ToList();
-
-                if (context.Services.Log.IsInfoEnabled)
-                {
-                    context.Services.Log.Info(
-                        $"Entity Start: Has fetched {tokens.Count} tokens.  Will construct and return the parser.");
-                }
-
-                context.Services.Parser = new Parser.Parser(context.Services.Log, tokens);
-
-                if (context.Services.Log.IsInfoEnabled)
-                {
-                    context.Services.Log.Info("Entity Start: Starting soft code parser.");
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                context.Services.Log.Error($"ConfigureTokenParserForSecurityAsync: has produced an error {ex}");
-            }
-
-            return context;
-        }
-
-        private static async Task RegisterDictionaryEvalExpressionsAsync(this Context context)
-        {
-            var repository = new DictionaryEvalExpressionRepository(context.Services.DbContext);
-            var records = await repository.GetAsync(context.Services.CancellationToken).ConfigureAwait(false);
-
-            foreach (var record in records)
+            public async Task<Context> ConfigureTokenParserForSecurityAsync()
             {
                 try
                 {
-                    EvalExpressionRegistry.Register(record.Name, record.Expression,
-                        record.ResultTypeId.GetValueOrDefault());
+                    if (EvalExpressionRegistry.Enabled)
+                    {
+                        await context.RegisterDictionaryEvalExpressionsAsync().ConfigureAwait(false);
+                    }
 
-                    await repository.UpdateCompileStatusAsync(record.Id, true, null,
-                        context.Services.CancellationToken).ConfigureAwait(false);
+                    var repository = new RuleScriptTokenRepository(context.Services.DbContext);
+
+                    var tokens = (await repository.GetAsync(context.Services.CancellationToken).ConfigureAwait(false))
+                        .Select(s => s.Token).ToList();
+
+                    if (context.Services.Log.IsInfoEnabled)
+                    {
+                        context.Services.Log.Info(
+                            $"Entity Start: Has fetched {tokens.Count} tokens.  Will construct and return the parser.");
+                    }
+
+                    context.Services.Parser = new Parser.Parser(context.Services.Log, tokens);
+
+                    if (context.Services.Log.IsInfoEnabled)
+                    {
+                        context.Services.Log.Info("Entity Start: Starting soft code parser.");
+                    }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    context.Services.Log.Error(
-                        $"ConfigureTokenParserForSecurityAsync: DictionaryEvalExpression '{record.Name}' failed to compile: {ex}");
+                    context.Services.Log.Error($"ConfigureTokenParserForSecurityAsync: has produced an error {ex}");
+                }
 
-                    await repository.UpdateCompileStatusAsync(record.Id, false, ex.Message,
-                        context.Services.CancellationToken).ConfigureAwait(false);
+                return context;
+            }
+
+            private async Task RegisterDictionaryEvalExpressionsAsync()
+            {
+                var repository = new DictionaryEvalExpressionRepository(context.Services.DbContext);
+                var records = await repository.GetAsync(context.Services.CancellationToken).ConfigureAwait(false);
+
+                foreach (var record in records)
+                {
+                    try
+                    {
+                        EvalExpressionRegistry.Register(record.Name, record.Expression,
+                            record.ResultTypeId.GetValueOrDefault());
+
+                        await repository.UpdateCompileStatusAsync(record.Id, true, null,
+                            context.Services.CancellationToken).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        context.Services.Log.Error(
+                            $"ConfigureTokenParserForSecurityAsync: DictionaryEvalExpression '{record.Name}' failed to compile: {ex}");
+
+                        await repository.UpdateCompileStatusAsync(record.Id, false, ex.Message,
+                            context.Services.CancellationToken).ConfigureAwait(false);
+                    }
                 }
             }
         }

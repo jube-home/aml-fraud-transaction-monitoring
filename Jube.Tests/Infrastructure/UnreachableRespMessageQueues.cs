@@ -40,10 +40,11 @@ namespace Jube.Test.Infrastructure
             return new RespMessageQueue<T>(name, connection, () => []);
         }
 
-        public async ValueTask DisposeAsync()
+        public ValueTask DisposeAsync()
         {
             connection.Dispose();
-            await multiplexer.DisposeAsync().ConfigureAwait(false);
+
+            return multiplexer.DisposeAsync();
         }
     }
 }

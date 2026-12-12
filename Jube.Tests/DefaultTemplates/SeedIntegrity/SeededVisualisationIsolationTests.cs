@@ -45,7 +45,7 @@ public sealed class SeededVisualisationIsolationTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task EveryTileExecutesForATenantThatHoldsNoDataAndListsReturnNoRowsKeyedToAnotherTenant()
+    public async Task EveryTileExecutesForATenantThatHoldsNoDataAndListsReturnNoRowsKeyedToAnotherTenantAsync()
     {
         var allowed = DynamicSqlTableAccess.BuildVisualisationAllowedTables(fx.Seed.UserTenantB, _ => true);
         var offenders = new List<string>();
@@ -56,9 +56,11 @@ public sealed class SeededVisualisationIsolationTests(DatabaseFixture fx) : IAsy
 
             foreach (var datasource in snapshot.Datasources.Where(d => d.VisualisationRegistryId == registry.Id))
             {
-                var rows = await SeededExecution.RunAsync(fx, datasource.Command, new Dictionary<string, object>(parameters), allowed, registry.Name + " / " + datasource.Name);
+                var rows = await SeededExecution.RunAsync(fx, datasource.Command,
+                    new Dictionary<string, object>(parameters), allowed, registry.Name + " / " + datasource.Name);
 
-                if (rows.Count > 0 && rows[0].Keys.Any(k => k is "CaseKeyValue" or "EntryKeyValue" or "Case" or "Account" or "Key"))
+                if (rows.Count > 0 && rows[0].Keys
+                        .Any(k => k is "CaseKeyValue" or "EntryKeyValue" or "Case" or "Account" or "Key"))
                 {
                     offenders.Add(registry.Name + " / " + datasource.Name + " " + rows.Count);
                 }
@@ -69,9 +71,11 @@ public sealed class SeededVisualisationIsolationTests(DatabaseFixture fx) : IAsy
     }
 
     [Fact]
-    public async Task TheSameTilesForTheTenantThatOwnsTheLibraryAreNotEmptyEverywhereSoTheIsolationTestHasTeeth()
+    public async Task TheSameTilesForTheTenantThatOwnsTheLibraryAreNotEmptyEverywhereSoTheIsolationTestHasTeethAsync()
     {
-        var allowed = DynamicSqlTableAccess.BuildVisualisationAllowedTables(await SeededExecution.AdministratorAsync(db!, snapshot!.TenantId), _ => true);
+        var allowed =
+            DynamicSqlTableAccess.BuildVisualisationAllowedTables(
+                await SeededExecution.AdministratorAsync(db!, snapshot!.TenantId), _ => true);
         var seen = 0;
 
         foreach (var registry in snapshot.Registries)
@@ -80,7 +84,9 @@ public sealed class SeededVisualisationIsolationTests(DatabaseFixture fx) : IAsy
 
             foreach (var datasource in snapshot.Datasources.Where(d => d.VisualisationRegistryId == registry.Id))
             {
-                seen += (await SeededExecution.RunAsync(fx, datasource.Command, new Dictionary<string, object>(parameters), allowed, registry.Name + " / " + datasource.Name)).Count;
+                seen += (await SeededExecution.RunAsync(fx, datasource.Command,
+                        new Dictionary<string, object>(parameters), allowed, registry.Name + " / " + datasource.Name))
+                    .Count;
             }
         }
 

@@ -24,10 +24,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
     [MessagePackObject]
     public class TaskWrapperStats
     {
-        [Key(0)]
-        public ReadTasksPerformance Read { get; set; }
-        [Key(1)]
-        public WriteTasksPerformance Write { get; set; }
+        [Key(0)] public ReadTasksPerformance Read { get; set; }
+        [Key(1)] public WriteTasksPerformance Write { get; set; }
 
         public IEnumerable<(string Direction, string Name, TaskPerformance Task)> EnumerateTasks()
         {
@@ -55,45 +53,47 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisMod
                 }
             }
 
-            if (Write != null)
+            if (Write == null)
             {
-                if (Write.CachePayloadLatestUpsertAsync != null)
-                {
-                    yield return ("Write", nameof(Write.CachePayloadLatestUpsertAsync),
-                        Write.CachePayloadLatestUpsertAsync);
-                }
+                yield break;
+            }
 
-                if (Write.CachePayloadUpsertAsync != null)
-                {
-                    yield return ("Write", nameof(Write.CachePayloadUpsertAsync), Write.CachePayloadUpsertAsync);
-                }
+            if (Write.CachePayloadLatestUpsertAsync != null)
+            {
+                yield return ("Write", nameof(Write.CachePayloadLatestUpsertAsync),
+                    Write.CachePayloadLatestUpsertAsync);
+            }
 
-                if (Write.CachePayloadInsertAsync != null)
-                {
-                    yield return ("Write", nameof(Write.CachePayloadInsertAsync), Write.CachePayloadInsertAsync);
-                }
+            if (Write.CachePayloadUpsertAsync != null)
+            {
+                yield return ("Write", nameof(Write.CachePayloadUpsertAsync), Write.CachePayloadUpsertAsync);
+            }
 
-                if (Write.CacheTtlCounterEntryUpsertAsync != null)
-                {
-                    yield return ("Write", nameof(Write.CacheTtlCounterEntryUpsertAsync),
-                        Write.CacheTtlCounterEntryUpsertAsync);
-                }
+            if (Write.CachePayloadInsertAsync != null)
+            {
+                yield return ("Write", nameof(Write.CachePayloadInsertAsync), Write.CachePayloadInsertAsync);
+            }
 
-                if (Write.CacheTtlCounterEntryIncrementAsync != null)
-                {
-                    yield return ("Write", nameof(Write.CacheTtlCounterEntryIncrementAsync),
-                        Write.CacheTtlCounterEntryIncrementAsync);
-                }
+            if (Write.CacheTtlCounterEntryUpsertAsync != null)
+            {
+                yield return ("Write", nameof(Write.CacheTtlCounterEntryUpsertAsync),
+                    Write.CacheTtlCounterEntryUpsertAsync);
+            }
 
-                if (Write.CacheSanctionInsertAsync != null)
-                {
-                    yield return ("Write", nameof(Write.CacheSanctionInsertAsync), Write.CacheSanctionInsertAsync);
-                }
+            if (Write.CacheTtlCounterEntryIncrementAsync != null)
+            {
+                yield return ("Write", nameof(Write.CacheTtlCounterEntryIncrementAsync),
+                    Write.CacheTtlCounterEntryIncrementAsync);
+            }
 
-                if (Write.UpsertReferenceDateAsync != null)
-                {
-                    yield return ("Write", nameof(Write.UpsertReferenceDateAsync), Write.UpsertReferenceDateAsync);
-                }
+            if (Write.CacheSanctionInsertAsync != null)
+            {
+                yield return ("Write", nameof(Write.CacheSanctionInsertAsync), Write.CacheSanctionInsertAsync);
+            }
+
+            if (Write.UpsertReferenceDateAsync != null)
+            {
+                yield return ("Write", nameof(Write.UpsertReferenceDateAsync), Write.UpsertReferenceDateAsync);
             }
         }
     }

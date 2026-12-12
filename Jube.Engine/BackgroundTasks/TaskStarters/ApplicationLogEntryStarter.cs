@@ -37,23 +37,26 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("ApplicationLogEntryTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate
+                        .WaitAsync("ApplicationLogEntryTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        await FlushAsync(run, context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
+                        using var run = job.Start();
 
-                        context.Services.Log.Error(
-                            $"ApplicationLogEntryStarter: An error in application log entry flushing has been observed as {ex}.");
-                    }
+                        try
+                        {
+                            await FlushAsync(run, context.Services.TaskCoordinator.CancellationToken)
+                                .ConfigureAwait(false);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
 
-                    run.Dispose();
+                            context.Services.Log.Error(
+                                $"ApplicationLogEntryStarter: An error in application log entry flushing has been observed as {ex}.");
+                        }
+                    }
 
                     await Task.Delay(FlushIntervalMilliseconds, context.Services.TaskCoordinator.CancellationToken)
                         .ConfigureAwait(false);
@@ -93,7 +96,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
             }
             catch (Exception ex)
             {
-                context.Services.Log.Error($"ApplicationLogEntryStarter: The final flush on stopping has failed as {ex}.");
+                context.Services.Log.Error(
+                    $"ApplicationLogEntryStarter: The final flush on stopping has failed as {ex}.");
             }
         }
 

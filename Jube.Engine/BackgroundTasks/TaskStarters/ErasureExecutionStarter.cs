@@ -44,43 +44,45 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("ErasureExecutionTask", token).ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("WaitErasureExecution")));
+                        using var run = job.Start();
 
-                        var purgeConnection = environment.AppSettings("PurgeConnectionString");
-
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            string.IsNullOrWhiteSpace(purgeConnection)
-                                ? environment.AppSettings("ConnectionString")
-                                : purgeConnection, log);
-
-                        var result = await ErasureExecutor.RunAsync(dbContext,
-                            int.Parse(environment.AppSettings("ErasureRetentionMinimumDays")), DateTime.UtcNow, token)
-                            .ConfigureAwait(false);
-
-                        run.Items(result.Executed + result.Refused);
-
-                        if (result.Executed + result.Refused == 0)
+                        try
                         {
-                            run.Skipped();
+                            wait = TimeSpan.FromMilliseconds(
+                                int.Parse(environment.AppSettings("WaitErasureExecution")));
+
+                            var purgeConnection = environment.AppSettings("PurgeConnectionString");
+
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                string.IsNullOrWhiteSpace(purgeConnection)
+                                    ? environment.AppSettings("ConnectionString")
+                                    : purgeConnection, log);
+
+                            var result = await ErasureExecutor.RunAsync(dbContext,
+                                    int.Parse(environment.AppSettings("ErasureRetentionMinimumDays")), DateTime.UtcNow,
+                                    token)
+                                .ConfigureAwait(false);
+
+                            run.Items(result.Executed + result.Refused);
+
+                            if (result.Executed + result.Refused == 0)
+                            {
+                                run.Skipped();
+                            }
+
+                            if (result.Executed + result.Refused > 0)
+                            {
+                                log.Info(
+                                    $"Erasure: executed {result.Executed} and refused {result.Refused} approved requests.");
+                            }
                         }
-
-                        if (result.Executed + result.Refused > 0)
+                        catch (Exception ex) when (ex is not OperationCanceledException)
                         {
-                            log.Info(
-                                $"Erasure: executed {result.Executed} and refused {result.Refused} approved requests.");
+                            run.Failed(ex);
+                            log.Error("Erasure: has created an error inside the loop.", ex);
                         }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
-                        log.Error("Erasure: has created an error inside the loop.", ex);
-                    }
-
-                    run.Dispose();
 
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }

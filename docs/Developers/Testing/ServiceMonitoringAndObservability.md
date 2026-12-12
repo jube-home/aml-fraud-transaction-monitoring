@@ -18,28 +18,28 @@ OpenTelemetry health to the interface.
 `Jube.Test.Service.ApplicationLogEntry.ApplicationLogEntryServiceTests` — 20 tests. Category: Service. Collection:
 Database.
 
-| Test                                                           | Kind   | Verifies                                                           |
-|----------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsAllFieldsAsync`          | Fact   | List returns most recent first and projects all fields.            |
-| `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                          |
+| Test                                                                                           | Kind   | Verifies                                                                                                                                      |
+|------------------------------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsAllFieldsAsync`                                          | Fact   | List returns most recent first and projects all fields.                                                                                       |
+| `ListClampsTakeToOneHundredThousandAsync`                                                      | Fact   | List clamps take to one hundred thousand.                                                                                                     |
 | `ListCutsLongMessageAndExceptionTextWithAnEllipsisAndLeavesShortTextAndTheStoredRowAloneAsync` | Fact   | Message and exception text over 4000 characters is cut with an ellipsis in the list, short text is untouched and the stored row is unchanged. |
-| `ListStopsAtTheTextBudgetSoAWideRequestCannotProduceAnUnboundedResponseAsync` | Fact   | A wide request over rows with long exceptions stops at the text budget, most recent first, while Total still counts every row. |
-| `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`         | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`           | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                  | Fact   | List filters by date range.                                        |
-| `ListFiltersBySearchAsync`                                     | Fact   | List filters by search.                                            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`    | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListSortsByLevelAscendingAndDescendingAsync`                  | Fact   | List sorts by level ascending and descending.                      |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
+| `ListStopsAtTheTextBudgetSoAWideRequestCannotProduceAnUnboundedResponseAsync`                  | Fact   | A wide request over rows with long exceptions stops at the text budget, most recent first, while Total still counts every row.                |
+| `ListWithoutPermissionThrowsForbiddenAsync`                                                    | Fact   | List without permission throws forbidden.                                                                                                     |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`                                         | Fact   | Non landlord holding every specification is forbidden.                                                                                        |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                                            | Fact   | Create with null user name throws not authenticated.                                                                                          |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`                                           | Fact   | Create with unknown tenant throws not authenticated.                                                                                          |
+| `ListFiltersByDateRangeAsync`                                                                  | Fact   | List filters by date range.                                                                                                                   |
+| `ListFiltersBySearchAsync`                                                                     | Fact   | List filters by search.                                                                                                                       |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`                                    | Fact   | List with zero sample percentage excludes every matching row.                                                                                 |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`                                 | Fact   | List with hundred sample percentage includes every matching row.                                                                              |
+| `ListIsNotTenantScopedAsync`                                                                   | Fact   | List is not tenant scoped.                                                                                                                    |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                                              | Fact   | List defaults to last hour when from and to omitted.                                                                                          |
+| `ListSortsByLevelAscendingAndDescendingAsync`                                                  | Fact   | List sorts by level ascending and descending.                                                                                                 |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                                          | Theory | List sort direction is case insensitive for ascending.                                                                                        |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                                       | Fact   | List with garbage sort direction falls back to descending.                                                                                    |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`                                 | Fact   | List with unrecognised sort field falls back to most recent first.                                                                            |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`                                 | Fact   | List total reflects full filtered count even when take is smaller.                                                                            |
+| `ListStatisticsIsEmptyForThisDtoAsync`                                                         | Fact   | List statistics is empty for this dto.                                                                                                        |
 
 ## Archiver stage performance counter
 
@@ -335,36 +335,37 @@ Database.
 `Jube.Test.Service.EntityAnalysisAsynchronousQueueBalance.EntityAnalysisAsynchronousQueueBalanceServiceTests` — 21
 tests. Category: Service. Collection: Database.
 
-| Test                                                                         | Kind   | Verifies                                                                           |
-|------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAsync`                                            | Fact   | List returns most recent first.                                                    |
-| `ListClampsTakeToOneHundredThousandAsync`                                    | Fact   | List clamps take to one hundred thousand.                                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                                  | Fact   | List without permission throws forbidden.                                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`                       | Fact   | Non landlord holding every specification is forbidden.                             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                          | Fact   | Create with null user name throws not authenticated.                               |
-| `CreateWithBlankUserNameThrowsNotAuthenticatedAsync`                         | Fact   | Create with blank user name throws not authenticated.                              |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`                         | Fact   | Create with unknown tenant throws not authenticated.                               |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`                  | Fact   | List with zero sample percentage excludes every matching row.                      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`               | Fact   | List with hundred sample percentage includes every matching row.                   |
-| `ListFiltersByDateRangeAsync`                                                | Fact   | List filters by date range.                                                        |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                            | Fact   | List defaults to last hour when from and to omitted.                               |
-| `ListSortsByCaseCreationAscendingAndDescendingAsync`                         | Fact   | List sorts by case creation ascending and descending.                              |
-| `ListSortsByInstanceAscendingAndDescendingAsync`                             | Fact   | List sorts by instance ascending and descending.                                   |
-| `ListCarriesTheProcessColumnAndSortsByItAsync` | Fact | List carries the process column, sorts by it ascending and descending, and includes it in the column statistics. |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                        | Theory | List sort direction is case insensitive for ascending.                             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                     | Fact   | List with garbage sort direction falls back to descending.                         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`               | Fact   | List with unrecognised sort field falls back to most recent first.                 |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`               | Fact   | List total reflects full filtered count even when take is smaller.                 |
-| `ListShowsTheThreeColumnsThatWereStoredButHiddenAsync`          | Fact   | List shows the three columns that were stored but hidden.          |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`                   | Fact   | List statistics includes every continuous measured column.                         |
-| `ListNameIsAlwaysNullAsync`                                                  | Fact   | List name is always null.                                                          |
-| `ListAsynchronousEntityInvokeIsAlwaysZeroEvenWhenUnderlyingColumnIsSetAsync` | Fact   | List asynchronous entity invoke is always zero even when underlying column is set. |
+| Test                                                                         | Kind   | Verifies                                                                                                         |
+|------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAsync`                                            | Fact   | List returns most recent first.                                                                                  |
+| `ListClampsTakeToOneHundredThousandAsync`                                    | Fact   | List clamps take to one hundred thousand.                                                                        |
+| `ListWithoutPermissionThrowsForbiddenAsync`                                  | Fact   | List without permission throws forbidden.                                                                        |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`                       | Fact   | Non landlord holding every specification is forbidden.                                                           |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                          | Fact   | Create with null user name throws not authenticated.                                                             |
+| `CreateWithBlankUserNameThrowsNotAuthenticatedAsync`                         | Fact   | Create with blank user name throws not authenticated.                                                            |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`                         | Fact   | Create with unknown tenant throws not authenticated.                                                             |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`                  | Fact   | List with zero sample percentage excludes every matching row.                                                    |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`               | Fact   | List with hundred sample percentage includes every matching row.                                                 |
+| `ListFiltersByDateRangeAsync`                                                | Fact   | List filters by date range.                                                                                      |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                            | Fact   | List defaults to last hour when from and to omitted.                                                             |
+| `ListSortsByCaseCreationAscendingAndDescendingAsync`                         | Fact   | List sorts by case creation ascending and descending.                                                            |
+| `ListSortsByInstanceAscendingAndDescendingAsync`                             | Fact   | List sorts by instance ascending and descending.                                                                 |
+| `ListCarriesTheProcessColumnAndSortsByItAsync`                               | Fact   | List carries the process column, sorts by it ascending and descending, and includes it in the column statistics. |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                        | Theory | List sort direction is case insensitive for ascending.                                                           |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                     | Fact   | List with garbage sort direction falls back to descending.                                                       |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`               | Fact   | List with unrecognised sort field falls back to most recent first.                                               |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`               | Fact   | List total reflects full filtered count even when take is smaller.                                               |
+| `ListShowsTheThreeColumnsThatWereStoredButHiddenAsync`                       | Fact   | List shows the three columns that were stored but hidden.                                                        |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`                   | Fact   | List statistics includes every continuous measured column.                                                       |
+| `ListNameIsAlwaysNullAsync`                                                  | Fact   | List name is always null.                                                                                        |
+| `ListAsynchronousEntityInvokeIsAlwaysZeroEvenWhenUnderlyingColumnIsSetAsync` | Fact   | List asynchronous entity invoke is always zero even when underlying column is set.                               |
 
 ## Entity analysis model asynchronous queue balance
 
 ### EntityAnalysisModelAsynchronousQueueBalanceServiceTests
 
-`Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance.EntityAnalysisModelAsynchronousQueueBalanceServiceTests` — 20 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance.EntityAnalysisModelAsynchronousQueueBalanceServiceTests` —
+20 tests. Category: Service. Collection: Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------|
@@ -396,38 +397,39 @@ tests. Category: Service. Collection: Database.
 `Jube.Test.Service.EntityAnalysisModelProcessingCounter.EntityAnalysisModelProcessingCounterServiceTests` — 24 tests.
 Category: Service. Collection: Database.
 
-| Test                                                                          | Kind   | Verifies                                                                            |
-|-------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsModelNameAsync`                         | Fact   | List returns most recent first and projects model name.                             |
-| `ListClampsTakeToOneHundredThousandAsync`                                     | Fact   | List clamps take to one hundred thousand.                                           |
-| `ListWithoutPermissionThrowsForbiddenAsync`                                   | Fact   | List without permission throws forbidden.                                           |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`                        | Fact   | Non landlord holding every specification is forbidden.                              |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                           | Fact   | Create with null user name throws not authenticated.                                |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`                          | Fact   | Create with unknown tenant throws not authenticated.                                |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`                   | Fact   | List with zero sample percentage excludes every matching row.                       |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`                | Fact   | List with hundred sample percentage includes every matching row.                    |
-| `ListIsForbiddenForNonLandlordUsersOfAnyTenantAsync`                          | Fact   | List is forbidden for non landlord users of any tenant.                             |
-| `ListIncludesEveryTenantForLandlordUserAsync`                                 | Fact   | List includes every tenant for landlord user.                                       |
-| `ListFiltersByDateRangeAsync`                                                 | Fact   | List filters by date range.                                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                             | Fact   | List defaults to last hour when from and to omitted.                                |
-| `ListFiltersBySearchAgainstModelNameCaseInsensitivelyAsync`                   | Fact   | List filters by search against model name case insensitively.                       |
-| `ListSortsByModelInvokeAscendingAndDescendingAsync`                           | Fact   | List sorts by model invoke ascending and descending.                                |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`                         | Theory | List sort direction is case insensitive for ascending.                              |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`                      | Fact   | List with garbage sort direction falls back to descending.                          |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`                | Fact   | List with unrecognised sort field falls back to most recent first.                  |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`                | Fact   | List total reflects full filtered count even when take is smaller.                  |
-| `ListProjectsMinAndMaxResponseTimeMicrosecondsAsync` | Fact   | List projects min and max response time microseconds. |
-| `ListIdIsAlwaysZeroAsync`                                                     | Fact   | List id is always zero.                                                             |
-| `ListStatisticsComputesExactValuesForResponseElevationSumAsync`               | Fact   | List statistics computes exact values for response elevation sum.                   |
-| `ListStatisticsWithSingleValueHasZeroStandardDeviationAsync`                  | Fact   | List statistics with single value has zero standard deviation.                      |
-| `ListStatisticsOverZeroMatchingRowsDoesNotThrowAsync`                         | Fact   | List statistics over zero matching rows does not throw.                             |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`                    | Fact   | List statistics includes every continuous measured column.                          |
+| Test                                                            | Kind   | Verifies                                                           |
+|-----------------------------------------------------------------|--------|--------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsModelNameAsync`           | Fact   | List returns most recent first and projects model name.            |
+| `ListClampsTakeToOneHundredThousandAsync`                       | Fact   | List clamps take to one hundred thousand.                          |
+| `ListWithoutPermissionThrowsForbiddenAsync`                     | Fact   | List without permission throws forbidden.                          |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`          | Fact   | Non landlord holding every specification is forbidden.             |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`             | Fact   | Create with null user name throws not authenticated.               |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`            | Fact   | Create with unknown tenant throws not authenticated.               |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`     | Fact   | List with zero sample percentage excludes every matching row.      |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`  | Fact   | List with hundred sample percentage includes every matching row.   |
+| `ListIsForbiddenForNonLandlordUsersOfAnyTenantAsync`            | Fact   | List is forbidden for non landlord users of any tenant.            |
+| `ListIncludesEveryTenantForLandlordUserAsync`                   | Fact   | List includes every tenant for landlord user.                      |
+| `ListFiltersByDateRangeAsync`                                   | Fact   | List filters by date range.                                        |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`               | Fact   | List defaults to last hour when from and to omitted.               |
+| `ListFiltersBySearchAgainstModelNameCaseInsensitivelyAsync`     | Fact   | List filters by search against model name case insensitively.      |
+| `ListSortsByModelInvokeAscendingAndDescendingAsync`             | Fact   | List sorts by model invoke ascending and descending.               |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`           | Theory | List sort direction is case insensitive for ascending.             |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`        | Fact   | List with garbage sort direction falls back to descending.         |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`  | Fact   | List with unrecognised sort field falls back to most recent first. |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`  | Fact   | List total reflects full filtered count even when take is smaller. |
+| `ListProjectsMinAndMaxResponseTimeMicrosecondsAsync`            | Fact   | List projects min and max response time microseconds.              |
+| `ListIdIsAlwaysZeroAsync`                                       | Fact   | List id is always zero.                                            |
+| `ListStatisticsComputesExactValuesForResponseElevationSumAsync` | Fact   | List statistics computes exact values for response elevation sum.  |
+| `ListStatisticsWithSingleValueHasZeroStandardDeviationAsync`    | Fact   | List statistics with single value has zero standard deviation.     |
+| `ListStatisticsOverZeroMatchingRowsDoesNotThrowAsync`           | Fact   | List statistics over zero matching rows does not throw.            |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`      | Fact   | List statistics includes every continuous measured column.         |
 
 ## Entity analysis model response time pipeline counter
 
 ### EntityAnalysisModelResponseTimePipelineCounterServiceTests
 
-`Jube.Test.Service.EntityAnalysisModelResponseTimePipelineCounter.EntityAnalysisModelResponseTimePipelineCounterServiceTests` — 20 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.EntityAnalysisModelResponseTimePipelineCounter.EntityAnalysisModelResponseTimePipelineCounterServiceTests` —
+20 tests. Category: Service. Collection: Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------|
@@ -456,7 +458,8 @@ Category: Service. Collection: Database.
 
 ### EntityAnalysisModelStagePerformanceCounterServiceTests
 
-`Jube.Test.Service.EntityAnalysisModelStagePerformanceCounter.EntityAnalysisModelStagePerformanceCounterServiceTests` — 20 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.EntityAnalysisModelStagePerformanceCounter.EntityAnalysisModelStagePerformanceCounterServiceTests` —
+20 tests. Category: Service. Collection: Database.
 
 | Test                                                           | Kind   | Verifies                                                           |
 |----------------------------------------------------------------|--------|--------------------------------------------------------------------|
@@ -1153,30 +1156,30 @@ Collection: Database.
 
 `Jube.Test.Service.RespCallCounter.RespCallCounterServiceTests` — 22 tests. Category: Service. Collection: Database.
 
-| Test                                                           | Kind   | Verifies                                                           |
-|----------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`             | Fact   | List returns most recent first and projects fields.                |
-| `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`         | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`           | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                  | Fact   | List filters by date range.                                        |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListFiltersBySearchAsync`                                     | Fact   | List filters by search.                                            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`    | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
-| `ListSortsByCountAscendingAndDescendingAsync`                  | Fact   | List sorts by count ascending and descending.                      |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsComputesExactValuesForCountAsync`               | Fact   | List statistics computes exact values for count.                   |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| Test                                                               | Kind   | Verifies                                                                |
+|--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact   | List returns most recent first and projects fields.                     |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact   | List clamps take to one hundred thousand.                               |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact   | List without permission throws forbidden.                               |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact   | Non landlord holding every specification is forbidden.                  |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact   | Create with null user name throws not authenticated.                    |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact   | Create with unknown tenant throws not authenticated.                    |
+| `ListFiltersByDateRangeAsync`                                      | Fact   | List filters by date range.                                             |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
+| `ListFiltersBySearchAsync`                                         | Fact   | List filters by search.                                                 |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`        | Fact   | List with zero sample percentage excludes every matching row.           |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`     | Fact   | List with hundred sample percentage includes every matching row.        |
+| `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
+| `ListSortsByCountAscendingAndDescendingAsync`                      | Fact   | List sorts by count ascending and descending.                           |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
+| `ListStatisticsComputesExactValuesForCountAsync`                   | Fact   | List statistics computes exact values for count.                        |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact   | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact   | Apre cancelled token stops the list with operation cancelled.           |
 
 ## Redis connection event
 
@@ -1185,30 +1188,30 @@ Collection: Database.
 `Jube.Test.Service.RespConnectionEvent.RespConnectionEventServiceTests` — 22 tests. Category: Service. Collection:
 Database.
 
-| Test                                                           | Kind   | Verifies                                                           |
-|----------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`             | Fact   | List returns most recent first and projects fields.                |
-| `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`         | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`           | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                  | Fact   | List filters by date range.                                        |
-| `ListFiltersBySearchAsync`                                     | Fact   | List filters by search.                                            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`    | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListSortsByRetryCountAscendingAndDescendingAsync`             | Fact   | List sorts by retry count ascending and descending.                |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsComputesExactValuesForRetryCountAsync`          | Fact   | List statistics computes exact values for retry count.             |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| Test                                                               | Kind   | Verifies                                                                |
+|--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact   | List returns most recent first and projects fields.                     |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact   | List clamps take to one hundred thousand.                               |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact   | List without permission throws forbidden.                               |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact   | Non landlord holding every specification is forbidden.                  |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact   | Create with null user name throws not authenticated.                    |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact   | Create with unknown tenant throws not authenticated.                    |
+| `ListFiltersByDateRangeAsync`                                      | Fact   | List filters by date range.                                             |
+| `ListFiltersBySearchAsync`                                         | Fact   | List filters by search.                                                 |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`        | Fact   | List with zero sample percentage excludes every matching row.           |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`     | Fact   | List with hundred sample percentage includes every matching row.        |
+| `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
+| `ListSortsByRetryCountAscendingAndDescendingAsync`                 | Fact   | List sorts by retry count ascending and descending.                     |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
+| `ListStatisticsComputesExactValuesForRetryCountAsync`              | Fact   | List statistics computes exact values for retry count.                  |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact   | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact   | Apre cancelled token stops the list with operation cancelled.           |
 
 ## Redis connection multiplexer metric
 
@@ -1217,30 +1220,30 @@ Database.
 `Jube.Test.Service.RespConnectionMultiplexerMetric.RespConnectionMultiplexerMetricServiceTests` — 22 tests. Category:
 Service. Collection: Database.
 
-| Test                                                           | Kind   | Verifies                                                           |
-|----------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`             | Fact   | List returns most recent first and projects fields.                |
-| `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`         | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`           | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                  | Fact   | List filters by date range.                                        |
-| `ListFiltersBySearchAsync`                                     | Fact   | List filters by search.                                            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`    | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListSortsByTotalOutstandingAscendingAndDescendingAsync`       | Fact   | List sorts by total outstanding ascending and descending.          |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsComputesExactValuesForTotalOutstandingAsync`    | Fact   | List statistics computes exact values for total outstanding.       |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`     | Fact   | List statistics includes every continuous measured column.         |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| Test                                                               | Kind   | Verifies                                                                |
+|--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact   | List returns most recent first and projects fields.                     |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact   | List clamps take to one hundred thousand.                               |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact   | List without permission throws forbidden.                               |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact   | Non landlord holding every specification is forbidden.                  |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact   | Create with null user name throws not authenticated.                    |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact   | Create with unknown tenant throws not authenticated.                    |
+| `ListFiltersByDateRangeAsync`                                      | Fact   | List filters by date range.                                             |
+| `ListFiltersBySearchAsync`                                         | Fact   | List filters by search.                                                 |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`        | Fact   | List with zero sample percentage excludes every matching row.           |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`     | Fact   | List with hundred sample percentage includes every matching row.        |
+| `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
+| `ListSortsByTotalOutstandingAscendingAndDescendingAsync`           | Fact   | List sorts by total outstanding ascending and descending.               |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
+| `ListStatisticsComputesExactValuesForTotalOutstandingAsync`        | Fact   | List statistics computes exact values for total outstanding.            |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact   | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact   | Apre cancelled token stops the list with operation cancelled.           |
 
 ## Redis key activity
 
@@ -1283,9 +1286,9 @@ Service. Collection: Database.
 | `ListProjectsNullLastAofRewriteAndLastBgSaveDatesWhenNeverObservedAsync` | Fact   | List projects null last aof rewrite and last bg save dates when never observed. |
 | `ListSortsByLastBgSaveDateAscendingAndDescendingAsync`                   | Fact   | List sorts by last bg save date ascending and descending.                       |
 | `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`               | Fact   | List statistics includes every continuous measured column.                      |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                            | Fact   | Atenantless user is refused before any query.                                   |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync`       | Fact   | Auser of another tenant is forbidden because the read is landlord only.         |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`              | Fact   | Apre cancelled token stops the list with operation cancelled.                   |
 
 ## Redis sentinel event
 
@@ -1294,29 +1297,29 @@ Service. Collection: Database.
 `Jube.Test.Service.RespSentinelEvent.RespSentinelEventServiceTests` — 21 tests. Category: Service. Collection:
 Database.
 
-| Test                                                           | Kind   | Verifies                                                           |
-|----------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`             | Fact   | List returns most recent first and projects fields.                |
-| `ListClampsTakeToOneHundredThousandAsync`                      | Fact   | List clamps take to one hundred thousand.                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                    | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`         | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`            | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`           | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                  | Fact   | List filters by date range.                                        |
-| `ListFiltersBySearchAsync`                                     | Fact   | List filters by search.                                            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`    | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync` | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListIsNotTenantScopedAsync`                                   | Fact   | List is not tenant scoped.                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`              | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListSortsByChannelAscendingAndDescendingAsync`                | Fact   | List sorts by channel ascending and descending.                    |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`          | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`       | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync` | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync` | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsIsEmptyForThisDtoAsync`                         | Fact   | List statistics is empty for this dto.                             |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| Test                                                               | Kind   | Verifies                                                                |
+|--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact   | List returns most recent first and projects fields.                     |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact   | List clamps take to one hundred thousand.                               |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact   | List without permission throws forbidden.                               |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact   | Non landlord holding every specification is forbidden.                  |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact   | Create with null user name throws not authenticated.                    |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact   | Create with unknown tenant throws not authenticated.                    |
+| `ListFiltersByDateRangeAsync`                                      | Fact   | List filters by date range.                                             |
+| `ListFiltersBySearchAsync`                                         | Fact   | List filters by search.                                                 |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`        | Fact   | List with zero sample percentage excludes every matching row.           |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`     | Fact   | List with hundred sample percentage includes every matching row.        |
+| `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
+| `ListSortsByChannelAscendingAndDescendingAsync`                    | Fact   | List sorts by channel ascending and descending.                         |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
+| `ListStatisticsIsEmptyForThisDtoAsync`                             | Fact   | List statistics is empty for this dto.                                  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact   | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact   | Apre cancelled token stops the list with operation cancelled.           |
 
 ## Redis sentinel status
 
@@ -1325,31 +1328,31 @@ Database.
 `Jube.Test.Service.RespSentinelStatus.RespSentinelStatusServiceTests` — 23 tests. Category: Service. Collection:
 Database.
 
-| Test                                                             | Kind   | Verifies                                                           |
-|------------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`               | Fact   | List returns most recent first and projects fields.                |
-| `ListClampsTakeToOneHundredThousandAsync`                        | Fact   | List clamps take to one hundred thousand.                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                      | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`           | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`              | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`             | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                    | Fact   | List filters by date range.                                        |
-| `ListProjectsReplicationLagSecondsOnlyForSlaveRowsAsync`         | Fact   | List projects replication lag seconds only for slave rows.         |
-| `ListFiltersBySearchAsync`                                       | Fact   | List filters by search.                                            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`      | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`   | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListIsNotTenantScopedAsync`                                     | Fact   | List is not tenant scoped.                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListSortsByReplicationLagSecondsAscendingAndDescendingAsync`    | Fact   | List sorts by replication lag seconds ascending and descending.    |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`            | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`         | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`   | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`   | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsComputesExactValuesForReplicationLagSecondsAsync` | Fact   | List statistics computes exact values for replication lag seconds. |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`       | Fact   | List statistics includes every continuous measured column.         |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| Test                                                               | Kind   | Verifies                                                                |
+|--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact   | List returns most recent first and projects fields.                     |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact   | List clamps take to one hundred thousand.                               |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact   | List without permission throws forbidden.                               |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact   | Non landlord holding every specification is forbidden.                  |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact   | Create with null user name throws not authenticated.                    |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact   | Create with unknown tenant throws not authenticated.                    |
+| `ListFiltersByDateRangeAsync`                                      | Fact   | List filters by date range.                                             |
+| `ListProjectsReplicationLagSecondsOnlyForSlaveRowsAsync`           | Fact   | List projects replication lag seconds only for slave rows.              |
+| `ListFiltersBySearchAsync`                                         | Fact   | List filters by search.                                                 |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`        | Fact   | List with zero sample percentage excludes every matching row.           |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`     | Fact   | List with hundred sample percentage includes every matching row.        |
+| `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
+| `ListSortsByReplicationLagSecondsAscendingAndDescendingAsync`      | Fact   | List sorts by replication lag seconds ascending and descending.         |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
+| `ListStatisticsComputesExactValuesForReplicationLagSecondsAsync`   | Fact   | List statistics computes exact values for replication lag seconds.      |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact   | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact   | Apre cancelled token stops the list with operation cancelled.           |
 
 ## Redis slow operation
 
@@ -1357,43 +1360,43 @@ Database.
 
 `Jube.Test.Service.RespSentinel.RespSentinelClientTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                                            | Kind   | Verifies                                                                                                                                        |
+|-------------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------|
 | `AConnectionStringWithNoServiceNameIsReportedAsNotConfiguredAndEveryOperationAnswersEmptyAsync` | Theory | A connection string with no service name leaves every operation answering its empty value and names the missing service name in the last error. |
-| `AConnectionStringThatCannotBeParsedIsReportedInLastErrorAndNeverThrownAsync` | Fact | A connection string that cannot be parsed is reported in the last error and never thrown. |
-| `ANewClientHasNoErrorAndDisposingItBeforeAnyConnectionIsSafe` | Fact | A new client has no error and disposing it before any connection, twice, is safe. |
+| `AConnectionStringThatCannotBeParsedIsReportedInLastErrorAndNeverThrownAsync`                   | Fact   | A connection string that cannot be parsed is reported in the last error and never thrown.                                                       |
+| `ANewClientHasNoErrorAndDisposingItBeforeAnyConnectionIsSafe`                                   | Fact   | A new client has no error and disposing it before any connection, twice, is safe.                                                               |
 
 ### RespSlowOperationServiceTests
 
 `Jube.Test.Service.RespSlowOperation.RespSlowOperationServiceTests` — 24 tests. Category: Service. Collection:
 Database.
 
-| Test                                                            | Kind   | Verifies                                                           |
-|-----------------------------------------------------------------|--------|--------------------------------------------------------------------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`              | Fact   | List returns most recent first and projects fields.                |
-| `ListClampsTakeToOneHundredThousandAsync`                       | Fact   | List clamps take to one hundred thousand.                          |
-| `ListWithoutPermissionThrowsForbiddenAsync`                     | Fact   | List without permission throws forbidden.                          |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`          | Fact   | Non landlord holding every specification is forbidden.             |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`             | Fact   | Create with null user name throws not authenticated.               |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`            | Fact   | Create with unknown tenant throws not authenticated.               |
-| `ListFiltersByDateRangeAsync`                                   | Fact   | List filters by date range.                                        |
-| `ListFiltersBySearchAsync`                                      | Fact   | List filters by search.                                            |
-| `ListProjectsAndFiltersByCommandNameAndKeyNameAsync`            | Fact   | List projects and filters by command name and key name.            |
-| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`     | Fact   | List with zero sample percentage excludes every matching row.      |
-| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`  | Fact   | List with hundred sample percentage includes every matching row.   |
-| `ListClampsSamplePercentageToZeroToOneHundredRangeAsync`        | Fact   | List clamps sample percentage to zero to one hundred range.        |
-| `ListIsNotTenantScopedAsync`                                    | Fact   | List is not tenant scoped.                                         |
-| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`               | Fact   | List defaults to last hour when from and to omitted.               |
-| `ListSortsByDurationMicrosecondsAscendingAndDescendingAsync`    | Fact   | List sorts by duration microseconds ascending and descending.      |
-| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`           | Theory | List sort direction is case insensitive for ascending.             |
-| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`        | Fact   | List with garbage sort direction falls back to descending.         |
-| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`  | Fact   | List with unrecognised sort field falls back to most recent first. |
-| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`  | Fact   | List total reflects full filtered count even when take is smaller. |
-| `ListStatisticsComputesExactValuesForDurationMicrosecondsAsync` | Fact   | List statistics computes exact values for duration microseconds.   |
-| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`      | Fact   | List statistics includes every continuous measured column.         |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| Test                                                               | Kind   | Verifies                                                                |
+|--------------------------------------------------------------------|--------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact   | List returns most recent first and projects fields.                     |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact   | List clamps take to one hundred thousand.                               |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact   | List without permission throws forbidden.                               |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact   | Non landlord holding every specification is forbidden.                  |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact   | Create with null user name throws not authenticated.                    |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact   | Create with unknown tenant throws not authenticated.                    |
+| `ListFiltersByDateRangeAsync`                                      | Fact   | List filters by date range.                                             |
+| `ListFiltersBySearchAsync`                                         | Fact   | List filters by search.                                                 |
+| `ListProjectsAndFiltersByCommandNameAndKeyNameAsync`               | Fact   | List projects and filters by command name and key name.                 |
+| `ListWithZeroSamplePercentageExcludesEveryMatchingRowAsync`        | Fact   | List with zero sample percentage excludes every matching row.           |
+| `ListWithHundredSamplePercentageIncludesEveryMatchingRowAsync`     | Fact   | List with hundred sample percentage includes every matching row.        |
+| `ListClampsSamplePercentageToZeroToOneHundredRangeAsync`           | Fact   | List clamps sample percentage to zero to one hundred range.             |
+| `ListIsNotTenantScopedAsync`                                       | Fact   | List is not tenant scoped.                                              |
+| `ListDefaultsToLastHourWhenFromAndToOmittedAsync`                  | Fact   | List defaults to last hour when from and to omitted.                    |
+| `ListSortsByDurationMicrosecondsAscendingAndDescendingAsync`       | Fact   | List sorts by duration microseconds ascending and descending.           |
+| `ListSortDirectionIsCaseInsensitiveForAscendingAsync`              | Theory | List sort direction is case insensitive for ascending.                  |
+| `ListWithGarbageSortDirectionFallsBackToDescendingAsync`           | Fact   | List with garbage sort direction falls back to descending.              |
+| `ListWithUnrecognisedSortFieldFallsBackToMostRecentFirstAsync`     | Fact   | List with unrecognised sort field falls back to most recent first.      |
+| `ListTotalReflectsFullFilteredCountEvenWhenTakeIsSmallerAsync`     | Fact   | List total reflects full filtered count even when take is smaller.      |
+| `ListStatisticsComputesExactValuesForDurationMicrosecondsAsync`    | Fact   | List statistics computes exact values for duration microseconds.        |
+| `ListStatisticsIncludesEveryContinuousMeasuredColumnAsync`         | Fact   | List statistics includes every continuous measured column.              |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact   | Atenantless user is refused before any query.                           |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact   | Auser of another tenant is forbidden because the read is landlord only. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact   | Apre cancelled token stops the list with operation cancelled.           |
 
 ### LogCounterRuleCacheTests
 
@@ -1454,579 +1457,595 @@ Database.
 
 `Jube.Test.Observability.ObservedChangePublishTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `APublishThatCompletesIsCountedAsAnItemAndNotAFailure` | Fact | A change event publish that completes is counted as a run and an item. |
+| Test                                                                                                 | Kind | Verifies                                                                                                                                                                   |
+|------------------------------------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `APublishThatCompletesIsCountedAsAnItemAndNotAFailure`                                               | Fact | A change event publish that completes is counted as a run and an item.                                                                                                     |
 | `APublishThatFaultsAfterItStartedIsCountedAsAFailureWithACategoryAndAReferenceAndNotItsMessageAsync` | Fact | A publish that faults after it has started is counted as a failure once it finishes, and its last error is a category and a reference, never the message of the exception. |
-| `APublishThatThrowsStraightAwayIsCountedAsAFailureAndDoesNotThrowIntoTheCaller` | Fact | A publish that throws at once is counted as a failure and never throws into the caller. |
+| `APublishThatThrowsStraightAwayIsCountedAsAFailureAndDoesNotThrowIntoTheCaller`                      | Fact | A publish that throws at once is counted as a failure and never throws into the caller.                                                                                    |
 
 ### BackgroundJobErrorsTests
 
 `Jube.Test.TaskCancellation.BackgroundJobErrorsTests` — 14 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `HostileExceptionsAreReducedToTheVocabularyAndAReferenceWhateverTheirMessageHolds` | Fact | Hostile exceptions are reduced to the vocabulary and a reference whatever their message holds. |
-| `TheErrorNeverContainsAnythingFromTheMessageOrTheTypeName` | Fact | The error never contains anything from the message or the type name. |
-| `TheClassifierMapsTheKnownShapesIncludingNestedInnerExceptions` | Fact | The classifier maps the known shapes including nested inner exceptions. |
-| `AStatementTimeoutCaughtAsAnInnerExceptionOfAWrapperIsStillADatabaseTimeout` | Fact | A statement timeout caught as an inner exception of a wrapper is still a database timeout. |
-| `TheSqlStateRefinesTheDatabaseCategories` | Fact | The SQL state of a database exception refines the database categories without any reader being set. |
-| `ASqlStateReaderThatThrowsNeverBreaksClassification` | Fact | A SQL state reader that throws never breaks classification. |
-| `AReaderSuppliedThroughTheOptionsReplacesTheDefaultSqlStateReader` | Fact | A reader given through the registry options replaces the default SQL state reader. |
-| `TwoRegistriesKeepTheirOwnJobsAndOptions` | Fact | Two registries keep their own jobs, sinks and logged lines. |
-| `TheSinkReceivesTheReferenceTheCategoryAndTheFullException` | Fact | The sink receives the reference, the category and the full exception. |
-| `AWorkerThatEndsWithAnExceptionAlsoReachesTheSinkWithTheSameReference` | Fact | A worker that ends with an exception also reaches the sink with the same reference. |
-| `AHotLoopWritesOneLogLinePerJobAndCategoryAndKeepsTheSameResolvableReference` | Fact | A hot loop writes one log line per job and category and keeps the same resolvable reference. |
-| `TwoJobsFailingWithTheSameMessageGetDifferentReferences` | Fact | Two jobs failing with the same message get different references. |
-| `ASinkThatThrowsNeverReachesTheJob` | Fact | A sink that throws never reaches the job. |
-| `WithNoSinkTheJobStillGetsACategoryAndReference` | Fact | With no sink the job still gets a category and reference. |
+| Test                                                                               | Kind | Verifies                                                                                            |
+|------------------------------------------------------------------------------------|------|-----------------------------------------------------------------------------------------------------|
+| `HostileExceptionsAreReducedToTheVocabularyAndAReferenceWhateverTheirMessageHolds` | Fact | Hostile exceptions are reduced to the vocabulary and a reference whatever their message holds.      |
+| `TheErrorNeverContainsAnythingFromTheMessageOrTheTypeName`                         | Fact | The error never contains anything from the message or the type name.                                |
+| `TheClassifierMapsTheKnownShapesIncludingNestedInnerExceptions`                    | Fact | The classifier maps the known shapes including nested inner exceptions.                             |
+| `AStatementTimeoutCaughtAsAnInnerExceptionOfAWrapperIsStillADatabaseTimeout`       | Fact | A statement timeout caught as an inner exception of a wrapper is still a database timeout.          |
+| `TheSqlStateRefinesTheDatabaseCategories`                                          | Fact | The SQL state of a database exception refines the database categories without any reader being set. |
+| `ASqlStateReaderThatThrowsNeverBreaksClassification`                               | Fact | A SQL state reader that throws never breaks classification.                                         |
+| `AReaderSuppliedThroughTheOptionsReplacesTheDefaultSqlStateReader`                 | Fact | A reader given through the registry options replaces the default SQL state reader.                  |
+| `TwoRegistriesKeepTheirOwnJobsAndOptions`                                          | Fact | Two registries keep their own jobs, sinks and logged lines.                                         |
+| `TheSinkReceivesTheReferenceTheCategoryAndTheFullException`                        | Fact | The sink receives the reference, the category and the full exception.                               |
+| `AWorkerThatEndsWithAnExceptionAlsoReachesTheSinkWithTheSameReference`             | Fact | A worker that ends with an exception also reaches the sink with the same reference.                 |
+| `AHotLoopWritesOneLogLinePerJobAndCategoryAndKeepsTheSameResolvableReference`      | Fact | A hot loop writes one log line per job and category and keeps the same resolvable reference.        |
+| `TwoJobsFailingWithTheSameMessageGetDifferentReferences`                           | Fact | Two jobs failing with the same message get different references.                                    |
+| `ASinkThatThrowsNeverReachesTheJob`                                                | Fact | A sink that throws never reaches the job.                                                           |
+| `WithNoSinkTheJobStillGetsACategoryAndReference`                                   | Fact | With no sink the job still gets a category and reference.                                           |
 
 ### BackgroundJobRegistryTests
 
 `Jube.Test.TaskCancellation.BackgroundJobRegistryTests` — 17 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `RunsItemsSkippedAndFailuresAreCountedThenReset` | Fact | Runs items skipped and failures are counted then reset. |
-| `TheSlowestRunAndTheTotalAreKept` | Fact | The slowest run and the total are kept. |
-| `ConsecutiveFailuresResetOnASuccessAndOnASkip` | Fact | Consecutive failures reset on a success and on a skip, because a cycle that found nothing to do is a successful cycle. |
-| `AJobThatDidNothingStillProducesASampleSoItIsVisible` | Fact | Ajob that did nothing still produces asample so it is visible. |
-| `RunningMillisecondsShowsTheOldestRunInFlightAndIsZeroOnceItCompletes` | Fact | Running milliseconds shows the oldest run in flight and is zero once it completes. |
-| `AWorkerThatEndsWithAnExceptionIsDeadWithItsError` | Fact | Aworker that ends with an exception is dead with its error. |
-| `AGracefulEndAndACancellationAreNotUnexpectedAndAOneShotMayReturnButNotFault` | Fact | Agraceful end and acancellation are not unexpected and aone shot may return but not fault. |
-| `SeveralWorkersOnOneNameStayAliveUntilTheLastEnds` | Fact | Several workers on one name stay alive until the last ends. |
-| `RegisterIsIdempotentPerNameAndTheFirstOptionsWin` | Fact | Register is idempotent per name and the first options win. |
-| `TheErrorIsOneLineAndTruncated` | Fact | The error is one line and truncated. |
-| `ARunDisposedTwiceIsCountedOnce` | Fact | Arun disposed twice is counted once. |
-| `ManyThreadsCountExactlyAsync` | Fact | Many threads count exactly. |
-| `TaskCoordinatorMarksAFaultedTaskNotAliveWithItsErrorAsync` | Fact | Task coordinator marks afaulted task not alive with its error. |
-| `TaskCoordinatorKeepsATaskAliveWhileItRunsAndEndsItGracefullyOnCancellationAsync` | Fact | Task coordinator keeps atask alive while it runs and ends it gracefully on cancellation. |
-| `TaskCoordinatorFlagsATaskThatReturnsWithoutBeingCancelledAsync` | Fact | Task coordinator flags atask that returns without being cancelled. |
-| `TwoRegistriesDoNotShareJobsOrOptions` | Fact | Two registries do not share jobs or options. |
-| `TheQueueRegistryBelongsToTheJobRegistryThatOwnsIt` | Fact | The queue registry belongs to the job registry that owns it. |
+| Test                                                                              | Kind | Verifies                                                                                                               |
+|-----------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------|
+| `RunsItemsSkippedAndFailuresAreCountedThenReset`                                  | Fact | Runs items skipped and failures are counted then reset.                                                                |
+| `TheSlowestRunAndTheTotalAreKept`                                                 | Fact | The slowest run and the total are kept.                                                                                |
+| `ConsecutiveFailuresResetOnASuccessAndOnASkip`                                    | Fact | Consecutive failures reset on a success and on a skip, because a cycle that found nothing to do is a successful cycle. |
+| `AJobThatDidNothingStillProducesASampleSoItIsVisible`                             | Fact | Ajob that did nothing still produces asample so it is visible.                                                         |
+| `RunningMillisecondsShowsTheOldestRunInFlightAndIsZeroOnceItCompletes`            | Fact | Running milliseconds shows the oldest run in flight and is zero once it completes.                                     |
+| `AWorkerThatEndsWithAnExceptionIsDeadWithItsError`                                | Fact | Aworker that ends with an exception is dead with its error.                                                            |
+| `AGracefulEndAndACancellationAreNotUnexpectedAndAOneShotMayReturnButNotFault`     | Fact | Agraceful end and acancellation are not unexpected and aone shot may return but not fault.                             |
+| `SeveralWorkersOnOneNameStayAliveUntilTheLastEnds`                                | Fact | Several workers on one name stay alive until the last ends.                                                            |
+| `RegisterIsIdempotentPerNameAndTheFirstOptionsWin`                                | Fact | Register is idempotent per name and the first options win.                                                             |
+| `TheErrorIsOneLineAndTruncated`                                                   | Fact | The error is one line and truncated.                                                                                   |
+| `ARunDisposedTwiceIsCountedOnce`                                                  | Fact | Arun disposed twice is counted once.                                                                                   |
+| `ManyThreadsCountExactlyAsync`                                                    | Fact | Many threads count exactly.                                                                                            |
+| `TaskCoordinatorMarksAFaultedTaskNotAliveWithItsErrorAsync`                       | Fact | Task coordinator marks afaulted task not alive with its error.                                                         |
+| `TaskCoordinatorKeepsATaskAliveWhileItRunsAndEndsItGracefullyOnCancellationAsync` | Fact | Task coordinator keeps atask alive while it runs and ends it gracefully on cancellation.                               |
+| `TaskCoordinatorFlagsATaskThatReturnsWithoutBeingCancelledAsync`                  | Fact | Task coordinator flags atask that returns without being cancelled.                                                     |
+| `TwoRegistriesDoNotShareJobsOrOptions`                                            | Fact | Two registries do not share jobs or options.                                                                           |
+| `TheQueueRegistryBelongsToTheJobRegistryThatOwnsIt`                               | Fact | The queue registry belongs to the job registry that owns it.                                                           |
 
 ### BackgroundJobLoopTests
 
 `Jube.Test.TaskCancellation.BackgroundJobLoopTests` — 2 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                               | Kind | Verifies                                                                                                                     |
+|--------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------------------------------|
 | `AJobStartedByTheCoordinatorCountsOneWorkerAndEndsGracefullyAsync` | Fact | A job run by the loop under the task coordinator counts one worker, wakes on its signal and ends gracefully on cancellation. |
-| `ACycleThatThrowsIsRecordedAndLoggedAndTheLoopCarriesOnAsync` | Fact | A cycle that throws is recorded and logged and the loop carries on. |
+| `ACycleThatThrowsIsRecordedAndLoggedAndTheLoopCarriesOnAsync`      | Fact | A cycle that throws is recorded and logged and the loop carries on.                                                          |
 
 ### PlatformHoldBackgroundJobLoopTests
 
 `Jube.Test.BackgroundJobs.PlatformHoldBackgroundJobLoopTests` — 4 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AHeldLoopParksBeforeStartingARunAndResumesOnReleaseAsync` | Fact | A held background job loop parks before starting a run, resumes on release and parks again when the hold returns. |
-| `AHeldLoopStopsWhenItsOwnTokenIsCancelledAndRecordsNoFailureAsync` | Fact | A parked background job loop stops when its own token is cancelled and records no failure. |
-| `TheLoopThatRunsThroughAHoldNeverParksAsync` | Fact | The loop that runs through a platform hold never parks and ends when its token is cancelled. |
+| Test                                                                                       | Kind | Verifies                                                                                                          |
+|--------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------|
+| `AHeldLoopParksBeforeStartingARunAndResumesOnReleaseAsync`                                 | Fact | A held background job loop parks before starting a run, resumes on release and parks again when the hold returns. |
+| `AHeldLoopStopsWhenItsOwnTokenIsCancelledAndRecordsNoFailureAsync`                         | Fact | A parked background job loop stops when its own token is cancelled and records no failure.                        |
+| `TheLoopThatRunsThroughAHoldNeverParksAsync`                                               | Fact | The loop that runs through a platform hold never parks and ends when its token is cancelled.                      |
 | `TheLoopThatRunsThroughAHoldRecordsAFailureCarriesOnAndEndsWhenThereIsNoNextIntervalAsync` | Fact | The loop that runs through a platform hold records a failure, carries on and ends when there is no next interval. |
 
 ### ShutdownBudgetTests
 
 `Jube.Test.TaskCancellation.ShutdownBudgetTests` — 3 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheDefaultBudgetAndDisposalFitInsideTheKubernetesGracePeriod` | Fact | The default shutdown budget and the disposal allowance fit inside the sixty second grace period. |
-| `AShortBudgetStillLeavesTimeForEveryPhaseInOrder` | Fact | A short budget still leaves time for every phase in order. |
-| `TheBudgetIsReadFromShutdownBudgetSeconds` | Theory | The budget is read from ShutdownBudgetSeconds, with the default for a value that is not a number. |
+| Test                                                           | Kind   | Verifies                                                                                          |
+|----------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------|
+| `TheDefaultBudgetAndDisposalFitInsideTheKubernetesGracePeriod` | Fact   | The default shutdown budget and the disposal allowance fit inside the sixty second grace period.  |
+| `AShortBudgetStillLeavesTimeForEveryPhaseInOrder`              | Fact   | A short budget still leaves time for every phase in order.                                        |
+| `TheBudgetIsReadFromShutdownBudgetSeconds`                     | Theory | The budget is read from ShutdownBudgetSeconds, with the default for a value that is not a number. |
 
 ### JobWakeSignalTests
 
 `Jube.Test.TaskCancellation.JobWakeSignalTests` — 6 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                      | Kind | Verifies                                                         |
+|-----------------------------------------------------------|------|------------------------------------------------------------------|
 | `AWaitWithNoSignalLastsItsDelayAndSaysItWasNotWokenAsync` | Fact | A wait with no signal lasts its delay and says it was not woken. |
-| `ASignalDuringAWaitEndsItAtOnceAsync` | Fact | A signal during a wait ends it at once. |
-| `ASignalBeforeAWaitIsKeptForTheNextWaitOnlyAsync` | Fact | A signal before a wait is kept for the next wait only. |
-| `OneSignalWakesEveryLoopWaitingOnThatNameAsync` | Fact | One signal wakes every loop waiting on that name. |
-| `ASignalForOneNameDoesNotWakeAnotherAsync` | Fact | A signal for one name does not wake another. |
-| `ACancelledWaitThrowsAsync` | Fact | A cancelled wait throws. |
+| `ASignalDuringAWaitEndsItAtOnceAsync`                     | Fact | A signal during a wait ends it at once.                          |
+| `ASignalBeforeAWaitIsKeptForTheNextWaitOnlyAsync`         | Fact | A signal before a wait is kept for the next wait only.           |
+| `OneSignalWakesEveryLoopWaitingOnThatNameAsync`           | Fact | One signal wakes every loop waiting on that name.                |
+| `ASignalForOneNameDoesNotWakeAnotherAsync`                | Fact | A signal for one name does not wake another.                     |
+| `ACancelledWaitThrowsAsync`                               | Fact | A cancelled wait throws.                                         |
 
 ### JobAndSqlCounterFlushWarnTests
 
 `Jube.Test.Engine.Observability.JobAndSqlCounterFlushWarnTests` — 5 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ADeadJobIsWarnedAboutNamingTheJobInstanceAndLastError` | Fact | Adead job is warned about naming the job instance and last error. |
+| Test                                                            | Kind | Verifies                                                                   |
+|-----------------------------------------------------------------|------|----------------------------------------------------------------------------|
+| `ADeadJobIsWarnedAboutNamingTheJobInstanceAndLastError`         | Fact | Adead job is warned about naming the job instance and last error.          |
 | `AStuckCycleIsWarnedAboutOnceItExceedsItsThresholdAndNotBefore` | Fact | Astuck cycle is warned about once it exceeds its threshold and not before. |
-| `ThreeConsecutiveFailuresAreWarnedAboutButTwoAreNot` | Fact | Three consecutive failures are warned about but two are not. |
-| `AHealthyJobAndAFinishedOneShotAreNeverWarnedAbout` | Fact | Ahealthy job and afinished one shot are never warned about. |
-| `ARepeatedConditionIsThrottledToOneLine` | Fact | Arepeated condition is throttled to one line. |
+| `ThreeConsecutiveFailuresAreWarnedAboutButTwoAreNot`            | Fact | Three consecutive failures are warned about but two are not.               |
+| `AHealthyJobAndAFinishedOneShotAreNeverWarnedAbout`             | Fact | Ahealthy job and afinished one shot are never warned about.                |
+| `ARepeatedConditionIsThrottledToOneLine`                        | Fact | Arepeated condition is throttled to one line.                              |
 
 ### JobAndSqlCounterFlushTests
 
 `Jube.Test.Engine.Observability.JobAndSqlCounterFlushTests` — 4 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryRegisteredJobGetsARowEvenWhenItDidNothingAndTheCountersResetAsync` | Fact | Every registered job gets arow even when it did nothing and the counters reset. |
+| Test                                                                         | Kind | Verifies                                                                           |
+|------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------|
+| `EveryRegisteredJobGetsARowEvenWhenItDidNothingAndTheCountersResetAsync`     | Fact | Every registered job gets arow even when it did nothing and the counters reset.    |
 | `OnlyConsumersThatRanSomethingGetADynamicSqlRowAndTheAccumulatorResetsAsync` | Fact | Only consumers that ran something get adynamic sql row and the accumulator resets. |
-| `TheInfrastructureHealthFlusherWritesTheJobRowsInItsFirstCycleAsync` | Fact | The infrastructure health flusher writes the job rows in its first cycle. |
-| `ThePurgeRemovesOldRowsOfBothTablesAndKeepsRecentOnesAsync` | Fact | The purge removes old rows of both tables and keeps recent ones. |
+| `TheInfrastructureHealthFlusherWritesTheJobRowsInItsFirstCycleAsync`         | Fact | The infrastructure health flusher writes the job rows in its first cycle.          |
+| `ThePurgeRemovesOldRowsOfBothTablesAndKeepsRecentOnesAsync`                  | Fact | The purge removes old rows of both tables and keeps recent ones.                   |
 
 ### DynamicSqlPerformanceCountersTests
 
 `Jube.Test.DynamicSqlCounters.DynamicSqlPerformanceCountersTests` — 8 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ASuccessfulStatementIsCountedWithItsRowsAndTimeAsync` | Fact | Asuccessful statement is counted with its rows and time. |
-| `AFailedStatementIsCountedAsAFailureNotATimeoutAsync` | Fact | Afailed statement is counted as afailure not atimeout. |
+| Test                                                                                  | Kind | Verifies                                                                                       |
+|---------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------|
+| `ASuccessfulStatementIsCountedWithItsRowsAndTimeAsync`                                | Fact | Asuccessful statement is counted with its rows and time.                                       |
+| `AFailedStatementIsCountedAsAFailureNotATimeoutAsync`                                 | Fact | Afailed statement is counted as afailure not atimeout.                                         |
 | `AStatementOverTheOneSecondLimitIsCountedAsATimeoutAndWarnedAboutWithoutItsTextAsync` | Fact | Astatement over the one second limit is counted as atimeout and warned about without its text. |
-| `ACancelledStatementIsCountedAsACancellationAsync` | Fact | Acancelled statement is counted as acancellation. |
-| `AResultTruncatedByTheRowCapIsCountedAsARowLimitHitAsync` | Fact | Aresult truncated by the row cap is counted as arow limit hit. |
-| `AFastStatementIsNotWarnedAboutAsync` | Fact | Afast statement is not warned about. |
-| `ACallerThatNamesNoConsumerIsCountedAsOtherAsync` | Fact | Acaller that names no consumer is counted as other. |
-| `AConsumerThatRanNothingProducesNoSampleAndTheCountersResetOnDrain` | Fact | Aconsumer that ran nothing produces no sample and the counters reset on drain. |
+| `ACancelledStatementIsCountedAsACancellationAsync`                                    | Fact | Acancelled statement is counted as acancellation.                                              |
+| `AResultTruncatedByTheRowCapIsCountedAsARowLimitHitAsync`                             | Fact | Aresult truncated by the row cap is counted as arow limit hit.                                 |
+| `AFastStatementIsNotWarnedAboutAsync`                                                 | Fact | Afast statement is not warned about.                                                           |
+| `ACallerThatNamesNoConsumerIsCountedAsOtherAsync`                                     | Fact | Acaller that names no consumer is counted as other.                                            |
+| `AConsumerThatRanNothingProducesNoSampleAndTheCountersResetOnDrain`                   | Fact | Aconsumer that ran nothing produces no sample and the counters reset on drain.                 |
 
 ### BackgroundJobPerformanceCounterServiceTests
 
-`Jube.Test.Service.BackgroundJobPerformanceCounter.BackgroundJobPerformanceCounterServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.BackgroundJobPerformanceCounter.BackgroundJobPerformanceCounterServiceTests` — 9 tests. Category:
+Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| Test                                                                  | Kind | Verifies                                                                        |
+|-----------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`                | Fact | List returns most recent first and projects the columns.                        |
 | `ListFiltersBySearchTextMatchingTheKeyOrTheInstanceIgnoringCaseAsync` | Fact | List filters by the contains text of the key and of the instance ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by acolumn. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | Anon landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`            | Fact | List defaults to the last hour and honours an explicit window.                  |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                       | Fact | List sorts ascending and descending by acolumn.                                 |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`                 | Fact | Anon landlord is forbidden even with every permission.                          |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync`    | Fact | An unauthenticated caller is refused and the service is landlord only.          |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                         | Fact | Atenantless user is refused before any query.                                   |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync`    | Fact | Auser of another tenant is forbidden because the read is landlord only.         |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`           | Fact | Apre cancelled token stops the list with operation cancelled.                   |
 
 ### DynamicSqlPerformanceCounterServiceTests
 
-`Jube.Test.Service.DynamicSqlPerformanceCounter.DynamicSqlPerformanceCounterServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.DynamicSqlPerformanceCounter.DynamicSqlPerformanceCounterServiceTests` — 9 tests. Category: Service.
+Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| Test                                                                  | Kind | Verifies                                                                        |
+|-----------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`                | Fact | List returns most recent first and projects the columns.                        |
 | `ListFiltersBySearchTextMatchingTheKeyOrTheInstanceIgnoringCaseAsync` | Fact | List filters by the contains text of the key and of the instance ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by acolumn. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | Anon landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`            | Fact | List defaults to the last hour and honours an explicit window.                  |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                       | Fact | List sorts ascending and descending by acolumn.                                 |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`                 | Fact | Anon landlord is forbidden even with every permission.                          |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync`    | Fact | An unauthenticated caller is refused and the service is landlord only.          |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                         | Fact | Atenantless user is refused before any query.                                   |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync`    | Fact | Auser of another tenant is forbidden because the read is landlord only.         |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`           | Fact | Apre cancelled token stops the list with operation cancelled.                   |
 
 ### BackgroundQueueRegistryTests
 
 `Jube.Test.TaskCancellation.BackgroundQueueRegistryTests` — 6 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ARegisteredQueueIsSampledWithItsCounts` | Fact | A registered queue is sampled with its counts. |
-| `TheMaximumDefaultsToTheDepthAndIsNeverBelowIt` | Fact | The maximum defaults to the depth and is never below it. |
+| Test                                                                     | Kind | Verifies                                                                             |
+|--------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
+| `ARegisteredQueueIsSampledWithItsCounts`                                 | Fact | A registered queue is sampled with its counts.                                       |
+| `TheMaximumDefaultsToTheDepthAndIsNeverBelowIt`                          | Fact | The maximum defaults to the depth and is never below it.                             |
 | `ASamplerThatThrowsIsContainedLoggedAndSkippedWhileTheOthersStillReport` | Fact | A sampler that throws is contained logged and skipped while the others still report. |
-| `ASamplerThatThrowsDoesNotEscapeEvenWithoutALogger` | Fact | A sampler that throws does not escape even without a logger. |
-| `RegisteringTheSameNameAgainReplacesTheSampler` | Fact | Registering the same name again replaces the sampler. |
-| `ABlankNameOrANullSamplerIsRefused` | Fact | A blank name or a null sampler is refused. |
+| `ASamplerThatThrowsDoesNotEscapeEvenWithoutALogger`                      | Fact | A sampler that throws does not escape even without a logger.                         |
+| `RegisteringTheSameNameAgainReplacesTheSampler`                          | Fact | Registering the same name again replaces the sampler.                                |
+| `ABlankNameOrANullSamplerIsRefused`                                      | Fact | A blank name or a null sampler is refused.                                           |
 
 ### AllocationMeterTests
 
 `Jube.Test.TaskCancellation.AllocationMeterTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AllocatedBytesFollowsTheFlowAcrossThreads` | Fact | Allocated bytes are counted for an asynchronous flow as it moves between threads. |
-| `AnIsolatedFlowIsNotCountedAgainstItsParent` | Fact | An isolated child flow counts its own allocations and adds none to its parent. |
+| Test                                              | Kind | Verifies                                                                          |
+|---------------------------------------------------|------|-----------------------------------------------------------------------------------|
+| `AllocatedBytesFollowsTheFlowAcrossThreadsAsync`  | Fact | Allocated bytes are counted for an asynchronous flow as it moves between threads. |
+| `AnIsolatedFlowIsNotCountedAgainstItsParentAsync` | Fact | An isolated child flow counts its own allocations and adds none to its parent.    |
 
 ### NpgsqlEventCounterBridgeNameTests
 
 `Jube.Test.Engine.Observability.NpgsqlEventCounterBridgeNameTests` — 2 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                         | Kind   | Verifies                                                                                                               |
+|--------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------|
 | `APoolGaugeNamedAfterItsConnectionStringIsRecordedWithoutIt` | Theory | A pool gauge that Npgsql names after its connection string is recorded under a name without it, which fits the column. |
-| `ACounterWithoutAPoolKeepsItsName` | Fact | A counter that belongs to no pool keeps its name. |
+| `ACounterWithoutAPoolKeepsItsName`                           | Fact   | A counter that belongs to no pool keeps its name.                                                                      |
 
 ### BackgroundQueueFlushTests
 
 `Jube.Test.Engine.Observability.BackgroundQueueFlushTests` — 12 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryRegisteredQueueGetsARowEvenWhenEmptyAndTheValuesAreStoredAsync` | Fact | Every registered queue gets a row even when empty and the values are stored. |
-| `AThrowingSamplerLeavesNoRowAndDoesNotStopTheOtherRowsAsync` | Fact | A throwing sampler leaves no row and does not stop the other rows. |
-| `TheOutboxBacklogIsCountedPerStatusWithTheAgeOfTheOldestRowAsync` | Fact | The outbox backlog is counted per status with the age of the oldest row. |
-| `TheOutboxSamplerUsesTheStatusIndexAndNotASequentialScanAsync` | Fact | The outbox sampler uses the status index and not a sequential scan. |
-| `ADeadOutboxRowAlwaysWarnsAndTheThresholdWarnsOnlyWhenSetAndReached` | Fact | A dead outbox row always warns and the threshold warns only when set and reached. |
-| `ADroppingQueueWarnsAndAnAmqpQueueWithNoConsumerWarns` | Fact | A dropping queue warns and an amqp queue with no consumer warns. |
-| `TheDepthWarnThresholdParsesAndFallsBackToTheDefault` | Theory | The depth warn threshold parses and falls back to the default. |
-| `AClosedAmqpConnectionIsAThrottledWarnAndNoRowsNeverAnException` | Fact | A closed amqp connection is a throttled warn and no rows never an exception. |
-| `AnAmqpConnectionThatCannotOpenAChannelIsContainedForEveryQueue` | Fact | An amqp connection that cannot open a channel is contained for every queue. |
-| `ThePoolGaugeSumsEveryPoolAndReadsEachMaximumFromTheCounterName` | Fact | The pool gauge sums every pool and reads each maximum from the counter name. |
-| `TheInfrastructureHealthFlusherWritesTheQueueRowsInItsFirstCycleAsync` | Fact | The infrastructure health flusher writes the queue rows in its first cycle. |
-| `ThePurgeRemovesOldQueueRowsAndKeepsRecentOnesAsync` | Fact | The purge removes old queue rows and keeps recent ones. |
+| Test                                                                   | Kind   | Verifies                                                                          |
+|------------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------|
+| `EveryRegisteredQueueGetsARowEvenWhenEmptyAndTheValuesAreStoredAsync`  | Fact   | Every registered queue gets a row even when empty and the values are stored.      |
+| `AThrowingSamplerLeavesNoRowAndDoesNotStopTheOtherRowsAsync`           | Fact   | A throwing sampler leaves no row and does not stop the other rows.                |
+| `TheOutboxBacklogIsCountedPerStatusWithTheAgeOfTheOldestRowAsync`      | Fact   | The outbox backlog is counted per status with the age of the oldest row.          |
+| `TheOutboxSamplerUsesTheStatusIndexAndNotASequentialScanAsync`         | Fact   | The outbox sampler uses the status index and not a sequential scan.               |
+| `ADeadOutboxRowAlwaysWarnsAndTheThresholdWarnsOnlyWhenSetAndReached`   | Fact   | A dead outbox row always warns and the threshold warns only when set and reached. |
+| `ADroppingQueueWarnsAndAnAmqpQueueWithNoConsumerWarns`                 | Fact   | A dropping queue warns and an amqp queue with no consumer warns.                  |
+| `TheDepthWarnThresholdParsesAndFallsBackToTheDefault`                  | Theory | The depth warn threshold parses and falls back to the default.                    |
+| `AClosedAmqpConnectionIsAThrottledWarnAndNoRowsNeverAnException`       | Fact   | A closed amqp connection is a throttled warn and no rows never an exception.      |
+| `AnAmqpConnectionThatCannotOpenAChannelIsContainedForEveryQueue`       | Fact   | An amqp connection that cannot open a channel is contained for every queue.       |
+| `ThePoolGaugeSumsEveryPoolAndReadsEachMaximumFromTheCounterName`       | Fact   | The pool gauge sums every pool and reads each maximum from the counter name.      |
+| `TheInfrastructureHealthFlusherWritesTheQueueRowsInItsFirstCycleAsync` | Fact   | The infrastructure health flusher writes the queue rows in its first cycle.       |
+| `ThePurgeRemovesOldQueueRowsAndKeepsRecentOnesAsync`                   | Fact   | The purge removes old queue rows and keeps recent ones.                           |
 
 ### BackgroundQueueInstrumentationTests
 
 `Jube.Test.Engine.Observability.BackgroundQueueInstrumentationTests` — 4 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                                       | Kind | Verifies                                                                                          |
+|--------------------------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------|
 | `TheCaseNarrativeRefreshQueueReportsDepthMaximumEnqueuedDequeuedAndDroppedThenResetsAsync` | Fact | The case narrative refresh queue reports depth maximum enqueued dequeued and dropped then resets. |
-| `TheCaseNarrativeRefreshQueueRegistersItselfWithTheRegistry` | Fact | The case narrative refresh queue registers itself with the registry. |
-| `TheWafAttackBufferCountsWhatWasEnqueuedAndDrainedAndRegisters` | Fact | The waf attack buffer counts what was enqueued and drained and registers. |
-| `TheApplicationLogBufferCountsWhatWasEnqueuedAndDrainedAndRegisters` | Fact | The application log buffer counts what was enqueued and drained and registers. |
+| `TheCaseNarrativeRefreshQueueRegistersItselfWithTheRegistry`                               | Fact | The case narrative refresh queue registers itself with the registry.                              |
+| `TheWafAttackBufferCountsWhatWasEnqueuedAndDrainedAndRegisters`                            | Fact | The waf attack buffer counts what was enqueued and drained and registers.                         |
+| `TheApplicationLogBufferCountsWhatWasEnqueuedAndDrainedAndRegisters`                       | Fact | The application log buffer counts what was enqueued and drained and registers.                    |
 
 ### DynamicSqlQueryLogServiceTests
 
-`Jube.Test.Service.Repository.DynamicSqlQueryLog.DynamicSqlQueryLogServiceTests` — 11 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.DynamicSqlQueryLog.DynamicSqlQueryLogServiceTests` — 11 tests. Category: Service.
+Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| Test                                                                              | Kind | Verifies                                                                                   |
+|-----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`                            | Fact | List returns most recent first and projects the columns.                                   |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                                        | Fact | List filters by search text ignoring case.                                                 |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`                        | Fact | List defaults to the last hour and honours an explicit window.                             |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                                   | Fact | List sorts ascending and descending by a column.                                           |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`                             | Fact | A non landlord is forbidden even with every permission.                                    |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync`                | Fact | An unauthenticated caller is refused and the service is landlord only.                     |
 | `TheOutcomeIsSucceededFailedOrTimedOutAndTheErrorTextNeverLeavesTheDatabaseAsync` | Fact | The outcome is succeeded failed or timed out and the error text never leaves the database. |
-| `TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement` | Fact | The dto carries neither the sql nor the parameters nor the error message of the statement. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement`      | Fact | The dto carries neither the sql nor the parameters nor the error message of the statement. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                                     | Fact | Atenantless user is refused before any query.                                              |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync`                | Fact | Auser of another tenant is forbidden because the read is landlord only.                    |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`                       | Fact | Apre cancelled token stops the list with operation cancelled.                              |
 
 ### BackgroundQueuePerformanceCounterServiceTests
 
-`Jube.Test.Service.BackgroundQueuePerformanceCounter.BackgroundQueuePerformanceCounterServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.BackgroundQueuePerformanceCounter.BackgroundQueuePerformanceCounterServiceTests` — 9 tests. Category:
+Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`             | Fact | List returns most recent first and projects the columns.                |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                         | Fact | List filters by search text ignoring case.                              |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`         | Fact | List defaults to the last hour and honours an explicit window.          |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                    | Fact | List sorts ascending and descending by a column.                        |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`              | Fact | A non landlord is forbidden even with every permission.                 |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only.  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | Atenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | Apre cancelled token stops the list with operation cancelled.           |
 
 ### CachePayloadLatestRemovalBatchServiceTests
 
-`Jube.Test.Service.CachePayloadLatestRemovalBatch.CachePayloadLatestRemovalBatchServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.CachePayloadLatestRemovalBatch.CachePayloadLatestRemovalBatchServiceTests` — 9 tests. Category:
+Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`             | Fact | List returns most recent first and projects the columns.                |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                         | Fact | List filters by search text ignoring case.                              |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`         | Fact | List defaults to the last hour and honours an explicit window.          |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                    | Fact | List sorts ascending and descending by a column.                        |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`              | Fact | A non landlord is forbidden even with every permission.                 |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only.  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | Atenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | Apre cancelled token stops the list with operation cancelled.           |
 
 ### CachePayloadRemovalBatchServiceTests
 
-`Jube.Test.Service.CachePayloadRemovalBatch.CachePayloadRemovalBatchServiceTests` — 10 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.CachePayloadRemovalBatch.CachePayloadRemovalBatchServiceTests` — 10 tests. Category: Service.
+Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
+| Test                                                                                         | Kind | Verifies                                                                                                                                                           |
+|----------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`                                       | Fact | List returns most recent first and projects the columns.                                                                                                           |
 | `ASoftDeletedTwinOfTheModelNeitherMultipliesTheRowNorNamesItAndADeletedModelStillListsAsync` | Fact | A soft-deleted twin of the model that shares its Guid neither multiplies the batch row nor names it, and a batch whose model was deleted still lists with no name. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                                                   | Fact | List filters by search text ignoring case.                                                                                                                         |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`                                   | Fact | List defaults to the last hour and honours an explicit window.                                                                                                     |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                                              | Fact | List sorts ascending and descending by a column.                                                                                                                   |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`                                        | Fact | A non landlord is forbidden even with every permission.                                                                                                            |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync`                           | Fact | An unauthenticated caller is refused and the service is landlord only.                                                                                             |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                                                | Fact | Atenantless user is refused before any query.                                                                                                                      |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync`                           | Fact | Auser of another tenant is forbidden because the read is landlord only.                                                                                            |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`                                  | Fact | Apre cancelled token stops the list with operation cancelled.                                                                                                      |
 
 ### CacheTtlCounterEntryRemovalBatchServiceTests
 
-`Jube.Test.Service.CacheTtlCounterEntryRemovalBatch.CacheTtlCounterEntryRemovalBatchServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.CacheTtlCounterEntryRemovalBatch.CacheTtlCounterEntryRemovalBatchServiceTests` — 9 tests. Category:
+Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`             | Fact | List returns most recent first and projects the columns.                |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                         | Fact | List filters by search text ignoring case.                              |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`         | Fact | List defaults to the last hour and honours an explicit window.          |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                    | Fact | List sorts ascending and descending by a column.                        |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`              | Fact | A non landlord is forbidden even with every permission.                 |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only.  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | Atenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | Apre cancelled token stops the list with operation cancelled.           |
 
 ### VisualisationRegistryDatasourceExecutionLogServiceTests
 
-`Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionLog.VisualisationRegistryDatasourceExecutionLogServiceTests` — 12 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionLog.VisualisationRegistryDatasourceExecutionLogServiceTests` —
+12 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
+| Test                                                                              | Kind | Verifies                                                                                   |
+|-----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`                            | Fact | List returns most recent first and projects the columns.                                   |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                                        | Fact | List filters by search text ignoring case.                                                 |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`                        | Fact | List defaults to the last hour and honours an explicit window.                             |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                                   | Fact | List sorts ascending and descending by a column.                                           |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`                             | Fact | A non landlord is forbidden even with every permission.                                    |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync`                | Fact | An unauthenticated caller is refused and the service is landlord only.                     |
 | `TheOutcomeIsSucceededFailedOrTimedOutAndTheErrorTextNeverLeavesTheDatabaseAsync` | Fact | The outcome is succeeded failed or timed out and the error text never leaves the database. |
-| `TheErrorColumnIsACategoryAndNeverTheStoredHostileTextAsync` | Fact | The error column is a category and never the stored hostile text. |
-| `TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement` | Fact | The dto carries neither the sql nor the parameters nor the error message of the statement. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
-| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `TheErrorColumnIsACategoryAndNeverTheStoredHostileTextAsync`                      | Fact | The error column is a category and never the stored hostile text.                          |
+| `TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement`      | Fact | The dto carries neither the sql nor the parameters nor the error message of the statement. |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                                     | Fact | Atenantless user is refused before any query.                                              |
+| `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync`                | Fact | Auser of another tenant is forbidden because the read is landlord only.                    |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`                       | Fact | Apre cancelled token stops the list with operation cancelled.                              |
 
 ### HashCacheAssemblyInstanceJournalServiceTests
 
-`Jube.Test.Service.HashCacheAssemblyInstanceJournal.HashCacheAssemblyInstanceJournalServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.HashCacheAssemblyInstanceJournal.HashCacheAssemblyInstanceJournalServiceTests` — 9 tests. Category:
+Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`             | Fact | List returns most recent first and projects the columns.                |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                         | Fact | List filters by search text ignoring case.                              |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`         | Fact | List defaults to the last hour and honours an explicit window.          |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                    | Fact | List sorts ascending and descending by a column.                        |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`              | Fact | A non landlord is forbidden even with every permission.                 |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only.  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | Atenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | Apre cancelled token stops the list with operation cancelled.           |
 
 ### LocalCacheInstanceKeyServiceTests
 
-`Jube.Test.Service.LocalCacheInstanceKey.LocalCacheInstanceKeyServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.LocalCacheInstanceKey.LocalCacheInstanceKeyServiceTests` — 9 tests. Category: Service. Collection:
+Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`             | Fact | List returns most recent first and projects the columns.                |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                         | Fact | List filters by search text ignoring case.                              |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`         | Fact | List defaults to the last hour and honours an explicit window.          |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                    | Fact | List sorts ascending and descending by a column.                        |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`              | Fact | A non landlord is forbidden even with every permission.                 |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only.  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | Atenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | Apre cancelled token stops the list with operation cancelled.           |
 
 ### LocalCacheInstanceLruServiceTests
 
-`Jube.Test.Service.LocalCacheInstanceLru.LocalCacheInstanceLruServiceTests` — 9 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.LocalCacheInstanceLru.LocalCacheInstanceLruServiceTests` — 9 tests. Category: Service. Collection:
+Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync` | Fact | List returns most recent first and projects the columns. |
-| `ListFiltersBySearchTextIgnoringCaseAsync` | Fact | List filters by search text ignoring case. |
-| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync` | Fact | List defaults to the last hour and honours an explicit window. |
-| `ListSortsAscendingAndDescendingByAColumnAsync` | Fact | List sorts ascending and descending by a column. |
-| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync` | Fact | A non landlord is forbidden even with every permission. |
-| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | Atenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                |
+|--------------------------------------------------------------------|------|-------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsTheColumnsAsync`             | Fact | List returns most recent first and projects the columns.                |
+| `ListFiltersBySearchTextIgnoringCaseAsync`                         | Fact | List filters by search text ignoring case.                              |
+| `ListDefaultsToTheLastHourAndHonoursAnExplicitWindowAsync`         | Fact | List defaults to the last hour and honours an explicit window.          |
+| `ListSortsAscendingAndDescendingByAColumnAsync`                    | Fact | List sorts ascending and descending by a column.                        |
+| `ANonLandlordIsForbiddenEvenWithEveryPermissionAsync`              | Fact | A non landlord is forbidden even with every permission.                 |
+| `AnUnauthenticatedCallerIsRefusedAndTheServiceIsLandlordOnlyAsync` | Fact | An unauthenticated caller is refused and the service is landlord only.  |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | Atenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | Auser of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | Apre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | Apre cancelled token stops the list with operation cancelled.           |
 
 ### StatisticsBoundTests
 
 `Jube.Test.Observability.StatisticsBoundTests` — 7 tests. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheMedianOfAColumnOfEqualValuesIsLinearithmicNotQuadratic` | Fact | The summary statistics of 100000 equal values are computed in seconds, not tens of seconds. |
-| `TheMedianIsUnchangedForOrdinaryColumns` | Theory | The median of odd, even and duplicated columns is what it was. |
-| `TheRowCapNeverExceedsTheMaximumAndNeverRaisesARequest` | Fact | The statistics row cap clamps to 100000 and never raises a smaller request. |
-| `BelowTheCapTheStatisticsAreOverEveryRowAndAboveItOverTheMostRecentOnlyAsync` | Fact | Statistics over fewer rows than the cap equal the statistics of all of them, and a smaller cap reads only the most recent rows. |
-| `AReadThatRunsPastItsTimeoutGivesNoRowsAndEmptyStatisticsAsync` | Fact | A statistics read past its command timeout yields no rows and empty well formed statistics, and an ordinary read is untouched. |
-| `QuartilesWhiskersAndOutliersFollowTheValues` | Fact | The count, quartiles, whiskers and outliers of a summary follow the values. |
-| `TheOutlierSampleIsBoundedAndKeepsTheExtremes` | Fact | Every outlier is counted, the returned sample is capped and it keeps the smallest and largest outlier. |
+| Test                                                                          | Kind   | Verifies                                                                                                                        |
+|-------------------------------------------------------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------|
+| `TheMedianOfAColumnOfEqualValuesIsLinearithmicNotQuadratic`                   | Fact   | The summary statistics of 100000 equal values are computed in seconds, not tens of seconds.                                     |
+| `TheMedianIsUnchangedForOrdinaryColumns`                                      | Theory | The median of odd, even and duplicated columns is what it was.                                                                  |
+| `TheRowCapNeverExceedsTheMaximumAndNeverRaisesARequest`                       | Fact   | The statistics row cap clamps to 100000 and never raises a smaller request.                                                     |
+| `BelowTheCapTheStatisticsAreOverEveryRowAndAboveItOverTheMostRecentOnlyAsync` | Fact   | Statistics over fewer rows than the cap equal the statistics of all of them, and a smaller cap reads only the most recent rows. |
+| `AReadThatRunsPastItsTimeoutGivesNoRowsAndEmptyStatisticsAsync`               | Fact   | A statistics read past its command timeout yields no rows and empty well formed statistics, and an ordinary read is untouched.  |
+| `QuartilesWhiskersAndOutliersFollowTheValues`                                 | Fact   | The count, quartiles, whiskers and outliers of a summary follow the values.                                                     |
+| `TheOutlierSampleIsBoundedAndKeepsTheExtremes`                                | Fact   | Every outlier is counted, the returned sample is capped and it keeps the smallest and largest outlier.                          |
 
 ### PlatformHoldGateTests
 
 `Jube.Test.BackgroundJobs.PlatformHoldGateTests` — 10 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `WhenNotHeldTheWaitCompletesSynchronouslyAndParksNothing` | Fact | When not held the wait completes synchronously and parks nothing. |
-| `ManyWaitersParkWhileHeldAndAllCompleteOnReleaseAsync` | Fact | Many waiters park while held and all complete on release. |
-| `CancellationWhileParkedThrowsAndUnparksAsync` | Fact | Cancellation while parked throws and unparks. |
-| `TheSnapshotCountsInvocationsInFlight` | Fact | The snapshot counts invocations in flight. |
-| `HoldAndReleaseRacesNeverLoseAWaiterAsync` | Fact | Hold and release races never lose awaiter. |
-| `AWaiterWokenByAReleaseParksAgainIfTheHoldIsSetAgainAsync` | Fact | Awaiter woken by arelease parks again if the hold is set again. |
-| `ChangedIsRaisedOnlyOnAnActualTransition` | Fact | The change event is raised only on an actual transition. |
+| Test                                                          | Kind | Verifies                                                               |
+|---------------------------------------------------------------|------|------------------------------------------------------------------------|
+| `WhenNotHeldTheWaitCompletesSynchronouslyAndParksNothing`     | Fact | When not held the wait completes synchronously and parks nothing.      |
+| `ManyWaitersParkWhileHeldAndAllCompleteOnReleaseAsync`        | Fact | Many waiters park while held and all complete on release.              |
+| `CancellationWhileParkedThrowsAndUnparksAsync`                | Fact | Cancellation while parked throws and unparks.                          |
+| `TheSnapshotCountsInvocationsInFlight`                        | Fact | The snapshot counts invocations in flight.                             |
+| `HoldAndReleaseRacesNeverLoseAWaiterAsync`                    | Fact | Hold and release races never lose awaiter.                             |
+| `AWaiterWokenByAReleaseParksAgainIfTheHoldIsSetAgainAsync`    | Fact | Awaiter woken by arelease parks again if the hold is set again.        |
+| `ChangedIsRaisedOnlyOnAnActualTransition`                     | Fact | The change event is raised only on an actual transition.               |
 | `AThrowingHandlerNeitherBlocksTheStateChangeNorOtherHandlers` | Fact | A throwing handler neither blocks the state change nor other handlers. |
-| `HandlersAreInvokedOutsideTheGateLockSoTheyMayCallBackIn` | Fact | Handlers are invoked outside the gate lock so they may call back in. |
-| `AHandlerRemovedBeforeATransitionIsNotCalled` | Fact | A handler removed before a transition is not called. |
+| `HandlersAreInvokedOutsideTheGateLockSoTheyMayCallBackIn`     | Fact | Handlers are invoked outside the gate lock so they may call back in.   |
+| `AHandlerRemovedBeforeATransitionIsNotCalled`                 | Fact | A handler removed before a transition is not called.                   |
 
 ### PlatformHoldConsumptionTests
 
 `Jube.Test.BackgroundJobs.PlatformHoldConsumptionTests` — 13 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `StartingWhenNotHeldConsumesOnceAtOnce` | Fact | Starting when not held consumes once at once. |
-| `StartingWhileHeldDoesNotConsumeUntilTheRelease` | Fact | Starting while held does not consume until the release. |
-| `AHoldCancelsTheConsumerAndTheReleaseConsumesAgain` | Fact | A hold cancels the consumer and the release consumes again. |
-| `ReconcilingWithoutAChangeDoesNothing` | Fact | Reconciling without a change does nothing. |
-| `RapidHoldReleaseHoldSettlesOnCancelledWithAlternatingCalls` | Fact | A rapid hold, release and hold settles on cancelled with strictly alternating calls. |
-| `RapidReleaseHoldReleaseSettlesOnConsuming` | Fact | A rapid release, hold and release settles on consuming. |
-| `ManyThreadsTogglingTheHoldNeverConsumeTwiceInARowAndEndInStepWithTheGate` | Fact | Many threads toggling the hold never consume twice in a row and end in step with the gate. |
-| `StoppingCancelsOnceAndLaterChangesAreIgnored` | Fact | Stopping cancels once and later changes are ignored. |
-| `StoppingWhileHeldDoesNotCancelASecondTime` | Fact | Stopping while held does not cancel a second time. |
-| `AStopThatRacesAReconcileNeverLeavesTheConsumerRunning` | Fact | A stop that races a reconcile never leaves the consumer running. |
-| `AFailureToConsumeAtStartPropagatesAndIsRetriedOnTheNextChange` | Fact | A failure to consume at start propagates and is retried on the next change. |
-| `AFailureToCancelIsReportedAndRetriedOnTheNextReconcile` | Fact | A failure to cancel is reported and retried on the next reconcile. |
-| `AFailureToCancelOnStopIsReportedAndNeverThrown` | Fact | A failure to cancel on stop is reported and never thrown. |
+| Test                                                                            | Kind | Verifies                                                                                   |
+|---------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
+| `StartingWhenNotHeldConsumesOnceAtOnce`                                         | Fact | Starting when not held consumes once at once.                                              |
+| `StartingWhileHeldDoesNotConsumeUntilTheReleaseAsync`                           | Fact | Starting while held does not consume until the release.                                    |
+| `AHoldCancelsTheConsumerAndTheReleaseConsumesAgainAsync`                        | Fact | A hold cancels the consumer and the release consumes again.                                |
+| `ReconcilingWithoutAChangeDoesNothing`                                          | Fact | Reconciling without a change does nothing.                                                 |
+| `RapidHoldReleaseHoldSettlesOnCancelledWithAlternatingCallsAsync`               | Fact | A rapid hold, release and hold settles on cancelled with strictly alternating calls.       |
+| `RapidReleaseHoldReleaseSettlesOnConsumingAsync`                                | Fact | A rapid release, hold and release settles on consuming.                                    |
+| `ManyThreadsTogglingTheHoldNeverConsumeTwiceInARowAndEndInStepWithTheGateAsync` | Fact | Many threads toggling the hold never consume twice in a row and end in step with the gate. |
+| `StoppingCancelsOnceAndLaterChangesAreIgnored`                                  | Fact | Stopping cancels once and later changes are ignored.                                       |
+| `StoppingWhileHeldDoesNotCancelASecondTimeAsync`                                | Fact | Stopping while held does not cancel a second time.                                         |
+| `AStopThatRacesAReconcileNeverLeavesTheConsumerRunning`                         | Fact | A stop that races a reconcile never leaves the consumer running.                           |
+| `AFailureToConsumeAtStartPropagatesAndIsRetriedOnTheNextChange`                 | Fact | A failure to consume at start propagates and is retried on the next change.                |
+| `AFailureToCancelIsReportedAndRetriedOnTheNextReconcile`                        | Fact | A failure to cancel is reported and retried on the next reconcile.                         |
+| `AFailureToCancelOnStopIsReportedAndNeverThrown`                                | Fact | A failure to cancel on stop is reported and never thrown.                                  |
 
 ### PlatformHoldShutdownTests
 
 `Jube.Test.BackgroundJobs.PlatformHoldShutdownTests` — 6 tests. Category: Unit. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `WhenNotHeldNothingIsSkippedAndNothingIsLogged` | Fact | When not held nothing is skipped and nothing is logged. |
-| `WhenHeldTheDrainIsSkippedAndLoggedOncePerComponent` | Fact | When held the drain is skipped and logged once per component. |
-| `AThrowingLogNeverPreventsTheSkip` | Fact | A throwing log never prevents the skip. |
-| `ARelayStoppedWhileHeldWithItemsQueuedDispatchesNothingAndLogsTheSkipAsync` | Fact | A relay stopped while held with items queued dispatches nothing and logs the skip. |
+| Test                                                                        | Kind | Verifies                                                                            |
+|-----------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
+| `WhenNotHeldNothingIsSkippedAndNothingIsLogged`                             | Fact | When not held nothing is skipped and nothing is logged.                             |
+| `WhenHeldTheDrainIsSkippedAndLoggedOncePerComponent`                        | Fact | When held the drain is skipped and logged once per component.                       |
+| `AThrowingLogNeverPreventsTheSkip`                                          | Fact | A throwing log never prevents the skip.                                             |
+| `ARelayStoppedWhileHeldWithItemsQueuedDispatchesNothingAndLogsTheSkipAsync` | Fact | A relay stopped while held with items queued dispatches nothing and logs the skip.  |
 | `ARelayParkedAtTheGateEndsWhenItsTokenIsCancelledAndDispatchesNothingAsync` | Fact | A relay parked at the gate ends when its token is cancelled and dispatches nothing. |
-| `TheStoppingTokenEndsAWaitParkedUnderItAndStaysNoneUntilBoundAsync` | Fact | The stopping token ends a wait parked under it and stays none until it is bound. |
+| `TheStoppingTokenEndsAWaitParkedUnderItAndStaysNoneUntilBoundAsync`         | Fact | The stopping token ends a wait parked under it and stays none until it is bound.    |
 
 ### PlatformHoldProbeTests
 
 `Jube.Test.Monitoring.PlatformHoldProbeTests` — 8 tests. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AHeldRowIsReadAsHeldAndTheTransitionIsLoggedOnceAsync` | Fact | A held row is read as held and the transition is logged once. |
-| `AReleasedRowIsReadAsNotHeldAndNothingIsLoggedAsync` | Fact | A released row is read as not held and nothing is logged. |
-| `AReleaseAfterAHoldIsLoggedAsATransitionAsync` | Fact | A release after a hold is logged as a transition. |
-| `AFailedReadKeepsThePreviousAnswerWhenHeldAsync` | Fact | A failed read keeps the previous answer when held. |
-| `AFailedReadKeepsThePreviousAnswerWhenNotHeldAsync` | Fact | A failed read keeps the previous answer when not held. |
+| Test                                                                 | Kind | Verifies                                                                    |
+|----------------------------------------------------------------------|------|-----------------------------------------------------------------------------|
+| `AHeldRowIsReadAsHeldAndTheTransitionIsLoggedOnceAsync`              | Fact | A held row is read as held and the transition is logged once.               |
+| `AReleasedRowIsReadAsNotHeldAndNothingIsLoggedAsync`                 | Fact | A released row is read as not held and nothing is logged.                   |
+| `AReleaseAfterAHoldIsLoggedAsATransitionAsync`                       | Fact | A release after a hold is logged as a transition.                           |
+| `AFailedReadKeepsThePreviousAnswerWhenHeldAsync`                     | Fact | A failed read keeps the previous answer when held.                          |
+| `AFailedReadKeepsThePreviousAnswerWhenNotHeldAsync`                  | Fact | A failed read keeps the previous answer when not held.                      |
 | `ASuccessfulReadEndsAFailureStreakSoTheNextFailureIsNotedAgainAsync` | Fact | A successful read ends a failure streak so the next failure is noted again. |
-| `AMissingTableMeansNotHeldAndReleasesAPreviousHoldAsync` | Fact | A missing table means not held and releases a previous hold. |
-| `ACancelledTokenPropagatesInsteadOfBeingTreatedAsAFailedReadAsync` | Fact | A cancelled token propagates instead of being treated as a failed read. |
+| `AMissingTableMeansNotHeldAndReleasesAPreviousHoldAsync`             | Fact | A missing table means not held and releases a previous hold.                |
+| `ACancelledTokenPropagatesInsteadOfBeingTreatedAsAFailedReadAsync`   | Fact | A cancelled token propagates instead of being treated as a failed read.     |
 
 ### PlatformHoldProbeDatabaseTests
 
 `Jube.Test.Monitoring.PlatformHoldProbeDatabaseTests` — 3 tests. Category: Service. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `TheLiveRowDrivesTheProbeAsync` | Fact | The live hold row in Postgres drives the probe through a hold and a release. |
-| `ADatabaseWithNoPlatformHoldTableIsNotHeldAsync` | Fact | A database with no hold table is read as not held. |
-| `AnUnreachableDatabaseKeepsThePreviousAnswerAsync` | Fact | An unreachable database keeps the previous answer. |
+| Test                                               | Kind | Verifies                                                                     |
+|----------------------------------------------------|------|------------------------------------------------------------------------------|
+| `TheLiveRowDrivesTheProbeAsync`                    | Fact | The live hold row in Postgres drives the probe through a hold and a release. |
+| `ADatabaseWithNoPlatformHoldTableIsNotHeldAsync`   | Fact | A database with no hold table is read as not held.                           |
+| `AnUnreachableDatabaseKeepsThePreviousAnswerAsync` | Fact | An unreachable database keeps the previous answer.                           |
 
 ### ObservedChangePublishPlatformHoldTests
 
-`Jube.Test.Observability.ObservedChangePublishPlatformHoldTests` — 5 tests. Category: Unit. Collection: PlatformHoldGate.
+`Jube.Test.Observability.ObservedChangePublishPlatformHoldTests` — 5 tests. Category: Unit. Collection:
+PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `AChangePublishWhileHeldIsSkippedAndNeverReachesTheBus` | Fact | A change publish while held is skipped and never reaches the bus. |
-| `AChangePublishAfterTheReleaseGoesOutAgain` | Fact | A change publish after the release goes out again. |
-| `AnOperationScopeThatEndsWhileHeldPublishesNothing` | Fact | An operation scope that ends while held publishes nothing. |
-| `AnAnnouncementWhileHeldIsSkippedNotQueued` | Fact | An announcement while held is skipped and not queued. |
+| Test                                                                        | Kind | Verifies                                                                            |
+|-----------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------|
+| `AChangePublishWhileHeldIsSkippedAndNeverReachesTheBus`                     | Fact | A change publish while held is skipped and never reaches the bus.                   |
+| `AChangePublishAfterTheReleaseGoesOutAgain`                                 | Fact | A change publish after the release goes out again.                                  |
+| `AnOperationScopeThatEndsWhileHeldPublishesNothing`                         | Fact | An operation scope that ends while held publishes nothing.                          |
+| `AnAnnouncementWhileHeldIsSkippedNotQueued`                                 | Fact | An announcement while held is skipped and not queued.                               |
 | `ATrailingAnnouncementThatFallsDueWhileHeldIsDroppedAndTheSlotIsFreedAsync` | Fact | A trailing announcement that falls due while held is dropped and its slot is freed. |
 
 ### PlatformHoldStaleTests
 
 `Jube.Test.BackgroundJobs.PlatformHoldStaleTests` — 4 tests. Category: Service. Collection: PlatformHoldGate.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `NothingIsStaleWhileTheHoldIsInPlace` | Fact | Nothing is stale while the hold is in place. |
-| `NothingIsStaleForOneFullWindowAfterTheRelease` | Fact | Nothing is stale for one full window after the release. |
-| `TheOrdinaryCutoffReturnsOnceTheWindowSinceTheReleaseHasPassedAsync` | Fact | The ordinary cutoff returns once the window since the release has passed. |
+| Test                                                                    | Kind | Verifies                                                                                                             |
+|-------------------------------------------------------------------------|------|----------------------------------------------------------------------------------------------------------------------|
+| `NothingIsStaleWhileTheHoldIsInPlace`                                   | Fact | Nothing is stale while the hold is in place.                                                                         |
+| `NothingIsStaleForOneFullWindowAfterTheRelease`                         | Fact | Nothing is stale for one full window after the release.                                                              |
+| `TheOrdinaryCutoffReturnsOnceTheWindowSinceTheReleaseHasPassedAsync`    | Fact | The ordinary cutoff returns once the window since the release has passed.                                            |
 | `ARunThatWasParkedIsNotFailedAfterAReleaseUntilTheWindowHasPassedAsync` | Fact | A backtest run with an old heartbeat is not failed by the stale sweep until one window has passed since the release. |
 
 ### RespOrchestratorQuorumServiceTests
 
-`Jube.Test.Service.RespOrchestratorQuorum.RespOrchestratorQuorumServiceTests` — 15 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.RespOrchestratorQuorum.RespOrchestratorQuorumServiceTests` — 15 tests. Category: Service. Collection:
+Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync` | Fact | List returns most recent first and projects fields. |
-| `ListClampsTakeToOneHundredThousandAsync` | Fact | List clamps take to one hundred thousand. |
-| `ListWithoutPermissionThrowsForbiddenAsync` | Fact | List without permission throws forbidden. |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync` | Fact | Non landlord holding every specification is forbidden. |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync` | Fact | Create with null user name throws not authenticated. |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync` | Fact | Create with unknown tenant throws not authenticated. |
-| `ListDefaultsToTheLastHourAndHonoursFromAndToAsync` | Fact | List defaults to the last hour and honours from and to. |
-| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync` | Fact | List sorts by instance and ignores an unknown sort field. |
-| `ListSamplesAndCountsTheWholeFilteredSetAsync` | Fact | List samples and counts the whole filtered set. |
-| `ListRedactsASecretCarriedInStoredTextAsync` | Fact | List redacts a secret carried in stored text. |
-| `ListNamesEveryEnumerationAndKeepsAnAbsentEvidenceEmptyAsync` | Fact | List names every enumeration and keeps an absent evidence empty. |
-| `ListFiltersByQuorumStateRedundancyAndModeAsync` | Fact | List filters by quorum state redundancy and mode. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | A tenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                 |
+|--------------------------------------------------------------------|------|--------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact | List returns most recent first and projects fields.                      |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact | List clamps take to one hundred thousand.                                |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact | List without permission throws forbidden.                                |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact | Non landlord holding every specification is forbidden.                   |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact | Create with null user name throws not authenticated.                     |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact | Create with unknown tenant throws not authenticated.                     |
+| `ListDefaultsToTheLastHourAndHonoursFromAndToAsync`                | Fact | List defaults to the last hour and honours from and to.                  |
+| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync`             | Fact | List sorts by instance and ignores an unknown sort field.                |
+| `ListSamplesAndCountsTheWholeFilteredSetAsync`                     | Fact | List samples and counts the whole filtered set.                          |
+| `ListRedactsASecretCarriedInStoredTextAsync`                       | Fact | List redacts a secret carried in stored text.                            |
+| `ListNamesEveryEnumerationAndKeepsAnAbsentEvidenceEmptyAsync`      | Fact | List names every enumeration and keeps an absent evidence empty.         |
+| `ListFiltersByQuorumStateRedundancyAndModeAsync`                   | Fact | List filters by quorum state redundancy and mode.                        |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | A tenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | A user of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | A pre cancelled token stops the list with operation cancelled.           |
 
 ### RespOrchestratorStatusServiceTests
 
-`Jube.Test.Service.RespOrchestratorStatus.RespOrchestratorStatusServiceTests` — 14 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.RespOrchestratorStatus.RespOrchestratorStatusServiceTests` — 14 tests. Category: Service. Collection:
+Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync` | Fact | List returns most recent first and projects fields. |
-| `ListClampsTakeToOneHundredThousandAsync` | Fact | List clamps take to one hundred thousand. |
-| `ListWithoutPermissionThrowsForbiddenAsync` | Fact | List without permission throws forbidden. |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync` | Fact | Non landlord holding every specification is forbidden. |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync` | Fact | Create with null user name throws not authenticated. |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync` | Fact | Create with unknown tenant throws not authenticated. |
-| `ListDefaultsToTheLastHourAndHonoursFromAndToAsync` | Fact | List defaults to the last hour and honours from and to. |
-| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync` | Fact | List sorts by instance and ignores an unknown sort field. |
-| `ListSamplesAndCountsTheWholeFilteredSetAsync` | Fact | List samples and counts the whole filtered set. |
-| `ListRedactsASecretCarriedInStoredTextAsync` | Fact | List redacts a secret carried in stored text. |
-| `ListFiltersByRoleAndNamesItAsync` | Fact | List filters by role and names it. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | A tenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                 |
+|--------------------------------------------------------------------|------|--------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact | List returns most recent first and projects fields.                      |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact | List clamps take to one hundred thousand.                                |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact | List without permission throws forbidden.                                |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact | Non landlord holding every specification is forbidden.                   |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact | Create with null user name throws not authenticated.                     |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact | Create with unknown tenant throws not authenticated.                     |
+| `ListDefaultsToTheLastHourAndHonoursFromAndToAsync`                | Fact | List defaults to the last hour and honours from and to.                  |
+| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync`             | Fact | List sorts by instance and ignores an unknown sort field.                |
+| `ListSamplesAndCountsTheWholeFilteredSetAsync`                     | Fact | List samples and counts the whole filtered set.                          |
+| `ListRedactsASecretCarriedInStoredTextAsync`                       | Fact | List redacts a secret carried in stored text.                            |
+| `ListFiltersByRoleAndNamesItAsync`                                 | Fact | List filters by role and names it.                                       |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | A tenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | A user of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | A pre cancelled token stops the list with operation cancelled.           |
 
 ### RespOrchestratorEventServiceTests
 
-`Jube.Test.Service.RespOrchestratorEvent.RespOrchestratorEventServiceTests` — 14 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.RespOrchestratorEvent.RespOrchestratorEventServiceTests` — 14 tests. Category: Service. Collection:
+Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListReturnsMostRecentFirstAndProjectsFieldsAsync` | Fact | List returns most recent first and projects fields. |
-| `ListClampsTakeToOneHundredThousandAsync` | Fact | List clamps take to one hundred thousand. |
-| `ListWithoutPermissionThrowsForbiddenAsync` | Fact | List without permission throws forbidden. |
-| `NonLandlordHoldingEverySpecificationIsForbiddenAsync` | Fact | Non landlord holding every specification is forbidden. |
-| `CreateWithNullUserNameThrowsNotAuthenticatedAsync` | Fact | Create with null user name throws not authenticated. |
-| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync` | Fact | Create with unknown tenant throws not authenticated. |
-| `ListDefaultsToTheLastHourAndHonoursFromAndToAsync` | Fact | List defaults to the last hour and honours from and to. |
-| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync` | Fact | List sorts by instance and ignores an unknown sort field. |
-| `ListSamplesAndCountsTheWholeFilteredSetAsync` | Fact | List samples and counts the whole filtered set. |
-| `ListRedactsASecretCarriedInStoredTextAsync` | Fact | List redacts a secret carried in stored text. |
-| `ListFiltersByEventTypeAndPartyAndNamesEveryEnumerationAsync` | Fact | List filters by event type and party and names every enumeration. |
-| `ATenantlessUserIsRefusedBeforeAnyQueryAsync` | Fact | A tenantless user is refused before any query. |
+| Test                                                               | Kind | Verifies                                                                 |
+|--------------------------------------------------------------------|------|--------------------------------------------------------------------------|
+| `ListReturnsMostRecentFirstAndProjectsFieldsAsync`                 | Fact | List returns most recent first and projects fields.                      |
+| `ListClampsTakeToOneHundredThousandAsync`                          | Fact | List clamps take to one hundred thousand.                                |
+| `ListWithoutPermissionThrowsForbiddenAsync`                        | Fact | List without permission throws forbidden.                                |
+| `NonLandlordHoldingEverySpecificationIsForbiddenAsync`             | Fact | Non landlord holding every specification is forbidden.                   |
+| `CreateWithNullUserNameThrowsNotAuthenticatedAsync`                | Fact | Create with null user name throws not authenticated.                     |
+| `CreateWithUnknownTenantThrowsNotAuthenticatedAsync`               | Fact | Create with unknown tenant throws not authenticated.                     |
+| `ListDefaultsToTheLastHourAndHonoursFromAndToAsync`                | Fact | List defaults to the last hour and honours from and to.                  |
+| `ListSortsByInstanceAndIgnoresAnUnknownSortFieldAsync`             | Fact | List sorts by instance and ignores an unknown sort field.                |
+| `ListSamplesAndCountsTheWholeFilteredSetAsync`                     | Fact | List samples and counts the whole filtered set.                          |
+| `ListRedactsASecretCarriedInStoredTextAsync`                       | Fact | List redacts a secret carried in stored text.                            |
+| `ListFiltersByEventTypeAndPartyAndNamesEveryEnumerationAsync`      | Fact | List filters by event type and party and names every enumeration.        |
+| `ATenantlessUserIsRefusedBeforeAnyQueryAsync`                      | Fact | A tenantless user is refused before any query.                           |
 | `AUserOfAnotherTenantIsForbiddenBecauseTheReadIsLandlordOnlyAsync` | Fact | A user of another tenant is forbidden because the read is landlord only. |
-| `APreCancelledTokenStopsTheListWithOperationCancelledAsync` | Fact | A pre cancelled token stops the list with operation cancelled. |
+| `APreCancelledTokenStopsTheListWithOperationCancelledAsync`        | Fact | A pre cancelled token stops the list with operation cancelled.           |
 
 ### RespMessageQueuePerformanceCounterServiceTests
 
-`Jube.Test.Service.RespMessageQueuePerformanceCounter.RespMessageQueuePerformanceCounterServiceTests` — 3 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.RespMessageQueuePerformanceCounter.RespMessageQueuePerformanceCounterServiceTests` — 3 tests.
+Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `ListProjectsTheColumnsAndNamesTheQueueAsync` | Fact | The list carries every figure of a row and the name of its queue. |
-| `ListFiltersByQueueAsync` | Fact | The list can be restricted to one queue. |
-| `EveryoneButTheLandlordIsRefusedAsync` | Fact | Only the landlord may read the figures, and a caller without a user is not authenticated. |
+| Test                                          | Kind | Verifies                                                                                  |
+|-----------------------------------------------|------|-------------------------------------------------------------------------------------------|
+| `ListProjectsTheColumnsAndNamesTheQueueAsync` | Fact | The list carries every figure of a row and the name of its queue.                         |
+| `ListFiltersByQueueAsync`                     | Fact | The list can be restricted to one queue.                                                  |
+| `EveryoneButTheLandlordIsRefusedAsync`        | Fact | Only the landlord may read the figures, and a caller without a user is not authenticated. |
 
 ### RespMessageQueueFlushTests
 
 `Jube.Test.Engine.Observability.RespMessageQueueFlushTests` — 1 test. Category: Service. Collection: Database.
 
-| Test | Kind | Verifies |
-|------|------|----------|
+| Test                                                                               | Kind     | Verifies                                                                                                           |
+|------------------------------------------------------------------------------------|----------|--------------------------------------------------------------------------------------------------------------------|
 | `ARowIsWrittenOnlyForAQueueWithDepthOrActivityAndCountsAreSinceTheLastSampleAsync` | RespFact | A row is written only for a queue with depth or activity, and the activity counts are those since the last sample. |
 
 ### WriteOperationsPublishTests
 
 `Jube.Test.Observability.WriteOperationsPublishTests` — 1 test. Category: Unit.
 
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryWriteOperationThatMarksAChangeNamesTheEntityItChangedSoItIsPublishedAsync` | Fact | Every write operation that marks a change names the entity it changed, so that the change is published. |
+| Test                                                                        | Kind | Verifies                                                                                                |
+|-----------------------------------------------------------------------------|------|---------------------------------------------------------------------------------------------------------|
+| `EveryWriteOperationThatMarksAChangeNamesTheEntityItChangedSoItIsPublished` | Fact | Every write operation that marks a change names the entity it changed, so that the change is published. |

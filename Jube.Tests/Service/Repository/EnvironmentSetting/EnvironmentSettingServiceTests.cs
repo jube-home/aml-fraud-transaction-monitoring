@@ -82,7 +82,7 @@ namespace Jube.Test.Service.Repository.EnvironmentSetting
         {
             return new EnvironmentSettingOverrideRequestDto
             {
-                Instance = instance, Key = key, OverrideValue = value, AllInstances = all, Version = version
+                Instance = instance, Key = key, OverrideValue = value!, AllInstances = all, Version = version
             };
         }
 
@@ -119,7 +119,8 @@ namespace Jube.Test.Service.Repository.EnvironmentSetting
             await ((Func<Task>)(() => service.ListAsync(instanceA))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.SetOverrideAsync(Request(instanceA, "5"))))
                 .Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.ListHistoryAsync(instanceA, Key))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => service.ListHistoryAsync(instanceA, Key))).Should()
+                .ThrowAsync<ForbiddenException>();
 
             EnvironmentSettingService.RequiresLandlord.Should().BeTrue();
             EnvironmentSettingService.RequiredPermissions.Should().BeEmpty();
@@ -160,7 +161,7 @@ namespace Jube.Test.Service.Repository.EnvironmentSetting
             var history = await service.ListHistoryAsync(instanceA, Key);
 
             history.Select(h => (h.Version, h.ActionId, h.OverrideValue)).Should()
-                .Equal((2, 2, null), (1, 1, "5"));
+                .Equal((2, 2, null!), (1, 1, "5"));
 
             var other = await service.ListAsync(instanceB);
             other.Single(s => s.Key == Key).Version.Should().Be(0);

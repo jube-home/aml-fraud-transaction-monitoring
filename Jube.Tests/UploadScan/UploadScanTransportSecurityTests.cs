@@ -60,12 +60,12 @@ namespace Jube.Test.UploadScan
             return path;
         }
 
-        private static async Task<UploadScanOutcome> ScanAsync(UploadScanSettings settings)
+        private static Task<UploadScanOutcome> ScanAsync(UploadScanSettings settings)
         {
             var gate = new UploadScanGate(() => settings, UploadScanners.For, new RecordingUploadScanEventWriter(),
                 TestLog.NoOp, TestLog.NoOp);
 
-            return await gate.RefusalAsync([1, 2, 3]).WaitAsync(TimeSpan.FromMinutes(3));
+            return gate.RefusalAsync([1, 2, 3]).WaitAsync(TimeSpan.FromMinutes(3));
         }
 
         private static UploadScanSettings Secured(int port, string? caFile, string serverName,

@@ -31,9 +31,10 @@ namespace Jube.Dto.Repository.PlatformHold
 
         [Description("Why the platform was held. Kept when the hold is released.")]
         [Key(1)]
-        public string Reason { get; set; }
+        public string Reason { get; set; } = string.Empty;
 
-        [Description("The number of the latest change to the switch. Send it back when changing the switch so that two landlords cannot save over each other.")]
+        [Description(
+            "The number of the latest change to the switch. Send it back when changing the switch so that two landlords cannot save over each other.")]
         [Key(2)]
         public int Version { get; set; }
 
@@ -43,7 +44,7 @@ namespace Jube.Dto.Repository.PlatformHold
 
         [Description("The user who last changed the switch.")]
         [Key(4)]
-        public string UpdatedUser { get; set; }
+        public string UpdatedUser { get; set; } = string.Empty;
 
         [Description("What each node reports: whether it has applied the hold and whether it is quiesced.")]
         [Key(5)]

@@ -30,12 +30,13 @@ namespace Jube.Test.Rag.Embedding
         {
             return new RagEmbeddingOptions
             {
-                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1, BatchSize = batch
+                Endpoint = o.Endpoint, ApiKey = o.ApiKey, Model = o.Model, Dimensions = 8, Concurrency = 1,
+                BatchSize = batch
             };
         }
 
         [Fact]
-        public async Task ATokenCancelledBeforeTheCallMakesNoRequestAndThrowsNothing()
+        public async Task ATokenCancelledBeforeTheCallMakesNoRequestAndThrowsNothingAsync()
         {
             using var kit = new EmbeddingKit();
             using var source = new CancellationTokenSource();
@@ -49,7 +50,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task CancellingWhileARequestIsInFlightReturnsPromptlyWithEverythingPending()
+        public async Task CancellingWhileARequestIsInFlightReturnsPromptlyWithEverythingPendingAsync()
         {
             using var source = new CancellationTokenSource();
             var engine = new FakeEmbeddingEngine
@@ -72,9 +73,10 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task CancellingDuringARetryWaitStopsTheWait()
+        public async Task CancellingDuringARetryWaitStopsTheWaitAsync()
         {
-            var engine = new FakeEmbeddingEngine { Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.TooManyRequests) };
+            var engine = new FakeEmbeddingEngine
+                { Script = _ => FakeEmbeddingEngine.Status(HttpStatusCode.TooManyRequests) };
             using var source = new CancellationTokenSource();
             using var http = new HttpClient(engine);
             var options = new RagEmbeddingOptions
@@ -89,7 +91,8 @@ namespace Jube.Test.Rag.Embedding
                 await Task.Delay(Timeout.Infinite, token);
             });
 
-            var result = await client.EmbedAsync(EmbeddingKit.Inputs(2), cancellationToken: source.Token).WaitAsync(TimeSpan.FromSeconds(20));
+            var result = await client.EmbedAsync(EmbeddingKit.Inputs(2), cancellationToken: source.Token)
+                .WaitAsync(TimeSpan.FromSeconds(20));
 
             waits.Should().Be(1);
             engine.CallCount.Should().Be(1);
@@ -98,7 +101,7 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task WhatWasEmbeddedBeforeCancellationIsKept()
+        public async Task WhatWasEmbeddedBeforeCancellationIsKeptAsync()
         {
             var engine = new FakeEmbeddingEngine();
             using var source = new CancellationTokenSource();
@@ -107,7 +110,9 @@ namespace Jube.Test.Rag.Embedding
             {
                 if (call.Number == 4)
                 {
+#pragma warning disable AsyncFixer02
                     source.Cancel();
+#pragma warning restore AsyncFixer02
                 }
 
                 return null;

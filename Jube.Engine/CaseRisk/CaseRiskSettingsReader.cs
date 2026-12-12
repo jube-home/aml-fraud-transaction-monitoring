@@ -22,12 +22,6 @@ namespace Jube.Engine.CaseRisk
     {
         public static CaseRiskSettings Read(DynamicEnvironment.DynamicEnvironment environment)
         {
-            double Number(string key) => double.Parse(environment.AppSettings(key), CultureInfo.InvariantCulture);
-
-            double[] List(string key) => environment.AppSettings(key)
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
-
             return new CaseRiskSettings
             {
                 Kappa = Number("CaseRiskKappa"),
@@ -42,6 +36,15 @@ namespace Jube.Engine.CaseRisk
                 QaSampleRate = Number("CaseRiskQaSampleRate"),
                 QaMaxPriority = (int)Number("CaseRiskQaMaxPriority")
             };
+
+            double Number(string key) => double.Parse(environment.AppSettings(key), CultureInfo.InvariantCulture);
+
+            double[] List(string key) =>
+            [
+                .. environment.AppSettings(key)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(s => double.Parse(s, CultureInfo.InvariantCulture))
+            ];
         }
     }
 }

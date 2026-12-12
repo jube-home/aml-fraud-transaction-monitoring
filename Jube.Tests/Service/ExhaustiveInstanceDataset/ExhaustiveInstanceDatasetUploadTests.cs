@@ -390,7 +390,9 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
             await stopped.CancelAsync();
 
+#pragma warning disable VSTHRD003
             await FluentActions.Awaiting(() => reading).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
 
             var after = await RowAsync(db, upload.Guid);
 

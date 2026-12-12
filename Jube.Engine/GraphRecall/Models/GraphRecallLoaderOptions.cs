@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Engine.GraphRecall.Models
 {
     public sealed record GraphRecallLoaderOptions(bool HashKeys, int MaximumNodes, int MaximumEdges, int DistanceCap);

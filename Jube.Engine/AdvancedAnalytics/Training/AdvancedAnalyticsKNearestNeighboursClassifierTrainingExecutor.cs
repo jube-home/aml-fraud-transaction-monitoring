@@ -25,7 +25,6 @@ using Jube.Engine.AdvancedAnalytics.Classification;
 using Jube.Engine.AdvancedAnalytics.Evidence;
 using Jube.Engine.AdvancedAnalytics.Regression;
 using log4net;
-using Jube.Engine.AdvancedAnalytics.Interfaces;
 using Jube.Engine.AdvancedAnalytics.Training.Exceptions;
 using Jube.Engine.AdvancedAnalytics.Classification.Models;
 using Jube.Engine.AdvancedAnalytics.Training.Models;
@@ -48,8 +47,7 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         private readonly AskJoobyAnalyticsTrainedModelRepository models = new(dbContext, tenantRegistryId, userName);
         private readonly AdvancedAnalyticsTrainingRunRepository runs = new(dbContext, tenantRegistryId, userName);
 
-        private readonly IAdvancedAnalyticsTrainingTrace trace =
-            new AdvancedAnalyticsDatabaseTrainingTrace(dbContext, tenantRegistryId, userName);
+        private readonly AdvancedAnalyticsDatabaseTrainingTrace trace = new(dbContext, tenantRegistryId, userName);
 
         private readonly AdvancedAnalyticsTrainingRunVariableRepository variables = new(dbContext, tenantRegistryId,
             userName);
@@ -339,13 +337,9 @@ namespace Jube.Engine.AdvancedAnalytics.Training
         private static List<AdvancedAnalyticsTrainingRunVariable> VariableRows(int runId,
             KNearestNeighboursClassifierResult result)
         {
-            var rows = new List<AdvancedAnalyticsTrainingRunVariable>();
-
-            for (var j = 0; j < result.Preprocessing.Length; j++)
-            {
-                var info = result.Preprocessing[j];
-
-                rows.Add(new AdvancedAnalyticsTrainingRunVariable
+            return
+            [
+                .. result.Preprocessing.Select((info, j) => new AdvancedAnalyticsTrainingRunVariable
                 {
                     AdvancedAnalyticsTrainingRunId = runId,
                     VariableSequence = j,
@@ -353,10 +347,8 @@ namespace Jube.Engine.AdvancedAnalytics.Training
                     Mean = FiniteOrNull(info.Mean),
                     StandardDeviation = FiniteOrNull(info.StandardDeviation),
                     RowCount = result.SplitSizes.Train
-                });
-            }
-
-            return rows;
+                })
+            ];
         }
 
         private static double? FiniteOrNull(double value)

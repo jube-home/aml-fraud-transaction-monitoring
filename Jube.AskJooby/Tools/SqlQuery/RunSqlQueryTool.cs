@@ -54,7 +54,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             "permissions, so a table absent from it is one you are not entitled to read, not one that " +
             "does not exist. Prefer a dedicated tool over SQL where one exists for what you are after; " +
             "this is the fallback, not the first reach.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ListQueryableTables(
+#pragma warning restore VSTHRD200
             [Description(
                 "Optional substring to narrow the list to the tables whose names contain it, case "
                 + "insensitive -- e.g. \"entityanalysismodel\", \"case\", \"exhaustive\", \"pg_stat\". "
@@ -72,7 +74,7 @@ namespace Jube.AskJooby.Tools.SqlQuery
 
             var matches = string.IsNullOrWhiteSpace(nameContains)
                 ? tables
-                : [..tables.Where(table => table.Contains(nameContains.Trim(), StringComparison.OrdinalIgnoreCase))];
+                : [.. tables.Where(table => table.Contains(nameContains.Trim(), StringComparison.OrdinalIgnoreCase))];
 
             if (matches.Count == 0)
             {
@@ -102,7 +104,8 @@ namespace Jube.AskJooby.Tools.SqlQuery
             "or type right before you write SQL, instead of searching the documentation. The name must be the " +
             "exact table name; a name that is not one is answered with the nearest names, never a guess.")]
         public string SchemaTable(
-            [Description("The exact table name, e.g. EntityAnalysisModel. Case is matched exactly first, then ignoring case.")]
+            [Description(
+                "The exact table name, e.g. EntityAnalysisModel. Case is matched exactly first, then ignoring case.")]
             string name)
         {
             return queryClient.DescribeSchemaTable(name);
@@ -150,7 +153,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             "database rejection carries only its SQLSTATE, never error text, and means the validator missed " +
             "something -- report it as it is. It cannot tell you whether the query answers your question, only " +
             "that it is sound. An unregistered table is refused here exactly as it would be on execution.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ValidateSqlQuery(
+#pragma warning restore VSTHRD200
             [Description(
                 "A single, complete, read-only SELECT statement, written exactly as you would pass it to " +
                 "RunSqlQuery.")]
@@ -191,7 +196,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             "knows the number took real work to produce. The costs are the planner\'s arbitrary units, not " +
             "seconds, so compare them between two phrasings of the same query rather than reading one on " +
             "its own.")]
+#pragma warning disable VSTHRD200
         public async Task<string> ExplainSqlQuery(
+#pragma warning restore VSTHRD200
             [Description(
                 "A single, complete, read-only SELECT statement, written exactly as you would pass it to " +
                 "RunSqlQuery.")]
@@ -255,7 +262,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             + "about the table rather than about your query. The row counts are the planner\'s running "
             + "estimate, not a COUNT, so treat them as an order of magnitude. Tables you are not "
             + "permitted to query are left out rather than reported as empty.")]
+#pragma warning disable VSTHRD200
         public async Task<string> InspectTableStatistics(
+#pragma warning restore VSTHRD200
             [Description(
                 "A single, complete, read-only SELECT statement. Its table references are read out of "
                 + "the statement for you, so pass the query you are considering rather than a list of "
@@ -313,7 +322,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             + "need every row. The numbers describe the tables, not your exact statement, and they are "
             + "cumulative since the statistics were last reset. When nothing has been recorded, fall "
             + "through to ExplainSqlQuery and judge the cold cost from the plan instead.")]
+#pragma warning disable VSTHRD200
         public async Task<string> AnalyseQueryHistory(
+#pragma warning restore VSTHRD200
             [Description(
                 "A single, complete, read-only SELECT statement. Its table references are read out of the "
                 + "statement for you.")]
@@ -400,7 +411,9 @@ namespace Jube.AskJooby.Tools.SqlQuery
             "question it answers, and when it applies. Reaching here at all means no bound operation " +
             "covered the question, so a recorded query is both a shortcut next time and the evidence that " +
             "an operation is missing.")]
+#pragma warning disable VSTHRD200
         public async Task<string> RunSqlQuery(
+#pragma warning restore VSTHRD200
             [Description(
                 "A single, complete, read-only SELECT statement. Literal values only -- no parameters, " +
                 "no semicolons, no DDL/DML/CTEs-that-modify-data of any kind.")]
@@ -468,7 +481,7 @@ namespace Jube.AskJooby.Tools.SqlQuery
 
         private static List<CachedColumn> BuildColumns(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
         {
-            return rows.Count == 0 ? [] : [..rows[0].Keys.Select(key => new CachedColumn(key, InferType(rows, key)))];
+            return rows.Count == 0 ? [] : [.. rows[0].Keys.Select(key => new CachedColumn(key, InferType(rows, key)))];
         }
 
         private static string InferType(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string key)

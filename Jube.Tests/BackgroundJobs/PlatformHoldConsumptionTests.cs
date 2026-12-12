@@ -90,7 +90,7 @@ namespace Jube.Test.BackgroundJobs
         }
 
         [Fact]
-        public async Task StartingWhileHeldDoesNotConsumeUntilTheRelease()
+        public async Task StartingWhileHeldDoesNotConsumeUntilTheReleaseAsync()
         {
             PlatformHoldGate.Set(true);
 
@@ -116,7 +116,7 @@ namespace Jube.Test.BackgroundJobs
         }
 
         [Fact]
-        public async Task AHoldCancelsTheConsumerAndTheReleaseConsumesAgain()
+        public async Task AHoldCancelsTheConsumerAndTheReleaseConsumesAgainAsync()
         {
             var consumption = Create();
 
@@ -158,7 +158,7 @@ namespace Jube.Test.BackgroundJobs
         }
 
         [Fact]
-        public async Task RapidHoldReleaseHoldSettlesOnCancelledWithAlternatingCalls()
+        public async Task RapidHoldReleaseHoldSettlesOnCancelledWithAlternatingCallsAsync()
         {
             var consumption = Create();
 
@@ -184,7 +184,7 @@ namespace Jube.Test.BackgroundJobs
         }
 
         [Fact]
-        public async Task RapidReleaseHoldReleaseSettlesOnConsuming()
+        public async Task RapidReleaseHoldReleaseSettlesOnConsumingAsync()
         {
             PlatformHoldGate.Set(true);
 
@@ -212,7 +212,7 @@ namespace Jube.Test.BackgroundJobs
         }
 
         [Fact]
-        public async Task ManyThreadsTogglingTheHoldNeverConsumeTwiceInARowAndEndInStepWithTheGate()
+        public async Task ManyThreadsTogglingTheHoldNeverConsumeTwiceInARowAndEndInStepWithTheGateAsync()
         {
             var consumption = Create();
 
@@ -270,7 +270,7 @@ namespace Jube.Test.BackgroundJobs
         }
 
         [Fact]
-        public async Task StoppingWhileHeldDoesNotCancelASecondTime()
+        public async Task StoppingWhileHeldDoesNotCancelASecondTimeAsync()
         {
             var consumption = Create();
 
@@ -306,7 +306,9 @@ namespace Jube.Test.BackgroundJobs
                 });
 
                 consumption.Stop();
+#pragma warning disable VSTHRD002
                 toggler.Wait(TimeSpan.FromSeconds(30)).Should().BeTrue();
+#pragma warning restore VSTHRD002
 
                 Thread.Sleep(5);
 

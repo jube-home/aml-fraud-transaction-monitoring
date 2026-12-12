@@ -28,7 +28,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
             var work = new ArchiveQueueWork(context.Services.DynamicEnvironment, context.JsonSerializationHelper,
                 context.ConcurrentQueues.PendingCases,
                 new RespMessageQueueDeadLetterWriter(context.Services.DynamicEnvironment,
-                    () => context.EntityAnalysisModels.QueueOwners, context.Services.Log, context.Services.RespMessageQueueConnection),
+                    () => context.EntityAnalysisModels.QueueOwners, context.Services.Log,
+                    context.Services.RespMessageQueueConnection),
                 id => context.EntityAnalysisModels.ActiveEntityAnalysisModels.GetValueOrDefault(id),
                 context.Services.Log,
                 pendingGraphBuilds: context.Services.DynamicEnvironment.AppSettings("EnableGraphBuild")

@@ -21,15 +21,17 @@ using MessagePack;
 
 namespace Jube.Dto.Query.Health
 {
-    [Description("One check evaluated by the health endpoint: its value, the threshold it was compared with and its status.")]
+    [Description(
+        "One check evaluated by the health endpoint: its value, the threshold it was compared with and its status.")]
     [MessagePackObject]
     public class HealthCheckDto
     {
         [Description("The stable key of the check.")]
         [Key(0)]
-        public string Check { get; set; }
+        public string Check { get; set; } = string.Empty;
 
-        [Description("The family of the check: 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby, 17 Baseline.")]
+        [Description(
+            "The family of the check: 1 Runtime, 2 Engine, 3 Engine nodes, 4 Http, 5 Background jobs, 6 Queues, 7 Postgres, 8 Resp, 9 Proxy and network, 10 Etcd and Patroni, 11 Docker, 12 Archiver and case creation, 13 Logs, 14 Security, 15 Process, 16 Ask Jooby, 17 Baseline.")]
         [Key(1)]
         public int FamilyId { get; set; }
 
@@ -37,11 +39,13 @@ namespace Jube.Dto.Query.Health
         [Key(2)]
         public int SeverityId { get; set; }
 
-        [Description("What the value is about: a node, a model, a queue, a job, a server or a container. Empty when it is about the platform as a whole, or when the node does not report subjects.")]
+        [Description(
+            "What the value is about: a node, a model, a queue, a job, a server or a container. Empty when it is about the platform as a whole, or when the node does not report subjects.")]
         [Key(3)]
         public string? Subject { get; set; }
 
-        [Description("The single value the check reduced to over the window. Empty when there was no data or the source could not be read.")]
+        [Description(
+            "The single value the check reduced to over the window. Empty when there was no data or the source could not be read.")]
         [Key(4)]
         public double? Value { get; set; }
 
@@ -77,7 +81,8 @@ namespace Jube.Dto.Query.Health
         [Key(12)]
         public bool Timeout { get; set; }
 
-        [Description("True when the source of the check failed for another reason. An errored check never sets breach.")]
+        [Description(
+            "True when the source of the check failed for another reason. An errored check never sets breach.")]
         [Key(13)]
         public bool Errored { get; set; }
     }

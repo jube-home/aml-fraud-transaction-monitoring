@@ -22,7 +22,7 @@ namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery.Models
 
         public int? ParentAskJoobyRunId { get; set; }
 
-        public string? AgentType { get; set; }
+        public string AgentType { get; set; }
 
         public byte? StopReasonId { get; set; }
 
@@ -34,6 +34,6 @@ namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery.Models
 
         public byte? PeakHealthEffortId { get; set; }
 
-        public string? SettingsStamp { get; set; }
+        public string SettingsStamp { get; set; }
     }
 }

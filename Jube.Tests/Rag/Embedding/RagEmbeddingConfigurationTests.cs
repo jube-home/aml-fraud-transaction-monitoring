@@ -34,7 +34,8 @@ namespace Jube.Test.Rag.Embedding
         [InlineData("ftp://engine.test/v1", "key", "bge-m3")]
         [InlineData("https://user:pass@engine.test/v1", "key", "bge-m3")]
         [InlineData("https://engine.test/v1", "key\nInjected: header", "bge-m3")]
-        public async Task AnythingMissingOrUnusableMeansNoRequestIsMade(string? endpoint, string? key, string? model)
+        public async Task AnythingMissingOrUnusableMeansNoRequestIsMadeAsync(string? endpoint, string? key,
+            string? model)
         {
             using var kit = new EmbeddingKit(adjust: _ => new RagEmbeddingOptions
             {
@@ -49,12 +50,14 @@ namespace Jube.Test.Rag.Embedding
             result.RequestCount.Should().Be(0);
             result.PendingCount.Should().Be(5);
             result.Items.Select(i => i.Key).Should().Equal(inputs.Select(i => i.Key));
-            result.Items.Should().OnlyContain(i => i.Vector == null && i.PendingReason == RagEmbeddingWarningCode.NotConfigured);
-            result.Warnings.Should().ContainSingle(w => w.Code == RagEmbeddingWarningCode.NotConfigured && w.Count == 5);
+            result.Items.Should().OnlyContain(i =>
+                i.Vector == null && i.PendingReason == RagEmbeddingWarningCode.NotConfigured);
+            result.Warnings.Should()
+                .ContainSingle(w => w.Code == RagEmbeddingWarningCode.NotConfigured && w.Count == 5);
         }
 
         [Fact]
-        public async Task NothingToEmbedWithNoSettingsIsCompleteAndSilent()
+        public async Task NothingToEmbedWithNoSettingsIsCompleteAndSilentAsync()
         {
             using var kit = new EmbeddingKit(configured: false);
 
@@ -66,12 +69,14 @@ namespace Jube.Test.Rag.Embedding
         }
 
         [Fact]
-        public async Task WithNoSettingsEveryTextWithAnExistingVectorStillKeepsIt()
+        public async Task WithNoSettingsEveryTextWithAnExistingVectorStillKeepsItAsync()
         {
             using var kit = new EmbeddingKit(configured: false);
             var existing = FakeEmbeddingEngine.VectorFor("old");
 
-            var result = await kit.EmbedAsync([new RagEmbeddingInput("a", "old", existing), new RagEmbeddingInput("b", "new")]);
+            var result = await kit.EmbedAsync([
+                new RagEmbeddingInput("a", "old", existing), new RagEmbeddingInput("b", "new")
+            ]);
 
             result.Items[0].State.Should().Be(RagEmbeddingItemState.Existing);
             result.Items[0].Vector.Should().Equal(existing);

@@ -20,10 +20,10 @@ namespace Jube.App.Code.Models
     {
         private static readonly TimeSpan matchTimeout = TimeSpan.FromMilliseconds(100);
 
-        private readonly string? literal;
-        private readonly Regex? parameter;
+        private readonly string literal;
+        private readonly Regex parameter;
 
-        private ClientRouteSegment(string? literal, Regex? parameter)
+        private ClientRouteSegment(string literal, Regex parameter)
         {
             this.literal = literal;
             this.parameter = parameter;
@@ -34,7 +34,7 @@ namespace Jube.App.Code.Models
             return new ClientRouteSegment(text, null);
         }
 
-        public static ClientRouteSegment Parameter(string? pattern)
+        public static ClientRouteSegment Parameter(string pattern)
         {
             return new ClientRouteSegment(null, pattern == null
                 ? null

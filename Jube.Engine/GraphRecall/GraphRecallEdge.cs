@@ -10,11 +10,16 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 
 namespace Jube.Engine.GraphRecall
 {
-    public readonly record struct GraphRecallEdge(int Count, double AmountSum, DateTime FirstSeen, DateTime LastSeen,
+    public readonly record struct GraphRecallEdge(
+        int Count,
+        double AmountSum,
+        DateTime FirstSeen,
+        DateTime LastSeen,
         byte KindId)
     {
         public GraphRecallEdge Merge(GraphRecallEdge other)

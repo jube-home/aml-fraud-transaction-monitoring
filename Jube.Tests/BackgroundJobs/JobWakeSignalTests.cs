@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -93,7 +94,9 @@ namespace Jube.Test.TaskCancellation
 
             await stopping.CancelAsync();
 
+#pragma warning disable VSTHRD003
             await ((Func<Task>)(() => waiting)).Should().ThrowAsync<OperationCanceledException>();
+#pragma warning restore VSTHRD003
         }
     }
 }

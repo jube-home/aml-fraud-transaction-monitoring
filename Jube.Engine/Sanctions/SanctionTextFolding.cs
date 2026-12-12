@@ -104,18 +104,6 @@ namespace Jube.Engine.Sanctions
             var builder = new StringBuilder(text.Length);
             var run = new StringBuilder();
 
-            void Flush()
-            {
-                if (run.Length == 0)
-                {
-                    return;
-                }
-
-                var word = run.ToString();
-                builder.Append(FoldWord(word));
-                run.Clear();
-            }
-
             foreach (var c in text)
             {
                 if (char.IsLetter(c))
@@ -132,6 +120,18 @@ namespace Jube.Engine.Sanctions
             Flush();
 
             return builder.ToString();
+
+            void Flush()
+            {
+                if (run.Length == 0)
+                {
+                    return;
+                }
+
+                var word = run.ToString();
+                builder.Append(FoldWord(word));
+                run.Clear();
+            }
         }
 
         private static string FoldWord(string word)
@@ -159,7 +159,7 @@ namespace Jube.Engine.Sanctions
 
             foreach (var c in word)
             {
-                builder.Append(confusables.TryGetValue(c, out var latin) ? latin : c);
+                builder.Append(confusables.GetValueOrDefault(c, c));
             }
 
             return builder.ToString();
@@ -178,11 +178,13 @@ namespace Jube.Engine.Sanctions
                     continue;
                 }
 
-                if (run.Length > 0)
+                if (run.Length <= 0)
                 {
-                    yield return run.ToString();
-                    run.Clear();
+                    continue;
                 }
+
+                yield return run.ToString();
+                run.Clear();
             }
 
             if (run.Length > 0)

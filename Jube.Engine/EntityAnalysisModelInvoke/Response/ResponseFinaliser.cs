@@ -56,7 +56,9 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Response
         {
             if (context.ImplicitAsyncTimedOut)
             {
-                return (context.ImplicitAsyncTimeoutResponseBody ?? ToWire(context, context.ImplicitAsyncTimeoutResponseJson),
+                return (
+                    context.ImplicitAsyncTimeoutResponseBody ??
+                    ToWire(context, context.ImplicitAsyncTimeoutResponseJson),
                     DefaultContentType(context));
             }
 

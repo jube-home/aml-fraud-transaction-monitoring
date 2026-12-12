@@ -17,6 +17,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {
     using System;
     using System.Buffers;
+    using System.Globalization;
     using System.IO;
     using System.Text;
     using Newtonsoft.Json;
@@ -46,10 +47,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             try
             {
-                using var json = new JsonTextReader(new StreamReader(new MemoryStream(bytes), Encoding.UTF8))
-                {
-                    DateParseHandling = DateParseHandling.None
-                };
+                using var json = new JsonTextReader(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
+                json.DateParseHandling = DateParseHandling.None;
 
                 return reader.Walk(json, stack) ? reader : null;
             }
@@ -88,9 +87,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                 case FastPathOutcome.Integer:
                 case FastPathOutcome.Float:
                 case FastPathOutcome.Boolean:
-                    value = new JValue(tokens[identifier]).ToString();
+                    value = new JValue(tokens[identifier]).ToString(CultureInfo.CurrentCulture);
 
                     return true;
+                case FastPathOutcome.Deferred:
                 default:
                     return false;
             }
@@ -168,6 +168,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                     value = values[identifier];
 
                     return true;
+                case FastPathOutcome.Integer:
+                case FastPathOutcome.Float:
+                case FastPathOutcome.Boolean:
+                case FastPathOutcome.Deferred:
                 default:
                     return false;
             }
@@ -210,6 +214,18 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                         depth--;
 
                         break;
+                    case JsonToken.None:
+                    case JsonToken.StartConstructor:
+                    case JsonToken.Raw:
+                    case JsonToken.Integer:
+                    case JsonToken.Float:
+                    case JsonToken.String:
+                    case JsonToken.Boolean:
+                    case JsonToken.Null:
+                    case JsonToken.Undefined:
+                    case JsonToken.EndConstructor:
+                    case JsonToken.Date:
+                    case JsonToken.Bytes:
                     default:
                         if (depth < 0)
                         {
@@ -239,34 +255,34 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 
             ref var frame = ref stack[depth];
 
-            if (!frame.IsArray)
+            if (!frame.isArray)
             {
-                return frame.Child;
+                return frame.child;
             }
 
-            frame.Index++;
+            frame.index++;
 
-            return frame.Node != null && frame.Node.TryGetIndexed(frame.Index, out var indexed) ? indexed : null;
+            return frame.node != null && frame.node.TryGetIndexed(frame.index, out var indexed) ? indexed : null;
         }
 
         private static bool SelectChild(ref FastPathFrame frame, string name)
         {
-            frame.Child = null;
+            frame.child = null;
 
-            if (frame.Node == null || !frame.Node.TryGetNamed(name, out var child))
+            if (frame.node == null || !frame.node.TryGetNamed(name, out var child))
             {
                 return true;
             }
 
             var bit = 1UL << child.Ordinal;
 
-            if ((frame.Seen & bit) != 0)
+            if ((frame.seen & bit) != 0)
             {
                 return false;
             }
 
-            frame.Seen |= bit;
-            frame.Child = child;
+            frame.seen |= bit;
+            frame.child = child;
 
             return true;
         }
@@ -321,6 +337,19 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
                     outcome = FastPathOutcome.Null;
 
                     break;
+                case JsonToken.None:
+                case JsonToken.StartObject:
+                case JsonToken.StartArray:
+                case JsonToken.StartConstructor:
+                case JsonToken.PropertyName:
+                case JsonToken.Comment:
+                case JsonToken.Raw:
+                case JsonToken.Undefined:
+                case JsonToken.EndObject:
+                case JsonToken.EndArray:
+                case JsonToken.EndConstructor:
+                case JsonToken.Date:
+                case JsonToken.Bytes:
                 default:
                     outcome = FastPathOutcome.Deferred;
 

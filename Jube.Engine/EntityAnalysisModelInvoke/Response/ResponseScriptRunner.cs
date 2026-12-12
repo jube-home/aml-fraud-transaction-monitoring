@@ -112,12 +112,12 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Response
 
                 if (platformJson is { Length: > 0 })
                 {
-                    using var reader = new JsonTextReader(new StreamReader(new MemoryStream(platformJson), Encoding.UTF8))
-                    {
-                        DateParseHandling = DateParseHandling.None
-                    };
+                    // ReSharper disable once UseAwaitUsing
+                    using var reader =
+                        new JsonTextReader(new StreamReader(new MemoryStream(platformJson), Encoding.UTF8));
+                    reader.DateParseHandling = DateParseHandling.None;
 
-                    context.ResponseJObject = JObject.Load(reader);
+                    context.ResponseJObject = await JObject.LoadAsync(reader).ConfigureAwait(false);
                 }
 
                 context.TraceLog($"is going to invoke Response Inline Script {script.Name}.");
@@ -130,7 +130,8 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Response
 
                 if (!succeeded)
                 {
-                    context.TraceLog($"has had Response Inline Script {script.Name} return false, so the platform response is sent.");
+                    context.TraceLog(
+                        $"has had Response Inline Script {script.Name} return false, so the platform response is sent.");
 
                     return;
                 }

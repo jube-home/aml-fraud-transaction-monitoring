@@ -51,14 +51,14 @@ namespace Jube.Engine.Helpers
 
         private bool IsAllowed(Type type)
         {
+            while (type is { IsArray: true })
+            {
+                type = type.GetElementType();
+            }
+
             if (type == null)
             {
                 return false;
-            }
-
-            if (type.IsArray)
-            {
-                return IsAllowed(type.GetElementType());
             }
 
             if (type.IsGenericType && !type.GetGenericArguments().All(IsAllowed))

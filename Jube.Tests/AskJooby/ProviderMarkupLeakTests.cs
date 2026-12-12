@@ -152,16 +152,27 @@ namespace Jube.Test.AskJooby
             ProviderMarkup.IntendedToolName(EndOfThinking).Should().BeNull();
         }
 
-
         public static IEnumerable<object[]> LeakForms()
         {
-            yield return ["Checking. <tool_call>{\"name\": \"SearchRag\", \"arguments\": {\"q\": \"x\"}}</tool_call>", "Checking.", "SearchRag"];
-            yield return ["Checking. [TOOL_CALLS][{\"name\": \"SearchRag\", \"arguments\": {}}]", "Checking.", "SearchRag"];
-            yield return ["Checking. <|tool_call|>[{\"name\": \"SearchRag\", \"arguments\": {}}]", "Checking.", "SearchRag"];
+            yield return
+            [
+                "Checking. <tool_call>{\"name\": \"SearchRag\", \"arguments\": {\"q\": \"x\"}}</tool_call>",
+                "Checking.", "SearchRag"
+            ];
+            yield return
+                ["Checking. [TOOL_CALLS][{\"name\": \"SearchRag\", \"arguments\": {}}]", "Checking.", "SearchRag"];
+            yield return
+                ["Checking. <|tool_call|>[{\"name\": \"SearchRag\", \"arguments\": {}}]", "Checking.", "SearchRag"];
             yield return ["Checking. <function=SearchRag>{\"q\": \"x\"}</function>", "Checking.", "SearchRag"];
-            yield return ["Checking. <|tool_call_start|>[SearchRag(q=\"x\")]<|tool_call_end|>", "Checking.", "SearchRag"];
-            yield return ["Checking. ```tool_code\nprint(default_api.SearchRag(q=\"x\"))\n```", "Checking.", "SearchRag"];
-            yield return ["Checking. <|channel|>commentary to=functions.SearchRag <|constrain|>json<|message|>{}", "Checking.", "SearchRag"];
+            yield return
+                ["Checking. <|tool_call_start|>[SearchRag(q=\"x\")]<|tool_call_end|>", "Checking.", "SearchRag"];
+            yield return
+                ["Checking. ```tool_code\nprint(default_api.SearchRag(q=\"x\"))\n```", "Checking.", "SearchRag"];
+            yield return
+            [
+                "Checking. <|channel|>commentary to=functions.SearchRag <|constrain|>json<|message|>{}", "Checking.",
+                "SearchRag"
+            ];
         }
 
         public static IEnumerable<object[]> OrdinaryText()
@@ -180,7 +191,8 @@ namespace Jube.Test.AskJooby
             ProviderMarkup.Contains(leaked).Should().BeTrue();
             ProviderMarkup.Strip(leaked).Should().Be(stripped);
             ProviderMarkup.IntendedToolName(leaked).Should().Be(name);
-            ProviderMarkup.FabricationIndex(leaked, ["SearchRag"]).Should().Be(leaked.IndexOf(stripped, System.StringComparison.Ordinal) + stripped.Length + 1);
+            ProviderMarkup.FabricationIndex(leaked, ["SearchRag"]).Should()
+                .Be(leaked.IndexOf(stripped, System.StringComparison.Ordinal) + stripped.Length + 1);
         }
 
         [Theory]
@@ -215,7 +227,7 @@ namespace Jube.Test.AskJooby
 
             await foreach (var update in client.GetStreamingResponseAsync(
                                [new ChatMessage(ChatRole.User, "go")],
-                               new ChatOptions { Tools = [AIFunctionFactory.Create(() => "x", "SearchRag")] }))
+                               new ChatOptions { Tools = [AIFunctionFactory.Create(() => "x", name)] }))
             {
                 updates.Add(update);
             }

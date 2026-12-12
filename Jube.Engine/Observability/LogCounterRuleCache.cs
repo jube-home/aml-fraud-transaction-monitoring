@@ -127,7 +127,7 @@ namespace Jube.Engine.Observability
 
             var rows = await repository.GetAllActiveAsync(token).ConfigureAwait(false);
 
-            ApplyRules(rows.Select(row => (row.Name, Pattern: row.Regex)).ToList());
+            ApplyRules([.. rows.Select(row => (row.Name, Pattern: row.Regex))]);
         }
     }
 }

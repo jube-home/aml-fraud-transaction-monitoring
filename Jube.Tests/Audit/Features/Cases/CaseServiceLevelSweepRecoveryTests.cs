@@ -140,7 +140,8 @@ namespace Jube.Test.Audit.Features.Cases
         }
 
         [Fact]
-        public async Task TwoConcurrentSweepsRecordEachBreachOnceAndNotifyEachRecipientOnceAndALaterSweepWritesNothingAsync()
+        public async Task
+            TwoConcurrentSweepsRecordEachBreachOnceAndNotifyEachRecipientOnceAndALaterSweepWritesNothingAsync()
         {
             await using var setup = fx.GetDbContext();
             var holder = fx.Seed.UserWithPermission;
@@ -180,7 +181,9 @@ namespace Jube.Test.Audit.Features.Cases
 
             async Task<int> SweepAsync(DbContext context)
             {
+#pragma warning disable VSTHRD003
                 await gate.Task;
+#pragma warning restore VSTHRD003
 
                 return await CaseServiceLevelSweep.RunAsync(context, 1000, CancellationToken.None);
             }

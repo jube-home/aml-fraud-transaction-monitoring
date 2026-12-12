@@ -15,6 +15,11 @@ using System;
 
 namespace Jube.Engine.Sanctions.Models
 {
-    public sealed record ApprovedSanctionExemption(int Id, int TenantRegistryId, string NameKey,
-        int SanctionEntrySourceId, string SanctionEntryReference, DateTime? ExpiryDate);
+    public sealed record ApprovedSanctionExemption(
+        int Id,
+        int TenantRegistryId,
+        string NameKey,
+        int SanctionEntrySourceId,
+        string SanctionEntryReference,
+        DateTime? ExpiryDate);
 }

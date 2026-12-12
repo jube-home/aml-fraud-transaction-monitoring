@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Engine.BackgroundTasks.TaskStarters
 {
     using System;
@@ -43,38 +44,39 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("CaseChecklistSlaSweepTask", token).ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        wait = TimeSpan.FromSeconds(int.Parse(environment.AppSettings("CaseChecklistSlaSweepSeconds")));
+                        using var run = job.Start();
 
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            environment.AppSettings("ConnectionString"), log);
-
-                        var recorded = await CaseChecklistSlaSweepSignal.RunAsync(dbContext,
-                            int.Parse(environment.AppSettings("CaseChecklistSlaSweepBatchSize")), token)
-                            .ConfigureAwait(false);
-
-                        run.Items(recorded);
-
-                        switch (recorded)
+                        try
                         {
-                            case 0:
-                                run.Skipped();
-                                break;
-                            case > 0 when log.IsInfoEnabled:
-                                log.Info($"Case Checklist SLA Sweep: recorded {recorded} breached items.");
-                                break;
+                            wait = TimeSpan.FromSeconds(
+                                int.Parse(environment.AppSettings("CaseChecklistSlaSweepSeconds")));
+
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                environment.AppSettings("ConnectionString"), log);
+
+                            var recorded = await CaseChecklistSlaSweepSignal.RunAsync(dbContext,
+                                    int.Parse(environment.AppSettings("CaseChecklistSlaSweepBatchSize")), token)
+                                .ConfigureAwait(false);
+
+                            run.Items(recorded);
+
+                            switch (recorded)
+                            {
+                                case 0:
+                                    run.Skipped();
+                                    break;
+                                case > 0 when log.IsInfoEnabled:
+                                    log.Info($"Case Checklist SLA Sweep: recorded {recorded} breached items.");
+                                    break;
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+                            log.Error($"Case Checklist SLA Sweep: has created an error inside the loop {ex}");
                         }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
-                        log.Error($"Case Checklist SLA Sweep: has created an error inside the loop {ex}");
-                    }
-
-                    run.Dispose();
 
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }

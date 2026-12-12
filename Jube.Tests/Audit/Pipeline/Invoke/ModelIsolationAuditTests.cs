@@ -26,20 +26,20 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         [Fact]
         public async Task PayloadHistoryOfOneModelIsNotVisibleToAnotherModelForTheSameAccountAsync()
         {
-            Task Rows(ModelScaffold s)
+            Task RowsAsync(ModelScaffold s)
             {
                 return AuditSyncRows.InsertAbstractionAsync(s.ModelId, "ZzTest Count", "Return True", 1, null);
             }
 
-            async Task Prepare(ModelScaffold s)
+            async Task PrepareAsync(ModelScaffold s)
             {
                 await AuditSyncRows.SoftDeleteAllAsync(s.ModelId, "EntityAnalysisModelAbstractionRule");
-                await Rows(s);
+                await RowsAsync(s);
                 await AuditSyncRows.ApproveAsync(s.ModelId);
             }
 
-            await using var one = await fixture.CreateIsolatedAsync(null, Prepare);
-            await using var two = await fixture.CreateIsolatedAsync(null, Prepare);
+            await using var one = await fixture.CreateIsolatedAsync(null, PrepareAsync);
+            await using var two = await fixture.CreateIsolatedAsync(null, PrepareAsync);
             var account = AuditSyncRows.Unique();
 
             for (var i = 0; i < 3; i++)

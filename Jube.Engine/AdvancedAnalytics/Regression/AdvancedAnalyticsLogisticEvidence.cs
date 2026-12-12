@@ -40,7 +40,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
         IReadOnlyList<string> IAdvancedAnalyticsEvidence.CommonVariables => Variables;
 
         AdvancedAnalyticsSplitSizes IAdvancedAnalyticsEvidence.CommonSplitSizes =>
-            new AdvancedAnalyticsSplitSizes(SplitSizes.Train, SplitSizes.Validation,
+            new(SplitSizes.Train, SplitSizes.Validation,
                 SplitSizes.Test);
 
         IReadOnlyList<AdvancedAnalyticsWarning> IAdvancedAnalyticsEvidence.CommonWarnings =>

@@ -15,6 +15,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.Replay;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.HttpAdaptations;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
@@ -80,12 +81,10 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                 payload.HttpAdaptation[name] = adaptation;
             }
 
-            foreach (var modelAdaptation in context.Snapshot.EntityAnalysisModelAdaptations)
+            foreach (var modelAdaptation in context.Snapshot.EntityAnalysisModelAdaptations
+                         .Where(modelAdaptation => archived.HttpAdaptation.ContainsKey(modelAdaptation.Name)))
             {
-                if (archived.HttpAdaptation.ContainsKey(modelAdaptation.Name))
-                {
-                    context.ArchiveHttpAdaptation(modelAdaptation);
-                }
+                context.ArchiveHttpAdaptation(modelAdaptation);
             }
 
             context.TraceLog(
@@ -116,7 +115,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
                                         .DefaultJsonSerializerSettingsSettings).ConfigureAwait(false);
 
                             adaptation = (await context.RaiseAfterAsync(InlineScriptEventKind.HttpAdaptation,
-                                modelAdaptation.Id, null, modelAdaptation.Name, adaptation)
+                                    modelAdaptation.Id, null, modelAdaptation.Name, adaptation)
                                 .ConfigureAwait(false)).Value;
 
                             if (adaptation == null)

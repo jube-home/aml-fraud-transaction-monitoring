@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Engine.InboundQueue.Models
 {
     internal enum InboundDisposition

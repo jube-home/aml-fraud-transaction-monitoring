@@ -146,20 +146,6 @@ namespace Jube.Engine.AdvancedAnalytics.Density
 
             var standardise = options.Standardise;
 
-            double[] Design(double[] row)
-            {
-                var design = new double[activeInputs.Length];
-
-                for (var k = 0; k < activeInputs.Length; k++)
-                {
-                    var j = activeInputs[k];
-                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
-                    design[k] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -303,18 +289,6 @@ namespace Jube.Engine.AdvancedAnalytics.Density
             var pipeline = new GaussianMixtureDensityPipeline(standardise, fill, means, deviations, activeInputs,
                 components);
 
-            double MeanLogDensity(double[][] rows)
-            {
-                var total = 0d;
-
-                for (var i = 0; i < rows.Length; i++)
-                {
-                    total += pipeline.LogDensity(rows[i]);
-                }
-
-                return total / rows.Length;
-            }
-
             var trainMeanLogLikelihood = MeanLogDensity(trainX);
             var validationMeanLogLikelihood = validationX.Length > 0 ? MeanLogDensity(validationX) : (double?)null;
             var testMeanLogLikelihood = testX.Length > 0 ? MeanLogDensity(testX) : (double?)null;
@@ -325,15 +299,16 @@ namespace Jube.Engine.AdvancedAnalytics.Density
             var bic = -2d * totalTrainLogLikelihood + parameterCount * Math.Log(trainX.Length);
             var aic = -2d * totalTrainLogLikelihood + 2d * parameterCount;
 
-            if (testX.Length == 0)
+            switch (testX.Length)
             {
-                warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureDensityWarningCodes.NoTestSet,
-                    "There is no test split, so there is no held-out log-likelihood check; do not promote on training diagnostics alone."));
-            }
-            else if (testX.Length < MinimumTestRows)
-            {
-                warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureDensityWarningCodes.TinyTestSet,
-                    $"The test split has only {testX.Length} rows; the held-out log-likelihood will be noisy."));
+                case 0:
+                    warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureDensityWarningCodes.NoTestSet,
+                        "There is no test split, so there is no held-out log-likelihood check; do not promote on training diagnostics alone."));
+                    break;
+                case < MinimumTestRows:
+                    warnings.Add(new AdvancedAnalyticsWarning(GaussianMixtureDensityWarningCodes.TinyTestSet,
+                        $"The test split has only {testX.Length} rows; the held-out log-likelihood will be noisy."));
+                    break;
             }
 
             var preprocessing = new AdvancedAnalyticsVariablePreprocessing[variableCount];
@@ -396,6 +371,25 @@ namespace Jube.Engine.AdvancedAnalytics.Density
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[activeInputs.Length];
+
+                for (var k = 0; k < activeInputs.Length; k++)
+                {
+                    var j = activeInputs[k];
+                    var value = double.IsFinite(row[j]) ? row[j] : fill[j];
+                    design[k] = standardise ? Standardisation.ZScore(value, means[j], deviations[j]) : value;
+                }
+
+                return design;
+            }
+
+            double MeanLogDensity(double[][] rows)
+            {
+                return rows.Sum(pipeline.LogDensity) / rows.Length;
+            }
         }
 
         private static double[][] ToJagged(double[,] matrix)

@@ -43,39 +43,42 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("CaseEscalationTask", token).ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    try
                     {
-                        wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("CaseEscalationWait")));
+                        using var run = job.Start();
 
-                        await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                            environment.AppSettings("ConnectionString"), log);
-
-                        var result = await CaseEscalationSweep.RunAsync(dbContext, DateTime.UtcNow,
-                            int.Parse(environment.AppSettings("CaseEscalationBatchSize")), log,
-                            (caseModel, target) => NotifyAsync(dbContext, caseModel, target), token).ConfigureAwait(false);
-
-                        run.Items(result.Examined);
-
-                        switch (result.Examined)
+                        try
                         {
-                            case 0:
-                                run.Skipped();
-                                break;
-                            case > 0 when log.IsInfoEnabled:
-                                log.Info($"Case Escalation: {result.Rules} rules, examined {result.Examined} cases, " +
-                                         $"moved {result.Moved}, {result.Failed} failed, {result.Skipped} rules skipped.");
-                                break;
+                            wait = TimeSpan.FromMilliseconds(int.Parse(environment.AppSettings("CaseEscalationWait")));
+
+                            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                                environment.AppSettings("ConnectionString"), log);
+
+                            var result = await CaseEscalationSweep.RunAsync(dbContext, DateTime.UtcNow,
+                                    int.Parse(environment.AppSettings("CaseEscalationBatchSize")), log,
+                                    // ReSharper disable once AccessToDisposedClosure
+                                    (caseModel, target) => NotifyAsync(dbContext, caseModel, target), token)
+                                .ConfigureAwait(false);
+
+                            run.Items(result.Examined);
+
+                            switch (result.Examined)
+                            {
+                                case 0:
+                                    run.Skipped();
+                                    break;
+                                case > 0 when log.IsInfoEnabled:
+                                    log.Info(
+                                        $"Case Escalation: {result.Rules} rules, examined {result.Examined} cases, " +
+                                        $"moved {result.Moved}, {result.Failed} failed, {result.Skipped} rules skipped.");
+                                    break;
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            run.Failed(ex);
+                            log.Error($"Case Escalation: has created an error inside the loop {ex}");
                         }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        run.Failed(ex);
-                        log.Error($"Case Escalation: has created an error inside the loop {ex}");
-                    }
-
-                    run.Dispose();
 
                     await Task.Delay(wait, token).ConfigureAwait(false);
                 }
@@ -107,8 +110,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     .ConfigureAwait(false)).GetValueOrDefault();
 
                 var dispatch = await CaseStatusNotifier.PrepareAsync(new CaseStatusDispatchRequest(dbContext,
-                    tenantRegistryId, "Case escalation", context.Services.DynamicEnvironment, log, caseModel, target,
-                    payload, context.JsonSerializationHelper.ArchiveJsonSerializer),
+                        tenantRegistryId, "Case escalation", context.Services.DynamicEnvironment, log, caseModel,
+                        target,
+                        payload, context.JsonSerializationHelper.ArchiveJsonSerializer),
                     context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
                 await dispatch.NotifyAsync(context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);

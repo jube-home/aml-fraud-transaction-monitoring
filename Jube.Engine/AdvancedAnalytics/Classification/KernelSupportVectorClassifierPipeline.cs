@@ -95,14 +95,9 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
         public double DecisionFunction(double[] row)
         {
             var prepared = Prepare(row);
-            var sum = Bias;
 
-            for (var i = 0; i < supportVectors.Length; i++)
-            {
-                sum += coefficients[i] * KernelValue(prepared, supportVectors[i]);
-            }
-
-            return sum;
+            return supportVectors.Select((t, i) => coefficients[i] * KernelValue(prepared, t))
+                .Aggregate(Bias, (sum, term) => sum + term);
         }
 
         public double Probability(double[] row)
@@ -118,49 +113,28 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             {
                 case KernelSupportVectorKernel.Polynomial:
                 {
-                    var dot = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        dot += x[j] * sv[j];
-                    }
+                    var dot = x.Select((t, j) => t * sv[j]).Sum();
 
                     return Math.Pow(dot + 1d, Degree);
                 }
                 case KernelSupportVectorKernel.Sigmoid:
                 {
-                    var dot = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        dot += x[j] * sv[j];
-                    }
+                    var dot = x.Select((t, j) => t * sv[j]).Sum();
 
                     return Math.Tanh(Gamma * dot);
                 }
                 case KernelSupportVectorKernel.Laplacian:
                 {
-                    var sumSquared = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        var d = x[j] - sv[j];
-                        sumSquared += d * d;
-                    }
+                    var sumSquared = x.Select((t, j) => t - sv[j]).Sum(d => d * d);
 
                     var distance = Math.Sqrt(sumSquared);
 
                     return laplacianSigma > 0 ? Math.Exp(-distance / laplacianSigma) : distance == 0 ? 1d : 0d;
                 }
+                case KernelSupportVectorKernel.Gaussian:
                 default:
                 {
-                    var sumSquared = 0d;
-
-                    for (var j = 0; j < x.Length; j++)
-                    {
-                        var d = x[j] - sv[j];
-                        sumSquared += d * d;
-                    }
+                    var sumSquared = x.Select((t, j) => t - sv[j]).Sum(d => d * d);
 
                     return Math.Exp(-Gamma * sumSquared);
                 }

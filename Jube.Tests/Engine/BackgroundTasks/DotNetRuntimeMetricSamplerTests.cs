@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using FluentAssertions;
 using Jube.Engine.BackgroundTasks.TaskStarters.Metrics;
 using Xunit;
@@ -22,7 +23,7 @@ namespace Jube.Test.Engine.BackgroundTasks
         [Fact]
         public void BusyWorkerThreadsAreTheMaximumLessThoseAvailable()
         {
-            var sample = new DotNetRuntimeMetricSampler().Sample();
+            var sample = DotNetRuntimeMetricSampler.Sample();
 
             sample.ThreadPoolWorkerThreadsBusy.Should()
                 .Be(sample.ThreadPoolWorkerThreadsMax - sample.ThreadPoolWorkerThreadsAvailable);

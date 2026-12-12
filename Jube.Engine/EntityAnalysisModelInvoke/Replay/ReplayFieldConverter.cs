@@ -196,6 +196,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Replay
                 case JTokenType.Float:
                     var number = token.Value<double>();
 
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     if (!double.IsFinite(number) || number != Math.Floor(number) || number < int.MinValue ||
                         number > int.MaxValue)
                     {

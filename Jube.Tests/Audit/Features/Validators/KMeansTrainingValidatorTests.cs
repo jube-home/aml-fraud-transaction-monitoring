@@ -51,8 +51,13 @@ namespace Jube.Test.Audit.Features.Validators
             var validator = new AdvancedAnalyticsKMeansClustererTrainingValidator(localiser,
                 (_, _) => Task.FromResult(visible));
 
-            return [.. validator.ValidateAsync(dto, CancellationToken.None).GetAwaiter().GetResult().Errors
-                .Select(e => e.ErrorCode).OrderBy(c => c, StringComparer.Ordinal)];
+#pragma warning disable VSTHRD002
+            return
+            [
+                .. validator.ValidateAsync(dto, CancellationToken.None).GetAwaiter().GetResult().Errors
+#pragma warning restore VSTHRD002
+                    .Select(e => e.ErrorCode).OrderBy(c => c, StringComparer.Ordinal)
+            ];
         }
 
         [Fact]

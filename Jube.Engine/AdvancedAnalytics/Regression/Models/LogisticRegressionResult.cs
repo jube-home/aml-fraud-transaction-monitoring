@@ -122,41 +122,29 @@ namespace Jube.Engine.AdvancedAnalytics.Regression.Models
         [property: Key(8)] string StandardErrorBasis);
 
     [MessagePackObject]
-    public sealed record LogisticPredictions([property: Key(0)] int[] Rows, [property: Key(1)] int[] Labels, [property: Key(2)] double[] Probabilities);
+    public sealed record LogisticPredictions(
+        [property: Key(0)] int[] Rows,
+        [property: Key(1)] int[] Labels,
+        [property: Key(2)] double[] Probabilities);
 
     [MessagePackObject]
     public sealed class LogisticRegressionResult
     {
-        [Key(0)]
-        public required string Kind { get; init; }
-        [Key(1)]
-        public required int Seed { get; init; }
-        [Key(2)]
-        public required LogisticRegressionOptions Options { get; init; }
-        [Key(3)]
-        public required string[] Variables { get; init; }
-        [Key(4)]
-        public required LogisticSplitSizes SplitSizes { get; init; }
-        [Key(5)]
-        public required LogisticSplitMetrics TrainMetrics { get; init; }
-        [Key(6)]
-        public required LogisticSplitMetrics ValidationMetrics { get; init; }
-        [Key(7)]
-        public required LogisticSplitMetrics TestMetrics { get; init; }
-        [Key(8)]
-        public required LogisticCoefficient[] Coefficients { get; init; }
-        [Key(9)]
-        public required LogisticVariablePreprocessing[] Preprocessing { get; init; }
-        [Key(10)]
-        public required LogisticCalibrationInfo Calibration { get; init; }
-        [Key(11)]
-        public required LogisticPriors Priors { get; init; }
-        [Key(12)]
-        public required LogisticFitInfo Fit { get; init; }
-        [Key(13)]
-        public required LogisticWarning[] Warnings { get; init; }
-        [Key(14)]
-        public required string SnapshotJson { get; init; }
+        [Key(0)] public required string Kind { get; init; }
+        [Key(1)] public required int Seed { get; init; }
+        [Key(2)] public required LogisticRegressionOptions Options { get; init; }
+        [Key(3)] public required string[] Variables { get; init; }
+        [Key(4)] public required LogisticSplitSizes SplitSizes { get; init; }
+        [Key(5)] public required LogisticSplitMetrics TrainMetrics { get; init; }
+        [Key(6)] public required LogisticSplitMetrics ValidationMetrics { get; init; }
+        [Key(7)] public required LogisticSplitMetrics TestMetrics { get; init; }
+        [Key(8)] public required LogisticCoefficient[] Coefficients { get; init; }
+        [Key(9)] public required LogisticVariablePreprocessing[] Preprocessing { get; init; }
+        [Key(10)] public required LogisticCalibrationInfo Calibration { get; init; }
+        [Key(11)] public required LogisticPriors Priors { get; init; }
+        [Key(12)] public required LogisticFitInfo Fit { get; init; }
+        [Key(13)] public required LogisticWarning[] Warnings { get; init; }
+        [Key(14)] public required string SnapshotJson { get; init; }
 
         [JsonIgnore]
         [System.Text.Json.Serialization.JsonIgnore]

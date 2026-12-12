@@ -124,7 +124,8 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                         }
 
                         var recordsListValues = await repositoryListValues
-                            .GetApprovedByEntityAnalysisModelListIdOrderByIdAsync(i, context.Services.CancellationToken).ConfigureAwait(false);
+                            .GetApprovedByEntityAnalysisModelListIdOrderByIdAsync(i, context.Services.CancellationToken)
+                            .ConfigureAwait(false);
 
                         if (context.Services.Log.IsDebugEnabled)
                         {

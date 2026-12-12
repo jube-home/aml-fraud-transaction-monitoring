@@ -295,6 +295,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRul
                     {
                         timing.ResponseElevation = Time(() =>
                             context.ProcessResponseElevation(evaluateActivationRule,
+                                // ReSharper disable once AccessToModifiedClosure
                                 ref responseElevationHighWaterMark,
                                 suppressed));
                     }

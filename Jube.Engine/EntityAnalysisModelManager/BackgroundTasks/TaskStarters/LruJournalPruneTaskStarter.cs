@@ -56,7 +56,9 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
 
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("LruJournalPruneTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                    await PlatformHoldGate
+                        .WaitAsync("LruJournalPruneTask", context.Services.TaskCoordinator.CancellationToken)
+                        .ConfigureAwait(false);
 
                     if (context.Services.Log.IsDebugEnabled)
                     {
@@ -64,51 +66,50 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                             $"Lru Journal Prune: There are {context.EntityAnalysisModels.ActiveEntityAnalysisModels.Count} active models.");
                     }
 
-                    using var run = job.Start();
-
-                    foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
+                    using (var run = job.Start())
                     {
-                        context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
-
-                        if (context.Services.Log.IsDebugEnabled)
+                        foreach (var model in context.EntityAnalysisModels.ActiveEntityAnalysisModels.Values)
                         {
-                            context.Services.Log.Debug(
-                                $"Lru Journal Prune: For model {model.Instance.Id} calling the cache service prune method.");
-                        }
+                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
 
-                        try
-                        {
-                            var removed = await context.Services.CacheService.CachePayloadRepository
-                                .PurgeExpiredLruJournalEntriesAsync
-                                (model.Instance.TenantRegistryId,
-                                    model.Instance.Guid,
-                                    lruJournalMaxAgeTimeSpan);
-
-                            run.Items(1);
-
-                            if (removed > 0)
+                            if (context.Services.Log.IsDebugEnabled)
                             {
-                                context.Services.Log.Info(
-                                    $"Lru Journal Prune: For model {model.Instance.Id} has removed {removed}.");
+                                context.Services.Log.Debug(
+                                    $"Lru Journal Prune: For model {model.Instance.Id} calling the cache service prune method.");
+                            }
+
+                            try
+                            {
+                                var removed = await context.Services.CacheService.CachePayloadRepository
+                                    .PurgeExpiredLruJournalEntriesAsync
+                                    (model.Instance.TenantRegistryId,
+                                        model.Instance.Guid,
+                                        lruJournalMaxAgeTimeSpan);
+
+                                run.Items(1);
+
+                                if (removed > 0)
+                                {
+                                    context.Services.Log.Info(
+                                        $"Lru Journal Prune: For model {model.Instance.Id} has removed {removed}.");
+                                }
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException ||
+                                                       !context.Services.TaskCoordinator.CancellationToken
+                                                           .IsCancellationRequested)
+                            {
+                                run.Failed(ex);
+
+                                context.Services.Log.Error(
+                                    $"Lru Journal Prune: A prune cycle for model {model.Instance.Id} has failed and the task will continue after the wait. The error is {ex}");
                             }
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException ||
-                                                   !context.Services.TaskCoordinator.CancellationToken
-                                                       .IsCancellationRequested)
-                        {
-                            run.Failed(ex);
 
-                            context.Services.Log.Error(
-                                $"Lru Journal Prune: A prune cycle for model {model.Instance.Id} has failed and the task will continue after the wait. The error is {ex}");
+                        if (run.ItemCount == 0)
+                        {
+                            run.Skipped();
                         }
                     }
-
-                    if (run.ItemCount == 0)
-                    {
-                        run.Skipped();
-                    }
-
-                    run.Dispose();
 
                     var waitCachePrune =
                         int.Parse(context.Services.DynamicEnvironment.AppSettings("WaitLruJournalPrune"));

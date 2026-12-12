@@ -26,9 +26,11 @@ namespace Jube.HttpHeaders
             using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
             var httpHeaderRepository = new HttpHeaderRepository(dbContext);
 
+#pragma warning disable VSTHRD002
             HeaderValues = httpHeaderRepository.GetAsync(token)
                 .GetAwaiter().GetResult()
                 .ToDictionary(x => x.Header, x => x.Value);
+#pragma warning restore VSTHRD002
         }
     }
 }

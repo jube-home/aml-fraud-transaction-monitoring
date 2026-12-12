@@ -10,13 +10,18 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 
 namespace Jube.Engine.GraphRecall
 {
-    public sealed class GraphRecallSnapshotBuilder(int tenantRegistryId, bool hashKeys, int maximumNodes,
-        int maximumEdges, int distanceCap)
+    public sealed class GraphRecallSnapshotBuilder(
+        int tenantRegistryId,
+        bool hashKeys,
+        int maximumNodes,
+        int maximumEdges,
+        int distanceCap)
     {
         private readonly List<GraphRecallDefinition> definitions = [];
         private readonly Dictionary<Guid, Dictionary<(long From, long To), GraphRecallEdge>> edges = new();

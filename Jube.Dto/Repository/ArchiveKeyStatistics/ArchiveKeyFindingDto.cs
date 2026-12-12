@@ -27,26 +27,27 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
     {
         [Description("A stable code for the finding, for example IndexInvalid.")]
         [Key(0)]
-        public string Code { get; set; }
+        public string Code { get; set; } = string.Empty;
 
         [Description("What the finding is about, such as the name of an index; empty when it is about the whole.")]
         [Key(1)]
-        public string Subject { get; set; }
+        public string Subject { get; set; } = string.Empty;
 
         [Description("A plain sentence for the finding.")]
         [Key(2)]
-        public string Message { get; set; }
+        public string Message { get; set; } = string.Empty;
 
-        [Description("How much the finding matters: 1 Information, nothing to do; 2 Advisory, worth a look; 3 Action required.")]
+        [Description(
+            "How much the finding matters: 1 Information, nothing to do; 2 Advisory, worth a look; 3 Action required.")]
         [Key(3)]
         public int SeverityId { get; set; }
 
         [Description("What the finding means and why it matters, as a plain sentence.")]
         [Key(4)]
-        public string Meaning { get; set; }
+        public string Meaning { get; set; } = string.Empty;
 
         [Description("What to do about it, as a plain sentence; says so when nothing is needed.")]
         [Key(5)]
-        public string Action { get; set; }
+        public string Action { get; set; } = string.Empty;
     }
 }

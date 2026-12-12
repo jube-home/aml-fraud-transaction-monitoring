@@ -61,7 +61,9 @@ namespace Jube.Test.App.Code
             var (reaction, log, targets) = Build(() => Secret);
 
             reaction.OnChanged([key]);
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             targets.Should().BeEmpty();
             log.Entries.Should().BeEmpty();
@@ -75,7 +77,9 @@ namespace Jube.Test.App.Code
             var (reaction, _, targets) = Build(() => Secret);
 
             reaction.OnChanged([key, "WaitFirstResponder"]);
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             targets.Should().Equal(Secret);
         }
@@ -86,7 +90,9 @@ namespace Jube.Test.App.Code
             var (reaction, log, _) = Build(() => Secret);
 
             reaction.OnChanged(["RespConnectionString"]);
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             var line = log.Entries.Should().ContainSingle().Which;
             line.Level.Should().Be("INFO");
@@ -98,11 +104,15 @@ namespace Jube.Test.App.Code
         public async Task AFailedReconnectIsRetriedUntilItSucceedsAsync()
         {
             var (reaction, log, targets) = Build(() => Secret,
-                new Queue<RespReconnectOutcome>([RespReconnectOutcome.Failed, RespReconnectOutcome.Failed,
-                    RespReconnectOutcome.Switched]), maxAttempts: 5);
+                new Queue<RespReconnectOutcome>([
+                    RespReconnectOutcome.Failed, RespReconnectOutcome.Failed,
+                    RespReconnectOutcome.Switched
+                ]), maxAttempts: 5);
 
             reaction.OnChanged(["RespConnectionString"]);
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             targets.Should().HaveCount(3);
             log.Entries.Should().NotContain(e => e.Level == "ERROR");
@@ -115,7 +125,9 @@ namespace Jube.Test.App.Code
                 new Queue<RespReconnectOutcome>(Enumerable.Repeat(RespReconnectOutcome.Failed, 10)));
 
             reaction.OnChanged(["RespConnectionString"]);
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             targets.Should().HaveCount(3);
 
@@ -149,7 +161,9 @@ namespace Jube.Test.App.Code
             var (reaction, log, _) = Build(() => Secret, throws: new InvalidOperationException("boom"));
 
             reaction.OnChanged(["RespConnectionString"]);
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             reaction.Pending.IsFaulted.Should().BeFalse();
             log.Entries.Should().Contain(e => e.Level == "ERROR" && e.Exception != null);
@@ -165,7 +179,9 @@ namespace Jube.Test.App.Code
             environment.Changed += reaction.OnChanged;
 
             var changed = environment.Apply(new Dictionary<string, string> { ["RespConnectionString"] = Secret });
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             changed.Should().Contain("RespConnectionString");
             environment.AppSettings("RespConnectionString").Should().Be(Secret);
@@ -182,9 +198,11 @@ namespace Jube.Test.App.Code
             environment.Changed += reaction.OnChanged;
 
             environment.Apply(new Dictionary<string, string> { ["RespConnectionString"] = Secret });
+#pragma warning disable VSTHRD003
             await reaction.Pending;
             environment.Apply(new Dictionary<string, string> { ["RespConnectionString"] = Secret });
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             targets.Should().Equal(Secret);
         }
@@ -199,7 +217,9 @@ namespace Jube.Test.App.Code
 
             environment.Apply(new Dictionary<string, string> { ["WaitFirstResponder"] = "4321" })
                 .Should().Contain("WaitFirstResponder");
+#pragma warning disable VSTHRD003
             await reaction.Pending;
+#pragma warning restore VSTHRD003
 
             targets.Should().BeEmpty();
         }

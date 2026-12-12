@@ -27,14 +27,13 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
     {
         private readonly byte[] bytes;
         private readonly FastPathRequestReader reader;
-        private JObject jObject;
         private bool jObjectParsed;
 
         private RequestJsonAccessor(byte[] bytes, FastPathRequestReader reader, JObject jObject, bool jObjectParsed)
         {
             this.bytes = bytes;
             this.reader = reader;
-            this.jObject = jObject;
+            JObject = jObject;
             this.jObjectParsed = jObjectParsed;
         }
 
@@ -44,14 +43,15 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 if (jObjectParsed)
                 {
-                    return jObject;
+                    return field;
                 }
 
-                jObject = ParseNewtonsoft(bytes);
+                field = ParseNewtonsoft(bytes);
                 jObjectParsed = true;
 
-                return jObject;
+                return field;
             }
+            private init;
         }
 
         public static RequestJsonAccessor Create(MemoryStream inputStream, FastPathPlan plan = null)

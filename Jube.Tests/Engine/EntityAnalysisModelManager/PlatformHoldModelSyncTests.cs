@@ -60,9 +60,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
             }
         }
 
-        private static async Task<bool> ASessionIsBlockedOnTheTableAsync()
+        private static Task<bool> ASessionIsBlockedOnTheTableAsync()
         {
-            return await ASessionIsBlockedOnAsync(TaggingTable);
+            return ASessionIsBlockedOnAsync(TaggingTable);
         }
 
         private static async Task<bool> ASessionIsBlockedOnAsync(string table)

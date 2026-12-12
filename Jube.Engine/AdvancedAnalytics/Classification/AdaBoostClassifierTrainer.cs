@@ -144,18 +144,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 }
             }
 
-            double[] Design(double[] row)
-            {
-                var design = new double[variableCount];
-
-                for (var j = 0; j < variableCount; j++)
-                {
-                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
-                }
-
-                return design;
-            }
-
             var trainDesign = trainX.Select(Design).ToArray();
             var validationDesign = validationX.Select(Design).ToArray();
             var testDesign = testX.Select(Design).ToArray();
@@ -263,32 +251,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             var alphaArray = alphas.ToArray();
 
-            double[] RawScores(double[][] design)
-            {
-                var scores = new double[design.Length];
-                var alphaTotal = alphaArray.Sum();
-
-                for (var i = 0; i < design.Length; i++)
-                {
-                    if (alphaTotal <= 0)
-                    {
-                        scores[i] = 0d;
-                        continue;
-                    }
-
-                    var weighted = 0d;
-
-                    for (var t = 0; t < trees.Count; t++)
-                    {
-                        weighted += alphaArray[t] * trees[t].Sign(design[i]);
-                    }
-
-                    scores[i] = weighted / alphaTotal;
-                }
-
-                return scores;
-            }
-
             var trainRaw = RawScores(trainDesign);
             var validationRaw = RawScores(validationDesign);
             var testRaw = RawScores(testDesign);
@@ -317,11 +279,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                     warnings.Add(new AdvancedAnalyticsWarning(AdaBoostWarningCodes.CalibrationSkipped,
                         "Calibration could not be fitted on the validation split: " + exception.Message));
                 }
-            }
-
-            double[] Calibrate(double[] raw)
-            {
-                return calibrator.HasValue ? calibrator.Value.Apply(raw) : raw;
             }
 
             var trainProbabilities = Calibrate(trainRaw);
@@ -360,7 +317,7 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                         "The calibrator has a non-positive slope: on the validation split the ensemble ranks cases the wrong way round."));
                 }
 
-                if (fitted.Slope < CalibrationSlopeLow || fitted.Slope > CalibrationSlopeHigh)
+                if (fitted.Slope is < CalibrationSlopeLow or > CalibrationSlopeHigh)
                 {
                     warnings.Add(new AdvancedAnalyticsWarning(AdaBoostWarningCodes.CalibrationSlopeFar,
                         $"The validation calibration slope is {fitted.Slope:0.###}, far from 1: the raw decision-function margin was over- or under-confident."));
@@ -446,6 +403,44 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 ValidationRows = (int[])validationRows.Clone(),
                 TestRows = (int[])testRows.Clone()
             };
+
+            double[] Design(double[] row)
+            {
+                var design = new double[variableCount];
+
+                for (var j = 0; j < variableCount; j++)
+                {
+                    design[j] = double.IsFinite(row[j]) ? row[j] : fill[j];
+                }
+
+                return design;
+            }
+
+            double[] RawScores(double[][] design)
+            {
+                var scores = new double[design.Length];
+                var alphaTotal = alphaArray.Sum();
+
+                for (var i = 0; i < design.Length; i++)
+                {
+                    if (alphaTotal <= 0)
+                    {
+                        scores[i] = 0d;
+                        continue;
+                    }
+
+                    var weighted = trees.Select((tree, t) => alphaArray[t] * tree.Sign(design[i])).Sum();
+
+                    scores[i] = weighted / alphaTotal;
+                }
+
+                return scores;
+            }
+
+            double[] Calibrate(double[] raw)
+            {
+                return calibrator.HasValue ? calibrator.Value.Apply(raw) : raw;
+            }
         }
 
         private static AdaBoostTree BuildWeightedTree(double[][] design, int[] y, double[] weights, int maxDepth,
@@ -458,6 +453,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
             var right = new List<int>();
             var vote = new List<double>();
             var variableCount = design[0].Length;
+
+            BuildNode([.. Enumerable.Range(0, design.Length)], 0);
+
+            return new AdaBoostTree([.. isLeaf], [.. featureIndex], [.. threshold], [.. left],
+                [.. right], [.. vote]);
 
             int BuildNode(int[] rows, int depth)
             {
@@ -540,14 +540,16 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
                         var gain = parentImpurity - weightedImpurity;
 
-                        if (gain > bestGain + 1e-12)
+                        if (!(gain > bestGain + 1e-12))
                         {
-                            bestGain = gain;
-                            bestFeature = feature;
-                            bestThreshold = candidateThreshold;
-                            bestLeftRows = leftRows;
-                            bestRightRows = rightRows;
+                            continue;
                         }
+
+                        bestGain = gain;
+                        bestFeature = feature;
+                        bestThreshold = candidateThreshold;
+                        bestLeftRows = leftRows;
+                        bestRightRows = rightRows;
                     }
                 }
 
@@ -568,11 +570,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
                 return nodeIndex;
             }
-
-            BuildNode([.. Enumerable.Range(0, design.Length)], 0);
-
-            return new AdaBoostTree([.. isLeaf], [.. featureIndex], [.. threshold], [.. left],
-                [.. right], [.. vote]);
         }
 
         private static AdaBoostSplitMetrics Metrics(string split, double[] probabilities, int[] labels,
@@ -585,11 +582,6 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
 
             var positives = labels.Sum();
             var bothClasses = positives > 0 && positives < labels.Length;
-
-            double? Number(double value)
-            {
-                return double.IsFinite(value) ? value : null;
-            }
 
             double? auc = null;
             double? ap = null;
@@ -607,6 +599,11 @@ namespace Jube.Engine.AdvancedAnalytics.Classification
                 Number(BinaryMetrics.BrierScore(probabilities, labels)), threshold, confusion.TruePositives,
                 confusion.FalsePositives, confusion.TrueNegatives, confusion.FalseNegatives,
                 Number(confusion.Precision), Number(confusion.Recall), Number(confusion.F1), Number(confusion.Mcc));
+
+            double? Number(double value)
+            {
+                return double.IsFinite(value) ? value : null;
+            }
         }
 
         private static void ValidateData(double[][] inputs, int[] labels, string[] variableNames)

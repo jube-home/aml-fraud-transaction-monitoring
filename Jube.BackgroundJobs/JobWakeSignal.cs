@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.BackgroundJobs
 {
     using System;
@@ -30,7 +31,7 @@ namespace Jube.BackgroundJobs
         public static async Task<bool> WaitAsync(string name, TimeSpan delay, CancellationToken token)
         {
             var state = states.GetOrAdd(name, _ => new JobWakeState());
-            var signalled = state.Enter();
+            var signalled = state.EnterAsync();
 
             if (signalled is null)
             {

@@ -47,7 +47,7 @@ namespace Jube.Test.Audit.Workers.Support
             await firstQueue.EnqueueAsync(owner, message, CancellationToken.None);
             var batchesWithWork = 0;
 
-            Task Counting(RespMessageQueueBatch<T> batch, CancellationToken token)
+            Task CountingAsync(RespMessageQueueBatch<T> batch, CancellationToken token)
             {
                 if (batch.Items.Count > 0)
                 {
@@ -59,9 +59,10 @@ namespace Jube.Test.Audit.Workers.Support
 
             using var stopping = new CancellationTokenSource();
             var runs = new[] { firstQueue, secondQueue }.Select(queue => RespMessageQueueRelay.RunAsync(queue,
-                batchSize, Counting, (_, _) => Task.CompletedTask, "WorkersTwoConsumers",
+                batchSize, CountingAsync, (_, _) => Task.CompletedTask, "WorkersTwoConsumers",
                 TestLog.NoOp, stopping.Token,
-                initialBackoff: TimeSpan.FromMilliseconds(50), maximumBackoff: TimeSpan.FromMilliseconds(200))).ToList();
+                initialBackoff: TimeSpan.FromMilliseconds(50),
+                maximumBackoff: TimeSpan.FromMilliseconds(200))).ToList();
 
             try
             {

@@ -61,7 +61,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TokenIsFetchedOnceAndReused()
+        public async Task TokenIsFetchedOnceAndReusedAsync()
         {
             var handler = Handler(request => request.Path == "/v3/auth/authenticate"
                 ? FakeEtcdHttpHandler.Json("{\"token\":\"t1\"}")
@@ -78,7 +78,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task UnauthorisedReauthenticatesExactlyOnce()
+        public async Task UnauthorisedReauthenticatesExactlyOnceAsync()
         {
             var issued = 0;
             var handler = Handler(request => request.Path == "/v3/auth/authenticate"
@@ -96,7 +96,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task PersistentUnauthorisedGivesUpAfterOneRetry()
+        public async Task PersistentUnauthorisedGivesUpAfterOneRetryAsync()
         {
             var handler = Handler(request => request.Path == "/v3/auth/authenticate"
                 ? FakeEtcdHttpHandler.Json("{\"token\":\"t\"}")
@@ -110,7 +110,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ForbiddenIsUnavailableAndNamesOnlyTheOperation()
+        public async Task ForbiddenIsUnavailableAndNamesOnlyTheOperationAsync()
         {
             var handler = Handler(_ => FakeEtcdHttpHandler.Json("{\"error\":\"secret detail\"}",
                 HttpStatusCode.Forbidden));
@@ -125,7 +125,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ServerErrorRotatesAndStaysOnTheEndpointThatAnswered()
+        public async Task ServerErrorRotatesAndStaysOnTheEndpointThatAnsweredAsync()
         {
             var handler = Handler(request => request.Authority == "etcd1:2379"
                 ? FakeEtcdHttpHandler.Json("{}", HttpStatusCode.ServiceUnavailable)
@@ -140,7 +140,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task EveryEndpointFailingIsUnavailable()
+        public async Task EveryEndpointFailingIsUnavailableAsync()
         {
             var handler = Handler(_ => throw new HttpRequestException(HttpRequestError.ConnectionError));
             var client = Create(handler);
@@ -152,7 +152,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TimeoutRotatesForAReadAndIsNotACancellation()
+        public async Task TimeoutRotatesForAReadAndIsNotACancellationAsync()
         {
             var handler = new FakeEtcdHttpHandler(async (request, token) =>
             {
@@ -173,7 +173,7 @@ namespace Jube.Test.Cache.Orchestrator
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public async Task TransactionThatMayHaveBeenAppliedIsNeverResent(bool serverError)
+        public async Task TransactionThatMayHaveBeenAppliedIsNeverResentAsync(bool serverError)
         {
             var handler = Handler(_ => serverError
                 ? FakeEtcdHttpHandler.Json("{}", HttpStatusCode.InternalServerError)
@@ -190,7 +190,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task TransactionThatNeverLeftIsTriedOnTheNextEndpoint()
+        public async Task TransactionThatNeverLeftIsTriedOnTheNextEndpointAsync()
         {
             var handler = Handler(request => request.Authority == "etcd1:2379"
                 ? throw new HttpRequestException(HttpRequestError.ConnectionError)
@@ -203,7 +203,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task CallerCancellationIsNotReportedAsUnavailable()
+        public async Task CallerCancellationIsNotReportedAsUnavailableAsync()
         {
             var handler = new FakeEtcdHttpHandler(async (_, token) =>
             {
@@ -221,7 +221,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task KeysValuesAndInt64RoundTrip()
+        public async Task KeysValuesAndInt64RoundTripAsync()
         {
             const long lease = 7587890123456789012;
             var kv = $"{{\"key\":\"{Base64("/p/clé")}\",\"value\":\"{Base64("{\"a\":1}")}\"," +
@@ -234,7 +234,10 @@ namespace Jube.Test.Cache.Orchestrator
 
             var range = await client.RangePrefixAsync("/p/", CancellationToken.None);
             var transaction = await client.TransactAsync(
-                [new EtcdCompare("/p/a", EtcdCompareTarget.Create, 0), new EtcdCompare("/p/b", EtcdCompareTarget.Mod, 5)],
+                [
+                    new EtcdCompare("/p/a", EtcdCompareTarget.Create, 0),
+                    new EtcdCompare("/p/b", EtcdCompareTarget.Mod, 5)
+                ],
                 [new EtcdOperation(EtcdOperationKind.Put, "/p/a", "v", lease)],
                 [new EtcdOperation(EtcdOperationKind.Range, "/p/a")], CancellationToken.None);
 
@@ -254,7 +257,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public Task AReplyWithoutAHeaderIsNeverReadAsAnEmptyKeyspace()
+        public Task AReplyWithoutAHeaderIsNeverReadAsAnEmptyKeyspaceAsync()
         {
             var handler = Handler(_ => FakeEtcdHttpHandler.Json("{}"));
             var client = Create(handler);
@@ -265,7 +268,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task KeepAliveDistinguishesAliveGoneAndUnknown()
+        public async Task KeepAliveDistinguishesAliveGoneAndUnknownAsync()
         {
             var replies = new Queue<string>(
             [
@@ -285,7 +288,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task WatchLinesAreParsedIncludingADeleteAndTheEndIsReported()
+        public async Task WatchLinesAreParsedIncludingADeleteAndTheEndIsReportedAsync()
         {
             var lines = "{\"result\":{\"header\":{\"revision\":\"7\"},\"created\":true}}\n" +
                         $"{{\"result\":{{\"header\":{{\"revision\":\"8\"}},\"events\":[{{\"kv\":{{\"key\":\"{Base64("/p/a")}\"," +
@@ -308,7 +311,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ACanceledWatchEnds()
+        public async Task ACanceledWatchEndsAsync()
         {
             var handler = Handler(_ => FakeEtcdHttpHandler.Json(
                 "{\"result\":{\"header\":{},\"canceled\":true,\"compact_revision\":\"5\"}}\n"));
@@ -325,7 +328,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public Task ABrokenWatchLineIsUnavailable()
+        public Task ABrokenWatchLineIsUnavailableAsync()
         {
             var handler = Handler(_ => FakeEtcdHttpHandler.Json("not json\n"));
             var client = Create(handler);
@@ -341,7 +344,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task OnlyMembersAnsweringHealthyAreCounted()
+        public async Task OnlyMembersAnsweringHealthyAreCountedAsync()
         {
             var handler = Handler(request => request.Authority switch
             {
@@ -358,7 +361,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task ASchemeIsRespected()
+        public async Task ASchemeIsRespectedAsync()
         {
             var handler = Handler(_ => Ok());
             using var client = Create(handler, endpoints: ["https://etcd1:2379/"]);
@@ -369,7 +372,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task FiveHangingEndpointsAreAbandonedWithinOneOverallTimeout()
+        public async Task FiveHangingEndpointsAreAbandonedWithinOneOverallTimeoutAsync()
         {
             var handler = new FakeEtcdHttpHandler(async (_, token) =>
             {
@@ -389,7 +392,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public async Task AWatchThatSaysNothingEndsAsStalled()
+        public async Task AWatchThatSaysNothingEndsAsStalledAsync()
         {
             var handler = new FakeEtcdHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -410,7 +413,7 @@ namespace Jube.Test.Cache.Orchestrator
         }
 
         [Fact]
-        public Task NoEndpointsIsUnavailable()
+        public Task NoEndpointsIsUnavailableAsync()
         {
             var client = Create(Handler(_ => Ok()), endpoints: []);
 

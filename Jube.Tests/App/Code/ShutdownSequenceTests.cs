@@ -97,17 +97,23 @@ namespace Jube.Test.App.Code
             {
                 entered.SetResult();
 
+#pragma warning disable VSTHRD003
                 return release.Task;
+#pragma warning restore VSTHRD003
             }).InvokeAsync(context);
 
             await entered.Task;
+#pragma warning disable VSTHRD003
             _ = coordinator.RunAsync("ZzIgnoresCancellation", _ => release.Task);
+#pragma warning restore VSTHRD003
             using var abandon = new CancellationTokenSource();
             var started = DateTime.UtcNow;
 
             await new ShutdownSequence(coordinator, provider, log).RunAsync(
                     new ShutdownBudget(TimeSpan.FromSeconds(3)),
+#pragma warning disable VSTHRD003
                     _ => release.Task, abandon.Token)
+#pragma warning restore VSTHRD003
                 .WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             (DateTime.UtcNow - started).Should().BeGreaterThanOrEqualTo(TimeSpan.FromSeconds(2.5));

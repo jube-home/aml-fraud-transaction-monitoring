@@ -86,64 +86,67 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                 : Path.Combine(frameworkPath, file);
         }
 
-        public static Compile CompileAndConfigure(this EntityAnalysisModelInlineScript inlineScript,
-            string[] dependencyArray, ILog log)
+        extension(EntityAnalysisModelInlineScript inlineScript)
         {
-            var compile = new Compile();
-
-            compile.CompileCode(inlineScript.InlineScriptCode, log, dependencyArray,
-                inlineScript.LanguageId == 2 ? Compile.Language.CSharp : Compile.Language.Vb);
-
-            if (compile.Errors != null)
+            public Compile CompileAndConfigure(
+                string[] dependencyArray, ILog log)
             {
+                var compile = new Compile();
+
+                compile.CompileCode(inlineScript.InlineScriptCode, log, dependencyArray,
+                    inlineScript.LanguageId == 2 ? Compile.Language.CSharp : Compile.Language.Vb);
+
+                if (compile.Errors != null)
+                {
+                    return compile;
+                }
+
+                inlineScript.ConfigureFromAssembly(compile.CompiledAssembly);
+
                 return compile;
             }
 
-            inlineScript.ConfigureFromAssembly(compile.CompiledAssembly);
-
-            return compile;
-        }
-
-        public static void ConfigureFromAssembly(this EntityAnalysisModelInlineScript inlineScript, Assembly assembly)
-        {
-            inlineScript.InlineScriptCompile = assembly;
-            inlineScript.ClassName = null;
-            inlineScript.InlineScriptType = null;
-
-            var interfaceType = typeof(IInlineScript);
-
-            var implementations = inlineScript.InlineScriptCompile.GetExportedTypes()
-                .Where(t => interfaceType.IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
-
-            foreach (var type in implementations)
+            public void ConfigureFromAssembly(Assembly assembly)
             {
-                inlineScript.ClassName = type.FullName;
-                break;
+                inlineScript.InlineScriptCompile = assembly;
+                inlineScript.ClassName = null;
+                inlineScript.InlineScriptType = null;
+
+                var interfaceType = typeof(IInlineScript);
+
+                var implementations = inlineScript.InlineScriptCompile.GetExportedTypes()
+                    .Where(t => interfaceType.IsAssignableFrom(t) && t.IsClass && !t.IsAbstract);
+
+                foreach (var type in implementations)
+                {
+                    inlineScript.ClassName = type.FullName;
+                    break;
+                }
+
+                if (inlineScript.ClassName != null)
+                {
+                    inlineScript.InlineScriptType = inlineScript.InlineScriptCompile.GetType(inlineScript.ClassName);
+                }
+
+                if (inlineScript.InlineScriptType == null)
+                {
+                    return;
+                }
+
+                SetupInlineScriptDelegates(inlineScript);
+                SetupEvents(inlineScript);
+                SetupHooks(inlineScript);
+                SetupPropertyAttributes(inlineScript);
             }
 
-            if (inlineScript.ClassName != null)
+            public bool HasChanged(string code,
+                string dependencies, byte languageId)
             {
-                inlineScript.InlineScriptType = inlineScript.InlineScriptCompile.GetType(inlineScript.ClassName);
+                return !string.Equals(inlineScript.InlineScriptCode, code, StringComparison.Ordinal)
+                       || !string.Equals(inlineScript.Dependencies ?? string.Empty, dependencies ?? string.Empty,
+                           StringComparison.Ordinal)
+                       || inlineScript.LanguageId != languageId;
             }
-
-            if (inlineScript.InlineScriptType == null)
-            {
-                return;
-            }
-
-            SetupInlineScriptDelegates(inlineScript);
-            SetupEvents(inlineScript);
-            SetupHooks(inlineScript);
-            SetupPropertyAttributes(inlineScript);
-        }
-
-        public static bool HasChanged(this EntityAnalysisModelInlineScript inlineScript, string code,
-            string dependencies, byte languageId)
-        {
-            return !string.Equals(inlineScript.InlineScriptCode, code, StringComparison.Ordinal)
-                   || !string.Equals(inlineScript.Dependencies ?? string.Empty, dependencies ?? string.Empty,
-                       StringComparison.Ordinal)
-                   || inlineScript.LanguageId != languageId;
         }
 
         public static InlineScriptLoadResult Load(List<EntityAnalysisModelInlineScript> inlineScripts,
@@ -345,7 +348,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
             var errors = new List<string>();
 
             foreach (var method in inlineScript.InlineScriptType.GetMethods(BindingFlags.Instance |
-                                                                           BindingFlags.Public))
+                                                                            BindingFlags.Public))
             {
                 foreach (var attribute in method.GetCustomAttributes<InlineScriptEventAttribute>())
                 {
@@ -389,43 +392,46 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Ext
                 return null;
             }
 
-            if (attribute is StageEvent { Stage: InvokeStage.Parse, Phase: EventPhase.Before })
+            switch (attribute)
             {
-                error =
-                    $"Method {method.Name} decorated with StageEvent cannot run before Parse; use RequestEvent to work on the request before it is parsed.";
+                case StageEvent { Stage: InvokeStage.Parse, Phase: EventPhase.Before }:
+                    error =
+                        $"Method {method.Name} decorated with StageEvent cannot run before Parse; use RequestEvent to work on the request before it is parsed.";
 
-                return null;
-            }
+                    return null;
+                case StageEvent stage when !Enum.IsDefined(stage.Stage):
+                    error = $"Method {method.Name} decorated with StageEvent does not name a Stage.";
 
-            if (attribute is StageEvent stage && !Enum.IsDefined(stage.Stage))
-            {
-                error = $"Method {method.Name} decorated with StageEvent does not name a Stage.";
-
-                return null;
+                    return null;
             }
 
             var guid = Guid.Empty;
 
-            if (attribute.Guid != null && !Guid.TryParse(attribute.Guid, out guid))
+            if (attribute.Guid == null || Guid.TryParse(attribute.Guid, out guid))
             {
-                error = $"Method {method.Name} decorated with {attribute.GetType().Name} has a Guid that is not valid.";
-
-                return null;
+                return BuildHook();
             }
 
-            return new InlineScriptHook
+            error = $"Method {method.Name} decorated with {attribute.GetType().Name} has a Guid that is not valid.";
+
+            return null;
+
+            InlineScriptHook BuildHook()
             {
-                Kind = attribute.Kind,
-                Phase = InlineScriptEventCatalogue.Normalise(attribute.Kind, attribute.Phase),
-                Stage = attribute is StageEvent stageEvent ? stageEvent.Stage : null,
-                Guid = guid,
-                Name = attribute.Name,
-                Priority = attribute.Priority,
-                MethodName = method.Name,
-                ArgumentType = parameters.Length == 2 ? parameters[1].ParameterType : null,
-                Script = inlineScript,
-                ExecuteAsyncDelegate = CompileHookDelegate(inlineScript.InlineScriptType, method)
-            };
+                return new InlineScriptHook
+                {
+                    Kind = attribute.Kind,
+                    Phase = InlineScriptEventCatalogue.Normalise(attribute.Kind, attribute.Phase),
+                    Stage = attribute is StageEvent stageEvent ? stageEvent.Stage : null,
+                    Guid = guid,
+                    Name = attribute.Name,
+                    Priority = attribute.Priority,
+                    MethodName = method.Name,
+                    ArgumentType = parameters.Length == 2 ? parameters[1].ParameterType : null,
+                    Script = inlineScript,
+                    ExecuteAsyncDelegate = CompileHookDelegate(inlineScript.InlineScriptType, method)
+                };
+            }
         }
 
         private static string DescribeType(Type type)

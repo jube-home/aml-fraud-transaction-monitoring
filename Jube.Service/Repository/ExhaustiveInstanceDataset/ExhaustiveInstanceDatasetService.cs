@@ -198,7 +198,8 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
 
                 var dto = ExhaustiveInstanceDatasetMapper.ToDto(dataset, true);
 
-                if (dataset.RowCount > 0 && await repository.CountRowsAsync(kind, dataset.Id, token).ConfigureAwait(false) == 0)
+                if (dataset.RowCount > 0 &&
+                    await repository.CountRowsAsync(kind, dataset.Id, token).ConfigureAwait(false) == 0)
                 {
                     dto.Warnings.Add(strings[ExhaustiveInstanceDatasetResources.RowsNotCarried]);
                 }
@@ -506,7 +507,7 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                     throw new UploadTooLargeException(strings[ExhaustiveInstanceDatasetResources.UploadTooLarge]);
                 }
 
-                buffered.Write(buffer, 0, read);
+                await buffered.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
             }
 
             return buffered.ToArray();

@@ -58,6 +58,7 @@ namespace Jube.Engine.Observability.RespHighAvailability
 
             void Cancel(object sender, EventArgs e)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 shutdown.Cancel();
                 stopping?.Invoke();
             }

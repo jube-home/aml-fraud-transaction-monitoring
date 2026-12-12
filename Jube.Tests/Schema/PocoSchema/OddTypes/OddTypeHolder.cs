@@ -15,6 +15,6 @@ namespace Jube.Test.Schema.PocoSchema.OddTypes
 {
     public sealed class OddTypeHolder<T>
     {
-        public T Value { get; set; }
+        public T Value { get; set; } = default!;
     }
 }

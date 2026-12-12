@@ -48,7 +48,7 @@ namespace Jube.App.Endpoints.Query
 
         private static async Task<IResult> GetAsync(HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, HealthGate gate, int? windowMinutes,
-            int[]? family, CancellationToken token)
+            int[] family, CancellationToken token)
         {
             httpContext.Response.Headers.CacheControl = "no-store";
 

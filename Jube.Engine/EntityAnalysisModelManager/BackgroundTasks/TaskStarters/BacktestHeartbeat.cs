@@ -23,7 +23,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using EntityAnalysisModelInvoke.Simulation;
     using Jube.BackgroundJobs;
     using Jube.BackgroundJobs.PlatformHold;
-using Jube.BackgroundJobs.Interfaces;
+    using Jube.BackgroundJobs.Interfaces;
     using log4net;
 
     public sealed class BacktestHeartbeat : IAsyncDisposable

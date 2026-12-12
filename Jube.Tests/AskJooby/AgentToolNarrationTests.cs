@@ -112,7 +112,8 @@ namespace Jube.Test.AskJooby
         }
 
         [Theory]
-        [InlineData("EntityAnalysisModelResubmit", "Resubmitting an entity analysis model", "Resubmitted an entity analysis model")]
+        [InlineData("EntityAnalysisModelResubmit", "Resubmitting an entity analysis model",
+            "Resubmitted an entity analysis model")]
         [InlineData("EntityAnalysisModelListValueRetract", "Retracting an entity analysis model list value",
             "Retracted an entity analysis model list value")]
         [InlineData("CaseSupervisionTakeOver", "Taking over a case", "Took over a case")]

@@ -21,7 +21,8 @@ namespace Jube.Migrations.Branches.VueVapor
     using Interfaces;
 
     [Migration(2026120212000200, TransactionBehavior.None)]
-    public class WriteArchiveKeyHistoryAndMakeKeysUnique(DynamicEnvironment dynamicEnvironment) : AnnouncedMigration, IMigrationWorkerStatements
+    public class WriteArchiveKeyHistoryAndMakeKeysUnique(DynamicEnvironment dynamicEnvironment)
+        : AnnouncedMigration, IMigrationWorkerStatements
     {
         public static IReadOnlyList<string> WorkerStatements { get; } =
         [
@@ -37,9 +38,11 @@ namespace Jube.Migrations.Branches.VueVapor
             var connectionString = dynamicEnvironment.AppSettings("MigrationConnectionString")
                                    ?? dynamicEnvironment.AppSettings("ConnectionString");
 
+#pragma warning disable VSTHRD002
             Execute.WithConnection((_, _) =>
                 new ArchiveKeyUpgradeRunner(connectionString, MigrationAnnouncer.Write)
                     .RunAsync().GetAwaiter().GetResult());
+#pragma warning restore VSTHRD002
         }
 
         public override void Down()

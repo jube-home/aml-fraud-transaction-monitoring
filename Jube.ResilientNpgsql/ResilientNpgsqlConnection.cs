@@ -31,7 +31,7 @@ namespace Jube.ResilientNpgsqlConnection
             FailoverPolicy = Policy
                 .Handle<NpgsqlException>(ex =>
                     ex.IsTransient && !PostgresErrorClassification.IsConnectionAcquisitionTimeout(ex)
-                    && !PostgresErrorClassification.IsConfigurationLimitExceeded(ex))
+                                   && !PostgresErrorClassification.IsConfigurationLimitExceeded(ex))
                 .Or<NpgsqlException>(ex => ex.InnerException is EndOfStreamException)
                 .Or<InvalidOperationException>(ex =>
                     ex.Message.Contains("Connection is not open") ||
@@ -131,7 +131,9 @@ namespace Jube.ResilientNpgsqlConnection
 
         public override void Open()
         {
+#pragma warning disable VSTHRD002
             OpenAsync(CancellationToken.None).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
         }
 
         public override void Close()

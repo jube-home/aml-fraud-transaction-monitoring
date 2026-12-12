@@ -37,7 +37,7 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
     using Parser.Compiler;
     using Parser.Models;
     using Reprocessing;
-using Jube.Engine.EntityAnalysisModelInvoke.Replay;
+    using Jube.Engine.EntityAnalysisModelInvoke.Replay;
     using Jube.BackgroundJobs;
     using Jube.BackgroundJobs.PlatformHold;
     using Jube.Data.Query.GetArchiveCountsByReferenceDateQuery;
@@ -61,98 +61,106 @@ using Jube.Engine.EntityAnalysisModelInvoke.Replay;
             {
                 while (!context.Services.TaskCoordinator.CancellationToken.IsCancellationRequested)
                 {
-                    await PlatformHoldGate.WaitAsync("EntityReprocessingTask", context.Services.TaskCoordinator.CancellationToken)
+                    await PlatformHoldGate.WaitAsync("EntityReprocessingTask",
+                            context.Services.TaskCoordinator.CancellationToken)
                         .ConfigureAwait(false);
 
-                    using var run = job.Start();
-
-                    var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
-                        context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
+                    var run = job.Start();
 
                     try
                     {
-                        foreach (var modelKvp in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
-                        {
-                            context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+                        var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
+                            context.Services.DynamicEnvironment.AppSettings("ConnectionString"), context.Services.Log);
 
-                            if (!modelKvp.Value.Started)
+                        try
+                        {
+                            foreach (var modelKvp in context.EntityAnalysisModels.ActiveEntityAnalysisModels)
                             {
-                                continue;
+                                context.Services.TaskCoordinator.CancellationToken.ThrowIfCancellationRequested();
+
+                                if (!modelKvp.Value.Started)
+                                {
+                                    continue;
+                                }
+
+                                try
+                                {
+                                    var result = await RunNextAsync(dbContext, modelKvp,
+                                        context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+
+                                    if (result != null)
+                                    {
+                                        run.Items(1);
+
+                                        if (result.Outcome == ReprocessingRunOutcome.Failed)
+                                        {
+                                            run.Failed(new InvalidOperationException(
+                                                result.Failure ?? ReprocessingFailureSentences.Unexpected));
+                                        }
+                                    }
+                                }
+                                catch (Exception ex) when (ex is not OperationCanceledException)
+                                {
+                                    run.Failed(new InvalidOperationException(ReprocessingFailureSentences.Unexpected));
+                                    context.Services.Log.Error($"Entity Reprocessing: {ex}");
+                                }
                             }
 
                             try
                             {
-                                var result = await RunNextAsync(dbContext, modelKvp,
-                                    context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
-
-                                if (result != null)
-                                {
-                                    run.Items(1);
-
-                                    if (result.Outcome == ReprocessingRunOutcome.Failed)
-                                    {
-                                        run.Failed(new InvalidOperationException(
-                                            result.Failure ?? ReprocessingFailureSentences.Unexpected));
-                                    }
-                                }
+                                await dbContext.CloseAsync().ConfigureAwait(false);
                             }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            finally
                             {
-                                run.Failed(new InvalidOperationException(ReprocessingFailureSentences.Unexpected));
-                                context.Services.Log.Error($"Entity Reprocessing: {ex}");
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
                             }
-                        }
 
-                        try
+                            if (run.ItemCount == 0)
+                            {
+                                run.Skipped();
+                            }
+
+                            run.Dispose();
+
+                            await JobWakeSignal.WaitAsync(JobWakeNames.Reprocessing, idleDelay,
+                                context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException)
                         {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            throw;
                         }
-                        finally
+                        catch (Exception ex) when (ex is not OperationCanceledException)
                         {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
+                            try
+                            {
+                                await dbContext.CloseAsync().ConfigureAwait(false);
+                            }
+                            finally
+                            {
+                                await dbContext.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            run.Failed(new InvalidOperationException(ReprocessingFailureSentences.Unexpected));
+                            run.Dispose();
+
+                            context.Services.Log.Error($"Entity Reprocessing: {ex}. Waiting.");
+
+                            await Task.Delay(20000, context.Services.TaskCoordinator.CancellationToken)
+                                .ConfigureAwait(false);
                         }
-
-                        if (run.ItemCount == 0)
-                        {
-                            run.Skipped();
-                        }
-
-                        run.Dispose();
-
-                        await JobWakeSignal.WaitAsync(JobWakeNames.Reprocessing, idleDelay,
-                            context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
                     }
-                    catch (OperationCanceledException)
+                    finally
                     {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        throw;
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        try
-                        {
-                            await dbContext.CloseAsync().ConfigureAwait(false);
-                        }
-                        finally
-                        {
-                            await dbContext.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        run.Failed(new InvalidOperationException(ReprocessingFailureSentences.Unexpected));
                         run.Dispose();
-
-                        context.Services.Log.Error($"Entity Reprocessing: {ex}. Waiting.");
-
-                        await Task.Delay(20000, context.Services.TaskCoordinator.CancellationToken)
-                            .ConfigureAwait(false);
                     }
                 }
             }

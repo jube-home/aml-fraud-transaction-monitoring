@@ -151,7 +151,8 @@ namespace Jube.Engine.CaseRisk
 
             if (latest == null || Differs(latest, result))
             {
-                await assessments.InsertAsync(ToPoco(candidate, result, TriggerOf(candidate, latest), workflowOutcomes.Closed),
+                await assessments.InsertAsync(
+                    ToPoco(candidate, result, TriggerOf(candidate, latest), workflowOutcomes.Closed),
                     token);
                 written = true;
             }
@@ -198,19 +199,26 @@ namespace Jube.Engine.CaseRisk
 
             var key = (candidate.CaseWorkflowGuid, rating.TierId);
 
-            if (!tierOutcomes.TryGetValue(key, out var counts))
+            if (tierOutcomes.TryGetValue(key, out var cached))
             {
-                counts = await new GetCaseEntityTierOutcomesQuery(dbContext)
-                    .ExecuteAsync(tenantRegistryId, candidate.CaseWorkflowGuid, rating.TierId, token);
-                tierOutcomes[key] = counts;
+                return Evidence(cached);
             }
 
-            return counts.Closed == 0
-                ? null
-                : new EvidenceItem(EntityRatingFamily,
-                    $"{candidate.CaseKey} {candidate.CaseKeyValue} rated {(EntityRiskTier)rating.TierId}",
-                    "Closed cases in the workflow whose key held the same rating when the case was raised",
-                    SubjectGroup, counts.Confirmed, counts.Closed);
+            var counts = await new GetCaseEntityTierOutcomesQuery(dbContext)
+                .ExecuteAsync(tenantRegistryId, candidate.CaseWorkflowGuid, rating.TierId, token);
+            tierOutcomes[key] = counts;
+
+            return Evidence(counts);
+
+            EvidenceItem Evidence(GetCaseEntityTierOutcomesQueryDto tierCounts)
+            {
+                return tierCounts.Closed == 0
+                    ? null
+                    : new EvidenceItem(EntityRatingFamily,
+                        $"{candidate.CaseKey} {candidate.CaseKeyValue} rated {(EntityRiskTier)rating.TierId}",
+                        "Closed cases in the workflow whose key held the same rating when the case was raised",
+                        SubjectGroup, tierCounts.Confirmed, tierCounts.Closed);
+            }
         }
 
         private async Task DecideQaSampleAsync(GetCaseRiskCandidatesQueryDto candidate, CaseRiskResult result,
@@ -329,7 +337,7 @@ namespace Jube.Engine.CaseRisk
             }
 
             name = (await new EntityAnalysisModelActivationRuleRepository(dbContext).GetByGuidAsync(guid, token))
-                   ?.Name ?? "An activation rule";
+                ?.Name ?? "An activation rule";
             ruleNames[guid] = name;
 
             return name;

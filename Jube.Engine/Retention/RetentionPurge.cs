@@ -71,7 +71,8 @@ namespace Jube.Engine.Retention
                 askJooby += await ChunkedAsync(new PurgeExpiredAskJoobyMemoryQuery(dbContext).ExecuteAsync, chunkSize,
                         token)
                     .ConfigureAwait(false);
-                askJooby += await ChunkedAsync(new PurgeExpiredAskJoobyDataCacheQuery(dbContext).ExecuteAsync, chunkSize,
+                askJooby += await ChunkedAsync(new PurgeExpiredAskJoobyDataCacheQuery(dbContext).ExecuteAsync,
+                        chunkSize,
                         token)
                     .ConfigureAwait(false);
             }

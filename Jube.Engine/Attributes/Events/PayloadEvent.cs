@@ -15,6 +15,7 @@ namespace Jube.Engine.Attributes.Events
 {
     using System;
 
+    [AttributeUsage(AttributeTargets.Method)]
     public class PayloadEvent : Attribute
     {
         public string Guid;

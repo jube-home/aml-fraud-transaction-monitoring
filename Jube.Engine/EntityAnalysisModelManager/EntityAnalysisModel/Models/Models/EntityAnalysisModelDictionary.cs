@@ -25,6 +25,6 @@ namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Mode
         public string Name { get; set; }
         public string DataName { get; set; }
         public bool ResponsePayload { get; set; }
-        public Dictionary<string, double> KvPs { get; } = new Dictionary<string, double>();
+        public Dictionary<string, double> KvPs { get; } = new();
     }
 }
