@@ -125,7 +125,7 @@ namespace Jube.Service.Repository.WorkingCalendar
                 return false;
             }
 
-            minute = (hours * 60) + minutes;
+            minute = hours * 60 + minutes;
 
             return true;
         }

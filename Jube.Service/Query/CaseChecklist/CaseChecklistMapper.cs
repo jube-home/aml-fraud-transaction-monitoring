@@ -11,33 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.ComponentModel;
 using System.Text.Json;
-using FluentValidation.Results;
-using Jube.Data.Context;
-using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
-using Jube.Data.Query.GetCaseChecklistItemValidationQuery;
 using Jube.Data.Poco;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
-using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseChecklist;
-using Jube.Resources;
-using Jube.Service.Agent.Models;
-using Jube.Service.Exceptions.Query.CaseChecklist;
-using Jube.Service.Observability;
-using Jube.Service.Query.CaseChecklist.Interfaces;
-using Jube.Service.Query.CaseChecklist.Models;
 using Jube.Service.Query.CaseSearch;
-using Jube.Service.Reactivity.Interfaces;
-using Jube.Service.Repository.CaseWorkflowFormValidator;
-using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
-using Jube.Service.Security;
-using log4net;
-using Microsoft.Extensions.Localization;
-using CaseRow = Jube.Data.Poco.Case;
 
 namespace Jube.Service.Query.CaseChecklist
 {

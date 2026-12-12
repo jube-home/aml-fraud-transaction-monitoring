@@ -28,8 +28,6 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Repository.ProcessHook;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 

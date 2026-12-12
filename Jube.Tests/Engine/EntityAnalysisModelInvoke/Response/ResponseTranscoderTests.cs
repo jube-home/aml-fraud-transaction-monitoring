@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -235,7 +234,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void AnEncodedElementNameCanBeDecodedBackToTheOriginalProperty()
         {
-            var json = "{\"a b\":\"1\",\"1x\":\"2\",\"c:d\":\"3\",\"\":\"4\"}";
+            const string json = "{\"a b\":\"1\",\"1x\":\"2\",\"c:d\":\"3\",\"\":\"4\"}";
 
             var names = Xml(json).Root!.Elements().Select(e => System.Xml.XmlConvert.DecodeName(e.Name.LocalName)).ToArray();
 

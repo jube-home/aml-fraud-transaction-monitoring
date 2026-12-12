@@ -15,7 +15,6 @@ using Jube.Service.Charts.Datasource.Exceptions;
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
-using Jube.Service.Charts.Datasource;
 using Jube.Service.Charts.Datasource.Template;
 using Jube.Service.Charts.Datasource.Template.Models;
 using Xunit;

@@ -21,7 +21,6 @@ using Jube.Dto.Options;
 using Jube.Service.Charts.Datasource.Template;
 using Jube.Service.Charts.Datasource.Template.Models;
 using Jube.Service.Repository.CaseWorkflowFormValidator;
-using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Models;
 using Jube.Test.Infrastructure;
 using log4net.Core;
@@ -272,7 +271,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         [Fact]
         public async Task SkipsAFieldTheTemplateDoesNotShowOrThatIsNotInTheFormAsync()
         {
-            var form = "<select name=\"r\"><option value=\"other\">o</option><option value=\"x\">x</option></select><input v-if=\"Form.r == 'other'\" name=\"d\">";
+            const string form = "<select name=\"r\"><option value=\"other\">o</option><option value=\"x\">x</option></select><input v-if=\"Form.r == 'other'\" name=\"d\">";
 
             (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Required, "d"), ("r", "x"))).Should().BeEmpty();
             (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Required, "d"), ("r", "other"))).Should().ContainSingle();

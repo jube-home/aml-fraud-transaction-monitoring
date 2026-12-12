@@ -13,7 +13,6 @@
 
 using System;
 using System.IO;
-using System.Text;
 using System.Threading.Tasks;
 using Jube.Cache.Resp.Callback;
 using Jube.Data.Context;

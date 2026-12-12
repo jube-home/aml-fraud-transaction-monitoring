@@ -12,8 +12,6 @@
  */
 
 
-using System;
-using System.Collections.Generic;
 using System.Globalization;
 using Jube.AskJooby.Settings;
 using Jube.Data.Poco;

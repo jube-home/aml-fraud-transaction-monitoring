@@ -32,8 +32,6 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Repository.ProcessSearch.Models;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 

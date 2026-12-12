@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Engine.BackgroundTasks.Context;

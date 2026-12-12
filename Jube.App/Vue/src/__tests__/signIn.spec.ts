@@ -132,7 +132,7 @@ describe('the sign-in wizard', () => {
     type(root, '#login-password', 'secret')
     await submit(root)
 
-    expect(stepNames(root)).toEqual(['Credentials', 'Verification'])
+    await vi.waitFor(() => expect(stepNames(root)).toEqual(['Credentials', 'Verification']))
     expect(root.querySelector('h1')?.textContent).toBe('Verify it is you')
 
     reply(403)

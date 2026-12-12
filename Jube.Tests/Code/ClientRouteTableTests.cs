@@ -106,7 +106,7 @@ public sealed class ClientRouteTableTests
 
         try
         {
-            File.WriteAllText(System.IO.Path.Combine(directory.FullName, ClientRouteTable.FileName),
+            File.WriteAllText(Path.Combine(directory.FullName, ClientRouteTable.FileName),
                 JsonSerializer.Serialize(new[] { "/", "/cases/:caseId(\\d+)" }));
 
             using var provider = new PhysicalFileProvider(directory.FullName);
@@ -125,7 +125,7 @@ public sealed class ClientRouteTableTests
     [Fact]
     public void TheManifestOfTheRouterParsesAndServesItsDeepLinks()
     {
-        var manifest = File.ReadAllText(System.IO.Path.Combine(PenTestPaths.JubeAppDirectory, "Vue", "src",
+        var manifest = File.ReadAllText(Path.Combine(PenTestPaths.JubeAppDirectory, "Vue", "src",
             "router", "clientRoutes.json"));
 
         var routes = ClientRouteTable.Parse(JsonSerializer.Deserialize<string[]>(manifest)!);

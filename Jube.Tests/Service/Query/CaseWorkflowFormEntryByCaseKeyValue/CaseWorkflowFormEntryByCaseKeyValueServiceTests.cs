@@ -112,7 +112,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = modelDeleted,
+                Deleted = modelDeleted
             });
             createdModelIds.Add(model.Id);
 
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = tenantUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -143,7 +143,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Deleted = statusDeleted,
                 Priority = 1,
                 CreatedUser = tenantUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -156,7 +156,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidAsync(dbContext, workflowRoleUser),
                     CreatedUser = tenantUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -169,7 +169,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidAsync(dbContext, statusRoleUser),
                     CreatedUser = tenantUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -187,7 +187,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 Deleted = 0,
                 Html = "<div></div>",
                 CreatedUser = tenantUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowFormIds.Add(formId);
 
@@ -202,7 +202,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidAsync(dbContext, formRoleUser),
                     CreatedUser = tenantUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -213,7 +213,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 CaseKey = key,
                 CaseKeyValue = value,
                 Json = "{}",
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseIds.Add(caseId);
 
@@ -226,7 +226,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
                 CaseKey = key,
                 CaseKeyValue = value,
                 CreatedUser = createdUser ?? tenantUser,
-                CreatedDate = entryCreated,
+                CreatedDate = entryCreated
             });
             createdEntryIds.Add(entryId);
 

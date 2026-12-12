@@ -12,11 +12,9 @@
  */
 
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Service.Observability;
-using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Models;

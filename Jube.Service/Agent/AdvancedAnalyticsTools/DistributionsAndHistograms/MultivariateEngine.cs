@@ -40,7 +40,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     name);
             }
 
-            var width = columns ?? (rows[0]?.Length ?? 0);
+            var width = columns ?? rows[0]?.Length ?? 0;
 
             if (width < 1)
             {

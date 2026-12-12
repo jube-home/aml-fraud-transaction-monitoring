@@ -15,10 +15,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading;
-using System;
 using Jube.Data.Context;
 using LinqToDB.Async;
-using LinqToDB;
 
 namespace Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery
 {

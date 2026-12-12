@@ -12,8 +12,6 @@
  */
 
 using System;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.CaseRisk.Models
 {

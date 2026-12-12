@@ -53,7 +53,7 @@ async function mount(rows: object[]) {
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:any(.*)', component: { template: '<div></div>' } }],
+    routes: [{ path: '/:rest(.*)', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')

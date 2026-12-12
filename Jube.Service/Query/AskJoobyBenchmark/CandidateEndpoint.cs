@@ -12,8 +12,6 @@
  */
 
 
-using System;
-using System.Net.Http;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark

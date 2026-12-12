@@ -18,8 +18,6 @@
 
 namespace Jube.Data.Query.GetCaseRiskMatrixQuery
 {
-    using System;
-    using System.Collections.Generic;
 
     public class GetCaseRiskMatrixQueryCellDto
     {

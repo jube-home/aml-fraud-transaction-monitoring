@@ -19,7 +19,6 @@ namespace Jube.Data.Query.GetArchiveBacktestSampleQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
 

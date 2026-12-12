@@ -283,7 +283,7 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
             var missing = Guid.NewGuid();
             var tenant = await dbContext.TenantRegistry.Select(s => s.Id).FirstAsync();
 
-            var liveId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
+            var liveId = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModel
             {
                 Name = $"ZzOrphanLive{Guid.NewGuid():N}"[..30],
                 Guid = live,
@@ -292,7 +292,7 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
                 Deleted = 0,
                 TenantRegistryId = tenant
             });
-            var deletedId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
+            var deletedId = await dbContext.InsertWithInt32IdentityAsync(new EntityAnalysisModel
             {
                 Name = $"ZzOrphanGone{Guid.NewGuid():N}"[..30],
                 Guid = deleted,

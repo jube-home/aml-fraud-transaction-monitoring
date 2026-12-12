@@ -999,8 +999,6 @@ namespace Svirfd
                 : -1;
         }
 
-        private sealed class ResyncException : Exception;
-
         private int disposed;
 
         /// <summary>Stops the follow loops and releases the client. Safe to call more than once, as IAsyncDisposable requires: `await using` and an explicit call may both run.</summary>

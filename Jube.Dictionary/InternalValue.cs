@@ -102,7 +102,7 @@ namespace Jube.Dictionary
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string AsString()
         {
-            return Type == ValueType.String ? _stringValue ?? String.Empty : String.Empty;
+            return Type == ValueType.String ? _stringValue ?? string.Empty : string.Empty;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -191,7 +191,7 @@ namespace Jube.Dictionary
 
             return Type switch
             {
-                ValueType.String => String.Equals(_stringValue, other._stringValue),
+                ValueType.String => string.Equals(_stringValue, other._stringValue),
                 ValueType.Int => _value == other._value,
                 ValueType.Double => Math.Abs(AsDouble() - other.AsDouble()) < 0.0001,
                 ValueType.Bool => _value == other._value,
@@ -220,12 +220,12 @@ namespace Jube.Dictionary
             {
                 return Type switch
                 {
-                    ValueType.String => String.CompareOrdinal(_stringValue, other._stringValue),
+                    ValueType.String => string.CompareOrdinal(_stringValue, other._stringValue),
                     ValueType.Int => AsInt().CompareTo(other.AsInt()),
                     ValueType.Double => AsDouble().CompareTo(other.AsDouble()),
                     ValueType.Bool => AsBool().CompareTo(other.AsBool()),
                     ValueType.DateTime => AsDateTime().CompareTo(other.AsDateTime()),
-                    ValueType.Guid => String.CompareOrdinal(_guidValue.ToString(), other._guidValue.ToString()),
+                    ValueType.Guid => string.CompareOrdinal(_guidValue.ToString(), other._guidValue.ToString()),
                     _ => 0
                 };
             }

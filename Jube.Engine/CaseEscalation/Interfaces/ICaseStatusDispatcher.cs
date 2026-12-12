@@ -13,7 +13,6 @@
 
 using System.Threading;
 using System.Threading.Tasks;
-using Jube.Engine.CaseEscalation.Interfaces;
 using Jube.Engine.CaseEscalation.Models;
 
 namespace Jube.Engine.CaseEscalation.Interfaces

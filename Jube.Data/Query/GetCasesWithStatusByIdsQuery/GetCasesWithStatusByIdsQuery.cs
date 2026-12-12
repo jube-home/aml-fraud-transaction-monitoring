@@ -16,7 +16,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using LinqToDB;
 using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetCasesWithStatusByIdsQuery

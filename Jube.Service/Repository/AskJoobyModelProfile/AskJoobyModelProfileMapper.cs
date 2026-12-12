@@ -12,7 +12,6 @@
  */
 
 
-using Jube.Data.Poco;
 using Jube.Dto.Repository.AskJoobyModelProfile;
 
 namespace Jube.Service.Repository.AskJoobyModelProfile

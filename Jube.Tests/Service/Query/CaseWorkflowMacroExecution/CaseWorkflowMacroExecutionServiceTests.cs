@@ -66,7 +66,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = connectionString,
-                [Jube.Case.Outbound.OutboundHostPolicy.AllowedCidrsKey] = Jube.Test.Infrastructure.LoopbackAllowed.Cidrs
+                [Jube.Case.Outbound.OutboundHostPolicy.AllowedCidrsKey] = LoopbackAllowed.Cidrs
             });
 
         private static readonly EngineJsonSerializationHelper jsonSerializationHelper = new();
@@ -133,7 +133,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -150,7 +150,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -161,7 +161,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 RoleRegistryGuid = await RoleGuidAsync(dbContext, workflowRoleUser ?? ownerUser),
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var statusGuid = Guid.NewGuid();
@@ -179,7 +179,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 Deleted = 0,
                 Priority = 1,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -190,7 +190,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 RoleRegistryGuid = await RoleGuidAsync(dbContext, statusRoleUser ?? ownerUser),
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var macroGuid = Guid.NewGuid();
@@ -215,7 +215,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 NotificationBody = "Body [@ rows[0].ckv @]",
                 Sql = sql,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdMacroIds.Add(macroId);
 
@@ -226,7 +226,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 RoleRegistryGuid = await RoleGuidAsync(dbContext, macroRoleUser ?? ownerUser),
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var caseId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
@@ -244,8 +244,8 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
                 LastClosedStatus = 0,
                 Json = caseJson ?? new JObject
                 {
-                    ["payload"] = new JObject { ["Ref"] = "abc123" },
-                }.ToString(Formatting.None),
+                    ["payload"] = new JObject { ["Ref"] = "abc123" }
+                }.ToString(Formatting.None)
             });
             createdCaseIds.Add(caseId);
 

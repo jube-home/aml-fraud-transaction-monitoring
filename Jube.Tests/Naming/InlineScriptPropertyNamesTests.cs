@@ -13,7 +13,6 @@
 
 
 using System.Collections.Generic;
-using System.Linq;
 using FluentAssertions;
 using Jube.Data.Helpers;
 using Jube.Data.Naming;
@@ -50,7 +49,7 @@ namespace Jube.Test.Naming
 
             foreach (var property in SyntaxTreeHelpers.GetPublicProperties(code, true).Keys)
             {
-                (found.Contains(property)).Should().Be(ArchiveKeyKindDescriptor.KeyOf(property) != property);
+                found.Contains(property).Should().Be(ArchiveKeyKindDescriptor.KeyOf(property) != property);
             }
         }
 

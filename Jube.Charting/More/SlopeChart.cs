@@ -136,7 +136,7 @@ namespace Jube.Charting.More
 
             var labelOffset = ranked ? 16.0 : 9.0;
             var frame = canvas.Frame(leftWidth + labelOffset, 0, rightWidth + labelOffset + 4);
-            var headerHeight = 24.0;
+            const double headerHeight = 24.0;
             var margin = ranked ? 12.0 : 6.0;
             var plot = new Rect(frame.Left, frame.Top + headerHeight, frame.Right, frame.Bottom - 4);
             canvas.SetPlot(plot);

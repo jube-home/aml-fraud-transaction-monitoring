@@ -19,12 +19,10 @@ using Jube.App.Code;
 using Jube.Dto.Authentication;
 using Jube.Service.Authentication.Models;
 using OtpNet;
-using Jube.Data.Repository;
 using Jube.Mfa.Totp;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Xunit;
-using Jube.Data.Repository.Models;
 using Jube.Data.Query.GetUserRegistryTotpStateByNameQuery;
 using Jube.Data.Query.ConfirmUserRegistryTotpEnrolmentByNameQuery;
 using Jube.Data.Query.UpdateUserRegistryTotpPendingSecretByNameQuery;
@@ -77,7 +75,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
         return secret;
     }
 
-    private static string Current(byte[] secret) => new OtpNet.Totp(secret).ComputeTotp(DateTime.UtcNow);
+    private static string Current(byte[] secret) => new Totp(secret).ComputeTotp(DateTime.UtcNow);
 
     private async Task<GetUserRegistryTotpStateByNameQueryDto> StateAsync(TestUser user)
     {
@@ -190,7 +188,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
         AssertPlainOutcome(replay, AuthenticationOutcomeKind.Unauthorized);
         Cookies.Issued.Should().HaveCount(issued);
 
-        var next = new OtpNet.Totp(secret).ComputeTotp(DateTime.UtcNow.AddSeconds(30));
+        var next = new Totp(secret).ComputeTotp(DateTime.UtcNow.AddSeconds(30));
         var later = await service.ByUserNamePasswordAsync(
             new AuthenticationRequestDto { UserName = user.Name, Password = user.Password, Mfa = next }, Context());
 

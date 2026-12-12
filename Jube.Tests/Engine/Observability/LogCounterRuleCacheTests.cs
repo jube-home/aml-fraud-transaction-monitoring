@@ -19,7 +19,6 @@ using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Data.Helpers;
 using Jube.Engine.Observability;
-using Jube.Data.Helpers.Models;
 using Jube.Test.Infrastructure;
 using Xunit;
 

@@ -47,7 +47,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = Connection(),
-                ["ReportConnectionString"] = Connection(),
+                ["ReportConnectionString"] = Connection()
             });
 
         private readonly List<Guid> roleGuids = [];
@@ -72,12 +72,12 @@ namespace Jube.Test.Service.Query.CaseChecklist
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             modelId = model.Id;
 
             var workflowGuid = Guid.NewGuid();
-            workflowId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflow
+            workflowId = await dbContext.InsertWithInt32IdentityAsync(new CaseWorkflow
             {
                 Name = $"{DatabaseFixture.Prefix}Workflow{Guid.NewGuid():N}"[..40],
                 Guid = workflowGuid,
@@ -86,11 +86,11 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = user,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
 
             var statusGuid = Guid.NewGuid();
-            statusId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowStatus
+            statusId = await dbContext.InsertWithInt32IdentityAsync(new CaseWorkflowStatus
             {
                 Name = $"{DatabaseFixture.Prefix}Status{Guid.NewGuid():N}"[..40],
                 Guid = statusGuid,
@@ -101,16 +101,16 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 Priority = 3,
                 Version = 1,
                 CreatedUser = user,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
 
             var checklistGuid = Guid.NewGuid();
-            checklistId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowChecklist
+            checklistId = await dbContext.InsertWithInt32IdentityAsync(new CaseWorkflowChecklist
             {
                 Name = "zzChkPermission", Guid = checklistGuid, CaseWorkflowStatusGuid = statusGuid, Priority = 0,
                 Active = 1, Deleted = 0, Version = 1, CreatedUser = user, CreatedDate = DateTime.UtcNow
             });
-            itemId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowChecklistItem
+            itemId = await dbContext.InsertWithInt32IdentityAsync(new CaseWorkflowChecklistItem
             {
                 Name = "zzChkPermissionItem", Guid = Guid.NewGuid(), CaseWorkflowChecklistGuid = checklistGuid,
                 Priority = 0, Active = 1, Deleted = 0, Version = 1, CreatedUser = user, CreatedDate = DateTime.UtcNow
@@ -193,7 +193,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                                                         && w.CreatedUser == "zzChk").DeleteAsync();
             await dbContext.CaseWorkflowStatus.Where(w => w.Id == statusId).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => w.Id == workflowId).DeleteAsync();
-            await dbContext.GetTable<Data.Poco.EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId).DeleteAsync();
+            await dbContext.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == modelId).DeleteAsync();
             await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId).DeleteAsync();
             await dbContext.UserInTenant.Where(w => w.User == supervisorName).DeleteAsync();
             await dbContext.UserRegistry.Where(w => w.Name == supervisorName).DeleteAsync();

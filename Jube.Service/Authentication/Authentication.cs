@@ -276,7 +276,7 @@ namespace Jube.Service.Authentication
             }
             catch (Exception)
             {
-                await userRegistryRepository.ResetFailedPasswordCountAsync(userRegistry.Id, token);
+                await userRegistryRepository.ResetFailedPasswordCountAsync(userRegistry.Id, CancellationToken.None);
                 throw;
             }
 

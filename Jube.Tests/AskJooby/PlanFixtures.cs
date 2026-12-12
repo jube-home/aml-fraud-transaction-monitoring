@@ -9,7 +9,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using System.Linq;
 using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Planning.Models;

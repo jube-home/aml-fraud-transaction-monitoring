@@ -14,7 +14,6 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
-using Jube.Charting;
 using Jube.Charting.Diagrams;
 using Jube.Charting.Diagrams.Icons;
 using Jube.Charting.Diagrams.Models;

@@ -186,7 +186,7 @@ namespace Jube.Test.Exhaustive
         [InlineData("a[?(@.s =~ /^(a+)+$/)].s")]
         public void ACatastrophicRegexFilterInAStoredPathIsCutShortAndReadsAsZero(string path)
         {
-            var json = "{\"a\":[{\"s\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX\"}]}";
+            const string json = "{\"a\":[{\"s\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX\"}]}";
 
             Extraction.ExtractValue(JObject.Parse(json), path).Should().Be(0);
             Extraction.BuildRows(Variables(path), [json])[0][0].Should().Be(0);

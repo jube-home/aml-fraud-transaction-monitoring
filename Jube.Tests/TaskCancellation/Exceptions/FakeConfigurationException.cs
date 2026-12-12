@@ -12,9 +12,6 @@
  */
 
 using System;
-using System.Collections.Concurrent;
-using System.Net.Sockets;
-using Npgsql;
 
 namespace Jube.Test.TaskCancellation.Exceptions
 {

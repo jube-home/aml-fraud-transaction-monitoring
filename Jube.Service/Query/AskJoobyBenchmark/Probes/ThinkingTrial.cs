@@ -13,8 +13,6 @@
 
 
 using System.ClientModel;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.AskJooby.Reasoning.Models;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 

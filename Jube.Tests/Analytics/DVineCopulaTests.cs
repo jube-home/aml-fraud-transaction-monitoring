@@ -140,7 +140,7 @@ namespace Jube.Test.Analytics
             }
 
             const double rho = 0.65;
-            var n = 2000;
+            const int n = 2000;
             var x1 = new double[n];
             var x2 = new double[n];
 

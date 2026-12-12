@@ -104,7 +104,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -126,7 +126,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -148,7 +148,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -164,7 +164,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
             Locked = false,
             SelectJson = "{\"columns\":[\"key\"]}",
             FilterJson = "{\"rules\":[]}",
-            FilterTokens = "{}",
+            FilterTokens = "{}"
         };
 
         [Theory]
@@ -380,7 +380,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFilter
                 TenantRegistryId = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowFilter.Where(w => w.Id == created.Id)

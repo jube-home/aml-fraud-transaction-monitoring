@@ -24,7 +24,6 @@ using Jube.Dto.Repository.ProcessInstance;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Exceptions.Repository.Process;
-using Jube.Service.Process;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.ProcessInstance;
 using Jube.Service.Repository.ProcessMonitoring;

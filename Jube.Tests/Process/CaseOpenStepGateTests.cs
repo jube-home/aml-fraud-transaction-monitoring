@@ -446,9 +446,9 @@ namespace Jube.Test.Process
             return user;
         }
 
-        private Task<Jube.Service.Query.CaseChecklist.CaseChecklistService> ChecklistAsync(string user)
+        private Task<CaseChecklistService> ChecklistAsync(string user)
         {
-            return Jube.Service.Query.CaseChecklist.CaseChecklistService.CreateAsync(
+            return CaseChecklistService.CreateAsync(
                 Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }));
         }

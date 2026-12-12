@@ -21,7 +21,6 @@ namespace Jube.Engine.CaseRisk
     using Data.Context;
     using Data.Query.GetCaseNetworkBucketOutcomesQuery;
     using Data.Repository;
-    using Jube.CaseRisk;
     using Jube.CaseRisk.Models;
 
     public static class CaseNetworkEvidence

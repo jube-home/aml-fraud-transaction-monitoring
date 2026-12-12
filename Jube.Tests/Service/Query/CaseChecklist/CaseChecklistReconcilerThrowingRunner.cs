@@ -16,12 +16,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
-using LinqToDB;
-using LinqToDB.Async;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 
 namespace Jube.Test.Service.Query.CaseChecklist
 {

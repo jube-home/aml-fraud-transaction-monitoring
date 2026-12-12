@@ -81,7 +81,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             IReadOnlyDictionary<string, string> values, string caseKeyValue, int caseId, IFormValidatorLookups lookups,
             IFormSqlRunner sqlRunner, CancellationToken token)
         {
-            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var clock = Stopwatch.StartNew();
             var field = schema.Fields.FirstOrDefault(f => string.Equals(f.Name, rule.FieldName,
                 StringComparison.OrdinalIgnoreCase));
 

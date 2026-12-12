@@ -12,7 +12,6 @@
  */
 
 using Jube.Data.Poco;
-using Jube.Data.Repository.Models;
 using Jube.Dto.Repository.AskJoobyPromptAddition;
 using PromptAdditionPoco = Jube.Data.Poco.AskJoobyPromptAddition;
 

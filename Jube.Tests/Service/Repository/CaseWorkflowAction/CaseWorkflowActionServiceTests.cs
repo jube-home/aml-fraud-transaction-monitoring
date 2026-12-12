@@ -104,7 +104,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -126,7 +126,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -148,7 +148,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -164,7 +164,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -175,7 +175,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             Active = true,
             Locked = false,
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -789,7 +789,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowAction
             {
                 "CaseWorkflowActionList", "CaseWorkflowActionListByWorkflowIdActiveOnly",
                 "CaseWorkflowActionListByWorkflowGuidActiveOnly", "CaseWorkflowActionGet",
-                "CaseWorkflowActionCreate", "CaseWorkflowActionUpdate", "CaseWorkflowActionDelete",
+                "CaseWorkflowActionCreate", "CaseWorkflowActionUpdate", "CaseWorkflowActionDelete"
             };
 
             foreach (var name in names)

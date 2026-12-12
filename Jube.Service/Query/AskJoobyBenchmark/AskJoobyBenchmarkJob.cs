@@ -12,9 +12,6 @@
  */
 
 
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Cryptography.Exceptions;
 using Jube.Cryptography.Interfaces;

@@ -22,7 +22,6 @@ namespace Jube.Engine.CaseRisk
     using Data.Context;
     using Data.Query.GetCaseRiskCandidatesQuery;
     using Data.Repository;
-    using Jube.CaseRisk;
     using log4net;
 
     public static class CaseRiskSweep

@@ -13,7 +13,6 @@
 
 
 using System;
-using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure.ModelScaffolding;

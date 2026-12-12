@@ -114,7 +114,7 @@ namespace Jube.Test.AdvancedAnalytics.Library
         [Fact]
         public void WeibullFitSatisfiesTheMaximumLikelihoodEquations()
         {
-            var n = 200;
+            const int n = 200;
 
             var sample = Enumerable.Range(0, n)
                 .Select(i => 3.0 * Math.Pow(-Math.Log(1 - (i + 0.5) / n), 1 / 2.0))
@@ -204,7 +204,7 @@ namespace Jube.Test.AdvancedAnalytics.Library
         [Fact]
         public void HilbertTransformOfCosineIsSine()
         {
-            var n = 16;
+            const int n = 16;
             var signal = Enumerable.Range(0, n).Select(i => Math.Cos(2 * Math.PI * 2 * i / n)).ToArray();
             var transformed = (double[])signal.Clone();
 

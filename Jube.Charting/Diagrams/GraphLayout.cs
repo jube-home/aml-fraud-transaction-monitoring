@@ -368,7 +368,7 @@ namespace Jube.Charting.Diagrams
                 maxX = Math.Max(maxX, x[i] + 5);
             }
 
-            var margin = 8.0;
+            const double margin = 8.0;
 
             var labelled = spec.Edges.Count <= spec.EdgeLabelLimit &&
                            spec.Edges.Any(e =>
@@ -968,7 +968,7 @@ namespace Jube.Charting.Diagrams
                     ty / tl, false, false, [start, midpoint, end]));
             }
 
-            var margin = 14.0;
+            const double margin = 14.0;
             var width = maxX - minX + 2 * margin;
             var height = maxY - minY + 2 * margin;
             var shiftX = margin - minX;

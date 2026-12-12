@@ -25,7 +25,6 @@ using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSearch;
 using Jube.Resources;
 using Jube.Service.Charts;
-using Jube.Service.Query.CaseKeyJournal;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;

@@ -72,7 +72,7 @@ namespace Jube.Test.Repository
         {
             await using var dbContext = fx.GetDbContext();
             var repository = new UserNotificationRepository(dbContext, 1);
-            var caseId = 987654;
+            const int caseId = 987654;
 
             (await repository.InsertIfNewAsync(Row(1, "alice", "r", caseId))).Should().BeTrue();
             await repository.ResolveForCaseAsync(caseId);

@@ -14,8 +14,6 @@
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {

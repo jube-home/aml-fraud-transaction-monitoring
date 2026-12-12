@@ -190,7 +190,7 @@
         <value>Smallest reranker score kept</value>
     </data>
     <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
-        <value>Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it.</value>
+        <value>Passages the reranker scores below this are dropped. The default of -100 drops nothing, which means a search always returns its top passages even when none is relevant. Calibrate against real questions before raising it. A reranker that scores as a probability, such as the Qwen rerankers, scores 0 to 1, while the BGE rerankers score logits that can be negative, so recalibrate before setting this.</value>
     </data>
     <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
         <value>Documentation searches allowed per run</value>
@@ -508,7 +508,7 @@
         <value>Reranker endpoint</value>
     </data>
     <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
-        <value>The base address of the reranking service.</value>
+        <value>The address the rerank request is posted to, as written.</value>
     </data>
     <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
         <value>Reranker key</value>
@@ -742,7 +742,7 @@
         <value>Smallest relevance score a returned passage may have</value>
     </data>
     <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
-        <value>Left unset, a documentation search always returns its best passages even when none of them answers the question. When set, a passage the reranker scores below this is left out, and a search where every passage falls below it says that nothing sufficiently relevant was found instead of returning noise. The reranker's scale is its own and is not comparable with the fused search score, so do not guess a value: run the golden questions, read the relevance scores shown under each passage, and set it between the scores of passages that answered and passages that did not. It has no effect while reranking is off.</value>
+        <value>Left unset, a documentation search always returns its best passages even when none of them answers the question. When set, a passage the reranker scores below this is left out, and a search where every passage falls below it says that nothing sufficiently relevant was found instead of returning noise. The reranker's scale is its own and is not comparable with the fused search score, so do not guess a value: run the golden questions, read the relevance scores shown under each passage, and set it between the scores of passages that answered and passages that did not. It has no effect while reranking is off. A reranker that scores as a probability, such as the Qwen rerankers, scores 0 to 1, while the BGE rerankers score logits that can be negative, so recalibrate before setting this.</value>
     </data>
     <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
         <value>Check that the answer addresses the request</value>

@@ -363,7 +363,7 @@ namespace Jube.Test.Process
         [Fact]
         public async Task AnActionCanStartAProcessWhenANoteIsFiledAndTheEventNamesTheActionAsync()
         {
-            Jube.Data.Helpers.ProcessEventEmitter.Enable(true);
+            ProcessEventEmitter.Enable(true);
 
             try
             {
@@ -417,7 +417,7 @@ namespace Jube.Test.Process
             }
             finally
             {
-                Jube.Data.Helpers.ProcessEventEmitter.Enable(false);
+                ProcessEventEmitter.Enable(false);
             }
         }
 

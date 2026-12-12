@@ -16,7 +16,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Reactivity.Models;
-using log4net;
 
 namespace Jube.Test.Observability.Models
 {

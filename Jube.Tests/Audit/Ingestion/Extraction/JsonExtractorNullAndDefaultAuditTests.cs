@@ -17,7 +17,6 @@ using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Test.Audit.Ingestion.Support;
 using Xunit;
-using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
 
 namespace Jube.Test.Audit.Ingestion.Extraction
 {

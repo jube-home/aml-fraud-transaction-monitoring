@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using Jube.Dto.Query.CaseSearch;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global

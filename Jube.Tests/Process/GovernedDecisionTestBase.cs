@@ -13,8 +13,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Net.Http;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,22 +21,17 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
-using Jube.Dto.Options;
 using Jube.Dto.Repository.Case;
-using Jube.Dto.Repository.CaseDecisionRequest;
 using Jube.Dto.Repository.ProcessBinding;
 using Jube.Process;
 using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
-using Jube.Process.Fluxnova;
 using Jube.Process.Guard;
 using Jube.Service.Agent.PageAgentToolBinder;
 using Jube.Service.Exceptions.Repository.Case;
 using Jube.Service.Process;
-using Jube.Service.Process.Models;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.Case;
-using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Repository.ProcessBinding;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -48,12 +41,9 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Xunit;
 using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
-using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 using RequestRow = Jube.Data.Poco.CaseDecisionRequest;
-using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
 
 namespace Jube.Test.Process

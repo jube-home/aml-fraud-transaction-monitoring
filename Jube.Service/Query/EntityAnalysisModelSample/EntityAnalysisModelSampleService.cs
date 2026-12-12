@@ -222,7 +222,7 @@ namespace Jube.Service.Query.EntityAnalysisModelSample
                     executionLog.InError = 1;
                     executionLog.ErrorStack = ex.ToString();
 
-                    await executionLogRepository.InsertAsync(executionLog, token).ConfigureAwait(false);
+                    await executionLogRepository.InsertAsync(executionLog, CancellationToken.None).ConfigureAwait(false);
                     throw;
                 }
             }

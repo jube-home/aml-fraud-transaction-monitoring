@@ -13,9 +13,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using Accord.Neuro;
-using Accord.Neuro.ActivationFunctions;
 using FluentAssertions;
 using Jube.Engine.Helpers;
 using Newtonsoft.Json;

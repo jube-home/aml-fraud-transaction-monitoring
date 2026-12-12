@@ -13,7 +13,6 @@
 
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Jube.Data.Poco;
 
 namespace Jube.Service.Repository.CaseReport
 {

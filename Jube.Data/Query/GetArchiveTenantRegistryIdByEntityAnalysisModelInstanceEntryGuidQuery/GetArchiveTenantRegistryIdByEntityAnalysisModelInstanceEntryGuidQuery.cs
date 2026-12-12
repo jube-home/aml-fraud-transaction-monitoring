@@ -18,7 +18,6 @@ namespace Jube.Data.Query.GetArchiveTenantRegistryIdByEntityAnalysisModelInstanc
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetArchiveTenantRegistryIdByEntityAnalysisModelInstanceEntryGuidQuery(DbContext dbContext)

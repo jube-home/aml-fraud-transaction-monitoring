@@ -3670,7 +3670,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "BoxCoxTransformSeries")]
         public void BoxCoxEstimatesLambdaNearZeroForLogNormalQuantilesAndRejectsNonPositive()
         {
-            var n = 200;
+            const int n = 200;
 
             var quantiles = Enumerable.Range(1, n)
                 .Select(i => Math.Exp(NormalDistribution.Standard

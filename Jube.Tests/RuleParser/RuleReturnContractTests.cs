@@ -28,7 +28,7 @@ namespace Jube.Test.RuleParser
         [Fact]
         public void TheRefusalPointsAtTheDiscardedExpressionWithItsOwnSpan()
         {
-            var rule = "If (Payload.Amount > 0) Then\n   Payload.Amount.Start().MatchGreater(100)\nEnd If";
+            const string rule = "If (Payload.Amount > 0) Then\n   Payload.Amount.Start().MatchGreater(100)\nEnd If";
 
             var result = RuleParse.Execute(rule, RuleParse.GatewayRule, RuleParseTests.Environment(),
                 TestLog.NoOp, RuleParse.DefaultReferences());

@@ -24,7 +24,6 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using log4net;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -71,7 +70,7 @@ namespace Jube.Test.Service.BackgroundJobPerformanceCounter
                 Job = job,
                 Instance = instance,
                 CreatedDate = createdDate ?? DateTime.UtcNow,
-                Runs = first,
+                Runs = first
             }).ConfigureAwait(false);
 
             createdIds.Add(id);

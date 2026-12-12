@@ -19,7 +19,6 @@ namespace Jube.Data.Query.GetCaseSuppressionInForceQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetCaseSuppressionInForceQuery(DbContext dbContext, int tenantRegistryId)

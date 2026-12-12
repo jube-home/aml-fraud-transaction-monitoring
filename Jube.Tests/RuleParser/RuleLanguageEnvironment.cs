@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using Jube.Data.Query.Models;
 
 namespace Jube.Test.RuleParser

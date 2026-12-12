@@ -18,7 +18,6 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.Options;
-using LinqToDB;
 using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetCaseEscalationCandidatesQuery

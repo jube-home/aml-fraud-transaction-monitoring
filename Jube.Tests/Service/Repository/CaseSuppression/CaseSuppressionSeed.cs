@@ -175,7 +175,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 CreatedDate = when, ReferenceDate = when, Version = 1
             }).ConfigureAwait(false);
 
-            await db.BulkCopyAsync(new List<Data.Poco.ArchiveKey>
+            await db.BulkCopyAsync(new List<ArchiveKey>
             {
                 new() { ProcessingTypeId = 1, Key = Case.CaseKey, KeyValueString = account, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 },
                 new() { ProcessingTypeId = 1, Key = IpKey, KeyValueString = ip, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 }

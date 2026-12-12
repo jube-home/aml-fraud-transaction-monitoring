@@ -24,8 +24,6 @@ using Jube.Service.Process.Calendar;
 using Jube.Service.Process.Models;
 using Jube.Service.Repository.ProcessDefinition;
 using Jube.Service.Repository.ProcessTask;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Newtonsoft.Json;
 
@@ -75,8 +73,8 @@ namespace Jube.Service.Process
         }
 
         private async Task NoticeOverdueAsync(
-            int tenant, ProcessTask task, Jube.Data.Poco.ProcessInstance row,
-            Jube.Data.Poco.ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
+            int tenant, ProcessTask task, ProcessInstance row,
+            ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
             UserNotificationRepository notifications, IReadOnlyDictionary<string, string> names,
             ProcessDueCalculator dueCalculator, ProcessTaskEmailer? emailer,
             TaskPolicy? policy, CancellationToken token)
@@ -204,8 +202,8 @@ namespace Jube.Service.Process
         }
 
         private async Task NoticeTaskAsync(
-            int tenant, ProcessTask task, Jube.Data.Poco.ProcessInstance row,
-            Jube.Data.Poco.ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
+            int tenant, ProcessTask task, ProcessInstance row,
+            ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
             UserNotificationRepository notifications, IReadOnlyDictionary<string, string> processNames,
             ProcessDueCalculator dueCalculator, ProcessTaskEmailer? emailer, CancellationToken token)
         {

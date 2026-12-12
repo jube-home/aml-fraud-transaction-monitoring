@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -51,7 +50,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = Connection(),
-                ["ReportConnectionString"] = Connection(),
+                ["ReportConnectionString"] = Connection()
             });
 
         private static readonly DateTime start = new(2026, 11, 4, 9, 0, 0, DateTimeKind.Utc);
@@ -110,7 +109,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 Locked = 0,
                 ClosedStatusId = closedStatusId,
                 Rating = 0,
-                LastClosedStatus = 0,
+                LastClosedStatus = 0
             });
             caseIds.Add(id);
 

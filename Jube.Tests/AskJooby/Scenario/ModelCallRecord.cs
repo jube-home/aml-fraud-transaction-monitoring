@@ -23,7 +23,7 @@ namespace Jube.Test.AskJooby.Scenario
         public string AllText => string.Join("\n", Messages.Select(m => m.Text ?? string.Empty));
 
         public string ToolResultText => string.Join("\n", Messages
-            .SelectMany(m => m.Contents.OfType<Microsoft.Extensions.AI.FunctionResultContent>())
+            .SelectMany(m => m.Contents.OfType<FunctionResultContent>())
             .Select(r => r.Result?.ToString() ?? string.Empty));
 
         public bool SawResult(string marker)

@@ -17,9 +17,6 @@ using Jube.Data.Query.ReleaseAdvisoryLockQuery;
 using Jube.Data.Query.TryAcquireAdvisoryLockQuery;
 using Jube.Data.Repository;
 using Jube.Graph.Model;
-using LinqToDB.Async;
-using LinqToDB.Data;
-using LinqToDB;
 
 namespace Jube.Service.Query.Graph.Jobs
 {

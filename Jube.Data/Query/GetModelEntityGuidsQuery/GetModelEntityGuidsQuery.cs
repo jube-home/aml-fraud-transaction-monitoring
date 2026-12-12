@@ -19,7 +19,6 @@ namespace Jube.Data.Query.GetModelEntityGuidsQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetModelEntityGuidsQuery(DbContext dbContext, int tenantRegistryId)

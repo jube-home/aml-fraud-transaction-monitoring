@@ -1123,7 +1123,7 @@ namespace Jube.Test.Service.EntityAnalysisModelRequestXPath
 
             ex.Result.Errors.Should().Contain(e => e.ErrorCode == "XPathRegexNotPermitted");
 
-            (await dbContext.GetTable<Data.Poco.EntityAnalysisModelRequestXpath>().CountAsync(w => w.Name == name))
+            (await dbContext.GetTable<EntityAnalysisModelRequestXpath>().CountAsync(w => w.Name == name))
                 .Should().Be(0);
         }
     }

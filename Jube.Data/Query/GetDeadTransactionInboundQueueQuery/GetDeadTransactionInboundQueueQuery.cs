@@ -11,18 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Repository.Models;
 using Jube.Dto.Options;
-using LinqToDB;
 using LinqToDB.Async;
-using LinqToDB.Data;
 
 namespace Jube.Data.Query.GetDeadTransactionInboundQueueQuery
 {

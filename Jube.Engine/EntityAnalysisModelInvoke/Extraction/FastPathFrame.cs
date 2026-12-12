@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Models;
 
 namespace Jube.Engine.EntityAnalysisModelInvoke.Extraction
 {

@@ -49,7 +49,7 @@ namespace Jube.Data.Extensions
 
         public static Guid AsGuid(this object obj)
         {
-            return Guid.Parse(obj.ToString() ?? String.Empty);
+            return Guid.Parse(obj.ToString() ?? string.Empty);
         }
 
         public static DateTime AsDateTime(this object obj)

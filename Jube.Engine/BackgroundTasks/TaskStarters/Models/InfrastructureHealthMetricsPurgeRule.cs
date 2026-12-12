@@ -12,19 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
-using Jube.Data.Context;
-using Jube.Data.Helpers;
-using Jube.Data.Poco;
-using Jube.Data.Repository.Models;
-using Jube.Engine.Observability;
-using Jube.TaskCancellation;
-using Jube.Data.Helpers.Models;
 
 namespace Jube.Engine.BackgroundTasks.TaskStarters.Models
 {

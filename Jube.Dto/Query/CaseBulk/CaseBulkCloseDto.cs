@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using System.ComponentModel;
 using MessagePack;
 

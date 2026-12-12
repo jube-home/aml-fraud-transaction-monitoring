@@ -17,9 +17,7 @@ namespace Jube.Data.Query.GetCaseTriageCountQuery
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
-    using GetCaseTriagePageQuery;
     using log4net;
-    using Models;
     using Reporting;
     using Jube.Data.Helpers;
 

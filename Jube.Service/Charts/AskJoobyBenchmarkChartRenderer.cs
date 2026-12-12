@@ -13,7 +13,6 @@
 
 
 using Jube.Charting;
-using Jube.Charting.Charts;
 using Jube.Charting.Core.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.AskJoobyBenchmarkInstance;

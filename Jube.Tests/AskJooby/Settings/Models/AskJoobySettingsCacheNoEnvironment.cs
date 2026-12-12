@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using Jube.AskJooby.Settings.Interfaces;
 
 namespace Jube.Test.AskJooby.Settings.Models

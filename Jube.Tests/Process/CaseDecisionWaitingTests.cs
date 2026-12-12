@@ -12,13 +12,11 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseDecisionRequest;
-using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Test.Infrastructure;

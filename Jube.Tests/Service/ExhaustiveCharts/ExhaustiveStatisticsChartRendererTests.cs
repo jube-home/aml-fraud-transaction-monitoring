@@ -419,7 +419,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void HostileNamesAreEscapedAndOutputIsDeterministicAndExternalByDefault()
         {
-            var name = "<script>alert(1)</script>\"><img src=x onerror=alert(1)>&amp;'</title><svg onload=alert(1)>";
+            const string name = "<script>alert(1)</script>\"><img src=x onerror=alert(1)>&amp;'</title><svg onload=alert(1)>";
             var variable = WithMonteCarlo(Aligned(name));
 
             foreach (var svg in new[]

@@ -14,11 +14,6 @@
 using System;
 using System.Threading.Tasks;
 using Jube.Service.Reactivity.Interfaces;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.AskJooby.Settings.Models
 {

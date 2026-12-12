@@ -18,8 +18,8 @@ namespace Jube.Mfa.Rsa.Request
     /// </summary>
     public class AuthenticationRequest
     {
-        public string ClientId { get; set; } = String.Empty;
-        public string SubjectName { get; set; } = String.Empty;
+        public string ClientId { get; set; } = string.Empty;
+        public string SubjectName { get; set; } = string.Empty;
         public List<SubjectCredentials> SubjectCredentials { get; set; } = [];
         public Context Context { get; set; } = new();
     }

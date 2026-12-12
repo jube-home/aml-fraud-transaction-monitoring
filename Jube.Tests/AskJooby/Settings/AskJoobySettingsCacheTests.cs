@@ -12,13 +12,9 @@
  */
 
 using System;
-using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Settings;
-using Jube.AskJooby.Settings.Interfaces;
-using Jube.AskJooby.Settings.Models;
 using Xunit;
 using Jube.Test.AskJooby.Settings.Models;
 

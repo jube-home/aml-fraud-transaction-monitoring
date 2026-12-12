@@ -13,9 +13,6 @@
 
 using System;
 using System.Reflection;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using RabbitMQ.Client;
 
 namespace Jube.Test.Engine.Observability.Models

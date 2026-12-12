@@ -310,7 +310,7 @@ namespace Jube.Engine.AdvancedAnalytics.Regression
                 [.. indicators], fullWeights, beta[0], calibrator, effectivePrior, baseRate);
 
             var threshold = options.DecisionThreshold ??
-                            (options.Costs?.MinimumRiskThreshold() ?? 0.5);
+                            options.Costs?.MinimumRiskThreshold() ?? 0.5;
 
             var thresholdSource = options.DecisionThreshold.HasValue ? "Explicit"
                 : options.Costs.HasValue ? "BayesMinimumRisk" : "Default";

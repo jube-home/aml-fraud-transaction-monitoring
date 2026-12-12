@@ -78,7 +78,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         public async Task ANewerReferenceDateOverwritesTheStoredOneAsync()
         {
             var cacheService = TestCacheService.Create(out _);
-            var tenantRegistryId = 7;
+            const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
 
             var first = NewContext(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), tenantRegistryId);
@@ -103,7 +103,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         public async Task AnOlderOutOfOrderReferenceDateIsRejectedAndDoesNotOverwriteTheStoredOneAsync()
         {
             var cacheService = TestCacheService.Create(out _);
-            var tenantRegistryId = 7;
+            const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
 
             var newer = NewContext(new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc), tenantRegistryId);
@@ -166,7 +166,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         public async Task AReferenceDateEqualToTheStoredOneIsAcceptedAndUpsertedAsync()
         {
             var cacheService = TestCacheService.Create(out _);
-            var tenantRegistryId = 7;
+            const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
             var sameDate = new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc);
 

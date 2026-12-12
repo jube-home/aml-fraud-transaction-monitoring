@@ -580,7 +580,7 @@ namespace Jube.Test.Service.Invoke
                     "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @g LIMIT 1", connection);
                 command.Parameters.AddWithValue("g", entryGuid);
 
-                stored = (await command.ExecuteScalarAsync()) as string;
+                stored = await command.ExecuteScalarAsync() as string;
 
                 if (stored == null)
                 {

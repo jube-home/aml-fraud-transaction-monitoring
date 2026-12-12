@@ -27,11 +27,7 @@ using Jube.Service.Observability;
 using Jube.Service.Process;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Poco = Jube.Data.Poco.CaseDecisionRequest;
 
 namespace Jube.Service.Repository.CaseDecisionRequest

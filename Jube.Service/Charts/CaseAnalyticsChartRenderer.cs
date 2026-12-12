@@ -15,8 +15,6 @@ using Jube.CaseRisk.Analytics.Models;
 using Jube.CaseRisk.Models;
 using Jube.Charting;
 using Jube.Charting.Core.Models;
-using Jube.CaseRisk;
-using Jube.CaseRisk.Analytics;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSearch;
 using Jube.Resources;

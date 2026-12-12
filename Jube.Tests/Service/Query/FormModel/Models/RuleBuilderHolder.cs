@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Linq;
 using FluentValidation;
 
 namespace Jube.Test.Service.Query.FormModel.Models

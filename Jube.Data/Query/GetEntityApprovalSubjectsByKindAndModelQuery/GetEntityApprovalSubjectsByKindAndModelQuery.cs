@@ -21,7 +21,6 @@ namespace Jube.Data.Query.GetEntityApprovalSubjectsByKindAndModelQuery
     using System.Threading.Tasks;
     using Context;
     using EntityApproval;
-    using LinqToDB;
     using LinqToDB.Async;
     using Models;
 

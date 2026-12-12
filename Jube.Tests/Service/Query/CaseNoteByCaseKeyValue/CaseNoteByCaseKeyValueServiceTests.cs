@@ -109,7 +109,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -136,7 +136,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
                 await dbContext.InsertAsync(new Data.Poco.CaseWorkflowRole
                 {
                     CaseWorkflowGuid = workflowGuid, Guid = Guid.NewGuid(), RoleRegistryGuid = roleRegistryGuid,
-                    CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow, Deleted = roleDeleted,
+                    CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow, Deleted = roleDeleted
                 });
             }
 
@@ -146,7 +146,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
             {
                 Name = $"{DatabaseFixture.Prefix}Status{Guid.NewGuid():N}"[..40],
                 Guid = statusGuid, CaseWorkflowId = workflowId, Active = 1, Locked = 0, Deleted = statusDeleted,
-                Priority = 1, CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow,
+                Priority = 1, CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -155,7 +155,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
                 await dbContext.InsertAsync(new Data.Poco.CaseWorkflowStatusRole
                 {
                     CaseWorkflowStatusGuid = statusGuid, Guid = Guid.NewGuid(), RoleRegistryGuid = roleRegistryGuid,
-                    CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow, Deleted = 0,
+                    CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow, Deleted = 0
                 });
             }
 
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
             var actionId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowAction
             {
                 Name = actionName, Guid = actionGuid, CaseWorkflowId = workflowId, Active = 1, Locked = 0,
-                Deleted = 0, CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow,
+                Deleted = 0, CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowActionIds.Add(actionId);
 
@@ -174,14 +174,14 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
                 await dbContext.InsertAsync(new Data.Poco.CaseWorkflowActionRole
                 {
                     CaseWorkflowActionGuid = actionGuid, Guid = Guid.NewGuid(), RoleRegistryGuid = roleRegistryGuid,
-                    CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow, Deleted = 0,
+                    CreatedUser = ownerUser, CreatedDate = DateTime.UtcNow, Deleted = 0
                 });
             }
 
             var caseId = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
             {
                 CaseWorkflowGuid = workflowGuid, CaseWorkflowStatusGuid = statusGuid, CaseKey = key,
-                CaseKeyValue = value, Json = "{}", CreatedDate = DateTime.UtcNow,
+                CaseKeyValue = value, Json = "{}", CreatedDate = DateTime.UtcNow
             });
             createdCaseIds.Add(caseId);
 
@@ -194,7 +194,7 @@ namespace Jube.Test.Service.Query.CaseNoteByCaseKeyValue
             var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseNote
             {
                 Note = note, ActionId = graph.ActionId, PriorityId = priorityId, CreatedDate = createdDate,
-                CreatedUser = createdUser, CaseId = graph.CaseId, CaseKey = graph.Key, CaseKeyValue = graph.Value,
+                CreatedUser = createdUser, CaseId = graph.CaseId, CaseKey = graph.Key, CaseKeyValue = graph.Value
             });
             createdCaseNoteIds.Add(id);
 

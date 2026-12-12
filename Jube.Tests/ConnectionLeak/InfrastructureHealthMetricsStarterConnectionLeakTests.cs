@@ -23,7 +23,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ConnectionLeak;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 

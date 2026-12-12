@@ -105,7 +105,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -149,7 +149,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -175,7 +175,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
             CaseWorkflowId = caseWorkflowId,
             Active = true,
             Locked = false,
-            Html = "<div>@Rating</div>",
+            Html = "<div>@Rating</div>"
         };
 
         [Theory]
@@ -717,7 +717,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
             {
                 "CaseWorkflowDisplayList", "CaseWorkflowDisplayListByWorkflowIdActiveOnly",
                 "CaseWorkflowDisplayListByWorkflowGuidActiveOnly", "CaseWorkflowDisplayGet",
-                "CaseWorkflowDisplayCreate", "CaseWorkflowDisplayUpdate", "CaseWorkflowDisplayDelete",
+                "CaseWorkflowDisplayCreate", "CaseWorkflowDisplayUpdate", "CaseWorkflowDisplayDelete"
             };
 
             foreach (var name in names)

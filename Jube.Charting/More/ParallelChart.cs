@@ -124,7 +124,7 @@ namespace Jube.Charting.More
             canvas.LimitInteractive(interactive ? rows : long.MaxValue);
             canvas.Family = StyleFamily.Parallel;
 
-            var headerHeight = 22.0;
+            const double headerHeight = 22.0;
             var models = dims.Select(d => Model(d)).ToArray();
 
             var rightReserve =

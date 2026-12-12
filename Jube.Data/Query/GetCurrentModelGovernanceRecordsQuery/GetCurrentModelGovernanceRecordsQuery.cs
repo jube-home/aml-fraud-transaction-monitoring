@@ -11,17 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
-using LinqToDB;
-using LinqToDB.Async;
 using LinqToDB.Data;
-using Npgsql;
 
 namespace Jube.Data.Query.GetCurrentModelGovernanceRecordsQuery
 {

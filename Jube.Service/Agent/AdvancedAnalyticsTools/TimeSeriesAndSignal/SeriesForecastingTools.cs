@@ -376,7 +376,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var train = y.Take(y.Length - holdOut).ToArray();
             var actual = y.Skip(y.Length - holdOut).ToArray();
-            var z = 1.96;
+            const double z = 1.96;
 
             var candidates = new List<(string Name, Func<double[]> Run)>
             {

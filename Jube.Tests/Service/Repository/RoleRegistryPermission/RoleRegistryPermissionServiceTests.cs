@@ -118,7 +118,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
                 Deleted = 0,
                 Version = 1,
                 CreatedUser = DatabaseFixture.Prefix,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
 
             createdGrantIds.Add(id);
@@ -136,7 +136,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
                 Deleted = 0,
                 Version = 1,
                 CreatedUser = DatabaseFixture.Prefix,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
 
             createdRoleRegistryIds.Add(id);
@@ -150,7 +150,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
                 RoleRegistryId = roleRegistryId,
                 PermissionSpecificationId = permissionSpecificationId,
                 Active = true,
-                Locked = false,
+                Locked = false
             };
 
         [Theory]
@@ -318,7 +318,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
             created.Version = 999;
             created.Active = false;
 
-            await Assert.ThrowsAsync<Jube.Data.Helpers.Exceptions.VersionConflictException>(() =>
+            await Assert.ThrowsAsync<VersionConflictException>(() =>
                 service.UpdateAsync(created));
 
             (await dbContext.RoleRegistryPermission.FirstAsync(w => w.Id == created.Id)).Active.Should().Be(1);
@@ -396,7 +396,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
                 TenantRegistryId = tenantRegistryId,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.RoleRegistryPermission.Where(w => w.Id == created.Id)
@@ -709,7 +709,7 @@ namespace Jube.Test.Service.Repository.RoleRegistryPermission
             var names = new[]
             {
                 "RoleRegistryPermissionList", "RoleRegistryPermissionGet", "RoleRegistryPermissionCreate",
-                "RoleRegistryPermissionUpdate", "RoleRegistryPermissionDelete",
+                "RoleRegistryPermissionUpdate", "RoleRegistryPermissionDelete"
             };
 
             foreach (var name in names)

@@ -90,7 +90,7 @@ namespace Jube.Test.Cache.Resp
         public void AddToDictionaryFromSubscriptionWithUnparsableGuidIsCaughtAndLogged()
         {
             var (instance, log, callbacks, _) = NewContext("my-instance");
-            var channel = "CallbackSet:other-host:other-instance:not-a-guid";
+            const string channel = "CallbackSet:other-host:other-instance:not-a-guid";
 
             var act = () => instance.AddToDictionaryFromSubscription(channel, [.. "payload"u8]);
 
@@ -118,7 +118,7 @@ namespace Jube.Test.Cache.Resp
             var (instance, _, callbacks, _) = NewContext("my-instance");
             var guid = Guid.NewGuid();
             callbacks.TryAdd(guid, new TaskCompletionSource<CallbackDto>());
-            var channel = "CallbackRemove:other-host:other-instance";
+            const string channel = "CallbackRemove:other-host:other-instance";
 
             instance.RemoveFromDictionaryFromSubscription(channel, guid.ToString("N"));
 
@@ -129,7 +129,7 @@ namespace Jube.Test.Cache.Resp
         public void RemoveFromDictionaryFromSubscriptionWithUnparsableValueIsCaughtAndLogged()
         {
             var (instance, log, _, _) = NewContext("my-instance");
-            var channel = "CallbackRemove:other-host:other-instance";
+            const string channel = "CallbackRemove:other-host:other-instance";
 
             var act = () => instance.RemoveFromDictionaryFromSubscription(channel, "not-a-guid");
 

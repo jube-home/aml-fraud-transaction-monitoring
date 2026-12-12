@@ -12,7 +12,6 @@
  */
 
 using System;
-using Jube.CaseRisk.Analytics;
 using Jube.CaseRisk.Analytics.Models;
 
 namespace Jube.Test.CaseRisk

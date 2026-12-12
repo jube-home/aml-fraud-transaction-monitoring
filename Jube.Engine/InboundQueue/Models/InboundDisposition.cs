@@ -11,14 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using Jube.TaskCancellation;
-using log4net;
-using RabbitMQ.Client;
-using RabbitMQ.Client.Events;
 
 namespace Jube.Engine.InboundQueue.Models
 {

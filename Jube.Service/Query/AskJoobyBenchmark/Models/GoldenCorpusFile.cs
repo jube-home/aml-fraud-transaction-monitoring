@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
-using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Models
 {

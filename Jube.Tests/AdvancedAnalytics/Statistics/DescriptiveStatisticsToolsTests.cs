@@ -913,7 +913,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             spread.ExcessKurtosis(standardDeviationTextbookExample, false).Value.Should()
                 .BeApproximately(-0.21875, Tight);
 
-            var n = 8.0;
+            const double n = 8.0;
 
             var expected = n * (n + 1) / ((n - 1) * (n - 2) * (n - 3)) * 356.0 / Math.Pow(32.0 / 7.0, 2)
                            - 3 * (n - 1) * (n - 1) / ((n - 2) * (n - 3));

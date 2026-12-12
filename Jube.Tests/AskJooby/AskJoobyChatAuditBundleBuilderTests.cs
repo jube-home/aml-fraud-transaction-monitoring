@@ -73,7 +73,7 @@ namespace Jube.Test.AskJooby
             var files = AskJoobyChatAuditBundleBuilder.BuildArtifactFiles(
                 [toolCall], [], [], [], []);
 
-            var expectedPath = "tool-calls/00042-run-sql-query.json";
+            const string expectedPath = "tool-calls/00042-run-sql-query.json";
 
             markdown.Should().Contain(expectedPath, "the log must point at exactly the file the bundle writes");
             markdown.Should().NotContain(bigResult, "the full payload belongs in the sidecar file, not the log");
@@ -110,7 +110,7 @@ namespace Jube.Test.AskJooby
             var files = AskJoobyChatAuditBundleBuilder.BuildArtifactFiles(
                 [], [entry], [], [], []);
 
-            var expectedPath = "data-cache/00007-Large-Transfers.csv";
+            const string expectedPath = "data-cache/00007-Large-Transfers.csv";
 
             markdown.Should().Contain(expectedPath);
             markdown.Should().Contain("showing first 10 of 25 rows");

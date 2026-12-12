@@ -584,7 +584,7 @@ namespace Jube.App.Endpoints
             CancellationToken token)
         {
             return ActAsync("Resubmit", id, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, (service) => service.ResubmitAsync(id, body?.Note, token), token);
+                serviceChangeBus, service => service.ResubmitAsync(id, body?.Note, token), token);
         }
 
         private static Task<IResult> RetractAsync(int id, [FromBody] EntityApprovalActionRequestDto body,
@@ -593,7 +593,7 @@ namespace Jube.App.Endpoints
             CancellationToken token)
         {
             return ActAsync("Retract", id, httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, (service) => service.RetractAsync(id, body?.Note, token), token);
+                serviceChangeBus, service => service.RetractAsync(id, body?.Note, token), token);
         }
 
         private static async Task<IResult> ActAsync(string verb, int id, HttpContext httpContext, ILog log,

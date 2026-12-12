@@ -11,15 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Query.CaseNarrative.Models;
 using Jube.Service.Query.CaseTriage.Interfaces;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 
 namespace Jube.Test.Service.Query.CaseTriage.Models
 {

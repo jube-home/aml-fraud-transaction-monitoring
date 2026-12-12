@@ -12,7 +12,6 @@
  */
 
 
-using System.Collections.Generic;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Interfaces;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes

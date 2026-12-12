@@ -11,15 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Threading.Tasks;
 using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.AskJooby.Settings.Models
 {

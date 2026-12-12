@@ -28,7 +28,6 @@ using Jube.Service.Repository.AdvancedAnalyticsOperation;
 using Jube.Test.AdvancedAnalytics.Slice;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Newtonsoft.Json.Linq;
 using Xunit;

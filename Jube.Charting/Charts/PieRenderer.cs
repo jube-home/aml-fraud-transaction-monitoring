@@ -92,7 +92,7 @@ namespace Jube.Charting.Charts
                 };
 
                 canvas.OpenMark(i, string.Join(", ", rows.Select(r => r.Text)), "sr");
-                var explode = 6.0;
+                const double explode = 6.0;
 
                 if (canvas.External)
                 {

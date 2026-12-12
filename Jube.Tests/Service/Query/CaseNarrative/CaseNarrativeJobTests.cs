@@ -16,8 +16,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.AskJooby.Settings;
-using Jube.AskJooby.Settings.Interfaces;
 using Jube.Data.Query.GetCaseNarrativeFactsQuery;
 using Jube.Service.Query.CaseNarrative;
 using Jube.Service.Query.CaseNarrative.Models;

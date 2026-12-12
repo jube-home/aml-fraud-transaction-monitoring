@@ -118,7 +118,7 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void MoreFeaturesThanPanelsIsTooLarge()
         {
-            var feature = "{\"mean\":0.0,\"standardDeviation\":1.0}";
+            const string feature = "{\"mean\":0.0,\"standardDeviation\":1.0}";
             var row = "[" + string.Join(",", Enumerable.Repeat(feature, 30)) + "]";
 
             Action act = () =>
@@ -269,7 +269,7 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void ATreeDeeperThanTheChartTakesIsCollapsedNotRejected()
         {
-            var leaf = "{\"comparison\":\"Equal\",\"value\":0,\"output\":0}";
+            const string leaf = "{\"comparison\":\"Equal\",\"value\":0,\"output\":0}";
             var json = leaf;
 
             for (var i = 0; i < 40; i++)

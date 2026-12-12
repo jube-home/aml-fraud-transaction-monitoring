@@ -15,6 +15,7 @@ using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Query;
 using Jube.Data.Query.GetModelEntityGuidsQuery;
+using Jube.Data.Query.GetModelIntegrityInputsQuery;
 using Jube.Data.Query.Models;
 using Jube.Data.Repository;
 using Jube.Dto.Query.EntityAnalysisModelIntegrity;

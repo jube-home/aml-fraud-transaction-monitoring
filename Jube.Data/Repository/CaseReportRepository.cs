@@ -22,7 +22,6 @@ namespace Jube.Data.Repository
     using Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
-    using Npgsql;
     using Poco;
 
     public class CaseReportRepository(DbContext dbContext, int tenantRegistryId)

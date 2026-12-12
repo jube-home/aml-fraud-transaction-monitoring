@@ -19,7 +19,6 @@
 namespace Jube.Data.Query.GetCaseWorkflowOutcomeCountsQuery
 {
     using System;
-    using System.Collections.Generic;
 
     public class GetCaseWorkflowOutcomeCountsQueryRuleOutcomeDto
     {

@@ -32,7 +32,6 @@ using Jube.Test.Infrastructure.ModelScaffolding;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
-using RabbitMQ.Client;
 using Xunit;
 using Jube.Test.Engine.Observability.Models;
 

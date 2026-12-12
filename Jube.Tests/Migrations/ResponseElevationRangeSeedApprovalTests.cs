@@ -14,7 +14,6 @@
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB.Async;
 using LinqToDB.Data;
 using Xunit;
 

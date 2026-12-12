@@ -11,12 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.AskJooby.Observability.Models;
 using Jube.AskJooby.Routing.Interfaces;
-using Microsoft.Extensions.AI;
 
 namespace Jube.Test.AskJooby
 {

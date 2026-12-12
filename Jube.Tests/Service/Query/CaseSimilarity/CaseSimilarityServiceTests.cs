@@ -15,7 +15,6 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.CaseRisk.Similarity;
 using Jube.CaseRisk.Similarity.Models;
 using Jube.Data.Context;
 using Jube.Data.Poco;

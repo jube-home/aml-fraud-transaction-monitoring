@@ -347,7 +347,7 @@ namespace Jube.Charting.Diagrams
                     }
                 }
 
-                var keyText = "Mean magnitude";
+                const string keyText = "Mean magnitude";
                 w.Element("text", keyText, ("class", "key"), ("x", "0"), ("y", Num.F(keyY + 11)));
                 var bar = TextMetrics.Width(keyText, 11) + 12;
                 w.Element("text", "0", ("class", "kn"), ("x", Num.F(bar)), ("y", Num.F(keyY + 11)));

@@ -24,7 +24,6 @@ using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelIn
 using Jube.Test.Infrastructure;
 using Newtonsoft.Json;
 using Xunit;
-using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EngineModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
 using EntityAnalysisModelHttpAdaptation =
     Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelHttpAdaptation;

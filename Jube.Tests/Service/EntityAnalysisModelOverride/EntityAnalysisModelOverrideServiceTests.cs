@@ -188,7 +188,7 @@ namespace Jube.Test.Service.EntityAnalysisModelOverride
             var (_, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var key = "IP";
+            const string key = "IP";
             var keyValue = UniqueValue("Toggle");
 
             var toggleOn = NewDto(modelGuid, key, keyValue);
@@ -216,7 +216,7 @@ namespace Jube.Test.Service.EntityAnalysisModelOverride
             var (_, modelGuid) = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var key = "IP";
+            const string key = "IP";
             var keyValue = UniqueValue("Expiry");
             var saved = await service.UpdateAsync(NewDto(modelGuid, key, keyValue));
             createdIds.Add(saved.Id);

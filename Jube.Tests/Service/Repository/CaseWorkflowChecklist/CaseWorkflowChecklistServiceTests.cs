@@ -80,7 +80,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklist
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             modelIds.Add(model.Id);
 
@@ -93,7 +93,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklist
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             workflowIds.Add(workflowId);
 
@@ -110,7 +110,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklist
                 Priority = 3,
                 Version = 1,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             statusIds.Add(statusId);
 

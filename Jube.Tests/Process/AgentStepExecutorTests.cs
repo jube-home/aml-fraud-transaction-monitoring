@@ -17,7 +17,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Process.Abstractions;
-using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
 using Xunit;

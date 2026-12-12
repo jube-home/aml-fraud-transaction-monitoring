@@ -12,13 +12,9 @@
  */
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using RabbitMQ.Client;
-using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
-using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
 
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Models
 {

@@ -26,7 +26,6 @@ namespace Jube.Engine.CaseDigest
     using Data.Repository;
     using Dto.Options;
     using CaseServiceLevel;
-    using Jube.Data.Repository.Models;
     using Newtonsoft.Json;
     using Jube.Data.Query.GetCaseWorkflowSupervisorUserNamesQuery;
 

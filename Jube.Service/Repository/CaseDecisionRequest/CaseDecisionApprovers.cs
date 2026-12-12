@@ -16,10 +16,7 @@ using Jube.Data.Poco;
 using Jube.Data.Query.GetCaseDecisionApproversQuery;
 using Jube.Data.Repository;
 using Jube.Service.Process;
-using Jube.Service.Process.Calendar;
 using Jube.Service.Repository.ProcessDefinition;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Service.Repository.CaseDecisionRequest
 {

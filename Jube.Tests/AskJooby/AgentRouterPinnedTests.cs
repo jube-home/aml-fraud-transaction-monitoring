@@ -11,16 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Observability.Models;
 using Jube.AskJooby.Routing;
-using Jube.AskJooby.Routing.Interfaces;
-using Microsoft.Extensions.AI;
 using Xunit;
 
 namespace Jube.Test.AskJooby

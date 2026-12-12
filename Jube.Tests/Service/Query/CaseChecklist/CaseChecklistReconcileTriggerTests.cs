@@ -24,7 +24,6 @@ using Jube.Service.Repository.CaseWorkflowFormValidator;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 

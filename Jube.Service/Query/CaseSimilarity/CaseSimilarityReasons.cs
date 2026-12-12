@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.CaseRisk.Similarity;
 using Jube.CaseRisk.Similarity.Models;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSimilarity;

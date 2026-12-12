@@ -107,7 +107,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(saved.Id);
 
@@ -129,7 +129,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = Me,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdWorkflowIds.Add(id);
 
@@ -148,7 +148,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 RoleRegistryGuid = roleGuid,
                 CreatedUser = Me,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return guid;
@@ -168,7 +168,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 ResponseElevation = 5,
                 ActivationRuleCount = 0,
                 CreatedDate = DateTime.UtcNow,
-                ReferenceDate = DateTime.UtcNow,
+                ReferenceDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdArchiveGuids.Add(guid);
 
@@ -186,7 +186,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 Locked = (byte)(lockedUser is null ? 0 : 1),
                 LockedUser = lockedUser,
                 ClosedStatusId = 0,
-                CaseKey = "AccountId",
+                CaseKey = "AccountId"
             });
             createdCaseIds.Add(id);
 

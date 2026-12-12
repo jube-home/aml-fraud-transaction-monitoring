@@ -12,7 +12,6 @@
  */
 
 
-using System.Threading;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes.Models
 {

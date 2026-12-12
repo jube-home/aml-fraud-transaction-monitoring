@@ -21,7 +21,6 @@ namespace Jube.Data.Repository
     using Context;
     using Helpers;
     using Dto.Options;
-    using Models;
     using LinqToDB;
     using LinqToDB.Async;
     using LinqToDB.Data;

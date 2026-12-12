@@ -152,7 +152,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void LiveRelevanceWithAMismatchedLayerCountIsIgnored()
         {
-            var json = "{\"layers\":[{\"neurons\":[{\"weights\":[1,-2],\"threshold\":0}]}]}";
+            const string json = "{\"layers\":[{\"neurons\":[{\"weights\":[1,-2],\"threshold\":0}]}]}";
             List<IReadOnlyList<double>> tooFew = [[0.8, -0.2]];
 
             var svg = ExhaustiveTopologyRenderer.Topology(json, liveRelevance: tooFew, id: "ex-tp-live-2");
@@ -257,7 +257,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void ANetworkBeyondTheLayerLimitOffersTheLayerSummaryInsteadOfADiagram()
         {
-            var neurons = "{\"weights\":[0,0],\"threshold\":0}";
+            const string neurons = "{\"weights\":[0,0],\"threshold\":0}";
 
             var layers = string.Join(",",
                 Enumerable.Range(0, 17).Select(_ => "{\"neurons\":[" + neurons + "," + neurons + "]}"));

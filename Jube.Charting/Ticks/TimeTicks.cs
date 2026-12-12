@@ -42,8 +42,8 @@ namespace Jube.Charting.Ticks
 
             var result = new List<(double, string)>();
             var bestSecond = secondSteps.OrderBy(s => Math.Abs(Math.Log(s / ideal))).First();
-            var monthSeconds = 2_629_800.0;
-            var yearSeconds = 31_557_600.0;
+            const double monthSeconds = 2_629_800.0;
+            const double yearSeconds = 31_557_600.0;
 
             var candidates = new List<(double Seconds, int Kind, int Step)>
             {

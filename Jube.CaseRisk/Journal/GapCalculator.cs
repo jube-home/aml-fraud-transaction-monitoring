@@ -13,7 +13,6 @@
 
 
 using Jube.Dto.Query.CaseKeyJournal;
-using MessagePack;
 
 namespace Jube.CaseRisk.Journal
 {

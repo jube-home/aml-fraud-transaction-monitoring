@@ -35,7 +35,7 @@ namespace Jube.Engine.InlineScriptEvents
 
         public bool Matches(InlineScriptEvent inlineScriptEvent)
         {
-            return (Guid == System.Guid.Empty || Guid == inlineScriptEvent.Guid)
+            return (Guid == Guid.Empty || Guid == inlineScriptEvent.Guid)
                    && (string.IsNullOrEmpty(Name) || Name == inlineScriptEvent.Name);
         }
     }

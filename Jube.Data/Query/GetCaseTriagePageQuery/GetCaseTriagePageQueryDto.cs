@@ -18,7 +18,6 @@
 
 namespace Jube.Data.Query.GetCaseTriagePageQuery
 {
-    using System;
     using System.Collections.Generic;
 
     public class GetCaseTriagePageQueryDto

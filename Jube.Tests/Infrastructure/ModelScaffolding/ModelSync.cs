@@ -77,7 +77,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                     throw new ModelSyncTimeoutException(
                         $"Model synchronisation did not report within {limit.TotalSeconds:0}s. Waiting for the node status " +
                         $"entry of tenant {scaffold.TenantRegistryId} on instance '{Dns.GetHostName()}' to move past " +
-                        $"{(before?.ToString("O") ?? "(none)")}; it is now {(current?.ToString("O") ?? "(none)")}. " +
+                        $"{before?.ToString("O") ?? "(none)"}; it is now {current?.ToString("O") ?? "(none)"}. " +
                         $"Schedule row {scheduleId} was inserted; {await PendingSchedulesAsync(scaffold.TenantRegistryId).ConfigureAwait(false)} " +
                         $"schedule row(s) exist for the tenant. The engine {(model != null ? "holds" : "does not hold")} model " +
                         $"{scaffold.ModelGuid}" +

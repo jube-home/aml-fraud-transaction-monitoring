@@ -12,11 +12,9 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

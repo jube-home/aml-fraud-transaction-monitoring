@@ -18,7 +18,6 @@ using System.Linq;
 using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
-using Jube.Service.AskJoobyConversation.Models;
 using Xunit;
 
 namespace Jube.Test.AskJooby.RoutingAndContext

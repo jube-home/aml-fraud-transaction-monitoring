@@ -763,7 +763,7 @@ namespace Jube.Test.CaseRisk
             await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "OTHER");
 
             var filters = new CaseSearchFilterRepository(dbContext, Me,
-                (await dbContext.UserInTenant.Where(u => u.User == Me).Select(u => u.TenantRegistryId).FirstAsync()));
+                await dbContext.UserInTenant.Where(u => u.User == Me).Select(u => u.TenantRegistryId).FirstAsync());
             var workflowId = (await filters.GetAccessibleCaseWorkflowIdAsync(workflow.WorkflowGuid))!.Value;
 
             string Filter(string value) => "{\"condition\":\"AND\",\"rules\":[{\"id\":\"CaseKeyValue\"," +

@@ -28,7 +28,6 @@ using MessagePack;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Http.Metadata;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -134,7 +133,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task TheSameAttackInJsonAndInMessagePackGetsTheSameVerdictAsync()
         {
-            var attack = "<script>alert(1)</script>";
+            const string attack = "<script>alert(1)</script>";
             var json = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(Route(attack), web));
 
             var viaJson = Context(json, "application/json", typeof(WireRouteDto));

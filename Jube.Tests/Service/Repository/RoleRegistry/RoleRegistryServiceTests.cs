@@ -93,7 +93,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                     Landlord = 0,
                     Version = 1,
                     CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix,
+                    CreatedUser = DatabaseFixture.Prefix
                 }).ConfigureAwait(false);
 
                 createdTenantIds.Add(tenantId.Value);
@@ -111,7 +111,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                 TenantRegistryId = tenantId.Value,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             }).ConfigureAwait(false);
             createdRoleIds.Add(roleId);
 
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                     Deleted = 0,
                     Version = 1,
                     CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix,
+                    CreatedUser = DatabaseFixture.Prefix
                 }).ConfigureAwait(false);
             }
 
@@ -145,7 +145,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             }).ConfigureAwait(false);
 
             createdUserNames.Add(userName);
@@ -153,7 +153,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
             await dbContext.InsertAsync(new Data.Poco.UserInTenant
             {
                 User = userName,
-                TenantRegistryId = tenantId.Value,
+                TenantRegistryId = tenantId.Value
             }).ConfigureAwait(false);
 
             return userName;
@@ -163,7 +163,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
         {
             Name = name ?? $"{DatabaseFixture.Prefix}Role{Guid.NewGuid():N}"[..40],
             Active = true,
-            Locked = false,
+            Locked = false
         };
 
         [Theory]
@@ -378,7 +378,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
                 TenantRegistryId = 1,
                 CreatedUser = privilegedUser,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.RoleRegistry.Where(w => w.Id == created.Id)
@@ -736,7 +736,7 @@ namespace Jube.Test.Service.Repository.RoleRegistry
             var names = new[]
             {
                 "RoleRegistryList", "RoleRegistryGet", "RoleRegistryCreate", "RoleRegistryUpdate",
-                "RoleRegistryDelete",
+                "RoleRegistryDelete"
             };
 
             foreach (var name in names)

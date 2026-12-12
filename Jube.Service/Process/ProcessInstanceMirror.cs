@@ -184,8 +184,8 @@ namespace Jube.Service.Process
 
             var ended = history.Max(a => a.EndTime)!.Value.UtcDateTime;
             var last = history.OrderBy(a => a.EndTime).Last();
-            var state = last.Cancelled ? Jube.Service.Process.ProcessCompletionPolicy.Terminated
-                : Jube.Service.Process.ProcessCompletionPolicy.Completed;
+            var state = last.Cancelled ? ProcessCompletionPolicy.Terminated
+                : ProcessCompletionPolicy.Completed;
 
             await instances.MarkEndedByEngineAsync(id, state, outcome!, ended, token).ConfigureAwait(false);
         }

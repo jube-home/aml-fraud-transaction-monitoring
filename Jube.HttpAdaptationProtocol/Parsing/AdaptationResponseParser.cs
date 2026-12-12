@@ -13,7 +13,6 @@
 
 namespace Jube.HttpAdaptationProtocol.Parsing
 {
-    using System;
     using System.Globalization;
     using log4net;
     using Newtonsoft.Json;
@@ -38,7 +37,7 @@ namespace Jube.HttpAdaptationProtocol.Parsing
         {
             var trimmed = rawBody?.Trim();
 
-            if (String.IsNullOrEmpty(trimmed))
+            if (string.IsNullOrEmpty(trimmed))
             {
                 return new Adaptation
                 {
@@ -59,7 +58,7 @@ namespace Jube.HttpAdaptationProtocol.Parsing
                 var adaptation = JsonConvert.DeserializeObject<Adaptation>(trimmed, ResponseSerializerSettings)
                                  ?? new Adaptation();
 
-                if (!String.IsNullOrEmpty(adaptation.Error) && adaptation.Value is not null)
+                if (!string.IsNullOrEmpty(adaptation.Error) && adaptation.Value is not null)
                 {
                     adaptation = adaptation with
                     {
@@ -93,7 +92,7 @@ namespace Jube.HttpAdaptationProtocol.Parsing
                 candidate = candidate[1..^1].Trim();
             }
 
-            return Double.TryParse(candidate, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+            return double.TryParse(candidate, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
         }
     }
 }

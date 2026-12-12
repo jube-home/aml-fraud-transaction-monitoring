@@ -24,7 +24,6 @@ using Jube.Engine.Helpers;
 using Jube.Test.AdvancedAnalytics.Repository;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 using EntityAnalysisModelDomain = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;

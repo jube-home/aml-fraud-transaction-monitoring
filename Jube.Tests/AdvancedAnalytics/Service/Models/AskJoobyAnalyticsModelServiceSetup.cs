@@ -11,9 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.AdvancedAnalytics.Service.Models
 {

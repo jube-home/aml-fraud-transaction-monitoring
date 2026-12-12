@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Linq;
 using FluentValidation;
 using Jube.Case.Outbound;
 using Jube.Data.Repository;
@@ -111,8 +110,8 @@ namespace Jube.Validations.Repository.TenantRegistry
 
         private static bool IsBidirectionalControl(char c)
         {
-            return c is '\u061C' or '\u200E' or '\u200F' or (>= '\u202A' and <= '\u202E') or
-                (>= '\u2066' and <= '\u2069');
+            return c is '\u061C' or '\u200E' or '\u200F' or >= '\u202A' and <= '\u202E' or
+                >= '\u2066' and <= '\u2069';
         }
     }
 }

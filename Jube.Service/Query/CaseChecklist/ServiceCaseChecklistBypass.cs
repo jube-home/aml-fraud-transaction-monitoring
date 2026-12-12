@@ -12,7 +12,6 @@
  */
 
 using Jube.Data.Context;
-using Jube.Engine.CaseEscalation;
 using Jube.Engine.CaseEscalation.Interfaces;
 using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Repository.CaseWorkflowFormValidator;

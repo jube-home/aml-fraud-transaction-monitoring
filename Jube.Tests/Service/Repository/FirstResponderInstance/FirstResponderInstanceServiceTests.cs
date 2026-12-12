@@ -23,7 +23,6 @@ using Jube.Dto.Options;
 using Jube.Dto.Repository.FirstResponderInstance;
 using Jube.Service.Exceptions.Repository.FirstResponderInstance;
 using Jube.Service.Query.FirstResponder;
-using Jube.Service.Query.FirstResponder.Interfaces;
 using Jube.Service.Reactivity;
 using Jube.Service.Repository.FirstResponderInstance;
 using Jube.Test.Infrastructure;

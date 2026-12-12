@@ -19,7 +19,6 @@ using Jube.Service.Exceptions.Query.WatcherStream;
 using Jube.Service.Query.WatcherStream;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;

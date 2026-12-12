@@ -12,7 +12,6 @@
  */
 
 
-using System;
 using Jube.Dto.Options;
 
 namespace Jube.Service.Query.AskJoobyBenchmark

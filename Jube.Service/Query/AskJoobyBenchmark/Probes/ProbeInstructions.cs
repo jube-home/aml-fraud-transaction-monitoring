@@ -12,8 +12,6 @@
  */
 
 
-using System;
-using System.Linq;
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Prompts;
 

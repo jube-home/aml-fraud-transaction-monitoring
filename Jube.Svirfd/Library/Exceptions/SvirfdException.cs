@@ -84,16 +84,4 @@ namespace Svirfd
             }
         }
     }
-
-    /// <summary>429: the open tier's one lookup a second, a quota, or the feed's limit on full snapshots. Wait <see cref="SvirfdException.RetryAfter"/>, do not retry sooner.</summary>
-    public sealed class SvirfdRateLimitedException(string message, string reason, TimeSpan? retryAfter)
-        : SvirfdException(message, HttpStatusCode.TooManyRequests, reason, retryAfter);
-
-    /// <summary>401 or 403: the key is missing, wrong, or its account has no feed grant. Retrying cannot help; Auto mode answers from the service instead.</summary>
-    public sealed class SvirfdUnauthorizedException(HttpStatusCode status, string message, string reason)
-        : SvirfdException(message, status, reason, null);
-
-    /// <summary>503: the service is up but not ready (its index is still loading, or the feed is off on that node). Retry after <see cref="SvirfdException.RetryAfter"/>, or soon if absent.</summary>
-    public sealed class SvirfdUnavailableException(string message, string reason, TimeSpan? retryAfter)
-        : SvirfdException(message, HttpStatusCode.ServiceUnavailable, reason, retryAfter);
 }

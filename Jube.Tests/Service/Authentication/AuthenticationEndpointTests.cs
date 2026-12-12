@@ -94,7 +94,7 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
         var host = await HostAsync();
 
         var table = host.Endpoints.Select(e => (e.RoutePattern.RawText,
-            Verbs: String.Join(",", e.Metadata.GetMetadata<HttpMethodMetadata>().Required().HttpMethods))).ToList();
+            Verbs: string.Join(",", e.Metadata.GetMetadata<HttpMethodMetadata>().Required().HttpMethods))).ToList();
 
         table.Should().BeEquivalentTo([
             ("/api/Authentication/WirePasswordHash", "POST"), ("/api/Authentication/ByNegotiate", "GET"),

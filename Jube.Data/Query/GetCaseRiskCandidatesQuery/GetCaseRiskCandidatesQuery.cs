@@ -19,7 +19,6 @@ namespace Jube.Data.Query.GetCaseRiskCandidatesQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetCaseRiskCandidatesQuery(DbContext dbContext)

@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using Jube.Dto.Query.CaseSearch;
 using Jube.Dto.Repository.CaseFile;
 using MessagePack;
 

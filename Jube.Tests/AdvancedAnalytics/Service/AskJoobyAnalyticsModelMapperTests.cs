@@ -111,7 +111,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         [Fact]
         public void TransformedVariableCountLabelTreatsAnAbsentTransformationIdPropertyAsNone()
         {
-            var json = "[{\"name\":\"A\",\"processingTypeId\":1},{\"name\":\"B\",\"processingTypeId\":1}]";
+            const string json = "[{\"name\":\"A\",\"processingTypeId\":1},{\"name\":\"B\",\"processingTypeId\":1}]";
 
             AskJoobyAnalyticsModelMapper.TransformedVariableCountLabel(json).Should()
                 .Be("0 of 2 variables transformed");

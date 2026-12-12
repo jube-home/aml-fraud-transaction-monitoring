@@ -736,7 +736,7 @@ namespace Jube.Service.Authentication
             }
             catch (Exception)
             {
-                await service.ReleaseAttemptAsync(counted, token).ConfigureAwait(false);
+                await service.ReleaseAttemptAsync(counted, CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
         }

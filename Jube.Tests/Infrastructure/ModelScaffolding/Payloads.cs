@@ -89,7 +89,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             ("IsRebill", "False"),
             ("OrderId", "10607324128"),
             ("TransactionTypeId", "1000"),
-            ("TransactionResultId", "1006"),
+            ("TransactionResultId", "1006")
         ];
     }
 }

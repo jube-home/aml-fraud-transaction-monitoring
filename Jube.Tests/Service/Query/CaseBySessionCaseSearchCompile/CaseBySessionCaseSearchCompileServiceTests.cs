@@ -63,7 +63,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = connectionString,
-                ["ReportConnectionString"] = connectionString,
+                ["ReportConnectionString"] = connectionString
             });
 
         private readonly List<int> createdCaseIds = [];
@@ -136,7 +136,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -156,7 +156,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -167,7 +167,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var statusGuid = Guid.NewGuid();
@@ -184,7 +184,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 Deleted = 0,
                 Priority = 1,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -195,7 +195,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             if (withXPath)
@@ -219,7 +219,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     ForeRowColorScope = 1,
                     BackRowColorScope = 0,
                     CreatedUser = ownerUser,
-                    CreatedDate = DateTime.UtcNow,
+                    CreatedDate = DateTime.UtcNow
                 });
 
                 createdXPathGuids.Add(xPathGuid);
@@ -231,7 +231,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     RoleRegistryGuid = roleRegistryGuid,
                     CreatedUser = ownerUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -258,9 +258,9 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     ["activation"] = new JObject
                     {
                         ["RuleVisible"] = new JObject { ["visible"] = 1 },
-                        ["RuleHidden"] = new JObject { ["visible"] = 0 },
-                    },
-                }.ToString(Formatting.None),
+                        ["RuleHidden"] = new JObject { ["visible"] = 0 }
+                    }
+                }.ToString(Formatting.None)
             });
             createdCaseIds.Add(caseId);
 
@@ -288,7 +288,7 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                 CaseWorkflowGuid = workflowGuid,
                 CreatedUser = ownerUser,
                 CreatedDate = DateTime.UtcNow,
-                Prepared = 1,
+                Prepared = 1
             });
             createdCompiledIds.Add(compiledId);
 

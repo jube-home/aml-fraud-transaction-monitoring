@@ -19,7 +19,6 @@ using Jube.Data.Context;
 using Jube.Data.Reporting;
 using Jube.Data.Reporting.Check;
 using Jube.Data.Repository.Exceptions;
-using LinqToDB;
 using LinqToDB.Async;
 
 namespace Jube.Data.Query.CheckVisualisationRegistryDatasourceSqlQuery

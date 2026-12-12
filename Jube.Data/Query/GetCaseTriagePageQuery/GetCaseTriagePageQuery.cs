@@ -18,7 +18,6 @@ namespace Jube.Data.Query.GetCaseTriagePageQuery
     using System.Threading.Tasks;
     using Dto.Options;
     using log4net;
-    using Models;
     using Reporting;
     using Jube.Data.Helpers;
     using Jube.Data.Helpers.Models;

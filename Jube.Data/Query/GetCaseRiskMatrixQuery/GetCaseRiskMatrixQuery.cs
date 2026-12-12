@@ -16,9 +16,7 @@ namespace Jube.Data.Query.GetCaseRiskMatrixQuery
     using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
-    using GetCaseTriagePageQuery;
     using log4net;
-    using Models;
     using Reporting;
     using Jube.Data.Helpers;
 

@@ -171,7 +171,7 @@ public sealed class AuthApiHost : IAsyncDisposable
         var cookies = response.Headers.TryGetValues("Set-Cookie", out var values) ? values.ToList() : [];
 
         var all = response.Headers.Concat(response.Content.Headers)
-            .ToDictionary(h => h.Key, h => String.Join("|", h.Value), StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(h => h.Key, h => string.Join("|", h.Value), StringComparer.OrdinalIgnoreCase);
 
         return new ApiResponse((int)response.StatusCode, text, cookies, all);
     }

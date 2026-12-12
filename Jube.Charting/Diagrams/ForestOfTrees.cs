@@ -63,7 +63,7 @@ namespace Jube.Charting.Diagrams
 
             var gridWidth = cols * CellWidth + (cols - 1) * 16;
             var gridHeight = rows * cellHeight + (rows - 1) * 8;
-            var barRow = 22.0;
+            const double barRow = 22.0;
 
             var labelW = importances.Length > 0
                 ? Math.Min(TextMetrics.MaxWidth(importances.Select(i => i.Name), 12), 200)

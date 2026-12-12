@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-namespace Jube.Data.Query
+namespace Jube.Data.Query.GetModelIntegrityInputsQuery
 {
     using System.Linq;
     using System.Threading;

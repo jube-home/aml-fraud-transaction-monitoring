@@ -21,10 +21,8 @@ namespace Jube.Data.Repository
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using LinqToDB.Data;
     using Npgsql;
     using Poco;
-    using Jube.Data.Repository.Models;
 
     public class EntityRiskRatingRepository(DbContext dbContext, int? tenantRegistryId = null)
     {

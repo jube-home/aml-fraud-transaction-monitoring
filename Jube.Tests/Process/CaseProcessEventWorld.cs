@@ -12,9 +12,6 @@
  */
 
 using System;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 
 namespace Jube.Test.Process
 {

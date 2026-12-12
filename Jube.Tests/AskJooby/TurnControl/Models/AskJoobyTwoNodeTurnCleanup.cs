@@ -12,9 +12,6 @@
  */
 
 using System;
-using LinqToDB;
-using LinqToDB.Async;
-using StackExchange.Redis;
 
 namespace Jube.Test.AskJooby.TurnControl.Models
 {

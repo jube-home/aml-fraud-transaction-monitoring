@@ -21,7 +21,6 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 using ForbiddenException = Jube.Service.Exceptions.Query.CaseSupervision.ForbiddenException;
 

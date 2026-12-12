@@ -11,16 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jube.Test.Service.Query.CaseKeyJournal.Models
 {
-    internal sealed class CaseKeyJournalBindingBodyPresent : Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature
+    internal sealed class CaseKeyJournalBindingBodyPresent : IHttpRequestBodyDetectionFeature
     {
         public bool CanHaveBody => true;
     }

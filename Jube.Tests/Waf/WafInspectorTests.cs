@@ -171,7 +171,7 @@ namespace Jube.Test.Waf
                 ]);
 
             var inspector = new WafInspector(registry, GenerousBudget());
-            var attack = "<script>alert(1)</script>";
+            const string attack = "<script>alert(1)</script>";
 
             inspector.Inspect(Request("/api/Case",
                 new WafFieldValue("$.narrative", attack, WafTargetScope.Body))).Blocked.Should().BeFalse();

@@ -165,7 +165,7 @@ namespace Jube.Test.ModelDiagrams
         public void HostileLabelsFromTheJsonAreEscaped(string name)
         {
             var model = ModelDiagramFixtures.Parsed(name);
-            var hostileLabel = "<script>alert(1)</script>\"'&";
+            const string hostileLabel = "<script>alert(1)</script>\"'&";
             ModelDiagramFixtures.HostileRename(model, hostileLabel);
 
             var svg = ModelDiagramRenderer.Render(model.ToString());

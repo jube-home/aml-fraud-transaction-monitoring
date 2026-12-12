@@ -12,10 +12,7 @@
  */
 
 
-using System;
 using System.Diagnostics;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Interfaces;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;

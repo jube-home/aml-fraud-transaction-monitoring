@@ -16,7 +16,6 @@
 // ReSharper disable NotAccessedPositionalProperty.Global
 // ReSharper disable RedundantAttributeUsageProperty
 
-using System;
 using System.Collections.Generic;
 using MessagePack;
 using Jube.Data.Query.Models;

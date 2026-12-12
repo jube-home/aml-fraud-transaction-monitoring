@@ -174,7 +174,7 @@ namespace Jube.Test.AskJooby.Settings
             snapshot.Real("AskJoobyCachedTokenBudgetWeight").Should().Be(0.1);
             snapshot.Flag("AskJoobyEnableValidation").Should().BeTrue();
             snapshot.OptionalReal("AskJoobyTemperature").Should().BeNull();
-            snapshot.Text("AskJoobyModel").Should().Be("deepseek-v4.1-flash");
+            snapshot.Text("AskJoobyModel").Should().Be("qwen/qwen3.8-27b");
         }
 
         [Fact]

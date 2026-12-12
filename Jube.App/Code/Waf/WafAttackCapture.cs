@@ -16,7 +16,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using Jube.App.Code.Waf.Models;
-using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Interfaces;
 using Jube.BackgroundJobs.Models;
 

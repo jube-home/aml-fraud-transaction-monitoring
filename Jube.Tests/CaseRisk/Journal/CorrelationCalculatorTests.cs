@@ -62,7 +62,7 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void UnrelatedNoiseIsNotStrong()
         {
-            var report = CorrelationCalculator.Compute(Pairs(i => (i * 7919) % 13), ["Amount", "Other"]);
+            var report = CorrelationCalculator.Compute(Pairs(i => i * 7919 % 13), ["Amount", "Other"]);
 
             report.Strong.Should().BeEmpty();
         }

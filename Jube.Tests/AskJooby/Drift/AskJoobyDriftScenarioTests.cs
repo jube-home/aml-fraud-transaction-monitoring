@@ -21,7 +21,6 @@ using Jube.Data.Repository.Models;
 using Jube.Test.AskJooby.Planning;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.AI;
 using Xunit;

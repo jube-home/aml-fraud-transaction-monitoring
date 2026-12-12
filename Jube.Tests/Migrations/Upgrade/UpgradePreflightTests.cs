@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;

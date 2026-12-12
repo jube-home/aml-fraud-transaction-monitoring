@@ -19,7 +19,6 @@ using Jube.AskJooby.Security;
 using Jube.Data.Repository.Models;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 

@@ -11,16 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using Jube.Data.Context;
-using Jube.Data.Poco;
-using Jube.Data.Repository;
-using Jube.Dto.Options;
-using SanctionEntry = Jube.Engine.Sanctions.Models.SanctionEntry;
 
 namespace Jube.Engine.Sanctions.Models
 {

@@ -190,7 +190,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void LabelledTrainingFitsACalibratorAndProducesARealRocAuc()
         {
             var random = new Random(9);
-            var n = 3000;
+            const int n = 3000;
             var rows = new double[n][];
             var labels = new int[n];
 

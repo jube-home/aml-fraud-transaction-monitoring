@@ -152,7 +152,7 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
                 { User = name, TenantRegistryId = tenantB ? TenantBId : TenantAId });
         }
 
-        return new TestUser(name, password ?? String.Empty, id, hash ?? String.Empty);
+        return new TestUser(name, password ?? string.Empty, id, hash ?? string.Empty);
     }
 
     protected AuthService Service(DbContext db, params (string Key, string Value)[] env)
@@ -230,7 +230,7 @@ public abstract class AuthenticationTestBase(DatabaseFixture fx) : IAsyncLifetim
 
     protected string AllLogText()
     {
-        return String.Join("\n", Log.Entries.Concat(Audit.Entries)
+        return string.Join("\n", Log.Entries.Concat(Audit.Entries)
             .Select(e => $"{e.Level} {e.Message} {e.Exception}"));
     }
 

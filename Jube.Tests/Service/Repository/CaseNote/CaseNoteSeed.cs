@@ -14,7 +14,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -151,7 +150,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             await db.CaseWorkflowStatus.Where(w => w.Guid == CaseWorkflowStatusGuid).DeleteAsync()
                 .ConfigureAwait(false);
             await db.CaseWorkflow.Where(w => w.Id == CaseWorkflowId).DeleteAsync().ConfigureAwait(false);
-            await db.GetTable<Data.Poco.EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == ModelId)
+            await db.GetTable<EntityAnalysisModelVersion>().Where(w => w.EntityAnalysisModelId == ModelId)
                 .DeleteAsync().ConfigureAwait(false);
             await db.EntityAnalysisModel.Where(w => w.Id == ModelId).DeleteAsync().ConfigureAwait(false);
             await db.UserInTenant.Where(w => createdUsers.Contains(w.User)).DeleteAsync().ConfigureAwait(false);

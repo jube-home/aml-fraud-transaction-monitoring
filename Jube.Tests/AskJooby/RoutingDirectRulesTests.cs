@@ -15,7 +15,6 @@ using System.Linq;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Basic;
 using Jube.AskJooby.Routing;
-using Jube.AskJooby.Routing.Models;
 using Xunit;
 
 namespace Jube.Test.AskJooby

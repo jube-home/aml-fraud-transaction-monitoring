@@ -21,8 +21,6 @@ namespace Jube.Data.Repository
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using LinqToDB.Data;
-    using Models;
     using Poco;
 
     public class GraphEdgeRepository(DbContext dbContext, int tenantRegistryId)

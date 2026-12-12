@@ -12,7 +12,6 @@
  */
 
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Newtonsoft.Json;

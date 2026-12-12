@@ -13,7 +13,6 @@
 
 using System;
 using FluentAssertions;
-using Jube.Data.Query.ListAskJoobyConversationsQuery;
 using Jube.Service.AskJoobyConversation;
 using Xunit;
 using Jube.Data.Helpers;

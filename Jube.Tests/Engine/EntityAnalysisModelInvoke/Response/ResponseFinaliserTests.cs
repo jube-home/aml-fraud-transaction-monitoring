@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Text;
 using FluentAssertions;
 using Jube.Dto.Options;

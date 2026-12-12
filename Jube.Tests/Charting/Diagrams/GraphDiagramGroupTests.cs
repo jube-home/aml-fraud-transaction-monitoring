@@ -14,9 +14,7 @@
 using System.Text.RegularExpressions;
 using System.Xml;
 using FluentAssertions;
-using Jube.Charting;
 using Jube.Charting.Diagrams;
-using Jube.Charting.Diagrams.Models;
 using Xunit;
 
 namespace Jube.Test.Charting.Diagrams

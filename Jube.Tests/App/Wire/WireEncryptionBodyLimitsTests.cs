@@ -19,7 +19,6 @@ using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Wire;
-using Jube.Cache.Resp.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Xunit;
 using Jube.Test.App.Wire.Models;

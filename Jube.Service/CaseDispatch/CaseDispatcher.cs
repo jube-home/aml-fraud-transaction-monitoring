@@ -21,7 +21,6 @@ using Jube.Dto.Options;
 using Jube.Service.CaseDispatch.Exceptions;
 using Jube.Service.CaseDispatch.Models;
 using Jube.Service.Charts.Datasource.Exceptions;
-using Jube.Service.Charts.Datasource;
 using Jube.Service.Charts.Datasource.Template;
 using log4net;
 

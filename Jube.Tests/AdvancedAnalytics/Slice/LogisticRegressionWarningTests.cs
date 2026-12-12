@@ -59,7 +59,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void PerfectSeparationIsDetected()
         {
             var random = new Random(3);
-            var n = 400;
+            const int n = 400;
             var labels = Enumerable.Range(0, n).Select(i => i % 2).ToArray();
 
             var inputs = labels.Select(l => new[]
@@ -83,7 +83,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         [Fact]
         public void QuasiSeparationFromAZeroCellIsFlaggedByHugeCoefficientsOrNonConvergence()
         {
-            var n = 3000;
+            const int n = 3000;
             var random = new Random(4);
             var labels = new int[n];
             var inputs = new double[n][];

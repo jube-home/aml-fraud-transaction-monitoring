@@ -17,7 +17,6 @@ using FluentAssertions;
 using Jube.Cache;
 using Jube.Cache.Observability;
 using Jube.Test.Infrastructure;
-using StackExchange.Redis;
 using Xunit;
 using Jube.Test.Cache.Models;
 

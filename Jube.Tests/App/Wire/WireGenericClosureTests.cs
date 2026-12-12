@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.App.Wire;
-using MessagePack;
 using Xunit;
 using Xunit.Abstractions;
 using Jube.Test.App.Wire.Models;

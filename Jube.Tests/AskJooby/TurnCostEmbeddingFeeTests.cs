@@ -20,7 +20,6 @@ using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Service.AskJoobyConversation;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 

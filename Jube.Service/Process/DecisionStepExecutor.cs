@@ -33,8 +33,6 @@ using Jube.Service.Repository.CaseDecisionRequest;
 using Jube.Service.Repository.CaseNote;
 using Jube.Service.Repository.CaseWorkflowFormEntry;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;

@@ -14,7 +14,6 @@
 
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Models;

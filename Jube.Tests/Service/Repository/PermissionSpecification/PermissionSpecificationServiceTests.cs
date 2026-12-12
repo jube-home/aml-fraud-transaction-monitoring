@@ -88,7 +88,7 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
                 Landlord = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
             createdTenantRegistryIds.Add(tenantRegistryId);
 
@@ -104,7 +104,7 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
                 TenantRegistryId = tenantRegistryId,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
             createdRoleRegistryIds.Add(roleRegistryId);
 
@@ -118,7 +118,7 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
 
             var userName = $"{DatabaseFixture.Prefix}PsUser{suffix}";
@@ -135,7 +135,7 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
                 Deleted = 0,
                 Version = 1,
                 CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix,
+                CreatedUser = DatabaseFixture.Prefix
             });
 
             createdUserNames.Add(userName);
@@ -143,7 +143,7 @@ namespace Jube.Test.Service.Repository.PermissionSpecification
             await dbContext.InsertAsync(new Data.Poco.UserInTenant
             {
                 User = userName,
-                TenantRegistryId = tenantRegistryId,
+                TenantRegistryId = tenantRegistryId
             });
 
             return userName;

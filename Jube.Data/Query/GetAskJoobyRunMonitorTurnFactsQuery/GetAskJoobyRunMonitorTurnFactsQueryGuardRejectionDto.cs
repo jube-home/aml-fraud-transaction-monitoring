@@ -17,7 +17,6 @@
 // ReSharper disable RedundantAttributeUsageProperty
 
 using System;
-using System.Collections.Generic;
 using MessagePack;
 
 namespace Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery

@@ -14,7 +14,6 @@
 using System;
 using System.Text.Json;
 using FluentAssertions;
-using Jube.Data.Repository;
 using Jube.Service.Query.CaseTriage;
 using Xunit;
 using Jube.Data.Repository.Models;

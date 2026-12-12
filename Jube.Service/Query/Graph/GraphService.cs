@@ -40,8 +40,6 @@ using Jube.Service.Query.Graph.Jobs;
 using Jube.Service.Query.Graph.Models;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
@@ -1556,7 +1554,7 @@ namespace Jube.Service.Query.Graph
             var days = Math.Max(1, defaultDays);
             var start = from.HasValue
                 ? DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)
-                : (end.Ticks / TimeSpan.TicksPerDay < days ? end : end.AddDays(-days));
+                : end.Ticks / TimeSpan.TicksPerDay < days ? end : end.AddDays(-days);
 
             if (end <= start)
             {

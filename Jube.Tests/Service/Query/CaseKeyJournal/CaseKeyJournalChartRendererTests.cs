@@ -12,14 +12,12 @@
  */
 
 using Jube.Dto.Query.CaseKeyJournal;
-using System;
 using System.Linq;
 using FluentAssertions;
 using Jube.CaseRisk.Journal;
 using Jube.Dto.Options;
 using Jube.Service.Charts;
 using Jube.Service.Exceptions.Query.Charts;
-using Jube.Service.Query.CaseKeyJournal;
 using Xunit;
 using static Jube.Test.CaseRisk.Journal.JournalEvents;
 

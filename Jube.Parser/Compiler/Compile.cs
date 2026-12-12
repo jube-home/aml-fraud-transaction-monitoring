@@ -44,7 +44,7 @@ namespace Jube.Parser.Compiler
 
         public string ErrorsSummary
         {
-            get { return Errors == null ? null : String.Join(Environment.NewLine, Errors.Select(e => e.GetMessage())); }
+            get { return Errors == null ? null : string.Join(Environment.NewLine, Errors.Select(e => e.GetMessage())); }
         }
 
         public void CompileCode(string code, ILog log, string[] refs, Language language, bool load = true)

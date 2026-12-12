@@ -86,7 +86,7 @@ namespace Jube.Charting.Charts
             canvas.LimitInteractive((long)n * s.Series.Count);
             canvas.FramePlain(8);
             var plot = canvas.Plot;
-            var labelRoom = 70.0;
+            const double labelRoom = 70.0;
             var radius = Math.Max(Math.Min(plot.Width / 2 - labelRoom, plot.Height / 2 - 24), 30);
             var cx = plot.CenterX;
             var cy = plot.CenterY;

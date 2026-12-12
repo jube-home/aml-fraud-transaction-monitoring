@@ -827,6 +827,7 @@ ar AskJoobyModelProfile.name.description
 ar AskJoobyModelProfile.name.placeholder
 ar AskJoobyModelProfile.outputPricePerMillion.description
 ar AskJoobyModelProfile.parameterBillions.description
+ar AskJoobyModelProfile.planningCallThinking.description
 ar AskJoobyModelProfile.temperature.description
 ar AskJoobyModelProfile.thinkingDialectId.description
 ar AskJoobyModelProfile.thinkingEffort.description
@@ -1711,6 +1712,7 @@ pl AskJoobyModelProfile.name.description
 pl AskJoobyModelProfile.name.placeholder
 pl AskJoobyModelProfile.outputPricePerMillion.description
 pl AskJoobyModelProfile.parameterBillions.description
+pl AskJoobyModelProfile.planningCallThinking.description
 pl AskJoobyModelProfile.temperature.description
 pl AskJoobyModelProfile.thinkingDialectId.description
 pl AskJoobyModelProfile.thinkingEffort.description
@@ -2595,6 +2597,7 @@ ka AskJoobyModelProfile.name.description
 ka AskJoobyModelProfile.name.placeholder
 ka AskJoobyModelProfile.outputPricePerMillion.description
 ka AskJoobyModelProfile.parameterBillions.description
+ka AskJoobyModelProfile.planningCallThinking.description
 ka AskJoobyModelProfile.temperature.description
 ka AskJoobyModelProfile.thinkingDialectId.description
 ka AskJoobyModelProfile.thinkingEffort.description
@@ -3479,6 +3482,7 @@ id AskJoobyModelProfile.name.description
 id AskJoobyModelProfile.name.placeholder
 id AskJoobyModelProfile.outputPricePerMillion.description
 id AskJoobyModelProfile.parameterBillions.description
+id AskJoobyModelProfile.planningCallThinking.description
 id AskJoobyModelProfile.temperature.description
 id AskJoobyModelProfile.thinkingDialectId.description
 id AskJoobyModelProfile.thinkingEffort.description
@@ -4363,6 +4367,7 @@ sv AskJoobyModelProfile.name.description
 sv AskJoobyModelProfile.name.placeholder
 sv AskJoobyModelProfile.outputPricePerMillion.description
 sv AskJoobyModelProfile.parameterBillions.description
+sv AskJoobyModelProfile.planningCallThinking.description
 sv AskJoobyModelProfile.temperature.description
 sv AskJoobyModelProfile.thinkingDialectId.description
 sv AskJoobyModelProfile.thinkingEffort.description
@@ -5247,6 +5252,7 @@ ur AskJoobyModelProfile.name.description
 ur AskJoobyModelProfile.name.placeholder
 ur AskJoobyModelProfile.outputPricePerMillion.description
 ur AskJoobyModelProfile.parameterBillions.description
+ur AskJoobyModelProfile.planningCallThinking.description
 ur AskJoobyModelProfile.temperature.description
 ur AskJoobyModelProfile.thinkingDialectId.description
 ur AskJoobyModelProfile.thinkingEffort.description
@@ -6131,6 +6137,7 @@ hi AskJoobyModelProfile.name.description
 hi AskJoobyModelProfile.name.placeholder
 hi AskJoobyModelProfile.outputPricePerMillion.description
 hi AskJoobyModelProfile.parameterBillions.description
+hi AskJoobyModelProfile.planningCallThinking.description
 hi AskJoobyModelProfile.temperature.description
 hi AskJoobyModelProfile.thinkingDialectId.description
 hi AskJoobyModelProfile.thinkingEffort.description
@@ -7015,6 +7022,7 @@ fr AskJoobyModelProfile.name.description
 fr AskJoobyModelProfile.name.placeholder
 fr AskJoobyModelProfile.outputPricePerMillion.description
 fr AskJoobyModelProfile.parameterBillions.description
+fr AskJoobyModelProfile.planningCallThinking.description
 fr AskJoobyModelProfile.temperature.description
 fr AskJoobyModelProfile.thinkingDialectId.description
 fr AskJoobyModelProfile.thinkingEffort.description

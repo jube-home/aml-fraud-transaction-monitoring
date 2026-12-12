@@ -14,9 +14,7 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using Jube.CaseRisk;
 using Jube.CaseRisk.Analytics;
-using Jube.CaseRisk.Analytics.Models;
 using Jube.CaseRisk.Models;
 using Xunit;
 using static Jube.Test.CaseRisk.FactBuilder;

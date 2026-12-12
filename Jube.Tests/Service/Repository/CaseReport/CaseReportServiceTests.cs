@@ -24,8 +24,6 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Query.AppendCaseReportVersionQuery;
-using Jube.Data.Poco;
-using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseReport;
 using Jube.Service.Reactivity;

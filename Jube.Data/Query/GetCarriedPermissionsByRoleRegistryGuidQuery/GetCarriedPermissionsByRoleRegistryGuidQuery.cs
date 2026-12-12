@@ -18,7 +18,6 @@ using System.Threading;
 using System;
 using Jube.Data.Context;
 using LinqToDB.Async;
-using LinqToDB;
 
 namespace Jube.Data.Query.GetCarriedPermissionsByRoleRegistryGuidQuery
 {

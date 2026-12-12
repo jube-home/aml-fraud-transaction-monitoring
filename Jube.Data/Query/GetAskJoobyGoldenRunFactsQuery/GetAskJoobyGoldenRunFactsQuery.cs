@@ -16,7 +16,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery.Models;
-using LinqToDB;
 using LinqToDB.Async;
 
 namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery

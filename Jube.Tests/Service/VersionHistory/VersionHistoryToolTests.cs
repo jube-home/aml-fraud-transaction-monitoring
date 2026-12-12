@@ -20,7 +20,6 @@ using Jube.Data.Repository;
 using Jube.Service.Exceptions.Query.EntityVersionHistory;
 using Jube.Service.Query.TenantRegistryVersionHistory;
 using Jube.Service.Query.UserRegistryVersionHistory;
-using Jube.Service.Query.VersionHistory;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;

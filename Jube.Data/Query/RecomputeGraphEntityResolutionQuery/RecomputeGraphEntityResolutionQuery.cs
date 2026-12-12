@@ -17,12 +17,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Dto.Options;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
-using Npgsql;
 
 namespace Jube.Data.Query.RecomputeGraphEntityResolutionQuery
 {

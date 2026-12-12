@@ -23,8 +23,6 @@ using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Query.CaseChecklist.Models;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
 using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using log4net;
 
 namespace Jube.Service.Query.CaseChecklist

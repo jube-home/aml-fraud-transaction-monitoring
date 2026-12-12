@@ -18,7 +18,6 @@
 
 namespace Jube.Data.Repository.Models
 {
-    using System;
 
     public class ReplayPriorOutcome
     {

@@ -468,7 +468,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "CombinatoricsAndUtilityTools.NumericsHilbertTransform")]
         public void NumericsHilbertTransformOfCosineIsSine()
         {
-            var n = 16;
+            const int n = 16;
             var cosine = Enumerable.Range(0, n).Select(i => Math.Cos(2.0 * Math.PI * 3.0 * i / n)).ToArray();
             var sine = Enumerable.Range(0, n).Select(i => Math.Sin(2.0 * Math.PI * 3.0 * i / n)).ToArray();
             NumericsTestSupport.VectorShouldMatch(tools.NumericsHilbertTransform(cosine).Values, sine, 1e-9);

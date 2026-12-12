@@ -20,7 +20,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 using Jube.Test.Service.Query.CaseKeyJournal.Models;
 
@@ -50,7 +49,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var bytes = System.Text.Encoding.UTF8.GetBytes(json);
             context.Request.Body = new System.IO.MemoryStream(bytes);
             context.Request.ContentLength = bytes.Length;
-            context.Features.Set<Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature>(
+            context.Features.Set<IHttpRequestBodyDetectionFeature>(
                 new CaseKeyJournalBindingBodyPresent());
             context.Response.Body = new System.IO.MemoryStream();
 

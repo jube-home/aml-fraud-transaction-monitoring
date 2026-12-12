@@ -19,7 +19,7 @@ namespace Jube.Schema.DoBlocks
     {
         public static IReadOnlyList<DoBlockExclusion> All { get; } =
         [
-            new(2026120212000000, 1329, 1, DoBlockExclusionReason.DateDependentPartitions,
+            new(2026120212000000, 1331, 1, DoBlockExclusionReason.DateDependentPartitions,
                 "Creates one GraphEdgeEvent_YYYYMM partition per month counted from the current date, so the children differ from one database to the next and are not part of the description; the parent and its partitioning are.",
                 "GraphEdgeEvent")
         ];

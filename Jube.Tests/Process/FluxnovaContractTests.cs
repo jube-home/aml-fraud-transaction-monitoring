@@ -180,7 +180,7 @@ namespace Jube.Test.Process
         public async Task ATenantsWorkerNeverSeesAnotherTenantsTaskAndCompletionIsIdempotentAsync()
         {
             var (engine, tasks) = Connect();
-            var topic = "jube.step.contract";
+            const string topic = "jube.step.contract";
             var tenantA = await DeployPlainAsync(engine, NewTenant(), topic);
             var tenantB = mapper.ToEngineTenantId(NewTenant());
 
@@ -220,7 +220,7 @@ namespace Jube.Test.Process
         public async Task AFailureToZeroRetriesRaisesAnIncidentThatHistoryCanReadAsync()
         {
             var (engine, tasks) = Connect();
-            var topic = "jube.step.contract";
+            const string topic = "jube.step.contract";
             var tenantId = await DeployPlainAsync(engine, NewTenant(), topic);
 
             var instance = await StartAsync(engine, tenantId, "case-" + Guid.NewGuid().ToString("N")[..8]);
@@ -241,7 +241,7 @@ namespace Jube.Test.Process
         public async Task ResettingRetriesResolvesTheIncidentAndTheTaskIsOfferedAgainAsync()
         {
             var (engine, tasks) = Connect();
-            var topic = "jube.step.contract";
+            const string topic = "jube.step.contract";
             var tenantId = await DeployPlainAsync(engine, NewTenant(), topic);
             var instance = await StartAsync(engine, tenantId, "case-" + Guid.NewGuid().ToString("N")[..8]);
 
@@ -265,7 +265,7 @@ namespace Jube.Test.Process
         public async Task LoadCountsRunningInstancesIncidentsAndTheTopicBacklogForTheTenantAsync()
         {
             var (engine, tasks) = Connect();
-            var topic = "jube.step.contract";
+            const string topic = "jube.step.contract";
             var tenantId = await DeployPlainAsync(engine, NewTenant(), topic);
             var other = await DeployPlainAsync(engine, NewTenant(), topic);
 
@@ -305,7 +305,7 @@ namespace Jube.Test.Process
         public async Task AUserTaskIsListedForItsCandidateGroupAndTenantOnlyAndCompletesAsync()
         {
             var (engine, tasks) = Connect();
-            var topic = "jube.step.contract";
+            const string topic = "jube.step.contract";
             var tenantId = await DeployPlainAsync(engine, NewTenant(), topic);
             var other = await DeployPlainAsync(engine, NewTenant(), topic);
             var businessKey = "case-" + Guid.NewGuid().ToString("N")[..8];
@@ -352,7 +352,7 @@ namespace Jube.Test.Process
         public async Task ATaskWhoseLockLapsesIsRedeliveredWithTheSameIdentityAsync()
         {
             var (engine, tasks) = Connect();
-            var topic = "jube.step.contract";
+            const string topic = "jube.step.contract";
             var tenantId = await DeployPlainAsync(engine, NewTenant(), topic);
 
             var instance = await StartAsync(engine, tenantId, "case-" + Guid.NewGuid().ToString("N")[..8]);

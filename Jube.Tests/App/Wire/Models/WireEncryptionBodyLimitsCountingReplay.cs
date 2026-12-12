@@ -12,11 +12,8 @@
  */
 
 using System;
-using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Jube.Cache.Resp.Interfaces;
-using Microsoft.AspNetCore.Http;
 
 namespace Jube.Test.App.Wire.Models
 {

@@ -105,7 +105,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 ["ConnectionString"] = Environment.GetEnvironmentVariable("JubeTestConnectionString")
                                        ?? Environment.GetEnvironmentVariable("ConnectionString")
                                        ??
-                                       "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;",
+                                       "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;"
             });
 
         private static Task<CaseWorkflowFormEntryService> BuildServiceAsync(
@@ -127,7 +127,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -154,7 +154,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             var caseWorkflowStatusGuid = Guid.NewGuid();
@@ -180,7 +180,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 Deleted = 0,
                 Priority = 1,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -191,7 +191,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return (caseWorkflowGuid, caseWorkflowStatusGuid, modelId);
@@ -221,7 +221,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 Sql = sql,
                 EnableHttpEndpoint = enableHttpEndpoint,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowFormIds.Add(formId);
 
@@ -236,7 +236,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return formId;
@@ -276,7 +276,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseKey = caseKey,
                 CaseKeyValue = caseKeyValue,
                 Json = "{}",
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseIds.Add(caseId);
 
@@ -313,7 +313,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = 1,
                 CaseWorkflowFormId = 1,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -340,7 +340,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = 1,
                 CaseWorkflowFormId = 0,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -358,7 +358,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = 1,
                 CaseWorkflowFormId = 1,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -376,7 +376,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = 0,
                 CaseWorkflowFormId = 1,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -394,7 +394,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = int.MaxValue,
                 CaseWorkflowFormId = 1,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -419,7 +419,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = int.MaxValue,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -442,7 +442,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             await act.Should().ThrowAsync<NotFoundException>();
@@ -468,7 +468,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -507,7 +507,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             var failure = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
@@ -536,7 +536,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             var failure = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
@@ -565,7 +565,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -595,7 +595,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             var failure = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
@@ -627,7 +627,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             var failure = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
@@ -661,7 +661,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -692,7 +692,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             };
 
             var refused = () => service.InsertAsync(Entry("3"));
@@ -729,7 +729,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Should()
@@ -756,7 +756,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -787,7 +787,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
 
             (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Should().ContainSingle()
@@ -816,7 +816,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -847,7 +847,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -878,7 +878,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 
@@ -901,7 +901,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = 1,
                 CaseWorkflowFormId = 1,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -928,7 +928,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(first.Id);
 
@@ -938,7 +938,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(second.Id);
 
@@ -970,7 +970,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             };
 
             await dbContext.Case.Where(c => c.Id == caseId).Set(c => c.Locked, (byte)1)
@@ -1007,7 +1007,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(entry.Id);
 
@@ -1038,7 +1038,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseIdB,
                 CaseWorkflowFormId = formIdB,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(entryB.Id);
 
@@ -1083,7 +1083,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = 1,
                 CaseWorkflowFormId = 1,
                 CaseKey = "account",
-                CaseKeyValue = "acc-1",
+                CaseKeyValue = "acc-1"
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -1113,7 +1113,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormEntry
                 CaseId = caseId,
                 CaseWorkflowFormId = formId,
                 CaseKey = "account",
-                CaseKeyValue = caseKeyValue,
+                CaseKeyValue = caseKeyValue
             });
             createdEntryIds.Add(saved.Id);
 

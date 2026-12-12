@@ -265,7 +265,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void BooleanExpressionsInteroperateWithTheExistingExtensionLibrary()
         {
-            var email = "a@example.com";
+            const string email = "a@example.com";
 
             email.Start().RequireThat(email.IsValidEmail()).MatchEndsWith("example.com").ToBoolean().Should().BeTrue();
             "nope".Start().RequireThat("nope".IsValidEmail()).MatchEndsWith("nope").ToBoolean().Should().BeFalse();

@@ -174,7 +174,7 @@ namespace Jube.Test.Mocks
             ["mfa-non-ascii-value"] = new MockResponse(200, "application/json; charset=utf-8",
                 "{\"context\":{\"authnAttemptId\":\"<guid>\",\"messageId\":\"<guid>\",\"inResponseTo\":\"test5213021196242\"},\"credentialValidationResults\":[{\"methodId\":\"SECURID\",\"methodResponseCode\":\"SUCCESS\",\"methodReasonCode\":null,\"authnAttributes\":[]}],\"attemptResponseCode\":\"NOPE\",\"attemptReasonCode\":\"CREDENTIAL_VERIFIED\",\"challengeMethods\":{\"challenges\":[{\"methodSetId\":null,\"requiredMethods\":[]}]}}",
                 "Content-Length: 435\nContent-Type: application/json; charset=utf-8"),
-            ["mfa-get-405"] = new MockResponse(405, null, "", "Allow: POST\nContent-Length: 0"),
+            ["mfa-get-405"] = new MockResponse(405, null, "", "Allow: POST\nContent-Length: 0")
         };
     }
 }

@@ -28,7 +28,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Query.FirstResponder;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Service.Query.Health

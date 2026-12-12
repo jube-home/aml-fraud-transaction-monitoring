@@ -35,7 +35,7 @@ namespace Jube.Charting.Charts
 
             var rowWidth = Math.Min(TextMetrics.MaxWidth(m.Rows, 11), canvas.Width * 0.25);
             var colWidthMax = TextMetrics.MaxWidth(m.Cols, 11);
-            var legendReserve = 76.0;
+            const double legendReserve = 76.0;
             var plot = canvas.Frame(rowWidth, 20, legendReserve);
             var cw = plot.Width / Math.Max(nc, 1);
             var rotate = colWidthMax > cw - 4;

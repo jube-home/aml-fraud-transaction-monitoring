@@ -65,7 +65,7 @@ namespace Jube.LoadTest
                 double GetDouble(string key)
                 {
                     return values.TryGetValue(key, out var raw) &&
-                           Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                           double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
                         ? value
                         : 0;
                 }

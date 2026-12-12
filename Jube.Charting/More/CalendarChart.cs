@@ -104,10 +104,10 @@ namespace Jube.Charting.More
 
             var probe = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], 0, [], true);
             var frame = probe.Frame(0, 0);
-            var leftLabels = 32.0;
+            const double leftLabels = 32.0;
             var pitch = Math.Clamp((s.Options.Width - 2 * ChartCanvas.Pad - leftLabels) / 54.0, 6, 24);
             var stripHeight = 20 + 7 * pitch + 14;
-            var legendHeight = 30.0;
+            const double legendHeight = 30.0;
             var strips = Math.Max(years.Count, 1);
             var height = Math.Min(4000, frame.Top + strips * stripHeight + legendHeight + ChartCanvas.Pad);
             var options = s.Options with { Legend = LegendPosition.None, Height = height };
@@ -199,7 +199,7 @@ namespace Jube.Charting.More
             }
 
             var ly = plot.Top + strips * stripHeight + 4;
-            var swatch = 14.0;
+            const double swatch = 14.0;
             var barWidth = bins * (swatch + 2);
             var lx = plot.Right - barWidth - 60;
             canvas.W.Element("text", format(lo), ("class", "cmo end"), ("x", Num.F(lx - 6)), ("y", Num.F(ly + 11)));

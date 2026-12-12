@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Net.Sockets;
-using System.Security.Cryptography;
 
 namespace Jube.BackgroundJobs.Models
 {

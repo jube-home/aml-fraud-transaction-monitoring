@@ -104,7 +104,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(saved.Id);
 
@@ -119,7 +119,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(caseWorkflowId);
 
@@ -132,7 +132,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidOfAsync(dbContext, user),
                     CreatedUser = ownerUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = workflowRoleDeleted,
+                    Deleted = workflowRoleDeleted
                 });
             }
 
@@ -151,7 +151,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 ForeColor = "#112233",
                 BackColor = "#445566",
                 CreatedUser = ownerUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(caseWorkflowStatusId);
 
@@ -164,7 +164,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                     RoleRegistryGuid = await RoleGuidOfAsync(dbContext, user),
                     CreatedUser = ownerUser,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = statusRoleDeleted,
+                    Deleted = statusRoleDeleted
                 });
             }
 
@@ -191,7 +191,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 ClosedDate = DateTime.UtcNow.AddMinutes(-3),
                 LastClosedStatus = 3,
                 ClosedStatusMigrationDate = DateTime.UtcNow.AddMinutes(-1),
-                CreatedDate = DateTime.UtcNow.AddHours(-1),
+                CreatedDate = DateTime.UtcNow.AddHours(-1)
             }).ConfigureAwait(false);
             createdCaseIds.Add(caseId);
 

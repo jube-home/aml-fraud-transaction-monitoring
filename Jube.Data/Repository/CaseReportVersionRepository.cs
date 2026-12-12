@@ -19,10 +19,8 @@ namespace Jube.Data.Repository
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
-    using Npgsql;
     using Poco;
 
     public class CaseReportVersionRepository(DbContext dbContext)

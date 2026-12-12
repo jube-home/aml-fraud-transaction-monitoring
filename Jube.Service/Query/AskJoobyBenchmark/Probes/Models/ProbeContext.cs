@@ -12,7 +12,6 @@
  */
 
 
-using System.Collections.Generic;
 using Jube.AskJooby.Reasoning.Models;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 using Microsoft.Extensions.AI;

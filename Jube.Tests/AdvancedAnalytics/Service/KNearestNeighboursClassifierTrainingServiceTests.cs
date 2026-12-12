@@ -24,7 +24,6 @@ using Jube.Test.AdvancedAnalytics.Slice;
 using Jube.Test.AdvancedAnalytics.Worker;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;

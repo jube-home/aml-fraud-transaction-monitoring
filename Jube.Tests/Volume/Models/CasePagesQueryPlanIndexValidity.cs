@@ -11,11 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
-using Npgsql;
 
 namespace Jube.Test.Volume.Models
 {

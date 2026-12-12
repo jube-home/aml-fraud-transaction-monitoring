@@ -170,7 +170,7 @@ namespace Jube.Charting.More
                 return canvas.End();
             }
 
-            var pad = 5.0;
+            const double pad = 5.0;
 
             for (var i = 0; i < n; i++)
             {

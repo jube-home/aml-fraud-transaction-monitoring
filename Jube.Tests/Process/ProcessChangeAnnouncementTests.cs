@@ -16,7 +16,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Context;
 using Jube.Process;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Exceptions.Repository.Case;

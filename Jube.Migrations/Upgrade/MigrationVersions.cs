@@ -15,7 +15,6 @@ using System;
 using System.Linq;
 using System.Reflection;
 using FluentMigrator;
-using FluentMigrator.Infrastructure;
 using Jube.Migrations.Branches.VueVapor;
 
 namespace Jube.Migrations.Upgrade

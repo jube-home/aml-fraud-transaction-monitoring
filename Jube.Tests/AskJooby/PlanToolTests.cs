@@ -18,7 +18,6 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Agents.Models;
 using Jube.AskJooby.Observability;
-using Jube.AskJooby.Observability.Interfaces;
 using Jube.AskJooby.Planning.Models;
 using Jube.AskJooby.Tools.Delegation;
 using Xunit;

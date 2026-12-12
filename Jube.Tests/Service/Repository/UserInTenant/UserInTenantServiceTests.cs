@@ -315,7 +315,7 @@ namespace Jube.Test.Service.Repository.UserInTenant
             var (_, landlordActorUser) = await CreateLandlordActorAsync(dbContext);
             var service = await BuildServiceAsync(dbContext, landlordActorUser);
 
-            var act = () => service.UpdateAsync(Int32.MaxValue - 1);
+            var act = () => service.UpdateAsync(int.MaxValue - 1);
 
             var exception = await act.Should().ThrowAsync<DtoValidationException>();
             exception.Which.Result.Errors.Should().Contain(e => e.ErrorCode == "TenantRegistryIdNotFound");
@@ -565,7 +565,7 @@ namespace Jube.Test.Service.Repository.UserInTenant
             names.Should().BeEquivalentTo([
                 "UserInTenantList",
                 "UserInTenantGetCurrentTenantRegistry",
-                "UserInTenantSwitchTenant",
+                "UserInTenantSwitchTenant"
             ]);
 
             names.Should().OnlyHaveUniqueItems();

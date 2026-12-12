@@ -96,8 +96,8 @@ public sealed class CaseWorld
         RoleA = await RoleOfAsync(db, userA);
         RoleNoPermission = await RoleOfAsync(db, fx.Seed.UserWithoutPermission);
         RoleB = await RoleOfAsync(db, userB);
-        TenantAId = (await db.UserInTenant.Where(u => u.User == userA).Select(u => u.TenantRegistryId).FirstAsync());
-        TenantBId = (await db.UserInTenant.Where(u => u.User == userB).Select(u => u.TenantRegistryId).FirstAsync());
+        TenantAId = await db.UserInTenant.Where(u => u.User == userA).Select(u => u.TenantRegistryId).FirstAsync();
+        TenantBId = await db.UserInTenant.Where(u => u.User == userB).Select(u => u.TenantRegistryId).FirstAsync();
 
         A = await GraphAsync(db, userA, "A", RoleA, RoleA, RoleA);
         Gated = await GraphAsync(db, userA, "G", RoleNoPermission, RoleNoPermission, RoleNoPermission);
@@ -302,7 +302,7 @@ public sealed class CaseWorld
             Version = 1
         });
 
-        var caseKey = "AccountId";
+        const string caseKey = "AccountId";
         var caseKeyValue = $"ZzTestCaseValue{label}{Tag}";
         var entryGuid = Guid.NewGuid();
 

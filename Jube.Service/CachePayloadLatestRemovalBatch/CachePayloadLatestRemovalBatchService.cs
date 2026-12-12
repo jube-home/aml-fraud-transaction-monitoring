@@ -14,7 +14,6 @@
 using System.ComponentModel;
 using Jube.Data.Context;
 using Jube.Data.Repository;
-using Jube.Data.Repository.Models;
 using Jube.Dto.CachePayloadLatestRemovalBatch;
 using Jube.Dto.Payload;
 using Jube.Resources;

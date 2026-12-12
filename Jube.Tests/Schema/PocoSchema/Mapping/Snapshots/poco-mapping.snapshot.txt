@@ -451,6 +451,7 @@ COL ClaimedBy column=ClaimedBy null=True pk=False/0 identity=False skipInsert=Fa
 COL Deleted column=Deleted null=False pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Int16
 COL DeletedDate column=DeletedDate null=True pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Nullable`1
 COL DeletedUser column=DeletedUser null=True pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=String
+COL PlanningCallThinking column=PlanningCallThinking null=False pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Int16
 TYPE AskJoobyBenchmarkProbeResult TABLE AskJoobyBenchmarkProbeResult SCHEMA -
 COL Id column=Id null=False pk=True/-1 identity=True skipInsert=True skipUpdate=True dataType=Undefined dbType=- length=- precision=- scale=- clr=Int64
 COL AskJoobyBenchmarkInstanceId column=AskJoobyBenchmarkInstanceId null=False pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Int64
@@ -626,6 +627,7 @@ COL UpdatedUser column=UpdatedUser null=True pk=False/0 identity=False skipInser
 COL Deleted column=Deleted null=False pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Int16
 COL DeletedDate column=DeletedDate null=True pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Nullable`1
 COL DeletedUser column=DeletedUser null=True pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=String
+COL PlanningCallThinking column=PlanningCallThinking null=False pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Int16
 TYPE AskJoobyOpenCorporatesCall TABLE AskJoobyOpenCorporatesCall SCHEMA -
 COL Id column=Id null=False pk=True/-1 identity=True skipInsert=True skipUpdate=True dataType=Undefined dbType=- length=- precision=- scale=- clr=Int32
 COL AskJoobyRunId column=AskJoobyRunId null=True pk=False/0 identity=False skipInsert=False skipUpdate=False dataType=Undefined dbType=- length=- precision=- scale=- clr=Nullable`1

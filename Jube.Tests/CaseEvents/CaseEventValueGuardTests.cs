@@ -13,7 +13,6 @@
 
 using FluentAssertions;
 using Jube.Data.Poco;
-using Jube.Data.Repository;
 using Xunit;
 using Jube.Data.Helpers;
 

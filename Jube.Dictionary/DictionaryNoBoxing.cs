@@ -331,7 +331,7 @@ namespace Jube.Dictionary
                 Resize(keys.Length * 2);
             }
 
-            keys[Count] = key is string s ? (TKey)(object)String.Intern(s) : key;
+            keys[Count] = key is string s ? (TKey)(object)string.Intern(s) : key;
             values[Count] = value;
             Count++;
 

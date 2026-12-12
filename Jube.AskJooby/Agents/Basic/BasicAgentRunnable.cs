@@ -43,7 +43,7 @@ namespace Jube.AskJooby.Agents.Basic
             }
             catch (Exception ex)
             {
-                await CompleteAsync("Failed", ex.Message, stopwatch.ElapsedMilliseconds, token);
+                await CompleteAsync("Failed", ex.Message, stopwatch.ElapsedMilliseconds, CancellationToken.None);
                 throw;
             }
         }

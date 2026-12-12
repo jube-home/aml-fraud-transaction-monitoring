@@ -71,7 +71,7 @@ namespace Jube.App.Endpoints.Mocks
                 return Json(StatusCodes.Status401Unauthorized, new { error = "Invalid client-key." });
             }
 
-            if (String.IsNullOrEmpty(request.ContentType) ||
+            if (string.IsNullOrEmpty(request.ContentType) ||
                 !request.ContentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
             {
                 return Json(StatusCodes.Status415UnsupportedMediaType, new

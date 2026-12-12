@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.IO;
 using System.Security.Cryptography;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 using Newtonsoft.Json;

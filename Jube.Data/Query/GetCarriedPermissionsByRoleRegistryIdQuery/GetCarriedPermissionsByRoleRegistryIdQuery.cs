@@ -21,7 +21,6 @@ namespace Jube.Data.Query.GetCarriedPermissionsByRoleRegistryIdQuery
     using Jube.Data.Context;
     using Jube.Data.Query.GetCarriedPermissionsByRoleRegistryGuidQuery;
     using LinqToDB.Async;
-    using LinqToDB;
 
     public class GetCarriedPermissionsByRoleRegistryIdQuery(DbContext dbContext, int tenantRegistryId)
     {

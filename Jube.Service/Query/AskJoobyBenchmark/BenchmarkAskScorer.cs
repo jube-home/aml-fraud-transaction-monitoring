@@ -12,8 +12,6 @@
  */
 
 
-using System;
-using System.Linq;
 using Jube.Service.Agent.Models;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 

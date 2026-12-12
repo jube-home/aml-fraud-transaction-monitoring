@@ -13,7 +13,6 @@
 
 using System;
 using System.Collections.Generic;
-using Jube.CaseRisk.Similarity;
 using Jube.CaseRisk.Similarity.Models;
 
 namespace Jube.Test.CaseRisk

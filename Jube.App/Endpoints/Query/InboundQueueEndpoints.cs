@@ -28,7 +28,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
-using Jube.Data.Repository.Models;
 
 namespace Jube.App.Endpoints.Query
 {

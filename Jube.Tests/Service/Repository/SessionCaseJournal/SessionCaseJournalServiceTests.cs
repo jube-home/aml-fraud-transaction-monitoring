@@ -84,7 +84,7 @@ namespace Jube.Test.Service.Repository.SessionCaseJournal
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -99,7 +99,7 @@ namespace Jube.Test.Service.Repository.SessionCaseJournal
                 Locked = 0,
                 Deleted = 0,
                 CreatedUser = userName,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(id);
             createdCaseWorkflowGuids.Add(guid);
@@ -115,7 +115,7 @@ namespace Jube.Test.Service.Repository.SessionCaseJournal
                 Json = json,
                 CreatedUser = createdUser,
                 CreatedDate = DateTime.UtcNow,
-                CaseWorkflowGuid = guid,
+                CaseWorkflowGuid = guid
             });
         }
 
@@ -195,7 +195,7 @@ namespace Jube.Test.Service.Repository.SessionCaseJournal
             var saved = await service.CreateAsync(new SessionCaseJournalDto
             {
                 CaseWorkflowGuid = guid,
-                Json = "[{\"field\":\"A\",\"width\":10}]",
+                Json = "[{\"field\":\"A\",\"width\":10}]"
             });
 
             saved.Id.Should().BeGreaterThan(0);
@@ -223,7 +223,7 @@ namespace Jube.Test.Service.Repository.SessionCaseJournal
                 CaseWorkflowGuid = guid,
                 Json = "[]",
                 CreatedUser = "someone-else",
-                CreatedDate = DateTimeOffset.UtcNow.AddYears(-5),
+                CreatedDate = DateTimeOffset.UtcNow.AddYears(-5)
             });
 
             saved.Id.Should().NotBe(999999);

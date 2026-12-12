@@ -17,7 +17,6 @@ using FluentAssertions;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
-using Jube.Data.Repository.Models.AskJoobyDataCache;
 using Jube.Service.AskJoobyConversation;
 using Xunit;
 

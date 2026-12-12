@@ -18,8 +18,6 @@ using Jube.Resources;
 using Jube.Service.Exceptions.Query.CaseKeyJournal;
 using Jube.Service.Query.ArchiveKeyFields;
 using Jube.Service.Query.CaseKeyJournal.Models;
-using LinqToDB;
-using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Query.CaseKeyJournal

@@ -14,7 +14,6 @@
 namespace Jube.Data.Query.GetCaseKeyJournalMatchRowsQuery
 {
     using System.Collections.Generic;
-    using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
     using System.Threading;

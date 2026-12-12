@@ -21,8 +21,6 @@ using FluentAssertions;
 using Jube.App.Code;
 using Jube.Cache;
 using log4net;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.FileProviders;
 using Xunit;
 
 namespace Jube.Test.Code;

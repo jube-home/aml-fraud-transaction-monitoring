@@ -73,8 +73,8 @@ namespace Jube.Charting.Diagrams
             var columns = estimateW + pW + orW + 12 * (1 + (hasP ? 1 : 0) + (showOr ? 1 : 0));
             var plotW = Math.Max(260, s.Options.Width - 2 * ChartCanvas.Pad - 8 - labelW - 12 - columns);
             var contentW = labelW + 12 + plotW + columns;
-            var header = 24.0;
-            var axisH = 44.0;
+            const double header = 24.0;
+            const double axisH = 44.0;
             var contentH = header + rows.Count * RowHeight + axisH;
             var notes = new List<string>();
 

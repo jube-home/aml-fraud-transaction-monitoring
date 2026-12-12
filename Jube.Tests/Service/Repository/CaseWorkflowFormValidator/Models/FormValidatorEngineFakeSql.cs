@@ -16,8 +16,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Service.Repository.CaseWorkflowFormValidator.Interfaces;
-using log4net.Core;
-using Npgsql;
 
 namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator.Models
 {

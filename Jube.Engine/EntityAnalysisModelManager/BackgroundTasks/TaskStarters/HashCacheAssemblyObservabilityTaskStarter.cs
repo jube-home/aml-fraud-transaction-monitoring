@@ -48,9 +48,14 @@ namespace Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters
                 {
                     await PlatformHoldGate.WaitAsync("HashCacheAssemblyObservabilityTask", context.Services.TaskCoordinator.CancellationToken).ConfigureAwait(false);
 
-                    using (var run = job.Start())
+                    try
                     {
+                        using var run = job.Start();
                         await SnapshotAsync(run).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        context.Services.Log.Error($"HashCacheAssemblyObservability: Has produced an error {ex}");
                     }
 
                     await Task.Delay(waitHashCacheAssemblyObservability,

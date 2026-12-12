@@ -19,7 +19,6 @@ using Jube.Charting.Core.Models;
 using Jube.Dto.Options;
 using Jube.Resources;
 using Jube.Service.Exceptions.Query.Charts;
-using Jube.Service.Query.CaseKeyJournal;
 using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Charts

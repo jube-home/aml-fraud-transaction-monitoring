@@ -63,7 +63,7 @@ namespace Jube.Data.Repository
             return (from d in dbContext.CaseWorkflowDispatch
                 join c in dbContext.Case on d.CaseId equals c.Id
                 where d.CaseKey == key && d.CaseKeyValue == value
-                      && (c.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
+                      && c.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                       && (c.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                           c.CaseWorkflow.EntityAnalysisModel.Deleted == null)
                       && dbContext.Case.VisibleInLiveWorkflowTo(dbContext, userName).Any(v => v.Id == c.Id)

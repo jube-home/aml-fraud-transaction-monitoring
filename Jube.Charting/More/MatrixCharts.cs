@@ -111,9 +111,9 @@ namespace Jube.Charting.More
 
         public HeatmapChart Build()
         {
-            var strings = this.rows;
-            var second = this.columns;
-            var doubles = this.values;
+            var strings = rows;
+            var second = columns;
+            var doubles = values;
             var square = false;
 
             if (nodes is not null)

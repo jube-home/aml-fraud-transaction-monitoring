@@ -82,7 +82,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdVisualisationRegistryIds.Add(saved.Id);
@@ -136,7 +136,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             }));
 
             (await dbContext.GetTable<Data.Poco.VisualisationRegistryRole>()
@@ -165,7 +165,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var saved = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             saved.Id.Should().BeGreaterThan(0);
@@ -183,7 +183,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = Guid.Empty,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -199,7 +199,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = Guid.NewGuid(),
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -216,7 +216,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuidB,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -234,7 +234,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = Guid.Empty,
+                RoleRegistryGuid = Guid.Empty
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -253,7 +253,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuidB,
+                RoleRegistryGuid = roleRegistryGuidB
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -274,7 +274,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var saved = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             bus.Published.Should().ContainSingle();
@@ -293,7 +293,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = Guid.Empty,
-                RoleRegistryGuid = Guid.Empty,
+                RoleRegistryGuid = Guid.Empty
             });
 
             await act.Should().ThrowAsync<DtoValidationException>();
@@ -313,7 +313,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             var grants = await service.GetByVisualisationRegistryGuidAsync(visualisationRegistryGuid);
@@ -344,7 +344,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             await serviceB.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuidB,
-                RoleRegistryGuid = roleRegistryGuidB,
+                RoleRegistryGuid = roleRegistryGuidB
             });
 
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
@@ -366,7 +366,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var saved = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(saved.Id);
@@ -390,7 +390,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var saved = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(saved.Id);
@@ -424,7 +424,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var savedB = await serviceB.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuidB,
-                RoleRegistryGuid = roleRegistryGuidB,
+                RoleRegistryGuid = roleRegistryGuidB
             });
 
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
@@ -466,7 +466,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var act = () => service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = Guid.NewGuid(),
-                RoleRegistryGuid = Guid.NewGuid(),
+                RoleRegistryGuid = Guid.NewGuid()
             });
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -492,7 +492,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             capturingAuditLog.Entries.Should().ContainSingle();
@@ -523,7 +523,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             names.Should().BeEquivalentTo([
                 "VisualisationRegistryRoleListByVisualisationRegistryGuid",
                 "VisualisationRegistryRoleCreate",
-                "VisualisationRegistryRoleDelete",
+                "VisualisationRegistryRoleDelete"
             ]);
 
             names.Should().OnlyHaveUniqueItems();
@@ -542,12 +542,12 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var first = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
             var second = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             second.Id.Should().Be(first.Id);
@@ -570,7 +570,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var first = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(first.Id);
@@ -578,7 +578,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var again = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             again.Id.Should().NotBe(first.Id, "a soft-deleted grant must not block granting again");
@@ -601,13 +601,13 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             var repeated = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             await service.DeleteAsync(repeated.Id);
@@ -634,12 +634,12 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var one = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuid,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
             var two = await service.InsertAsync(new VisualisationRegistryRoleDto
             {
                 VisualisationRegistryGuid = visualisationRegistryGuidTwo,
-                RoleRegistryGuid = roleRegistryGuid,
+                RoleRegistryGuid = roleRegistryGuid
             });
 
             two.Id.Should().NotBe(one.Id);
@@ -671,7 +671,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
                 var saved = await raceService.InsertAsync(new VisualisationRegistryRoleDto
                 {
                     VisualisationRegistryGuid = visualisationRegistryGuid,
-                    RoleRegistryGuid = roleRegistryGuid,
+                    RoleRegistryGuid = roleRegistryGuid
                 });
                 ids.Add(saved.Id);
             }));

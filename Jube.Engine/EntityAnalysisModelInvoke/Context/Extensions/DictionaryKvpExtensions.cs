@@ -40,7 +40,7 @@ namespace Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions
         {
             foreach (var (i, kvpDictionary) in snapshot.KvpDictionaries)
             {
-                if (!String.Equals(kvpDictionary.DataName, fieldName, StringComparison.Ordinal))
+                if (!string.Equals(kvpDictionary.DataName, fieldName, StringComparison.Ordinal))
                 {
                     continue;
                 }

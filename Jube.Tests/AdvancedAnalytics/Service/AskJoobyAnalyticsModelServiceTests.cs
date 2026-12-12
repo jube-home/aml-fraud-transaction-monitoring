@@ -15,7 +15,6 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Engine.AdvancedAnalytics.Regression;
 using Jube.Service.Exceptions.AdvancedAnalytics;
 using Jube.Service.Reactivity.Models;
 using Jube.Service.Repository.AdvancedAnalyticsOperation;
@@ -140,7 +139,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var version = (await service.GetVersionAsync(first.TrainedModelVersionId!.Value))!;
             version.Evidence.Should().NotBeNull();
             var versionEvidence =
-                (Jube.Service.Repository.AskJoobyAnalyticsModel.Models.AdvancedAnalyticsLogisticEvidence)version
+                (AdvancedAnalyticsLogisticEvidence)version
                     .Evidence!;
             versionEvidence.Seed.Should().Be(1);
 

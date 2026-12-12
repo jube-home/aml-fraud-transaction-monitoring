@@ -19,7 +19,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
-using Jube.Data.Repository.Models.Hold;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
 using Jube.Test.Infrastructure;

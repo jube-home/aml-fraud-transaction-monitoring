@@ -16,7 +16,6 @@ namespace Jube.Engine.CaseRisk
     using System;
     using System.Globalization;
     using System.Linq;
-    using Jube.CaseRisk;
     using Jube.CaseRisk.Models;
 
     public static class CaseRiskSettingsReader

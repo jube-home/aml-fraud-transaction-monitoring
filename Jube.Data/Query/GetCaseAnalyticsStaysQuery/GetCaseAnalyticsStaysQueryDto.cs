@@ -18,7 +18,6 @@
 
 namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
 {
-    using System;
     using System.Collections.Generic;
 
     public class GetCaseAnalyticsStaysQueryDto

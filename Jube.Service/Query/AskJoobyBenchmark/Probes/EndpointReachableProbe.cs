@@ -12,11 +12,8 @@
  */
 
 
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
-using Microsoft.Extensions.AI;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 {

@@ -11,14 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 using Jube.AskJooby.Tools.Rag;
-using Jube.AskJooby.Tools.Rag.Interfaces;
 using Xunit;
 using Jube.Test.AskJooby.Relevance.Models;
 

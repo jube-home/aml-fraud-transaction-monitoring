@@ -14,14 +14,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
-using Jube.Service.Query.CaseNarrative.Models;
 using Jube.Service.Query.CaseTriage;
 using Jube.Service.Query.CaseTriage.Interfaces;
 using Jube.Test.CaseRisk;

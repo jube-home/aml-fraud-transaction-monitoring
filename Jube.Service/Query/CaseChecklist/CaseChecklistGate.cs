@@ -19,7 +19,6 @@ using Jube.Dto.Options;
 using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Query.CaseChecklist.Models;
 using LinqToDB.Async;
-using LinqToDB;
 using log4net;
 using CaseRow = Jube.Data.Poco.Case;
 

@@ -18,7 +18,6 @@ namespace Jube.Data.Query.GetUserTenantEnabledQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetUserTenantEnabledQuery(DbContext dbContext)

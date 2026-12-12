@@ -20,7 +20,6 @@ using Jube.Process.Abstractions.Models;
 using Jube.Test.CaseRisk;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Process

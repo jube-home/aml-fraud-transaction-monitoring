@@ -60,7 +60,7 @@ namespace Jube.Test.Analytics.Anomaly
         public static (double[][] Data, int[] Labels) CorrelationBreak(int seed, int rows = 800)
         {
             var rng = new Random(seed);
-            var outliers = 24;
+            const int outliers = 24;
             var data = new double[rows][];
             var labels = new int[rows];
 

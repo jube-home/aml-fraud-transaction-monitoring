@@ -118,7 +118,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                     Guid = Guid.NewGuid(),
                     Active = 1,
                     Locked = 0,
-                    Deleted = 0,
+                    Deleted = 0
                 }).ConfigureAwait(false);
             createdModelIds.Add(saved.Id);
             await ArchiveKeySeed.FieldAsync(dbContext, saved.Id, DrillName);
@@ -142,7 +142,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = user,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdWorkflowIds.Add(id);
 
@@ -161,7 +161,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 RoleRegistryGuid = roleGuid,
                 CreatedUser = user,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
 
             return guid;
@@ -196,7 +196,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 ForeRowColorScope = 1,
                 BackRowColorScope = 0,
                 CreatedUser = user,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
             createdXPathIds.Add(id);
 
@@ -212,7 +212,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                     RoleRegistryGuid = roleGuid,
                     CreatedUser = user,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
         }
@@ -241,7 +241,7 @@ namespace Jube.Test.Service.Query.CaseJournal
                 ResponseElevation = responseElevation,
                 ActivationRuleCount = activationRuleCount,
                 CreatedDate = created,
-                ReferenceDate = created,
+                ReferenceDate = created
             }).ConfigureAwait(false);
             createdArchiveIds.Add(id);
             await ArchiveKeySeed.KeysAsync(dbContext, modelId, guid, payload).ConfigureAwait(false);

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 using System;
-using System.Linq;
 using FluentAssertions;
 using Jube.Data.Query.GetCaseNarrativeCandidatesQuery;
 using Jube.Data.Query.GetCaseNarrativeFactsQuery;

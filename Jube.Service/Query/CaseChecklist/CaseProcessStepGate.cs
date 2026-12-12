@@ -16,8 +16,6 @@ using Jube.Data.Repository;
 using Jube.Service.Process;
 using Jube.Service.Query.CaseChecklist.Interfaces;
 using Jube.Service.Query.CaseChecklist.Models;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.Query.CaseChecklist

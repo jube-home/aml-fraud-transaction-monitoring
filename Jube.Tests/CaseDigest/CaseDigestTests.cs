@@ -19,7 +19,6 @@ using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Dto.Options;
-using Jube.Engine.CaseDigest;
 using Jube.Test.CaseRisk;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
@@ -175,7 +174,7 @@ namespace Jube.Test.CaseDigest
         public void TheScheduleIsDueOnlyInTheHourOnTheChosenDays(int hour, string days, int dayOfWeek, bool due)
         {
             var monday = new DateTime(2026, 11, 9, 7, 30, 0, DateTimeKind.Utc);
-            var at = monday.AddDays(((dayOfWeek - 1) + 7) % 7);
+            var at = monday.AddDays((dayOfWeek - 1 + 7) % 7);
 
             Digest.IsDue(at, hour, days, null).Should().Be(due);
         }

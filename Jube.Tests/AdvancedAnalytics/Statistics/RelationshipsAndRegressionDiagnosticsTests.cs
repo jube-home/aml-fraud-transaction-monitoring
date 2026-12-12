@@ -530,7 +530,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var x = RelationshipsFixtures.AnscombeOneX;
             var y = RelationshipsFixtures.AnscombeOneY;
-            var r = 0.8164205;
+            const double r = 0.8164205;
 
             var pair = tools.VarianceInflationFactors([.. x.Select((v, i) => new[] { v, y[i] })],
                 ["a", "b"]);

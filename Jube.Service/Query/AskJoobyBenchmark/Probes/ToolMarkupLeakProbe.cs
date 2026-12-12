@@ -12,14 +12,10 @@
  */
 
 
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Reasoning;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
-using Microsoft.Extensions.AI;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 {

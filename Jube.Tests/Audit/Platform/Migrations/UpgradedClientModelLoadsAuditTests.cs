@@ -13,12 +13,10 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using FluentAssertions.Execution;
 using Jube.Test.Audit.Platform.Support.UpgradedClient;
-using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Xunit;
 

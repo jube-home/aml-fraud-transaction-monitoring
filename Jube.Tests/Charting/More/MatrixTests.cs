@@ -54,7 +54,7 @@ namespace Jube.Test.Charting.More
         [Fact]
         public void OrderIsAPermutationAndDeterministicForLargerInput()
         {
-            var n = 40;
+            const int n = 40;
             var d = new double[n, n];
 
             for (var i = 0; i < n; i++)

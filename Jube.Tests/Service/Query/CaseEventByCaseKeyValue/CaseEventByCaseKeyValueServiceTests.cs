@@ -110,7 +110,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             });
             createdModelIds.Add(model.Id);
 
@@ -125,7 +125,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 Locked = 0,
                 Deleted = workflowDeleted,
                 CreatedUser = modelOwner,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowIds.Add(workflowId);
 
@@ -141,7 +141,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 Deleted = statusDeleted,
                 Priority = 1,
                 CreatedUser = modelOwner,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             });
             createdCaseWorkflowStatusIds.Add(statusId);
 
@@ -154,7 +154,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                     RoleRegistryGuid = await RoleOfAsync(dbContext, user),
                     CreatedUser = modelOwner,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -167,7 +167,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                     RoleRegistryGuid = await RoleOfAsync(dbContext, user),
                     CreatedUser = modelOwner,
                     CreatedDate = DateTime.UtcNow,
-                    Deleted = 0,
+                    Deleted = 0
                 });
             }
 
@@ -188,7 +188,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                 CaseKey = key,
                 CaseKeyValue = value,
                 CreatedDate = DateTime.UtcNow,
-                Json = "{}",
+                Json = "{}"
             });
             createdCaseIds.Add(caseId);
 
@@ -203,7 +203,7 @@ namespace Jube.Test.Service.Query.CaseEventByCaseKeyValue
                     CreatedUser = e.User,
                     CreatedDate = e.Created,
                     CaseKey = key,
-                    CaseKeyValue = value,
+                    CaseKeyValue = value
                 });
             }
 

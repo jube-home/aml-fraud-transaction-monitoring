@@ -12,10 +12,7 @@
  */
 
 
-using System;
 using System.ClientModel;
-using System.IO;
-using System.Net.Http;
 using System.Net.Sockets;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Models;

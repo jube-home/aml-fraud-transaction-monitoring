@@ -28,7 +28,6 @@ using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobyConversation.Models;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 
@@ -207,7 +206,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var (tenant, user) = await DomainUserAsync();
 
             var reply = "REPLY-HEAD " + new string('b', 400) + " REPLY-TAIL";
-            var follow = "Please carry on with the analysis you described";
+            const string follow = "Please carry on with the analysis you described";
 
             var embedder = new ScriptedEmbeddingGenerator()
                 .Toward(VariablesAsk, "model-risk", 0.92).Toward(follow, "model-risk", 0.1);

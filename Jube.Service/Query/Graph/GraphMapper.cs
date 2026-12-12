@@ -11,38 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.ComponentModel;
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
-using Jube.Data.Context;
 using Jube.Data.Poco;
-using Jube.Data.Query.GetGraphEdgeEventTimesQuery;
 using Jube.Data.Query.GetGraphEdgeWindowQuery;
-using Jube.Data.Query.GetGraphExplodeQuery;
-using Jube.Data.Query.GetGraphFlowQuery;
-using Jube.Data.Query.GetGraphPathsQuery;
-using Jube.Data.Query.GetGraphNeighbourhoodQuery;
 using Jube.Data.Query.GetGraphNodeCasesQuery;
-using Jube.Data.Repository;
 using Jube.Dto.Query.Graph;
-using Jube.Dto.Options;
-using Jube.Graph.Model;
-using Jube.Graph.Relevance;
-using Jube.Resources;
-using Jube.Service.Charts;
-using Jube.Service.Agent.Models;
-using Jube.Service.Exceptions.Query.Graph;
-using Jube.Service.Observability;
-using Jube.Service.Query.Graph.Jobs;
 using Jube.Service.Query.Graph.Models;
-using Jube.Service.Reactivity.Interfaces;
-using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
-using log4net;
-using Microsoft.Extensions.Localization;
-using Newtonsoft.Json;
 
 namespace Jube.Service.Query.Graph
 {

@@ -14,7 +14,6 @@
 using FluentValidation;
 using FluentValidation.Results;
 using Jube.Data.Context;
-using Jube.Data.Query;
 using Jube.Data.Query.Models;
 using Jube.Parser;
 using Jube.Parser.Models;

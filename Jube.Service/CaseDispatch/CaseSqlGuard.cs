@@ -14,7 +14,6 @@
 using System.Text.RegularExpressions;
 using FluentValidation.Results;
 using Jube.Data.Reporting;
-using Jube.Data.Reporting.Check;
 using Jube.Resources;
 using Jube.Service.DynamicSql;
 using Jube.Service.Security;

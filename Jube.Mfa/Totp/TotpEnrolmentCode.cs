@@ -33,7 +33,7 @@ namespace Jube.Mfa.Totp
                 characters[i] = Alphabet[RandomNumberGenerator.GetInt32(Alphabet.Length)];
             }
 
-            var builder = new StringBuilder(Length + (Length / GroupLength) - 1);
+            var builder = new StringBuilder(Length + Length / GroupLength - 1);
 
             for (var i = 0; i < Length; i++)
             {

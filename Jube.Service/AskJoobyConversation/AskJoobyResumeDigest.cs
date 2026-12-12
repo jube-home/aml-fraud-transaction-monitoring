@@ -12,7 +12,6 @@
  */
 
 using System.Text;
-using Jube.AskJooby.Control;
 using Jube.Data.Context;
 using Jube.Data.Query.GetAskJoobyRunMonitorTurnFactsQuery;
 using Jube.Data.Repository.Models;

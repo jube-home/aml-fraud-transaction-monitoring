@@ -13,7 +13,6 @@
 
 using System.Globalization;
 using System.Text.Json;
-using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 
 namespace Jube.Service.Query.CaseTriage

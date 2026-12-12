@@ -15,7 +15,6 @@ using System;
 using System.Globalization;
 using Jube.Case.Outbound;
 using Jube.Data.Poco;
-using Jube.ResilientHttp;
 using Jube.ResilientHttp.Models;
 
 namespace Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models

@@ -74,7 +74,7 @@ namespace Jube.Test.Service.Repository.TenantRegistry
         {
             Name = name ?? $"{DatabaseFixture.Prefix}Tenant{Guid.NewGuid():N}"[..40],
             Active = true,
-            Locked = false,
+            Locked = false
         };
 
         [Theory]
@@ -844,7 +844,7 @@ namespace Jube.Test.Service.Repository.TenantRegistry
             var names = new[]
             {
                 "TenantRegistryList", "TenantRegistryGet", "TenantRegistryCreate", "TenantRegistryUpdate",
-                "TenantRegistryDelete",
+                "TenantRegistryDelete"
             };
 
             foreach (var name in names)

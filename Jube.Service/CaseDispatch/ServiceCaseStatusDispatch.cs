@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.Engine.CaseEscalation;
 using Jube.Engine.CaseEscalation.Interfaces;
 
 namespace Jube.Service.CaseDispatch

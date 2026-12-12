@@ -16,19 +16,15 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Repository;
 using Jube.Dto.Authentication;
 using Jube.Mfa.Totp;
 using Jube.Service.Authentication;
 using Jube.Service.Authentication.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
-using LinqToDB.Async;
 using LinqToDB.Data;
 using OtpNet;
 using Xunit;
-using Jube.Data.Repository.Models;
 using Jube.Data.Query.ConfirmUserRegistryTotpEnrolmentByNameQuery;
 using Jube.Data.Query.GetUserRegistryTotpStateByNameQuery;
 using Jube.Data.Query.ResetUserRegistryTotpByIdQuery;
@@ -82,7 +78,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
         await EnrolAsync(user, user.Password, await IssueEnrolmentCodeAsync(user));
         var state = (await StateAsync(user)).Required();
 
-        return new OtpNet.Totp(TotpSecretProtector.Unprotect(state.ProtectedSecret, EncryptionKey))
+        return new Totp(TotpSecretProtector.Unprotect(state.ProtectedSecret, EncryptionKey))
             .ComputeTotp(DateTime.UtcNow);
     }
 
@@ -307,7 +303,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
 
         var secret = Base32Encoding.ToBytes(second.Secret);
 
-        (await ConfirmAsync(user, user.Password, new OtpNet.Totp(secret).ComputeTotp(DateTime.UtcNow))).Kind
+        (await ConfirmAsync(user, user.Password, new Totp(secret).ComputeTotp(DateTime.UtcNow))).Kind
             .Should().Be(AuthenticationOutcomeKind.Ok);
 
         var consumed = await OutstandingCodeAsync(user);
@@ -463,7 +459,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
         var user = await AddUserAsync("TotpExpired");
         var code = await IssueEnrolmentCodeAsync(user);
         var begun = (await EnrolAsync(user, user.Password, code)).Enrolment.Required();
-        var secretCode = new OtpNet.Totp(Base32Encoding.ToBytes(begun.Secret)).ComputeTotp(DateTime.UtcNow);
+        var secretCode = new Totp(Base32Encoding.ToBytes(begun.Secret)).ComputeTotp(DateTime.UtcNow);
 
         Clock.Advance(TimeSpan.FromHours(73));
 
@@ -474,7 +470,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
 
         var renewed = await IssueEnrolmentCodeAsync(user);
         var again = (await EnrolAsync(user, user.Password, renewed)).Enrolment.Required();
-        var againCode = new OtpNet.Totp(Base32Encoding.ToBytes(again.Secret)).ComputeTotp(DateTime.UtcNow);
+        var againCode = new Totp(Base32Encoding.ToBytes(again.Secret)).ComputeTotp(DateTime.UtcNow);
 
         (await ConfirmAsync(user, user.Password, againCode)).Kind.Should().Be(AuthenticationOutcomeKind.Ok);
     }
@@ -553,7 +549,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
         AssertPlainOutcome(await ConfirmAsync(user, user.Password, abandoned), AuthenticationOutcomeKind.Unauthorized);
 
         var begun = (await EnrolAsync(user, user.Password, reset)).Enrolment.Required();
-        var code = new OtpNet.Totp(Base32Encoding.ToBytes(begun.Secret)).ComputeTotp(DateTime.UtcNow);
+        var code = new Totp(Base32Encoding.ToBytes(begun.Secret)).ComputeTotp(DateTime.UtcNow);
 
         (await ConfirmAsync(user, user.Password, code)).Kind.Should().Be(AuthenticationOutcomeKind.Ok);
         (await StateAsync(user)).Required().EnrolledDate.Should().NotBeNull();
@@ -574,7 +570,7 @@ public sealed class AuthenticationTotpTests(DatabaseFixture fx) : Authentication
         state.LastAcceptedStep.Should().BeNull();
 
         var begun = (await EnrolAsync(user, user.Password, reset)).Enrolment.Required();
-        var code = new OtpNet.Totp(Base32Encoding.ToBytes(begun.Secret)).ComputeTotp(DateTime.UtcNow);
+        var code = new Totp(Base32Encoding.ToBytes(begun.Secret)).ComputeTotp(DateTime.UtcNow);
 
         (await ConfirmAsync(user, user.Password, code)).Kind.Should().Be(AuthenticationOutcomeKind.Ok);
     }

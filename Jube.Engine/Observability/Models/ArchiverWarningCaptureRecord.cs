@@ -12,7 +12,6 @@
  */
 
 using Jube.Dto.Options;
-using Jube.Data.Repository.Models;
 using System;
 
 // ReSharper disable ClassNeverInstantiated.Global

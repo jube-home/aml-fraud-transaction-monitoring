@@ -13,7 +13,6 @@
 
 namespace Jube.Test
 {
-    using System;
     using System.IO;
     using System.Reflection;
 
@@ -22,7 +21,7 @@ namespace Jube.Test
         public static string ReadFileContents(string filePath)
         {
             return File.ReadAllText(Path.Combine(
-                GetParentDirectory(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, 4) ?? String.Empty,
+                GetParentDirectory(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, 4) ?? string.Empty,
                 $"Jube.Tests/{filePath}"));
         }
 
@@ -30,7 +29,7 @@ namespace Jube.Test
         {
             while (true)
             {
-                if (String.IsNullOrEmpty(path) || parentCount < 1)
+                if (string.IsNullOrEmpty(path) || parentCount < 1)
                 {
                     return path;
                 }

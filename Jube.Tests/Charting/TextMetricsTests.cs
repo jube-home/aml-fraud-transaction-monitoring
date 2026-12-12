@@ -39,7 +39,7 @@ namespace Jube.Test.Charting
         [Fact]
         public void TruncationAddsAnEllipsisAndRespectsTheWidth()
         {
-            var text = "The quick brown fox jumps over the lazy dog";
+            const string text = "The quick brown fox jumps over the lazy dog";
             var truncated = TextMetrics.Truncate(text, 80, 12);
             truncated.Should().EndWith("…");
             TextMetrics.Width(truncated, 12).Should().BeLessOrEqualTo(80.01);

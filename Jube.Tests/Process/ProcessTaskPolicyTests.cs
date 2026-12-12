@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Helpers;
@@ -30,9 +29,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Xunit;
 using ConflictException = Jube.Service.Exceptions.Repository.Process.ConflictException;
 using ForbiddenException = Jube.Service.Exceptions.Repository.Process.ForbiddenException;
@@ -358,7 +354,7 @@ namespace Jube.Test.Process
 
         private void AddTask(string id, string key, string role, GovernedDecisionWorld world, DateTimeOffset? created = null)
         {
-            engine.Tasks.Add((new Jube.Process.Abstractions.Models.ProcessTask(id, "Review the request", null, key,
+            engine.Tasks.Add((new ProcessTask(id, "Review the request", null, key,
                 "engine-1", new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
                 created ?? DateTimeOffset.UtcNow), role));
         }

@@ -17,14 +17,8 @@ using Jube.Validations.Repository.SanctionExemption;
 using FluentValidation.Results;
 using Jube.Resources;
 using Microsoft.Extensions.Localization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Data.Query.GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -35,8 +29,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using LinqToDB;
-using LinqToDB.Async;
 using UserNotificationPoco = Jube.Data.Poco.UserNotification;
 
 namespace Jube.Service.Repository.SanctionExemption

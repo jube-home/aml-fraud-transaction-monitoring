@@ -18,7 +18,6 @@
 
 namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
 {
-    using System;
     using System.Collections.Generic;
 
     public class GetCaseChecklistSlaFactsQueryDto

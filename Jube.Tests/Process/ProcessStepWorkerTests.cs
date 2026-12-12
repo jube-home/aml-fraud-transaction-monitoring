@@ -23,7 +23,6 @@ using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Process;
 using Jube.Process.Abstractions;
-using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process;
 using Jube.Service.Process.Models;

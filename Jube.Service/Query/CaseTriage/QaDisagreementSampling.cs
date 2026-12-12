@@ -15,8 +15,6 @@ using System.Globalization;
 using Jube.CaseRisk;
 using Jube.Data.Context;
 using Jube.Data.Repository;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Service.Query.CaseTriage
 {

@@ -11,11 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using FluentAssertions;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Reasoning.Models;
-using Microsoft.Extensions.AI;
 using OpenAI.Chat;
 using Xunit;
 

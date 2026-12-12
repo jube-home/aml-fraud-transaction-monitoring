@@ -20,7 +20,6 @@ namespace Jube.Data.Query.GetEntityAnalysisPotentialMultiPartStringNamesQuery
     using System.Threading.Tasks;
     using Context;
     using Helpers;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetEntityAnalysisPotentialMultiPartStringNamesQuery

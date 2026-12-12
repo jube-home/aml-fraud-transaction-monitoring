@@ -62,7 +62,7 @@ namespace Jube.Charting.Charts
             }
 
             var n = stages.Count;
-            var gap = 4.0;
+            const double gap = 4.0;
             var height = (plot.Height - gap * (n - 1)) / n;
             var maxWidth = Math.Min(plot.Width, 720);
             var cx = plot.CenterX;

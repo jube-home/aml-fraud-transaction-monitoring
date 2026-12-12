@@ -20,9 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Reporting;
 using Jube.Data.Reporting.Check;
 using Jube.Data.Reporting.Models;
-using Jube.Data.Repository;
 using Jube.Data.Repository.Exceptions;
-using LinqToDB;
 using LinqToDB.Async;
 using log4net;
 

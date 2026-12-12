@@ -38,7 +38,7 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void IfIncludesTheElementOnlyWhenTheValueIsPresentAndTrue()
         {
-            var body = "<a jr:if=\"flag\" jr:value=\"x\"/><b jr:if=\"missing\">no</b><c jr:if=\"off\">no</c>";
+            const string body = "<a jr:if=\"flag\" jr:value=\"x\"/><b jr:if=\"missing\">no</b><c jr:if=\"off\">no</c>";
 
             var (xml, issues) = Run(body, "{\"flag\":true,\"x\":\"1\",\"off\":false}");
 
@@ -49,7 +49,7 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void DefaultFillsAnEmptyValueAndKeepEmptyKeepsTheElement()
         {
-            var body = "<a jr:value=\"missing\" jr:default=\"N/A\"/><b jr:value=\"missing\" jr:keep-empty=\"true\"/>";
+            const string body = "<a jr:value=\"missing\" jr:default=\"N/A\"/><b jr:value=\"missing\" jr:keep-empty=\"true\"/>";
 
             var (xml, _) = Run(body, "{}");
 
@@ -67,7 +67,7 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void EachRepeatsPerItemWithRelativeAndRootPaths()
         {
-            var body = "<row jr:each=\"rows\" jr:attributes=\"id=id;owner=$.owner\"><v jr:value=\"n\"/></row>";
+            const string body = "<row jr:each=\"rows\" jr:attributes=\"id=id;owner=$.owner\"><v jr:value=\"n\"/></row>";
 
             var (xml, issues) = Run(body, "{\"owner\":\"O\",\"rows\":[{\"id\":1,\"n\":\"a\"},{\"id\":2,\"n\":\"b\"}]}");
 
@@ -79,7 +79,7 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void IndexedPathsAndFormatsWork()
         {
-            var body = "<a jr:value=\"list[1].t|trim|upper|truncate:3\"/><n jr:value=\"amt|number:0.0\"/>";
+            const string body = "<a jr:value=\"list[1].t|trim|upper|truncate:3\"/><n jr:value=\"amt|number:0.0\"/>";
 
             var (xml, _) = Run(body, "{\"list\":[{\"t\":\"zz\"},{\"t\":\"  hello \"}],\"amt\":2.25}");
 

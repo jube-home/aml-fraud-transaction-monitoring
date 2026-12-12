@@ -23,8 +23,6 @@ namespace Jube.Data.Repository
     using LinqToDB;
     using LinqToDB.Async;
     using Poco;
-    using Query.GetCaseNarrativeCandidatesQuery;
-    using Jube.Data.Helpers;
 
     public class CaseAgentRunRepository(DbContext dbContext)
     {

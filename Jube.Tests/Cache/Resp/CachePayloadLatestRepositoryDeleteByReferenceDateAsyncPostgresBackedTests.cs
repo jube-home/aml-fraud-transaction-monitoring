@@ -82,7 +82,7 @@ namespace Jube.Test.Cache.Resp
 
             var fake = new FakeHybridResilientRespDatabase();
             var repository = new CachePayloadLatestRepository(ConnectionString, fake, TestLog.NoOp);
-            var tenant = 1;
+            const int tenant = 1;
             var model = Guid.NewGuid();
 
             var referenceDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);

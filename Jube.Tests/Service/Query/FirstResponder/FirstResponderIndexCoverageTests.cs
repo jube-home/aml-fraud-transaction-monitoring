@@ -19,7 +19,6 @@ using Jube.Data.Query.GetFirstResponderLastSampleDateQuery.Models;
 using Jube.Service.Query.FirstResponder;
 using Jube.Service.Query.FirstResponder.Sources;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB.Async;
 using LinqToDB.Data;
 using Xunit;
 

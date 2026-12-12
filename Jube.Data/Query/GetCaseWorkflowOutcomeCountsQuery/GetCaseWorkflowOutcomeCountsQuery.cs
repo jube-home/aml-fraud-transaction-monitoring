@@ -18,7 +18,6 @@ namespace Jube.Data.Query.GetCaseWorkflowOutcomeCountsQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Async;
 
     public class GetCaseWorkflowOutcomeCountsQuery(DbContext dbContext)

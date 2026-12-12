@@ -15,12 +15,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.AskJooby.RunMonitor
 {

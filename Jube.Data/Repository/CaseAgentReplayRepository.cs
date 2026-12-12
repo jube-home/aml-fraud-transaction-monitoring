@@ -22,10 +22,7 @@ namespace Jube.Data.Repository
     using Dto.Options;
     using LinqToDB;
     using LinqToDB.Async;
-    using LinqToDB.Data;
     using Poco;
-    using Query.ArchiveKeyLookup;
-    using Jube.Data.Repository.Models;
 
     public class CaseAgentReplayRepository(DbContext dbContext, int? tenantRegistryId = null)
     {

@@ -24,8 +24,6 @@ using Jube.Service.Query.CaseKeyJournal.Models;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 using Microsoft.Extensions.Localization;
 using SearchNotFound = Jube.Service.Exceptions.Query.CaseSearch.NotFoundException;

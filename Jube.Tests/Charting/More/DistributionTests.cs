@@ -82,7 +82,7 @@ namespace Jube.Test.Charting.More
                 .ToArray();
 
             var estimate = DensityMath.Estimate(big, 2, 64);
-            var index = 32;
+            const int index = 32;
             var x = estimate.Grid[index];
 
             var exact = big.Sum(v => Math.Exp(-0.5 * Math.Pow((x - v) / 2, 2)) / Math.Sqrt(2 * Math.PI)) /

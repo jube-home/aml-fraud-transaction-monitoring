@@ -20,7 +20,6 @@ using Jube.AskJooby.Compaction;
 using Jube.AskJooby.History;
 using Jube.AskJooby.Memory;
 using Jube.AskJooby.Observability;
-using Jube.AskJooby.Rag;
 using Jube.AskJooby.Rag.Models;
 using Jube.AskJooby.Security;
 using Jube.AskJooby.Security.Interfaces;

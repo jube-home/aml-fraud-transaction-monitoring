@@ -12,9 +12,6 @@
  */
 
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark

@@ -19,8 +19,6 @@ using System.Threading.Tasks;
 using Jube.Process.Abstractions.Exceptions;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.Process
 {

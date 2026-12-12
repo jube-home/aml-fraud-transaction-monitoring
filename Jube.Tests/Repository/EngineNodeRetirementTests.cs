@@ -16,6 +16,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
+using Jube.Data.Query.GetModelIntegrityInputsQuery;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -79,7 +80,7 @@ namespace Jube.Test.Repository
             await EngineNodeRetirement.RetireAsync(fx.ConnectionString, TestLog.NoOp, stopped);
 
             await using var dbContext = fx.GetDbContext();
-            var inputs = await new Jube.Data.Query.GetModelIntegrityInputsQuery(dbContext, tenantRegistryId)
+            var inputs = await new GetModelIntegrityInputsQuery(dbContext, tenantRegistryId)
                 .ExecuteAsync(0);
 
             inputs.Nodes.Should().NotContain(n => n.Instance == stopped);

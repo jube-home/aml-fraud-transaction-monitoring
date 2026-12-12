@@ -18,9 +18,6 @@ using Jube.Data.Query.AcquireTransactionAdvisoryLockQuery;
 using Jube.Data.Query.GetCaseChecklistSlaBreachCandidatesQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
-using LinqToDB;
-using LinqToDB.Async;
-using LinqToDB.Data;
 using log4net;
 using CaseRow = Jube.Data.Poco.Case;
 

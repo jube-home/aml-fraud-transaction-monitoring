@@ -10,14 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.AskJooby.Settings;
 using Jube.AskJooby.Settings.Interfaces;
-using LinqToDB;
-using LinqToDB.Async;
-using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 
 namespace Jube.Test.Service.Query.CaseNarrative
 {

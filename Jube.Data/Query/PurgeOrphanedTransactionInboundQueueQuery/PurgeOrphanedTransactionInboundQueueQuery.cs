@@ -14,8 +14,6 @@
 using Jube.Data.Context;
 using Jube.Data.Query.Models;
 using LinqToDB.Data;
-using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 

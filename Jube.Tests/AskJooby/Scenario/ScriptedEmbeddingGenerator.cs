@@ -77,7 +77,7 @@ namespace Jube.Test.AskJooby.Scenario
                 var axis = RoutingRules.All.ToList().FindIndex(r => r.AgentType == agent);
 
                 vector[axis] = (float)ask.Score;
-                vector[OrthogonalAxis] = (float)Math.Sqrt(1 - (ask.Score * ask.Score));
+                vector[OrthogonalAxis] = (float)Math.Sqrt(1 - ask.Score * ask.Score);
             }
             else if (exemplarAxes.TryGetValue(text, out var exemplarAxis))
             {

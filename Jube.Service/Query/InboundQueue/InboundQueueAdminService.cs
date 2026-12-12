@@ -20,7 +20,6 @@ using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;
 using log4net;
-using LinqToDB.Async;
 using CaseExceptions = Jube.Service.Exceptions.Repository.Case;
 using Jube.Data.Query.GetTransactionInboundQueueDepthQuery;
 using Jube.Data.Query.GetDeadTransactionInboundQueueQuery;

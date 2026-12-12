@@ -12,12 +12,10 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Observability;
-using Jube.AskJooby.Observability.Interfaces;
 using Microsoft.Extensions.AI;
 using Xunit;
 

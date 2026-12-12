@@ -104,7 +104,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 Guid = Guid.NewGuid(),
                 Active = 1,
                 Locked = 0,
-                Deleted = 0,
+                Deleted = 0
             }).ConfigureAwait(false);
 
             createdModelIds.Add(saved.Id);
@@ -126,7 +126,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 EnableVisualisation = 0,
                 Version = 1,
                 CreatedUser = createdUser,
-                CreatedDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
             }).ConfigureAwait(false);
 
             createdWorkflowIds.Add(workflowId);
@@ -148,7 +148,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -164,7 +164,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 RoleRegistryGuid = roleRegistryGuid,
                 CreatedUser = userName,
                 CreatedDate = DateTime.UtcNow,
-                Deleted = 0,
+                Deleted = 0
             });
         }
 
@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
             Locked = false,
             Html = "<div>Case Workflow Form</div>",
             EnableHttpEndpoint = false,
-            EnableNotification = false,
+            EnableNotification = false
         };
 
         [Theory]
@@ -508,7 +508,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowForm
                 TenantRegistryId = 1,
                 CreatedUser = fx.Seed.UserWithPermission,
                 CreatedDate = DateTime.UtcNow,
-                ExportGuid = Guid.NewGuid(),
+                ExportGuid = Guid.NewGuid()
             });
 
             await dbContext.CaseWorkflowForm.Where(w => w.Id == created.Id)

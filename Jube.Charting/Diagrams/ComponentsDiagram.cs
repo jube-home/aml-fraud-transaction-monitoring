@@ -157,14 +157,14 @@ namespace Jube.Charting.Diagrams
             }
 
             var scW = Math.Clamp(count * 34 + 70, 260, 460);
-            var scH = 260.0;
+            const double scH = 260.0;
             var labelW = Math.Min(TextMetrics.MaxWidth(features.Select(f => s.Features[f]), 11), 160);
             var cw = count > 8 ? 34.0 : 46.0;
-            var ch = 22.0;
-            var header = 46.0;
+            const double ch = 22.0;
+            const double header = 46.0;
             var heatW = labelW + 10 + count * cw;
             var heatH = header + features.Count * ch;
-            var gap = 28.0;
+            const double gap = 28.0;
             var contentW = scW + gap + heatW;
             var contentH = Math.Max(scH, heatH) + 30;
             var maxAbs = Math.Max(comps.Max(c => features.Max(f => Math.Abs(c.Loadings[f]))), 1e-12);
@@ -195,9 +195,9 @@ namespace Jube.Charting.Diagrams
                 var w = scene.W;
                 scene.OpenGroup(fit.X0, fit.Y0);
                 w.Element("text", "Explained variance", ("class", "ph"), ("x", "0"), ("y", "12"));
-                var left = 40.0;
+                const double left = 40.0;
                 var right = scW - 6.0;
-                var top = 30.0;
+                const double top = 30.0;
                 var baseline = scH - 34;
                 var ys = new LinearScale(0, 100, baseline, top);
 
@@ -387,11 +387,11 @@ namespace Jube.Charting.Diagrams
 
             var n = clusters.Length;
             var cw = features.Count <= 8 ? 50.0 : features.Count <= 14 ? 38.0 : 30.0;
-            var ch = 26.0;
+            const double ch = 26.0;
             var labelW = Math.Min(TextMetrics.MaxWidth(clusters.Select(c => c.Name), 12), 150);
             var colLabelW = Math.Min(TextMetrics.MaxWidth(features.Select(f => s.Features[f]), 10.5), 120);
             var header = colLabelW * 0.72 + 14;
-            var barW = 130.0;
+            const double barW = 130.0;
             var total = clusters.Sum(c => c.Size);
             var maxSize = Math.Max(clusters.Max(c => c.Size), 1e-12);
             var gridW = features.Count * cw;

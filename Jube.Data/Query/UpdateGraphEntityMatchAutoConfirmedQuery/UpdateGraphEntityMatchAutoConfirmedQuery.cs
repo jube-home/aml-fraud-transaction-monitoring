@@ -16,7 +16,6 @@ namespace Jube.Data.Query.UpdateGraphEntityMatchAutoConfirmedQuery
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
-    using LinqToDB;
     using LinqToDB.Data;
 
     public class UpdateGraphEntityMatchAutoConfirmedQuery(DbContext dbContext)

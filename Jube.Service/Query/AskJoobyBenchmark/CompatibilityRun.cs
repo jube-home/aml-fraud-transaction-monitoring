@@ -12,11 +12,6 @@
  */
 
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.AskJooby.Reasoning.Models;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.PlatformHold;
@@ -25,7 +20,6 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
-using Jube.Service.Query.AskJoobyBenchmark.Probes;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Interfaces;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 using Microsoft.Extensions.AI;

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using FluentAssertions;
 using Jube.AskJooby.Drift;
 using Jube.AskJooby.Planning.Models;

@@ -12,9 +12,6 @@
  */
 
 
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using log4net;
 
 namespace Jube.Service.Query.JobCancellation

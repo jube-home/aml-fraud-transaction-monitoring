@@ -13,12 +13,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Helpers.Interfaces;
-using LinqToDB;
-using LinqToDB.Async;
 
 namespace Jube.Test.Service.Repository.Erasure.Models
 {

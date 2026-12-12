@@ -15,7 +15,6 @@ using Jube.Data.Security.Models;
 
 namespace Jube.Data.Security
 {
-    using System;
     using System.Data.Common;
     using System.Threading.Tasks;
     using Context;

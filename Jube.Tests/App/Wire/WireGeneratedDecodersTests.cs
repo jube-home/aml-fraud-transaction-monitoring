@@ -18,7 +18,6 @@ using FluentAssertions;
 using Jube.App.Wire;
 using Jube.App.Wire.Models;
 using Jube.Dto.Query.WireSchema;
-using MessagePack;
 using Xunit;
 using Jube.Test.App.Wire.Models;
 
@@ -101,7 +100,7 @@ namespace Jube.Test.App.Wire
         public void ListsMapsRowGridsAndNestedListsAreComposedAndPlainMembersAreReadDirectly()
         {
             var text = WireTypeScriptGenerator.Files(Synthetic())[WireTypeScriptGenerator.DecodersFile];
-            var field = "d_Jube_Dto_Query_WireSchema_WireFieldDto";
+            const string field = "d_Jube_Dto_Query_WireSchema_WireFieldDto";
 
             text.Should().Contain($"fields: ((v) => many(v, {field}))(a[0] ?? null),");
             text.Should().Contain($"byName: ((v) => dict(v, {field}))(a[1] ?? null),");

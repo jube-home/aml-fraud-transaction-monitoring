@@ -10,9 +10,6 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Jube.Charting.Diagrams.Icons.Models;
 
 namespace Jube.Charting.Diagrams.Icons

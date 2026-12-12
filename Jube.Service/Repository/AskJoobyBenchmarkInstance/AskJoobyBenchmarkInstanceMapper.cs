@@ -12,9 +12,7 @@
  */
 
 
-using System.Linq;
 using Jube.Data.Poco;
-using Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery.Models;
 using Jube.Data.Query.GetAskJoobyBenchmarkSummaryQuery.Models;
 using Jube.Dto.Repository.AskJoobyBenchmarkInstance;
 using Jube.Service.Query.AskJoobyBenchmark;

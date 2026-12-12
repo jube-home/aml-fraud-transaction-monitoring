@@ -19,7 +19,6 @@
 namespace Jube.Data.Query.GetCaseAnalyticsFactsQuery
 {
     using System;
-    using System.Collections.Generic;
 
     public class GetCaseAnalyticsFactsQueryRowDto
     {

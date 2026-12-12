@@ -200,7 +200,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void LabelledTrainingCalibratesWhenBothClassesFallInTheValidationSplitAndUnlabelledDoesNot()
         {
             var random = new Random(41);
-            var n = 4000;
+            const int n = 4000;
             var rows = new double[n][];
             var labels = new int[n];
 
@@ -234,7 +234,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void ALargerDistanceCalibratesToAHigherOrEqualProbability()
         {
             var random = new Random(53);
-            var n = 4000;
+            const int n = 4000;
             var rows = new double[n][];
             var labels = new int[n];
 

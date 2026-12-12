@@ -166,7 +166,7 @@ namespace Jube.Test.Process
                     .Set(s => s.Locked, (byte?)1).Set(s => s.LockedUser, world.Colleague).UpdateAsync();
             }
 
-            (await Record.ExceptionAsync(async () => await (await (ServiceAsync(world.Requester))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)
 ).CreatePendingAsync(Create(world, CaseDecisionKind.Close, "{}"))))
                 .Should().BeOfType<ConflictException>();
         }
@@ -178,7 +178,7 @@ namespace Jube.Test.Process
             var requester = await ServiceAsync(world.Requester);
             var created = await requester.CreatePendingAsync(Create(world, CaseDecisionKind.StatusMove, "{\"to\":\"Review\"}"));
 
-            (await Record.ExceptionAsync(async () => await (await (ServiceAsync(world.Colleague))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Colleague)
 ).WithdrawAsync(new CaseDecisionRequestWithdrawDto { Id = created.Id })))
                 .Should().BeOfType<ForbiddenException>();
 

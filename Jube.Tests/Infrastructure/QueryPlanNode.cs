@@ -11,9 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Text.Json;
-using Npgsql;
 
 namespace Jube.Test.Infrastructure
 {

@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Jube.CaseRisk.Journal;
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.Test.CaseRisk.Journal

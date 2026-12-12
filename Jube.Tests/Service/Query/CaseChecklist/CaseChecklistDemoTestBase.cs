@@ -52,7 +52,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             new Dictionary<string, string>
             {
                 ["ConnectionString"] = Connection(),
-                ["ReportConnectionString"] = Connection(),
+                ["ReportConnectionString"] = Connection()
             });
 
         private static readonly EngineJsonSerializationHelper jsonSerializationHelper = new();
@@ -97,7 +97,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             {
                 ["ConnectionString"] = Connection(),
                 ["ReportConnectionString"] = Connection(),
-                [key] = value,
+                [key] = value
             });
         }
 
@@ -145,7 +145,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 LockedDate = lockedUser == null ? null : Start,
                 ClosedStatusId = closedStatusId,
                 Rating = 0,
-                LastClosedStatus = 0,
+                LastClosedStatus = 0
             });
             caseIds.Add(id);
 

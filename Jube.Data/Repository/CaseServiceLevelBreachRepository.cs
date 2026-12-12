@@ -14,15 +14,12 @@
 namespace Jube.Data.Repository
 {
     using System;
-    using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
     using Context;
     using LinqToDB;
-    using LinqToDB.Data;
     using Npgsql;
     using Poco;
-    using Jube.Data.Repository.Models;
 
     public class CaseServiceLevelBreachRepository(DbContext dbContext)
     {

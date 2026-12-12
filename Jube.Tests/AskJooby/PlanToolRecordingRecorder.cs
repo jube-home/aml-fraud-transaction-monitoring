@@ -9,10 +9,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
-using System.Text.Json;
-using System.Threading.Channels;
 using System.Threading.Tasks;
 using Jube.AskJooby.Observability.Interfaces;
 

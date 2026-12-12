@@ -31,7 +31,7 @@ namespace Jube.Test.AdvancedAnalytics.Engine
     [Trait("Category", "Unit")]
     public sealed class AdvancedAnalyticsVariableTransformationRecallTests
     {
-        private static Context NewContext(params Jube.Engine.AdvancedAnalytics.Models.AdvancedAnalyticsModel[] models)
+        private static Context NewContext(params AdvancedAnalyticsModel[] models)
         {
             var entityAnalysisModel = new EntityAnalysisModel();
             entityAnalysisModel.PublishSnapshot(new ModelSnapshot { AdvancedAnalyticsModels = models });

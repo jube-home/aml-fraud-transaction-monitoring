@@ -80,7 +80,7 @@ namespace Jube.LoadTest
         {
             var trimmed = cpuPerc.TrimEnd('%').Trim();
 
-            return Double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            return double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
                 ? value
                 : 0;
         }
@@ -91,7 +91,7 @@ namespace Jube.LoadTest
             var match = MemUnitRegex.Match(usedPart);
 
             if (!match.Success ||
-                !Double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture,
+                !double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture,
                     out var value))
             {
                 return 0;

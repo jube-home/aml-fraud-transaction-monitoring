@@ -11,10 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Threading;
 using Accord.Neuro;
-using Accord.Neuro.ActivationFunctions;
 
 namespace Jube.Test.Exhaustive.Models
 {

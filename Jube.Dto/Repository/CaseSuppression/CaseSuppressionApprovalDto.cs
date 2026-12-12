@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using System;
 using MessagePack;
 
 // ReSharper disable ClassNeverInstantiated.Global

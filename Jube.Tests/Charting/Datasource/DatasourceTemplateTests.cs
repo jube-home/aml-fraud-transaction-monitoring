@@ -416,7 +416,7 @@ namespace Jube.Test.Charting.Datasource
         public void StopsALoopOverLoopThatWouldRunForever()
         {
             var rows = Enumerable.Range(0, 400).Select(i => new object?[] { "r" + i, 1.0, 1 }).ToArray();
-            var template = "<p v-for=\"a in rows\"><i v-for=\"b in rows\">x</i></p>";
+            const string template = "<p v-for=\"a in rows\"><i v-for=\"b in rows\">x</i></p>";
 
             var act = () => DatasourceTemplate.Render(template, Frame(rows), false);
 
@@ -427,7 +427,7 @@ namespace Jube.Test.Charting.Datasource
         public void StopsOutputOverTheLimit()
         {
             var rows = Enumerable.Range(0, 2000).Select(_ => new object?[] { new string('z', 700), 1.0, 1 }).ToArray();
-            var template = "<p v-for=\"r in rows\">[@ r.region @]</p>";
+            const string template = "<p v-for=\"r in rows\">[@ r.region @]</p>";
 
             var act = () => DatasourceTemplate.Render(template, Frame(rows), false);
 

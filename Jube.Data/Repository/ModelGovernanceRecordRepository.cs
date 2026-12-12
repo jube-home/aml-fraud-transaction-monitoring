@@ -21,7 +21,6 @@ namespace Jube.Data.Repository
     using Context;
     using LinqToDB;
     using LinqToDB.Async;
-    using LinqToDB.Data;
     using Npgsql;
     using Poco;
 

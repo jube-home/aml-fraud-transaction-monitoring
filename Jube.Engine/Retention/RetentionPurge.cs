@@ -19,7 +19,6 @@ namespace Jube.Engine.Retention
     using System.Threading;
     using System.Threading.Tasks;
     using Data.Context;
-    using Data.Repository;
     using Jube.Data.Query.CountRetentionEligibleArchiveQuery;
     using Jube.Data.Query.PurgeRetentionEligibleArchiveQuery;
     using Jube.Data.Query.CountExpiredAskJoobyRowsQuery;
