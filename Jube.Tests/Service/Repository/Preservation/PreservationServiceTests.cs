@@ -93,7 +93,7 @@ namespace Jube.Test.Service.Repository.Preservation
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var ownPrefix = $"{DatabaseFixture.Prefix}Pr";
+            const string ownPrefix = $"{DatabaseFixture.Prefix}Pr";
 
             var tenantIds = createdTenantRegistryIds
                 .Concat(await dbContext.TenantRegistry.Where(w => w.Name != null && w.Name.StartsWith(ownPrefix))
@@ -1291,7 +1291,8 @@ namespace Jube.Test.Service.Repository.Preservation
         }
 
         [Fact]
-        public async Task RolesImportedFromAnotherTenantOfTheSameInstallationAreRekeyedAndTheTenantsUsersAreOrphanedAsync()
+        public async Task
+            RolesImportedFromAnotherTenantOfTheSameInstallationAreRekeyedAndTheTenantsUsersAreOrphanedAsync()
         {
             var source = await CreateTenantAsync("RtRS");
             var target = await CreateTenantAsync("RtRT");
@@ -1355,8 +1356,11 @@ namespace Jube.Test.Service.Repository.Preservation
                 await dbContext.TenantRegistry.Where(w => w.Id == tenant.Id)
                     .Set(s => s.Landlord, (byte)1).UpdateAsync();
 
-                every = [.. (await new PermissionSpecificationRepository(dbContext).GetAsync())
-                    .Select(s => s.Id).OrderBy(o => o)];
+                every =
+                [
+                    .. (await new PermissionSpecificationRepository(dbContext).GetAsync())
+                    .Select(s => s.Id).OrderBy(o => o)
+                ];
             }
 
             await ImportAsync(tenant, await ExportAsync(tenant, FullOptions()));
@@ -1445,7 +1449,7 @@ namespace Jube.Test.Service.Repository.Preservation
                 .Select(s => s.Guid).SingleAsync();
 
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelList>().CountAsync(w =>
-                w.EntityAnalysisModelGuid == modelGuid && w.Name == seeded.ListName && (w.Deleted ?? 0) == 0))
+                    w.EntityAnalysisModelGuid == modelGuid && w.Name == seeded.ListName && (w.Deleted ?? 0) == 0))
                 .Should().Be(1);
 
             (await dbContext.GetTable<Data.Poco.EntityAnalysisModelDictionary>().CountAsync(w =>
@@ -1768,7 +1772,8 @@ namespace Jube.Test.Service.Repository.Preservation
 
                 (await dbContext.VisualisationRegistry.CountAsync(w =>
                         w.TenantRegistryId == tenant.Id && w.Guid == guid && (w.Deleted ?? 0) == 0))
-                    .Should().Be(1, $"a visualisation already in the importing tenant keeps its guid {guid}; the tenant holds: {held}");
+                    .Should().Be(1,
+                        $"a visualisation already in the importing tenant keeps its guid {guid}; the tenant holds: {held}");
             }
             finally
             {
@@ -2037,7 +2042,8 @@ namespace Jube.Test.Service.Repository.Preservation
         }
 
         [Fact]
-        public async Task ASnapshotRestoreWhoseSafetySnapshotCannotBeTakenIsRefusedWithItsOwnSentenceAndChangesNothingAsync()
+        public async Task
+            ASnapshotRestoreWhoseSafetySnapshotCannotBeTakenIsRefusedWithItsOwnSentenceAndChangesNothingAsync()
         {
             var tenant = await CreateTenantAsync("NoSafeR");
             var seeded = await SeedTenantAsync(tenant, "NoSafeR");
@@ -2595,8 +2601,9 @@ namespace Jube.Test.Service.Repository.Preservation
 
             await using var exact = new MemoryStream(bytes);
 
-            await service.WithLimits(PreservationLimits.Default with { MaximumPackageBytes = bytes.Length }).ImportAsync(
-                [new PreservationImportFileDto { FileName = "x.jemp", Content = exact }], Password);
+            await service.WithLimits(PreservationLimits.Default with { MaximumPackageBytes = bytes.Length })
+                .ImportAsync(
+                    [new PreservationImportFileDto { FileName = "x.jemp", Content = exact }], Password);
 
             (await dbContext.EntityAnalysisModel.CountAsync(w =>
                     w.TenantRegistryId == tenant.Id && w.Name == seeded.ModelName && (w.Deleted ?? 0) == 0))

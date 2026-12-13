@@ -123,7 +123,7 @@ namespace Jube.Test.Infrastructure
 
             var keys = new List<RedisKey>();
 
-            await foreach (var key in server.KeysAsync(Database, Prefix + "*", 250))
+            await foreach (var key in server.KeysAsync(Database, Prefix + "*"))
             {
                 keys.Add(key);
             }
@@ -162,6 +162,9 @@ namespace Jube.Test.Infrastructure
                     var items = await database.ListRangeAsync(key);
 
                     return "list " + string.Join(",", items.Select(B));
+                case RedisType.None:
+                case RedisType.Stream:
+                case RedisType.Unknown:
                 default:
                     return type.ToString();
             }
@@ -180,7 +183,7 @@ namespace Jube.Test.Infrastructure
             var server = multiplexer.GetServers().First(f => f is { IsConnected: true, IsReplica: false });
             var database = multiplexer.GetDatabase(Database);
 
-            await foreach (var key in server.KeysAsync(Database, PrefixRoot + "*", 250))
+            await foreach (var key in server.KeysAsync(Database, PrefixRoot + "*"))
             {
                 await database.KeyDeleteAsync(key);
             }

@@ -657,7 +657,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelOverrideQuery
             values.Should().HaveCount(2,
                 "one value genuinely overridden on two models is two rows, one per model, not a duplicate");
 
-            values.Select(v => v.Name).Should().BeEquivalentTo(new[] { first.Name, second.Name });
+            values.Select(v => v.Name).Should().BeEquivalentTo(first.Name, second.Name);
         }
     }
 }

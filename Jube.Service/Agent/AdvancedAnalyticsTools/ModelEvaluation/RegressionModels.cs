@@ -125,6 +125,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     {
                         Epochs = WholeIn(value, 1, ModelEvaluationLimits.MaximumEpochs, parameter, argumentName)
                     };
+                case HyperParameter.BinCount:
                 default:
                     throw new ArgumentException($"Unsupported hyper-parameter {parameter}.", argumentName);
             }
@@ -161,11 +162,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var list = new List<EvaluationSetting> { new("Family", Family.ToString()) };
 
-            string F(double v)
-            {
-                return LearnerConfig.Format(v);
-            }
-
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (Family)
             {
                 case RegressionFamily.LinearRegression:
@@ -218,7 +215,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     break;
             }
 
-            return list.ToArray();
+            return [.. list];
+
+            string F(double v)
+            {
+                return LearnerConfig.Format(v);
+            }
         }
 
         private static int WholeIn(double value, int minimum, int maximum, HyperParameter parameter, string name)
@@ -273,12 +275,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             for (var i = 0; i < rows.Length; i++)
             {
-                var sum = 0d;
-
-                foreach (var tree in trees)
-                {
-                    sum += tree.Predict(rows[i]);
-                }
+                var sum = trees.Aggregate(0d, (current, tree) => current + tree.Predict(rows[i]));
 
                 result[i] = kind == "gradient boosted trees" ? baseValue + rate * sum : sum / trees.Length;
             }
@@ -324,17 +321,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var n = x.Length;
             var p = x[0].Length;
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (c.Family)
             {
                 case RegressionFamily.DecisionTree:
                 {
                     var options = new CartTree.Options(c.MaxDepth, c.MinLeaf, Math.Max(2, 2 * c.MinLeaf), p);
 
-                    var tree = CartTree.Fit(x, y, null, Enumerable.Range(0, n).ToArray(), options,
+                    var tree = CartTree.Fit(x, y, null, [.. Enumerable.Range(0, n)], options,
                         new Random(ctx.Seed));
 
-                    if (c.Pruning == TreePruning.ReducedError && ctx.ValidationX is { Length: > 0 } &&
-                        ctx.ValidationY != null)
+                    if (c.Pruning == TreePruning.ReducedError &&
+                        ctx is { ValidationX.Length: > 0, ValidationY: not null })
                     {
                         tree.PruneReducedError(ctx.ValidationX, ctx.ValidationY);
                     }
@@ -402,7 +400,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                         }
                     }
 
-                    return new TreeRegressionModel(trees.ToArray(), mean, c.LearningRate, "gradient boosted trees");
+                    return new TreeRegressionModel([.. trees], mean, c.LearningRate, "gradient boosted trees");
                 }
             }
         }

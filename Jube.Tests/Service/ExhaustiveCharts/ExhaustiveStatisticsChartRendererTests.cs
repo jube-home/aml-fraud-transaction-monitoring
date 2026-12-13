@@ -352,13 +352,6 @@ namespace Jube.Test.Service.ExhaustiveCharts
             double[] positive = [9, 10, 11];
             var all = negative.Concat(positive).ToArray();
 
-            static double Sd(double[] v)
-            {
-                var m = v.Average();
-
-                return Math.Sqrt(v.Sum(x => (x - m) * (x - m)) / (v.Length - 1));
-            }
-
             var variable = new ExhaustiveSearchInstanceVariableStatisticsDto
             {
                 Population = Summary(all.Average(), Sd(all), 1, 11, 5),
@@ -372,6 +365,15 @@ namespace Jube.Test.Service.ExhaustiveCharts
             result.Mean.Should().BeApproximately(negative.Average(), 1e-9);
             result.StandardDeviation.Should().BeApproximately(Sd(negative), 1e-9);
             result.Minimum.Should().Be(1);
+
+            return;
+
+            static double Sd(double[] v)
+            {
+                var m = v.Average();
+
+                return Math.Sqrt(v.Sum(x => (x - m) * (x - m)) / (v.Length - 1));
+            }
         }
 
         [Fact]
@@ -419,7 +421,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void HostileNamesAreEscapedAndOutputIsDeterministicAndExternalByDefault()
         {
-            const string name = "<script>alert(1)</script>\"><img src=x onerror=alert(1)>&amp;'</title><svg onload=alert(1)>";
+            const string name =
+                "<script>alert(1)</script>\"><img src=x onerror=alert(1)>&amp;'</title><svg onload=alert(1)>";
             var variable = WithMonteCarlo(Aligned(name));
 
             foreach (var svg in new[]

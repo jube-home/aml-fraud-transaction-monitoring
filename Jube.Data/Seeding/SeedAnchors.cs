@@ -22,9 +22,7 @@ namespace Jube.Data.Seeding
         public const string ExampleModelName = "Detailed Account Financial Transactions";
         public const string ExampleWorkflowName = "Detailed Account Financial Transactions Cases";
 
-        private static readonly string sql = ReadResource("Jube.Data.Seeding.SeedAnchors.sql");
-
-        public static string Sql => sql;
+        public static string Sql { get; } = ReadResource("Jube.Data.Seeding.SeedAnchors.sql");
 
         public static string Key(string seedName)
         {

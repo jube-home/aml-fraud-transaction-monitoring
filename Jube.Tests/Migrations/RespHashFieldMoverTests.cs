@@ -221,6 +221,7 @@ namespace Jube.Test.Migrations
                 var expected = await RespHashSnapshot.SeedAsync(administrator.GetDatabase(), key,
                     RespHashSnapshot.Entries(1500));
 
+                // ReSharper disable once AccessToDisposedClosure
                 var move = () => RespHashFieldMover.Move(limited.GetDatabase(), key);
 
                 move.Should().Throw<RedisServerException>().WithMessage("*NOPERM*");
@@ -260,6 +261,7 @@ namespace Jube.Test.Migrations
             {
                 if (method == at && ++calls == call)
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     proxy.Cut();
                 }
 

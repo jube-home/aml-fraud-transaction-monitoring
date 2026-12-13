@@ -163,7 +163,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The split step must be greater than zero.");
                 }
 
@@ -212,10 +212,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
         private void init(DecisionTree tree)
         {
             // Initial argument checking
-            if (tree == null)
-            {
-                throw new ArgumentNullException("tree");
-            }
+            ArgumentNullException.ThrowIfNull(tree);
 
             Model = tree;
             AttributeUsageCount = new int[tree.NumberOfInputs];
@@ -257,7 +254,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
             if (Model == null)
@@ -288,10 +285,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
 
         private void run(double[][] inputs, int[] outputs, double[] weights)
         {
-            if (weights == null)
-            {
-                weights = Vector.Ones(inputs.Length);
-            }
+            weights ??= Vector.Ones(inputs.Length);
 
             // Initial argument check
             DecisionTreeHelper.CheckArgs(Model, inputs, outputs, weights);
@@ -338,7 +332,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
                         }
                     }
 
-                    thresholds[i] = candidates.ToArray();
+                    thresholds[i] = [.. candidates];
                     candidates.Clear();
                 }
             }
@@ -399,8 +393,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             computeGainRatios(inputs, outputs, weights, entropy, candidates, scores, thresholds, partitions);
 
             // Select the attribute with maximum gain ratio
-            int maxGainIndex;
-            scores.Max(out maxGainIndex);
+            scores.Max(out var maxGainIndex);
             var maxGainPartition = partitions[maxGainIndex];
             var maxGainAttribute = candidates[maxGainIndex];
             var maxGainRange = inputRanges[maxGainAttribute];
@@ -426,9 +419,8 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
         private double computeGainRatio(double[][] input, int[] output, double[] weight, int attributeIndex,
             double entropy, out List<int>[] partitions, out double threshold)
         {
-            List<int> missing;
             var infoGain = computeInfoGain(input, output, weight, attributeIndex, entropy, out partitions,
-                out missing, out threshold);
+                out var missing, out threshold);
             var splitInfo = SplitInformation(output.Length, partitions, missing);
 
             return infoGain == 0 || splitInfo == 0 ? 0 : infoGain / splitInfo;
@@ -460,7 +452,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             var numberOfDistinctValues = valueRange.Length + 1;
             partitions = new List<int>[numberOfDistinctValues];
 
-            missingValues = new List<int>();
+            missingValues = [];
             for (var j = 0; j < input.Length; j++)
             {
                 if (double.IsNaN(input[j][attributeIndex]))
@@ -516,7 +508,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             var t = thresholds[attributeIndex];
             var bestGain = double.NegativeInfinity;
 
-            missingValues = new List<int>();
+            missingValues = [];
             for (var j = 0; j < input.Length; j++)
             {
                 if (double.IsNaN(input[j][attributeIndex]))
@@ -530,7 +522,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             if (t.Length == 0)
             {
                 // Then they all belong to the same partition
-                partitions = new[] { new List<int>(Vector.Range(input.Length)), null };
+                partitions = [[.. Vector.Range(input.Length)], null];
                 threshold = double.NegativeInfinity;
                 return bestGain;
             }
@@ -599,7 +591,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
                         indicesAboveThreshold = null;
                     }
 
-                    partitions = new[] { indicesBelowThreshold, indicesAboveThreshold };
+                    partitions = [indicesBelowThreshold, indicesAboveThreshold];
 
                     indicesBelowThreshold = new List<int>(input.Length);
                     indicesAboveThreshold = new List<int>(input.Length);

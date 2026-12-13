@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using FluentAssertions;
 using Jube.Data.Query.GetCaseNarrativeCandidatesQuery;
@@ -40,11 +41,6 @@ namespace Jube.Test.Service.Query.CaseNarrative
             var status = Guid.NewGuid();
             var candidate = new GetCaseNarrativeCandidatesQueryDto { CaseWorkflowStatusGuid = status };
 
-            GetCaseNarrativeFactsQueryDto Facts() => new()
-            {
-                ArchiveCount = 3, ArchiveMaxId = 40, ActivationCount = 2, NoteCount = 1, NoteMaxId = 9, FindingCount = 0
-            };
-
             var baseline = CaseNarrativeFacts.Hash(candidate, Facts());
             CaseNarrativeFacts.Hash(candidate, Facts()).Should().Be(baseline);
 
@@ -58,6 +54,13 @@ namespace Jube.Test.Service.Query.CaseNarrative
 
             CaseNarrativeFacts.Hash(new GetCaseNarrativeCandidatesQueryDto { CaseWorkflowStatusGuid = Guid.NewGuid() },
                 Facts()).Should().NotBe(baseline);
+
+            return;
+
+            GetCaseNarrativeFactsQueryDto Facts() => new()
+            {
+                ArchiveCount = 3, ArchiveMaxId = 40, ActivationCount = 2, NoteCount = 1, NoteMaxId = 9, FindingCount = 0
+            };
         }
 
         [Fact]

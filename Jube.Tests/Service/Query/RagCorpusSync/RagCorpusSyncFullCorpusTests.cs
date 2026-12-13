@@ -13,6 +13,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -70,18 +71,15 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
                 watch.Stop();
 
-                report.AppendLine($"{name}: {result.Outcome} {result.Failure} in {watch.Elapsed.TotalSeconds:F1} s; " +
-                                  $"files {result.Counters.FileCount}, chunks {result.Counters.ChunkCount}, " +
-                                  $"pending {result.Counters.PendingCount}, inserted {result.Counters.InsertedCount}, " +
-                                  $"updated {result.Counters.UpdatedCount}, removed {result.Counters.RemovedCount}, " +
-                                  $"unchanged {result.Counters.UnchangedCount}");
+                report.AppendLine(CultureInfo.InvariantCulture,
+                    $"{name}: {result.Outcome} {result.Failure} in {watch.Elapsed.TotalSeconds:F1} s; files {result.Counters.FileCount}, chunks {result.Counters.ChunkCount}, pending {result.Counters.PendingCount}, inserted {result.Counters.InsertedCount}, updated {result.Counters.UpdatedCount}, removed {result.Counters.RemovedCount}, unchanged {result.Counters.UnchangedCount}");
 
                 result.Outcome.Should().Be(RagCorpusSyncOutcome.Applied);
 
                 var rows = await scenario.ChunksAsync();
 
                 report.AppendLine($"{name}: live rows {rows.Values.Count(r => r.Deleted == 0)}, " +
-                                  $"with a vector {rows.Values.Count(r => r.Deleted == 0 && r.Embedding != null)}, " +
+                                  $"with a vector {rows.Values.Count(r => r is { Deleted: 0, Embedding: not null })}, " +
                                   $"logically deleted {rows.Values.Count(r => r.Deleted == 1)}");
 
                 rows.Values.Count(r => r.Deleted == 0).Should().Be(result.Counters.ChunkCount);

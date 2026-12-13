@@ -25,6 +25,7 @@ using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseRisk
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class CaseRiskSeeder(DatabaseFixture fx)
     {
         private readonly List<int> caseWorkflowIds = [];
@@ -289,3 +290,4 @@ namespace Jube.Test.CaseRisk
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

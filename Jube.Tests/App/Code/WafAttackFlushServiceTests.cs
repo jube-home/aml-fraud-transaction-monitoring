@@ -64,11 +64,13 @@ namespace Jube.Test.App.Code
 
             try
             {
+                // ReSharper disable once MethodSupportsCancellation
                 (await dbContext.WafAttack.CountAsync(w => w.Route == route)).Should().Be(1,
                     "the loop ends by cancellation, so only a final flush in a finally can write what is still queued");
             }
             finally
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await dbContext.WafAttack.Where(w => w.Route == route).DeleteAsync();
             }
         }

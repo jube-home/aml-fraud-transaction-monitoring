@@ -328,10 +328,10 @@ namespace Accord.Statistics.Models.Markov
         {
             if (symbols <= 0)
             {
-                throw new ArgumentOutOfRangeException("symbols");
+                throw new ArgumentOutOfRangeException(nameof(symbols));
             }
 
-            this.NumberOfSymbols = symbols;
+            NumberOfSymbols = symbols;
 
             double[][] b;
             if (random)
@@ -594,9 +594,9 @@ namespace Accord.Statistics.Models.Markov
                     }
 
                     var sumWeight = double.NegativeInfinity;
-                    for (var i = 0; i < weights.Length; i++)
+                    foreach (var weight in weights)
                     {
-                        sumWeight = Special.LogSum(sumWeight, weights[i]);
+                        sumWeight = Special.LogSum(sumWeight, weight);
                     }
 
                     for (var i = 0; i < weights.Length; i++)
@@ -685,16 +685,13 @@ namespace Accord.Statistics.Models.Markov
         {
             ITopology topology = new Custom(transitions, probabilities, logarithm);
 
-            if (emissions == null)
-            {
-                throw new ArgumentNullException("emissions");
-            }
+            ArgumentNullException.ThrowIfNull(emissions);
 
             if (emissions.GetLength(0) != topology.States)
             {
                 throw new ArgumentException(
                     "The emission matrix should have the same number of rows as the number of states in the model.",
-                    "emissions");
+                    nameof(emissions));
             }
 
 
@@ -741,13 +738,11 @@ namespace Accord.Statistics.Models.Markov
         {
             if (symbols <= 0)
             {
-                throw new ArgumentOutOfRangeException("symbols",
+                throw new ArgumentOutOfRangeException(nameof(symbols),
                     "Number of symbols should be higher than zero.");
             }
 
-            double[,] A;
-            double[] pi;
-            topology.Create(true, out A, out pi);
+            topology.Create(true, out var A, out var pi);
 
             // Initialize B with a uniform discrete distribution
             var B = new GeneralDiscreteDistribution[topology.States];
@@ -826,16 +821,13 @@ namespace Accord.Statistics.Models.Markov
         {
             ITopology topology = new Custom(transitions, probabilities, logarithm);
 
-            if (emissions == null)
-            {
-                throw new ArgumentNullException("emissions");
-            }
+            ArgumentNullException.ThrowIfNull(emissions);
 
             if (emissions.GetLength(0) != topology.States)
             {
                 throw new ArgumentException(
                     "The emission matrix should have the same number of rows as the number of states in the model.",
-                    "emissions");
+                    nameof(emissions));
             }
 
 
@@ -881,13 +873,11 @@ namespace Accord.Statistics.Models.Markov
         {
             if (symbols <= 0)
             {
-                throw new ArgumentOutOfRangeException("symbols",
+                throw new ArgumentOutOfRangeException(nameof(symbols),
                     "Number of symbols should be higher than zero.");
             }
 
-            double[,] A;
-            double[] pi;
-            topology.Create(true, out A, out pi);
+            topology.Create(true, out var A, out var pi);
 
             // Initialize B with a uniform discrete distribution
             var B = new GeneralDiscreteDistribution[topology.States];
@@ -960,7 +950,7 @@ namespace Accord.Statistics.Models.Markov
                                                 + "only contain values higher than or equal to 0 and less than " +
                                                 NumberOfSymbols
                                                 + ". The value at the position " + i + " is " + observations[i] + ".",
-                        "observations", ex);
+                        nameof(observations), ex);
                 }
             }
         }

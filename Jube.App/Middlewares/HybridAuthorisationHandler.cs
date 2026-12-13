@@ -224,12 +224,9 @@ namespace Jube.App.Middlewares
 
         protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
         {
-            if (Request.Path.StartsWithSegments("/api"))
-            {
-                return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden).ExecuteAsync(Context);
-            }
-
-            return base.HandleForbiddenAsync(properties);
+            return Request.Path.StartsWithSegments("/api")
+                ? TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden).ExecuteAsync(Context)
+                : base.HandleForbiddenAsync(properties);
         }
     }
 }

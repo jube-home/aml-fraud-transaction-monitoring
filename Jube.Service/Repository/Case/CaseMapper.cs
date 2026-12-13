@@ -47,7 +47,7 @@ namespace Jube.Service.Repository.Case
             };
 
         public static List<CaseDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseDto caseDto) => new()
         {

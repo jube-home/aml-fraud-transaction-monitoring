@@ -159,6 +159,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 }
 
                 raised = true;
+                // ReSharper disable once AccessToDisposedClosure
                 await MarkStaleAsync(other, caseId);
             });
 

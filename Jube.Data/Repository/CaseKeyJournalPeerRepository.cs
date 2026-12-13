@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Repository
 {
     using System;
@@ -27,16 +26,19 @@ namespace Jube.Data.Repository
 
     public class CaseKeyJournalPeerRepository(DbContext dbContext)
     {
-        public Task<List<CaseKeyJournalPeer>> GetByCaseWorkflowGuidCaseKeySegmentAsync(Guid caseWorkflowGuid, string caseKey, string segment,
+        public Task<List<CaseKeyJournalPeer>> GetByCaseWorkflowGuidCaseKeySegmentAsync(Guid caseWorkflowGuid,
+            string caseKey, string segment,
             CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalPeer
                 .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid && w.CaseKey == caseKey
-                            && (w.Segment ?? "") == (segment ?? "") && w.Deleted == 0)
+                                                                   && (w.Segment ?? "") == (segment ?? "") &&
+                                                                   w.Deleted == 0)
                 .ToListAsync(token);
         }
 
-        public Task<DateTime?> GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(Guid caseWorkflowGuid, string caseKey, CancellationToken token = default)
+        public Task<DateTime?> GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(Guid caseWorkflowGuid, string caseKey,
+            CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalPeer
                 .Where(w => w.CaseWorkflowGuid == caseWorkflowGuid && w.CaseKey == caseKey && w.Deleted == 0)
@@ -58,12 +60,28 @@ namespace Jube.Data.Repository
 
         public async Task UpsertAsync(CaseKeyJournalPeer peer, CancellationToken token = default)
         {
+            if (await UpdateAsync() > 0)
+            {
+                return;
+            }
+
+            try
+            {
+                await dbContext.InsertAsync(peer, token: token);
+            }
+            catch (Exception ex) when (UniqueViolationCheck.Is(ex))
+            {
+                await UpdateAsync();
+            }
+
+            return;
+
             async Task<int> UpdateAsync()
             {
                 return await dbContext.CaseKeyJournalPeer
                     .Where(w => w.CaseWorkflowGuid == peer.CaseWorkflowGuid && w.CaseKey == peer.CaseKey
-                                                                             && w.Field == peer.Field
-                                                                             && w.Segment == peer.Segment)
+                                                                            && w.Field == peer.Field
+                                                                            && w.Segment == peer.Segment)
                     .Set(s => s.KeyCount, peer.KeyCount)
                     .Set(s => s.RowCount, peer.RowCount)
                     .Set(s => s.Median, peer.Median)
@@ -79,20 +97,6 @@ namespace Jube.Data.Repository
                     .Set(s => s.Deleted, (byte)0)
                     .Set(s => s.DeletedDate, (DateTime?)null)
                     .UpdateAsync(token);
-            }
-
-            if (await UpdateAsync() > 0)
-            {
-                return;
-            }
-
-            try
-            {
-                await dbContext.InsertAsync(peer, token: token);
-            }
-            catch (Exception ex) when (UniqueViolationCheck.Is(ex))
-            {
-                await UpdateAsync();
             }
         }
     }

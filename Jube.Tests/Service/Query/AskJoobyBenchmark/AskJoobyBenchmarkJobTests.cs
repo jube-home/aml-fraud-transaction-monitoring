@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +18,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cryptography;
+using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark;
@@ -46,7 +46,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 
         private static readonly BenchmarkLimits limits = new(300, 6000000, 3, 400000, 40, 300, 60, 3, 20, 20, 0.8);
 
-        private static readonly ModelProfileKeyStore keys = new(() => "a-server-secret-of-sufficient-length-0123456789");
+        private static readonly ModelProfileKeyStore
+            keys = new(() => "a-server-secret-of-sufficient-length-0123456789");
 
         private readonly string prefix = $"{DatabaseFixture.Prefix}Jb{Guid.NewGuid():N}"[..26];
         private readonly List<long> instances = [];
@@ -58,7 +59,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             await using var dbContext = fx.GetDbContext();
 
             var profile = await new AskJoobyModelProfileRepository(dbContext, "test").InsertAsync(
-                new Jube.Data.Poco.AskJoobyModelProfile
+                new AskJoobyModelProfile
                 {
                     Name = prefix, Endpoint = "https://models.invalid:8443/v1", Model = "a-model",
                     ThinkingDialectId = 1, ThinkingEffort = 1, MemoryTierId = 3, ThirdParty = 1, Active = 1,
@@ -84,7 +85,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             await using var dbContext = fx.GetDbContext();
 
             var instance = await new AskJoobyBenchmarkInstanceRepository(dbContext).InsertAsync(
-                new Jube.Data.Poco.AskJoobyBenchmarkInstance
+                new AskJoobyBenchmarkInstance
                 {
                     AskJoobyModelProfileId = profileId, KindId = 1, Model = "a-model", EndpointHost = "models.invalid",
                     ThinkingDialectId = 1, Repeats = 1, AreaIds = string.Empty, AskIds = string.Empty, MaxAsks = 1,
@@ -96,7 +97,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             return instance.Id;
         }
 
-        private AskJoobyBenchmarkJob Job(Func<Jube.Data.Poco.AskJoobyBenchmarkInstance, string?, IChatClient>? factory)
+        private AskJoobyBenchmarkJob Job(Func<AskJoobyBenchmarkInstance, string?, IChatClient>? factory)
         {
             var services = new BenchmarkRunServices(fx.ConnectionString, TestLog.NoOp,
                 TestDynamicEnvironment.Create(), localizers, new NullServiceChangeBus(), null, null, limits);
@@ -104,7 +105,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             return new AskJoobyBenchmarkJob(services, keys, factory);
         }
 
-        private async Task<Jube.Data.Poco.AskJoobyBenchmarkInstance> ReloadAsync(long id)
+        private async Task<AskJoobyBenchmarkInstance> ReloadAsync(long id)
         {
             await using var dbContext = fx.GetDbContext();
 

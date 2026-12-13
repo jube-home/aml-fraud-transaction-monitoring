@@ -63,6 +63,7 @@ namespace Jube.CLI.RespOrchestrator
                 () => Settings(options),
                 RespOrchestrator.CreateEtcdGateway,
                 RespTopologyAdminFactory.CreateAsync,
+                // ReSharper disable once AccessToDisposedClosure
                 token => ReconfigureAsync(multiplexer, token),
                 new RespOrchestratorSystemClock(),
                 log);
@@ -107,7 +108,8 @@ namespace Jube.CLI.RespOrchestrator
             var immediately = bool.TryParse(Environment.GetEnvironmentVariable("WriteBeforeFormation"), out var set)
                               && set;
 
-            while (!immediately && orchestrator.CurrentQuorum is not { PrimaryEndpoint: not null, ReplicasAttached: > 0 })
+            while (!immediately && orchestrator.CurrentQuorum is not
+                       { PrimaryEndpoint: not null, ReplicasAttached: > 0 })
             {
                 await Task.Delay(ReadyPollMilliseconds, token).ConfigureAwait(false);
             }

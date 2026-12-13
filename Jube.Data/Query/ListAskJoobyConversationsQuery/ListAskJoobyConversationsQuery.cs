@@ -72,11 +72,14 @@ namespace Jube.Data.Query.ListAskJoobyConversationsQuery
                 parameters.Add(new DataParameter("beforeId", id));
             }
 
-            if (!string.IsNullOrEmpty(textQuery))
+            if (string.IsNullOrEmpty(textQuery))
             {
-                sql += "\n" + Matching;
-                parameters.Add(new DataParameter("textQuery", textQuery));
+                return dbContext.QueryToListAsync<ListAskJoobyConversationsQueryDto>(sql + "\n" + Order, token,
+                    [.. parameters]);
             }
+
+            sql += "\n" + Matching;
+            parameters.Add(new DataParameter("textQuery", textQuery));
 
             return dbContext.QueryToListAsync<ListAskJoobyConversationsQueryDto>(sql + "\n" + Order, token,
                 [.. parameters]);

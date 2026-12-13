@@ -31,8 +31,7 @@ namespace Jube.Test.Process
         public List<(string Id, string Message, int Retries, TimeSpan Timeout)> Failures { get; } = [];
 
         public List<(string Id, string Code, string? Message, IReadOnlyDictionary<string, ProcessVariable>? Variables)>
-            Errors
-        { get; } = [];
+            Errors { get; } = [];
 
         public int CompleteFailuresRemaining { get; set; }
         public int ExtendFailuresRemaining { get; set; }
@@ -98,17 +97,18 @@ namespace Jube.Test.Process
         {
             Interlocked.Increment(ref extensions);
 
-            if (ExtendFailuresRemaining > 0)
+            if (ExtendFailuresRemaining <= 0)
             {
-                ExtendFailuresRemaining--;
-
-                throw new ProcessEngineUnavailableException("down");
+                return Task.FromResult(ExtendResult);
             }
 
-            return Task.FromResult(ExtendResult);
+            ExtendFailuresRemaining--;
+
+            throw new ProcessEngineUnavailableException("down");
         }
 
-        public static ExternalTask NewTask(string id, string topic, string tenantId, string activityId = "Activity_review",
+        public static ExternalTask NewTask(string id, string topic, string tenantId,
+            string activityId = "Activity_review",
             IReadOnlyDictionary<string, ProcessVariable>? variables = null, int? retries = null)
         {
             return new ExternalTask(id, topic, "w", activityId, "ai", "ex", "pi-" + id, "review", "bk", tenantId,

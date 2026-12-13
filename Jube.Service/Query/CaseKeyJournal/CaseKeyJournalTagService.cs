@@ -184,11 +184,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                 }
 
                 var result = await ApplyAsync(modelId, transactions,
-                    (_, current) =>
-                    [
-                        .. current.Where(name => !remove.Contains(name))
-                            .Concat(add.Where(name => !current.Contains(name)))
-                    ], token)
+                        (_, current) =>
+                        [
+                            .. current.Where(name => !remove.Contains(name))
+                                .Concat(add.Where(name => !current.Contains(name)))
+                        ], token)
                     .ConfigureAwait(false);
 
                 op.Rows(result.Current.Length);
@@ -389,12 +389,9 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             var cleaned = (names ?? []).Select(name => name?.Trim() ?? string.Empty).ToList();
 
-            if (cleaned.Any(name => name.Length is 0 or > MaximumNameLength))
-            {
-                throw Invalid("Tag", CaseKeyJournalResources.TagNameInvalid, "TagNameInvalid");
-            }
-
-            return [.. cleaned.Distinct(StringComparer.Ordinal)];
+            return cleaned.Any(name => name.Length is 0 or > MaximumNameLength)
+                ? throw Invalid("Tag", CaseKeyJournalResources.TagNameInvalid, "TagNameInvalid")
+                : [.. cleaned.Distinct(StringComparer.Ordinal)];
         }
 
         private void Validate(int requested, int distinct, List<string> add, List<string> remove)

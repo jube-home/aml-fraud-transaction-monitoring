@@ -52,7 +52,7 @@ namespace Jube.Dto.Repository.ProcessTrigger
     [MessagePackObject]
     public sealed record ProcessTriggerRequestDto(
         [property: Key(0)] [property: Description("The definition key of the process the trigger is for.")]
-        string DefinitionKey,
+        string? DefinitionKey,
         [property: Key(1)] [property: Description("The event to answer, by the identifiers listed for a trigger.")]
         int EventKindId,
         [property: Key(2)]

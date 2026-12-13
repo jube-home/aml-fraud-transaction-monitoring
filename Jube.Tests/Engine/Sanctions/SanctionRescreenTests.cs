@@ -52,11 +52,14 @@ namespace Jube.Test.Engine.Sanctions
             await dbContext.SanctionRescreenHit.Where(w => runIds.Contains(w.RunId)).DeleteAsync();
             await dbContext.SanctionRescreenRun.Where(w => runIds.Contains(w.Id)).DeleteAsync();
             await dbContext.UserNotification.Where(w => w.DedupeKey.StartsWith("sanction-rescreen:")
-                                                        && runIds.Select(r => "sanction-rescreen:" + r).Contains(w.DedupeKey))
+                                                        && runIds.Select(r => "sanction-rescreen:" + r)
+                                                            .Contains(w.DedupeKey))
                 .DeleteAsync();
-            await dbContext.Archive.Where(w => archiveGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.Archive.Where(w => archiveGuids.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.SanctionEntry.Where(w => w.SanctionEntrySourceId != null
-                                                     && sourceIds.Contains(w.SanctionEntrySourceId.Value)).DeleteAsync();
+                                                     && sourceIds.Contains(w.SanctionEntrySourceId.Value))
+                .DeleteAsync();
             await dbContext.SanctionEntrySource.Where(w => sourceIds.Contains(w.Id)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
@@ -71,7 +74,7 @@ namespace Jube.Test.Engine.Sanctions
             return (model.Id, model.TenantRegistryId.GetValueOrDefault());
         }
 
-        private Task ScreenedAsync(DbContext dbContext, int modelId, string name, int daysAgo = 1)
+        private Task<int> ScreenedAsync(DbContext dbContext, int modelId, string name, int daysAgo = 1)
         {
             var guid = Guid.NewGuid();
             archiveGuids.Add(guid);
@@ -86,7 +89,8 @@ namespace Jube.Test.Engine.Sanctions
             });
         }
 
-        private static ConcurrentDictionary<int, SanctionEntry> Entries(params (int Id, string Reference, string[] Words)[] entries)
+        private static ConcurrentDictionary<int, SanctionEntry> Entries(
+            params (int Id, string Reference, string[] Words)[] entries)
         {
             var dictionary = new ConcurrentDictionary<int, SanctionEntry>();
 
@@ -164,8 +168,8 @@ namespace Jube.Test.Engine.Sanctions
 
             second.Hits.Should().Be(0);
             (await dbContext.SanctionRescreenHit.CountAsync(w => w.TenantRegistryId == tenant
-                                                                  && w.SanctionEntryId == 1
-                                                                  && w.ScreenedName == "Ivan Petrov")).Should().Be(1);
+                                                                 && w.SanctionEntryId == 1
+                                                                 && w.ScreenedName == "Ivan Petrov")).Should().Be(1);
         }
 
         [Fact]
@@ -175,7 +179,7 @@ namespace Jube.Test.Engine.Sanctions
             var (modelId, tenant) = await ModelAsync(dbContext);
             await ScreenedAsync(dbContext, modelId, "Ivan Petrov", 90);
 
-            var run = await RunAsync(dbContext, modelId, tenant, Entries((1, "R1", ["ivan", "petrov"])), [1], 30);
+            var run = await RunAsync(dbContext, modelId, tenant, Entries((1, "R1", ["ivan", "petrov"])), [1]);
 
             run.Hits.Should().Be(0);
             run.NamesScreened.Should().Be(0);
@@ -238,7 +242,8 @@ namespace Jube.Test.Engine.Sanctions
 
             run.Hits.Should().Be(2);
             var mine = await dbContext.UserNotification
-                .Where(w => w.DedupeKey == "sanction-rescreen:" + run.Id && w.RecipientUser == fx.Seed.UserWithPermission)
+                .Where(w => w.DedupeKey == "sanction-rescreen:" + run.Id &&
+                            w.RecipientUser == fx.Seed.UserWithPermission)
                 .ToListAsync();
             mine.Should().ContainSingle();
             mine[0].KindId.Should().Be((short)NotificationKind.SanctionRescreenHits);
@@ -260,12 +265,6 @@ namespace Jube.Test.Engine.Sanctions
             sourceIds.Add(sourceId);
             var repository = new SanctionEntryRepository(dbContext);
 
-            Data.Poco.SanctionEntry Row(string hash) => new()
-            {
-                SanctionEntrySourceId = sourceId, SanctionEntryElementValue = "A B", SanctionEntryReference = "X",
-                SanctionEntryHash = hash, CreatedDate = now, Deleted = 0
-            };
-
             var (inserted, insertOutcome) = await repository.UpsertAsync(Row("h1"), 11);
             insertOutcome.Should().Be(SanctionEntryUpsertOutcome.Inserted);
             (await dbContext.SanctionEntry.SingleAsync(w => w.Id == inserted.Id)).LastImportId.Should().Be(11);
@@ -283,6 +282,14 @@ namespace Jube.Test.Engine.Sanctions
             changed.Should().Contain(inserted.Id);
             (await new SanctionEntryRepository(dbContext).GetIdsByLastImportIdAfterAsync(13)).Should()
                 .NotContain(inserted.Id);
+
+            return;
+
+            Data.Poco.SanctionEntry Row(string hash) => new()
+            {
+                SanctionEntrySourceId = sourceId, SanctionEntryElementValue = "A B", SanctionEntryReference = "X",
+                SanctionEntryHash = hash, CreatedDate = now, Deleted = 0
+            };
         }
     }
 }

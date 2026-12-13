@@ -10,8 +10,10 @@
  */
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Planning;
@@ -26,7 +28,7 @@ namespace Jube.Test.AskJooby.Planning
 {
     [Trait("Category", "AskJooby")]
     [Collection("Database")]
-    public sealed class AskJoobyTurnPlanScenarioTests(DatabaseFixture fx) : IAsyncLifetime
+    public sealed partial class AskJoobyTurnPlanScenarioTests(DatabaseFixture fx) : IAsyncLifetime
     {
         private readonly TurnScenario scenario = new(fx);
 
@@ -40,7 +42,11 @@ namespace Jube.Test.AskJooby.Planning
             await scenario.DisposeAsync();
         }
 
-        private static readonly Dictionary<string, string> noEnvironment = new();
+        private static readonly IReadOnlyDictionary<string, string> noEnvironment =
+            FrozenDictionary<string, string>.Empty;
+
+        [GeneratedRegex("No plan has been written")]
+        private static partial Regex NoPlanWritten();
 
         private async Task<(int Tenant, string User)> SpawnCapableUserAsync()
         {
@@ -54,7 +60,8 @@ namespace Jube.Test.AskJooby.Planning
         {
             return new ScriptedModelClient((index, _) => index switch
             {
-                1 => PlanScripts.WritePlan(null, ("Count the rows", "in_progress"), ("Find the largest model", "pending"),
+                1 => PlanScripts.WritePlan(null, ("Count the rows", "in_progress"),
+                    ("Find the largest model", "pending"),
                     ("Report", "pending")),
                 4 => PlanScripts.WritePlan(null, ("Count the rows", "done"), ("Find the largest model", "in_progress"),
                     ("Report", "pending")),
@@ -73,13 +80,16 @@ namespace Jube.Test.AskJooby.Planning
                 .Where(w => w.AskJoobyRunId == rootRunId && w.KindId == (short)AskJoobyTurnEventKind.Anchored)
                 .OrderBy(o => o.Id).ToListAsync();
 
-            return rows.Select(r =>
-            {
-                using var json = System.Text.Json.JsonDocument.Parse(r.DetailJson);
+            return
+            [
+                .. rows.Select(r =>
+                {
+                    using var json = System.Text.Json.JsonDocument.Parse(r.DetailJson);
 
-                return (json.RootElement.GetProperty("reason").GetString()!,
-                    json.RootElement.GetProperty("call").GetInt32());
-            }).ToList();
+                    return (json.RootElement.GetProperty("reason").GetString()!,
+                        json.RootElement.GetProperty("call").GetInt32());
+                })
+            ];
         }
 
         [Fact]
@@ -181,7 +191,8 @@ namespace Jube.Test.AskJooby.Planning
                 })
                 .WhenSaw("Your slice of it is:", new ScriptStep.Text("CHILD-REPORT found two counters."));
 
-            var turn = await scenario.RunAsync(client, noEnvironment, PlanScripts.Ask, tenantId: tenant, userName: user);
+            var turn = await scenario.RunAsync(client, noEnvironment, PlanScripts.Ask, tenantId: tenant,
+                userName: user);
 
             var child = client.Calls.First(c => c.Saw("Your slice of it is:"));
 
@@ -219,13 +230,15 @@ namespace Jube.Test.AskJooby.Planning
         }
 
         [Fact]
-        public async Task APlanUpdateMovesTheMarksAndAReplanBeyondTheCapIsRefusedLeavingThePlanAndStoringTheReasonAsync()
+        public async Task
+            APlanUpdateMovesTheMarksAndAReplanBeyondTheCapIsRefusedLeavingThePlanAndStoringTheReasonAsync()
         {
             var client = new ScriptedModelClient((index, _) => index switch
             {
                 1 => PlanScripts.WritePlan(null, ("Find it", "in_progress"), ("Check it", "pending")),
                 2 => PlanScripts.WritePlan(null, ("Find it", "done"), ("Check it", "in_progress")),
-                3 => PlanScripts.WritePlan("The source has nothing", ("Find it", "done"), ("Try another", "in_progress"),
+                3 => PlanScripts.WritePlan("The source has nothing", ("Find it", "done"),
+                    ("Try another", "in_progress"),
                     ("Check it", "pending")),
                 4 => PlanScripts.WritePlan("Changed my mind", ("Start again", "in_progress")),
                 _ => new ScriptStep.Text("Final answer.")
@@ -234,7 +247,7 @@ namespace Jube.Test.AskJooby.Planning
             var turn = await scenario.RunAsync(client,
                 new Dictionary<string, string> { ["AskJoobyMaxReplansPerTurn"] = "1" }, PlanScripts.Ask);
 
-            var afterRefusal = client.CallsWithTools.Last().ToolResultText;
+            var afterRefusal = client.CallsWithTools[^1].ToolResultText;
 
             afterRefusal.Should().Contain("already been changed 1 time(s)");
             afterRefusal.Should().Contain("You are on step 2: Try another.");
@@ -280,13 +293,15 @@ namespace Jube.Test.AskJooby.Planning
             var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyPlanMode"] = "2" },
                 PlanScripts.Ask, tenantId: tenant, userName: user);
 
-            client.Calls[1].ToolResultText.Should().Contain("No plan has been written for this turn, so this is not done yet");
+            client.Calls[1].ToolResultText.Should()
+                .Contain("No plan has been written for this turn, so this is not done yet");
             client.Calls.Should().Contain(c => c.Saw("Your slice of it is:"));
 
             await using var db = fx.GetDbContext();
 
             var refusals = await db.AskJoobyTurnEvent
-                .Where(w => w.AskJoobyRunId == turn.RootRunId!.Value && w.KindId == (short)AskJoobyTurnEventKind.Refusal)
+                .Where(w => w.AskJoobyRunId == turn.RootRunId!.Value &&
+                            w.KindId == (short)AskJoobyTurnEventKind.Refusal)
                 .ToListAsync();
 
             refusals.Should().ContainSingle().Which.DetailJson.Should().Contain("PlanRequired");
@@ -312,8 +327,9 @@ namespace Jube.Test.AskJooby.Planning
             var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyPlanMode"] = "2" },
                 PlanScripts.Ask);
 
-            client.Calls[3].ToolResultText.Should().Contain("No plan has been written for this turn, so this is not done yet");
-            System.Text.RegularExpressions.Regex.Matches(client.Calls[4].ToolResultText, "No plan has been written")
+            client.Calls[3].ToolResultText.Should()
+                .Contain("No plan has been written for this turn, so this is not done yet");
+            NoPlanWritten().Matches(client.Calls[4].ToolResultText)
                 .Should().ContainSingle("a refusal is given once, never twice");
 
             await using var db = fx.GetDbContext();
@@ -326,14 +342,6 @@ namespace Jube.Test.AskJooby.Planning
         [Fact]
         public async Task RequiredModeARefusedRepeatableCallRunsForRealOnceAPlanExistsAsync()
         {
-            static ScriptStep.ToolCall Tables()
-            {
-                return new ScriptStep.ToolCall("ListQueryableTables", new Dictionary<string, object?>
-                {
-                    ["nameContains"] = "entityanalysismodel"
-                });
-            }
-
             var client = new ScriptedModelClient((index, _) => index switch
             {
                 1 => ScriptedModelClient.Sql("SELECT 1 AS \"V\""),
@@ -347,8 +355,9 @@ namespace Jube.Test.AskJooby.Planning
             var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyPlanMode"] = "2" },
                 PlanScripts.Ask);
 
-            client.Calls[3].ToolResultText.Should().Contain("No plan has been written for this turn, so this is not done yet");
-            System.Text.RegularExpressions.Regex.Matches(client.Calls[5].ToolResultText, "No plan has been written")
+            client.Calls[3].ToolResultText.Should()
+                .Contain("No plan has been written for this turn, so this is not done yet");
+            NoPlanWritten().Matches(client.Calls[5].ToolResultText)
                 .Should().ContainSingle("the refusal is not remembered as the answer to the call it refused");
 
             await using var db = fx.GetDbContext();
@@ -356,6 +365,16 @@ namespace Jube.Test.AskJooby.Planning
             (await db.AskJoobyToolCall.CountAsync(w => w.AskJoobyRunId == turn.RootRunId!.Value
                                                        && w.ToolName == "ListQueryableTables"))
                 .Should().Be(1, "the refused call never reached the tool and the one after the plan did");
+
+            return;
+
+            static ScriptStep.ToolCall Tables()
+            {
+                return new ScriptStep.ToolCall("ListQueryableTables", new Dictionary<string, object?>
+                {
+                    ["nameContains"] = "entityanalysismodel"
+                });
+            }
         }
 
         [Fact]
@@ -370,7 +389,8 @@ namespace Jube.Test.AskJooby.Planning
                 })
                 .WhenSaw("Your slice of it is:", new ScriptStep.Text("CHILD-REPORT found two counters."));
 
-            var turn = await scenario.RunAsync(client, noEnvironment, PlanScripts.Ask, tenantId: tenant, userName: user);
+            var turn = await scenario.RunAsync(client, noEnvironment, PlanScripts.Ask, tenantId: tenant,
+                userName: user);
 
             client.Calls.Should().NotContain(c => c.SawResult("No plan has been written"));
             client.Calls.Should().Contain(c => c.Saw("Your slice of it is:"));
@@ -414,8 +434,8 @@ namespace Jube.Test.AskJooby.Planning
             var anchoredCall = big.CallsWithTools.First(c => c.Saw(TurnAnchorChatClient.Marker));
 
             var anchor = anchoredCall.Messages
-                .First(m => (m.Text ?? string.Empty).StartsWith(TurnAnchorChatClient.Marker, StringComparison.Ordinal))
-                .Text!;
+                .First(m => m.Text.StartsWith(TurnAnchorChatClient.Marker, StringComparison.Ordinal))
+                .Text;
 
             anchor.Length.Should().BeLessThan(2400);
             anchor.Should().NotContain(new string('a', 601));

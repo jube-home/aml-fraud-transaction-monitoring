@@ -56,8 +56,10 @@ namespace Jube.Test.Service.Query.Graph
             var first = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
             first.Events.Should().Be(7);
 
-            var nodes = await dbContext.GraphNode.Where(n => n.Key == seed.AccountKey || n.Key == seed.DeviceKey || n.Key == seed.BeneficiaryKey).ToListAsync();
-            nodes.Select(n => n.Value).Should().BeEquivalentTo(["A1", "A2", "A3", "B1", "B2", "D1"]);
+            var nodes = await dbContext.GraphNode
+                .Where(n => n.Key == seed.AccountKey || n.Key == seed.DeviceKey || n.Key == seed.BeneficiaryKey)
+                .ToListAsync();
+            nodes.Select(n => n.Value).Should().BeEquivalentTo("A1", "A2", "A3", "B1", "B2", "D1");
             var nodeIds = nodes.Select(n => n.Id).ToList();
             var edges = await dbContext.GraphEdge.Where(e => nodeIds.Contains(e.FromNodeId)).ToListAsync();
             edges.Should().HaveCount(5);
@@ -97,7 +99,8 @@ namespace Jube.Test.Service.Query.Graph
             var pays = await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.PaysDefinition);
             pays.Count.Should().Be(2);
             pays.AmountSum.Should().Be(400);
-            (await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition)).Count.Should().Be(2);
+            (await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition)).Count
+                .Should().Be(2);
 
             var third = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
             third.Events.Should().Be(0);
@@ -113,7 +116,8 @@ namespace Jube.Test.Service.Query.Graph
 
             for (var i = 0; i < 1001; i++)
             {
-                await seed.TransactionAsync(dbContext, now.AddHours(-23.9).AddSeconds(i), "OLD" + i, "OB" + i, 1, "OD" + i);
+                await seed.TransactionAsync(dbContext, now.AddHours(-23.9).AddSeconds(i), "OLD" + i, "OB" + i, 1,
+                    "OD" + i);
             }
 
             var definitions = await DefinitionsAsync(dbContext);
@@ -122,7 +126,8 @@ namespace Jube.Test.Service.Query.Graph
                 .BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
 
             var pays = await dbContext.GraphEdge.SingleAsync(e => e.GraphRegistryEdgeGuid == seed.PaysDefinition
-                && e.AmountSum == 100);
+                                                                  // ReSharper disable once CompareOfFloatsByEqualityOperator
+                                                                  && e.AmountSum == 100);
             pays.Count.Should().Be(1);
         }
 
@@ -138,7 +143,7 @@ namespace Jube.Test.Service.Query.Graph
             var otherModel = await dbContext.EntityAnalysisModel.Where(m => m.Id != seed.ModelId)
                 .Select(m => m.Guid).FirstAsync();
             await dbContext.GraphRegistryEdge.Where(e => guids.Contains(e.Guid))
-                .Set(s => s.EntityAnalysisModelGuid, (Guid?)otherModel).UpdateAsync();
+                .Set(s => s.EntityAnalysisModelGuid, otherModel).UpdateAsync();
 
             var elsewhere = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId,
                 await DefinitionsAsync(dbContext));
@@ -173,7 +178,8 @@ namespace Jube.Test.Service.Query.Graph
             var idle = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
 
             idle.Events.Should().Be(0);
-            var states = await dbContext.GraphBuildState.Where(s => guids.Contains(s.GraphRegistryEdgeGuid)).ToListAsync();
+            var states = await dbContext.GraphBuildState.Where(s => guids.Contains(s.GraphRegistryEdgeGuid))
+                .ToListAsync();
             states.Should().HaveCount(definitions.Count);
             states.Should().OnlyContain(s => s.LastRunDate > DateTime.UtcNow.AddMinutes(-5));
         }
@@ -188,7 +194,8 @@ namespace Jube.Test.Service.Query.Graph
             var definitions = await DefinitionsAsync(dbContext);
             await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
 
-            await dbContext.ArchiveKey.Where(k => k.EntityAnalysisModelInstanceEntryGuid == entry && k.Key == seed.BeneficiaryKey)
+            await dbContext.ArchiveKey.Where(k =>
+                    k.EntityAnalysisModelInstanceEntryGuid == entry && k.Key == seed.BeneficiaryKey)
                 .Set(k => k.KeyValueString, "B9").Set(k => k.Version, 2).UpdateAsync();
             var retracted = await job.ReprocessTenantAsync(dbContext, seed.TenantRegistryId, definitions);
             retracted.Should().Be(1);
@@ -197,7 +204,8 @@ namespace Jube.Test.Service.Query.Graph
             var b9 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.BeneficiaryKey && n.Value == "B9");
             (await dbContext.GraphEdge.FirstAsync(e => e.ToNodeId == b1.Id)).Count.Should().Be(0);
             (await dbContext.GraphEdge.FirstAsync(e => e.ToNodeId == b9.Id)).Count.Should().Be(1);
-            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == entry && e.Retracted == 0))
+            (await dbContext.GraphEdgeEvent.CountAsync(e =>
+                    e.EntityAnalysisModelInstanceEntryGuid == entry && e.Retracted == 0))
                 .Should().Be(2);
         }
 
@@ -217,7 +225,8 @@ namespace Jube.Test.Service.Query.Graph
             var first = await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions, horizon);
 
             first.Events.Should().BeGreaterThan(0);
-            var earlyEvents = await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == early);
+            var earlyEvents =
+                await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == early);
             earlyEvents.Should().BeGreaterThan(0);
             (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late))
                 .Should().Be(0, "a row above the horizon may still be waiting for a lower id to commit");
@@ -312,7 +321,7 @@ namespace Jube.Test.Service.Query.Graph
             var definitions = await DefinitionsAsync(dbContext);
 
             var pairs = await new GetGraphBuildPairsQuery(dbContext).ExecuteAsync(seed.TenantRegistryId,
-                definitions.Select(d => d.Guid).ToArray(), [entry]);
+                [.. definitions.Select(d => d.Guid)], [entry]);
 
             pairs.Should().NotBeEmpty();
 
@@ -320,7 +329,9 @@ namespace Jube.Test.Service.Query.Graph
             await using var second = fx.GetDbContext();
 
             await Task.WhenAll(
+                // ReSharper disable once AccessToDisposedClosure
                 Task.Run(() => job.ApplyAsync(first, seed.TenantRegistryId, definitions, pairs)),
+                // ReSharper disable once AccessToDisposedClosure
                 Task.Run(() => job.ApplyAsync(second, seed.TenantRegistryId, definitions, pairs)));
 
             var duplicated = await dbContext.GraphEdgeEvent.Where(e => e.EntityAnalysisModelInstanceEntryGuid == entry)
@@ -340,11 +351,13 @@ namespace Jube.Test.Service.Query.Graph
         private async Task<System.Collections.Generic.List<GraphBuildDefinition>> DefinitionsAsync(
             Data.Context.DbContext dbContext)
         {
-            return (await new Data.Repository.GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
+            return
+            [
+                .. (await new Data.Repository.GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
                     .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0))
-                .ToList();
+            ];
         }
     }
 }

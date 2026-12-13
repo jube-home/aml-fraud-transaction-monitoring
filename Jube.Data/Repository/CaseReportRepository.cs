@@ -29,7 +29,7 @@ namespace Jube.Data.Repository
         public Task<CaseReport> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.CaseReport.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
-                                                                  && w.Guid == guid, token);
+                                                                 && w.Guid == guid, token);
         }
 
         public Task<List<CaseReport>> GetByCaseIdOrderByIdDescAsync(int caseId,
@@ -42,7 +42,7 @@ namespace Jube.Data.Repository
         public Task<List<CaseReport>> GetPendingApprovalOrderByIdAsync(int take,
             CancellationToken token = default)
         {
-            var pending = (short)CaseReportState.PendingApproval;
+            const short pending = (short)CaseReportState.PendingApproval;
 
             return dbContext.CaseReport.Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == pending)
                 .OrderBy(o => o.Id).Take(take).ToListAsync(token);
@@ -50,11 +50,11 @@ namespace Jube.Data.Repository
 
         public Task<int> CountByCaseIdOpenOnlyAsync(int caseId, CancellationToken token = default)
         {
-            var pending = (short)CaseReportState.PendingApproval;
-            var approved = (short)CaseReportState.Approved;
+            const short pending = (short)CaseReportState.PendingApproval;
+            const short approved = (short)CaseReportState.Approved;
 
             return dbContext.CaseReport.CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.CaseId == caseId
-                                                        && (w.StateId == pending || w.StateId == approved), token);
+                && (w.StateId == pending || w.StateId == approved), token);
         }
 
         public async Task InsertAsync(CaseReport model, CancellationToken token = default)
@@ -65,12 +65,12 @@ namespace Jube.Data.Repository
 
         public Task<bool> ExistsFiledByCaseIdAsync(int caseId, CancellationToken token = default)
         {
-            var submitted = (short)CaseReportState.Submitted;
-            var rejected = (short)CaseReportState.Rejected;
+            const short submitted = (short)CaseReportState.Submitted;
+            const short rejected = (short)CaseReportState.Rejected;
 
             return dbContext.CaseReport.AnyAsync(w => w.TenantRegistryId == tenantRegistryId && w.CaseId == caseId
-                                                                                              && w.StateId >= submitted
-                                                                                              && w.StateId <= rejected,
+                    && w.StateId >= submitted
+                    && w.StateId <= rejected,
                 token);
         }
 
@@ -79,7 +79,7 @@ namespace Jube.Data.Repository
             var now = DateTime.UtcNow;
 
             return dbContext.CaseReport.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id && w.StateId == from)
+                                                   && w.Id == id && w.StateId == from)
                 .Set(s => s.StateId, to).Set(s => s.UpdatedUser, user).Set(s => s.UpdatedDate, now)
                 .UpdateAsync(token);
         }
@@ -90,19 +90,19 @@ namespace Jube.Data.Repository
             var now = DateTime.UtcNow;
 
             return dbContext.CaseReport.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id && w.StateId == expectedState)
+                                                   && w.Id == id && w.StateId == expectedState)
                 .Set(s => s.StateId, state).Set(s => s.CurrentVersion, version).Set(s => s.UpdatedUser, user)
                 .Set(s => s.UpdatedDate, now).UpdateAsync(token);
         }
 
         public Task<int> SubmitAsync(long id, string reference, string user, CancellationToken token = default)
         {
-            var approved = (short)CaseReportState.Approved;
-            var submitted = (short)CaseReportState.Submitted;
+            const short approved = (short)CaseReportState.Approved;
+            const short submitted = (short)CaseReportState.Submitted;
             var now = DateTime.UtcNow;
 
             return dbContext.CaseReport.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id && w.StateId == approved)
+                                                   && w.Id == id && w.StateId == approved)
                 .Set(s => s.StateId, submitted).Set(s => s.FiuReference, reference).Set(s => s.SubmittedUser, user)
                 .Set(s => s.SubmittedDate, now).Set(s => s.UpdatedUser, user).Set(s => s.UpdatedDate, now)
                 .UpdateAsync(token);

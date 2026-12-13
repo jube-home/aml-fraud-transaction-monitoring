@@ -188,7 +188,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 CaseWorkflowId = workflowId,
                 Name = name,
                 SourceKindId = 6,
-                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf(xPath), archiveKey: drill),
+                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                    ArchiveKeySeed.NameOf(xPath), archiveKey: drill),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
@@ -234,7 +235,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var json = facets ?? new JObject();
             json["payload"] = payload;
-            json["tag"] = new JArray(tags ?? []);
+            json["tag"] = new JArray((IEnumerable<string>?)tags ?? []);
 
             var guid = Guid.NewGuid();
             var id = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
@@ -310,14 +311,14 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         private static JObject Facets() => JObject.Parse("""
-            {
-              "activation": { "Velocity": { "forced": false, "visible": true }, "Hidden": { "forced": false, "visible": false } },
-              "abstraction": { "Volume": 123.45 },
-              "ttlCounter": { "All": 3 },
-              "exhaustiveAdaptation": { "StructNet": 0.91 },
-              "sanction": { "Fuzzy": 0.82 }
-            }
-            """);
+                                                         {
+                                                           "activation": { "Velocity": { "forced": false, "visible": true }, "Hidden": { "forced": false, "visible": false } },
+                                                           "abstraction": { "Volume": 123.45 },
+                                                           "ttlCounter": { "All": 3 },
+                                                           "exhaustiveAdaptation": { "StructNet": 0.91 },
+                                                           "sanction": { "Fuzzy": 0.82 }
+                                                         }
+                                                         """);
 
         [Fact]
         public async Task ReturnsOnlyTheKeysTransactionsOfTheWorkflowsModelNewestFirstAsync()
@@ -356,7 +357,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             journal.Rows.Select(row => (long)row["Id"]!).Should().Equal(live);
             (await service.GetTransactionAsync(
-                new CaseKeyJournalTransactionRequestDto { CaseWorkflowGuid = workflow, Id = live })).Id
+                    new CaseKeyJournalTransactionRequestDto { CaseWorkflowGuid = workflow, Id = live })).Id
                 .Should().Be(live);
         }
 
@@ -373,10 +374,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 payload: new JObject { ["DeviceId"] = device });
             var service = await BuildServiceAsync(dbContext, Me);
 
-            var journal = await service.GetAsync(Request(workflow, key, change: request =>
-            {
-                request.Merge = $"[{{\"key\":\"DeviceId\",\"value\":\"{device}\"}}]";
-            }));
+            var journal = await service.GetAsync(Request(workflow, key,
+                change: request => { request.Merge = $"[{{\"key\":\"DeviceId\",\"value\":\"{device}\"}}]"; }));
 
             journal.Rows.Select(row => (long)row["Id"]!).Should().Equal(deviceOnly, accountOnly, both);
             journal.Rows.Select(row => (string)row["Lane"]!).Should().Equal("B", "A", "AB");
@@ -408,20 +407,23 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             between.Rows.Select(row => (string)row["Lane"]!).Should().Equal("AB", "A");
 
-            async Task<string[]> CodesAsync(string merge)
-            {
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.GetAsync(
-                    Request(workflow, key, change: request => request.Merge = merge)));
-
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
-            }
-
             (await CodesAsync($"[{{\"key\":\"{DrillName}\",\"op\":\"ge\",\"value\":\"1\"}}]"))
                 .Should().Contain("LaneOperatorNotAllowed");
             (await CodesAsync("[{\"key\":\"Amount\",\"op\":\"ge\",\"value\":\"lots\"}]"))
                 .Should().Contain("KeyValueInvalid");
             (await CodesAsync("[{\"key\":\"NoSuchField\",\"value\":\"1\"}]")).Should().Contain("KeyNotArchiveKey");
-            (await CodesAsync("[{\"key\":\"Amount\",\"op\":\"near\",\"value\":\"1\"}]")).Should().Contain("MergeInvalid");
+            (await CodesAsync("[{\"key\":\"Amount\",\"op\":\"near\",\"value\":\"1\"}]")).Should()
+                .Contain("MergeInvalid");
+
+            return;
+
+            async Task<string[]> CodesAsync(string merge)
+            {
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.GetAsync(
+                    Request(workflow, key, change: request => request.Merge = merge)));
+
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
+            }
         }
 
         [Fact]
@@ -431,11 +433,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (workflow, model) = await SetupAsync(dbContext);
             await ArchiveKeySeed.FieldAsync(dbContext, model, "Unflagged", 1, false);
             var value = NewKey();
-            var found = await CreateArchiveAsync(dbContext, model, NewKey(), payload: new JObject { ["Unflagged"] = value });
+            var found = await CreateArchiveAsync(dbContext, model, NewKey(),
+                payload: new JObject { ["Unflagged"] = value });
             await CreateArchiveAsync(dbContext, model, NewKey(), payload: new JObject { ["Unflagged"] = NewKey() });
             var service = await BuildServiceAsync(dbContext, Me);
 
-            var journal = await service.GetAsync(Request(workflow, value, change: request => request.Key = "Unflagged"));
+            var journal =
+                await service.GetAsync(Request(workflow, value, change: request => request.Key = "Unflagged"));
 
             journal.Rows.Select(row => (long)row["Id"]!).Should().Equal(found);
         }
@@ -447,14 +451,6 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (workflow, _) = await SetupAsync(dbContext);
             var service = await BuildServiceAsync(dbContext, Me);
 
-            async Task<string[]> CodesAsync(string merge)
-            {
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.GetAsync(
-                    Request(workflow, NewKey(), change: request => request.Merge = merge)));
-
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
-            }
-
             (await CodesAsync("{not json")).Should().Contain("MergeInvalid");
             (await CodesAsync("{\"key\":\"A\",\"value\":\"1\"}")).Should().Contain("MergeInvalid");
             (await CodesAsync("[\"A\"]")).Should().Contain("MergeInvalid");
@@ -465,9 +461,19 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 .Should().Contain("MergeInvalid");
             (await CodesAsync("[{\"key\":\" \",\"value\":\"1\"}]")).Should().Contain("MergeInvalid");
             (await CodesAsync("[{\"key\":\"A\",\"value\":\"\"}]")).Should().Contain("MergeInvalid");
+
+            return;
+
+            async Task<string[]> CodesAsync(string merge)
+            {
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.GetAsync(
+                    Request(workflow, NewKey(), change: request => request.Merge = merge)));
+
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
+            }
         }
 
-        private Task CreateRequestFieldAsync(DbContext dbContext, int model, string name, int dataTypeId)
+        private Task<int> CreateRequestFieldAsync(DbContext dbContext, int model, string name, int dataTypeId)
         {
             return dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelRequestXpath
             {
@@ -556,11 +562,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var payload = extra ?? new JObject();
 
-            if (latitude is not null)
+            if (latitude is null)
             {
-                payload["Lat"] = latitude;
-                payload["Lon"] = longitude;
+                return CreateArchiveAsync(dbContext, model, key, payload: payload, created: at);
             }
+
+            payload["Lat"] = latitude;
+            payload["Lon"] = longitude;
 
             return CreateArchiveAsync(dbContext, model, key, payload: payload, created: at);
         }
@@ -655,7 +663,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var service = await BuildTrackAsync(dbContext, Me);
 
             var narrowed = await service.GetAsync(TrackRequest(workflow, key, request =>
-                request.Filter = """{"condition":"AND","rules":[{"id":"Payload.Lat","operator":"greater","value":"50"}]}"""));
+                request.Filter =
+                    """{"condition":"AND","rules":[{"id":"Payload.Lat","operator":"greater","value":"50"}]}"""));
 
             narrowed.Points.Select(point => (long)point["Id"]!).Should().Equal(north);
             narrowed.Meta.Total.Should().Be(2);
@@ -684,7 +693,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var all = await service.GetAsync(TrackRequest(workflow, key, request =>
             {
-                request.Filter = """{"condition":"AND","rules":[{"id":"Payload.Lat","operator":"greater","value":"50"}]}""";
+                request.Filter =
+                    """{"condition":"AND","rules":[{"id":"Payload.Lat","operator":"greater","value":"50"}]}""";
                 request.IncludeUnmatched = true;
             }));
 
@@ -695,15 +705,18 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             all.Meta.Located.Should().Be(2);
             all.Summary.Legs.Should().Be(1);
 
-            var narrowed = await service.GetAsync(TrackRequest(workflow, key, request =>
-            {
-                request.Filter = """{"condition":"AND","rules":[{"id":"Payload.Lat","operator":"greater","value":"50"}]}""";
-            }));
+            var narrowed = await service.GetAsync(TrackRequest(workflow, key,
+                request =>
+                {
+                    request.Filter =
+                        """{"condition":"AND","rules":[{"id":"Payload.Lat","operator":"greater","value":"50"}]}""";
+                }));
 
             narrowed.Points.Should().HaveCount(2);
             narrowed.Points.Should().OnlyContain(point => !point.ContainsKey("Matched"));
 
-            var unfiltered = await service.GetAsync(TrackRequest(workflow, key, request => request.IncludeUnmatched = true));
+            var unfiltered =
+                await service.GetAsync(TrackRequest(workflow, key, request => request.IncludeUnmatched = true));
 
             unfiltered.Points.Should().HaveCount(3);
             unfiltered.Points.Should().OnlyContain(point => !point.ContainsKey("Matched"));
@@ -793,7 +806,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
                 marked.Should().Equal(same);
 
-                var line = (Dictionary<string, object?>)journal.Rows.Single(row => (long)row["Id"]! == same)["BoldLine"]!;
+                var line =
+                    (Dictionary<string, object?>)journal.Rows.Single(row => (long)row["Id"]! == same)["BoldLine"]!;
 
                 line["BoldLineKey"].Should().Be("Device");
                 line["BoldLineValue"].Should().Be("D1");
@@ -802,9 +816,11 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var swapped = await service.GetAsync(Request(workflow, key, change: request => request.CaseId = elsewhere));
 
-            swapped.Rows.Where(row => row.ContainsKey("BoldLine")).Select(row => (long)row["Id"]!).Should().Equal(other);
+            swapped.Rows.Where(row => row.ContainsKey("BoldLine")).Select(row => (long)row["Id"]!).Should()
+                .Equal(other);
 
-            (await service.GetAsync(Request(workflow, key))).Rows.Should().OnlyContain(row => !row.ContainsKey("BoldLine"));
+            (await service.GetAsync(Request(workflow, key))).Rows.Should()
+                .OnlyContain(row => !row.ContainsKey("BoldLine"));
         }
 
         private static string ArchiveFilter(string field, string op, string value)
@@ -857,7 +873,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             narrowed.Meta.Total.Should().Be(9);
 
             var codes = (await Assert.ThrowsAsync<DtoValidationException>(() => service.GetAsync(Request(workflow, key,
-                change: request => request.Filter = ArchiveFilter("Payload.Missing", "equal", "x")))))
+                    change: request => request.Filter = ArchiveFilter("Payload.Missing", "equal", "x")))))
                 .Result.Errors.Select(e => e.ErrorCode);
 
             codes.Should().Contain("FilterInvalid");
@@ -918,7 +934,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var newest = await CreateArchiveAsync(dbContext, model, key);
             var caseId = await CreateCaseAsync(dbContext, workflow);
             var elsewhere = await CreateCaseAsync(dbContext, otherWorkflow);
-            var oldGuid = await dbContext.Archive.Where(a => a.Id == old).Select(a => a.EntityAnalysisModelInstanceEntryGuid)
+            var oldGuid = await dbContext.Archive.Where(a => a.Id == old)
+                .Select(a => a.EntityAnalysisModelInstanceEntryGuid)
                 .FirstAsync();
             var pins = new CaseKeyJournalPinRepository(dbContext, Me);
             await pins.SetAsync(caseId, [oldGuid], true);
@@ -930,7 +947,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             journal.Rows.Select(row => (long)row["Id"]!).Should().Equal(old, newest, recent);
             journal.Rows.Select(row => (bool)row["Pinned"]!).Should().Equal(true, false, false);
 
-            var unrelated = await service.GetAsync(Request(workflow, key, change: request => request.CaseId = elsewhere));
+            var unrelated =
+                await service.GetAsync(Request(workflow, key, change: request => request.CaseId = elsewhere));
 
             var only = await service.GetAsync(Request(workflow, key, change: request =>
             {
@@ -957,7 +975,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             await CreateXPathAsync(dbContext, workflow, Me, "Amount", "$.payload.Amount", true);
             await CreateXPathAsync(dbContext, workflow, Me, "Secret", "$.payload.Secret", false);
             var key = NewKey();
-            await CreateArchiveAsync(dbContext, model, key, payload: new JObject { ["Amount"] = 90.5, ["Secret"] = "x" });
+            await CreateArchiveAsync(dbContext, model, key,
+                payload: new JObject { ["Amount"] = 90.5, ["Secret"] = "x" });
 
             var service = await BuildServiceAsync(dbContext, Me);
             var journal = await service.GetAsync(Request(workflow, key));
@@ -1019,7 +1038,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var service = await BuildServiceAsync(dbContext, Me);
             var journal = await service.GetAsync(Request(workflow, key));
 
-            journal.Rows.Select(row => row["Activations"]).Should().BeEquivalentTo(new object[] { "Velocity", string.Empty });
+            journal.Rows.Select(row => row["Activations"]).Should()
+                .BeEquivalentTo(new object[] { "Velocity", string.Empty });
             journal.Rows.SelectMany(row => row.Keys).Should().NotContain("rule:Hidden");
             journal.Lenses.Single(l => l.Lens == "rules").Rows.Should().Be(1);
             journal.Lenses.Single(l => l.Lens == "features").Rows.Should().Be(1);
@@ -1047,12 +1067,16 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (workflow, model) = await SetupAsync(dbContext);
             var key = NewKey();
             var ids = new List<long>();
-            for (var i = 0; i < 4; i++) ids.Add(await CreateArchiveAsync(dbContext, model, key));
+            for (var i = 0; i < 4; i++)
+            {
+                ids.Add(await CreateArchiveAsync(dbContext, model, key));
+            }
 
             var service = await BuildServiceAsync(dbContext, Me);
             var journal = await service.GetAsync(Request(workflow, key, null, r => r.Limit = 3));
 
-            journal.Rows.Select(row => row["Id"]).Should().Equal(ids.AsEnumerable().Reverse().Take(3).Cast<object>().ToArray());
+            journal.Rows.Select(row => row["Id"]).Should()
+                .Equal([.. ids.AsEnumerable().Reverse().Take(3).Cast<object>()]);
             journal.Meta.Truncated.Should().BeTrue();
             journal.Meta.Limit.Should().Be(3);
         }
@@ -1065,7 +1089,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var key = NewKey();
             await CreateArchiveAsync(dbContext, model, key, created: DateTime.UtcNow.AddDays(-200));
             var recentQuiet = await CreateArchiveAsync(dbContext, model, key, responseElevation: 1);
-            var recentLoud = await CreateArchiveAsync(dbContext, model, key, responseElevation: 8, activationRuleCount: 2);
+            var recentLoud =
+                await CreateArchiveAsync(dbContext, model, key, responseElevation: 8, activationRuleCount: 2);
 
             var service = await BuildServiceAsync(dbContext, Me);
 

@@ -89,7 +89,7 @@ namespace Jube.Service.Charts
 
             return new ExhaustiveNarrativeFacts(
                 performance,
-                active?.CalibrationStatus == "Calibrated" || active?.CalibrationStatus == "CalibratedLowSample",
+                active?.CalibrationStatus is "Calibrated" or "CalibratedLowSample",
                 active?.CalibrationStatus,
                 active?.TopologyComplexity,
                 active?.Score,
@@ -124,7 +124,7 @@ namespace Jube.Service.Charts
             return new ScoreDistributionFacts(positiveMean, negativeMean, positiveSd, negativeSd, separation);
         }
 
-        private static double StandardDeviation(IReadOnlyList<double> values, double mean)
+        private static double StandardDeviation(List<double> values, double mean)
         {
             return Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / (values.Count - 1));
         }
@@ -181,17 +181,7 @@ namespace Jube.Service.Charts
                 lifts.Add(overallRate > 0 ? rate / overallRate : 0);
             }
 
-            var effectiveDeciles = 0;
-
-            foreach (var decileLift in lifts)
-            {
-                if (decileLift < 1)
-                {
-                    break;
-                }
-
-                effectiveDeciles++;
-            }
+            var effectiveDeciles = lifts.TakeWhile(decileLift => !(decileLift < 1)).Count();
 
             return new LiftFacts(lifts, effectiveDeciles);
         }
@@ -207,16 +197,17 @@ namespace Jube.Service.Charts
             var ordered = promotionHistory.OrderBy(p => p.Id).ToList();
             var first = ordered[0];
             var last = ordered[^1];
-            bool? stillImproving = null;
 
-            if (ordered.Count >= 3)
+            if (ordered.Count < 3)
             {
-                var recent = ordered.TakeLast(3).Select(p => p.Score).ToList();
-                stillImproving = recent[^1] > recent[0] + 0.001;
+                return new LearningCurveFacts(ordered.Count, last.TrialInstancesToDate, first.Score, last.Score,
+                    null);
             }
 
+            var recent = ordered.TakeLast(3).Select(p => p.Score).ToList();
+
             return new LearningCurveFacts(ordered.Count, last.TrialInstancesToDate, first.Score, last.Score,
-                stillImproving);
+                recent[^1] > recent[0] + 0.001);
         }
     }
 }

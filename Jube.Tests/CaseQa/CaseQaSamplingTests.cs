@@ -24,6 +24,7 @@ using Jube.Dto.Options;
 using Jube.Dto.Query.CaseAnalytics;
 using Jube.Dto.Query.CaseSearch;
 using Jube.Engine.CaseRisk;
+using Jube.Engine.CaseRisk.Models;
 using Jube.Service.Query.CaseAnalytics;
 using Jube.Service.Query.CaseSearch;
 using Jube.Service.Reactivity;
@@ -70,7 +71,8 @@ namespace Jube.Test.CaseQa
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -84,7 +86,7 @@ namespace Jube.Test.CaseQa
             return workflow;
         }
 
-        private static Task SweepAsync(DbContext dbContext) =>
+        private static Task<CaseRiskSweepResult> SweepAsync(DbContext dbContext) =>
             CaseRiskSweep.RunAsync(dbContext, new CaseRiskSettings(), interval, 1000, DateTime.UtcNow, TestLog.NoOp);
 
         private static Task<Jube.Data.Poco.Case> ReadAsync(DbContext dbContext, int id) =>
@@ -128,7 +130,8 @@ namespace Jube.Test.CaseQa
             events.Should().OnlyContain(e => e.CreatedUser == "Administrator" && e.After == "0.5");
 
             var before = cases.ToDictionary(c => c.Id, c => c.QaSampleStatusId);
-            await dbContext.Case.Where(w => ids.Contains(w.Id)).Set(s => s.RiskCheckedDate, (DateTime?)null).UpdateAsync();
+            await dbContext.Case.Where(w => ids.Contains(w.Id)).Set(s => s.RiskCheckedDate, (DateTime?)null)
+                .UpdateAsync();
             await dbContext.CaseWorkflow.Where(w => w.Guid == workflow.WorkflowGuid)
                 .Set(s => s.RiskQaSampleRate, 0.01).UpdateAsync();
             await SweepAsync(dbContext);
@@ -159,7 +162,8 @@ namespace Jube.Test.CaseQa
 
             foreach (var id in allSevere)
             {
-                (await ReadAsync(dbContext, id)).QaSampleStatusId.Should().Be(0, "a severe or urgent case is not low priority");
+                (await ReadAsync(dbContext, id)).QaSampleStatusId.Should()
+                    .Be(0, "a severe or urgent case is not low priority");
             }
 
             var calm = await WorkflowAsync(dbContext, 0);
@@ -213,7 +217,7 @@ namespace Jube.Test.CaseQa
             view.Rows.Select(r => r.CaseId).Should().BeEquivalentTo([sampled, sampledNear]);
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
-            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == "7").Count.Should().Be(2);
+            counts.Single(c => c is { KindId: (int)CaseSearchCountKind.View, Key: "7" }).Count.Should().Be(2);
 
             var sorted = await service.RunAsync(new CaseSearchRequestDto
             {
@@ -256,7 +260,8 @@ namespace Jube.Test.CaseQa
 
             var service = await CaseAnalyticsService.CreateAsync(dbContext, Me, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), dynamicEnvironment, TestLog.NoOp);
-            var report = (await service.GetAsync(new CaseAnalyticsRequestDto { CaseWorkflowGuid = workflow.WorkflowGuid }))
+            var report = (await service.GetAsync(new CaseAnalyticsRequestDto
+                    { CaseWorkflowGuid = workflow.WorkflowGuid }))
                 .QaSample;
 
             report.Picked.Should().Be(4);

@@ -17,12 +17,12 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Process
 {
-    public static class LlmPromptOutputs
+    public static partial class LlmPromptOutputs
     {
         public const int MaximumFields = 20;
 
-        private static readonly Regex fieldName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$",
-            RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.CultureInvariant)]
+        private static partial Regex FieldName();
 
         public static IReadOnlyList<string>? Fields(string? list)
         {
@@ -30,7 +30,7 @@ namespace Jube.Service.Process
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Distinct(StringComparer.Ordinal).ToList();
 
-            return names.Count <= MaximumFields && names.All(fieldName.IsMatch) ? names : null;
+            return names.Count <= MaximumFields && names.All(FieldName().IsMatch) ? names : null;
         }
 
         public static string VariableName(string field)

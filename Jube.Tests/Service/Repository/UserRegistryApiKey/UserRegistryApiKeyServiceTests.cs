@@ -175,8 +175,10 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             await using var dbContext = fx.GetDbContext();
             var userRegistryId = await GetOwnUserRegistryIdAsync(dbContext, fx.Seed.UserWithPermission);
             var name = $"{DatabaseFixture.Prefix}Key{Guid.NewGuid():N}"[..40];
-            var service = await UserRegistryApiKeyService.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ApiHmacKey"] = "" }),
+            var service = await UserRegistryApiKeyService.CreateAsync(dbContext, fx.Seed.UserWithPermission,
+                TestLog.NoOp,
+                localizers, new NullServiceChangeBus(),
+                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ApiHmacKey"] = "" }),
                 NullUserRegistryApiKeyCacheInvalidator.Instance, TestLog.NoOp);
 
             var ex = await Assert.ThrowsAsync<KeyIntegrityException>(() => service.InsertAsync(new UserRegistryApiKeyDto
@@ -587,10 +589,10 @@ namespace Jube.Test.Service.Repository.UserRegistryApiKey
             var names = tools.Where(t => t.Name.StartsWith("UserRegistryApiKey"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "UserRegistryApiKeyListByUserRegistryId",
                 "UserRegistryApiKeyDelete"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

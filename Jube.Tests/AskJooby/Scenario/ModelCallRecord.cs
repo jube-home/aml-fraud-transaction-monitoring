@@ -17,10 +17,13 @@ using Microsoft.Extensions.AI;
 
 namespace Jube.Test.AskJooby.Scenario
 {
-    public sealed record ModelCallRecord(int Index, bool HadTools, IReadOnlyList<ChatMessage> Messages,
+    public sealed record ModelCallRecord(
+        int Index,
+        bool HadTools,
+        IReadOnlyList<ChatMessage> Messages,
         IReadOnlyList<string>? ToolNames = null)
     {
-        public string AllText => string.Join("\n", Messages.Select(m => m.Text ?? string.Empty));
+        public string AllText => string.Join("\n", Messages.Select(m => m.Text));
 
         public string ToolResultText => string.Join("\n", Messages
             .SelectMany(m => m.Contents.OfType<FunctionResultContent>())

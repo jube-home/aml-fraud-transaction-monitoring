@@ -159,7 +159,7 @@ namespace Jube.Test.CaseRisk
             withTeam.Team.MedianClosedPerPerson.Should().Be(2);
             withTeam.Team.MedianResolutionMinutes.Should().Be(90);
 
-            var small = WorkloadCalculator.Compute(facts.Where(f => f.ClosedUser != "ann").ToArray(), "me");
+            var small = WorkloadCalculator.Compute([.. facts.Where(f => f.ClosedUser != "ann")], "me");
             small.Team.Should().BeNull();
             small.Mine.Closed.Should().Be(2);
         }

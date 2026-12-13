@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Text;
@@ -42,18 +41,6 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
             var user = scaffold.OtherUserName;
             var valid = Payloads.Example().ToBytes();
 
-            async Task<InvokeResponse[]> ForAsync(string guid)
-            {
-                return
-                [
-                    await fixture.Api.SendAsync("POST", Route + guid, user, valid, "application/json"),
-                    await fixture.Api.SendAsync("POST", Route + guid, user, [], "application/json"),
-                    await fixture.Api.SendAsync("POST", Route + guid, user, Oversize(), "application/json"),
-                    await fixture.Api.SendAsync("POST", Route + guid, user, valid, "application/json", true, CancellationToken.None,
-                        ("Idempotency-Key", "a\"b"))
-                ];
-            }
-
             var ungranted = await ForAsync(scaffold.ModelGuid.ToString());
             var unknown = await ForAsync(Guid.NewGuid().ToString());
 
@@ -71,6 +58,21 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
 
             ungranted[0].BodyBytes.Should().BeEmpty();
             unknown[0].BodyBytes.Should().BeEmpty();
+
+            return;
+
+            async Task<InvokeResponse[]> ForAsync(string guid)
+            {
+                return
+                [
+                    await fixture.Api.SendAsync("POST", Route + guid, user, valid, "application/json"),
+                    await fixture.Api.SendAsync("POST", Route + guid, user, [], "application/json"),
+                    await fixture.Api.SendAsync("POST", Route + guid, user, Oversize(), "application/json"),
+                    await fixture.Api.SendAsync("POST", Route + guid, user, valid, "application/json", true,
+                        CancellationToken.None,
+                        ("Idempotency-Key", "a\"b"))
+                ];
+            }
         }
 
         [Fact]

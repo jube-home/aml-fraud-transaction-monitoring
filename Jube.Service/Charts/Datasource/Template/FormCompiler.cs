@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Text.RegularExpressions;
 using Jube.Data.Reporting;
@@ -44,12 +43,14 @@ namespace Jube.Service.Charts.Datasource.Template
                 throw new DatasourceChartException(DatasourceMessages.FormLabelTargetUnknown, line, column, name);
             }
 
-            return new FormSchema(compiler.order.Select(n =>
-            {
-                var field = compiler.fields[n];
+            return new FormSchema([
+                .. compiler.order.Select(n =>
+                {
+                    var field = compiler.fields[n];
 
-                return compiler.radios.TryGetValue(n, out var options) ? field with { Options = options } : field;
-            }).ToList());
+                    return compiler.radios.TryGetValue(n, out var options) ? field with { Options = options } : field;
+                })
+            ]);
         }
 
         private void Walk(IReadOnlyList<TemplateNode> nodes, bool inLoop)

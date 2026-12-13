@@ -562,11 +562,11 @@ namespace Jube.Test.Service.Repository.UserInTenant
             var tools = ServiceToolCatalogue.All;
             var names = tools.Where(t => t.Name.StartsWith("UserInTenant")).Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "UserInTenantList",
                 "UserInTenantGetCurrentTenantRegistry",
                 "UserInTenantSwitchTenant"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

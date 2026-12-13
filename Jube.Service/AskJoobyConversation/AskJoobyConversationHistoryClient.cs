@@ -63,10 +63,12 @@ namespace Jube.Service.AskJoobyConversation
                 .ExecuteAsync(queryText, embeddingText, scope, tenantRegistryId, userName, topK, token)
                 .ConfigureAwait(false);
 
-            return rows.Select(row =>
+            return
+            [
+                .. rows.Select(row =>
                     new HistoryEntry(row.Id, row.ConversationId, row.Title, row.Content, row.IsCompact, row.Score,
                         row.CreatedDate))
-                .ToList();
+            ];
         }
     }
 }

@@ -27,8 +27,10 @@ namespace Jube.Schema.Rendering
         [
             new("Models", "Models", 1,
                 "Entity analysis models, their rules, lists, dictionaries, counters and every version of each.",
-                ["EntityAnalysis", "DictionaryEval", "DatasetReference", "ActivationWatcher", "RuleScriptToken",
-                    "ModelInvokeWarning"]),
+                [
+                    "EntityAnalysis", "DictionaryEval", "DatasetReference", "ActivationWatcher", "RuleScriptToken",
+                    "ModelInvokeWarning"
+                ]),
             new("Archive", "Archive", 2,
                 "The archive of processed transactions, its keys and its tags.",
                 ["Archive", "MockArchive"]),
@@ -67,11 +69,14 @@ namespace Jube.Schema.Rendering
                 ["User", "Role", "Tenant", "PermissionSpecification"]),
             new("Governance", "Governance", 14,
                 "Entity risk rating, approvals, model governance, erasure and preservation.",
-                ["EntityApproval", "EntityRiskRating", "ModelGovernance", "ErasureRequest", "Preservation",
-                    "ModelDrift"]),
+                [
+                    "EntityApproval", "EntityRiskRating", "ModelGovernance", "ErasureRequest", "Preservation",
+                    "ModelDrift"
+                ]),
             new("Monitoring", "Monitoring", 15,
                 "Performance counters, health probes, container, database and cache telemetry, logs and the web application firewall.",
-                ["BackgroundJob", "BackgroundQueue", "CaptureQueueHealth", "CaseCreationStage", "ContainerLog",
+                [
+                    "BackgroundJob", "BackgroundQueue", "CaptureQueueHealth", "CaseCreationStage", "ContainerLog",
                     "Docker", "DotNetRuntime", "DynamicSqlPerformance", "EntityAnalysisAsynchronousQueueBalance",
                     "EntityAnalysisInstance", "EntityAnalysisModelAsynchronousQueueBalance",
                     "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelProcessingCounter",
@@ -79,29 +84,25 @@ namespace Jube.Schema.Rendering
                     "EntityAnalysisModelSynchronisation", "EntityAnalysisModelTaskPerformanceCounter", "Etcd",
                     "HaProxy", "HAProxy", "HttpProcessingCounter", "HttpResponseHeader", "OpenTelemetry", "Otlp",
                     "OverlayNetwork", "Patroni", "PostgresLog", "PostgresMetric", "PostgresReplication", "Resp",
-                    "ApplicationLog", "UploadScan", "Waf"]),
+                    "ApplicationLog", "UploadScan", "Waf"
+                ]),
             new("Platform", "Platform", 16,
                 "Environment settings, platform holds, first responder checks, reference data, imports and exports, and example tables.",
-                ["EnvironmentSetting", "PlatformHold", "FirstResponder", "Country", "Currency", "Language",
-                    "DynamicSql", "Example", "Import", "Export", "TransactionInboundQueue"])
+                [
+                    "EnvironmentSetting", "PlatformHold", "FirstResponder", "Country", "Currency", "Language",
+                    "DynamicSql", "Example", "Import", "Export", "TransactionInboundQueue"
+                ])
         ];
 
         public static SchemaArea For(string relation)
         {
-            SchemaArea? best = null;
-            var length = 0;
+            var best = All
+                .SelectMany(area => area.Prefixes.Select(prefix => (Area: (SchemaArea?)area, Prefix: prefix)))
+                .Where(match => match.Prefix.Length > 0 && relation.StartsWith(match.Prefix, StringComparison.Ordinal))
+                .OrderByDescending(match => match.Prefix.Length)
+                .FirstOrDefault();
 
-            foreach (var area in All)
-            {
-                foreach (var prefix in area.Prefixes.Where(prefix =>
-                             prefix.Length > length && relation.StartsWith(prefix, StringComparison.Ordinal)))
-                {
-                    best = area;
-                    length = prefix.Length;
-                }
-            }
-
-            return best ?? Other;
+            return best.Area ?? Other;
         }
 
         public static IEnumerable<SchemaArea> WithOther => All.Add(Other);

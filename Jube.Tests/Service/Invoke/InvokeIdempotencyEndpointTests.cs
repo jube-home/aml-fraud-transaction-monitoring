@@ -374,6 +374,7 @@ namespace Jube.Test.Service.Invoke
             var shared = UniqueBody();
 
             var both = await Task.WhenAll(Enumerable.Range(0, 12).Select(i =>
+                // ReSharper disable once AccessToDisposedClosure
                 Task.Run(() => KeyedAsync(i % 2 == 0 ? Api : secondApi, shared))));
 
             Assert.Equal(200, first.Status);

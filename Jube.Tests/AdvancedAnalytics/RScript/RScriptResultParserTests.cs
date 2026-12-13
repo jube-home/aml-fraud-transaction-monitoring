@@ -44,11 +44,11 @@ namespace Jube.Test.AdvancedAnalytics.RScript
         [Trait("Covers", "Parse")]
         public void ParseExtractsValidJsonBetweenMarkers()
         {
-            var consoleOutput = "some log line\n" +
-                                RScriptResultParser.StartMarker + "\n" +
-                                "{\"mean\":1.5,\"n\":10}" + "\n" +
-                                RScriptResultParser.EndMarker + "\n" +
-                                "done";
+            const string consoleOutput = "some log line\n" +
+                                         RScriptResultParser.StartMarker + "\n" +
+                                         "{\"mean\":1.5,\"n\":10}" + "\n" +
+                                         RScriptResultParser.EndMarker + "\n" +
+                                         "done";
 
             var result = RScriptResultParser.Parse(consoleOutput);
 
@@ -60,7 +60,8 @@ namespace Jube.Test.AdvancedAnalytics.RScript
         [Trait("Covers", "Parse")]
         public void ParseReturnsWarningWhenMarkersWrapInvalidJson()
         {
-            var consoleOutput = RScriptResultParser.StartMarker + "not json at all" + RScriptResultParser.EndMarker;
+            const string consoleOutput =
+                RScriptResultParser.StartMarker + "not json at all" + RScriptResultParser.EndMarker;
 
             var result = RScriptResultParser.Parse(consoleOutput);
 
@@ -72,7 +73,7 @@ namespace Jube.Test.AdvancedAnalytics.RScript
         [Trait("Covers", "Parse")]
         public void ParseReturnsNullWhenEndMarkerPrecedesStartMarker()
         {
-            var consoleOutput = RScriptResultParser.EndMarker + "{}" + RScriptResultParser.StartMarker;
+            const string consoleOutput = RScriptResultParser.EndMarker + "{}" + RScriptResultParser.StartMarker;
 
             var result = RScriptResultParser.Parse(consoleOutput);
 
@@ -84,7 +85,7 @@ namespace Jube.Test.AdvancedAnalytics.RScript
         [Trait("Covers", "Parse")]
         public void ParseReturnsNullWhenOnlyStartMarkerIsPresent()
         {
-            var consoleOutput = RScriptResultParser.StartMarker + "{\"a\":1}";
+            const string consoleOutput = RScriptResultParser.StartMarker + "{\"a\":1}";
 
             var result = RScriptResultParser.Parse(consoleOutput);
 

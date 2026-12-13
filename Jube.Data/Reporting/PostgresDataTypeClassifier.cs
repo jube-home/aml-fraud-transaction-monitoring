@@ -18,10 +18,13 @@ using Jube.Dto.Options;
 
 namespace Jube.Data.Reporting
 {
-    public static class PostgresDataTypeClassifier
+    public static partial class PostgresDataTypeClassifier
     {
-        private static readonly Regex modifierPattern = new(@"\([^)]*\)", RegexOptions.Compiled);
-        private static readonly Regex whitespacePattern = new(@"\s+", RegexOptions.Compiled);
+        [GeneratedRegex(@"\([^)]*\)")]
+        private static partial Regex ModifierPattern();
+
+        [GeneratedRegex(@"\s+")]
+        private static partial Regex WhitespacePattern();
 
         private static readonly HashSet<string> integerTypes = new(StringComparer.Ordinal)
         {
@@ -72,9 +75,9 @@ namespace Jube.Data.Reporting
 
         private static string Normalise(string dataTypeName)
         {
-            var withoutModifiers = modifierPattern.Replace(dataTypeName, string.Empty);
+            var withoutModifiers = ModifierPattern().Replace(dataTypeName, string.Empty);
 
-            return whitespacePattern.Replace(withoutModifiers.Trim().ToLowerInvariant(), " ");
+            return WhitespacePattern().Replace(withoutModifiers.Trim().ToLowerInvariant(), " ");
         }
     }
 }

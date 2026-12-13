@@ -27,7 +27,8 @@ namespace Jube.Data.Query.GetCaseNoteByCaseKeyValueQuery
             CancellationToken token = default)
         {
             var query = from c in dbContext.Case
-                from n in dbContext.CaseNote.InnerJoin(w => w.CaseId == c.Id && w.CaseKey == key && w.CaseKeyValue == value)
+                from n in dbContext.CaseNote.InnerJoin(w =>
+                    w.CaseId == c.Id && w.CaseKey == key && w.CaseKeyValue == value)
                 from a in dbContext.CaseWorkflowAction.LeftJoin(w => w.Id == n.ActionId)
                 from i in dbContext.CaseWorkflow.InnerJoin(w =>
                     w.Guid == c.CaseWorkflowGuid && (w.Deleted == 0 || w.Deleted == null))
@@ -88,7 +89,7 @@ namespace Jube.Data.Query.GetCaseNoteByCaseKeyValueQuery
             return await query.ToListAsync(token);
         }
 
-        private string ConvertPriorityIdToString(int id)
+        private static string ConvertPriorityIdToString(int id)
         {
             return id switch
             {

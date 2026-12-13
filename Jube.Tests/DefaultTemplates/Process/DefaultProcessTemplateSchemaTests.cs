@@ -85,6 +85,7 @@ namespace Jube.Test.DefaultTemplates.Process
         {
             await using var dbContext = fx.GetApplicationDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var update = () => dbContext.DefaultProcessDefinition.Where(w => w.Id == -1).Set(s => s.Name, "changed")
                 .UpdateAsync();
 

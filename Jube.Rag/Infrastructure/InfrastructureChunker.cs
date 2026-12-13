@@ -20,12 +20,9 @@ using Jube.Rag.Links;
 
 namespace Jube.Rag.Infrastructure
 {
-    internal static class InfrastructureChunker
+    internal static partial class InfrastructureChunker
     {
         private const int MaxWholeFileChars = 8000;
-
-        private static readonly Regex keyLine = new(@"^(?<indent>[ ]*)(?<key>[A-Za-z0-9_.""'-]+):(\s|$)",
-            RegexOptions.Compiled);
 
         public const string ReferenceClusterCaveat =
             """
@@ -66,7 +63,8 @@ namespace Jube.Rag.Infrastructure
             outline.AppendLine();
             foreach (var block in blocks)
             {
-                outline.AppendLine($"- {MarkdownEscape.InlineCode(block.KeyPath)} (lines {block.StartLine}-{block.EndLine})");
+                outline.AppendLine(
+                    $"- {MarkdownEscape.InlineCode(block.KeyPath)} (lines {block.StartLine}-{block.EndLine})");
             }
 
             var fileChunk = Build(relativePath, context, "InfrastructureFile", fileName, relativePath, caveat, url,
@@ -92,7 +90,8 @@ namespace Jube.Rag.Infrastructure
             return children.Count < 2 ? [block] : children.SelectMany(c => Flatten(c, lines));
         }
 
-        private static List<InfrastructureBlock> SplitBlocks(string[] lines, int indent, string prefix, int from = 1, int to = 0)
+        private static List<InfrastructureBlock> SplitBlocks(string[] lines, int indent, string prefix, int from = 1,
+            int to = 0)
         {
             var start = from - 1;
             var end = to == 0 ? lines.Length : to;
@@ -100,7 +99,7 @@ namespace Jube.Rag.Infrastructure
             var starts = new List<(int Index, string Key)>();
             for (var i = start; i < end; i++)
             {
-                var match = keyLine.Match(lines[i]);
+                var match = KeyLine().Match(lines[i]);
                 if (match.Success && match.Groups["indent"].Value.Length == indent)
                 {
                     starts.Add((i, match.Groups["key"].Value.Trim('"', '\'')));
@@ -119,7 +118,8 @@ namespace Jube.Rag.Infrastructure
                 }
 
                 var keyPath = prefix.Length == 0 ? starts[b].Key : $"{prefix}.{starts[b].Key}";
-                blocks.Add(new InfrastructureBlock(keyPath, text, blockStart + 1, blockEnd, ChildIndentOf(lines, blockStart, blockEnd,
+                blocks.Add(new InfrastructureBlock(keyPath, text, blockStart + 1, blockEnd, ChildIndentOf(lines,
+                    blockStart, blockEnd,
                     indent)));
             }
 
@@ -130,7 +130,7 @@ namespace Jube.Rag.Infrastructure
         {
             for (var i = blockStart + 1; i < blockEnd; i++)
             {
-                var match = keyLine.Match(lines[i]);
+                var match = KeyLine().Match(lines[i]);
                 if (match.Success && match.Groups["indent"].Value.Length > indent)
                 {
                     return match.Groups["indent"].Value.Length;
@@ -207,5 +207,8 @@ namespace Jube.Rag.Infrastructure
             return ext.Equals(".yml", StringComparison.OrdinalIgnoreCase) ||
                    ext.Equals(".yaml", StringComparison.OrdinalIgnoreCase);
         }
+
+        [GeneratedRegex(@"^(?<indent>[ ]*)(?<key>[A-Za-z0-9_.""'-]+):(\s|$)")]
+        private static partial Regex KeyLine();
     }
 }

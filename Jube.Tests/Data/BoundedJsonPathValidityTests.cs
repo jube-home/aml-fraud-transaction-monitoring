@@ -15,6 +15,7 @@ using FluentAssertions;
 using Jube.Data.Helpers;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.JsonPathValidity
 {
     [Trait("Category", "Unit")]

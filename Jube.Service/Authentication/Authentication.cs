@@ -28,7 +28,7 @@ namespace Jube.Service.Authentication
     using Microsoft.Extensions.Localization;
     using UserState;
 
-    public class Authentication(
+    public partial class Authentication(
         DbContext dbContext,
         bool passwordAsymmetricEncryption = false,
         string? passwordAsymmetricEncryptionPrivateKey = null,
@@ -55,9 +55,9 @@ namespace Jube.Service.Authentication
             (p => p.Any(char.IsDigit), AuthenticationResources.PasswordDigit, [], "At least one number"),
             (p => p.Any(c => !char.IsLetterOrDigit(c)), AuthenticationResources.PasswordSpecial, [],
                 "At least one special character"),
-            (p => !Regex.IsMatch(p, @"(.)\1{2,}"), AuthenticationResources.PasswordRepeated, [],
+            (p => !RepeatedCharacters().IsMatch(p), AuthenticationResources.PasswordRepeated, [],
                 "No character repeated more than twice consecutively"),
-            (p => !Regex.IsMatch(p, @"^(password|123456|qwerty)", RegexOptions.IgnoreCase),
+            (p => !CommonPasswordPattern().IsMatch(p),
                 AuthenticationResources.PasswordCommonPattern, [], "Cannot start with common patterns")
         ];
 
@@ -491,7 +491,7 @@ namespace Jube.Service.Authentication
             await LogLoginSuccessAsync(userLogin, userRegistry.Name, authenticationMethod, token);
         }
 
-        private Task LogLoginFailedAsync(UserLogin userLogin, string createdUser, int failureTypeId,
+        private Task<UserLogin> LogLoginFailedAsync(UserLogin userLogin, string createdUser, int failureTypeId,
             int authenticationMethod, CancellationToken token = default)
         {
             var userLoginRepository = new UserLoginRepository(dbContext, createdUser);
@@ -502,7 +502,7 @@ namespace Jube.Service.Authentication
             return userLoginRepository.InsertAsync(userLogin, token);
         }
 
-        private Task LogLoginSuccessAsync(UserLogin userLogin, string createdUser, int authenticationMethod,
+        private Task<UserLogin> LogLoginSuccessAsync(UserLogin userLogin, string createdUser, int authenticationMethod,
             CancellationToken token = default)
         {
             var userLoginRepository = new UserLoginRepository(dbContext, createdUser);
@@ -511,6 +511,12 @@ namespace Jube.Service.Authentication
 
             return userLoginRepository.InsertAsync(userLogin, token);
         }
+
+        [GeneratedRegex(@"(.)\1{2,}")]
+        private static partial Regex RepeatedCharacters();
+
+        [GeneratedRegex(@"^(password|123456|qwerty)", RegexOptions.IgnoreCase)]
+        private static partial Regex CommonPasswordPattern();
 
         private static string DecryptPassword(string encryptedPassword, string privateKeyBase64)
         {

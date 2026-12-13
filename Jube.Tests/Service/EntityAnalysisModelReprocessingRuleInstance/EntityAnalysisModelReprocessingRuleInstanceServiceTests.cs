@@ -765,20 +765,20 @@ namespace Jube.Test.Service.EntityAnalysisModelReprocessingRuleInstance
             var modelId = await CreateParentModelAsync(dbContext, fx.Seed.UserWithPermission);
             var ruleId = await CreateParentReprocessingRuleAsync(dbContext, fx.Seed.UserWithPermission, modelId);
 
-            if (what == "rule")
+            switch (what)
             {
-                await dbContext.EntityAnalysisModelReprocessingRule.Where(w => w.Id == ruleId)
-                    .Set(s => s.Active, (byte)0).UpdateAsync();
-            }
-            else if (what == "model")
-            {
-                await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
-                    .Set(s => s.Active, (byte)0).UpdateAsync();
-            }
-            else
-            {
-                await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
-                    .Set(s => s.Deleted, (byte)1).UpdateAsync();
+                case "rule":
+                    await dbContext.EntityAnalysisModelReprocessingRule.Where(w => w.Id == ruleId)
+                        .Set(s => s.Active, (byte)0).UpdateAsync();
+                    break;
+                case "model":
+                    await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
+                        .Set(s => s.Active, (byte)0).UpdateAsync();
+                    break;
+                default:
+                    await dbContext.EntityAnalysisModel.Where(w => w.Id == modelId)
+                        .Set(s => s.Deleted, (byte)1).UpdateAsync();
+                    break;
             }
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);

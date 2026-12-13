@@ -36,7 +36,8 @@ namespace Jube.Test.Reporting.Check
         {
             var directory = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
 
-            while (directory != null && !System.IO.Directory.Exists(System.IO.Path.Combine(directory.FullName, "Jube.Resources")))
+            while (directory != null &&
+                   !System.IO.Directory.Exists(System.IO.Path.Combine(directory.FullName, "Jube.Resources")))
             {
                 directory = directory.Parent;
             }
@@ -83,7 +84,11 @@ namespace Jube.Test.Reporting.Check
 
         private static IReadOnlyList<string> Placeholders(string text)
         {
-            return Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).Distinct().OrderBy(v => v).ToList();
+            return
+            [
+                .. Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).Distinct()
+                    .OrderBy(v => v, StringComparer.Ordinal)
+            ];
         }
     }
 }

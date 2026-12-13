@@ -41,22 +41,25 @@ namespace Jube.Service.Charts.Datasource
         {
             var index = IndexOf(column);
 
-            return Rows.Select(row => ToDouble(row[index])).ToArray();
+            return [.. Rows.Select(row => ToDouble(row[index]))];
         }
 
         public string[] Texts(string column)
         {
             var index = IndexOf(column);
 
-            return Rows.Select(row => ToText(row[index])).ToArray();
+            return [.. Rows.Select(row => ToText(row[index]))];
         }
 
         public DateTime[] Times(string column)
         {
             var index = IndexOf(column);
 
-            return Rows.Select(row => ToTime(row[index]) ?? throw new DatasourceChartException(
-                DatasourceMessages.ColumnNotATime, column)).ToArray();
+            return
+            [
+                .. Rows.Select(row => ToTime(row[index]) ?? throw new DatasourceChartException(
+                    DatasourceMessages.ColumnNotATime, column))
+            ];
         }
 
         public static double ToDouble(object? value)
@@ -86,27 +89,19 @@ namespace Jube.Service.Charts.Datasource
 
         public static string ToText(object? value)
         {
-            switch (value)
+            return value switch
             {
-                case null:
-                    return string.Empty;
-                case string s:
-                    return s;
-                case DateTime t:
-                    return t.TimeOfDay == TimeSpan.Zero
-                        ? t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                        : t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-                case DateTimeOffset o:
-                    return ToText(o.UtcDateTime);
-                case IFormattable f:
-                    return f.ToString(null, CultureInfo.InvariantCulture);
-                case byte[]:
-                    return string.Empty;
-                case IEnumerable items:
-                    return string.Join(", ", items.Cast<object?>().Select(ToText));
-                default:
-                    return value.ToString() ?? string.Empty;
-            }
+                null => string.Empty,
+                string s => s,
+                DateTime t => t.TimeOfDay == TimeSpan.Zero
+                    ? t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                    : t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+                DateTimeOffset o => ToText(o.UtcDateTime),
+                IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+                byte[] => string.Empty,
+                IEnumerable items => string.Join(", ", items.Cast<object?>().Select(ToText)),
+                _ => value.ToString() ?? string.Empty
+            };
         }
     }
 }

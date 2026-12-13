@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text;
 using Jube.AskJooby.Reasoning;
 using Jube.AskJooby.Reasoning.Models;
@@ -38,11 +37,13 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
                 RawRepresentationFactory = ThinkingOptions.Factory(chosenDialect, enabled, context.ThinkingEffort, true)
             };
 
-            if (tools is not null)
+            if (tools is null)
             {
-                options.Tools = [.. tools];
-                options.ToolMode = ChatToolMode.Auto;
+                return options;
             }
+
+            options.Tools = [.. tools];
+            options.ToolMode = ChatToolMode.Auto;
 
             return options;
         }
@@ -164,28 +165,30 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
         {
             values = new Dictionary<string, object>(StringComparer.Ordinal);
 
-            if (tool.JsonSchema.TryGetProperty("properties", out var properties))
+            if (!tool.JsonSchema.TryGetProperty("properties", out var properties))
             {
-                foreach (var name in RequiredOf(tool))
+                return System.Text.Json.JsonSerializer.Serialize(values);
+            }
+
+            foreach (var name in RequiredOf(tool))
+            {
+                if (!properties.TryGetProperty(name, out var property))
                 {
-                    if (!properties.TryGetProperty(name, out var property))
-                    {
-                        continue;
-                    }
-
-                    var type = property.TryGetProperty("type", out var typeElement) ? typeElement.ToString() : "string";
-
-                    values[name] = type switch
-                    {
-                        "integer" or "number" => 7,
-                        "boolean" => true,
-                        "array" => new[] { "probe" },
-                        "object" => new Dictionary<string, string>(),
-                        _ => name.Contains("guid", StringComparison.OrdinalIgnoreCase)
-                            ? "6f1d3c52-8a4e-4c1b-9d27-5b0a7e41c3aa"
-                            : "probe-" + name
-                    };
+                    continue;
                 }
+
+                var type = property.TryGetProperty("type", out var typeElement) ? typeElement.ToString() : "string";
+
+                values[name] = type switch
+                {
+                    "integer" or "number" => 7,
+                    "boolean" => true,
+                    "array" => new[] { "probe" },
+                    "object" => new Dictionary<string, string>(),
+                    _ => name.Contains("guid", StringComparison.OrdinalIgnoreCase)
+                        ? "6f1d3c52-8a4e-4c1b-9d27-5b0a7e41c3aa"
+                        : "probe-" + name
+                };
             }
 
             return System.Text.Json.JsonSerializer.Serialize(values);

@@ -145,7 +145,7 @@ namespace Jube.Test.Service.Repository.Archive
 
             var archive = await dbContext.Archive.FirstAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
             var tags = JObject.Parse(archive.Json)["tag"].Required().Select(t => t.ToString()).ToList();
-            tags.Should().BeEquivalentTo(["New", "Second"]);
+            tags.Should().BeEquivalentTo("New", "Second");
         }
 
         [Fact]
@@ -167,7 +167,7 @@ namespace Jube.Test.Service.Repository.Archive
                 .Where(w => w.EntityAnalysisModelInstanceEntryGuid == guid && (w.Deleted == null || w.Deleted == 0))
                 .ToListAsync();
 
-            archiveTags.Select(t => t.Name).Should().BeEquivalentTo(["Alpha", "Beta"]);
+            archiveTags.Select(t => t.Name).Should().BeEquivalentTo("Alpha", "Beta");
         }
 
         [Fact]

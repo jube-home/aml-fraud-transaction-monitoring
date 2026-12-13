@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Security.Cryptography;
 using System.Text;
 
@@ -57,12 +56,9 @@ namespace Jube.Mfa.Totp
 
             var normalised = new string(code.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
 
-            if (normalised.Length != Length)
-            {
-                return null;
-            }
-
-            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalised)));
+            return normalised.Length != Length
+                ? null
+                : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalised)));
         }
     }
 }

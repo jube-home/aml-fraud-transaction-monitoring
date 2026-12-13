@@ -47,7 +47,7 @@ namespace Jube.Test.Engine
         private readonly string instance = "ZzTestRespSwitch" + Guid.NewGuid().ToString("N");
         private ConnectionMultiplexer serverA = null!;
         private ConnectionMultiplexer serverB = null!;
-        private PlatformHoldRowLock rowLock = null!;
+        private PlatformHoldRowLock? rowLock;
 
         private static string TargetConnectionString =>
             Environment.GetEnvironmentVariable(RespTargetFactAttribute.Variable) ?? string.Empty;
@@ -65,7 +65,8 @@ namespace Jube.Test.Engine
 
             rowLock = await PlatformHoldRowLock.EnterAsync(connectionA);
 
-            serverA = await ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true");
+            serverA = await ConnectionMultiplexer.ConnectAsync(
+                ModelEngineHost.RespConnectionString + ",allowAdmin=true");
             serverB = await ConnectionMultiplexer.ConnectAsync(TargetConnectionString + ",allowAdmin=true");
 
             await serverB.GetServer(serverB.GetEndPoints()[0]).FlushDatabaseAsync(Database);
@@ -277,7 +278,8 @@ namespace Jube.Test.Engine
 
             Number(resumed, "TtlCounter", "TtlCounterAll").Should().Be(4,
                 "the counter continues from the three transactions copied from the first server");
-            Number(resumed, "Abstraction", "ResponseCodeEqual0Volume").Should().BeApproximately(volumeBefore * 4 / 3, 0.01);
+            Number(resumed, "Abstraction", "ResponseCodeEqual0Volume").Should()
+                .BeApproximately(volumeBefore * 4 / 3, 0.01);
 
             var newDatabase = serverB.GetDatabase(Database);
             var oldDatabase = serverA.GetDatabase(Database);

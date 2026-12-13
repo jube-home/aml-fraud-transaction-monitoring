@@ -560,7 +560,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             var result = robust.FitRidgeRegression(rows, y, 10);
 
-            var shrink = 10d / 20d;
+            const double shrink = 10d / 20d;
             result.Coefficients[0].Estimate.Should().BeApproximately(slope * shrink, 1e-10);
             result.Coefficients[0].OrdinaryLeastSquaresEstimate.Should().BeApproximately(slope, 1e-10);
             result.EffectiveDegreesOfFreedom.Should().BeApproximately(shrink, 1e-10);

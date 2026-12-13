@@ -84,6 +84,7 @@ namespace Jube.Test.AskJooby.TurnControl
         {
             await using var node = TurnNode.Create(Fixture, ScriptedModelClient.FromSteps());
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => node.ControlAsync(""))).Should().ThrowAsync<NotAuthenticatedException>();
         }
 
@@ -266,6 +267,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             await using var node = TurnNode.Create(Fixture, ScriptedModelClient.FromSteps());
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(async () => await (await ServiceAsync(landlord, node)).StopAsync(run)))
                 .Should().ThrowAsync<NotFoundException>();
 
@@ -331,8 +333,10 @@ namespace Jube.Test.AskJooby.TurnControl
         {
             await using var node = TurnNode.Create(Fixture, ScriptedModelClient.FromSteps());
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => node.ControlAsync(Fixture.Seed.UnknownUser))).Should()
                 .ThrowAsync<NotAuthenticatedException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => node.ControlAsync(Fixture.Seed.UserNoTenant))).Should()
                 .ThrowAsync<NotAuthenticatedException>();
         }

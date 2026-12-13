@@ -33,12 +33,13 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
                 Interval: environment.AppSettings("PasswordLockoutIntervalValue"));
             var overridden = new Dictionary<string, string>
                 { ["PasswordAttempts"] = "5", ["PasswordLockoutIntervalValue"] = "50" };
-            var empty = new Dictionary<string, string>();
+            IReadOnlyDictionary<string, string> empty = new Dictionary<string, string>();
             using var barrier = new Barrier(5);
             var illegal = new System.Collections.Concurrent.ConcurrentBag<string>();
 
             var readers = Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 barrier.SignalAndWait();
 
                 for (var i = 0; i < 50000; i++)
@@ -57,6 +58,7 @@ namespace Jube.Test.Audit.Platform.DynamicEnvironment
 
             var writer = Task.Run(() =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 barrier.SignalAndWait();
 
                 for (var i = 0; i < 500; i++)

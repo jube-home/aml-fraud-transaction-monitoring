@@ -28,11 +28,6 @@ namespace Jube.Test.Audit.Ingestion.Extraction
 
         private static EntityAnalysisModelRequestXPath[] XPaths(bool withDefaults)
         {
-            string? D(string value)
-            {
-                return withDefaults ? value : null;
-            }
-
             return
             [
                 JsonExtraction.XPath("Name", "$.Name", 1, true, D("N")),
@@ -44,6 +39,11 @@ namespace Jube.Test.Audit.Ingestion.Extraction
                 JsonExtraction.XPath("Lon", "$.Lon", 7, true, D("-0.12")),
                 JsonExtraction.XPath("Ip", "$.Ip", 8, true, D("8.8.8.8"))
             ];
+
+            string? D(string value)
+            {
+                return withDefaults ? value : null;
+            }
         }
 
         private static Jube.Engine.EntityAnalysisModelInvoke.Context.Context Extract(bool withDefaults, string body)
@@ -104,7 +104,8 @@ namespace Jube.Test.Audit.Ingestion.Extraction
             keys.Single(s => s.Key == "Count").KeyValueInteger.Should().Be(3);
             keys.Single(s => s.Key == "Flag").KeyValueBoolean.Should().Be(1);
             keys.Single(s => s.Key == "Ip").KeyValueString.Should().Be("8.8.8.8");
-            keys.Single(s => s.Key == "When").KeyValueDate.Should().BeCloseTo(before.AddDays(-7), TimeSpan.FromMinutes(1));
+            keys.Single(s => s.Key == "When").KeyValueDate.Should()
+                .BeCloseTo(before.AddDays(-7), TimeSpan.FromMinutes(1));
 
             AssertAllNullResult(Extract(true, AllNull), before);
         }

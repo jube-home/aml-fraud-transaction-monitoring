@@ -68,6 +68,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
 
             await service.CreateAsync(Draft(seed));
 
+            // ReSharper disable once AccessToDisposedClosure
             var stored = await dbContext.CaseResearch.Where(w => w.CaseId == seed.CaseId).ToListAsync();
             stored.Should().ContainSingle().Which.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             (await dbContext.Case.FirstAsync(w => w.Id == seed.CaseId)).LockedUser.Should().Be(other);
@@ -83,7 +84,9 @@ namespace Jube.Test.Service.Repository.CaseResearch
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(dbContext, null))).Should().ThrowAsync<NotAuthenticatedException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(dbContext, fx.Seed.UnknownUser))).Should()
                 .ThrowAsync<NotAuthenticatedException>();
         }
@@ -95,6 +98,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.CreateAsync(Draft(seed)))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.GetByCaseKeyValueAsync("a", "b"))).Should().ThrowAsync<ForbiddenException>();
             (await dbContext.CaseResearch.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
@@ -168,7 +172,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
             var stored = await dbContext.CaseResearch.FirstAsync(w => w.Id == saved.Id);
             stored.Topic.Should().NotContain("<script");
             stored.Findings.Should().NotContain("<script").And.Contain("<b>it</b>");
-            saved.Sources[0].Title.Should().NotContain("onerror");
+            saved.Sources?[0].Title.Should().NotContain("onerror");
         }
 
         [Theory]
@@ -224,6 +228,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var before = await dbContext.CaseResearchCitation.CountAsync();
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => service.CreateAsync(Draft(seed, new CaseResearchSourceDto { Url = url }));
 
             var thrown = (await act.Should().ThrowAsync<DtoValidationException>()).Which;
@@ -239,12 +244,15 @@ namespace Jube.Test.Service.Repository.CaseResearch
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            // ReSharper disable once AccessToDisposedClosure
             var address = () => service.CreateAsync(Draft(seed,
                 new CaseResearchSourceDto { Url = "https://example.org/" + new string('a', 2000) }));
 
+            // ReSharper disable once AccessToDisposedClosure
             var title = () => service.CreateAsync(Draft(seed,
                 new CaseResearchSourceDto { Title = new string('t', 301), Url = "https://example.org/" }));
 
+            // ReSharper disable once AccessToDisposedClosure
             var many = () => service.CreateAsync(Draft(seed, [.. Enumerable.Range(0, 51)
                 .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })]));
 
@@ -271,12 +279,14 @@ namespace Jube.Test.Service.Repository.CaseResearch
             var missing = Draft(seed);
             missing.CaseId = int.MaxValue;
 
+            // ReSharper disable once AccessToDisposedClosure
             var a = (await ((Func<Task>)(() => foreign.CreateAsync(Draft(seed)))).Should()
                 .ThrowAsync<NotFoundException>()).Which.Message;
 
             var b = (await ((Func<Task>)(() => foreign.CreateAsync(missing))).Should()
                 .ThrowAsync<NotFoundException>()).Which.Message;
 
+            // ReSharper disable once AccessToDisposedClosure
             var c = (await ((Func<Task>)(() => noRole.CreateAsync(Draft(seed)))).Should()
                 .ThrowAsync<NotFoundException>()).Which.Message;
 
@@ -304,6 +314,7 @@ namespace Jube.Test.Service.Repository.CaseResearch
                 using var scope = agent ? AgentInvocationScope.Enter() : null;
                 await Task.Delay(Random.Shared.Next(1, 25));
 
+                // ReSharper disable once AccessToDisposedClosure
                 var saved = await service.CreateAsync(Draft(seed, new CaseResearchSourceDto { Url = "https://example.org/a" }));
 
                 return (agent, (await dbContext.CaseResearch.FirstAsync(w => w.Id == saved.Id)).SourceId);

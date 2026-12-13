@@ -13,7 +13,5 @@
 
 namespace Jube.Service.CaseDispatch.Exceptions
 {
-    public sealed class CaseSqlException(string message, Exception? inner = null) : Exception(message, inner)
-    {
-    }
+    public sealed class CaseSqlException(string message, Exception? inner = null) : Exception(message, inner);
 }

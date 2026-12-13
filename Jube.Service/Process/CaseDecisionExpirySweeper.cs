@@ -16,13 +16,15 @@ using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Process.Abstractions.Interfaces;
 using Jube.Service.Repository.CaseDecisionRequest;
-using LinqToDB;
-using LinqToDB.Async;
 using log4net;
 
 namespace Jube.Service.Process
 {
-    public sealed class CaseDecisionExpirySweeper(DbContext dbContext, IProcessEngine? engine, ILog log, ProcessChangeAnnouncer? announcer = null)
+    public sealed class CaseDecisionExpirySweeper(
+        DbContext dbContext,
+        IProcessEngine? engine,
+        ILog log,
+        ProcessChangeAnnouncer? announcer = null)
     {
         public const string Sweeper = "decision-sweeper";
         public const string Reason = "No decision was made in time.";
@@ -31,7 +33,7 @@ namespace Jube.Service.Process
 
         public async Task<int> SweepOnceAsync(CancellationToken token = default)
         {
-            var pending = (short)CaseDecisionState.Pending;
+            const short pending = (short)CaseDecisionState.Pending;
             var now = DateTime.UtcNow;
 
             var due = await new CaseDecisionRequestRepository(dbContext, null)
@@ -64,7 +66,7 @@ namespace Jube.Service.Process
             return expired;
         }
 
-        private async Task CancelAsync(Jube.Data.Poco.CaseDecisionRequest request, CancellationToken token)
+        private async Task CancelAsync(Data.Poco.CaseDecisionRequest request, CancellationToken token)
         {
             if (engine is null || request.ProcessInstanceId is null)
             {

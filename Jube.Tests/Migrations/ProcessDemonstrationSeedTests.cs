@@ -49,23 +49,24 @@ namespace Jube.Test.Migrations
         public async Task ReviewerIsSeededOnceInTheTenantOfAdministratorInItsOwnRoleWithAnExpiredPasswordAsync()
         {
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"UserRegistry\" where \"Name\" = 'Reviewer' and coalesce(\"Deleted\", 0) = 0"))
+                    "select count(*)::int from \"UserRegistry\" where \"Name\" = 'Reviewer' and coalesce(\"Deleted\", 0) = 0"))
                 .Should().Be(1);
 
             (await Db.ExecuteAsync<int>("""
-                select count(*)::int from "UserRegistry" r join "UserRegistry" a on a."Name" = 'Administrator'
-                join "RoleRegistry" rr on rr."Guid" = r."RoleRegistryGuid" and rr."Name" = 'Process Reviewer'
-                join "RoleRegistry" ar on ar."Guid" = a."RoleRegistryGuid" and ar."TenantRegistryId" = rr."TenantRegistryId"
-                where r."Name" = 'Reviewer' and r."RoleRegistryGuid" <> a."RoleRegistryGuid" and r."Active" = 1
-                  and r."CreatedUser" = 'Administrator' and r."PasswordExpiryDate" <= now() at time zone 'utc'
-                """)).Should().Be(1);
+                                        select count(*)::int from "UserRegistry" r join "UserRegistry" a on a."Name" = 'Administrator'
+                                        join "RoleRegistry" rr on rr."Guid" = r."RoleRegistryGuid" and rr."Name" = 'Process Reviewer'
+                                        join "RoleRegistry" ar on ar."Guid" = a."RoleRegistryGuid" and ar."TenantRegistryId" = rr."TenantRegistryId"
+                                        where r."Name" = 'Reviewer' and r."RoleRegistryGuid" <> a."RoleRegistryGuid" and r."Active" = 1
+                                          and r."CreatedUser" = 'Administrator' and r."PasswordExpiryDate" <= now() at time zone 'utc'
+                                        """)).Should().Be(1);
 
             (await Db.ExecuteAsync<int>("""
-                select count(*)::int from "UserInTenant" r join "UserInTenant" a on a."User" = 'Administrator' and a."TenantRegistryId" = r."TenantRegistryId"
-                where r."User" = 'Reviewer'
-                """)).Should().Be(1);
+                                        select count(*)::int from "UserInTenant" r join "UserInTenant" a on a."User" = 'Administrator' and a."TenantRegistryId" = r."TenantRegistryId"
+                                        where r."User" = 'Reviewer'
+                                        """)).Should().Be(1);
 
-            var hash = await Db.ExecuteAsync<string>("select \"Password\" from \"UserRegistry\" where \"Name\" = 'Reviewer'");
+            var hash = await Db.ExecuteAsync<string>(
+                "select \"Password\" from \"UserRegistry\" where \"Name\" = 'Reviewer'");
 
             hash.Should().StartWith("$argon2");
         }
@@ -76,15 +77,16 @@ namespace Jube.Test.Migrations
             foreach (var (user, role) in new[] { ("Supervisor", "Process Supervisor"), ("Analyst", "Process Analyst") })
             {
                 (await Db.ExecuteAsync<int>("""
-                    select count(*)::int from "UserRegistry" u join "RoleRegistry" r on r."Guid" = u."RoleRegistryGuid"
-                    where u."Name" = @user and r."Name" = @role and u."Active" = 1 and u."CreatedUser" = 'Administrator'
-                      and u."PasswordExpiryDate" <= now() at time zone 'utc' and u."Password" like '$argon2%'
-                    """, new DataParameter("user", user), new DataParameter("role", role))).Should().Be(1, user);
+                                            select count(*)::int from "UserRegistry" u join "RoleRegistry" r on r."Guid" = u."RoleRegistryGuid"
+                                            where u."Name" = @user and r."Name" = @role and u."Active" = 1 and u."CreatedUser" = 'Administrator'
+                                              and u."PasswordExpiryDate" <= now() at time zone 'utc' and u."Password" like '$argon2%'
+                                            """, new DataParameter("user", user), new DataParameter("role", role)))
+                    .Should().Be(1, user);
 
                 (await Db.ExecuteAsync<int>("""
-                    select count(*)::int from "UserInTenant" t join "UserInTenant" a on a."User" = 'Administrator' and a."TenantRegistryId" = t."TenantRegistryId"
-                    where t."User" = @user
-                    """, new DataParameter("user", user))).Should().Be(1, user);
+                                            select count(*)::int from "UserInTenant" t join "UserInTenant" a on a."User" = 'Administrator' and a."TenantRegistryId" = t."TenantRegistryId"
+                                            where t."User" = @user
+                                            """, new DataParameter("user", user))).Should().Be(1, user);
             }
 
             var supervisor = await PermissionsAsync("Process Supervisor");
@@ -96,13 +98,18 @@ namespace Jube.Test.Migrations
                 (await PermissionsAsync("Administrator")).Distinct().Except([27, 41, 42, 43, 93, 94, 95, 96]),
                 "Reviewer holds the live permissions of Administrator but the retired ones and the provisioning ones, in a role of its own");
 
+            return;
+
             async Task<List<int>> PermissionsAsync(string role)
             {
-                return [.. await Db.QueryToListAsync<int>("""
-                    select p."PermissionSpecificationId" from "RoleRegistryPermission" p join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
-                    join "TenantRegistry" t on t."Id" = r."TenantRegistryId"
-                    where r."Name" = @role and t."Name" not like 'ZzTest%' and coalesce(p."Deleted", 0) = 0 order by 1
-                    """, new DataParameter("role", role))];
+                return
+                [
+                    .. await Db.QueryToListAsync<int>("""
+                                                      select p."PermissionSpecificationId" from "RoleRegistryPermission" p join "RoleRegistry" r on r."Id" = p."RoleRegistryId"
+                                                      join "TenantRegistry" t on t."Id" = r."TenantRegistryId"
+                                                      where r."Name" = @role and t."Name" not like 'ZzTest%' and coalesce(p."Deleted", 0) = 0 order by 1
+                                                      """, new DataParameter("role", role))
+                ];
             }
         }
 
@@ -112,10 +119,10 @@ namespace Jube.Test.Migrations
             await new ProcessDemonstrationSeeder(Db).SeedAsync();
 
             const string count = """
-                select count(*)::int from "ProcessOffer" o
-                join "CaseWorkflowStatus" s on s."Guid" = o."EntityGuid" and o."EntityKindId" = 3
-                where s."Name" = @name
-                """;
+                                 select count(*)::int from "ProcessOffer" o
+                                 join "CaseWorkflowStatus" s on s."Guid" = o."EntityGuid" and o."EntityKindId" = 3
+                                 where s."Name" = @name
+                                 """;
 
             var restricted = await Db.ExecuteAsync<int>(count, new DataParameter("name", "Restricted"));
 
@@ -126,9 +133,9 @@ namespace Jube.Test.Migrations
             (await Db.ExecuteAsync<int>(count, new DataParameter("name", "First Line Review"))).Should().Be(1);
 
             (await Db.ExecuteAsync<int>("""
-                select count(*)::int from "ProcessOffer" o join "CaseWorkflow" w on w."Guid" = o."EntityGuid" and o."EntityKindId" = 4
-                where w."Name" = 'Detailed Account Financial Transactions Cases' and o."DefinitionKey" = 'request-information'
-                """)).Should().Be(1);
+                                        select count(*)::int from "ProcessOffer" o join "CaseWorkflow" w on w."Guid" = o."EntityGuid" and o."EntityKindId" = 4
+                                        where w."Name" = 'Detailed Account Financial Transactions Cases' and o."DefinitionKey" = 'request-information'
+                                        """)).Should().Be(1);
 
             var before = await Db.ExecuteAsync<int>("select count(*)::int from \"ProcessOffer\"");
 
@@ -160,18 +167,19 @@ namespace Jube.Test.Migrations
             forms.Should().Be(1);
 
             (await Db.ExecuteAsync<int>("""
-                select count(*)::int from "CaseWorkflowForm" f join "CaseWorkflow" w on w."Id" = f."CaseWorkflowId"
-                where f."Guid" = @guid::uuid and f."Active" = 1 and coalesce(f."Deleted", 0) = 0
-                  and w."Name" = 'Detailed Account Financial Transactions Cases'
-                """, new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid))).Should().Be(1);
+                                        select count(*)::int from "CaseWorkflowForm" f join "CaseWorkflow" w on w."Id" = f."CaseWorkflowId"
+                                        where f."Guid" = @guid::uuid and f."Active" = 1 and coalesce(f."Deleted", 0) = 0
+                                          and w."Name" = 'Detailed Account Financial Transactions Cases'
+                                        """, new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid)))
+                .Should().Be(1);
 
             (await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"CaseWorkflowFormRole\" where \"CaseWorkflowFormGuid\" = @guid::uuid",
                 new DataParameter("guid", ProcessLibrary.PlatformHealthStartFormGuid))).Should().BeGreaterThan(0);
 
             const string offers = """
-                select count(*)::int from "ProcessOffer" where "DefinitionKey" = 'platform-health-review'
-                """;
+                                  select count(*)::int from "ProcessOffer" where "DefinitionKey" = 'platform-health-review'
+                                  """;
 
             var before = await Db.ExecuteAsync<int>(offers);
 
@@ -199,21 +207,21 @@ namespace Jube.Test.Migrations
             open.Should().Be(4);
 
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-REOPEN-%' and \"ClosedStatusId\" = 3 and \"ClosedDate\" is not null"))
+                    "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-REOPEN-%' and \"ClosedStatusId\" = 3 and \"ClosedDate\" is not null"))
                 .Should().Be(2);
 
             (await Db.ExecuteAsync<int>(
-                "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-CLOSE-%' and \"ClosedStatusId\" = 0 and \"LockedUser\" is null and \"Locked\" = 0"))
+                    "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-CLOSE-%' and \"ClosedStatusId\" = 0 and \"LockedUser\" is null and \"Locked\" = 0"))
                 .Should().Be(4);
 
             (await Db.ExecuteAsync<int>("""
-                select count(*)::int from "CaseChecklistItem" i join "Case" c on c."Id" = i."CaseId" where c."CaseKeyValue" like 'PRC-%'
-                """)).Should().Be(0);
+                                        select count(*)::int from "CaseChecklistItem" i join "Case" c on c."Id" = i."CaseId" where c."CaseKeyValue" like 'PRC-%'
+                                        """)).Should().Be(0);
 
             (await Db.ExecuteAsync<int>("""
-                select count(*)::int from "Case" c join "Archive" a on a."EntityAnalysisModelInstanceEntryGuid" = c."EntityAnalysisModelInstanceEntryGuid"
-                where c."CaseKeyValue" like 'PRC-CLOSE-%' or c."CaseKeyValue" like 'PRC-REOPEN-%'
-                """)).Should().Be(6);
+                                        select count(*)::int from "Case" c join "Archive" a on a."EntityAnalysisModelInstanceEntryGuid" = c."EntityAnalysisModelInstanceEntryGuid"
+                                        where c."CaseKeyValue" like 'PRC-CLOSE-%' or c."CaseKeyValue" like 'PRC-REOPEN-%'
+                                        """)).Should().Be(6);
         }
     }
 }

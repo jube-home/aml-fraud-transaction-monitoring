@@ -86,7 +86,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         public DecisionRule(IList<DecisionVariable> variables,
             double output, IEnumerable<Antecedent> antecedents)
         {
-            this.Variables = new DecisionVariableCollection(variables);
+            Variables = new DecisionVariableCollection(variables);
             expressions = new List<Antecedent>(antecedents);
             this.output = output;
         }
@@ -147,12 +147,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         {
             var order = Output.CompareTo(other.Output);
 
-            if (order == 0)
-            {
-                return Antecedents.Count.CompareTo(other.Antecedents.Count);
-            }
-
-            return order;
+            return order == 0 ? Antecedents.Count.CompareTo(other.Antecedents.Count) : order;
         }
 
         /// <summary>
@@ -228,10 +223,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         /// <returns>A <see cref="DecisionRule" /> representing the given <paramref name="node" />.</returns>
         public static DecisionRule FromNode(DecisionNode node)
         {
-            if (node == null)
-            {
-                throw new ArgumentNullException("node");
-            }
+            ArgumentNullException.ThrowIfNull(node);
 
             if (!node.IsLeaf || node.IsRoot || !node.Value.HasValue)
             {

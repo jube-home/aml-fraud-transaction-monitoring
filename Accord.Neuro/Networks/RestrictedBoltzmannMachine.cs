@@ -127,8 +127,8 @@ namespace Accord.Neuro.Networks
         public RestrictedBoltzmannMachine(StochasticLayer hidden, StochasticLayer visible)
             : base(null, hidden.InputsCount, null, 0)
         {
-            this.Hidden = hidden;
-            this.Visible = visible;
+            Hidden = hidden;
+            Visible = visible;
 
             layers[0] = hidden;
         }

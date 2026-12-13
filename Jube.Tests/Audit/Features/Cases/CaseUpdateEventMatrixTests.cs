@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -35,7 +36,8 @@ namespace Jube.Test.Audit.Features.Cases
 
         public Task DisposeAsync() => harness.CleanupAsync();
 
-        private async Task<(Jube.Dto.Repository.Case.CaseDto Case, CaseService Service, Guid WorkflowGuid, Guid StatusGuid)>
+        private async Task<(Jube.Dto.Repository.Case.CaseDto Case, CaseService Service, Guid WorkflowGuid, Guid
+                StatusGuid)>
             OpenCaseAsync(Data.Context.DbContext dbContext)
         {
             var user = fx.Seed.UserWithPermission;
@@ -148,7 +150,8 @@ namespace Jube.Test.Audit.Features.Cases
                 .ToListAsync();
             afterFirst.Count(c => c.CaseEventTypeId == 7).Should().Be(1);
             var dateEvent = afterFirst.Should().ContainSingle(c => c.CaseEventTypeId == 10).Which;
-            dateEvent.After.Should().Be(first.UtcDateTime.ToString("o", System.Globalization.CultureInfo.InvariantCulture));
+            dateEvent.After.Should()
+                .Be(first.UtcDateTime.ToString("o", System.Globalization.CultureInfo.InvariantCulture));
 
             await service.UpdateAsync(CaseHarness.Change(created, d =>
             {
@@ -219,23 +222,14 @@ namespace Jube.Test.Audit.Features.Cases
         }
 
         [Fact]
-        public async Task OneUpdateChangingEveryAttributeWritesOneEventOfEachTypeInMastersOrderAndARepeatWritesNoneAsync()
+        public async Task
+            OneUpdateChangingEveryAttributeWritesOneEventOfEachTypeInMastersOrderAndARepeatWritesNoneAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var user = fx.Seed.UserWithPermission;
             var (created, service, workflowGuid, _) = await OpenCaseAsync(dbContext);
             var other = await harness.AddStatusAsync(dbContext, workflowGuid, user, 2);
             var diaryDate = new DateTimeOffset(2030, 1, 2, 3, 4, 5, TimeSpan.Zero);
-
-            void Everything(Jube.Dto.Repository.Case.CaseDto d)
-            {
-                d.Rating = 4;
-                d.Diary = true;
-                d.DiaryDate = diaryDate;
-                d.CaseWorkflowStatusGuid = other;
-                d.Locked = true;
-                d.LockedUser = user;
-            }
 
             await service.UpdateAsync(CaseHarness.Change(created, Everything));
 
@@ -249,6 +243,18 @@ namespace Jube.Test.Audit.Features.Cases
             await service.UpdateAsync(CaseHarness.Change(created, Everything));
 
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == created.Id)).Should().Be(events.Count);
+
+            return;
+
+            void Everything(Jube.Dto.Repository.Case.CaseDto d)
+            {
+                d.Rating = 4;
+                d.Diary = true;
+                d.DiaryDate = diaryDate;
+                d.CaseWorkflowStatusGuid = other;
+                d.Locked = true;
+                d.LockedUser = user;
+            }
         }
     }
 }

@@ -26,8 +26,8 @@ namespace Jube.Data.Query.GetApprovedProcessTopicsAllTenantsQuery
         public Task<List<ProcessDefinitionTopics>> ExecuteAsync(
             CancellationToken token = default)
         {
-            var approved = (byte)ProcessDefinitionVersionStatus.Approved;
-            var bpmn = (byte)1;
+            const byte approved = (byte)ProcessDefinitionVersionStatus.Approved;
+            const byte bpmn = 1;
 
             return (from v in dbContext.ProcessDefinitionVersion
                     join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id

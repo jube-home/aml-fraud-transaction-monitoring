@@ -14,6 +14,7 @@
 using Jube.Data.Repository.Models;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -82,7 +83,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             arguments["rows"]!.Value<int>().Should().Be(data.Inputs.Length);
             arguments["seed"]!.Value<int>().Should().Be(1);
             arguments["variableNames"]!.Select(v => v.Value<string>()).Should().Equal(data.Names);
-            run.Arguments.Should().NotContain(data.Inputs[0][0].ToString("R"));
+            run.Arguments.Should().NotContain(data.Inputs[0][0].ToString("R", CultureInfo.CurrentCulture));
 
             var steps = (await new AdvancedAnalyticsTrainingRunStepRepository(Db, TenantA, Permitted)
                 .ListByRunIdAsync(run.Id)).ToList();
@@ -107,8 +108,10 @@ namespace Jube.Test.AdvancedAnalytics.Service
             testAuc.Value.Should().BeApproximately(outcome.Result!.TestMetrics!.RocAuc!.Value, 1e-12);
 
             metrics.Should().Contain(m => m.Name == "Rows" && m.Split == AdvancedAnalyticsSplit.Train
+                                                           // ReSharper disable once CompareOfFloatsByEqualityOperator
                                                            && m.Value == outcome.Result.SplitSizes.Train);
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             metrics.Should().Contain(m => m.Name == "Converged" && m.Value == 1);
             metrics.Should().Contain(m => m.Name == "PlattSlope" && m.Split == AdvancedAnalyticsSplit.Validation);
             metrics.Should().OnlyContain(m => m.Value == null || double.IsFinite(m.Value.Value));
@@ -366,7 +369,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var data = Dataset();
 
             var request = TrainingRequest(instanceId, UniqueName("OneClass"),
-                new SliceDataset(data.Inputs, new int[data.Labels.Length], data.Names));
+                data with { Labels = new int[data.Labels.Length] });
 
             var bus = new CapturingBus();
             var service = await TrainingServiceAsync(Permitted, bus: bus);
@@ -435,6 +438,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             service.Trainer = (_, _, _, _, token) =>
             {
 #pragma warning disable VSTHRD103, AsyncFixer02
+                // ReSharper disable once AccessToDisposedClosure
                 cts.Cancel();
 #pragma warning restore VSTHRD103, AsyncFixer02
                 token.ThrowIfCancellationRequested();
@@ -444,6 +448,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 service.TrainLogisticRegressionAsync(TrainingRequest(instanceId, UniqueName("Cancel")), cts.Token));
 
+            // ReSharper disable once MethodSupportsCancellation
             var run = await Db.AdvancedAnalyticsTrainingRun.FirstAsync(w =>
                 w.AskJoobyAnalyticsInstanceId == instanceId);
 

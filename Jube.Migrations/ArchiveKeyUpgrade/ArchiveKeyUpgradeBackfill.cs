@@ -35,47 +35,48 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
         public const double SampleRows = 20_000;
 
         private const string ModelsSql = """
-            SELECT "Id", "TenantRegistryId" FROM "EntityAnalysisModel"
-            WHERE "Active" = 1 AND coalesce("Deleted", 0) = 0 ORDER BY "Id"
-            """;
+                                         SELECT "Id", "TenantRegistryId" FROM "EntityAnalysisModel"
+                                         WHERE "Active" = 1 AND coalesce("Deleted", 0) = 0 ORDER BY "Id"
+                                         """;
 
         private const string SeedSql = """
-            INSERT INTO "ArchiveKeyReindex" ("Guid", "TenantRegistryId", "EntityAnalysisModelId", "SourceKindId",
-                                                    "SourceGuid", "Key", "ProcessingTypeId", "ValueColumnId", "DataTypeId",
-                                                    "ExtractionId", "JsonPath", "StatusId", "RequestKindId", "RequestedDate",
-                                                    "RequestedUser", "StartedDate", "HeartbeatDate", "ClaimedBy", "RunCount",
-                                                    "HighWaterMarkId", "LastArchiveId")
-            VALUES (@guid, @tenant, @model, @kind, @source, @key, @type, @column, @dataType, @extraction, @path,
-                    @running, @upgrade, @now, @user, @now, @now, @claimedBy, 1, @highWaterMark, 0)
-            ON CONFLICT ("EntityAnalysisModelId", "SourceKindId", "SourceGuid") WHERE "Deleted" = 0 DO NOTHING
-            """;
+                                       INSERT INTO "ArchiveKeyReindex" ("Guid", "TenantRegistryId", "EntityAnalysisModelId", "SourceKindId",
+                                                                               "SourceGuid", "Key", "ProcessingTypeId", "ValueColumnId", "DataTypeId",
+                                                                               "ExtractionId", "JsonPath", "StatusId", "RequestKindId", "RequestedDate",
+                                                                               "RequestedUser", "StartedDate", "HeartbeatDate", "ClaimedBy", "RunCount",
+                                                                               "HighWaterMarkId", "LastArchiveId")
+                                       VALUES (@guid, @tenant, @model, @kind, @source, @key, @type, @column, @dataType, @extraction, @path,
+                                               @running, @upgrade, @now, @user, @now, @now, @claimedBy, 1, @highWaterMark, 0)
+                                       ON CONFLICT ("EntityAnalysisModelId", "SourceKindId", "SourceGuid") WHERE "Deleted" = 0 DO NOTHING
+                                       """;
 
         private const string RunningSql = """
-            SELECT "Id", "EntityAnalysisModelId", "HighWaterMarkId", "LastArchiveId"
-            FROM "ArchiveKeyReindex"
-            WHERE "StatusId" = @running AND "Deleted" = 0
-            ORDER BY "Id"
-            """;
+                                          SELECT "Id", "EntityAnalysisModelId", "HighWaterMarkId", "LastArchiveId"
+                                          FROM "ArchiveKeyReindex"
+                                          WHERE "StatusId" = @running AND "Deleted" = 0
+                                          ORDER BY "Id"
+                                          """;
 
         private const string FinishSql = """
-            UPDATE "ArchiveKeyReindex"
-            SET "LastArchiveId" = "HighWaterMarkId", "HeartbeatDate" = @now
-            WHERE "StatusId" = @running AND "Deleted" = 0 AND "LastArchiveId" < "HighWaterMarkId"
-            """;
+                                         UPDATE "ArchiveKeyReindex"
+                                         SET "LastArchiveId" = "HighWaterMarkId", "HeartbeatDate" = @now
+                                         WHERE "StatusId" = @running AND "Deleted" = 0 AND "LastArchiveId" < "HighWaterMarkId"
+                                         """;
 
         private const string CompleteSql = """
-            UPDATE "ArchiveKeyReindex"
-            SET "StatusId" = @indexed, "SampleCompared" = @compared, "SampleMismatched" = @mismatched,
-                "CompletedDate" = @now, "HeartbeatDate" = @now, "ErrorCode" = NULL
-            WHERE "Id" = @id
-            """;
+                                           UPDATE "ArchiveKeyReindex"
+                                           SET "StatusId" = @indexed, "SampleCompared" = @compared, "SampleMismatched" = @mismatched,
+                                               "CompletedDate" = @now, "HeartbeatDate" = @now, "ErrorCode" = NULL
+                                           WHERE "Id" = @id
+                                           """;
 
         public async Task SeedAsync()
         {
             var highWaterMark = await session.ScalarAsync<long?>("SELECT max(\"Id\") FROM \"Archive\"")
                 .ConfigureAwait(false) ?? 0;
 
-            var models = await session.QueryAsync(ModelsSql, r => (Id: r.GetInt32(0), Tenant: r.IsDBNull(1) ? (int?)null : r.GetInt32(1)))
+            var models = await session.QueryAsync(ModelsSql,
+                    r => (Id: r.GetInt32(0), Tenant: r.IsDBNull(1) ? (int?)null : r.GetInt32(1)))
                 .ConfigureAwait(false);
 
             var seeded = 0;
@@ -87,24 +88,24 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
                 var fields = await new GetArchiveKeyFieldsByEntityAnalysisModelIdQuery(session.DbContext)
                     .ExecuteAsync(model.Id, session.Token).ConfigureAwait(false);
 
-                foreach (var field in fields.Where(w => w.IsArchiveKey && !w.IsEntryKey))
+                foreach (var (kind, guid, name, dataTypeId, column, _, _, extraction, _, _) in fields.Where(w =>
+                             w.IsArchiveKey && !w.IsEntryKey))
                 {
-                    var descriptor = ArchiveKeyKindDescriptor.For(field.Kind);
-                    var key = field.Name;
+                    var descriptor = ArchiveKeyKindDescriptor.For(kind);
 
                     seeded += await session.ExecuteAsync(SeedSql,
                         new NpgsqlParameter("guid", Guid.NewGuid()),
                         new NpgsqlParameter("tenant", model.Tenant!.Value),
                         new NpgsqlParameter("model", model.Id),
-                        new NpgsqlParameter("kind", (short)field.Kind),
-                        new NpgsqlParameter("source", field.Guid),
-                        new NpgsqlParameter("key", key),
+                        new NpgsqlParameter("kind", (short)kind),
+                        new NpgsqlParameter("source", guid),
+                        new NpgsqlParameter("key", name),
                         new NpgsqlParameter("type", (short)descriptor.ProcessingType),
-                        new NpgsqlParameter("column", (short)field.Column),
-                        new NpgsqlParameter("dataType", (short)field.DataTypeId),
-                        new NpgsqlParameter("extraction", (short)field.Extraction),
+                        new NpgsqlParameter("column", (short)column),
+                        new NpgsqlParameter("dataType", (short)dataTypeId),
+                        new NpgsqlParameter("extraction", (short)extraction),
                         new NpgsqlParameter("path", NpgsqlDbType.Array | NpgsqlDbType.Text)
-                            { Value = descriptor.PathSegments(key).ToArray() },
+                            { Value = descriptor.PathSegments(name).ToArray() },
                         new NpgsqlParameter("running", (short)ArchiveKeyReindexStatus.Running),
                         new NpgsqlParameter("upgrade", (short)ArchiveKeyReindexRequestKind.Upgrade),
                         new NpgsqlParameter("now", NpgsqlDbType.Timestamp) { Value = DateTime.UtcNow },
@@ -114,7 +115,8 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
                 }
             }
 
-            session.Log($"{seeded} Archive Key fields are queued for their history, up to Archive identity {highWaterMark}.");
+            session.Log(
+                $"{seeded} Archive Key fields are queued for their history, up to Archive identity {highWaterMark}.");
         }
 
         public async Task WalkAsync()
@@ -137,7 +139,8 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
                 await RequirePostgres16Async().ConfigureAwait(false);
             }
 
-            session.Log($"walking Archive from identity {lo} to {highWaterMark} for {running.Count} fields, {session.BatchSize} records a batch.");
+            session.Log(
+                $"walking Archive from identity {lo} to {highWaterMark} for {running.Count} fields, {session.BatchSize} records a batch.");
 
             var boundary = new GetArchiveKeyReindexBoundaryQuery(session.DbContext);
             var upsert = new UpsertArchiveKeyReindexBatchQuery(session.DbContext);
@@ -161,10 +164,12 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
                 batches++;
                 session.WalkBatchCommitted?.Invoke(batches);
 
-                session.Progress($"walked Archive to identity {lo} of {highWaterMark} ({100.0 * lo / Math.Max(1, highWaterMark):F1}%).");
+                session.Progress(
+                    $"walked Archive to identity {lo} of {highWaterMark} ({100.0 * lo / Math.Max(1, highWaterMark):F1}%).");
             }
 
-            await session.ExecuteAsync(FinishSql, new NpgsqlParameter("now", NpgsqlDbType.Timestamp) { Value = DateTime.UtcNow },
+            await session.ExecuteAsync(FinishSql,
+                new NpgsqlParameter("now", NpgsqlDbType.Timestamp) { Value = DateTime.UtcNow },
                 new NpgsqlParameter("running", (short)ArchiveKeyReindexStatus.Running)).ConfigureAwait(false);
 
             session.Log($"the walk of Archive is complete after {batches} batches.");
@@ -180,7 +185,9 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
             }
 
             var rows = await session.ScalarAsync<double?>(
-                "SELECT reltuples::float8 FROM pg_class WHERE oid = '\"Archive\"'::regclass").ConfigureAwait(false) ?? 0;
+                               "SELECT reltuples::float8 FROM pg_class WHERE oid = '\"Archive\"'::regclass")
+                           .ConfigureAwait(false) ??
+                       0;
 
             var percent = rows < FullSampleBelowRows ? 100d : Math.Clamp(100d * SampleRows / rows, 1d, 100d);
             var query = new GetArchiveKeyReindexSampleQuery(session.DbContext);
@@ -200,7 +207,8 @@ namespace Jube.Migrations.ArchiveKeyUpgrade
 
                 if (sample.Mismatched > 0)
                 {
-                    session.Log($"field {row.Id}: {sample.Mismatched} of {sample.Compared} sampled keys disagree with the archived JSON.");
+                    session.Log(
+                        $"field {row.Id}: {sample.Mismatched} of {sample.Compared} sampled keys disagree with the archived JSON.");
                 }
             }
 

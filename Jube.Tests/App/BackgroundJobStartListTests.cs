@@ -99,8 +99,10 @@ namespace Jube.Test.App
             var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>());
 
             FluentActions.Invoking(() =>
+                    // ReSharper disable once AccessToDisposedClosure
                     Startup.ComposeJobsStartedBeforeListening(services, environment, TestLog.NoOp))
                 .Should().Throw<InvalidOperationException>().WithMessage($"*{nameof(ClientAssetPublisher)}*");
+            // ReSharper disable once AccessToDisposedClosure
             FluentActions.Invoking(() => Startup.ComposeJobsStartedOnceListening(services, environment, TestLog.NoOp))
                 .Should().Throw<InvalidOperationException>();
         }

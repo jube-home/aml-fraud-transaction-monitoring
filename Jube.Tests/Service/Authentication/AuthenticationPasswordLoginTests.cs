@@ -262,7 +262,8 @@ public sealed class AuthenticationPasswordLoginTests(DatabaseFixture fx) : Authe
         {
             "upper" => user.Name.ToUpperInvariant(),
             "lower" => user.Name.ToLowerInvariant(),
-            "swap" => new string(user.Name.Select(c => char.IsUpper(c) ? char.ToLower(c) : char.ToUpper(c)).ToArray()),
+            "swap" => new string(user.Name
+                .Select(c => char.IsUpper(c) ? char.ToLowerInvariant(c) : char.ToUpperInvariant(c)).ToArray()),
             "leading" => " " + user.Name,
             "trailing" => user.Name + " ",
             _ => user.Name + "\t"

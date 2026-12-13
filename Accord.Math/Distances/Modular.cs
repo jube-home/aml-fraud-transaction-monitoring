@@ -76,7 +76,7 @@ namespace Accord.Math.Distances
         /// </param>
         public Modular(int modulo)
         {
-            this.Modulo = modulo;
+            Modulo = modulo;
         }
 
         /// <summary>

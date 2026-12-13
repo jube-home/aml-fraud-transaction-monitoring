@@ -38,7 +38,9 @@ namespace Jube.Test.Schema.Fold
             { DifferenceCause.DatabaseBuiltIn, 1 }
         };
 
-        private async Task<(IReadOnlyList<(SchemaDifference Difference, DifferenceCause Cause)> Classified, IReadOnlyList<long> Applied, Jube.Schema.Fold.Models.SchemaDescription Folded)> CompareAsync()
+        private async
+            Task<(IReadOnlyList<(SchemaDifference Difference, DifferenceCause Cause)> Classified, IReadOnlyList<long>
+                Applied, Jube.Schema.Fold.Models.SchemaDescription Folded)> CompareAsync()
         {
             var run = await SchemaGuard.RunAsync(fx.Oracled, true, null, CancellationToken.None);
 
@@ -46,7 +48,8 @@ namespace Jube.Test.Schema.Fold
         }
 
         [Fact]
-        public async Task EveryDifferenceBetweenTheFoldAndTheLiveCatalogueIsExplainedByACauseAndTheExpectedSetIsPinnedAsync()
+        public async Task
+            EveryDifferenceBetweenTheFoldAndTheLiveCatalogueIsExplainedByACauseAndTheExpectedSetIsPinnedAsync()
         {
             var (classified, applied, _) = await CompareAsync();
 
@@ -63,16 +66,14 @@ namespace Jube.Test.Schema.Fold
             {
                 report.Add($"{group.Key}: {group.Count()}");
 
-                foreach (var facet in group.GroupBy(c => c.Difference.Facet).OrderBy(g => g.Key))
-                {
-                    report.Add($"    {facet.Key}: {facet.Count()}");
-                }
+                report.AddRange(group.GroupBy(c => c.Difference.Facet).OrderBy(g => g.Key)
+                    .Select(facet => $"    {facet.Key}: {facet.Count()}"));
             }
 
-            foreach (var item in classified.Where(c => c.Cause is DifferenceCause.Unexplained or DifferenceCause.StaleDatabase))
-            {
-                report.Add($"{item.Cause} {item.Difference.Key} fold={Short(item.Difference.Expected)} live={Short(item.Difference.Actual)}");
-            }
+            report.AddRange(classified
+                .Where(c => c.Cause is DifferenceCause.Unexplained or DifferenceCause.StaleDatabase)
+                .Select(item =>
+                    $"{item.Cause} {item.Difference.Key} fold={Short(item.Difference.Expected)} live={Short(item.Difference.Actual)}"));
 
             output.WriteLine(string.Join("\n", report));
 
@@ -84,7 +85,8 @@ namespace Jube.Test.Schema.Fold
             }
 
             classified.Where(c => c.Cause == DifferenceCause.Unexplained).Select(c => c.Difference.Key).Should()
-                .BeEmpty("a difference no cause explains is a bug in the fold: fix the fold, do not weaken the comparison");
+                .BeEmpty(
+                    "a difference no cause explains is a bug in the fold: fix the fold, do not weaken the comparison");
 
             classified.Where(c => c.Cause == DifferenceCause.StaleDatabase).Select(c => c.Difference.Key).Should()
                 .BeSubsetOf(SchemaGuard.KnownStale);
@@ -94,8 +96,10 @@ namespace Jube.Test.Schema.Fold
                 "the only schema the DO blocks leave out is the monthly partition children of a date-partitioned parent");
 
             classified.Select(c => c.Cause).Distinct().Should().BeSubsetOf(
-                [DifferenceCause.DatePartitionChild, DifferenceCause.MigrationRunnerObject,
-                    DifferenceCause.DatabaseBuiltIn, DifferenceCause.StaleDatabase]);
+            [
+                DifferenceCause.DatePartitionChild, DifferenceCause.MigrationRunnerObject,
+                DifferenceCause.DatabaseBuiltIn, DifferenceCause.StaleDatabase
+            ]);
 
             foreach (var (cause, count) in expected)
             {
@@ -105,11 +109,13 @@ namespace Jube.Test.Schema.Fold
         }
 
         [Fact]
-        public async Task EveryRelationTheFoldDescribesIsOneOfTheseAndNothingTheDatabaseHasIsMissingFromTheFoldWithoutACauseAsync()
+        public async Task
+            EveryRelationTheFoldDescribesIsOneOfTheseAndNothingTheDatabaseHasIsMissingFromTheFoldWithoutACauseAsync()
         {
             var (classified, _, _) = await CompareAsync();
 
-            classified.Where(c => c.Difference.Facet == DifferenceFacet.Relation && c.Cause == DifferenceCause.Unexplained)
+            classified.Where(c =>
+                    c.Difference.Facet == DifferenceFacet.Relation && c.Cause == DifferenceCause.Unexplained)
                 .Should().BeEmpty();
         }
 

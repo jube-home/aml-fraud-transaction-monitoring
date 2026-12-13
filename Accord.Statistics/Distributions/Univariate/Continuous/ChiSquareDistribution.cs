@@ -120,11 +120,11 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (degreesOfFreedom <= 0)
             {
-                throw new ArgumentOutOfRangeException("degreesOfFreedom",
+                throw new ArgumentOutOfRangeException(nameof(degreesOfFreedom),
                     "The number of degrees of freedom must be higher than zero.");
             }
 
-            this.DegreesOfFreedom = degreesOfFreedom;
+            DegreesOfFreedom = degreesOfFreedom;
         }
 
         /// <summary>

@@ -91,11 +91,6 @@ namespace Jube.Charting.More
 
             var bins = Palette.Light.Sequential.Count;
 
-            int Bin(double v)
-            {
-                return Math.Clamp((int)Math.Floor((v - lo) / (hi - lo) * bins), 0, bins - 1);
-            }
-
             var summary = "Calendar heatmap of " + days.Count + " days" + (days.Count > 0
                 ? " from " + days.Keys.First().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " to " +
                   days.Keys.Last().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ", values from " +
@@ -118,11 +113,6 @@ namespace Jube.Charting.More
             canvas.Begin();
 
             var weekStart = s.WeekStartsOnSunday ? DayOfWeek.Sunday : DayOfWeek.Monday;
-
-            int Row(DateTime d)
-            {
-                return ((int)d.DayOfWeek - (int)weekStart + 7) % 7;
-            }
 
             var x0 = plot.Left + leftLabels;
 
@@ -219,6 +209,16 @@ namespace Jube.Charting.More
             }
 
             return canvas.End();
+
+            int Bin(double v)
+            {
+                return Math.Clamp((int)Math.Floor((v - lo) / (hi - lo) * bins), 0, bins - 1);
+            }
+
+            int Row(DateTime d)
+            {
+                return ((int)d.DayOfWeek - (int)weekStart + 7) % 7;
+            }
         }
     }
 }

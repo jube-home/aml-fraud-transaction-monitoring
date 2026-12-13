@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,6 +30,14 @@ namespace Jube.Test.App.Code
         {
             var asked = new List<string>();
 
+            var outcome = await CaseNarrativeRefreshJobs.RefreshAsUsersAsync(["first", "second", "third"], 42,
+                RefreshAsync, TestLog.NoOp, CancellationToken.None);
+
+            outcome.Should().Be(CaseNarrativeRefreshOutcome.Written);
+            asked.Should().Equal("first", "second");
+
+            return;
+
             Task<CaseNarrativeRefreshOutcome> RefreshAsync(string user, int caseId, CancellationToken token)
             {
                 asked.Add(user);
@@ -37,12 +46,6 @@ namespace Jube.Test.App.Code
                     ? CaseNarrativeRefreshOutcome.Written
                     : CaseNarrativeRefreshOutcome.NotEligible);
             }
-
-            var outcome = await CaseNarrativeRefreshJobs.RefreshAsUsersAsync(["first", "second", "third"], 42,
-                RefreshAsync, TestLog.NoOp, CancellationToken.None);
-
-            outcome.Should().Be(CaseNarrativeRefreshOutcome.Written);
-            asked.Should().Equal("first", "second");
         }
 
         [Fact]

@@ -324,6 +324,7 @@ namespace Jube.Test.BackgroundJobs
             var fail = true;
             var consumption = Create(() =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 if (fail)
                 {
                     throw new InvalidOperationException("broker away");
@@ -355,6 +356,7 @@ namespace Jube.Test.BackgroundJobs
             var fail = true;
             var consumption = Create(cancel: () =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 if (fail)
                 {
                     throw new InvalidOperationException("channel closed");

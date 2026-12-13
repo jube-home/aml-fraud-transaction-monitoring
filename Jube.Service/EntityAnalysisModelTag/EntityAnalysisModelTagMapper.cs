@@ -46,7 +46,7 @@ namespace Jube.Service.EntityAnalysisModelTag
 
         public static List<EntityAnalysisModelTagDto> ToDto(IEnumerable<TagPoco>? source)
         {
-            return (source ?? Enumerable.Empty<TagPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static TagPoco ToPoco(EntityAnalysisModelTagDto dto)

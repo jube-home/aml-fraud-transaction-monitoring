@@ -128,7 +128,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
         public static int[] ActiveInputs(int[]? active, int inputCount, int expected)
         {
-            var result = active ?? Enumerable.Range(0, inputCount).ToArray();
+            var result = active ?? [.. Enumerable.Range(0, inputCount)];
 
             if (result.Length != expected || result.Any(i => i < 0 || i >= inputCount) ||
                 result.Distinct().Count() != result.Length)

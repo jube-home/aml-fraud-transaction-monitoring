@@ -33,13 +33,11 @@ namespace Jube.Service.Docker
         private readonly string? dockerMonitoringProxyUrl;
         private readonly ILog log;
         private readonly IServiceChangeBus serviceChangeBus;
-        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
         private DockerAdministratorService(string? dockerMonitoringProxyUrl, string userName,
-            int tenantRegistryId, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings)
+            int tenantRegistryId, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
         {
             this.dockerMonitoringProxyUrl = dockerMonitoringProxyUrl;
             this.userName = userName;
@@ -47,7 +45,6 @@ namespace Jube.Service.Docker
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
-            this.strings = strings;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -95,18 +92,18 @@ namespace Jube.Service.Docker
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (!permissionValidation.Landlord)
+            if (permissionValidation.Landlord)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"DockerAdministrator.Create: permission denied (landlord only) user={userName}");
-                }
-
-                throw new ForbiddenException(strings[DockerAdministratorResources.PermissionDenied], permissions);
+                return new DockerAdministratorService(dynamicEnvironment.AppSettings("DockerMonitoringProxyUrl"),
+                    userName, resolvedTenantRegistryId.Value, log, auditLog, serviceChangeBus);
             }
 
-            return new DockerAdministratorService(dynamicEnvironment.AppSettings("DockerMonitoringProxyUrl"),
-                userName, resolvedTenantRegistryId.Value, log, auditLog, serviceChangeBus, strings);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"DockerAdministrator.Create: permission denied (landlord only) user={userName}");
+            }
+
+            throw new ForbiddenException(strings[DockerAdministratorResources.PermissionDenied], permissions);
         }
 
         [Description("Lists every container Docker currently knows about RIGHT NOW (running or not), with " +

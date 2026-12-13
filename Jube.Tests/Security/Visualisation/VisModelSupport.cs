@@ -65,14 +65,6 @@ internal static class VisModelSupport
 
         var children = new Dictionary<string, string>();
 
-        string Child(string kind)
-        {
-            var name = VisSupport.Unique(kind + label);
-            children[kind] = name;
-
-            return name;
-        }
-
         await db.InsertWithInt32IdentityAsync(new CaseWorkflowXPath
         {
             CaseWorkflowId = workflow.Id, Name = Child("CaseWorkflowXPath"), XPath = "$.x", SourceKindId = 6,
@@ -125,6 +117,14 @@ internal static class VisModelSupport
             WorkflowName = workflowName,
             WorkflowChildren = children
         };
+
+        string Child(string kind)
+        {
+            var name = VisSupport.Unique(kind + label);
+            children[kind] = name;
+
+            return name;
+        }
     }
 
     public static async Task SweepAsync(DatabaseFixture fx)

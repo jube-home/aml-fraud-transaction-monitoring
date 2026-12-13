@@ -84,7 +84,7 @@ namespace Jube.Test.CaseRisk
         private static CaseAnalyticsRequestDto Request(CaseRiskSeeded workflow) =>
             new() { CaseWorkflowGuid = workflow.WorkflowGuid };
 
-        private async Task SetCreatedAsync(DbContext dbContext, int id, DateTime created)
+        private static async Task SetCreatedAsync(DbContext dbContext, int id, DateTime created)
         {
             await dbContext.Case.Where(w => w.Id == id).Set(s => s.CreatedDate, created).UpdateAsync();
             await dbContext.GetTable<CaseStatusTransition>().Where(w => w.CaseId == id)
@@ -228,7 +228,7 @@ namespace Jube.Test.CaseRisk
             report.Workload.Mine.Closed.Should().Be(2);
             report.Workload.Team.Should().BeNull();
             report.MyDay.Days.Should().HaveCount(14);
-            report.MyDay.Days.Sum(d => d.Closed).Should().Be(2);
+            report.MyDay.Days.Sum(day => day.Closed).Should().Be(2);
             report.MyDay.Goal.Should().BeNull();
             e.Should().BePositive();
         }
@@ -286,8 +286,10 @@ namespace Jube.Test.CaseRisk
             var mine = await (await BuildAsync(dbContext, Me)).GetAsync(Request(workflow));
             mine.CasesAnalysed.Should().Be(1);
 
-            await Assert.ThrowsAsync<NotFoundException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserWithPermissionNoApproval)).GetAsync(Request(workflow)));
-            await Assert.ThrowsAsync<NotFoundException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).GetAsync(Request(workflow)));
+            await Assert.ThrowsAsync<NotFoundException>(async () =>
+                await (await BuildAsync(dbContext, fx.Seed.UserWithPermissionNoApproval)).GetAsync(Request(workflow)));
+            await Assert.ThrowsAsync<NotFoundException>(async () =>
+                await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).GetAsync(Request(workflow)));
         }
 
         [Fact]
@@ -299,7 +301,8 @@ namespace Jube.Test.CaseRisk
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, null));
             await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildAsync(dbContext, fx.Seed.UserNoTenant));
 
-            var ex = await Assert.ThrowsAsync<ForbiddenException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).GetAsync(Request(workflow)));
+            var ex = await Assert.ThrowsAsync<ForbiddenException>(async () =>
+                await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).GetAsync(Request(workflow)));
             ex.RequiredSpecifications.Should().Equal(1);
         }
     }

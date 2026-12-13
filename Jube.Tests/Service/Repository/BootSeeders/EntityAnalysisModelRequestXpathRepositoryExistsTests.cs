@@ -18,7 +18,6 @@ using FluentAssertions;
 using Jube.Data.Repository;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.Service.Repository.BootSeeders
@@ -28,7 +27,8 @@ namespace Jube.Test.Service.Repository.BootSeeders
     public sealed class EntityAnalysisModelRequestXpathRepositoryExistsTests(DatabaseFixture fx)
     {
         [Fact]
-        public async Task ExistsByEntityAnalysisModelIdNameIncludingDeletedAsyncSeesLiveAndDeletedRowsOfThatModelOnlyAsync()
+        public async Task
+            ExistsByEntityAnalysisModelIdNameIncludingDeletedAsyncSeesLiveAndDeletedRowsOfThatModelOnlyAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -74,7 +74,7 @@ namespace Jube.Test.Service.Repository.BootSeeders
             }
         }
 
-        private static Task<int> InsertModelAsync(Jube.Data.Context.DbContext dbContext, int tenant)
+        private static Task<int> InsertModelAsync(Data.Context.DbContext dbContext, int tenant)
         {
             return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
             {
@@ -87,7 +87,7 @@ namespace Jube.Test.Service.Repository.BootSeeders
             });
         }
 
-        private static Task<int> InsertXpathAsync(Jube.Data.Context.DbContext dbContext, int model, string name,
+        private static Task<int> InsertXpathAsync(Data.Context.DbContext dbContext, int model, string name,
             byte deleted)
         {
             return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath

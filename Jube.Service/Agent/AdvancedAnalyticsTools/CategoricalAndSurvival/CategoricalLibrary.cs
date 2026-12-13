@@ -43,12 +43,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 return double.NaN;
             }
 
-            if (statistic <= 0)
-            {
-                return 1d;
-            }
-
-            return new ChiSquareDistribution(degreesOfFreedom).ComplementaryDistributionFunction(statistic);
+            return statistic <= 0
+                ? 1d
+                : new ChiSquareDistribution(degreesOfFreedom).ComplementaryDistributionFunction(statistic);
         }
 
         public static double ChiSquareQuantile(double probability, double degreesOfFreedom)
@@ -101,18 +98,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
         public static (double Kappa, double StandardError) Kappa(int[,] matrix, int weighting)
         {
-            if (weighting == 1)
+            switch (weighting)
             {
-                var linear = WeightedConfusionMatrix.LinearWeighting(matrix);
+                case 1:
+                {
+                    var linear = WeightedConfusionMatrix.LinearWeighting(matrix);
 
-                return (linear.WeightedKappa, linear.WeightedStandardError);
-            }
+                    return (linear.WeightedKappa, linear.WeightedStandardError);
+                }
+                case 2:
+                {
+                    var quadratic = WeightedConfusionMatrix.QuadraticWeighting(matrix);
 
-            if (weighting == 2)
-            {
-                var quadratic = WeightedConfusionMatrix.QuadraticWeighting(matrix);
-
-                return (quadratic.WeightedKappa, quadratic.WeightedStandardError);
+                    return (quadratic.WeightedKappa, quadratic.WeightedStandardError);
+                }
             }
 
             var general = new GeneralConfusionMatrix(matrix);

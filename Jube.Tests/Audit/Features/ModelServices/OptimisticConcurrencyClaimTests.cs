@@ -98,6 +98,7 @@ namespace Jube.Test.Audit.Features.ModelServices
             var id = await NewModelIdAsync();
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => OptimisticConcurrency.ClaimAsync<EntityAnalysisModel>(dbContext, id, 1, 1,
                 CancellationToken.None);
 
@@ -118,6 +119,7 @@ namespace Jube.Test.Audit.Features.ModelServices
             await OptimisticConcurrency.ClaimAsync<EntityAnalysisModel>(winner, id, 1, 1, CancellationToken.None);
 
             var blocked = Task.Run(() =>
+                // ReSharper disable once AccessToDisposedClosure
                 OptimisticConcurrency.ClaimAsync<EntityAnalysisModel>(loser, id, 1, 1, CancellationToken.None));
 
             await Task.Delay(TimeSpan.FromMilliseconds(500));

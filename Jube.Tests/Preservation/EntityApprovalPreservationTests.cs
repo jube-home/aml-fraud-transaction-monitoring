@@ -284,7 +284,7 @@ namespace Jube.Test.Preservation
             await using var db = fx.GetDbContext();
             var repository = new EntityApprovalRepository(db, tenant.Id);
 
-            var count = EntityApprovalRepository.EntityIdChunkSize * 2 + 100;
+            const int count = EntityApprovalRepository.EntityIdChunkSize * 2 + 100;
             var entityIds = Enumerable.Range(1, count).ToList();
 
             await repository.InsertManyAsync(entityIds.Select(entityId => new EntityApproval

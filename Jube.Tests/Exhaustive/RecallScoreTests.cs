@@ -225,9 +225,11 @@ namespace Jube.Test.Exhaustive
             model.Snapshot.ExhaustiveModels.AddRange(instances);
             manager.Context.EntityAnalysisModels.ActiveEntityAnalysisModels.TryAdd(1, model);
 
-            var context = new BackgroundContext();
-            context.Services.Log = log;
-            context.Tasks.EntityAnalysisModelManager = manager;
+            var context = new BackgroundContext
+            {
+                Services = { Log = log },
+                Tasks = { EntityAnalysisModelManager = manager }
+            };
 
             return context;
         }

@@ -26,7 +26,8 @@ namespace Jube.Data.Repository
 {
     public class AskJoobyModelProfileRepository(DbContext dbContext, string userName)
     {
-        public async Task<AskJoobyModelProfile> InsertAsync(AskJoobyModelProfile model, CancellationToken token = default)
+        public async Task<AskJoobyModelProfile> InsertAsync(AskJoobyModelProfile model,
+            CancellationToken token = default)
         {
             model.Guid = Guid.NewGuid();
             model.Version = 1;
@@ -43,11 +44,15 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public async Task<AskJoobyModelProfile> UpdateAsync(AskJoobyModelProfile model, CancellationToken token = default)
+        public async Task<AskJoobyModelProfile> UpdateAsync(AskJoobyModelProfile model,
+            CancellationToken token = default)
         {
             var existing = await GetByIdAsync(model.Id, token).ConfigureAwait(false);
 
-            if (existing is null) return null;
+            if (existing is null)
+            {
+                return null;
+            }
 
             OptimisticConcurrency.Verify(model.Version, existing.Version);
 

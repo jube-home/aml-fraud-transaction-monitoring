@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using FluentAssertions;
 using Jube.Service.Extensions.CalendarFacts;
 using Jube.Service.Extensions.CalendarFacts.Models;
@@ -48,8 +49,8 @@ namespace Jube.Test.Service.Extensions
         public void PeriodBoundariesSpanThePeriod(string period, string start, string nextStart)
         {
             var range = CalendarFactsTools.PeriodBoundaries(new DateTime(2026, 9, 23, 13, 45, 0), period);
-            range.Start.Should().Be(DateTime.Parse(start));
-            range.End.Should().Be(DateTime.Parse(nextStart).AddTicks(-1));
+            range.Start.Should().Be(DateTime.Parse(start, CultureInfo.InvariantCulture));
+            range.End.Should().Be(DateTime.Parse(nextStart, CultureInfo.InvariantCulture).AddTicks(-1));
         }
 
         [Fact]

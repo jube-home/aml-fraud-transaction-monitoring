@@ -177,22 +177,21 @@ namespace Jube.Test.Process
 
         private static List<string> BuildCorpus()
         {
-            var corpus = new List<string>
-            {
+            List<string> corpus =
+            [
                 "a", "not a", "empty a", "a eq 'x'", "a ne 1", "a lt -2.5", "a le b", "a gt null", "a or b and c",
                 "(a or b) and c", "not(a)", "a eq 'Σ 9 _.:/@+,-'", "priority ge 3 and status eq 1",
                 "not empty review_outcome and review_outcome eq 'approve'", "a.b", "a[0]", "a()", "fn:x(a)",
                 "a ? b : c", "a = b", "''.getClass()", "T(java.lang.Runtime)", "execution", "a b", "eq eq", "(a", "a)",
                 "", "${priority > 1}", "${!empty x && x == 'y'}", "#{execution.setVariable('a',1)}",
                 "${T(java.lang.Runtime).getRuntime().exec('x')}", "${''.getClass().forName('java.lang.Runtime')}",
-                "\"a\"", ">= 80", "[1..10]", "-", "not(\"a\")", "{a:1}", "[@name@]"
-            };
-
-            corpus.AddRange(ProcessLibrary.Definitions
-                .SelectMany(definition => Regex.Matches(definition.Xml,
-                    "<bpmn:conditionExpression[^>]*>([^<]*)</bpmn:conditionExpression>"))
-                .Select(match => match.Groups[1].Value)
-                .Distinct(StringComparer.Ordinal));
+                "\"a\"", ">= 80", "[1..10]", "-", "not(\"a\")", "{a:1}", "[@name@]",
+                .. ProcessLibrary.Definitions
+                    .SelectMany(definition => Regex.Matches(definition.Xml,
+                        "<bpmn:conditionExpression[^>]*>([^<]*)</bpmn:conditionExpression>"))
+                    .Select(match => match.Groups[1].Value)
+                    .Distinct(StringComparer.Ordinal)
+            ];
 
             return corpus;
         }

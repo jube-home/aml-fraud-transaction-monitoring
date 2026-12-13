@@ -71,7 +71,8 @@ namespace Jube.Test.AskJooby.Health
         {
             var data = new TheoryData<string, int, TurnHealthLevel>();
 
-            foreach (var meter in new[] { "ModelCalls", "ToolCalls", "RagSearches", "Delegations", "Tokens", "Elapsed" })
+            foreach (var meter in new[]
+                         { "ModelCalls", "ToolCalls", "RagSearches", "Delegations", "Tokens", "Elapsed" })
             {
                 data.Add(meter, 59, TurnHealthLevel.OnTrack);
                 data.Add(meter, 60, TurnHealthLevel.Watching);
@@ -85,7 +86,8 @@ namespace Jube.Test.AskJooby.Health
 
         [Theory]
         [MemberData(nameof(BudgetEdges))]
-        public void AnyLimitIsWatchedAtSixtyPercentAndOffTrackAtNinety(string meter, int percent, TurnHealthLevel expected)
+        public void AnyLimitIsWatchedAtSixtyPercentAndOffTrackAtNinety(string meter, int percent,
+            TurnHealthLevel expected)
         {
             var limits = new TurnHealthLimits(100, 100, 100, 100, 4, 100, 100);
 
@@ -104,13 +106,15 @@ namespace Jube.Test.AskJooby.Health
 
             report.Level.Should().Be(expected, meter);
 
-            if (expected != TurnHealthLevel.OnTrack)
+            if (expected == TurnHealthLevel.OnTrack)
             {
-                var reason = report.Reasons.Single(r => r.Code == TurnHealthReasonCode.BudgetNearLimit);
-
-                reason.Subject.Should().Be(meter);
-                reason.Severity.Should().Be(expected);
+                return;
             }
+
+            var reason = report.Reasons.Single(r => r.Code == TurnHealthReasonCode.BudgetNearLimit);
+
+            reason.Subject.Should().Be(meter);
+            reason.Severity.Should().Be(expected);
         }
 
         [Fact]
@@ -136,7 +140,8 @@ namespace Jube.Test.AskJooby.Health
         [Fact]
         public void AMeterWithNoLimitNeverGrades()
         {
-            Evaluate(Input(tokens: 9_000_000, elapsed: 99999, evidence: 1000)).Level.Should().Be(TurnHealthLevel.OnTrack);
+            Evaluate(Input(tokens: 9_000_000, elapsed: 99999, evidence: 1000)).Level.Should()
+                .Be(TurnHealthLevel.OnTrack);
         }
 
         [Theory]
@@ -311,7 +316,8 @@ namespace Jube.Test.AskJooby.Health
         [Fact]
         public void TokensAreNotJudgedBeforeThirdModelCallAndNoEvidenceCountsAsOne()
         {
-            Evaluate(Input(modelCalls: 2, tokens: 900_000, evidence: 0)).Effort.Should().Be(TurnEffortGrade.Proportionate);
+            Evaluate(Input(modelCalls: 2, tokens: 900_000, evidence: 0)).Effort.Should()
+                .Be(TurnEffortGrade.Proportionate);
             Evaluate(Input(modelCalls: 3, tokens: 40_000, evidence: 0)).Effort.Should().Be(TurnEffortGrade.Heavy);
         }
 

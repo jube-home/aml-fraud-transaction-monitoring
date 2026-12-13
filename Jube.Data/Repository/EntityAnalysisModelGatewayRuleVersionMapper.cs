@@ -69,7 +69,7 @@ namespace Jube.Data.Repository
                 InheritedId = version.InheritedId,
                 DeletedDate = version.DeletedDate,
                 Locked = version.Locked,
-                ActivationCounter = version.ActivationCounter.HasValue ? version.ActivationCounter.Value : null,
+                ActivationCounter = version.ActivationCounter,
                 ActivationCounterDate = version.ActivationCounterDate,
                 CoderRuleScript = version.CoderRuleScript,
                 RuleScriptTypeId = version.RuleScriptTypeId,

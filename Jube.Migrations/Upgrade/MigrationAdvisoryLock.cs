@@ -50,22 +50,25 @@ namespace Jube.Migrations.Upgrade
             {
                 connection.Open();
 
-                if (Execute(connection, "select pg_try_advisory_lock(@key)") is not true)
+                if (Execute(connection, "select pg_try_advisory_lock(@key)") is true)
                 {
-                    if (log.IsWarnEnabled)
-                    {
-                        log.Warn("Another node holds the migration lock and is migrating this database. This node waits until that migration has finished, then migrates whatever is left.");
-                    }
+                    return new MigrationAdvisoryLock(connection, log);
+                }
 
-                    while (Execute(connection, "select pg_try_advisory_lock(@key)") is not true)
-                    {
-                        Thread.Sleep(RetryInterval);
-                    }
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn(
+                        "Another node holds the migration lock and is migrating this database. This node waits until that migration has finished, then migrates whatever is left.");
+                }
 
-                    if (log.IsInfoEnabled)
-                    {
-                        log.Info("The migration lock is free. This node continues with the migration.");
-                    }
+                while (Execute(connection, "select pg_try_advisory_lock(@key)") is not true)
+                {
+                    Thread.Sleep(RetryInterval);
+                }
+
+                if (log.IsInfoEnabled)
+                {
+                    log.Info("The migration lock is free. This node continues with the migration.");
                 }
 
                 return new MigrationAdvisoryLock(connection, log);
@@ -88,7 +91,8 @@ namespace Jube.Migrations.Upgrade
             {
                 if (log.IsDebugEnabled)
                 {
-                    log.Debug($"The migration lock could not be released explicitly ({e.GetType().Name}); closing the session releases it.");
+                    log.Debug(
+                        $"The migration lock could not be released explicitly ({e.GetType().Name}); closing the session releases it.");
                 }
             }
             finally

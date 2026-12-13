@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using FluentAssertions;
 using Jube.Service.Query.AskJoobyBenchmark;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
@@ -26,9 +25,11 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         {
             return new GoldenAsk
             {
-                Id = "GA-001", ExpectedTools = ["ToolA", "ToolB"], ScriptedTools = [], AcceptableStopReasons = ["Completed"],
+                Id = "GA-001", ExpectedTools = ["ToolA", "ToolB"], ScriptedTools = [],
+                AcceptableStopReasons = ["Completed"],
                 EffortTarget = "Proportionate", ScriptedEffort = "Minimal",
-                Budget = new GoldenBudget { MaxToolCalls = 3, MaxDelegations = 1, MaxRagSearches = 2, MaxModelCalls = 5 }
+                Budget = new GoldenBudget
+                    { MaxToolCalls = 3, MaxDelegations = 1, MaxRagSearches = 2, MaxModelCalls = 5 }
             };
         }
 
@@ -89,8 +90,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 
             GoldenAskJudge.Judge(Ask(), record);
 
-            record.Failures.Should().BeEquivalentTo(["expected tool ToolA was not called",
-                "expected tool ToolB was not called"]);
+            record.Failures.Should().BeEquivalentTo("expected tool ToolA was not called",
+                "expected tool ToolB was not called");
         }
 
         [Fact]
@@ -124,7 +125,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 
             GoldenAskJudge.Judge(Ask(), record);
 
-            record.Failures.Should().ContainSingle().Which.Should().Contain("documentation searches exceed the budget of 2");
+            record.Failures.Should().ContainSingle().Which.Should()
+                .Contain("documentation searches exceed the budget of 2");
         }
 
         [Fact]
@@ -146,7 +148,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 
             GoldenAskJudge.Judge(Ask(), record);
 
-            record.Failures.Should().ContainSingle().Which.Should().Contain("peak effort Excessive is not the target Proportionate");
+            record.Failures.Should().ContainSingle().Which.Should()
+                .Contain("peak effort Excessive is not the target Proportionate");
         }
 
         [Fact]
@@ -207,7 +210,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         public void TheJudgeLeavesTheFailureListOfAPassingRecordEmpty()
         {
             var record = Record();
-            record.Failures = new List<string>();
+            record.Failures = [];
 
             GoldenAskJudge.Judge(Ask(), record);
 

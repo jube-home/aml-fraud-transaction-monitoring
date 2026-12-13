@@ -62,9 +62,9 @@ namespace Jube.Test.Engine.Observability
             await queue.EnqueueAsync(owner, "two", CancellationToken.None);
             await queue.EnqueueAsync(owner, "three", CancellationToken.None);
             var taken = await queue.TryDequeueAsync(owner, 1, CancellationToken.None);
-            await queue.AckAsync(taken!, CancellationToken.None);
+            await queue.AckAsync(taken, CancellationToken.None);
             var returned = await queue.TryDequeueAsync(owner, 1, CancellationToken.None);
-            await queue.NackAsync(returned!, true, CancellationToken.None);
+            await queue.NackAsync(returned, true, CancellationToken.None);
             host.Connection.Counters.DeadLettered(owner, RespMessageQueueName.Notification, 1);
 
             await using var dbContext = fx.GetDbContext();

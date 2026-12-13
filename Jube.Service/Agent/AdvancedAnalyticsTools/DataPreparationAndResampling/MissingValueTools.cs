@@ -66,7 +66,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                         .Select(j => names[j])))
                 .GroupBy(p => p)
                 .Select(g => new MissingPattern(
-                    g.Key.Length == 0 ? Array.Empty<string>() : g.Key.Split('|'),
+                    g.Key.Length == 0 ? [] : g.Key.Split('|'),
                     g.Count()))
                 .OrderByDescending(p => p.Rows)
                 .ThenBy(p => string.Join("|", p.MissingColumns), StringComparer.Ordinal)
@@ -78,7 +78,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             return new MissingValueProfile(data.Length, columns, totalMissing,
                 totalMissing / (double)(data.Length * columns), completeRows, profiles, patternCounts,
-                warnings.ToArray());
+                [.. warnings]);
         }
 
         [AdvancedAnalyticsTool("ImputeMissingValues")]
@@ -162,7 +162,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     $"Give one fill value per column: the table has {columns} columns.", nameof(fillValues));
             }
 
-            var indicators = indicatorSourceColumns ?? Array.Empty<string>();
+            var indicators = indicatorSourceColumns ?? [];
 
             foreach (var indicator in indicators)
             {
@@ -211,25 +211,29 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     }
                 }
 
-                if (backfillLeading)
+                if (!backfillLeading)
                 {
-                    var first = Enumerable.Range(0, table.Length)
-                        .Where(i => !DataPreparationGuard.IsMissing(data[i][j]))
-                        .Select(i => (int?)i)
-                        .FirstOrDefault();
+                    continue;
+                }
 
-                    if (first.HasValue)
-                    {
-                        for (var i = 0; i < first.Value; i++)
-                        {
-                            table[i][j] = data[first.Value][j];
-                            replaced.Add(new ReplacedCell(i, names[j], data[first.Value][j]));
-                        }
-                    }
+                var first = Enumerable.Range(0, table.Length)
+                    .Where(i => !DataPreparationGuard.IsMissing(data[i][j]))
+                    .Select(i => (int?)i)
+                    .FirstOrDefault();
+
+                if (!first.HasValue)
+                {
+                    continue;
+                }
+
+                for (var i = 0; i < first.Value; i++)
+                {
+                    table[i][j] = data[first.Value][j];
+                    replaced.Add(new ReplacedCell(i, names[j], data[first.Value][j]));
                 }
             }
 
-            return Summarise(table, names, Enumerable.Repeat(double.NaN, columns).ToArray(), names, replaced);
+            return Summarise(table, names, [.. Enumerable.Repeat(double.NaN, columns)], names, replaced);
         }
 
         [AdvancedAnalyticsTool("ImputeLinearInterpolation")]
@@ -293,7 +297,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 }
             }
 
-            return Summarise(table, names, Enumerable.Repeat(double.NaN, columns).ToArray(), names, replaced);
+            return Summarise(table, names, [.. Enumerable.Repeat(double.NaN, columns)], names, replaced);
         }
 
         [AdvancedAnalyticsTool("ImputeNearestNeighbours")]
@@ -387,7 +391,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 }
             }
 
-            return Summarise(table, names, Enumerable.Repeat(double.NaN, columns).ToArray(), names, replaced);
+            return Summarise(table, names, [.. Enumerable.Repeat(double.NaN, columns)], names, replaced);
         }
 
         [AdvancedAnalyticsTool("DropSparseRowsAndColumns")]
@@ -429,8 +433,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var table = keptRows.Select(i => keptColumns.Select(j => data[i][j]).ToArray()).ToArray();
 
-            return new SparseDropResult(table, keptColumns.Select(j => names[j]).ToArray(),
-                names.Where((_, j) => !keptColumns.Contains(j)).ToArray(), keptRows,
+            return new SparseDropResult(table, [.. keptColumns.Select(j => names[j])],
+                [.. names.Where((_, j) => !keptColumns.Contains(j))], keptRows,
                 DataPreparationGuard.Complement(keptRows, data.Length));
         }
 
@@ -443,11 +447,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 for (var j = 0; j < names.Length; j++)
                 {
-                    if (DataPreparationGuard.IsMissing(table[i][j]) && !double.IsNaN(fills[j]))
+                    if (!DataPreparationGuard.IsMissing(table[i][j]) || double.IsNaN(fills[j]))
                     {
-                        table[i][j] = fills[j];
-                        replaced.Add(new ReplacedCell(i, names[j], fills[j]));
+                        continue;
                     }
+
+                    table[i][j] = fills[j];
+                    replaced.Add(new ReplacedCell(i, names[j], fills[j]));
                 }
             }
 
@@ -469,17 +475,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 var sources = indicators.Select(n => Array.IndexOf(names, n)).ToArray();
 
-                output = table.Select((row, i) => row
-                    .Concat(sources.Select(s => DataPreparationGuard.IsMissing(original[i][s]) ? 1d : 0d))
-                    .ToArray()).ToArray();
+                output =
+                [
+                    .. table.Select((row, i) => (double[])
+                    [
+                        .. row.Concat(sources.Select(s => DataPreparationGuard.IsMissing(original[i][s]) ? 1d : 0d))
+                    ])
+                ];
 
                 resultNames.AddRange(indicators.Select(n => n + "_missing"));
             }
 
             var perColumn = names.Select(n => replaced.Count(r => r.Column == n)).ToArray();
 
-            return new ImputationResult(output, resultNames.ToArray(), fills, perColumn, replaced.Count,
-                replaced.ToArray(), original != null ? indicators : Array.Empty<string>());
+            return new ImputationResult(output, [.. resultNames], fills, perColumn, replaced.Count,
+                [.. replaced], original != null ? indicators : []);
         }
     }
 

@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -56,7 +57,7 @@ namespace Jube.Sandbox.Harness
             Console.WriteLine($"{"Event",-36}{"Item",-28}{"Before",-46}{"After",-46}Script");
             Console.WriteLine(new string('-', 200));
 
-            var wrapped = Encoding.UTF8.GetBytes("{\"envelope\":{\"body\":{\"AccountId\":\"GRP7-000123\"}}}");
+            var wrapped = "{\"envelope\":{\"body\":{\"AccountId\":\"GRP7-000123\"}}}"u8.ToArray();
 
             await RaiseAsync(context, InlineScriptEventKind.Request, EventPhase.Before, "Sandbox", wrapped,
                 Encoding.UTF8.GetString);
@@ -67,17 +68,17 @@ namespace Jube.Sandbox.Harness
             await RaiseAsync<IpResponse?>(context, InlineScriptEventKind.Svirfd, EventPhase.Before, "IP", null,
                 _ => payload.Payload["IP"].AsString());
 
-            await RealStageAsync(context, "InlineFunction After", "AmountUsd", "no value",
+            await RealStageAsync("InlineFunction After", "AmountUsd", "no value",
                 async () => await context.ExecuteInlineFunctionsAsync(),
-                () => payload.Payload["AmountUsd"].AsDouble().ToString("0.##"));
+                () => payload.Payload["AmountUsd"].AsDouble().ToString("0.##", CultureInfo.CurrentCulture));
 
-            await RealStageAsync(context, "Payload", "CustomerGroupId", "absent",
+            await RealStageAsync("Payload", "CustomerGroupId", "absent",
                 async () => await context.ExecuteInlineScriptsAsync(),
                 () => payload.Payload["CustomerGroupId"].AsString());
 
             await StageAsync(context, InvokeStage.Gateway, EventPhase.Before, () => "timer started");
 
-            await RealStageAsync(context, "GatewayRule After", "AllTransactions", "matched",
+            await RealStageAsync("GatewayRule After", "AllTransactions", "matched",
                 async () => await context.ExecuteGatewayRulesAsync(),
                 () => payload.MatchedGatewayRule ? "matched" : "not matched");
 
@@ -90,20 +91,20 @@ namespace Jube.Sandbox.Harness
                 v => v.HasValue ? $"distance {v}" : "no match");
 
             await RaiseAsync(context, InlineScriptEventKind.TtlCounter, EventPhase.After, "DeclinesByAccount", 2500d,
-                v => v.ToString("0.##"));
+                v => v.ToString("0.##", CultureInfo.CurrentCulture));
 
             await RaiseAsync(context, InlineScriptEventKind.AbstractionRule, EventPhase.After, "VolumeIn24h", 75d,
-                v => v.ToString("0.##"));
+                v => v.ToString("0.##", CultureInfo.CurrentCulture));
 
-            await RealStageAsync(context, "AbstractionCalculation After", "DeclineRatio", "NaN",
+            await RealStageAsync("AbstractionCalculation After", "DeclineRatio", "NaN",
                 async () => await context.ExecuteAbstractionCalculationsAsync(),
-                () => payload.AbstractionCalculation["DeclineRatio"].ToString("0.##"));
+                () => payload.AbstractionCalculation["DeclineRatio"].ToString("0.##", CultureInfo.CurrentCulture));
 
             await RaiseAsync(context, InlineScriptEventKind.ExhaustiveAdaptation, EventPhase.After, "FraudScore",
-                1.07d, v => v.ToString("0.##"));
+                1.07d, v => v.ToString("0.##", CultureInfo.CurrentCulture));
 
             await RaiseAsync(context, InlineScriptEventKind.AdvancedAnalyticsAdaptation, EventPhase.Before,
-                "Challenger", 0d, v => v.ToString("0.##"));
+                "Challenger", 0d, v => v.ToString("0.##", CultureInfo.CurrentCulture));
 
             await RaiseAsync<Adaptation?>(context, InlineScriptEventKind.HttpAdaptation, EventPhase.Before,
                 "DeviceRisk", null, v => v == null ? "call the endpoint" : $"local score {v.Value}");
@@ -147,7 +148,7 @@ namespace Jube.Sandbox.Harness
             payload.Payload["Channel"] = new InternalValue("CardNotPresent");
 
             await RaiseAsync(context, InlineScriptEventKind.TtlCounterIncrement, EventPhase.Before, "VelocityDecline",
-                1d, v => v.ToString("0.##"));
+                1d, v => v.ToString("0.##", CultureInfo.CurrentCulture));
 
             await RaiseAsync(context, InlineScriptEventKind.Process, EventPhase.Before, "VelocityDecline",
                 new ActivationProcess { ActivationRuleName = "VelocityDecline", ResponseElevation = 3 },
@@ -173,7 +174,8 @@ namespace Jube.Sandbox.Harness
             foreach (var example in examples)
             {
                 var events = example.Script.Hooks
-                    .Select(h => h.Kind == InlineScriptEventKind.Stage ? $"Stage {h.Stage} {h.Phase}" : $"{h.Kind} {h.Phase}")
+                    .Select(h =>
+                        h.Kind == InlineScriptEventKind.Stage ? $"Stage {h.Stage} {h.Phase}" : $"{h.Kind} {h.Phase}")
                     .Concat(example.Script.EntityAnalysisModelInlineScriptEvents.Select(e =>
                         e.EntityAnalysisModelInlineScriptEventType.ToString()));
 
@@ -215,7 +217,7 @@ namespace Jube.Sandbox.Harness
             Print($"Stage {stage} {phase}", stage.ToString(), "stage", cancel ? "skipped" : describe(), scripts);
         }
 
-        private static async Task RealStageAsync(Context context, string eventName, string item, string before,
+        private static async Task RealStageAsync(string eventName, string item, string before,
             Func<Task> stage, Func<string> describe)
         {
             await stage();

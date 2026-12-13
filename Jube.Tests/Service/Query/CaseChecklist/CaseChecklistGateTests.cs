@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Context;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseChecklist;
 using Jube.Engine.CaseEscalation;
@@ -52,7 +53,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         private static ManualUtcTimeProvider Recent() => new(DateTime.UtcNow.AddMinutes(-10));
 
         private async Task<(int CaseId, CaseChecklistService Holder)> OpenCaseAsync(
-            Jube.Data.Context.DbContext dbContext, string status = FirstLine, decimal amount = 100)
+            DbContext dbContext, string status = FirstLine, decimal amount = 100)
         {
             var caseId = await CreateCaseAsync(dbContext, status, UniqueKey(), amount, Users.Holder);
             var holder = await ChecklistAsync(dbContext, Users.Holder, new ManualUtcTimeProvider(Start));
@@ -159,14 +160,14 @@ namespace Jube.Test.Service.Query.CaseChecklist
             }
         }
 
-        private static async Task<List<int>> SwitchOffReopenBindingsAsync(Jube.Data.Context.DbContext dbContext)
+        private static async Task<List<int>> SwitchOffReopenBindingsAsync(DbContext dbContext)
         {
             var workflowGuid = await dbContext.CaseWorkflow.Where(w => w.Name == WorkflowName)
                 .Select(s => s.Guid).FirstAsync();
 
             var enabled = await dbContext.ProcessBinding.Where(w => w.EntityKindId == 4 && w.EntityGuid == workflowGuid
-                                                                       && w.DecisionKindId == (short)CaseDecisionKind.Reopen
-                                                                       && w.Enabled)
+                    && w.DecisionKindId == (short)CaseDecisionKind.Reopen
+                    && w.Enabled)
                 .Select(s => s.Id).ToListAsync();
 
             await dbContext.ProcessBinding.Where(w => enabled.Contains(w.Id)).Set(w => w.Enabled, false).UpdateAsync();
@@ -174,13 +175,13 @@ namespace Jube.Test.Service.Query.CaseChecklist
             return enabled;
         }
 
-        private static Task SwitchBackOnAsync(Jube.Data.Context.DbContext dbContext, List<int> switchedOff)
+        private static Task<int> SwitchBackOnAsync(DbContext dbContext, List<int> switchedOff)
         {
             return dbContext.ProcessBinding.Where(w => switchedOff.Contains(w.Id)).Set(w => w.Enabled, true)
                 .UpdateAsync();
         }
 
-        private async Task ReopenWithAShownItemOpenAsync(Jube.Data.Context.DbContext dbContext, int caseId, Guid current)
+        private async Task ReopenWithAShownItemOpenAsync(DbContext dbContext, int caseId, Guid current)
         {
             await dbContext.InsertAsync(new Data.Poco.CaseChecklistItem
             {
@@ -227,13 +228,13 @@ namespace Jube.Test.Service.Query.CaseChecklist
             await FluentActions.Awaiting(() => admin.OverrideAsync(caseId, null)).Should()
                 .ThrowAsync<DtoValidationException>();
             await FluentActions.Awaiting(() => admin.OverrideAsync(caseId,
-                new CaseChecklistOverrideRequestDto { Reason = new string('x', 1001) })).Should()
+                    new CaseChecklistOverrideRequestDto { Reason = new string('x', 1001) })).Should()
                 .ThrowAsync<DtoValidationException>();
 
             var reported = await CreateCaseAsync(dbContext, "Reported", UniqueKey(), 100, Users.Holder);
 
             await FluentActions.Awaiting(() => admin.OverrideAsync(reported,
-                new CaseChecklistOverrideRequestDto { Reason = "Nothing to do." })).Should()
+                    new CaseChecklistOverrideRequestDto { Reason = "Nothing to do." })).Should()
                 .ThrowAsync<ConflictException>();
             (await dbContext.CaseChecklistOverride.CountAsync(w => w.CaseId == caseId || w.CaseId == reported))
                 .Should().Be(0);
@@ -257,7 +258,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             (await TimelineCountAsync(dbContext, caseId, CaseChecklistService.GateOverriddenEventTypeId))
                 .Should().Be(1);
             (await dbContext.CaseChecklistItem.CountAsync(w => w.CaseId == caseId
-                && w.StateId == (byte)CaseChecklistItemState.Done)).Should().Be(0);
+                                                               && w.StateId == (byte)CaseChecklistItemState.Done))
+                .Should().Be(0);
 
             var supervisor = await StatusGuidAsync(dbContext, Supervisor);
             var fraudulent = await StatusGuidAsync(dbContext, "Fraudulent");
@@ -334,7 +336,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
             moved.Should().BeTrue();
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).CaseWorkflowStatusGuid.Should().Be(second);
             var audit = await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == caseId
-                && w.ActionId == (byte)CaseChecklistAction.GateBypassed);
+                                                                           && w.ActionId ==
+                                                                           (byte)CaseChecklistAction.GateBypassed);
             audit.Actor.Should().Be(CaseChecklistBypassSignal.EscalationActor);
             audit.Detail.Should().Contain("Review the triggering transactions");
             audit.CaseEventId.Should().NotBeNull();

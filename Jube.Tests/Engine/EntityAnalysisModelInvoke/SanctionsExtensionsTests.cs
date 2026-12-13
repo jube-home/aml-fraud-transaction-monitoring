@@ -203,7 +203,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await Task.WhenAll(context.PendingWriteTasks);
 
             var respKey = $"Sanction:{context.EntityAnalysisModel.Instance.TenantRegistryId}:" +
-                           $"{context.EntityAnalysisModel.Instance.Guid:N}";
+                          $"{context.EntityAnalysisModel.Instance.Guid:N}";
 
             var stored = await resp.HashGetAsync(respKey,
                 $"{SanctionsExtensions.BuildCacheVariant(context, check)}:Osama bin Laden:1");
@@ -222,7 +222,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await Task.WhenAll(context.PendingWriteTasks);
 
             var respKey = $"Sanction:{context.EntityAnalysisModel.Instance.TenantRegistryId}:" +
-                           $"{context.EntityAnalysisModel.Instance.Guid:N}";
+                          $"{context.EntityAnalysisModel.Instance.Guid:N}";
 
             var stored = await resp.HashGetAsync(respKey,
                 $"{SanctionsExtensions.BuildCacheVariant(context, check)}:Completely Different:0");
@@ -255,7 +255,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("JoinedName", "Osama bin Laden");
 
             var respKey = $"Sanction:{context.EntityAnalysisModel.Instance.TenantRegistryId}:" +
-                           $"{context.EntityAnalysisModel.Instance.Guid:N}";
+                          $"{context.EntityAnalysisModel.Instance.Guid:N}";
 
             var stale = new Sanction
             {
@@ -307,13 +307,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             await Task.WhenAll(context.PendingWriteTasks);
 
             var respKey = $"Sanction:{context.EntityAnalysisModel.Instance.TenantRegistryId}:" +
-                           $"{context.EntityAnalysisModel.Instance.Guid:N}";
+                          $"{context.EntityAnalysisModel.Instance.Guid:N}";
 
             (await resp.HashGetAsync(respKey,
-                $"{SanctionsExtensions.BuildCacheVariant(context, loose)}:Osama bin Ladenn:3")).HasValue.Should()
+                    $"{SanctionsExtensions.BuildCacheVariant(context, loose)}:Osama bin Ladenn:3")).HasValue.Should()
                 .BeTrue();
             (await resp.HashGetAsync(respKey,
-                $"{SanctionsExtensions.BuildCacheVariant(context, alsoMatches)}:Osama bin Ladenn:1")).HasValue
+                    $"{SanctionsExtensions.BuildCacheVariant(context, alsoMatches)}:Osama bin Ladenn:1")).HasValue
                 .Should().BeTrue();
 
             context.EntityAnalysisModelInstanceEntryPayload.Sanction.Should().ContainKey("Loose");
@@ -343,7 +343,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         [Fact]
         public async Task ExecuteSanctionsAsyncRecordsTheMatchedEntriesClosestFirstAndCapsThemAsync()
         {
-            var check = NewSanctionCheck("SDN", 1);
+            var check = NewSanctionCheck();
             var (context, _) = NewContextWithResp(check);
 
             for (var id = 10; id < 17; id++)
@@ -452,7 +452,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         [Fact]
         public async Task AnEventMethodCanSupplyTheDistanceSoThatTheSanctionsCheckIsNotRunAsync()
         {
-            var (context, resp) = NewContextWithResp(NewSanctionCheck());
+            var (context, _) = NewContextWithResp(NewSanctionCheck());
             AddSanctionEntry(context, 1, "osama bin laden");
             context.EntityAnalysisModelInstanceEntryPayload.Payload.TryAdd("JoinedName", "Osama bin Laden");
 

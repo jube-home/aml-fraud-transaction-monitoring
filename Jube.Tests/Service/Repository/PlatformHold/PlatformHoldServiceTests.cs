@@ -79,6 +79,7 @@ namespace Jube.Test.Service.Repository.PlatformHold
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -89,6 +90,7 @@ namespace Jube.Test.Service.Repository.PlatformHold
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, fx.Seed.UserNoTenant);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();

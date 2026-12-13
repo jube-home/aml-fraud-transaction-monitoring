@@ -163,13 +163,16 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                     Errors = checks.Count(c => c.Severity == IntegritySeverity.Error),
                     Warnings = checks.Count(c => c.Severity == IntegritySeverity.Warning),
                     Infos = checks.Count(c => c.Severity == IntegritySeverity.Info),
-                    Checks = checks.Select(c => new IntegrityCheckDto
-                    {
-                        Code = c.Code.ToString(), Title = Title(c.Code),
-                        Severity = c.Severity.ToString(), Category = c.Category,
-                        EntityKind = c.EntityKind, EntityId = c.EntityId, EntityName = c.EntityName,
-                        Message = Message(c)
-                    }).ToList()
+                    Checks =
+                    [
+                        .. checks.Select(c => new IntegrityCheckDto
+                        {
+                            Code = c.Code.ToString(), Title = Title(c.Code),
+                            Severity = c.Severity.ToString(), Category = c.Category,
+                            EntityKind = c.EntityKind, EntityId = c.EntityId, EntityName = c.EntityName,
+                            Message = Message(c)
+                        })
+                    ]
                 };
             }, token);
         }
@@ -199,27 +202,42 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                 return new EngineStateDto
                 {
                     Source = observation.Source.ToString(),
-                    Nodes = observation.Nodes.Select(n => new EngineNodeDto
-                    {
-                        Instance = n.Instance, HeartbeatDate = n.HeartbeatDate, SynchronisedDate = n.SynchronisedDate
-                    }).ToList(),
-                    Instances = observation.States.Select(s => new EngineInstanceStateDto
-                    {
-                        Instance = s.Instance,
-                        Started = s.Started,
-                        CapturedDate = s.CapturedDate,
-                        Loaded = s.Loaded.GroupBy(l => l.Kind).OrderBy(g => g.Key, StringComparer.Ordinal)
-                            .Select(g => new EngineLoadedCountDto
-                            {
-                                Kind = g.Key, Count = g.Count(),
-                                Entities = g.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
-                                    .Select(l => new EngineLoadedEntityDto
+                    Nodes =
+                    [
+                        .. observation.Nodes.Select(n => new EngineNodeDto
+                        {
+                            Instance = n.Instance, HeartbeatDate = n.HeartbeatDate,
+                            SynchronisedDate = n.SynchronisedDate
+                        })
+                    ],
+                    Instances =
+                    [
+                        .. observation.States.Select(s => new EngineInstanceStateDto
+                        {
+                            Instance = s.Instance,
+                            Started = s.Started,
+                            CapturedDate = s.CapturedDate,
+                            Loaded =
+                            [
+                                .. s.Loaded.GroupBy(l => l.Kind).OrderBy(g => g.Key, StringComparer.Ordinal)
+                                    .Select(g => new EngineLoadedCountDto
                                     {
-                                        Id = l.Id, Name = l.Name,
-                                        Guid = guids.TryGetValue((l.Kind, l.Id), out var guid) ? guid : null
-                                    }).ToList()
-                            }).ToList()
-                    }).ToList()
+                                        Kind = g.Key, Count = g.Count(),
+                                        Entities =
+                                        [
+                                            .. g.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
+                                                .Select(l => new EngineLoadedEntityDto
+                                                {
+                                                    Id = l.Id, Name = l.Name,
+                                                    Guid = guids.TryGetValue((l.Kind, l.Id), out var guid)
+                                                        ? guid
+                                                        : null
+                                                })
+                                        ]
+                                    })
+                            ]
+                        })
+                    ]
                 };
             }, token);
         }
@@ -277,14 +295,20 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
 
                 return new ModelGraphDto
                 {
-                    Nodes = built.Nodes.Select(n => new ModelGraphNodeDto
-                    {
-                        Id = n.Id, Label = n.Label, Kind = n.Kind, Active = n.Active, Detail = n.Detail,
-                        Errors = findings.GetValueOrDefault(n.Id).Errors,
-                        Warnings = findings.GetValueOrDefault(n.Id).Warnings
-                    }).ToList(),
-                    Edges = built.Edges.Select(e => new ModelGraphEdgeDto
-                        { From = e.From, To = e.To, Label = e.Label, Dashed = e.Dashed }).ToList(),
+                    Nodes =
+                    [
+                        .. built.Nodes.Select(n => new ModelGraphNodeDto
+                        {
+                            Id = n.Id, Label = n.Label, Kind = n.Kind, Active = n.Active, Detail = n.Detail,
+                            Errors = findings.GetValueOrDefault(n.Id).Errors,
+                            Warnings = findings.GetValueOrDefault(n.Id).Warnings
+                        })
+                    ],
+                    Edges =
+                    [
+                        .. built.Edges.Select(e => new ModelGraphEdgeDto
+                            { From = e.From, To = e.To, Label = e.Label, Dashed = e.Dashed })
+                    ],
                     Truncated = built.Truncated,
                     MaxNodes = limit,
                     Focus = built.Focus,
@@ -331,7 +355,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
             }
 
             var localised = strings["Message_" + check.MessageKey,
-                (check.Arguments ?? []).Cast<object>().ToArray()];
+                [.. check.Arguments ?? []]];
 
             return localised.ResourceNotFound ? check.Message : localised.Value;
         }
@@ -339,8 +363,8 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
         private async Task<EngineObservation> ObserveAsync(int entityAnalysisModelId,
             ModelIntegrityInputsDto inputs, CancellationToken token)
         {
-            var nodes = inputs.Nodes.Select(n => new EngineNode(n.Instance, n.HeartbeatDate, n.SynchronisedDate))
-                .ToList();
+            List<EngineNode> nodes =
+                [.. inputs.Nodes.Select(n => new EngineNode(n.Instance, n.HeartbeatDate, n.SynchronisedDate))];
 
             var liveCutoff = EngineInstanceLiveness.CutoffFrom(DateTime.UtcNow);
             var liveInstances = nodes.Where(n => n.HeartbeatDate > liveCutoff).Select(n => n.Instance).ToHashSet();
@@ -354,22 +378,22 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                 .Where(s => liveInstances.Contains(s.Instance))
                 .ToList();
 
-            if (engineStateSource is { Available: true })
+            if (engineStateSource is not { Available: true })
             {
-                var states = snapshots.Where(s => s.Instance != engineStateSource.Instance).ToList();
-                var local = engineStateSource.GetModelState(entityAnalysisModelId);
-
-                if (local != null)
-                {
-                    states.Add(local);
-                }
-
-                return new EngineObservation(EngineStateSourceKind.InProcess, states, nodes);
+                return new EngineObservation(
+                    snapshots.Count > 0 ? EngineStateSourceKind.Snapshot : EngineStateSourceKind.Unavailable,
+                    snapshots, nodes);
             }
 
-            return new EngineObservation(
-                snapshots.Count > 0 ? EngineStateSourceKind.Snapshot : EngineStateSourceKind.Unavailable, snapshots,
-                nodes);
+            var states = snapshots.Where(s => s.Instance != engineStateSource.Instance).ToList();
+            var local = engineStateSource.GetModelState(entityAnalysisModelId);
+
+            if (local != null)
+            {
+                states.Add(local);
+            }
+
+            return new EngineObservation(EngineStateSourceKind.InProcess, states, nodes);
         }
 
         private async Task<T> RunAsync<T>(string operation, Func<Task<T>> body, CancellationToken token)

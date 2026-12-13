@@ -41,7 +41,8 @@ namespace Jube.Test.Service.Repository.Erasure
         private static Task<ErasureService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return ErasureService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), 0, auditLog ?? TestLog.NoOp);
+            return ErasureService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), 0, auditLog ?? TestLog.NoOp);
         }
 
         [Theory]
@@ -99,7 +100,7 @@ namespace Jube.Test.Service.Repository.Erasure
             var bus = new RecordingServiceChangeBus();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, auditLog: auditLog, bus: bus);
 
-            await service.ListAsync(default);
+            await service.ListAsync(CancellationToken.None);
 
             auditLog.Entries.Should().ContainSingle();
             auditLog.Entries[0].Message.Should().Contain("op=List");

@@ -16,6 +16,7 @@ using FluentAssertions;
 using Jube.Data.Seeding;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.DataSeeding
 {
     [Trait("Category", "Unit")]

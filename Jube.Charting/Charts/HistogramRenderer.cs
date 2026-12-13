@@ -56,25 +56,6 @@ namespace Jube.Charting.Charts
             var legend = names.Select((n, i) => new LegendEntry(n, i)).ToList();
             var totals = series.Select(s => s.Counts.Where(double.IsFinite).Sum()).ToArray();
 
-            double Value(int si, int i)
-            {
-                var c = series[si].Counts[i];
-
-                if (!double.IsFinite(c) || c < 0)
-                {
-                    return double.NaN;
-                }
-
-                if (spec.Density)
-                {
-                    var width = series[si].Edges[i + 1] - series[si].Edges[i];
-
-                    return totals[si] > 0 && width > 0 ? c / (totals[si] * width) : 0;
-                }
-
-                return spec.Normalize ? totals[si] > 0 ? c / totals[si] : 0 : c;
-            }
-
             var xe = new Extent();
             var ye = new Extent();
             ye.Add(0);
@@ -209,6 +190,25 @@ namespace Jube.Charting.Charts
             canvas.AxisTitles();
 
             return canvas.End();
+
+            double Value(int si, int i)
+            {
+                var c = series[si].Counts[i];
+
+                if (!double.IsFinite(c) || c < 0)
+                {
+                    return double.NaN;
+                }
+
+                if (!spec.Density)
+                {
+                    return spec.Normalize ? totals[si] > 0 ? c / totals[si] : 0 : c;
+                }
+
+                var width = series[si].Edges[i + 1] - series[si].Edges[i];
+
+                return totals[si] > 0 && width > 0 ? c / (totals[si] * width) : 0;
+            }
         }
     }
 }

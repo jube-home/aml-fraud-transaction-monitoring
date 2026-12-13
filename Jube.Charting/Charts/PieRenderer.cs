@@ -125,16 +125,18 @@ namespace Jube.Charting.Charts
                 canvas.CloseMark();
             }
 
-            if (inner > 0)
+            if (!(inner > 0))
             {
-                var label = spec.CenterLabel ?? format(total);
-
-                canvas.W.Element("text", TextMetrics.Truncate(label, inner * 1.6, 16, true),
-                    ("class", "ttl ctr mid"), ("x", Num.F(cx)), ("y", Num.F(cy - 6)));
-
-                canvas.W.Element("text", spec.CenterLabel is null ? "Total" : null, ("class", "tk ctr mid"),
-                    ("x", Num.F(cx)), ("y", Num.F(cy + 12)));
+                return canvas.End();
             }
+
+            var label = spec.CenterLabel ?? format(total);
+
+            canvas.W.Element("text", TextMetrics.Truncate(label, inner * 1.6, 16, true),
+                ("class", "ttl ctr mid"), ("x", Num.F(cx)), ("y", Num.F(cy - 6)));
+
+            canvas.W.Element("text", spec.CenterLabel is null ? "Total" : null, ("class", "tk ctr mid"),
+                ("x", Num.F(cx)), ("y", Num.F(cy + 12)));
 
             return canvas.End();
         }

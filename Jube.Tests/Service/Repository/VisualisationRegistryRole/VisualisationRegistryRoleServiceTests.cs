@@ -520,11 +520,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryRole
             var names = tools.Where(t => t.Name.StartsWith("VisualisationRegistryRole"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "VisualisationRegistryRoleListByVisualisationRegistryGuid",
                 "VisualisationRegistryRoleCreate",
                 "VisualisationRegistryRoleDelete"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

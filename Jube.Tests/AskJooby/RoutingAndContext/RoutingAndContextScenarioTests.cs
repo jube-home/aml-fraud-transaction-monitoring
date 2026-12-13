@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -55,7 +55,10 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             + "## Tried and failed\nThe first search ran out of rows.\n\n"
             + "## Open threads and next step\nRerun with a lower floor.";
 
-        private static readonly Dictionary<string, string> noEnvironment = new();
+        private static readonly IReadOnlyDictionary<string, string> noEnvironment =
+            FrozenDictionary<string, string>.Empty;
+
+        private static readonly string[] permissionAgents = ["model-risk", "case-analyst"];
 
         private readonly TurnScenario scenario = new(fx);
 
@@ -83,7 +86,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         {
             var (tenant, _) = await scenario.SeedTenantAsync();
 
-            var permissions = new[] { "model-risk", "case-analyst" }
+            var permissions = permissionAgents
                 .SelectMany(a => AgentDefinitions.All[a].RequiredPermissions)
                 .Append(AskJoobyPermissions.Access).Distinct().ToArray();
 
@@ -244,7 +247,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
                     AskJoobyConversationId = conversation,
                     RoleId = i % 2 == 1 ? (byte)AskJoobyMessageRole.User : (byte)AskJoobyMessageRole.Assistant,
                     Content = i % 2 == 1 ? $"Seeded ask number {i}" : $"Seeded reply number {i}"
-                }, default);
+                });
             }
 
             return (conversation, tenant, user);
@@ -254,7 +257,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
         {
             await using var db = fx.GetDbContext();
 
-            return await new AskJoobyMessageRepository(db).ListMessagesByConversationAsync(conversation, default);
+            return await new AskJoobyMessageRepository(db).ListMessagesByConversationAsync(conversation);
         }
 
         private async Task<bool> CompactedAsync(int conversation)

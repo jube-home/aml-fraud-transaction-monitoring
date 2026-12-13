@@ -25,17 +25,18 @@ namespace Jube.Data.Query.GetAskJoobyGoldenRunFactsQuery
         public async Task<GetAskJoobyGoldenRunFactsQueryDto> ExecuteAsync(int conversationId,
             CancellationToken token = default)
         {
-            var dto = new GetAskJoobyGoldenRunFactsQueryDto();
-
-            dto.Runs = await dbContext.AskJoobyRun.Where(w => w.AskJoobyConversationId == conversationId)
-                .OrderBy(o => o.Id)
-                .Select(s => new GetAskJoobyGoldenRunFactsRunDto
-                {
-                    Id = s.Id, ParentAskJoobyRunId = s.ParentAskJoobyRunId, AgentType = s.AgentType,
-                    StopReasonId = s.StopReasonId, HealthLevelId = s.HealthLevelId,
-                    HealthEffortId = s.HealthEffortId, PeakHealthLevelId = s.PeakHealthLevelId,
-                    PeakHealthEffortId = s.PeakHealthEffortId, SettingsStamp = s.SettingsStamp
-                }).ToListAsync(token).ConfigureAwait(false);
+            var dto = new GetAskJoobyGoldenRunFactsQueryDto
+            {
+                Runs = await dbContext.AskJoobyRun.Where(w => w.AskJoobyConversationId == conversationId)
+                    .OrderBy(o => o.Id)
+                    .Select(s => new GetAskJoobyGoldenRunFactsRunDto
+                    {
+                        Id = s.Id, ParentAskJoobyRunId = s.ParentAskJoobyRunId, AgentType = s.AgentType,
+                        StopReasonId = s.StopReasonId, HealthLevelId = s.HealthLevelId,
+                        HealthEffortId = s.HealthEffortId, PeakHealthLevelId = s.PeakHealthLevelId,
+                        PeakHealthEffortId = s.PeakHealthEffortId, SettingsStamp = s.SettingsStamp
+                    }).ToListAsync(token).ConfigureAwait(false)
+            };
 
             var runIds = dto.Runs.Select(s => (int?)s.Id).ToList();
 

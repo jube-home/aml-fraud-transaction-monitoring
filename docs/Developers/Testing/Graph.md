@@ -47,7 +47,7 @@ Category: Unit.
 
 ### EdgeWeightTests
 
-`Jube.Test.Graph.EdgeWeightTests` — 5 tests.
+`Jube.Test.Graph.EdgeWeightTests` — 6 tests.
 Category: Unit.
 
 | Test                                           | Kind | Verifies                                                 |
@@ -57,6 +57,7 @@ Category: Unit.
 | `WeightFollowsTheFormula`                      | Fact | Weight follows the formula.                              |
 | `FoldDecaysEveryEventToTheAnchor`              | Fact | Fold decays every event to the anchor.                   |
 | `FoldAnchorsOnTheLatestEventWhenItIsAfterAsOf` | Fact | Fold anchors on the latest event when it is after as of. |
+| `NotANumberHalfLifeAndReferenceAmountAreNotRejected` | Fact | Not a number half life and reference amount are not rejected. |
 
 ### GreedyPeelingTests
 

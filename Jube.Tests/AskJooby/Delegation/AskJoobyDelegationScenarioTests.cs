@@ -9,18 +9,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.AskJooby.Planning;
 using Jube.AskJooby.Security;
 using Jube.Data.Repository.Models;
 using Jube.Test.AskJooby.Planning;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
-using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.AI;
 using Xunit;
@@ -36,7 +35,8 @@ namespace Jube.Test.AskJooby.Delegation
         private const string TaskOne = "Find the names of the TTL counters on the tenant alpha";
         private const string TaskNearOne = "Find the names of the TTL counters on the tenant alpha now";
 
-        private static readonly Dictionary<string, string> noEnvironment = new();
+        private static readonly IReadOnlyDictionary<string, string> noEnvironment =
+            FrozenDictionary<string, string>.Empty;
 
         private readonly TurnScenario scenario = new(fx);
 
@@ -77,10 +77,10 @@ namespace Jube.Test.AskJooby.Delegation
             var rows = await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
                 .ToListAsync();
 
-            return rows.Select(r => (r.KindId, r.DetailJson)).ToList();
+            return [.. rows.Select(r => (r.KindId, r.DetailJson))];
         }
 
-        private async Task<List<Jube.Data.Poco.AskJoobyRun>> ChildrenAsync(int rootRunId)
+        private async Task<List<Data.Poco.AskJoobyRun>> ChildrenAsync(int rootRunId)
         {
             await using var db = fx.GetDbContext();
 
@@ -89,7 +89,8 @@ namespace Jube.Test.AskJooby.Delegation
         }
 
         [Fact]
-        public async Task OverDelegationSpawningTheSameSpecialistThreeTimesStartsOneChildAndTheOthersReturnTheEarlierReportAsync()
+        public async Task
+            OverDelegationSpawningTheSameSpecialistThreeTimesStartsOneChildAndTheOthersReturnTheEarlierReportAsync()
         {
             var (tenant, user) = await SpawnCapableUserAsync();
 
@@ -186,7 +187,8 @@ namespace Jube.Test.AskJooby.Delegation
             var (tenant, user) = await SpawnCapableUserAsync();
 
             var client = Root(
-                PlanScripts.WritePlanMixed(("Look up the counters", "pending", PlanScripts.Stable), ("Report", "pending", null)),
+                PlanScripts.WritePlanMixed(("Look up the counters", "pending", PlanScripts.Stable),
+                    ("Report", "pending", null)),
                 PlanScripts.Spawn(PlanScripts.Stable, TaskOne),
                 ScriptedModelClient.Sql("SELECT 1 AS \"V\""));
 
@@ -216,7 +218,7 @@ namespace Jube.Test.AskJooby.Delegation
 
             children.Single().PlanStepNumber.Should().Be(1);
 
-            turn.PlanDetails!.Last().Should().Contain("\"status\":\"returned\"");
+            turn.PlanDetails![^1].Should().Contain("\"status\":\"returned\"");
         }
 
         [Fact]

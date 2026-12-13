@@ -219,11 +219,16 @@ namespace Jube.Data.Repository
         {
             return before.ValueField != after.ValueField
                    || before.TypologySeverityId != after.TypologySeverityId
+                   // ReSharper disable once CompareOfFloatsByEqualityOperator
                    || before.RiskKappa != after.RiskKappa
+                   // ReSharper disable once CompareOfFloatsByEqualityOperator
                    || before.RiskRho != after.RiskRho
+                   // ReSharper disable once CompareOfFloatsByEqualityOperator
                    || before.RiskPriorStrength != after.RiskPriorStrength
+                   // ReSharper disable once CompareOfFloatsByEqualityOperator
                    || before.RiskBaseRatePrior != after.RiskBaseRatePrior
                    || before.RiskDeadlineLaneDays != after.RiskDeadlineLaneDays
+                   // ReSharper disable once CompareOfFloatsByEqualityOperator
                    || before.RiskKeyHistoryHalfLifeDays != after.RiskKeyHistoryHalfLifeDays
                    || before.RiskImpactWeights != after.RiskImpactWeights
                    || before.RiskMoneyBands != after.RiskMoneyBands;

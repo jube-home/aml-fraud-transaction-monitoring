@@ -123,12 +123,9 @@ namespace Jube.Service.Extensions.Geospatial
             var value = FunctionToolInput.Required(geohash, nameof(geohash), 12);
             var latitude = value.GeohashLatitude();
 
-            if (double.IsNaN(latitude))
-            {
-                throw new ArgumentException($"'{geohash}' is not a valid geohash.", nameof(geohash));
-            }
-
-            return new GeoPoint(latitude, value.GeohashLongitude());
+            return double.IsNaN(latitude)
+                ? throw new ArgumentException($"'{geohash}' is not a valid geohash.", nameof(geohash))
+                : new GeoPoint(latitude, value.GeohashLongitude());
         }
 
         [FunctionTool("IsValidCoordinate")]

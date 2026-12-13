@@ -18,7 +18,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -48,14 +47,12 @@ using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 using RequestRow = Jube.Data.Poco.CaseDecisionRequest;
 using DtoValidationException = Jube.Service.Exceptions.Repository.Process.DtoValidationException;
 
-
 namespace Jube.Test.Process
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
     public sealed class CaseGovernedCloseTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-
         [Fact]
         public async Task ACloseWithNoBindingStillClosesTheCaseAtOnceAsync()
         {
@@ -317,7 +314,8 @@ namespace Jube.Test.Process
             var outcome = await ApplyAsync(world, request);
 
             outcome.Code.Should().Be(ProcessErrorCodes.DecisionStale);
-            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(1, "the case is exactly as the other change left it");
+            (await ReadCaseAsync(world)).ClosedStatusId.Should()
+                .Be(1, "the case is exactly as the other change left it");
 
             var settled = (await RequestsAsync(world)).Single();
 
@@ -371,7 +369,8 @@ namespace Jube.Test.Process
 
             await CompleteTaskAsync(world, request, world.Approver);
 
-            var service = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+            var service = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Requester,
                 TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
 
@@ -473,16 +472,6 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var service = await BindingServiceAsync(world.Administrator);
 
-            ProcessBindingDto Dto(string key, int mode = 2) => new()
-            {
-                EntityKind = (int)ProcessBindingEntityKind.Workflow,
-                EntityGuid = world.WorkflowGuid,
-                DefinitionKey = key,
-                Mode = mode,
-                DecisionKindId = 1,
-                Enabled = true
-            };
-
             (await Record.ExceptionAsync(() => service.SaveAsync(Dto(ProcessKey, 1))))
                 .Should().BeOfType<DtoValidationException>().Which.Message.Should().Contain("Mode 2");
 
@@ -513,6 +502,18 @@ namespace Jube.Test.Process
                 DecisionKindId = 1,
                 Enabled = true
             }))).Should().BeOfType<DtoValidationException>().Which.Message.Should().Contain("Decision");
+
+            return;
+
+            ProcessBindingDto Dto(string key, int mode = 2) => new()
+            {
+                EntityKind = (int)ProcessBindingEntityKind.Workflow,
+                EntityGuid = world.WorkflowGuid,
+                DefinitionKey = key,
+                Mode = mode,
+                DecisionKindId = 1,
+                Enabled = true
+            };
         }
 
         [Fact]
@@ -543,7 +544,8 @@ namespace Jube.Test.Process
             engine.Activities.Add(new ActivityHistoryItem("review", "Review", "userTask", false, DateTimeOffset.UtcNow,
                 null, null, null));
 
-            var service = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+            var service = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Requester,
                 TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
 
@@ -573,7 +575,7 @@ namespace Jube.Test.Process
 
             engine.StartFailure = new InvalidOperationException("engine down");
 
-            await Record.ExceptionAsync(async () =>
+            _ = await Record.ExceptionAsync(async () =>
                 await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world)));
 
             var id = (await RequestsAsync(world)).Single().Id;
@@ -586,7 +588,8 @@ namespace Jube.Test.Process
             detail.DefinitionKey.Should().BeNull();
             detail.DiagramXml.Should().BeNull();
 
-            var other = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.NoPermission,
+            var other = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.NoPermission,
                 TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
 
@@ -597,10 +600,10 @@ namespace Jube.Test.Process
         [FactIfEngine]
         public async Task ARealEngineRunsTheReviewAndTheApprovedCloseIsAppliedByTheWorkerAsync()
         {
-            var (world, request, instance) = await StartRealAsync();
+            var (world, _, instance) = await StartRealAsync();
 
-            await CompleteReviewAsync(world, request, instance, world.Approver);
-            await RunWorkerUntilAsync(world, () => StateAsync(world, CaseDecisionState.Applied));
+            await CompleteReviewAsync(world, instance, world.Approver);
+            await RunWorkerUntilAsync(() => StateAsync(world, CaseDecisionState.Applied));
 
             var read = await ReadCaseAsync(world);
 
@@ -612,34 +615,36 @@ namespace Jube.Test.Process
         [FactIfEngine]
         public async Task ARealEngineRoutesAnUnapprovedApplyDownTheDiagramsErrorPathAndLeavesTheCaseOpenAsync()
         {
-            var (world, request, instance) = await StartRealAsync();
+            var (world, _, instance) = await StartRealAsync();
 
-            await CompleteReviewAsync(world, request, instance, world.Requester);
-            await RunWorkerUntilAsync(world, () => EndedAsync(world));
+            await CompleteReviewAsync(world, instance, world.Requester);
+            await RunWorkerUntilAsync(() => EndedAsync(world));
 
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(0);
             (await RequestsAsync(world)).Single().StateId.Should().Be((short)CaseDecisionState.Pending);
-            (await IncidentsAsync(instance)).Should().BeEmpty("a modelled error is caught by the boundary, not an incident");
+            (await IncidentsAsync(instance)).Should()
+                .BeEmpty("a modelled error is caught by the boundary, not an incident");
         }
 
         [FactIfEngine]
         public async Task ARealEngineInstanceIsCancelledWhenTheRequestIsWithdrawnAsync()
         {
-            var (world, request, instance) = await StartRealAsync();
+            var (world, request, _) = await StartRealAsync();
 
-            await (await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+            await (await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Requester,
                 TestLog.NoOp, localizers,
                 new NullServiceChangeBus())).WithdrawAsync(new CaseDecisionRequestWithdrawDto
-                {
-                    Id = request.Id,
-                    Reason = "wrong case"
-                });
+            {
+                Id = request.Id,
+                Reason = "wrong case"
+            });
 
             (await EndedAsync(world)).Should().BeTrue("the engine instance was cancelled");
             (await RequestsAsync(world)).Single().StateId.Should().Be((short)CaseDecisionState.Withdrawn);
         }
 
-        private (FluxnovaProcessEngine Engine, FluxnovaExternalTaskSource Tasks) Real()
+        private static (FluxnovaProcessEngine Engine, FluxnovaExternalTaskSource Tasks) Real()
         {
             var options = new FluxnovaOptions
             {
@@ -665,15 +670,15 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
 
             var inspected = guard.Inspect(ProcessDocuments.Bpmn(ProcessDocuments.Process(
-                "<bpmn:startEvent id=\"s\"/>"
-                + "<bpmn:userTask id=\"review\" camunda:candidateGroups=\"approvers\"/>"
-                + "<bpmn:serviceTask id=\"apply\" camunda:type=\"external\" camunda:topic=\"jube.decision.apply\"/>"
-                + "<bpmn:boundaryEvent id=\"b\" attachedToRef=\"apply\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"
-                + "<bpmn:endEvent id=\"done\"/><bpmn:endEvent id=\"failed\"/>"
-                + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"review\"/>"
-                + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"review\" targetRef=\"apply\"/>"
-                + "<bpmn:sequenceFlow id=\"f3\" sourceRef=\"apply\" targetRef=\"done\"/>"
-                + "<bpmn:sequenceFlow id=\"f4\" sourceRef=\"b\" targetRef=\"failed\"/>", ProcessKey),
+                    "<bpmn:startEvent id=\"s\"/>"
+                    + "<bpmn:userTask id=\"review\" camunda:candidateGroups=\"approvers\"/>"
+                    + "<bpmn:serviceTask id=\"apply\" camunda:type=\"external\" camunda:topic=\"jube.decision.apply\"/>"
+                    + "<bpmn:boundaryEvent id=\"b\" attachedToRef=\"apply\"><bpmn:errorEventDefinition/></bpmn:boundaryEvent>"
+                    + "<bpmn:endEvent id=\"done\"/><bpmn:endEvent id=\"failed\"/>"
+                    + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"review\"/>"
+                    + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"review\" targetRef=\"apply\"/>"
+                    + "<bpmn:sequenceFlow id=\"f3\" sourceRef=\"apply\" targetRef=\"done\"/>"
+                    + "<bpmn:sequenceFlow id=\"f4\" sourceRef=\"b\" targetRef=\"failed\"/>", ProcessKey),
                 "Close review", world.Tenant));
 
             inspected.IsAccepted.Should().BeTrue(string.Join("; ", inspected.Findings.Select(f => f.Message)));
@@ -706,7 +711,7 @@ namespace Jube.Test.Process
             return (world, request, instance!);
         }
 
-        private async Task CompleteReviewAsync(GovernedDecisionWorld world, RequestRow request, string instance, string user)
+        private async Task CompleteReviewAsync(GovernedDecisionWorld world, string instance, string user)
         {
             var (real, _) = Real();
             var tenantId = new ProcessTenantMapper().ToEngineTenantId(world.Tenant);
@@ -729,10 +734,10 @@ namespace Jube.Test.Process
             await real.CompleteTaskAsync(task.Id, null);
         }
 
-        private async Task RunWorkerUntilAsync(GovernedDecisionWorld world, Func<Task<bool>> done)
+        private async Task RunWorkerUntilAsync(Func<Task<bool>> done)
         {
             var (_, source) = Real();
-            Func<DbContext> factory = () => Fixture.GetDbContext();
+            var factory = () => Fixture.GetDbContext();
 
             var worker = new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                 new ProcessIdentityResolver(factory, TestLog.NoOp),
@@ -760,7 +765,7 @@ namespace Jube.Test.Process
             return (await RequestsAsync(world)).Single().StateId == (short)state;
         }
 
-        private async Task<bool> EndedAsync(GovernedDecisionWorld world)
+        private static async Task<bool> EndedAsync(GovernedDecisionWorld world)
         {
             var tenantId = new ProcessTenantMapper().ToEngineTenantId(world.Tenant);
             var found = await Real().Engine.FindInstancesAsync(tenantId, world.CaseId.ToString(), null, 10);
@@ -768,7 +773,7 @@ namespace Jube.Test.Process
             return found.Count > 0 && found.All(i => i.State != "ACTIVE");
         }
 
-        private Task<IReadOnlyList<ProcessIncident>> IncidentsAsync(string instance)
+        private static Task<IReadOnlyList<ProcessIncident>> IncidentsAsync(string instance)
         {
             return Real().Engine.GetIncidentsAsync(instance);
         }

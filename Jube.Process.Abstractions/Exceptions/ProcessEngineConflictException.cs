@@ -13,8 +13,9 @@
 
 namespace Jube.Process.Abstractions.Exceptions
 {
-    public sealed class ProcessEngineConflictException(string message, string? engineType = null, int? statusCode = null)
-        : ProcessEngineException(message, engineType, statusCode)
-    {
-    }
+    public sealed class ProcessEngineConflictException(
+        string message,
+        string? engineType = null,
+        int? statusCode = null)
+        : ProcessEngineException(message, engineType, statusCode);
 }

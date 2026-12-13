@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 using System.Globalization;
 using Jube.Charting;
@@ -78,7 +77,8 @@ namespace Jube.Service.Charts
 
         private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-        private static string Progression(CaseKeyJournalAnalyticsDto report, string? field, ThemeMode theme, IStringLocalizer? strings)
+        private static string Progression(CaseKeyJournalAnalyticsDto report, string? field, ThemeMode theme,
+            IStringLocalizer? strings)
         {
             var series = report.Progression?.Series.FirstOrDefault(s => s.Field == field);
 
@@ -98,14 +98,16 @@ namespace Jube.Service.Charts
                 .Render();
         }
 
-        private static string Distribution(CaseKeyJournalAnalyticsDto report, string? field, ThemeMode theme, IStringLocalizer? strings)
+        private static string Distribution(CaseKeyJournalAnalyticsDto report, string? field, ThemeMode theme,
+            IStringLocalizer? strings)
         {
             var distribution = report.Distributions?.FirstOrDefault(d => d.Field == field);
 
             Require(distribution is { Count: > 0 }, "distribution");
 
             return Chart.Column().ExternalStyles()
-                .Title(T(strings, CaseKeyJournalChartResources.DistributionTitle, "{0} distribution", distribution!.Field))
+                .Title(T(strings, CaseKeyJournalChartResources.DistributionTitle, "{0} distribution",
+                    distribution!.Field))
                 .Subtitle(T(strings, CaseKeyJournalChartResources.DistributionSubtitle,
                     "The latest value, {0}, is at the {1}th percentile of {2} transactions",
                     Number(distribution.Latest), (int)Math.Round(distribution.LatestPercentile * 100),
@@ -115,7 +117,8 @@ namespace Jube.Service.Charts
                 .Legend(LegendPosition.None)
                 .YAxisTitle(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"))
                 .Categories(distribution.Bins.Select(b => Number(b.From)))
-                .Series(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"), distribution.Bins.Select(b => (double)b.Count))
+                .Series(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"),
+                    distribution.Bins.Select(b => (double)b.Count))
                 .Render();
         }
 
@@ -145,27 +148,32 @@ namespace Jube.Service.Charts
 
             return Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.GapsTitle, "Time between transactions"))
-                .Subtitle(T(strings, CaseKeyJournalChartResources.GapsSubtitle, "How long the key was quiet before each transaction"))
+                .Subtitle(T(strings, CaseKeyJournalChartResources.GapsSubtitle,
+                    "How long the key was quiet before each transaction"))
                 .Size(720, 320)
                 .Theme(theme)
                 .Legend(LegendPosition.None)
                 .YAxisTitle(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"))
                 .Categories(report.Gaps!.Bins.Select(b => b.Label))
-                .Series(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"), report.Gaps.Bins.Select(b => (double)b.Count))
+                .Series(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"),
+                    report.Gaps.Bins.Select(b => (double)b.Count))
                 .ShowValues()
                 .Render();
         }
 
-        private static string Counterparties(CaseKeyJournalAnalyticsDto report, string? field, ThemeMode theme, IStringLocalizer? strings)
+        private static string Counterparties(CaseKeyJournalAnalyticsDto report, string? field, ThemeMode theme,
+            IStringLocalizer? strings)
         {
             var profile = report.Counterparties?.FirstOrDefault(p => p.Field == field)
-                          ?? report.Counterparties?.FirstOrDefault();
+                          ?? (report.Counterparties is { Count: > 0 } counterparties ? counterparties[0] : null);
 
             Require(profile is { Top.Count: > 0 }, "counterparty");
 
             return Chart.Bar().ExternalStyles()
-                .Title(T(strings, CaseKeyJournalChartResources.CounterpartiesTitle, "{0} counterparties", profile!.Field))
-                .Subtitle(T(strings, CaseKeyJournalChartResources.CounterpartiesSubtitle, "{0} distinct, {1} new in the last 30 days",
+                .Title(T(strings, CaseKeyJournalChartResources.CounterpartiesTitle, "{0} counterparties",
+                    profile!.Field))
+                .Subtitle(T(strings, CaseKeyJournalChartResources.CounterpartiesSubtitle,
+                    "{0} distinct, {1} new in the last 30 days",
                     profile.Distinct, profile.NewCount))
                 .Size(720, 120 + profile.Top.Count * 36)
                 .Theme(theme)
@@ -173,7 +181,8 @@ namespace Jube.Service.Charts
                 .Horizontal()
                 .YAxisTitle(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"))
                 .Categories(profile.Top.Select(entry => entry.Value))
-                .Series(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"), profile.Top.Select(entry => (double)entry.Count))
+                .Series(T(strings, CaseKeyJournalChartResources.Transactions, "Transactions"),
+                    profile.Top.Select(entry => (double)entry.Count))
                 .Render();
         }
 
@@ -185,7 +194,8 @@ namespace Jube.Service.Charts
 
             return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseKeyJournalChartResources.CorrelationTitle, "How the measures move together"))
-                .Subtitle(T(strings, CaseKeyJournalChartResources.CorrelationSubtitle, "Pearson correlation, from -1 to 1"))
+                .Subtitle(T(strings, CaseKeyJournalChartResources.CorrelationSubtitle,
+                    "Pearson correlation, from -1 to 1"))
                 .Size(640, 460)
                 .Theme(theme)
                 .Rows(correlation!.Fields)
@@ -213,8 +223,10 @@ namespace Jube.Service.Charts
                 .YAxisTitle(T(strings, CaseKeyJournalChartResources.Distance, "Distance"))
                 .ValueFormat(v => v.ToString("0.00", CultureInfo.InvariantCulture))
                 .Categories(fields.Select(item => item.Field))
-                .Series(T(strings, CaseKeyJournalChartResources.Distance, "Distance"), fields.Select(item => item.Statistic))
-                .Series(T(strings, CaseKeyJournalChartResources.Critical, "Critical"), fields.Select(item => item.Critical))
+                .Series(T(strings, CaseKeyJournalChartResources.Distance, "Distance"),
+                    fields.Select(item => item.Statistic))
+                .Series(T(strings, CaseKeyJournalChartResources.Critical, "Critical"),
+                    fields.Select(item => item.Critical))
                 .Render();
         }
     }

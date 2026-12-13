@@ -32,13 +32,13 @@ namespace Jube.Test.CaseFields
     public sealed class ExtractionExpressionParityTests(DatabaseFixture fx)
     {
         private const string Document = """
-            {"payload":{"Amount":1234.567,"Fee":0.5,"Zero":0,"Padded":"  Héllo World  ","Name":"alice","Empty":"",
-            "NumberText":"42.10","Bad":"abc","When":"2025-03-05T14:30:15.5Z","Offset":"2025-03-05T23:30:00+02:00",
-            "Plain":"2025-02-28","Impossible":"2025-02-30","Flag":true,"Big":1e19,"Negative":-2.5,"Half":2.5,
-            "Card":"4111111111111234","Emoji":"ab😀cd","Trailing":12.50,"Nothing":null},
-            "activation":{"Velocity":{"visible":true,"forced":false}},"shadowActivation":{"Velocity":{}},
-            "tag":["Fraud"],"graph":{"Device":{"edge":{"count":3}}}}
-            """;
+                                        {"payload":{"Amount":1234.567,"Fee":0.5,"Zero":0,"Padded":"  Héllo World  ","Name":"alice","Empty":"",
+                                        "NumberText":"42.10","Bad":"abc","When":"2025-03-05T14:30:15.5Z","Offset":"2025-03-05T23:30:00+02:00",
+                                        "Plain":"2025-02-28","Impossible":"2025-02-30","Flag":true,"Big":1e19,"Negative":-2.5,"Half":2.5,
+                                        "Card":"4111111111111234","Emoji":"ab😀cd","Trailing":12.50,"Nothing":null},
+                                        "activation":{"Velocity":{"visible":true,"forced":false}},"shadowActivation":{"Velocity":{}},
+                                        "tag":["Fraud"],"graph":{"Device":{"edge":{"count":3}}}}
+                                        """;
 
         private static readonly IReadOnlyDictionary<string, CaseField> fields = ExtractionExpression.ById(
         [
@@ -162,10 +162,16 @@ namespace Jube.Test.CaseFields
         {
             var data = new TheoryData<CompositionKind, string, string?>
             {
-                { CompositionKind.FirstPresent, "{" + Inputs("Payload.Absent", "Payload.Fee", "Payload.Amount") + "}", "0.5" },
+                {
+                    CompositionKind.FirstPresent, "{" + Inputs("Payload.Absent", "Payload.Fee", "Payload.Amount") + "}",
+                    "0.5"
+                },
                 { CompositionKind.FirstPresent, "{" + Inputs("Payload.Gone", "Payload.Name") + "}", "alice" },
                 { CompositionKind.FirstPresent, "{" + Inputs("Payload.Nothing", "Payload.Absent") + "}", null },
-                { CompositionKind.FirstPresent, "{" + Inputs("Payload.Absent", "Payload.Fee", "Payload.Name") + "}", "0.5" },
+                {
+                    CompositionKind.FirstPresent, "{" + Inputs("Payload.Absent", "Payload.Fee", "Payload.Name") + "}",
+                    "0.5"
+                },
                 {
                     CompositionKind.Join,
                     "{" + Inputs("Payload.Name", "Payload.Absent", "Payload.Trailing", "Payload.Flag", "Payload.Plain",
@@ -176,7 +182,8 @@ namespace Jube.Test.CaseFields
                 { CompositionKind.Join, "{" + Inputs("Payload.Absent", "Payload.Gone") + "}", null },
                 {
                     CompositionKind.Join,
-                    "{" + Inputs("Payload.Name", "Payload.Name") + ",\"separator\":\"'\",\"steps\":[" + Step("upper") + "]}",
+                    "{" + Inputs("Payload.Name", "Payload.Name") + ",\"separator\":\"'\",\"steps\":[" + Step("upper") +
+                    "]}",
                     "ALICE'ALICE"
                 },
                 {
@@ -336,13 +343,6 @@ namespace Jube.Test.CaseFields
         {
             var parameters = new List<object>();
 
-            string Bind(object value)
-            {
-                parameters.Add(value);
-
-                return $"(@{parameters.Count})";
-            }
-
             var value = expression.Sql(Bind);
             var rendered = ExtractionSql.Render(value, expression.ValueType);
             var sql = $"select {rendered} from (select {Bind(Document)}::jsonb as \"Json\") d";
@@ -361,6 +361,13 @@ namespace Jube.Test.CaseFields
             var result = await command.ExecuteScalarAsync();
 
             return result is DBNull ? null : (string?)result;
+
+            string Bind(object parameter)
+            {
+                parameters.Add(parameter);
+
+                return $"(@{parameters.Count})";
+            }
         }
     }
 }

@@ -38,10 +38,12 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static Task<EntityRiskRatingService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
+        private static Task<EntityRiskRatingService> BuildServiceAsync(DbContext dbContext, string? userName,
+            ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return EntityRiskRatingService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
+            return EntityRiskRatingService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         [Theory]
@@ -99,7 +101,7 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             var bus = new RecordingServiceChangeBus();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, auditLog: auditLog, bus: bus);
 
-            await service.ListDueAsync(default);
+            await service.ListDueAsync(CancellationToken.None);
 
             auditLog.Entries.Should().ContainSingle();
             auditLog.Entries[0].Message.Should().Contain("op=ListDue");

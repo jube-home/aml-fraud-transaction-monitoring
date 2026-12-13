@@ -23,19 +23,17 @@ namespace Jube.CaseRisk.Journal
 
         public static double[] Sorted(IEnumerable<double> values)
         {
-            return values.Where(double.IsFinite).OrderBy(value => value).ToArray();
+            return [.. values.Where(double.IsFinite).OrderBy(value => value)];
         }
 
         public static double Quantile(double[] sorted, double fraction)
         {
-            if (sorted.Length == 0)
+            switch (sorted.Length)
             {
-                return double.NaN;
-            }
-
-            if (sorted.Length == 1)
-            {
-                return sorted[0];
+                case 0:
+                    return double.NaN;
+                case 1:
+                    return sorted[0];
             }
 
             var position = fraction * (sorted.Length - 1);
@@ -65,11 +63,13 @@ namespace Jube.CaseRisk.Journal
                 scale = (q3 - q1) / InterquartileToSigma;
             }
 
-            if (scale == 0 && sorted.Length > 1)
+            if (scale != 0 || sorted.Length <= 1)
             {
-                var mean = sorted.Average();
-                scale = Math.Sqrt(sorted.Sum(value => (value - mean) * (value - mean)) / (sorted.Length - 1));
+                return new RobustFit(sorted.Length, median, scale, q1, q3);
             }
+
+            var mean = sorted.Average();
+            scale = Math.Sqrt(sorted.Sum(value => (value - mean) * (value - mean)) / (sorted.Length - 1));
 
             return new RobustFit(sorted.Length, median, scale, q1, q3);
         }
@@ -83,6 +83,7 @@ namespace Jube.CaseRisk.Journal
 
             if (fit.Scale == 0)
             {
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 return value == fit.Median ? 0 : Math.Sign(value - fit.Median) * MaxZ;
             }
 

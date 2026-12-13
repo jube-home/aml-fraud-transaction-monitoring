@@ -226,6 +226,8 @@ namespace Jube.Test.Charting.Diagrams
         {
             var random = new Random(seed);
 
+            return Grow(depth, 6000);
+
             TreeNode Grow(int d, double samples)
             {
                 if (d == 0 || samples < 12)
@@ -239,8 +241,6 @@ namespace Jube.Test.Charting.Diagrams
                     Grow(d - 1, Math.Round(samples * share)), Grow(d - 1, Math.Round(samples * (1 - share))),
                     samples, [samples * 0.7, samples * 0.3], 0.3);
             }
-
-            return Grow(depth, 6000);
         }
 
         public static TreeDiagramBuilder DeepTree()
@@ -278,14 +278,14 @@ namespace Jube.Test.Charting.Diagrams
 
         public static ComponentsDiagramBuilder Clusters()
         {
-            var features = new[]
+            var featureNames = new[]
             {
                 "amount_z", "velocity_1h", "merchant_risk", "geo_mismatch", "account_age", "night_time", "channel_atm",
                 "balance_ratio", "tenure"
             };
 
             return Diagram.Components().Title("Customer segments")
-                .Subtitle("Standardised centroids of five k-means clusters").Features(features)
+                .Subtitle("Standardised centroids of five k-means clusters").Features(featureNames)
                 .Cluster("Everyday spenders", 5200, [-0.2, -0.3, -0.4, -0.5, 0.6, -0.4, -0.2, 0.1, 0.5])
                 .Cluster("High rollers", 1800, [1.6, 0.4, 0.2, 0.3, 0.9, -0.1, 0.5, 1.2, 1.0])
                 .Cluster("New and active", 1500, [0.2, 1.4, 0.6, 0.4, -1.3, 0.3, 0.2, -0.4, -1.1])
@@ -526,6 +526,12 @@ namespace Jube.Test.Charting.Diagrams
         {
             var random = new Random(7);
 
+            return Diagram.Network().Title("Fraud scorer").Subtitle("40 inputs, two hidden layers, 2 classes")
+                .Input(Enumerable.Range(1, 40).Select(i => "feature_" + i))
+                .Hidden(Enumerable.Range(1, 60).Select(i => "h" + i), Matrix(60, 40), "relu")
+                .Hidden(Enumerable.Range(1, 12).Select(i => "g" + i), Matrix(12, 60), "relu")
+                .Output(["legitimate", "fraud"], Matrix(2, 12), "softmax");
+
             double[][] Matrix(int rows, int cols)
             {
                 return
@@ -535,12 +541,6 @@ namespace Jube.Test.Charting.Diagrams
                             Enumerable.Range(0, cols).Select(_ => Math.Round(random.NextDouble() * 4 - 2, 2)).ToArray())
                 ];
             }
-
-            return Diagram.Network().Title("Fraud scorer").Subtitle("40 inputs, two hidden layers, 2 classes")
-                .Input(Enumerable.Range(1, 40).Select(i => "feature_" + i))
-                .Hidden(Enumerable.Range(1, 60).Select(i => "h" + i), Matrix(60, 40), "relu")
-                .Hidden(Enumerable.Range(1, 12).Select(i => "g" + i), Matrix(12, 60), "relu")
-                .Output(["legitimate", "fraud"], Matrix(2, 12), "softmax");
         }
     }
 }

@@ -123,7 +123,7 @@ namespace Jube.AskJooby.Security
             builder = AddOpirIfConfigured(builder);
 
             return new GuardrailPipeline(builder.Build(), NullLogger<GuardrailPipeline>.Instance,
-                new HashChainLedger(null));
+                new HashChainLedger());
         }
 
         private static GuardrailPipeline BuildPipeline(
@@ -156,7 +156,7 @@ namespace Jube.AskJooby.Security
             builder = AddOpirIfConfigured(builder);
 
             return new GuardrailPipeline(builder.Build(), NullLogger<GuardrailPipeline>.Instance,
-                new HashChainLedger(null));
+                new HashChainLedger());
         }
 
         private static GuardrailPipeline BuildOutputPipeline(IChatClient? topicBoundaryJudge, string[] topics)
@@ -175,7 +175,7 @@ namespace Jube.AskJooby.Security
             builder = AddOpirIfConfigured(builder);
 
             return new GuardrailPipeline(builder.Build(), NullLogger<GuardrailPipeline>.Instance,
-                new HashChainLedger(null));
+                new HashChainLedger());
         }
 
         private static GuardrailPolicyBuilder AddOpirIfConfigured(GuardrailPolicyBuilder builder)
@@ -254,12 +254,9 @@ namespace Jube.AskJooby.Security
                 return "secrets screening";
             }
 
-            if (ruleName.Contains("topic", StringComparison.OrdinalIgnoreCase))
-            {
-                return "topic-boundary screening";
-            }
-
-            return "prompt-injection screening";
+            return ruleName.Contains("topic", StringComparison.OrdinalIgnoreCase)
+                ? "topic-boundary screening"
+                : "prompt-injection screening";
         }
 
         public static async Task<string?> FindAsync(

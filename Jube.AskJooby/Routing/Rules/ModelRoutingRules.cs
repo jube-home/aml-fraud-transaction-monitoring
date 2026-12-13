@@ -16,21 +16,28 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class ModelRoutingRules
+    public static partial class ModelRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("model-risk", new Regex(
-                @"\bback ?tests?\b|\bexhaustive\b|\b(train|fit|build)\b.{0,40}\b(tree|classifier|regress\w*|forest|cluster\w*|neural|logistic)\b|\b(decision tree|logistic regression|random forest|k-means|anomaly detect\w*)\b|\bvariable importance\b|\bmodel performance\b|\bpromoted model\b|\bcarries the most risk\b|\briskiest model\b",
-                Options)),
-            new("model-admin", new Regex(
-                @"\bmodel changes?\b.{0,60}\b(approval|approve|waiting|pending)\b|\b(write|add|create|edit|change|tune)\s+(a\s+|an\s+|the\s+)?(gateway |activation |abstraction |fraud )?rules?\b|\bttl counter\b|\babstraction (rules?|calculations?)\b|\bactivation rules?\b|\bgateway rules?\b|\brequest payload\b",
-                Options)),
-            new("model-support", new Regex(
-                @"\bhigh risk countries\b|\bdictionar(y|ies)\b|\blist values?\b|\b(add|remove)\b.{0,40}\bto (the|a) list\b|\breprocess\w*\b|\bupload a csv\b",
-                Options))
+            new("model-risk", ModelRisk()),
+            new("model-admin", ModelAdmin()),
+            new("model-support", ModelSupport())
         ];
+
+        [GeneratedRegex(
+            @"\bback ?tests?\b|\bexhaustive\b|\b(train|fit|build)\b.{0,40}\b(tree|classifier|regress\w*|forest|cluster\w*|neural|logistic)\b|\b(decision tree|logistic regression|random forest|k-means|anomaly detect\w*)\b|\bvariable importance\b|\bmodel performance\b|\bpromoted model\b|\bcarries the most risk\b|\briskiest model\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex ModelRisk();
+
+        [GeneratedRegex(
+            @"\bmodel changes?\b.{0,60}\b(approval|approve|waiting|pending)\b|\b(write|add|create|edit|change|tune)\s+(a\s+|an\s+|the\s+)?(gateway |activation |abstraction |fraud )?rules?\b|\bttl counter\b|\babstraction (rules?|calculations?)\b|\bactivation rules?\b|\bgateway rules?\b|\brequest payload\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex ModelAdmin();
+
+        [GeneratedRegex(
+            @"\bhigh risk countries\b|\bdictionar(y|ies)\b|\blist values?\b|\b(add|remove)\b.{0,40}\bto (the|a) list\b|\breprocess\w*\b|\bupload a csv\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex ModelSupport();
     }
 }

@@ -28,12 +28,10 @@ namespace Jube.Test.Engine.Sanctions
         [Fact]
         public async Task AFileThatEndsInAReadFaultIsReportedAsNotCompletedAsync()
         {
-            await using var stream = new FaultAfterFirstReadStream("1,Alpha Person,USA\n2,Bravo Person,USA\n"u8.ToArray());
-            using var parser = new TextFieldParser(stream)
-            {
-                TextFieldType = FieldType.Delimited,
-                Delimiters = [","]
-            };
+            await using var stream = new FaultAfterFirstReadStream([.. "1,Alpha Person,USA\n2,Bravo Person,USA\n"u8]);
+            using var parser = new TextFieldParser(stream);
+            parser.TextFieldType = FieldType.Delimited;
+            parser.Delimiters = [","];
 
             var result = await SanctionEntryFileImporter.ImportAsync(parser, 1, "1", 0, 0,
                 (_, _) => Task.CompletedTask, null, TestLog.NoOp);
@@ -45,11 +43,9 @@ namespace Jube.Test.Engine.Sanctions
         [Fact]
         public async Task AFileReadToTheEndIsReportedAsCompletedAsync()
         {
-            using var parser = new TextFieldParser(new StringReader("1,Alpha Person,USA\n2,Bravo Person,USA\n"))
-            {
-                TextFieldType = FieldType.Delimited,
-                Delimiters = [","]
-            };
+            using var parser = new TextFieldParser(new StringReader("1,Alpha Person,USA\n2,Bravo Person,USA\n"));
+            parser.TextFieldType = FieldType.Delimited;
+            parser.Delimiters = [","];
 
             var result = await SanctionEntryFileImporter.ImportAsync(parser, 1, "1", 0, 0,
                 (_, _) => Task.CompletedTask, null, TestLog.NoOp);

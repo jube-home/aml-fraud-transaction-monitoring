@@ -157,7 +157,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (samples <= 0)
             {
-                throw new ArgumentOutOfRangeException("samples",
+                throw new ArgumentOutOfRangeException(nameof(samples),
                     "The number of samples must be positive.");
             }
 
@@ -393,7 +393,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(x))
             {
-                throw new ArgumentOutOfRangeException("x");
+                throw new ArgumentOutOfRangeException(nameof(x));
             }
 
             var nxx = n * x * x; // nx²
@@ -475,12 +475,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 //    n*n*x*x*x <= 1.96
                 //
 
-                if (n * nxx * x <= 1.96)
-                {
-                    return Durbin(nn, x);
-                }
-
-                return PelzGood(n, x);
+                return n * nxx * x <= 1.96 ? Durbin(nn, x) : PelzGood(n, x);
             }
 
             // This is the third case (iii) as referred in Simard's
@@ -738,7 +733,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
             var logBinomial = Special.LogBinomial(n, jstart);
             var LOGJMAX = logBinomial;
-            var EPSILON = 1.0E-12;
+            const double EPSILON = 1.0E-12;
 
 
             // Start computing the series
@@ -787,8 +782,8 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double Pomeranz(int n, double x)
         {
             // The Pomeranz algorithm to compute the KS distribution
-            var EPS = 1.0e-15;
-            var ENO = 350;
+            const double EPS = 1.0e-15;
+            const int ENO = 350;
             var RENO = System.Math.Pow(2, ENO); // for renormalization of V
             int renormalizations;
             var t = n * x;

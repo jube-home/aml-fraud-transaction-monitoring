@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -35,7 +36,7 @@ namespace Jube.App.Code
             @"^:(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:\((?<pattern>.+)\))?$",
             RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
-        private static readonly char[] reservedLiteralCharacters = [':', '(', ')', '*', '?', '+', '{', '}', '\\'];
+        private static readonly SearchValues<char> reservedLiteralCharacters = SearchValues.Create(":()*?+{}\\");
 
         private readonly IReadOnlyList<ClientRouteSegment[]> routes;
 
@@ -125,7 +126,7 @@ namespace Jube.App.Code
                 return ClientRouteSegment.Parameter(pattern.Success ? pattern.Value : null);
             }
 
-            if (segment.IndexOfAny(reservedLiteralCharacters) >= 0)
+            if (segment.AsSpan().ContainsAny(reservedLiteralCharacters))
             {
                 throw new InvalidDataException(
                     $"The client route {path} has a segment {segment} that is neither a literal nor a parameter.");

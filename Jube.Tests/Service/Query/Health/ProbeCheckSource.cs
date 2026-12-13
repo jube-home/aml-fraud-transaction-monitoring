@@ -59,12 +59,9 @@ namespace Jube.Test.Service.Query.Health
                     await Task.Delay(delay.Value, token);
                 }
 
-                if (throws)
-                {
-                    throw new InvalidOperationException("The probe could not be read.");
-                }
-
-                return [new FirstResponderObservation($"{name}.Value", "probe", value, 1)];
+                return throws
+                    ? throw new InvalidOperationException("The probe could not be read.")
+                    : [new FirstResponderObservation($"{name}.Value", "probe", value, 1)];
             }
             finally
             {

@@ -187,9 +187,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         /// </summary>
         protected override ISupportVectorMachine<double[]> Create(int inputs, IKernel<double[]> kernel)
         {
-            if (kernel is Linear)
+            if (kernel is Linear linear)
             {
-                return new SupportVectorMachine(inputs) { Kernel = (Linear)kernel };
+                return new SupportVectorMachine(inputs) { Kernel = linear };
             }
 
             return new SupportVectorMachine<IKernel<double[]>>(inputs, kernel);
@@ -197,10 +197,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
         private void init()
         {
-            if (Kernel == null)
-            {
-                Kernel = new Linear();
-            }
+            Kernel ??= new Linear();
         }
 
         // TODO: Those methods are being shadowed to provide temporary support to the 
@@ -514,9 +511,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         public BaseSequentialMinimalOptimization()
         {
             // Index sets
-            ActiveExamples = new HashSet<int>();
-            NonBoundExamples = new HashSet<int>();
-            BoundedExamples = new HashSet<int>();
+            ActiveExamples = [];
+            NonBoundExamples = [];
+            BoundedExamples = [];
         }
 
         /// <summary>
@@ -537,7 +534,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 epsilon = value;
@@ -557,7 +554,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 tolerance = value;
@@ -596,7 +593,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 cacheSize = value;
@@ -628,7 +625,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             get => isCompact;
             set
             {
-                if (!(Kernel is Linear) && value)
+                if (Kernel is not Linear && value)
                 {
                     throw new InvalidOperationException("Only linear machines can be created in compact form.");
                 }
@@ -670,9 +667,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             Lagrange = new double[samples];
 
             // Prepare indices sets
-            ActiveExamples = new HashSet<int>();
-            NonBoundExamples = new HashSet<int>();
-            BoundedExamples = new HashSet<int>();
+            ActiveExamples = [];
+            NonBoundExamples = [];
+            BoundedExamples = [];
 
             // Kernel cache
             if (cacheSize == -1)
@@ -863,8 +860,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             var s = y1 * y2;
 
 
-            double L, H;
-            computeBounds(y1, y2, alph1, alph2, c1, c2, out L, out H);
+            computeBounds(y1, y2, alph1, alph2, c1, c2, out var L, out var H);
 
             if (L >= H)
             {
@@ -879,16 +875,14 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             var eta = 2.0 * k12 - k11 - k22;
 
 
-            double a1, a2;
-
-            a2 = computeUnclippedAlpha2(alph2, y2, e1, e2, eta, L, H);
+            var a2 = computeUnclippedAlpha2(alph2, y2, e1, e2, eta, L, H);
 
             if (System.Math.Abs(a2 - alph2) < epsilon * (a2 + alph2 + epsilon))
             {
                 return false; // no step need to be taken
             }
 
-            computeUpdateStep(alph1, alph2, c1, c2, s, ref a2, out a1);
+            computeUpdateStep(alph1, alph2, c1, c2, s, ref a2, out var a1);
 
             // Update error cache using new Lagrange multipliers
             var t1 = y1 * (a1 - alph1);

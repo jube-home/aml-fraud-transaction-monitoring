@@ -21,22 +21,28 @@ namespace Jube.Service.Query.QueryBuilder
 {
     public sealed class QueryBuilderService
     {
-        private static readonly List<BuilderOperatorDto> catalogue = BuilderOperators.All
-            .Where(builderOperator => builderOperator.Template != null)
-            .Select(builderOperator => new BuilderOperatorDto
-            {
-                Type = builderOperator.Type,
-                Label = builderOperator.Label,
-                Group = builderOperator.Group,
-                Arguments = builderOperator.Arguments.Select(argument => new BuilderOperatorArgumentDto
+        private static readonly List<BuilderOperatorDto> catalogue =
+        [
+            .. BuilderOperators.All
+                .Where(builderOperator => builderOperator.Template != null)
+                .Select(builderOperator => new BuilderOperatorDto
                 {
-                    Name = argument.Name,
-                    Kind = argument.Kind.ToString().ToLowerInvariant(),
-                    Many = argument.Many
-                }).ToList(),
-                ApplyTo = builderOperator.RuleTextTypes.Select(DataType).ToList(),
-                Template = builderOperator.Template
-            }).ToList();
+                    Type = builderOperator.Type,
+                    Label = builderOperator.Label,
+                    Group = builderOperator.Group,
+                    Arguments =
+                    [
+                        .. builderOperator.Arguments.Select(argument => new BuilderOperatorArgumentDto
+                        {
+                            Name = argument.Name,
+                            Kind = argument.Kind.ToString().ToLowerInvariant(),
+                            Many = argument.Many
+                        })
+                    ],
+                    ApplyTo = [.. builderOperator.RuleTextTypes.Select(DataType)],
+                    Template = builderOperator.Template
+                })
+        ];
 
         private static readonly int[] requiredPermissions = [];
         public static IReadOnlyList<int> RequiredPermissions => requiredPermissions;

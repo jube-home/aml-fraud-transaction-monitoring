@@ -62,14 +62,9 @@ namespace Jube.Charting.Theme
 
             css.Append(k).Append('{');
 
-            if (options.Sizing == ChartSizing.Responsive)
-            {
-                css.Append("display:block;width:100%;height:auto;max-width:100%;");
-            }
-            else
-            {
-                css.Append("display:block;");
-            }
+            css.Append(options.Sizing == ChartSizing.Responsive
+                ? "display:block;width:100%;height:auto;max-width:100%;"
+                : "display:block;");
 
             css.Append("direction:ltr;color-scheme:light;").Append(Variables(Palette.Light))
                 .Append("font-family:").Append(FontStack).Append(";font-size:12px}");

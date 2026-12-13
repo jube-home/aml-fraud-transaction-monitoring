@@ -155,7 +155,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         public async Task AScriptSeesTheXmlDocumentWhileItRunsAndTheJObjectIsNullForAnXmlRequestAsync()
         {
             string? seen = null;
-            JObject seenJObject = new JObject();
+            var seenJObject = new JObject();
 
             var script = PayloadScript((_, context) =>
             {
@@ -246,7 +246,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         {
             var payload = new EntityAnalysisModelInstanceEntryPayload { XmlDocument = Document("<secret>x</secret>") };
 
-            Newtonsoft.Json.JsonConvert.SerializeObject(payload).Should().NotContain("secret").And.NotContain("XmlDocument");
+            Newtonsoft.Json.JsonConvert.SerializeObject(payload).Should().NotContain("secret").And
+                .NotContain("XmlDocument");
         }
     }
 }

@@ -105,6 +105,7 @@ namespace Jube.App.Endpoints.Repository
 
                 var dtos = new List<PreservationImportFileDto>();
 
+                // ReSharper disable once InvertIf
                 if (model.Package is { Length: > 0 })
                 {
                     var stream = new MemoryStream(model.Package, false);
@@ -220,6 +221,7 @@ namespace Jube.App.Endpoints.Repository
 
                 var dtos = new List<PreservationImportFileDto>();
 
+                // ReSharper disable once InvertIf
                 if (model.Package is { Length: > 0 })
                 {
                     var stream = new MemoryStream(model.Package, false);

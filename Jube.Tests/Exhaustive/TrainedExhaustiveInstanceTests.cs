@@ -13,7 +13,6 @@
 
 using System;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Accord.Neuro;
 using FluentAssertions;
@@ -65,11 +64,12 @@ namespace Jube.Test.Exhaustive
                 await ModelSync.SyncAsync(fixture.Engine, fixture.Shared);
 
                 fixture.Engine.FindActiveModel(fixture.Shared.ModelGuid).Required().Snapshot.ExhaustiveModels
+                    // ReSharper disable once AccessToDisposedClosure
                     .Should().Contain(c => c.Guid == trained.Guid);
 
                 var response = await fixture.Api.SendAsync("POST",
                     "/api/Invoke/ExhaustiveSearchInstance/" + trained.Guid, fixture.Shared.UserName,
-                    Encoding.UTF8.GetBytes("{\"X\": 0.5}"), Json);
+                    [.. "{\"X\": 0.5}"u8], Json);
 
                 response.Status.Should().Be(200);
                 response.Json.GetProperty("score").GetDouble().Should()

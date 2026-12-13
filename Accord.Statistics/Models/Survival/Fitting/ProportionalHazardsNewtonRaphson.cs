@@ -351,7 +351,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (time.Length != censor.Length)
             {
-                throw new DimensionMismatchException("time",
+                throw new DimensionMismatchException(nameof(time),
                     "The time and output vector must have the same length.");
             }
 
@@ -370,8 +370,7 @@ namespace Accord.Statistics.Models.Regression.Fitting
                 return;
             }
 
-            var hazard = regression.BaselineHazard as IFittableDistribution<double, EmpiricalHazardOptions>;
-            if (hazard != null)
+            if (regression.BaselineHazard is IFittableDistribution<double, EmpiricalHazardOptions> hazard)
             {
                 // Compute an estimate of the cumulative Hazard
                 //   function using the Nelson-Aalen estimator
@@ -385,15 +384,12 @@ namespace Accord.Statistics.Models.Regression.Fitting
             }
 
             var survival = regression.BaselineHazard as IFittableDistribution<double, SurvivalOptions>;
-            if (survival != null)
+            // Compute an estimate of the cumulative Hazard
+            //   function using the Kaplan-Meier estimator
+            survival?.Fit(time, new SurvivalOptions
             {
-                // Compute an estimate of the cumulative Hazard
-                //   function using the Kaplan-Meier estimator
-                survival.Fit(time, new SurvivalOptions
-                {
-                    Outcome = censor
-                });
-            }
+                Outcome = censor
+            });
         }
 
         /// <summary>
@@ -456,12 +452,12 @@ namespace Accord.Statistics.Models.Regression.Fitting
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (inputs.Length != time.Length || time.Length != censor.Length)
             {
-                throw new DimensionMismatchException("time",
+                throw new DimensionMismatchException(nameof(time),
                     "The inputs, time and output vector must have the same length.");
             }
 

@@ -83,6 +83,8 @@ namespace Jube.Test.Service.Query.FirstResponder
             Value("Resp.OrchestratorEstimatedLossBytes").Should().Be(4096);
             Value("Resp.OrchestratorFailoverWithheld").Should().Be(1);
 
+            return;
+
             double Value(string key, string? subject = null)
             {
                 return observations.Single(s => s.CheckKey == key && (subject == null || s.Subject == subject)).Value;

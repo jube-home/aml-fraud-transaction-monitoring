@@ -128,7 +128,7 @@ namespace Jube.Dictionary
         {
             return Type == ValueType.DateTime
                 ? new DateTime(_value, DateTimeKind.Utc)
-                : default(DateTime);
+                : default;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -167,10 +167,8 @@ namespace Jube.Dictionary
             return Type switch
             {
                 ValueType.String => _stringValue?.GetHashCode() ?? 0,
-                ValueType.Int => _value.GetHashCode(),
+                ValueType.Int or ValueType.Bool or ValueType.DateTime => _value.GetHashCode(),
                 ValueType.Double => AsDouble().GetHashCode(),
-                ValueType.Bool => _value.GetHashCode(),
-                ValueType.DateTime => _value.GetHashCode(),
                 ValueType.Guid => _guidValue.GetHashCode(),
                 _ => 0
             };
@@ -192,10 +190,8 @@ namespace Jube.Dictionary
             return Type switch
             {
                 ValueType.String => string.Equals(_stringValue, other._stringValue),
-                ValueType.Int => _value == other._value,
+                ValueType.Int or ValueType.Bool or ValueType.DateTime => _value == other._value,
                 ValueType.Double => Math.Abs(AsDouble() - other.AsDouble()) < 0.0001,
-                ValueType.Bool => _value == other._value,
-                ValueType.DateTime => _value == other._value,
                 ValueType.Guid => _guidValue == other._guidValue,
                 _ => true
             };

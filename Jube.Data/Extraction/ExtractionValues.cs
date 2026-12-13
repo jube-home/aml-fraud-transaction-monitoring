@@ -137,7 +137,8 @@ namespace Jube.Data.Extraction
                 null => null,
                 string text => text,
                 bool flag => flag ? bool.TrueString : bool.FalseString,
-                decimal number1 => (number1 / 1.000000000000000000000000000000000m).ToString(CultureInfo.InvariantCulture),
+                decimal number1 => (number1 / 1.000000000000000000000000000000000m).ToString(CultureInfo
+                    .InvariantCulture),
                 DateTime instant => instant.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFF'Z'", CultureInfo.InvariantCulture),
                 _ => Convert.ToString(value, CultureInfo.InvariantCulture)
             };
@@ -148,7 +149,7 @@ namespace Jube.Data.Extraction
             return Math.Abs(value) < Limit ? Math.Round(value, Scale, MidpointRounding.AwayFromZero) : null;
         }
 
-        private static object Bounded(decimal value)
+        private static decimal? Bounded(decimal value)
         {
             return BoundedOrNull(value);
         }
@@ -178,7 +179,7 @@ namespace Jube.Data.Extraction
             };
         }
 
-        private static object ParseNumber(string text)
+        private static decimal? ParseNumber(string text)
         {
             return number.IsMatch(text) && decimal.TryParse(text.Trim(), NumberStyles.Float,
                 CultureInfo.InvariantCulture, out var value)

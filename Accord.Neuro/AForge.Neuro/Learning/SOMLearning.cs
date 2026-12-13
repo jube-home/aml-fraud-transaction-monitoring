@@ -86,7 +86,7 @@ namespace Accord.Neuro.Learning
 
             // ok, we got it
             this.network = network;
-            this.Width = width;
+            Width = width;
             Height = width;
         }
 
@@ -113,8 +113,8 @@ namespace Accord.Neuro.Learning
             }
 
             this.network = network;
-            this.Width = width;
-            this.Height = height;
+            Width = width;
+            Height = height;
         }
 
         /// <summary>

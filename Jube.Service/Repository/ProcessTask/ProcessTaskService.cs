@@ -45,7 +45,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessTask
 {
-    public sealed class ProcessTaskService
+    public sealed partial class ProcessTaskService
     {
         public const int CompletePermission = 83;
         public const int AdministerPermission = 84;
@@ -55,10 +55,6 @@ namespace Jube.Service.Repository.ProcessTask
 
         private static readonly int[] completePermissions = [CompletePermission];
         private static readonly int[] administerPermissions = [AdministerPermission];
-        private static readonly Regex outcomePattern = new("^[a-z][a-z0-9-]{0,31}$", RegexOptions.Compiled);
-        private static readonly Regex formKey = new(
-            "^jube-case-form:(?<guid>[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
-            RegexOptions.Compiled);
 
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -92,7 +88,8 @@ namespace Jube.Service.Repository.ProcessTask
         public static IReadOnlyList<int> AdministerPermissions => administerPermissions;
 
         public static Task<ProcessTaskService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, engine, tenantMapper,
@@ -100,7 +97,8 @@ namespace Jube.Service.Repository.ProcessTask
         }
 
         internal static async Task<ProcessTaskService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessTaskResources));
@@ -131,7 +129,8 @@ namespace Jube.Service.Repository.ProcessTask
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessTaskService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessTaskService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, auditLog,
                 serviceChangeBus, engine, tenantMapper, strings);
         }
 
@@ -195,7 +194,7 @@ namespace Jube.Service.Repository.ProcessTask
             return RunAsync("Claim", completePermissions, async op =>
             {
                 var found = (await VisibleAsync(token).ConfigureAwait(false))
-                    .FirstOrDefault(v => v.Task.Id == taskId)
+                            .FirstOrDefault(v => v.Task.Id == taskId)
                             ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToClaim]);
 
                 await ClaimCoreAsync(found, setCaseLock, token).ConfigureAwait(false);
@@ -216,7 +215,7 @@ namespace Jube.Service.Repository.ProcessTask
             return RunAsync("Release", completePermissions, async op =>
             {
                 var found = (await VisibleAsync(token).ConfigureAwait(false))
-                    .FirstOrDefault(v => v.Task.Id == taskId)
+                            .FirstOrDefault(v => v.Task.Id == taskId)
                             ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToRelease]);
 
                 var holder = found.Task.Assignee;
@@ -230,7 +229,8 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (!mine && !permissionValidation.HoldsAll([AdministerPermission]))
                 {
-                    throw new ForbiddenException(strings[ProcessTaskResources.ReleaseNotAllowed], [AdministerPermission]);
+                    throw new ForbiddenException(strings[ProcessTaskResources.ReleaseNotAllowed],
+                        [AdministerPermission]);
                 }
 
                 await engine.UnclaimTaskAsync(taskId, token).ConfigureAwait(false);
@@ -271,7 +271,8 @@ namespace Jube.Service.Repository.ProcessTask
 
                 if (target.Length is 0 or > 200 || why.Length is 0 or > MaximumReasonCharacters)
                 {
-                    throw Invalid("UserName", ProcessTaskResources.HandOverRequired, "HandOverRequired", MaximumReasonCharacters);
+                    throw Invalid("UserName", ProcessTaskResources.HandOverRequired, "HandOverRequired",
+                        MaximumReasonCharacters);
                 }
 
                 var targetTenant = await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, target, token)
@@ -363,7 +364,7 @@ namespace Jube.Service.Repository.ProcessTask
                     InstanceId = row.Id,
                     DefinitionKey = row.DefinitionKey,
                     DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                        .GetNamesByDefinitionKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
+                            .GetNamesByDefinitionKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
                         .GetValueOrDefault(row.DefinitionKey),
                     BusinessKey = row.BusinessKey,
                     Assignee = target,
@@ -383,7 +384,8 @@ namespace Jube.Service.Repository.ProcessTask
                     return;
                 }
 
-                throw new ConflictException(string.Format(strings[ProcessTaskResources.TaskClaimedBy], found.Task.Assignee));
+                throw new ConflictException(string.Format(strings[ProcessTaskResources.TaskClaimedBy],
+                    found.Task.Assignee));
             }
 
             var lockedCase = false;
@@ -436,14 +438,15 @@ namespace Jube.Service.Repository.ProcessTask
                 var word = outcome?.Trim();
                 var why = reason?.Trim();
 
-                if (word is { Length: > 0 } && !outcomePattern.IsMatch(word))
+                if (word is { Length: > 0 } && !OutcomePattern().IsMatch(word))
                 {
                     throw Invalid("Outcome", ProcessTaskResources.OutcomeInvalid, "OutcomeInvalid");
                 }
 
                 if (why is { Length: > MaximumReasonCharacters })
                 {
-                    throw Invalid("Reason", ProcessTaskResources.ReasonMaxLength, "ReasonMaximumLength", MaximumReasonCharacters);
+                    throw Invalid("Reason", ProcessTaskResources.ReasonMaxLength, "ReasonMaximumLength",
+                        MaximumReasonCharacters);
                 }
 
                 var repository = new ProcessTaskCompletionRepository(dbContext, tenantRegistryId);
@@ -459,13 +462,14 @@ namespace Jube.Service.Repository.ProcessTask
                 }
 
                 var found = (await VisibleAsync(token).ConfigureAwait(false))
-                    .FirstOrDefault(v => v.Task.Id == taskId)
+                            .FirstOrDefault(v => v.Task.Id == taskId)
                             ?? throw new NotFoundException(strings[ProcessTaskResources.TaskNotFoundToComplete]);
 
                 if (found.Task.Assignee is not null
                     && !string.Equals(found.Task.Assignee, userName, StringComparison.Ordinal))
                 {
-                    throw new ConflictException(string.Format(strings[ProcessTaskResources.TaskClaimedBy], found.Task.Assignee));
+                    throw new ConflictException(string.Format(strings[ProcessTaskResources.TaskClaimedBy],
+                        found.Task.Assignee));
                 }
 
                 if (found.Dto.Outcomes.Count > 0)
@@ -477,24 +481,27 @@ namespace Jube.Service.Repository.ProcessTask
                         throw Invalid("Outcome", ProcessTaskResources.OutcomeRequired, "OutcomeNotEmpty", choices);
                     }
 
-                    var chosen = found.Dto.Outcomes.FirstOrDefault(o => string.Equals(o.Key, word, StringComparison.Ordinal))
-                                 ?? throw Invalid("Outcome", ProcessTaskResources.OutcomeNotOffered, "OutcomeNotOffered", word, choices);
+                    var chosen =
+                        found.Dto.Outcomes.FirstOrDefault(o => string.Equals(o.Key, word, StringComparison.Ordinal))
+                        ?? throw Invalid("Outcome", ProcessTaskResources.OutcomeNotOffered, "OutcomeNotOffered", word,
+                            choices);
 
                     if (chosen.NeedsReason && string.IsNullOrEmpty(why))
                     {
-                        throw Invalid("Reason", ProcessTaskResources.OutcomeNeedsReason, "ReasonNotEmpty", chosen.Label);
+                        throw Invalid("Reason", ProcessTaskResources.OutcomeNeedsReason, "ReasonNotEmpty",
+                            chosen.Label);
                     }
                 }
 
                 var completion = already ?? await repository.TryBeginAsync(new ProcessTaskCompletion
-                                 {
-                                     EngineTaskId = taskId,
-                                     ProcessInstanceId = found.Task.ProcessInstanceId,
-                                     TaskDefinitionKey = found.Task.TaskDefinitionKey,
-                                     CompletedUser = userName
-                                 }, token).ConfigureAwait(false)
-                                 ?? await repository.GetByEngineTaskIdAsync(taskId, token).ConfigureAwait(false)
-                                 ?? throw new ConflictException(strings[ProcessTaskResources.TaskBeingCompleted]);
+                    {
+                        EngineTaskId = taskId,
+                        ProcessInstanceId = found.Task.ProcessInstanceId,
+                        TaskDefinitionKey = found.Task.TaskDefinitionKey,
+                        CompletedUser = userName
+                    }, token).ConfigureAwait(false)
+                    ?? await repository.GetByEngineTaskIdAsync(taskId, token).ConfigureAwait(false)
+                    ?? throw new ConflictException(strings[ProcessTaskResources.TaskBeingCompleted]);
 
                 try
                 {
@@ -521,17 +528,20 @@ namespace Jube.Service.Repository.ProcessTask
 
                 var variables = new Dictionary<string, ProcessVariable>(StringComparer.Ordinal)
                 {
-                    [ProcessVariableNames.Prefix(found.Task.TaskDefinitionKey, "completedBy")] = ProcessVariable.Text(userName)
+                    [ProcessVariableNames.Prefix(found.Task.TaskDefinitionKey, "completedBy")] =
+                        ProcessVariable.Text(userName)
                 };
 
                 if (!string.IsNullOrEmpty(word))
                 {
-                    variables[ProcessVariableNames.Prefix(found.Task.TaskDefinitionKey, "outcome")] = ProcessVariable.Text(word);
+                    variables[ProcessVariableNames.Prefix(found.Task.TaskDefinitionKey, "outcome")] =
+                        ProcessVariable.Text(word);
                 }
 
                 if (!string.IsNullOrEmpty(why))
                 {
-                    variables[ProcessVariableNames.Prefix(found.Task.TaskDefinitionKey, "reason")] = ProcessVariable.Text(why);
+                    variables[ProcessVariableNames.Prefix(found.Task.TaskDefinitionKey, "reason")] =
+                        ProcessVariable.Text(why);
                 }
 
                 var entryId = completion.FormEntryId;
@@ -597,8 +607,9 @@ namespace Jube.Service.Repository.ProcessTask
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        log.Warn($"ProcessTask: the case lock taken to complete task {taskId} could not be given back " +
-                                 $"({ex.GetType().Name}).");
+                        log.Warn(
+                            $"ProcessTask: the case lock taken to complete task {taskId} could not be given back " +
+                            $"({ex.GetType().Name}).");
                     }
                 }
 
@@ -668,12 +679,15 @@ namespace Jube.Service.Repository.ProcessTask
                 if (policy is { Outcomes.Count: > 0 })
                 {
                     dto.OffersOutcome = true;
-                    dto.Outcomes = [.. policy.Outcomes.Select(o => new ProcessTaskOutcomeDto
-                    {
-                        Key = o.Key,
-                        Label = o.Label,
-                        NeedsReason = o.NeedsReason
-                    })];
+                    dto.Outcomes =
+                    [
+                        .. policy.Outcomes.Select(o => new ProcessTaskOutcomeDto
+                        {
+                            Key = o.Key,
+                            Label = o.Label,
+                            NeedsReason = o.NeedsReason
+                        })
+                    ];
                 }
 
                 if (await dueCalculator.DueAsync(policy, task.Created?.UtcDateTime).ConfigureAwait(false) is { } dueUtc)
@@ -700,7 +714,7 @@ namespace Jube.Service.Repository.ProcessTask
                     dto.CaseId = request.CaseId;
                 }
 
-                var match = task.FormKey is null ? null : formKey.Match(task.FormKey);
+                var match = task.FormKey is null ? null : FormKey().Match(task.FormKey);
 
                 if (match is { Success: true } && int.TryParse(row.BusinessKey, out var caseId))
                 {
@@ -719,7 +733,8 @@ namespace Jube.Service.Repository.ProcessTask
             }
 
             var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                .GetNamesByDefinitionKeysAsync([..visible.Select(v => v.Dto.DefinitionKey)], token).ConfigureAwait(false);
+                .GetNamesByDefinitionKeysAsync([.. visible.Select(v => v.Dto.DefinitionKey)], token)
+                .ConfigureAwait(false);
 
             foreach (var item in visible)
             {
@@ -744,11 +759,14 @@ namespace Jube.Service.Repository.ProcessTask
                 .ExecuteAsync((Jube.Data.Repository.Models.EntityApprovalKind)kind, entity, token)
                 .ConfigureAwait(false);
 
-            return subject is null ? null : $"{(Jube.Data.Repository.Models.EntityApprovalKind)kind}: {subject.Name} version {parts[2]}";
+            return subject is null
+                ? null
+                : $"{(Jube.Data.Repository.Models.EntityApprovalKind)kind}: {subject.Name} version {parts[2]}";
         }
 
         private async Task<bool> ExcludedAsync(
-            Jube.Data.Poco.ProcessInstance row, Jube.Process.Abstractions.Models.ProcessTask task, string user, CancellationToken token)
+            Jube.Data.Poco.ProcessInstance row, Jube.Process.Abstractions.Models.ProcessTask task, string user,
+            CancellationToken token)
         {
             if (string.Equals(row.StartedUser, user, StringComparison.Ordinal))
             {
@@ -797,7 +815,8 @@ namespace Jube.Service.Repository.ProcessTask
 
         private async Task<string?> RoleNameAsync(CancellationToken token)
         {
-            var roleGuid = (await new UserRegistryRepository(dbContext, tenantRegistryId).GetByUserNameAsync(userName, token)
+            var roleGuid = (await new UserRegistryRepository(dbContext, tenantRegistryId)
+                .GetByUserNameAsync(userName, token)
                 .ConfigureAwait(false))?.RoleRegistryGuid;
 
             if (roleGuid is null)
@@ -884,5 +903,12 @@ namespace Jube.Service.Repository.ProcessTask
                 }
             ]));
         }
+
+        [GeneratedRegex("^[a-z][a-z0-9-]{0,31}$")]
+        private static partial Regex OutcomePattern();
+
+        [GeneratedRegex(
+            "^jube-case-form:(?<guid>[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$")]
+        private static partial Regex FormKey();
     }
 }

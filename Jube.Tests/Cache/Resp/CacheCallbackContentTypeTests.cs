@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Net;
-using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache.Resp;
@@ -30,7 +29,8 @@ namespace Jube.Test.Cache.Resp
     {
         private static readonly string hostName = Dns.GetHostName();
 
-        private static (CacheCallbackPublishSubscribe Instance, ConcurrentDictionary<Guid, TaskCompletionSource<CallbackDto>> Callbacks,
+        private static (CacheCallbackPublishSubscribe Instance,
+            ConcurrentDictionary<Guid, TaskCompletionSource<CallbackDto>> Callbacks,
             FakeHybridResilientRespDatabase Fake) NewContext()
         {
             var callbacks = new ConcurrentDictionary<Guid, TaskCompletionSource<CallbackDto>>();
@@ -39,7 +39,8 @@ namespace Jube.Test.Cache.Resp
             return (new CacheCallbackPublishSubscribe(callbacks, new TestLog(), "my-instance", fake), callbacks, fake);
         }
 
-        private static Task<CallbackDto> TakenAsync(ConcurrentDictionary<Guid, TaskCompletionSource<CallbackDto>> callbacks, Guid guid)
+        private static Task<CallbackDto> TakenAsync(
+            ConcurrentDictionary<Guid, TaskCompletionSource<CallbackDto>> callbacks, Guid guid)
         {
 #pragma warning disable VSTHRD003
             return callbacks[guid].Task;
@@ -58,7 +59,7 @@ namespace Jube.Test.Cache.Resp
             var (instance, callbacks, fake) = NewContext();
             var guid = Guid.NewGuid();
 
-            await instance.PublishAsync(Encoding.UTF8.GetBytes("{}"), guid, 7);
+            await instance.PublishAsync([.. "{}"u8], guid, 7);
 
             fake.PublishedMessages.Should().ContainSingle().Subject.Channel.ToString().Should()
                 .Be($"CallbackSet:{hostName}:my-instance:{guid:N}:7");
@@ -71,7 +72,7 @@ namespace Jube.Test.Cache.Resp
             var (instance, _, fake) = NewContext();
             var guid = Guid.NewGuid();
 
-            await instance.PublishAsync(Encoding.UTF8.GetBytes("{}"), guid, 7, contentType: "application/json");
+            await instance.PublishAsync([.. "{}"u8], guid, 7, contentType: "application/json");
 
             fake.PublishedMessages.Should().ContainSingle().Subject.Channel.ToString().Should()
                 .Be($"CallbackSet:{hostName}:my-instance:{guid:N}:7");
@@ -83,7 +84,7 @@ namespace Jube.Test.Cache.Resp
             var (instance, callbacks, fake) = NewContext();
             var guid = Guid.NewGuid();
 
-            await instance.PublishAsync(Encoding.UTF8.GetBytes("<Response/>"), guid, 7, contentType: "application/xml");
+            await instance.PublishAsync([.. "<Response/>"u8], guid, 7, contentType: "application/xml");
 
             (await TakenAsync(callbacks, guid)).ContentType.Should().Be("application/xml");
             fake.PublishedMessages.Should().ContainSingle().Subject.Channel.ToString().Should()
@@ -95,7 +96,8 @@ namespace Jube.Test.Cache.Resp
         [InlineData("text/xml; charset=utf-8")]
         [InlineData("application/soap+xml; charset=utf-8; action=\"urn:x:y\"")]
         [InlineData("application/vnd.vendor.v1+json")]
-        public async Task AChannelFromAnotherInstanceCarriesTheContentTypeAcrossTheClusterIntactAsync(string contentType)
+        public async Task AChannelFromAnotherInstanceCarriesTheContentTypeAcrossTheClusterIntactAsync(
+            string contentType)
         {
             var (instance, callbacks, _) = NewContext();
             var guid = Guid.NewGuid();

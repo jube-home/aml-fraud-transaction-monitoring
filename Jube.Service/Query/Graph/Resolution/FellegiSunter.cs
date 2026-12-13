@@ -36,17 +36,12 @@ namespace Jube.Service.Query.Graph.Resolution
         {
             var logit = Math.Log2(Clamp(prior) / (1 - Clamp(prior))) + weights.Sum();
 
-            if (logit > 60)
+            return logit switch
             {
-                return 1;
-            }
-
-            if (logit < -60)
-            {
-                return 0;
-            }
-
-            return 1 / (1 + Math.Pow(2, -logit));
+                > 60 => 1,
+                < -60 => 0,
+                _ => 1 / (1 + Math.Pow(2, -logit))
+            };
         }
 
         private static double Clamp(double probability)

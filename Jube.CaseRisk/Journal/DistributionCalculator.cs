@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -25,30 +24,18 @@ namespace Jube.CaseRisk.Journal
         public static IReadOnlyList<DistributionReport> Compute(IReadOnlyList<JournalEvent> events,
             IReadOnlyList<string> measures)
         {
-            var reports = new List<DistributionReport>();
-
-            foreach (var field in measures)
-            {
-                var present = events.Where(e => e.Measures.ContainsKey(field)).ToList();
-
-                if (present.Count == 0)
-                {
-                    continue;
-                }
-
-                var sorted = RobustStatistics.Sorted(present.Select(e => e.Measures[field]));
-
-                if (sorted.Length == 0)
-                {
-                    continue;
-                }
-
-                var latest = present.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First().Measures[field];
-
-                reports.Add(Build(field, sorted, latest));
-            }
-
-            return reports;
+            return
+            [
+                .. measures
+                    .Select(field => (Field: field, Present: events.Where(e => e.Measures.ContainsKey(field)).ToList()))
+                    .Where(item => item.Present.Count > 0)
+                    .Select(item => (item.Field, item.Present,
+                        Sorted: RobustStatistics.Sorted(item.Present.Select(e => e.Measures[item.Field]))))
+                    .Where(item => item.Sorted.Length > 0)
+                    .Select(item => Build(item.Field, item.Sorted,
+                        item.Present.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First()
+                            .Measures[item.Field]))
+            ];
         }
 
         public static DistributionReport Build(string field, double[] sorted, double latest)
@@ -88,9 +75,12 @@ namespace Jube.CaseRisk.Journal
                 counts[Math.Min(count - 1, (int)((value - sorted[0]) / step))]++;
             }
 
-            return Enumerable.Range(0, count)
-                .Select(index => new DistributionBin(sorted[0] + index * step, sorted[0] + (index + 1) * step,
-                    counts[index])).ToList();
+            return
+            [
+                .. Enumerable.Range(0, count)
+                    .Select(index => new DistributionBin(sorted[0] + index * step, sorted[0] + (index + 1) * step,
+                        counts[index]))
+            ];
         }
     }
 }

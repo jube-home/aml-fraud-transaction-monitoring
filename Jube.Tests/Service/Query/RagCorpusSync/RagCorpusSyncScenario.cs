@@ -25,7 +25,7 @@ using Npgsql;
 
 namespace Jube.Test.Service.Query.RagCorpusSync
 {
-    internal sealed class RagCorpusSyncScenario : IAsyncDisposable
+    internal sealed partial class RagCorpusSyncScenario : IAsyncDisposable
     {
         private readonly DatabaseFixture fx;
 
@@ -59,19 +59,21 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                                           CREATE TABLE "{scenario.Schema}"."RagHash" (LIKE "RagHash" INCLUDING ALL);
                                           """);
 
-            if (fx.RunsAsRestrictedApplicationRole)
+            if (!fx.RunsAsRestrictedApplicationRole)
             {
-                var match = System.Text.RegularExpressions.Regex.Match(fx.ApplicationConnectionString, @"role=(\w+)");
-                var role = match.Success
-                    ? match.Groups[1].Value
-                    : new NpgsqlConnectionStringBuilder(fx.ApplicationConnectionString).Username;
-
-                await scenario.NonQueryAsync($"""
-                                              GRANT USAGE ON SCHEMA "{scenario.Schema}" TO "{role}";
-                                              GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA "{scenario.Schema}" TO "{role}";
-                                              GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "{scenario.Schema}" TO "{role}";
-                                              """);
+                return scenario;
             }
+
+            var match = RoleName().Match(fx.ApplicationConnectionString);
+            var role = match.Success
+                ? match.Groups[1].Value
+                : new NpgsqlConnectionStringBuilder(fx.ApplicationConnectionString).Username;
+
+            await scenario.NonQueryAsync($"""
+                                          GRANT USAGE ON SCHEMA "{scenario.Schema}" TO "{role}";
+                                          GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA "{scenario.Schema}" TO "{role}";
+                                          GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "{scenario.Schema}" TO "{role}";
+                                          """);
 
             return scenario;
         }
@@ -136,7 +138,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         {
             await using var dbContext = Context();
 
-            return dbContext.RagHash.OrderBy(o => o.Id).ToList();
+            return [.. dbContext.RagHash.OrderBy(o => o.Id)];
         }
 
         public Task<long> RunXminAsync(int id)
@@ -197,7 +199,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
             await connection.OpenAsync();
 
-            await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 1800 };
+            await using var command = new NpgsqlCommand(sql, connection);
+            command.CommandTimeout = 1800;
 
             return await command.ExecuteNonQueryAsync();
         }
@@ -216,5 +219,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         {
             await NonQueryAsync($"""DROP SCHEMA IF EXISTS "{Schema}" CASCADE""");
         }
+
+        [System.Text.RegularExpressions.GeneratedRegex(@"role=(\w+)")]
+        private static partial System.Text.RegularExpressions.Regex RoleName();
     }
 }

@@ -74,7 +74,7 @@ namespace Jube.CaseRisk
                 }
             }
 
-            contributions = contributions.OrderByDescending(c => Math.Abs(c.LogOdds)).ToList();
+            contributions = [.. contributions.OrderByDescending(c => Math.Abs(c.LogOdds))];
 
             var probability = Clamp(Sigmoid(baseLogit + contributions.Sum(c => c.LogOdds)), settings);
 

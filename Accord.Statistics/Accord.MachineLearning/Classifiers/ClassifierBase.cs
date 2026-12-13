@@ -139,30 +139,21 @@ namespace Accord.MachineLearning
 
         internal T[] createOrReuse<T>(TInput input, T[] decision)
         {
-            if (decision == null)
-            {
-                decision = new T[NumberOfClasses];
-            }
+            decision ??= new T[NumberOfClasses];
 
             return decision;
         }
 
         internal T[][] createOrReuse<T>(TInput[] input, T[][] decision)
         {
-            if (decision == null)
-            {
-                decision = Jagged.Create<T>(input.Length, NumberOfClasses);
-            }
+            decision ??= Jagged.Create<T>(input.Length, NumberOfClasses);
 
             return decision;
         }
 
         internal T[] createOrReuse<T>(TInput[] input, T[] decision)
         {
-            if (decision == null)
-            {
-                decision = new T[input.Length];
-            }
+            decision ??= new T[input.Length];
 
             return decision;
         }

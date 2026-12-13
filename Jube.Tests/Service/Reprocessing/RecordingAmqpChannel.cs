@@ -26,6 +26,7 @@ namespace Jube.Test.Service.Reprocessing
         public static IModel Create(ConcurrentQueue<AmqpPublish> published)
         {
             var proxy = Create<IModel, RecordingAmqpChannel>();
+            // ReSharper disable once SuspiciousTypeConversion.Global
             ((RecordingAmqpChannel)(object)proxy).published = published;
 
             return proxy;
@@ -38,8 +39,9 @@ namespace Jube.Test.Service.Reprocessing
                 return null;
             }
 
-            if (targetMethod.Name == "BasicPublish" && args is { Length: >= 5 } && args[0] is string exchange
-                && args[1] is string routingKey && args[4] is ReadOnlyMemory<byte> body)
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
+            if (targetMethod.Name == "BasicPublish" && args is
+                    [string exchange, string routingKey, _, _, ReadOnlyMemory<byte> body, ..])
             {
                 published.Enqueue(new AmqpPublish(exchange, routingKey, body.ToArray()));
 

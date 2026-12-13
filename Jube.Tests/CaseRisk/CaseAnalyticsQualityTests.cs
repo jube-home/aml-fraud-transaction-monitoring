@@ -69,14 +69,20 @@ namespace Jube.Test.CaseRisk
         [Fact]
         public void ARuleWithNoDecidedCasesHasNoPrecisionRatherThanZero()
         {
-            var rules = RuleEffectivenessCalculator.Compute([Fact(1, rule: sharpRuleGuid), Fact(2, 0, 10, 0, sharpRuleGuid)]);
+            var rules = RuleEffectivenessCalculator.Compute([
+                Fact(1, rule: sharpRuleGuid), Fact(2, 0, 10, 0, sharpRuleGuid)
+            ]);
 
             rules.Single().Precision.Should().BeNull();
         }
 
-        private static CaseFact[] Scored(params (double Priority, double Likelihood, bool Confirmed, double Created)[] rows) =>
-            rows.Select((r, i) => Fact(i + 1, r.Created, r.Created + 60, r.Confirmed ? 1 : 2, priority: (int)r.Priority,
-                likelihood: r.Likelihood)).ToArray();
+        private static CaseFact[] Scored(
+            params (double Priority, double Likelihood, bool Confirmed, double Created)[] rows) =>
+        [
+            .. rows.Select((r, i) => Fact(i + 1, r.Created, r.Created + 60, r.Confirmed ? 1 : 2,
+                priority: (int)r.Priority,
+                likelihood: r.Likelihood))
+        ];
 
         [Fact]
         public void APerfectOrderingFindsEveryConfirmedCaseFirstAndABackwardsOneFindsThemLast()
@@ -167,6 +173,7 @@ namespace Jube.Test.CaseRisk
             low.Cases.Should().Be(3);
             low.Observed.Should().Be(0);
             low.Predicted.Should().BeApproximately(0.05, 1e-9);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var high = report.Calibration.Single(b => b.From == 0.9);
             high.Cases.Should().Be(3);
             high.Observed.Should().BeApproximately(2.0 / 3, 1e-9);

@@ -194,7 +194,8 @@ namespace Jube.Service.EntityAnalysisModelListValue
         [ServiceOperation("EntityAnalysisModelListValueGetByEntityAnalysisModelListId", OperationKind.Read,
             Idempotent = true)]
         public async Task<List<EntityAnalysisModelListValueDto>> GetByEntityAnalysisModelListIdAsync(
-            [Description("Numeric identifier of the parent List.")] int entityAnalysisModelListId,
+            [Description("Numeric identifier of the parent List.")]
+            int entityAnalysisModelListId,
             bool includeDeleted = false,
             CancellationToken token = default)
         {
@@ -1262,50 +1263,50 @@ namespace Jube.Service.EntityAnalysisModelListValue
 
                 try
                 {
-
                     var existing = await repository
                         .GetByListIdAndValueAsync(entityAnalysisModelListId, splits[0], token)
                         .ConfigureAwait(false);
 
-                    if (existing == null && await repository.ExistsUnresolvedDeletionAsync(
+                    switch (existing)
+                    {
+                        case null when await repository.ExistsUnresolvedDeletionAsync(
                                 entityAnalysisModelListId, 0, splits[0], token)
-                            .ConfigureAwait(false))
-                    {
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        errors++;
-                        if (log.IsWarnEnabled)
-                        {
-                            log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected value awaiting " +
-                                     $"deletion approval entityAnalysisModelListId={entityAnalysisModelListId} " +
-                                     $"user={userName}");
-                        }
-                    }
-                    else if (existing == null)
-                    {
-                        await repository.InsertAsync(new ListValuePoco
-                        {
-                            EntityAnalysisModelListId = entityAnalysisModelListId,
-                            ListValue = splits[0],
-                            DeleteExpiryDate = newExpiryDate
-                        }, token).ConfigureAwait(false);
+                            .ConfigureAwait(false):
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            errors++;
+                            if (log.IsWarnEnabled)
+                            {
+                                log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected value awaiting " +
+                                         $"deletion approval entityAnalysisModelListId={entityAnalysisModelListId} " +
+                                         $"user={userName}");
+                            }
 
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        records += 1;
-                    }
-                    else if (SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate))
-                    {
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        records += 1;
-                    }
-                    else
-                    {
-                        await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
-                        errors++;
-                        if (log.IsWarnEnabled)
-                        {
-                            log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected duplicate value " +
-                                     $"entityAnalysisModelListId={entityAnalysisModelListId} user={userName}");
-                        }
+                            break;
+                        case null:
+                            await repository.InsertAsync(new ListValuePoco
+                            {
+                                EntityAnalysisModelListId = entityAnalysisModelListId,
+                                ListValue = splits[0],
+                                DeleteExpiryDate = newExpiryDate
+                            }, token).ConfigureAwait(false);
+
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            records += 1;
+                            break;
+                        case not null when SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate):
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            records += 1;
+                            break;
+                        default:
+                            await dbContext.ExecuteAsync("RELEASE SAVEPOINT csv_row", token).ConfigureAwait(false);
+                            errors++;
+                            if (log.IsWarnEnabled)
+                            {
+                                log.Warn($"EntityAnalysisModelListValue.UploadCsv: rejected duplicate value " +
+                                         $"entityAnalysisModelListId={entityAnalysisModelListId} user={userName}");
+                            }
+
+                            break;
                     }
                 }
                 catch (OperationCanceledException)

@@ -38,7 +38,7 @@ namespace Jube.Analytics.Bootstrap
             var n = values.Length;
             var pseudoObservations = ranks.Select(r => r / (n + 1d)).ToArray();
 
-            return new EmpiricalMargin(values.OrderBy(v => v).ToArray(), pseudoObservations);
+            return new EmpiricalMargin([.. values.OrderBy(v => v)], pseudoObservations);
         }
 
         public double Inverse(double u)

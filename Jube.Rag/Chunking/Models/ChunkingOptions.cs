@@ -15,6 +15,7 @@ using Jube.Rag.Links;
 
 namespace Jube.Rag.Chunking.Models
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     public sealed class ChunkingOptions
     {
         private static readonly string[] defaultExcludedDirectoryNames =
@@ -74,3 +75,4 @@ namespace Jube.Rag.Chunking.Models
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

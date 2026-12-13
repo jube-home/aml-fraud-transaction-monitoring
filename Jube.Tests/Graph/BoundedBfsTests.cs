@@ -25,8 +25,8 @@ namespace Jube.Test.Graph
         {
             return CompressedGraphBuilder.FromEdges(
             [
-                (1L, 2L, 1f, (byte)2), (2L, 3L, 1f, (byte)2), (3L, 4L, 1f, (byte)2), (4L, 1L, 1f, (byte)2),
-                (1L, 10L, 1f, (byte)1), (2L, 10L, 1f, (byte)1), (3L, 10L, 1f, (byte)1), (4L, 10L, 1f, (byte)1)
+                (1L, 2L, 1f, 2), (2L, 3L, 1f, 2), (3L, 4L, 1f, 2), (4L, 1L, 1f, 2),
+                (1L, 10L, 1f, 1), (2L, 10L, 1f, 1), (3L, 10L, 1f, 1), (4L, 10L, 1f, 1)
             ], true);
         }
 

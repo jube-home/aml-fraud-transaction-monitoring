@@ -53,15 +53,19 @@ namespace Jube.Test.Engine.Svirfd
 
         private static async Task<RuleRunInputs> InputsAsync(string address)
         {
-            var inputs = new RuleRunInputs();
-            inputs.Svirfd["IP"] = await Jube.Test.Svirfd.SvirfdFixture.RecordAsync(address);
+            var inputs = new RuleRunInputs
+            {
+                Svirfd = { ["IP"] = await Jube.Test.Svirfd.SvirfdFixture.RecordAsync(address) }
+            };
 
             return inputs;
         }
 
         [Theory]
-        [InlineData("If Svirfd.IP.Asn.Name = \"T-Mobile Polska S.A.\" Then\n   Return True\nEnd If", "37.30.56.54", true)]
-        [InlineData("If Svirfd.IP.Asn.Name = \"T-Mobile Polska S.A.\" Then\n   Return True\nEnd If", "185.220.101.151", false)]
+        [InlineData("If Svirfd.IP.Asn.Name = \"T-Mobile Polska S.A.\" Then\n   Return True\nEnd If", "37.30.56.54",
+            true)]
+        [InlineData("If Svirfd.IP.Asn.Name = \"T-Mobile Polska S.A.\" Then\n   Return True\nEnd If", "185.220.101.151",
+            false)]
         [InlineData("If Svirfd.IP.Privacy.Tor = True Then\n   Return True\nEnd If", "185.220.101.151", true)]
         [InlineData("If Svirfd.IP.Privacy.Tor = True Then\n   Return True\nEnd If", "37.30.56.54", false)]
         [InlineData("If Svirfd.IP.Routing.Origin.Peers > 0 Then\n   Return True\nEnd If", "37.30.56.54", true)]
@@ -87,8 +91,10 @@ namespace Jube.Test.Engine.Svirfd
         public async Task AMissingRecordReadsAsNothingAndNeverThrowsAsync()
         {
             var parsed = Parse("If Svirfd.IP.Privacy.Vpn = True Then\n   Return True\nEnd If");
-            var inputs = new RuleRunInputs();
-            inputs.Svirfd["IP"] = null!;
+            var inputs = new RuleRunInputs
+            {
+                Svirfd = { ["IP"] = null! }
+            };
 
             var result = await RuleRunner.RunAsync(parsed, RuleParse.ActivationRule, false, inputs);
 
@@ -132,7 +138,8 @@ namespace Jube.Test.Engine.Svirfd
             entity.ErrorSpans.Should().ContainSingle(e => e.Message.Contains("Svirfd entry does not exist for Nope"));
 
             var member = Parse("If Svirfd.IP.Privacy.Nope = True Then\n   Return True\nEnd If");
-            member.ErrorSpans.Should().ContainSingle(e => e.Message.Contains("Svirfd member does not exist for Privacy.Nope"));
+            member.ErrorSpans.Should()
+                .ContainSingle(e => e.Message.Contains("Svirfd member does not exist for Privacy.Nope"));
         }
 
         [Fact]

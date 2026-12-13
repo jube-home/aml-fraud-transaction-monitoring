@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
@@ -39,7 +40,7 @@ namespace Jube.Service.Process
                 var found = await cases.GetByIdAsync(caseId, token)
                             ?? throw new NotFoundException("The case of this task no longer exists.");
 
-                var pending = (short)CaseDecisionState.Pending;
+                const short pending = (short)CaseDecisionState.Pending;
 
                 if (await new CaseDecisionRequestRepository(dbContext, user)
                         .ExistsByCaseIdStateIdAsync(caseId, pending, token))

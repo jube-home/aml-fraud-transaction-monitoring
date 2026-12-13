@@ -127,9 +127,9 @@ namespace Accord.Statistics.Filters
         public Codification(DataTable data, params string[] columns)
             : this()
         {
-            for (var i = 0; i < columns.Length; i++)
+            foreach (var column in columns)
             {
-                Add(new Options(columns[i]).Learn(data));
+                Add(new Options(column).Learn(data));
             }
         }
 #endif
@@ -216,7 +216,7 @@ namespace Accord.Statistics.Filters
             if (data.Length > Columns.Count)
             {
                 throw new ArgumentException("The array contains more values"
-                                            + " than the number of known columns.", "data");
+                                            + " than the number of known columns.", nameof(data));
             }
 
             var result = new int[data.Length];
@@ -282,8 +282,7 @@ namespace Accord.Statistics.Filters
                 var options = Columns[columnName];
                 var x = row[columnName];
 
-                if (options.VariableType == CodificationVariable.Continuous ||
-                    options.VariableType == CodificationVariable.Discrete)
+                if (options.VariableType is CodificationVariable.Continuous or CodificationVariable.Discrete)
                 {
                     newColumnNames[c] = options.ColumnName;
                     result[c++] = (int)Convert.ChangeType(x, typeof(int));
@@ -395,7 +394,7 @@ namespace Accord.Statistics.Filters
             if (columnNames.Length != values.Length)
             {
                 throw new ArgumentException("The number of column names"
-                                            + " and the number of values must match.", "values");
+                                            + " and the number of values must match.", nameof(values));
             }
 
             var result = new int[values.Length];
@@ -672,7 +671,7 @@ namespace Accord.Statistics.Filters
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (Columns.Count == 0)
@@ -705,7 +704,7 @@ namespace Accord.Statistics.Filters
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             for (var i = Columns.Count; i < x.Columns(); i++)
@@ -742,7 +741,7 @@ namespace Accord.Statistics.Filters
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             foreach (DataColumn col in x.Columns)

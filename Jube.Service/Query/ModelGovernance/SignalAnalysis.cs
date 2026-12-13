@@ -40,17 +40,17 @@ namespace Jube.Service.Query.ModelGovernance
 
             List<(short SourceId, string Name, GetModelMonitoringThresholdsQueryDto? Score)> signals =
             [
-                (GetModelSignalAnalysisQuery.AllTransactions, string.Empty, null)
+                (GetModelSignalAnalysisQuery.AllTransactions, string.Empty, null),
+                .. rules.Select(rule =>
+                    ((short)ModelDriftSource.ActivationRule, rule, (GetModelMonitoringThresholdsQueryDto?)null)),
+                .. counted.Where(c => c.SourceId == (short)ModelDriftSource.ActivationRule)
+                    .Select(c => c.Name).Distinct(StringComparer.Ordinal).Except(rules, StringComparer.Ordinal)
+                    .Order(StringComparer.Ordinal)
+                    .Select(rule => ((short)ModelDriftSource.ActivationRule, rule,
+                        (GetModelMonitoringThresholdsQueryDto?)null)),
+                .. thresholds.Select(score =>
+                    (score.SourceId, score.ScoreName, (GetModelMonitoringThresholdsQueryDto?)score))
             ];
-            signals.AddRange(rules.Select(rule =>
-                ((short)ModelDriftSource.ActivationRule, rule, (GetModelMonitoringThresholdsQueryDto?)null)));
-            signals.AddRange(counted.Where(c => c.SourceId == (short)ModelDriftSource.ActivationRule)
-                .Select(c => c.Name).Distinct(StringComparer.Ordinal).Except(rules, StringComparer.Ordinal)
-                .Order(StringComparer.Ordinal)
-                .Select(rule => ((short)ModelDriftSource.ActivationRule, rule,
-                    (GetModelMonitoringThresholdsQueryDto?)null)));
-            signals.AddRange(thresholds.Select(score =>
-                (score.SourceId, score.ScoreName, (GetModelMonitoringThresholdsQueryDto?)score)));
 
             var bySignal = counted.ToLookup(c => (c.SourceId, c.Name ?? string.Empty, c.Month ?? string.Empty));
             var rows = new List<ModelSignalRowDto>();

@@ -27,19 +27,21 @@ namespace Jube.Service.Charts
         public const int MaximumBuckets = 200;
         public const int MaximumTitleLength = 120;
 
-        public static string Render(StatisticsChartRequest request, IStringLocalizer? strings = null)
+        public static string Render(StatisticsChartRequest? request, IStringLocalizer? strings = null)
         {
             var statistics = request?.Statistics;
-            var buckets = statistics?.Histogram;
+            var received = statistics?.Histogram;
 
-            if (request?.Title == null || statistics == null || buckets == null || buckets.Any(b => b == null))
+            if (request?.Title == null || statistics == null || received == null || received.Any(b => b == null))
             {
                 throw new ArgumentException("The chart needs a title and statistics with a histogram.");
             }
 
+            var buckets = received.OfType<HistogramBucket>().ToList();
+
             var title = request.Title.Length > MaximumTitleLength ? request.Title[..MaximumTitleLength] : request.Title;
 
-            if (buckets.Count is < 1 or > MaximumBuckets || !AllFinite(statistics))
+            if (buckets.Count is < 1 or > MaximumBuckets || !AllFinite(statistics, buckets))
             {
                 throw new ArgumentException("The statistics need between 1 and " + MaximumBuckets +
                                             " finite histogram buckets.");
@@ -51,13 +53,15 @@ namespace Jube.Service.Charts
             {
                 return Chart.Histogram().ExternalStyles()
                     .Title(title)
-                    .Subtitle(Text(strings, StatisticsChartResources.HistogramSubtitle, "Distribution of the values in the rows shown"))
+                    .Subtitle(Text(strings, StatisticsChartResources.HistogramSubtitle,
+                        "Distribution of the values in the rows shown"))
                     .XAxisTitle(Text(strings, StatisticsChartResources.ValueAxis, "Value") + unit)
                     .YAxisTitle(Text(strings, StatisticsChartResources.RowsAxis, "Rows"))
                     .Size(640, 320)
                     .Legend(LegendPosition.None)
                     .Theme(request.Dark ? ThemeMode.Dark : ThemeMode.Light)
-                    .Bins(Text(strings, StatisticsChartResources.RowsAxis, "Rows"), Edges(buckets, statistics), buckets.Select(b => (double)b.Frequency),
+                    .Bins(Text(strings, StatisticsChartResources.RowsAxis, "Rows"), Edges(buckets, statistics),
+                        buckets.Select(b => (double)b.Frequency),
                         string.IsNullOrWhiteSpace(request.Colour) ? null : request.Colour)
                     .Reference(statistics.Mean, Text(strings, StatisticsChartResources.Mean, "Mean"))
                     .Reference(statistics.Median, Text(strings, StatisticsChartResources.Median, "Median"))
@@ -109,11 +113,11 @@ namespace Jube.Service.Charts
             return [.. Enumerable.Range(0, count + 1).Select(i => statistics.Min + span * i / count)];
         }
 
-        private static bool AllFinite(ColumnStatistics statistics)
+        private static bool AllFinite(ColumnStatistics statistics, List<HistogramBucket> buckets)
         {
             return double.IsFinite(statistics.Min) && double.IsFinite(statistics.Max) &&
                    double.IsFinite(statistics.Mean) && double.IsFinite(statistics.Median) &&
-                   statistics.Histogram.All(b => double.IsFinite(b.Bin) && b.Frequency >= 0);
+                   buckets.All(b => double.IsFinite(b.Bin) && b.Frequency >= 0);
         }
     }
 }

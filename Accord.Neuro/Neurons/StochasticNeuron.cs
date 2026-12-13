@@ -101,7 +101,7 @@ namespace Accord.Neuro.Neurons
             var sample = function.Generate2(output);
 
             this.output = output;
-            this.Sample = sample;
+            Sample = sample;
 
             return sample;
         }
@@ -120,7 +120,7 @@ namespace Accord.Neuro.Neurons
             var sample = function.Generate2(output);
 
             this.output = output;
-            this.Sample = sample;
+            Sample = sample;
 
             return sample;
         }

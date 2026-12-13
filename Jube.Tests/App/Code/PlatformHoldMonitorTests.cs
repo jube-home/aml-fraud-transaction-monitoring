@@ -366,28 +366,6 @@ namespace Jube.Test.App.Code
             var monitor = new PlatformHoldMonitor(environment, TestLog.NoOp, registry, () => requests);
             using var stop = new CancellationTokenSource();
 
-            async Task<Data.Poco.PlatformHoldNode?> HostNodeAsync()
-            {
-                await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
-
-                return await dbContext.PlatformHoldNode.SingleOrDefaultAsync(w => w.Instance == host);
-            }
-
-            async Task WaitUntilAsync(Func<Task<bool>> condition, string because)
-            {
-                var deadline = DateTime.UtcNow.AddSeconds(30);
-
-                while (!await condition())
-                {
-                    if (DateTime.UtcNow > deadline)
-                    {
-                        throw new TimeoutException("Gave up waiting for: " + because);
-                    }
-
-                    await Task.Delay(20, CancellationToken.None);
-                }
-            }
-
             try
             {
                 await SetSwitchAsync(true);
@@ -409,6 +387,7 @@ namespace Jube.Test.App.Code
                 var act = () => running.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
                 await act.Should().ThrowAsync<OperationCanceledException>();
+
                 (await HostNodeAsync())!.Stopped.Should().BeTrue("a held node still marks itself stopped");
             }
             finally
@@ -416,7 +395,33 @@ namespace Jube.Test.App.Code
                 await stop.CancelAsync();
 
                 await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
+                // ReSharper disable once MethodSupportsCancellation
                 await dbContext.PlatformHoldNode.Where(w => w.Instance == host).DeleteAsync();
+            }
+
+            return;
+
+            async Task WaitUntilAsync(Func<Task<bool>> condition, string because)
+            {
+                var deadline = DateTime.UtcNow.AddSeconds(30);
+
+                while (!await condition())
+                {
+                    if (DateTime.UtcNow > deadline)
+                    {
+                        throw new TimeoutException("Gave up waiting for: " + because);
+                    }
+
+                    await Task.Delay(20, CancellationToken.None);
+                }
+            }
+
+            async Task<Data.Poco.PlatformHoldNode?> HostNodeAsync()
+            {
+                await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
+
+                // ReSharper disable once MethodSupportsCancellation
+                return await dbContext.PlatformHoldNode.SingleOrDefaultAsync(w => w.Instance == host);
             }
         }
     }

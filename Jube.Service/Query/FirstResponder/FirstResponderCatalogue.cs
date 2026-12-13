@@ -22,7 +22,7 @@ namespace Jube.Service.Query.FirstResponder
 {
     public static class FirstResponderCatalogue
     {
-        private static readonly IReadOnlyList<IFirstResponderCheckSource> sources =
+        public static IReadOnlyList<IFirstResponderCheckSource> Sources { get; } =
         [
             new RuntimeCheckSource(),
             new BackgroundJobCheckSource(),
@@ -44,16 +44,12 @@ namespace Jube.Service.Query.FirstResponder
             AskJoobyChecks.Create()
         ];
 
-        private static readonly IReadOnlyList<FirstResponderCheck> all = [.. sources.SelectMany(s => s.Checks)];
+        public static IReadOnlyList<FirstResponderCheck> All { get; } = [.. Sources.SelectMany(s => s.Checks)];
 
         private static readonly Dictionary<string, FirstResponderCheck> byKey =
-            all.ToDictionary(c => c.Key, StringComparer.Ordinal);
+            All.ToDictionary(c => c.Key, StringComparer.Ordinal);
 
-        public static IReadOnlyList<IFirstResponderCheckSource> Sources => sources;
-
-        public static IReadOnlyList<FirstResponderCheck> All => all;
-
-        public static string Hash { get; } = ComputeHash(all);
+        public static string Hash { get; } = ComputeHash(All);
 
         public static bool TryGet(string? key, out FirstResponderCheck check)
         {

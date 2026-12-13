@@ -76,6 +76,7 @@ namespace Jube.Test.ConnectionLeak
 
             repository.FillTask.Should().NotBeNull("a repository created with fill and a local cache starts a fill");
 
+            // ReSharper disable once MethodSupportsCancellation
             await repository.FillTask.WaitAsync(TimeSpan.FromSeconds(60));
 
             await PoolHeadroom.AssertEveryConnectionIsBackInThePoolAsync(isolated,
@@ -102,6 +103,7 @@ namespace Jube.Test.ConnectionLeak
 
             for (var observation = 0; observation < 10; observation++)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(200);
 
                 counts.Add(await PoolHeadroom.CountServerConnectionsAsync(fx.ConnectionString, isolated));

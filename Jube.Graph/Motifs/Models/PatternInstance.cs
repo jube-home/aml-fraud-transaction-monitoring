@@ -11,18 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Graph.Motifs.Models
 {
-    public sealed record PatternInstance(PatternKind Kind, long AnchorNode, IReadOnlyList<PatternMember> Members,
-        TimeWindow Window, double Score, IReadOnlyDictionary<string, double> Parameters,
+    public sealed record PatternInstance(
+        PatternKind Kind,
+        long AnchorNode,
+        IReadOnlyList<PatternMember> Members,
+        TimeWindow Window,
+        double Score,
+        IReadOnlyDictionary<string, double> Parameters,
         IReadOnlyList<long> ArchiveIds)
     {
         public static IReadOnlyList<long> ArchiveIdsOf(IEnumerable<GraphEvent> events)
         {
             ArgumentNullException.ThrowIfNull(events);
 
-            return events.Select(e => e.ArchiveId).Distinct().OrderBy(id => id).ToArray();
+            return [.. events.Select(e => e.ArchiveId).Distinct().OrderBy(id => id)];
         }
     }
 }

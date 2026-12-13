@@ -33,49 +33,48 @@ internal static class SqlValueTokenizer
         {
             var c = text[index];
 
-            if (c == '\'')
+            switch (c)
             {
-                index = SkipQuoted(text, index);
-                continue;
-            }
-
-            if (c == '$')
-            {
-                var tag = dollarTag.Match(text, index);
-
-                if (tag.Success)
+                case '\'':
+                    index = SkipQuoted(text, index);
+                    continue;
+                case '$':
                 {
-                    var close = text.IndexOf(tag.Value, index + tag.Length, StringComparison.Ordinal);
+                    var tag = dollarTag.Match(text, index);
 
-                    if (close < 0)
+                    if (tag.Success)
                     {
-                        throw new FormatException("Unterminated dollar quote at " + index);
+                        var close = text.IndexOf(tag.Value, index + tag.Length, StringComparison.Ordinal);
+
+                        if (close < 0)
+                        {
+                            throw new FormatException("Unterminated dollar quote at " + index);
+                        }
+
+                        index = close + tag.Length;
+                        continue;
                     }
 
-                    index = close + tag.Length;
-                    continue;
+                    break;
                 }
-            }
+                case '(':
+                    depth++;
+                    break;
+                case ')':
+                    depth--;
 
-            if (c == '(')
-            {
-                depth++;
-            }
-            else if (c == ')')
-            {
-                depth--;
+                    if (depth == 0)
+                    {
+                        values.Add(text.Substring(start, index - start).Trim());
 
-                if (depth == 0)
-                {
+                        return (values, index + 1);
+                    }
+
+                    break;
+                case ',' when depth == 1:
                     values.Add(text.Substring(start, index - start).Trim());
-
-                    return (values, index + 1);
-                }
-            }
-            else if (c == ',' && depth == 1)
-            {
-                values.Add(text.Substring(start, index - start).Trim());
-                start = index + 1;
+                    start = index + 1;
+                    break;
             }
 
             index++;
@@ -91,7 +90,7 @@ internal static class SqlValueTokenizer
             return null;
         }
 
-        if (token.Length >= 2 && token[0] == '\'' && token[^1] == '\'')
+        if (token is ['\'', .., '\''])
         {
             return token[1..^1].Replace("''", "'", StringComparison.Ordinal);
         }
@@ -130,14 +129,14 @@ internal static class SqlValueTokenizer
         {
             if (text[index] == '\'')
             {
-                if (index + 1 < text.Length && text[index + 1] == '\'')
+                if (index + 1 >= text.Length || text[index + 1] != '\'')
                 {
-                    builder.Append('\'');
-                    index += 2;
-                    continue;
+                    return index + 1;
                 }
 
-                return index + 1;
+                builder.Append('\'');
+                index += 2;
+                continue;
             }
 
             builder.Append(text[index]);

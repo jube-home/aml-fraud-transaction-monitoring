@@ -317,23 +317,6 @@ namespace Jube.Test.Cache.Resp
             var releasedKey = NewHash();
             var entry = Guid.NewGuid();
 
-            async Task<List<string>> HeldAsync()
-            {
-                var held = new List<string>();
-
-                foreach (var prefix in new[] { records, keys })
-                {
-                    await foreach (var found in server.KeysAsync(database.Database, $"{prefix}*", 1000))
-                    {
-                        (await database.KeyTypeAsync(found)).Should().Be(RedisType.String);
-                        (await database.KeyTimeToLiveAsync(found)).Should().BeNull();
-                        held.Add(found.ToString());
-                    }
-                }
-
-                return held;
-            }
-
             await ClaimAsync(repository, model, hash, entry, now.AddDays(-10), key, now.AddDays(-10));
             await ClaimAsync(repository, model, hash, Guid.NewGuid(), now.AddDays(-10), key);
             await repository.CompleteAsync(model.Tenant, model.Model, hash, entry, [1], "text/plain",
@@ -352,6 +335,25 @@ namespace Jube.Test.Cache.Resp
                 minimumRetention, now)).Should().Be(1);
 
             (await HeldAsync()).Should().BeEmpty();
+
+            return;
+
+            async Task<List<string>> HeldAsync()
+            {
+                var held = new List<string>();
+
+                foreach (var prefix in new[] { records, keys })
+                {
+                    await foreach (var found in server.KeysAsync(database.Database, $"{prefix}*", 1000))
+                    {
+                        (await database.KeyTypeAsync(found)).Should().Be(RedisType.String);
+                        (await database.KeyTimeToLiveAsync(found)).Should().BeNull();
+                        held.Add(found.ToString());
+                    }
+                }
+
+                return held;
+            }
         }
     }
 }

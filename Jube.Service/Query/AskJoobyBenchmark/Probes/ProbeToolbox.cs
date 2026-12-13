@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Agents.Basic;
 using Jube.Service.Agent.PageAgentToolBinder;
 using Microsoft.Extensions.AI;
@@ -27,18 +26,16 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
             var leaf = AgentDefinitions.HierarchyToolNames.OrderBy(o => o.Key, StringComparer.Ordinal)
                 .First(f => f.Value.Count == Size && f.Value.All(a => ServiceOperationIndex.All.ContainsKey(a)));
 
-            var tools = new List<AITool>();
+            return [.. leaf.Value.Select(Declare)];
+        }
 
-            foreach (var name in leaf.Value)
-            {
-                var function = AIFunctionFactory.Create(ServiceOperationIndex.Get(name).Method,
-                    _ => throw new InvalidOperationException("A probe tool is a declaration and is never invoked."),
-                    new AIFunctionFactoryOptions { Name = name, ExcludeResultSchema = true });
+        private static AITool Declare(string name)
+        {
+            var function = AIFunctionFactory.Create(ServiceOperationIndex.Get(name).Method,
+                _ => throw new InvalidOperationException("A probe tool is a declaration and is never invoked."),
+                new AIFunctionFactoryOptions { Name = name, ExcludeResultSchema = true });
 
-                tools.Add(AIFunctionFactory.CreateDeclaration(name, function.Description, function.JsonSchema));
-            }
-
-            return tools;
+            return AIFunctionFactory.CreateDeclaration(name, function.Description, function.JsonSchema);
         }
     }
 }

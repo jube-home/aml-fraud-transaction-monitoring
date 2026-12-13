@@ -106,15 +106,19 @@ namespace Jube.Service.Repository.ProcessDefinition
         }
 
         public static Task<ProcessDefinitionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessEngine engine, IProcessTenantMapper tenantMapper,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessDefinitionGuard guard, IProcessEngine engine, IProcessTenantMapper tenantMapper,
             CancellationToken token = default)
         {
-            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, guard, engine, tenantMapper,
+            return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, guard, engine,
+                tenantMapper,
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<ProcessDefinitionService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
+        internal static async Task<ProcessDefinitionService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessDefinitionGuard guard, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessDefinitionResources));
@@ -145,11 +149,13 @@ namespace Jube.Service.Repository.ProcessDefinition
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessDefinitionService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessDefinitionService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log, auditLog,
                 serviceChangeBus, guard, engine, tenantMapper, stringLocalizerFactory, strings);
         }
 
-        [Description("Lists the BPMN processes and DMN decision tables in the catalogue with their type (1 case, 2 approval, 3 Ask Jooby, 4 transaction, or none), newest version, its approval state and the version currently approved. Read-only.")]
+        [Description(
+            "Lists the BPMN processes and DMN decision tables in the catalogue with their type (1 case, 2 approval, 3 Ask Jooby, 4 transaction, or none), newest version, its approval state and the version currently approved. Read-only.")]
         [ServiceOperation("ProcessDefinitionList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessDefinitionDto>> ListAsync(CancellationToken token = default)
         {
@@ -170,7 +176,8 @@ namespace Jube.Service.Repository.ProcessDefinition
             });
         }
 
-        [Description("Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions, topics used and deployment state. Read-only.")]
+        [Description(
+            "Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions, topics used and deployment state. Read-only.")]
         [ServiceOperation("ProcessDefinitionListVersions", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessDefinitionVersionDto>> ListVersionsAsync(
             int definitionId, CancellationToken token = default)
@@ -324,7 +331,8 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 if (duplicate is not null)
                 {
-                    throw new ConflictException(string.Format(strings[ProcessDefinitionResources.DuplicateVersion], duplicate.VersionNumber));
+                    throw new ConflictException(string.Format(strings[ProcessDefinitionResources.DuplicateVersion],
+                        duplicate.VersionNumber));
                 }
 
                 if (definition.ProcessTypeId is null && typing.ProcessTypeId is { } chosen)
@@ -338,7 +346,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                 var version = await repositories.Versions.InsertAsync(new ProcessDefinitionVersion
                 {
                     ProcessDefinitionId = definition.Id,
-                    VersionNumber = await repositories.Versions.GetNextVersionNumberByProcessDefinitionIdAsync(definition.Id, token)
+                    VersionNumber = await repositories.Versions
+                        .GetNextVersionNumberByProcessDefinitionIdAsync(definition.Id, token)
                         .ConfigureAwait(false),
                     StatusId = (byte)ProcessDefinitionVersionStatus.Draft,
                     Content = Encoding.UTF8.GetString(guarded.Content),
@@ -367,7 +376,11 @@ namespace Jube.Service.Repository.ProcessDefinition
                      "human act no tool performs; the engine does not run the version until it is approved.")]
         [ServiceOperation("ProcessDefinitionSubmit", OperationKind.Write)]
         public Task<ProcessDefinitionVersionDto> SubmitAsync(
-            [Description("Numeric identifier of the draft version.")] int versionId, [Description("The submission: the user the process's service tasks run as (required for a process) and the permission ids a user must hold to start it.")] ProcessDefinitionSubmitRequestDto request, CancellationToken token = default)
+            [Description("Numeric identifier of the draft version.")]
+            int versionId,
+            [Description(
+                "The submission: the user the process's service tasks run as (required for a process) and the permission ids a user must hold to start it.")]
+            ProcessDefinitionSubmitRequestDto request, CancellationToken token = default)
         {
             return RunAsync("Submit", authorPermissions, async op =>
             {
@@ -458,7 +471,8 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 if (!inspected.IsAccepted || inspected.Definition is null)
                 {
-                    throw new ConflictException(string.Format(strings[ProcessDefinitionResources.GuardNoLongerPasses], string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct())));
+                    throw new ConflictException(string.Format(strings[ProcessDefinitionResources.GuardNoLongerPasses],
+                        string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct())));
                 }
 
                 var uninstructed = inspected.Findings
@@ -469,12 +483,14 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 if (purposeless.Count > 0)
                 {
-                    throw Invalid("Content", ProcessDefinitionResources.PurposeMissing, "PurposeMissing", string.Join("; ", purposeless.Select(f => f.Message)));
+                    throw Invalid("Content", ProcessDefinitionResources.PurposeMissing, "PurposeMissing",
+                        string.Join("; ", purposeless.Select(f => f.Message)));
                 }
 
                 if (uninstructed.Count > 0)
                 {
-                    throw Invalid("Content", ProcessDefinitionResources.InstructionMissing, "InstructionMissing", string.Join("; ", uninstructed.Select(f => f.Message)));
+                    throw Invalid("Content", ProcessDefinitionResources.InstructionMissing, "InstructionMissing",
+                        string.Join("; ", uninstructed.Select(f => f.Message)));
                 }
 
                 if (!string.Equals(inspected.Definition.ContentHash, version.ContentHash, StringComparison.Ordinal))
@@ -493,8 +509,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                 }
 
                 await ValidateAuthorityAsync(definition, version.RunAsUser,
-                    ProcessDefinitionMapper.ToDto(definition, version, false).RequiredPermissions,
-                    await SubmitterAsync(version, token).ConfigureAwait(false), token)
+                        ProcessDefinitionMapper.ToDto(definition, version, false).RequiredPermissions,
+                        await SubmitterAsync(version, token).ConfigureAwait(false), token)
                     .ConfigureAwait(false);
 
                 var deployed = await engine.DeployAsync(inspected.Definition, token).ConfigureAwait(false);
@@ -503,7 +519,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                 version.DecidedUser = userName;
                 version.DecidedDate = DateTime.UtcNow;
                 version.DeploymentId = deployed.DeploymentId;
-                version.EngineDefinitionId = deployed.Definitions.FirstOrDefault()?.DefinitionId;
+                version.EngineDefinitionId =
+                    deployed.Definitions.Count > 0 ? deployed.Definitions[0].DefinitionId : null;
                 version.DeployedDate = DateTime.UtcNow;
 
                 await repositories.Versions.UpdateAsync(version, token).ConfigureAwait(false);
@@ -532,7 +549,8 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 if (reason.Length is 0 or > MaximumReasonCharacters)
                 {
-                    throw Invalid("Reason", ProcessDefinitionResources.RejectReasonRequired, "ReasonLength", MaximumReasonCharacters);
+                    throw Invalid("Reason", ProcessDefinitionResources.RejectReasonRequired, "ReasonLength",
+                        MaximumReasonCharacters);
                 }
 
                 version.StatusId = (byte)ProcessDefinitionVersionStatus.Rejected;
@@ -568,7 +586,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                     throw new ConflictException(strings[ProcessDefinitionResources.DecisionTableNotDeletable]);
                 }
 
-                var approved = await repositories.Versions.GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token)
+                var approved = await repositories.Versions
+                    .GetLastApprovedByProcessDefinitionIdAsync(definition.Id, token)
                     .ConfigureAwait(false);
 
                 if (approved is null)
@@ -593,25 +612,31 @@ namespace Jube.Service.Repository.ProcessDefinition
         }
 
         private async Task ValidateAuthorityAsync(
-            DefinitionRow definition, string? runAsUser, IReadOnlyList<int> permissionIds,
+            DefinitionRow definition, string? runAsUser, List<int> permissionIds,
             PermissionValidation? submitter, CancellationToken token)
         {
-            if (permissionIds.Count > MaximumRequiredPermissions)
+            switch (permissionIds.Count)
             {
-                throw Invalid("RequiredPermissions", ProcessDefinitionResources.RequiredPermissionsMaxCount, "RequiredPermissionsMaximumCount", MaximumRequiredPermissions);
-            }
-
-            if (permissionIds.Count > 0)
-            {
-                var known = (await new PermissionSpecificationRepository(dbContext).GetAsync(token)
-                        .ConfigureAwait(false))
-                    .Select(s => s.Id).Where(permissionIds.Contains).ToList();
-
-                var unknown = permissionIds.Except(known).ToList();
-
-                if (unknown.Count > 0)
+                case > MaximumRequiredPermissions:
+                    throw Invalid(nameof(ProcessDefinitionSubmitRequestDto.RequiredPermissions),
+                        ProcessDefinitionResources.RequiredPermissionsMaxCount, "RequiredPermissionsMaximumCount",
+                        MaximumRequiredPermissions);
+                case > 0:
                 {
-                    throw Invalid("RequiredPermissions", ProcessDefinitionResources.RequiredPermissionsUnknown, "RequiredPermissionsUnknown", string.Join(", ", unknown));
+                    var known = (await new PermissionSpecificationRepository(dbContext).GetAsync(token)
+                            .ConfigureAwait(false))
+                        .Select(s => s.Id).Where(permissionIds.Contains).ToList();
+
+                    var unknown = permissionIds.Except(known).ToList();
+
+                    if (unknown.Count > 0)
+                    {
+                        throw Invalid(nameof(ProcessDefinitionSubmitRequestDto.RequiredPermissions),
+                            ProcessDefinitionResources.RequiredPermissionsUnknown, "RequiredPermissionsUnknown",
+                            string.Join(", ", unknown));
+                    }
+
+                    break;
                 }
             }
 
@@ -644,7 +669,8 @@ namespace Jube.Service.Repository.ProcessDefinition
             }
         }
 
-        private async Task<PermissionValidation?> SubmitterAsync(ProcessDefinitionVersion version, CancellationToken token)
+        private async Task<PermissionValidation?> SubmitterAsync(ProcessDefinitionVersion version,
+            CancellationToken token)
         {
             if (version.DecisionReason is not null
                 && string.Equals(version.SubmittedUser, ProcessLibraryInstaller.Installer, StringComparison.Ordinal)
@@ -670,10 +696,12 @@ namespace Jube.Service.Repository.ProcessDefinition
                 .ConfigureAwait(false);
 
             if (referenced is null
-                || await repositories.Versions.GetLastApprovedByProcessDefinitionIdAsync(referenced.Id, token).ConfigureAwait(false)
-                is null)
+                || await repositories.Versions.GetLastApprovedByProcessDefinitionIdAsync(referenced.Id, token)
+                        .ConfigureAwait(false)
+                    is null)
             {
-                throw new ConflictException(string.Format(strings[ProcessDefinitionResources.ReferenceNotApproved], kind == ProcessDefinitionKind.Bpmn ? "process" : "decision", key));
+                throw new ConflictException(string.Format(strings[ProcessDefinitionResources.ReferenceNotApproved],
+                    kind == ProcessDefinitionKind.Bpmn ? "process" : "decision", key));
             }
         }
 
@@ -691,7 +719,9 @@ namespace Jube.Service.Repository.ProcessDefinition
         {
             if (version.StatusId != (byte)expected)
             {
-                throw new ConflictException(string.Format(strings[ProcessDefinitionResources.StatusNotExpected], expected.ToString().ToLowerInvariant(), action, ((ProcessDefinitionVersionStatus)version.StatusId).ToString().ToLowerInvariant()));
+                throw new ConflictException(string.Format(strings[ProcessDefinitionResources.StatusNotExpected],
+                    expected.ToString().ToLowerInvariant(), action,
+                    ((ProcessDefinitionVersionStatus)version.StatusId).ToString().ToLowerInvariant()));
             }
         }
 
@@ -708,7 +738,8 @@ namespace Jube.Service.Repository.ProcessDefinition
                           ?? throw new NotFoundException(strings[ProcessDefinitionResources.VersionNotFound]);
 
             var definition = await repositories.Definitions.GetByIdAsync(version.ProcessDefinitionId, token)
-                .ConfigureAwait(false) ?? throw new NotFoundException(strings[ProcessDefinitionResources.VersionNotFound]);
+                                 .ConfigureAwait(false) ??
+                             throw new NotFoundException(strings[ProcessDefinitionResources.VersionNotFound]);
 
             return (definition, version);
         }
@@ -729,9 +760,12 @@ namespace Jube.Service.Repository.ProcessDefinition
         {
             try
             {
-                return [.. DatasourceTemplate.CompileForm(html,
-                        string.IsNullOrWhiteSpace(sql) ? TemplateDialect.Form : TemplateDialect.FormSql)
-                    .Fields.Select(f => f.Name).Distinct(StringComparer.Ordinal)];
+                return
+                [
+                    .. DatasourceTemplate.CompileForm(html,
+                            string.IsNullOrWhiteSpace(sql) ? TemplateDialect.Form : TemplateDialect.FormSql)
+                        .Fields.Select(f => f.Name).Distinct(StringComparer.Ordinal)
+                ];
             }
             catch (DatasourceChartException)
             {
@@ -803,7 +837,8 @@ namespace Jube.Service.Repository.ProcessDefinition
         {
             if (log.IsWarnEnabled)
             {
-                log.Warn($"ProcessDefinition: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+                log.Warn(
+                    $"ProcessDefinition: validation failed user={userName} props=[{propertyName}] code={errorCode}");
             }
 
             return new DtoValidationException(new ValidationResult(

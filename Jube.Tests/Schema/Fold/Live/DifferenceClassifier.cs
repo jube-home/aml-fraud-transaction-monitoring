@@ -51,14 +51,12 @@ namespace Jube.Test.Schema.Fold.Live
 
         public DifferenceCause Classify(SchemaDifference difference)
         {
-            if (difference is { Facet: DifferenceFacet.Extension, Subject: "plpgsql" })
+            switch (difference)
             {
-                return DifferenceCause.DatabaseBuiltIn;
-            }
-
-            if (difference is { Facet: DifferenceFacet.Relation, Relation: "public.VersionInfo" })
-            {
-                return DifferenceCause.MigrationRunnerObject;
+                case { Facet: DifferenceFacet.Extension, Subject: "plpgsql" }:
+                    return DifferenceCause.DatabaseBuiltIn;
+                case { Facet: DifferenceFacet.Relation, Relation: "public.VersionInfo" }:
+                    return DifferenceCause.MigrationRunnerObject;
             }
 
             if (knownStale.Contains(difference.Key))

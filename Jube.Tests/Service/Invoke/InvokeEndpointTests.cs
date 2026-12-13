@@ -807,14 +807,11 @@ namespace Jube.Test.Service.Invoke
                 queries.Add("?multiPartString=a&distance=" + value + "&distance=1&maxDistanceRatio=" + value);
             }
 
-            foreach (var text in new[]
-                     {
-                         "\t", "\r\n", "\0", "\u202e", "\ufeff", "𝔍𝔬𝔥𝔫", new string('é', 500),
-                         new string('é', 501), "%", "%zz", "a&b=c"
-                     })
+            queries.AddRange(new[]
             {
-                queries.Add("?multiPartString=" + Uri.EscapeDataString(text));
-            }
+                "\t", "\r\n", "\0", "\u202e", "\ufeff", "𝔍𝔬𝔥𝔫", new string('é', 500),
+                new string('é', 501), "%", "%zz", "a&b=c"
+            }.Select(text => "?multiPartString=" + Uri.EscapeDataString(text)));
 
             var started = DateTime.UtcNow;
 

@@ -84,8 +84,8 @@ namespace Jube.Analytics.Anomaly
             }
 
             k = Math.Clamp(k, 1, limit);
-            components = vectors.Take(k).ToArray();
-            eigenvalues = values.Take(k).Select(v => Math.Max(v, 1e-12)).ToArray();
+            components = [.. vectors.Take(k)];
+            eigenvalues = [.. values.Take(k).Select(v => Math.Max(v, 1e-12))];
             var reconstruction = new double[data.Length];
             var hotelling = new double[data.Length];
 
@@ -159,6 +159,7 @@ namespace Jube.Analytics.Anomaly
         {
             var norm = 0d;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var j = 0; j < x.Length; j++)
             {
                 norm += (x[j] - mean[j]) * (x[j] - mean[j]);
@@ -169,11 +170,13 @@ namespace Jube.Analytics.Anomaly
 
             for (var c = 0; c < components.Length; c++)
             {
+                var component = components[c];
                 var projection = 0d;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var j = 0; j < x.Length; j++)
                 {
-                    projection += (x[j] - mean[j]) * components[c][j];
+                    projection += (x[j] - mean[j]) * component[j];
                 }
 
                 captured += projection * projection;

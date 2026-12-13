@@ -52,7 +52,7 @@ namespace Jube.App.Endpoints.Query
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            var route = $"GET {Base}";
+            const string route = $"GET {Base}";
             var user = httpContext.User.Identity?.Name;
 
             if (log.IsDebugEnabled)

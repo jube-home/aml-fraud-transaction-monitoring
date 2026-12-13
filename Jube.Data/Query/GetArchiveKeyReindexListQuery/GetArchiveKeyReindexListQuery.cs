@@ -54,24 +54,31 @@ namespace Jube.Data.Query.GetArchiveKeyReindexListQuery
 
             var models = dbContext.EntityAnalysisModel.Where(w => w.Deleted == null || w.Deleted == 0);
 
-            if (filter.EntityAnalysisModelGuid.HasValue)
+            if (!filter.EntityAnalysisModelGuid.HasValue)
             {
-                var modelGuid = filter.EntityAnalysisModelGuid.Value;
-                models = models.Where(w => w.Guid == modelGuid);
+                return ProjectAsync();
             }
 
-            return (from r in rows
-                    join m in models on r.EntityAnalysisModelId equals m.Id
-                    join t in dbContext.TenantRegistry on r.TenantRegistryId equals t.Id
-                    orderby r.Id
-                    select new GetArchiveKeyReindexListQueryDto
-                    {
-                        Row = r,
-                        EntityAnalysisModelGuid = m.Guid,
-                        EntityAnalysisModelName = m.Name,
-                        TenantName = t.Name
-                    })
-                .Take(filter.Take).ToListAsync(token);
+            var modelGuid = filter.EntityAnalysisModelGuid.Value;
+            models = models.Where(w => w.Guid == modelGuid);
+
+            return ProjectAsync();
+
+            Task<List<GetArchiveKeyReindexListQueryDto>> ProjectAsync()
+            {
+                return (from r in rows
+                        join m in models on r.EntityAnalysisModelId equals m.Id
+                        join t in dbContext.TenantRegistry on r.TenantRegistryId equals t.Id
+                        orderby r.Id
+                        select new GetArchiveKeyReindexListQueryDto
+                        {
+                            Row = r,
+                            EntityAnalysisModelGuid = m.Guid,
+                            EntityAnalysisModelName = m.Name,
+                            TenantName = t.Name
+                        })
+                    .Take(filter.Take).ToListAsync(token);
+            }
         }
     }
 }

@@ -22,6 +22,7 @@ using Jube.Charting.Maps.Models;
 
 namespace Jube.Charting.Charts.Models
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class MapModel
     {
         public required ChartOptions Options { get; init; }
@@ -36,3 +37,4 @@ namespace Jube.Charting.Charts.Models
         public IReadOnlyList<MapCountry> Countries => WorldMap.Countries;
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

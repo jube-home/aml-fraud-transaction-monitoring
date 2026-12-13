@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
 using FluentAssertions;
 using Jube.Dto.Query.Health;
 using Jube.Resources;
@@ -64,7 +63,7 @@ namespace Jube.Test.Validations
             validator.Validate(new HealthRequestDto { Family = [99] }).Errors.Should()
                 .ContainSingle(e => e.ErrorCode == "FamilyNotKnown");
 
-            validator.Validate(new HealthRequestDto { Family = new List<int> { 4, 4 } }).Errors.Should()
+            validator.Validate(new HealthRequestDto { Family = [4, 4] }).Errors.Should()
                 .ContainSingle(e => e.ErrorCode == "FamilyRepeated");
         }
     }

@@ -35,6 +35,7 @@ namespace Jube.Schema.Fold.Describers
 
             var include = constraint.Including.Select(k => k.String.Sval).ToImmutableArray();
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (constraint.Contype)
             {
                 case ConstrType.ConstrPrimary:

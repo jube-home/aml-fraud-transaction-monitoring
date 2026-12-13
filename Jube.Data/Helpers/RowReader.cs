@@ -55,6 +55,6 @@ namespace Jube.Data.Helpers
                 CultureInfo.InvariantCulture);
 
         public static Guid Guid(IDictionary<string, object> row, string name) =>
-            row.TryGetValue(name, out var value) && value is Guid g ? g : default;
+            row.TryGetValue(name, out var value) && value is Guid g ? g : System.Guid.Empty;
     }
 }

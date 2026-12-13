@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
+using System.Globalization;
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -48,20 +48,18 @@ namespace Jube.CaseRisk.Journal
                 slot == 0 ? 0 : EdgesMinutes[slot - 1], slot == EdgesMinutes.Length ? null : EdgesMinutes[slot],
                 counts[slot])).ToList();
 
-            Dormancy? longest = null;
-
-            if (gaps.Count > 0)
+            if (gaps.Count == 0)
             {
-                var index = gaps.IndexOf(gaps.Max()) + 1;
-                var from = times[index - 1];
-                var to = times[index];
-
-                longest = new Dormancy(gaps.Max() / 60, from, to, times.Count(at => at >= to && at < to.AddDays(1)));
+                return new GapReport(bins, 0, null);
             }
 
-            return new GapReport(bins, gaps.Count == 0
-                ? 0
-                : RobustStatistics.Quantile(RobustStatistics.Sorted(gaps), 0.5) / 60, longest);
+            var longestIndex = gaps.IndexOf(gaps.Max()) + 1;
+            var from = times[longestIndex - 1];
+            var to = times[longestIndex];
+
+            var longest = new Dormancy(gaps.Max() / 60, from, to, times.Count(at => at >= to && at < to.AddDays(1)));
+
+            return new GapReport(bins, RobustStatistics.Quantile(RobustStatistics.Sorted(gaps), 0.5) / 60, longest);
         }
 
         public static string Label(int slot)
@@ -74,8 +72,8 @@ namespace Jube.CaseRisk.Journal
         private static string Text(double minutes) => minutes switch
         {
             < 60 => (int)minutes + " min",
-            < 1440 => Math.Round(minutes / 60, 1).ToString("0.#") + " h",
-            _ => Math.Round(minutes / 1440, 1).ToString("0.#") + " d"
+            < 1440 => Math.Round(minutes / 60, 1).ToString("0.#", CultureInfo.CurrentCulture) + " h",
+            _ => Math.Round(minutes / 1440, 1).ToString("0.#", CultureInfo.CurrentCulture) + " d"
         };
     }
 }

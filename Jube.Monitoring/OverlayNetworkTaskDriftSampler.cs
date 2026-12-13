@@ -64,9 +64,11 @@ namespace Jube.Monitoring
 
             try
             {
-                dnsAddresses = (await Dns.GetHostAddressesAsync($"tasks.{serviceName}").ConfigureAwait(false))
+                dnsAddresses =
+                [
+                    .. (await Dns.GetHostAddressesAsync($"tasks.{serviceName}").ConfigureAwait(false))
                     .Select(address => address.ToString())
-                    .ToHashSet();
+                ];
             }
             catch (Exception)
             {

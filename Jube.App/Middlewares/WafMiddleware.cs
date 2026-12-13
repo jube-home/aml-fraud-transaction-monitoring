@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Jube.App.Code.Waf;
@@ -92,13 +93,8 @@ namespace Jube.App.Middlewares
                 fields.Add(new WafFieldValue("$path", request.Path.Value, WafTargetScope.Path));
             }
 
-            foreach (var pair in request.Query)
-            {
-                foreach (var value in pair.Value)
-                {
-                    fields.Add(new WafFieldValue("$query." + pair.Key, value, WafTargetScope.Query));
-                }
-            }
+            fields.AddRange(request.Query.SelectMany(pair => pair.Value.Select(value =>
+                new WafFieldValue("$query." + pair.Key, value, WafTargetScope.Query))));
         }
 
         private async Task AddBodyAsync(HttpRequest request, List<WafFieldValue> fields)

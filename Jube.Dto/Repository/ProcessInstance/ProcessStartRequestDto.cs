@@ -27,7 +27,7 @@ namespace Jube.Dto.Repository.ProcessInstance
     {
         [Description("The BPMN process id of an approved process to start.")]
         [Key(0)]
-        public string DefinitionKey { get; set; } = string.Empty;
+        public string? DefinitionKey { get; set; } = string.Empty;
 
         [Description("What the instance is about, such as a case id; instances are found by it. Generated when " +
                      "left empty. At most 100 characters.")]
@@ -42,7 +42,7 @@ namespace Jube.Dto.Repository.ProcessInstance
         [Description("Text variables handed to the process at start, by name. At most 40 of up to 2000 " +
                      "characters each.")]
         [Key(3)]
-        public Dictionary<string, string> Variables { get; set; } = [];
+        public Dictionary<string, string>? Variables { get; set; } = [];
 
         [Description("The case form submission for a process that names a start form, for the case it is started on. Null starts the process with the variables alone.")]
         [Key(4)]

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -57,7 +58,8 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
         }
 
         private static Task<CaseAnalystAssessmentService> BuildAsync(DbContext dbContext, string? user) =>
-            CaseAnalystAssessmentService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
+            CaseAnalystAssessmentService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
 
         private async Task<int> CaseAsync(DbContext dbContext, params string[] alsoGranted)
         {
@@ -87,7 +89,7 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             recorded.ComputedLikelihoodProbability.Should().Be(0.12);
 
             var stored = await dbContext.CaseAnalystAssessment.SingleAsync(w => w.CaseId == caseId);
-            (stored.ComputedSequence, stored.ComputedLikelihoodProbability).Should().Be(((int?)4, (double?)0.12));
+            (stored.ComputedSequence, stored.ComputedLikelihoodProbability).Should().Be((4, 0.12));
 
             var state = await service.ListAsync(caseId);
             state.Current!.Guid.Should().Be(recorded.Guid);
@@ -157,9 +159,9 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
 
             events.Select(e => (e.CaseEventTypeId, Before: (string?)e.Before, After: (string?)e.After, e.CreatedUser))
                 .Should().Equal(
-                    ((int?)34, (string?)null, (string?)"1", User),
-                    ((int?)34, (string?)"1", (string?)"3", User),
-                    ((int?)35, (string?)"3", (string?)null, User));
+                    (34, null, (string?)"1", User),
+                    (34, (string?)"1", (string?)"3", User),
+                    (35, (string?)"3", null, User));
             events.Should().OnlyContain(e => e.CaseKeyValue == "K1");
         }
 
@@ -175,7 +177,8 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
 
             (await other.ListAsync(caseId)).Current!.Mine.Should().BeFalse();
 
-            await ((Func<Task>)(() => other.WithdrawAsync(new CaseAnalystAssessmentWithdrawDto { Guid = recorded.Guid })))
+            await ((Func<Task>)(() =>
+                    other.WithdrawAsync(new CaseAnalystAssessmentWithdrawDto { Guid = recorded.Guid })))
                 .Should().ThrowAsync<ConflictException>();
 
             (await dbContext.CaseAnalystAssessment.SingleAsync(w => w.Guid == recorded.Guid)).WithdrawnDate
@@ -214,7 +217,8 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             await ((Func<Task>)(() => service.RecordAsync(View(int.MaxValue, CaseAnalystLikelihood.Low, "x"))))
                 .Should().ThrowAsync<NotFoundException>();
 
-            await ((Func<Task>)(() => service.WithdrawAsync(new CaseAnalystAssessmentWithdrawDto { Guid = Guid.NewGuid() })))
+            await ((Func<Task>)(() =>
+                    service.WithdrawAsync(new CaseAnalystAssessmentWithdrawDto { Guid = Guid.NewGuid() })))
                 .Should().ThrowAsync<NotFoundException>();
         }
 
@@ -238,7 +242,8 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => otherTenant.WithdrawAsync(withdraw))).Should().ThrowAsync<NotFoundException>();
 
-            (await dbContext.CaseAnalystAssessment.SingleAsync(w => w.CaseId == caseId)).WithdrawnDate.Should().BeNull();
+            (await dbContext.CaseAnalystAssessment.SingleAsync(w => w.CaseId == caseId)).WithdrawnDate.Should()
+                .BeNull();
         }
 
         [Fact]
@@ -249,7 +254,8 @@ namespace Jube.Test.Service.Repository.CaseAnalystAssessment
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.ListAsync(int.MaxValue, cancellation.Token));
         }
 
         [Fact]

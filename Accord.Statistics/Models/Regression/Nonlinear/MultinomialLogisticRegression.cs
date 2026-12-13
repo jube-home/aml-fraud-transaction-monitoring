@@ -85,12 +85,12 @@ namespace Accord.Statistics.Models.Regression
         {
             if (inputs < 1)
             {
-                throw new ArgumentOutOfRangeException("inputs");
+                throw new ArgumentOutOfRangeException(nameof(inputs));
             }
 
             if (categories < 1)
             {
-                throw new ArgumentOutOfRangeException("categories");
+                throw new ArgumentOutOfRangeException(nameof(categories));
             }
 
             NumberOfOutputs = categories;

@@ -56,8 +56,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return await dbContext.CaseNote.Where(w
-                    => (tenantRegistryId.HasValue
-                        && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
+                    => tenantRegistryId.HasValue
+                       && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                        && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                            w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null)
                        && w.CaseKey == key && w.CaseKeyValue == value
@@ -99,7 +99,7 @@ namespace Jube.Data.Repository
                                                         || dbContext.CaseWorkflowActionRole
                                                             .Where(r => dbContext.CaseWorkflowAction
                                                                             .Any(a => a.Id == w.ActionId
-                                                                                      && a.Guid == r.CaseWorkflowActionGuid)
+                                                                                && a.Guid == r.CaseWorkflowActionGuid)
                                                                         && (r.Deleted == 0 || r.Deleted == null))
                                                             .Any(r => dbContext.RoleRegistry
                                                                 .Where(rr => rr.Guid == r.RoleRegistryGuid
@@ -119,7 +119,7 @@ namespace Jube.Data.Repository
 
         public Task<int> SetFindingAsync(int id, bool isFinding, CancellationToken token = default)
         {
-            var user = (int)CaseNoteSource.User;
+            const int user = (int)CaseNoteSource.User;
 
             return dbContext.CaseNote
                 .Where(w => w.Id == id && w.CreatedUser == userName && w.SourceId == user
@@ -131,7 +131,7 @@ namespace Jube.Data.Repository
 
         public Task<CaseNote> GetLastNarrativeByCaseIdAsync(int caseId, CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
 
             return dbContext.CaseNote.Where(w => w.CaseId == caseId && w.KindId == narrative)
                 .OrderByDescending(o => o.Version).FirstOrDefaultAsync(token);
@@ -139,7 +139,7 @@ namespace Jube.Data.Repository
 
         public Task<CaseNote> GetFixedNarrativeByCaseIdAsync(int caseId, CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
 
             return dbContext.CaseNote.Where(w => w.CaseId == caseId && w.KindId == narrative && w.FixedDate != null)
                 .FirstOrDefaultAsync(token);
@@ -152,7 +152,7 @@ namespace Jube.Data.Repository
 
         public Task<bool> ExistsFixedNarrativeByCaseIdAsync(int caseId, CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
 
             return dbContext.CaseNote.AnyAsync(w => w.CaseId == caseId && w.KindId == narrative && w.FixedDate != null,
                 token);
@@ -166,7 +166,7 @@ namespace Jube.Data.Repository
 
         public async Task<CaseNote> FixNarrativeAsync(int id, CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
             var existing = await GetByIdAsync(id, token).ConfigureAwait(false);
 
             if (existing is null || existing.KindId != narrative || existing.CaseId is null)
@@ -202,7 +202,7 @@ namespace Jube.Data.Repository
 
         public async Task<CaseNote> UnfixNarrativeAsync(int id, CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
             var existing = await GetByIdAsync(id, token).ConfigureAwait(false);
 
             if (existing is null || existing.KindId != narrative)
@@ -224,7 +224,7 @@ namespace Jube.Data.Repository
         public async Task<CaseNote> InsertNarrativeAsync(CaseNote model, bool force = false,
             CancellationToken token = default)
         {
-            var narrative = (int)CaseNoteKind.Narrative;
+            const int narrative = (int)CaseNoteKind.Narrative;
             var caseId = model.CaseId.GetValueOrDefault();
 
             await using var transaction = await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
@@ -277,7 +277,8 @@ namespace Jube.Data.Repository
             return model;
         }
 
-        public Task<List<CaseNote>> GetByCaseIdOrderByIdDescAsync(int caseId, int take, CancellationToken token = default)
+        public Task<List<CaseNote>> GetByCaseIdOrderByIdDescAsync(int caseId, int take,
+            CancellationToken token = default)
         {
             return dbContext.CaseNote.Where(w => w.CaseId == caseId).OrderByDescending(o => o.Id).Take(take)
                 .ToListAsync(token);

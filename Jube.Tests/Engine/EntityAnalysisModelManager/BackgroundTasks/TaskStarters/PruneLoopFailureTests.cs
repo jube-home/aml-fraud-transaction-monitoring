@@ -110,9 +110,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarte
 
             context.Services.CacheService = TestCacheService.Create(out var resp, log);
 
-            var model = new EntityAnalysisModelDomain();
-            model.Instance.Guid = Guid.NewGuid();
-            model.Instance.TenantRegistryId = 1;
+            var model = new EntityAnalysisModelDomain
+            {
+                Instance = { Guid = Guid.NewGuid(), TenantRegistryId = 1 }
+            };
             context.EntityAnalysisModels.ActiveEntityAnalysisModels[1] = model;
 
             var key = $"LruJournal:1:{model.Instance.Guid:N}";

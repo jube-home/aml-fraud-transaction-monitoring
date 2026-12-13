@@ -128,7 +128,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 op.Rows(replays.Count);
 
-                return new CaseKeyJournalReplaysDto { Replays = replays.Select(ToDto).ToList() };
+                return new CaseKeyJournalReplaysDto { Replays = [.. replays.Select(ToDto)] };
             }
             catch (ForbiddenException)
             {

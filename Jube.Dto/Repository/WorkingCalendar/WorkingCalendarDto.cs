@@ -30,11 +30,11 @@ namespace Jube.Dto.Repository.WorkingCalendar
 
         [Description("The working periods. A weekday with none is not a working day. A weekday may have several, such as a morning and an afternoon.")]
         [Key(1)]
-        public List<WorkingCalendarDayDto> Days { get; set; } = [];
+        public List<WorkingCalendarDayDto>? Days { get; set; } = [];
 
         [Description("Whole days on which nobody works, whatever the weekday.")]
         [Key(2)]
-        public List<WorkingCalendarHolidayDto> Holidays { get; set; } = [];
+        public List<WorkingCalendarHolidayDto>? Holidays { get; set; } = [];
 
         [Description("True while the tenant has never saved a calendar and the built in Monday to Friday 09:00 to 17:00 UTC calendar applies. Read-only.")]
         [Key(3)]

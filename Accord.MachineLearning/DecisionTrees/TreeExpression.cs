@@ -70,7 +70,7 @@ namespace Accord.MachineLearning.DecisionTrees
             var rootExpression = create(tree.Root);
 
             var ex = typeof(ArgumentException).GetConstructor(
-                new[] { typeof(string), typeof(string) });
+                [typeof(string), typeof(string)]);
 
             var block = Expression.Block(typeof(int),
                 rootExpression,
@@ -129,7 +129,7 @@ namespace Accord.MachineLearning.DecisionTrees
                 }
 
                 // Create expression for else expressions
-                var ex = typeof(ArgumentException).GetConstructor(new[] { typeof(string), typeof(string) });
+                var ex = typeof(ArgumentException).GetConstructor([typeof(string), typeof(string)]);
 
                 var lastElse = Expression.IfThenElse(comparisons[comparisons.Length - 1],
                     childExpression[comparisons.Length - 1],
@@ -149,12 +149,9 @@ namespace Accord.MachineLearning.DecisionTrees
             }
 
             // node is a leaf
-            if (node.Output.HasValue)
-            {
-                return Expression.Return(label, Expression.Constant(node.Output.Value), typeof(int));
-            }
-
-            return Expression.Return(label, Expression.Constant(-1), typeof(int));
+            return node.Output.HasValue
+                ? Expression.Return(label, Expression.Constant(node.Output.Value), typeof(int))
+                : Expression.Return(label, Expression.Constant(-1), typeof(int));
         }
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Globalization;
 using System.Text;
 
@@ -49,49 +48,37 @@ namespace Jube.Service.Charts.Datasource.Template
         {
             var culture = CultureInfo.CurrentUICulture;
 
-            switch (arities.Keys.FirstOrDefault(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase)))
+            return arities.Keys.FirstOrDefault(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase)) switch
             {
-                case "number":
-                    return TemplateValues.AsFormattable(input) is { } number
-                        ? number.ToString(Digits(arguments, 0, -1) is var places and >= 0 ? "N" + places : "#,0.##",
-                            culture)
-                        : string.Empty;
-                case "percent":
-                    return TemplateValues.AsFormattable(input) is { } fraction
-                        ? fraction.ToString("P" + Math.Max(Digits(arguments, 0, 1), 0), culture)
-                        : string.Empty;
-                case "currency":
-                    return TemplateValues.AsFormattable(input) is { } amount
-                        ? TemplateValues.Display(arguments[0]) + " " + amount.ToString("N2", culture)
-                        : string.Empty;
-                case "date":
-                    return TemplateValues.AsTime(input) is { } day
-                        ? day.ToString("dd MMM yyyy", culture)
-                        : string.Empty;
-                case "dateTime":
-                    return TemplateValues.AsTime(input) is { } moment
-                        ? moment.ToString("dd MMM yyyy HH:mm", culture)
-                        : string.Empty;
-                case "upper":
-                    return TemplateValues.Display(input).ToUpper(culture);
-                case "lower":
-                    return TemplateValues.Display(input).ToLower(culture);
-                case "truncate":
-                    return Truncate(TemplateValues.Display(input), Digits(arguments, 0, 0));
-                case "round":
-                    return TemplateValues.AsFormattable(input) is { } value
-                        ? Math.Round(value, Math.Clamp(Digits(arguments, 0, 0), 0, 10), MidpointRounding.AwayFromZero)
-                        : null;
-                case "default":
-                    return input is null or "" ? arguments[0] : input;
-                case "join":
-                    return input is IEnumerable<object?> items && input is not string
-                        ? string.Join(arguments.Count > 0 ? TemplateValues.Display(arguments[0]) : ", ",
-                            items.Select(TemplateValues.Display))
-                        : TemplateValues.Display(input);
-                default:
-                    return input;
-            }
+                "number" => TemplateValues.AsFormattable(input) is { } number
+                    ? number.ToString(Digits(arguments, 0, -1) is var places and >= 0 ? "N" + places : "#,0.##",
+                        culture)
+                    : string.Empty,
+                "percent" => TemplateValues.AsFormattable(input) is { } fraction
+                    ? fraction.ToString("P" + Math.Max(Digits(arguments, 0, 1), 0), culture)
+                    : string.Empty,
+                "currency" => TemplateValues.AsFormattable(input) is { } amount
+                    ? TemplateValues.Display(arguments[0]) + " " + amount.ToString("N2", culture)
+                    : string.Empty,
+                "date" => TemplateValues.AsTime(input) is { } day
+                    ? day.ToString("dd MMM yyyy", culture)
+                    : string.Empty,
+                "dateTime" => TemplateValues.AsTime(input) is { } moment
+                    ? moment.ToString("dd MMM yyyy HH:mm", culture)
+                    : string.Empty,
+                "upper" => TemplateValues.Display(input).ToUpper(culture),
+                "lower" => TemplateValues.Display(input).ToLower(culture),
+                "truncate" => Truncate(TemplateValues.Display(input), Digits(arguments, 0, 0)),
+                "round" => TemplateValues.AsFormattable(input) is { } value
+                    ? Math.Round(value, Math.Clamp(Digits(arguments, 0, 0), 0, 10), MidpointRounding.AwayFromZero)
+                    : null,
+                "default" => input is null or "" ? arguments[0] : input,
+                "join" => input is not string and IEnumerable<object?> items
+                    ? string.Join(arguments.Count > 0 ? TemplateValues.Display(arguments[0]) : ", ",
+                        items.Select(TemplateValues.Display))
+                    : TemplateValues.Display(input),
+                _ => input
+            };
         }
 
         private static int Digits(IReadOnlyList<object?> arguments, int index, int fallback)

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -24,36 +23,39 @@ namespace Jube.CaseRisk.Journal
         public static IReadOnlyList<CounterpartyProfile> Compute(IReadOnlyList<JournalEvent> events,
             IReadOnlyList<string> fields, string? amountField = null)
         {
-            var profiles = new List<CounterpartyProfile>();
             var end = events.Count == 0 ? DateTime.MinValue : events.Max(e => e.At);
 
-            foreach (var field in fields)
-            {
-                var present = events.Where(e => !string.IsNullOrEmpty(e.Categories.GetValueOrDefault(field))).ToList();
+            return
+            [
+                .. fields
+                    .Select(field => (Field: field,
+                        Present: events.Where(e => !string.IsNullOrEmpty(e.Categories.GetValueOrDefault(field)))
+                            .ToList()))
+                    .Where(item => item.Present.Count > 0)
+                    .Select(item =>
+                    {
+                        var entries = item.Present.GroupBy(e => e.Categories[item.Field], StringComparer.Ordinal)
+                            .Select(group =>
+                            {
+                                var first = group.Min(e => e.At);
+                                double? amount = amountField is null
+                                    ? null
+                                    : group.Where(e => e.Measures.ContainsKey(amountField))
+                                        .Sum(e => e.Measures[amountField]);
 
-                if (present.Count == 0)
-                {
-                    continue;
-                }
+                                return new CounterpartyEntry(group.Key, group.Count(),
+                                    (double)group.Count() / item.Present.Count, amount, first,
+                                    group.Max(e => e.At), first >= end.AddDays(-NewDays));
+                            }).ToList();
 
-                var entries = present.GroupBy(e => e.Categories[field], StringComparer.Ordinal).Select(group =>
-                {
-                    var first = group.Min(e => e.At);
-                    double? amount = amountField is null
-                        ? null
-                        : group.Where(e => e.Measures.ContainsKey(amountField)).Sum(e => e.Measures[amountField]);
-
-                    return new CounterpartyEntry(group.Key, group.Count(), (double)group.Count() / present.Count,
-                        amount, first, group.Max(e => e.At), first >= end.AddDays(-NewDays));
-                }).ToList();
-
-                profiles.Add(new CounterpartyProfile(field, entries.Count,
-                    entries.Sum(entry => entry.Share * entry.Share), entries.Count(entry => entry.New),
-                    entries.OrderByDescending(entry => entry.Count).ThenBy(entry => entry.Value,
-                        StringComparer.Ordinal).Take(Top).ToList()));
-            }
-
-            return profiles;
+                        return new CounterpartyProfile(item.Field, entries.Count,
+                            entries.Sum(entry => entry.Share * entry.Share), entries.Count(entry => entry.New),
+                            [
+                                .. entries.OrderByDescending(entry => entry.Count)
+                                    .ThenBy(entry => entry.Value, StringComparer.Ordinal).Take(Top)
+                            ]);
+                    })
+            ];
         }
     }
 }

@@ -177,7 +177,7 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
             Step("Insert", c => c.Insert(Make()));
             Step("InsertWithIdentity", c => c.InsertWithIdentity(Make()));
             Step("Update", c => c.Update(Make()));
-            Step("SelectAll", c => c.GetTable<T>().Take(1).ToList());
+            Step("SelectAll", c => _ = c.GetTable<T>().Take(1).ToList());
             Step("SelectByKey", KeyedSelect<T>);
             Step("BulkCopy", c => c.BulkCopy([Make()]));
             Step("BulkCopyMultipleRows",
@@ -252,7 +252,7 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                 value);
             var predicate = Expression.Lambda<Func<T, bool>>(body, parameter);
 
-            context.GetTable<T>().Where(predicate).ToList();
+            _ = context.GetTable<T>().Where(predicate).ToList();
         }
     }
 }

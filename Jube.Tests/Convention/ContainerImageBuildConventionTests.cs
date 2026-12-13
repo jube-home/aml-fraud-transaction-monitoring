@@ -28,8 +28,10 @@ namespace Jube.Test.Convention
         private static readonly string[] scannedExtensions = [".cs", ".md", ".markdown", ".yml", ".yaml"];
 
         private static readonly string[] skippedDirectories =
-            ["bin", "obj", "node_modules", "TestResults", "packages", "Accord.Core", "Accord.Genetic",
-                "Accord.MachineLearning", "Accord.Math", "Accord.Math.Core", "Accord.Neuro", "Accord.Statistics"];
+        [
+            "bin", "obj", "node_modules", "TestResults", "packages", "Accord.Core", "Accord.Genetic",
+            "Accord.MachineLearning", "Accord.Math", "Accord.Math.Core", "Accord.Neuro", "Accord.Statistics"
+        ];
 
         private static string SolutionRoot()
         {
@@ -104,26 +106,27 @@ namespace Jube.Test.Convention
 
                 for (var i = 0; i < text.Length; i++)
                 {
-                    if (text[i] == '*' && i + 1 < text.Length && text[i + 1] == '*')
+                    switch (text[i])
                     {
-                        if (i + 2 < text.Length && text[i + 2] == '/')
-                        {
-                            expression.Append("(?:.*/)?");
-                            i += 2;
-                        }
-                        else
-                        {
-                            expression.Append(".*");
-                            i += 1;
-                        }
-                    }
-                    else if (text[i] == '*')
-                    {
-                        expression.Append("[^/]*");
-                    }
-                    else
-                    {
-                        expression.Append(Regex.Escape(text[i].ToString()));
+                        case '*' when i + 1 < text.Length && text[i + 1] == '*':
+                            if (i + 2 < text.Length && text[i + 2] == '/')
+                            {
+                                expression.Append("(?:.*/)?");
+                                i += 2;
+                            }
+                            else
+                            {
+                                expression.Append(".*");
+                                i += 1;
+                            }
+
+                            break;
+                        case '*':
+                            expression.Append("[^/]*");
+                            break;
+                        default:
+                            expression.Append(Regex.Escape(text[i].ToString()));
+                            break;
                     }
                 }
 
@@ -153,7 +156,8 @@ namespace Jube.Test.Convention
         {
             var root = SolutionRoot();
 
-            Ignored(Rules(Path.Combine(root, "Jube.App", "Dockerfile.dockerignore")), "Jube.App/Rag/Corpus/docs/x.md/index.msgpack")
+            Ignored(Rules(Path.Combine(root, "Jube.App", "Dockerfile.dockerignore")),
+                    "Jube.App/Rag/Corpus/docs/x.md/index.msgpack")
                 .Should().BeFalse();
 
             Ignored(Rules(Path.Combine(root, ".dockerignore")), "Jube.App/Rag/Corpus/docs/x.md/index.msgpack")
@@ -178,7 +182,8 @@ namespace Jube.Test.Convention
             dockerfile.Should().Contain("/app/Rag/Corpus/");
             dockerfile.Should().Contain("ARG RagStrictCurrent=false");
             dockerfile.Should().Contain("ARG RagStrictVectors=false");
-            Regex.Count(dockerfile, Regex.Escape("-p:SchemaCheck=$RagStrictCurrent -p:SchemaStrictCurrent=$RagStrictCurrent"))
+            Regex.Count(dockerfile,
+                    Regex.Escape("-p:SchemaCheck=$RagStrictCurrent -p:SchemaStrictCurrent=$RagStrictCurrent"))
                 .Should().Be(2, "both the build and the publish check the schema pages in a strict image build");
             dockerfile.Should().Contain("COPY --exclude=Jube.App/Rag/Corpus . .");
             dockerfile.Should().NotContain("AskJoobyEmbeddingApiKey");

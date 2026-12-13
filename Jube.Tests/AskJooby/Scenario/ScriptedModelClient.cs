@@ -133,7 +133,7 @@ namespace Jube.Test.AskJooby.Scenario
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            var all = string.Join("\n", messages.Select(m => m.Text ?? string.Empty));
+            var all = string.Join("\n", messages.Select(m => m.Text));
             var wrapUp = all.Contains(WrapUpTrigger, StringComparison.Ordinal);
 
             lock (gate)
@@ -153,12 +153,9 @@ namespace Jube.Test.AskJooby.Scenario
                     return HangAsync(cancellationToken);
                 }
 
-                if (fail)
-                {
-                    throw new InvalidOperationException("Scripted utility failure.");
-                }
-
-                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)));
+                return fail
+                    ? throw new InvalidOperationException("Scripted utility failure.")
+                    : Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)));
             }
 
             if (wrapUp && WrapUpHangs)
@@ -213,11 +210,11 @@ namespace Jube.Test.AskJooby.Scenario
 
             var step = rules.FirstOrDefault(r => r.Condition(record)).Step ?? script(index, record);
 
-            while (step is ScriptStep.Gate gate)
+            while (step is ScriptStep.Gate gateStep)
             {
-                await gate.Release.WaitAsync(cancellationToken);
+                await gateStep.Release.WaitAsync(cancellationToken);
 
-                step = gate.Then;
+                step = gateStep.Then;
             }
 
             switch (step)
@@ -237,7 +234,8 @@ namespace Jube.Test.AskJooby.Scenario
 
                     if (arguments.TryGetValue("sql", out var sql) && sql is string text2)
                     {
-                        arguments["sql"] = text2.Replace("{call}", index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        arguments["sql"] = text2.Replace("{call}",
+                            index.ToString(System.Globalization.CultureInfo.InvariantCulture));
                     }
 
                     yield return new ChatResponseUpdate(ChatRole.Assistant,

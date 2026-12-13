@@ -136,7 +136,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPathRole
                 Guid = xpathGuid,
                 CaseWorkflowId = caseWorkflowId,
                 SourceKindId = 6,
-                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, caseWorkflowId, ArchiveKeySeed.NameOf("/Case/Field"), archiveKey: true),
+                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, caseWorkflowId,
+                    ArchiveKeySeed.NameOf("/Case/Field"), archiveKey: true),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
@@ -570,11 +571,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowXPathRole
             var names = tools.Where(t => t.Name.StartsWith("CaseWorkflowXPathRole"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "CaseWorkflowXPathRoleListByCaseWorkflowXPathGuid",
                 "CaseWorkflowXPathRoleCreate",
                 "CaseWorkflowXPathRoleDelete"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

@@ -57,19 +57,24 @@ namespace Jube.Test.App.Wire
                 WireCipher.RequestAssociatedData("POST", "/api/Rows", time, inner));
             var context = new DefaultHttpContext
             {
-                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "t")], "Test"))
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "t")], "Test")),
+                Request =
+                {
+                    Method = "POST",
+                    Path = "/api/Rows",
+                    ContentType = WireMediaType.Encrypted,
+                    ContentLength = contentLength,
+                    Body = new MemoryStream(sealedBody),
+                    Headers =
+                    {
+                        [WireMediaType.KeyHeader] =
+                            Convert.ToBase64String(serverKey.Encrypt(key, RSAEncryptionPadding.OaepSHA256)),
+                        [WireMediaType.TimeHeader] = time,
+                        [WireMediaType.InnerHeader] = inner
+                    }
+                },
+                Response = { Body = new MemoryStream() }
             };
-
-            context.Request.Method = "POST";
-            context.Request.Path = "/api/Rows";
-            context.Request.ContentType = WireMediaType.Encrypted;
-            context.Request.ContentLength = contentLength;
-            context.Request.Body = new MemoryStream(sealedBody);
-            context.Request.Headers[WireMediaType.KeyHeader] =
-                Convert.ToBase64String(serverKey.Encrypt(key, RSAEncryptionPadding.OaepSHA256));
-            context.Request.Headers[WireMediaType.TimeHeader] = time;
-            context.Request.Headers[WireMediaType.InnerHeader] = inner;
-            context.Response.Body = new MemoryStream();
 
             var reached = false;
 
@@ -86,7 +91,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AWellFormedSealedBodyReachesTheEndpointAsync()
         {
-            var length = WireCipher.NonceSize + 4 + WireCipher.TagSize;
+            const int length = WireCipher.NonceSize + 4 + WireCipher.TagSize;
 
             var (status, reached) = await SendAsync(WireMediaType.Json, length, 4);
 
@@ -120,7 +125,7 @@ namespace Jube.Test.App.Wire
         [InlineData("")]
         public async Task AnInnerTypeOutsideJsonAndMessagePackIsRefusedAsync(string inner)
         {
-            var length = WireCipher.NonceSize + 4 + WireCipher.TagSize;
+            const int length = WireCipher.NonceSize + 4 + WireCipher.TagSize;
 
             var (status, reached) = await SendAsync(inner, length, 4);
 

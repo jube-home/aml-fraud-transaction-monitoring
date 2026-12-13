@@ -33,7 +33,7 @@ namespace Jube.Service.Helpers.TextLists
             [Description("True to trim spaces from each value first.")]
             bool trim = true)
         {
-            return Prepare(values, nameof(values), trim).Distinct(Comparer(ignoreCase)).ToArray();
+            return [.. Prepare(values, nameof(values), trim).Distinct(Comparer(ignoreCase))];
         }
 
         [FunctionTool("UnionOfLists")]
@@ -47,8 +47,11 @@ namespace Jube.Service.Helpers.TextLists
             [Description("True to ignore upper and lower case.")]
             bool ignoreCase = false)
         {
-            return Prepare(first, nameof(first), true)
-                .Union(Prepare(second, nameof(second), true), Comparer(ignoreCase)).ToArray();
+            return
+            [
+                .. Prepare(first, nameof(first), true)
+                    .Union(Prepare(second, nameof(second), true), Comparer(ignoreCase))
+            ];
         }
 
         [FunctionTool("IntersectionOfLists")]
@@ -62,8 +65,11 @@ namespace Jube.Service.Helpers.TextLists
             [Description("True to ignore upper and lower case.")]
             bool ignoreCase = false)
         {
-            return Prepare(first, nameof(first), true)
-                .Intersect(Prepare(second, nameof(second), true), Comparer(ignoreCase)).ToArray();
+            return
+            [
+                .. Prepare(first, nameof(first), true)
+                    .Intersect(Prepare(second, nameof(second), true), Comparer(ignoreCase))
+            ];
         }
 
         [FunctionTool("DifferenceOfLists")]
@@ -77,8 +83,11 @@ namespace Jube.Service.Helpers.TextLists
             [Description("True to ignore upper and lower case.")]
             bool ignoreCase = false)
         {
-            return Prepare(first, nameof(first), true)
-                .Except(Prepare(second, nameof(second), true), Comparer(ignoreCase)).ToArray();
+            return
+            [
+                .. Prepare(first, nameof(first), true)
+                    .Except(Prepare(second, nameof(second), true), Comparer(ignoreCase))
+            ];
         }
 
         [FunctionTool("CompareLists")]
@@ -95,10 +104,10 @@ namespace Jube.Service.Helpers.TextLists
             var comparer = Comparer(ignoreCase);
             var a = Prepare(first, nameof(first), true);
             var b = Prepare(second, nameof(second), true);
-            var onlyFirst = a.Except(b, comparer).ToArray();
-            var onlySecond = b.Except(a, comparer).ToArray();
+            string[] onlyFirst = [.. a.Except(b, comparer)];
+            string[] onlySecond = [.. b.Except(a, comparer)];
 
-            return new ListComparison(onlyFirst, onlySecond, a.Intersect(b, comparer).ToArray(),
+            return new ListComparison(onlyFirst, onlySecond, [.. a.Intersect(b, comparer)],
                 onlyFirst.Length == 0 && onlySecond.Length == 0);
         }
 
@@ -131,7 +140,7 @@ namespace Jube.Service.Helpers.TextLists
         {
             var list = FunctionToolInput.List(values, parameterName);
 
-            return trim ? list.Select(v => v.Trim()).ToArray() : list.Select(v => v).ToArray();
+            return trim ? [.. list.Select(v => v.Trim())] : [.. list.Select(v => v)];
         }
 
         private static StringComparer Comparer(bool ignoreCase)

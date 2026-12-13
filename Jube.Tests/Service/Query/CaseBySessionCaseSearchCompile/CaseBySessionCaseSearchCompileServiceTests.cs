@@ -50,8 +50,8 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
     [Collection("Database")]
     public sealed class CaseBySessionCaseSearchCompileServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly string connectionString = Environment.GetEnvironmentVariable("JubeTestConnectionString")
@@ -208,7 +208,8 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
                     CaseWorkflowId = workflowId,
                     Name = "Amount",
                     SourceKindId = 6,
-                    SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf("$.payload.Amount"), archiveKey: true),
+                    SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                        ArchiveKeySeed.NameOf("$.payload.Amount"), archiveKey: true),
                     Active = 1,
                     Locked = 0,
                     Deleted = 0,
@@ -266,16 +267,16 @@ namespace Jube.Test.Service.Query.CaseBySessionCaseSearchCompile
 
             var tokens = new List<object> { caseKeyValue, workflowGuid, ownerUser };
 
-            var whereSql = "from \"Case\",\"CaseWorkflow\",\"EntityAnalysisModel\",\"TenantRegistry\"," +
-                           "\"CaseWorkflowStatus\",\"UserInTenant\"" +
-                           " where \"EntityAnalysisModel\".\"Id\" = \"CaseWorkflow\".\"EntityAnalysisModelId\"" +
-                           " and \"EntityAnalysisModel\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
-                           " and \"UserInTenant\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
-                           " and \"Case\".\"CaseWorkflowGuid\" = \"CaseWorkflow\".\"Guid\"" +
-                           " and \"Case\".\"CaseWorkflowStatusGuid\" = \"CaseWorkflowStatus\".\"Guid\"" +
-                           " and \"Case\".\"CaseKeyValue\" = (@1)" +
-                           " and \"CaseWorkflow\".\"Guid\" = uuid(@2)" +
-                           " and \"UserInTenant\".\"User\" = (@3)";
+            const string whereSql = "from \"Case\",\"CaseWorkflow\",\"EntityAnalysisModel\",\"TenantRegistry\"," +
+                                    "\"CaseWorkflowStatus\",\"UserInTenant\"" +
+                                    " where \"EntityAnalysisModel\".\"Id\" = \"CaseWorkflow\".\"EntityAnalysisModelId\"" +
+                                    " and \"EntityAnalysisModel\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
+                                    " and \"UserInTenant\".\"TenantRegistryId\" = \"TenantRegistry\".\"Id\"" +
+                                    " and \"Case\".\"CaseWorkflowGuid\" = \"CaseWorkflow\".\"Guid\"" +
+                                    " and \"Case\".\"CaseWorkflowStatusGuid\" = \"CaseWorkflowStatus\".\"Guid\"" +
+                                    " and \"Case\".\"CaseKeyValue\" = (@1)" +
+                                    " and \"CaseWorkflow\".\"Guid\" = uuid(@2)" +
+                                    " and \"UserInTenant\".\"User\" = (@3)";
 
             var compiledGuid = Guid.NewGuid();
 

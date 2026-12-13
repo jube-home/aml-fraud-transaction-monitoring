@@ -52,6 +52,7 @@ namespace Jube.Test.AskJooby.Attachments
 
                 for (var length = 8; length < content.Length; length++)
                 {
+                    // ReSharper disable once AccessToModifiedClosure
                     var act = () => AskJoobyImageHeader.TryRead(content.AsSpan(0, length), out _, out _);
 
                     act.Should().NotThrow();

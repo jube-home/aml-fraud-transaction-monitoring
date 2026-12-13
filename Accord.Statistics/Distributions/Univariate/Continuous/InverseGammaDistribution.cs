@@ -115,12 +115,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (shape <= 0)
             {
-                throw new ArgumentOutOfRangeException("shape");
+                throw new ArgumentOutOfRangeException(nameof(shape));
             }
 
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale");
+                throw new ArgumentOutOfRangeException(nameof(scale));
             }
 
             a = shape;

@@ -38,8 +38,11 @@ namespace Jube.Schema.Poco
 
             var tableNames = types.ToDictionary(t => t, TableNameOf);
 
-            return [.. types.Select(t => new PocoTable(t.Name, t.Namespace!, tableNames[t],
-                $"{PocoDirectory}/{t.Name}.cs", Associations(t, tableNames)))];
+            return
+            [
+                .. types.Select(t => new PocoTable(t.Name, t.Namespace!, tableNames[t],
+                    $"{PocoDirectory}/{t.Name}.cs", Associations(t, tableNames)))
+            ];
         }
 
         public static string TableNameOf(Type type)
@@ -56,32 +59,36 @@ namespace Jube.Schema.Poco
 
         private static ImmutableArray<PocoAssociation> Associations(Type type, Dictionary<Type, string> tableNames)
         {
-            var associations = new List<PocoAssociation>();
+            return
+            [
+                .. type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .OrderBy(p => p.MetadataToken)
+                    .Select(property => Association(property, tableNames))
+                    .OfType<PocoAssociation>()
+            ];
+        }
 
-            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                         .OrderBy(p => p.MetadataToken))
+        private static PocoAssociation? Association(PropertyInfo property, Dictionary<Type, string> tableNames)
+        {
+            var association = property.GetCustomAttribute<AssociationAttribute>(true);
+
+            if (association == null)
             {
-                var association = property.GetCustomAttribute<AssociationAttribute>(true);
-
-                if (association == null)
-                {
-                    continue;
-                }
-
-                var propertyType = property.PropertyType;
-                var many = propertyType != typeof(string) && propertyType.IsGenericType &&
-                           propertyType.GetGenericArguments().Length == 1 &&
-                           typeof(System.Collections.IEnumerable).IsAssignableFrom(propertyType);
-
-                var target = many ? propertyType.GetGenericArguments()[0] : propertyType;
-
-                associations.Add(new PocoAssociation(property.Name, target.Name,
-                    tableNames.GetValueOrDefault(target), Keys(association.ThisKey), Keys(association.OtherKey),
-                    many ? AssociationCardinality.ToMany : AssociationCardinality.ToOne, association.CanBeNull,
-                    property.GetCustomAttribute<ColumnAttribute>(true) != null));
+                return null;
             }
 
-            return [.. associations];
+            var propertyType = property.PropertyType;
+
+            var many = propertyType != typeof(string) && propertyType.IsGenericType &&
+                       propertyType.GetGenericArguments().Length == 1 &&
+                       typeof(System.Collections.IEnumerable).IsAssignableFrom(propertyType);
+
+            var target = many ? propertyType.GetGenericArguments()[0] : propertyType;
+
+            return new PocoAssociation(property.Name, target.Name,
+                tableNames.GetValueOrDefault(target), Keys(association.ThisKey), Keys(association.OtherKey),
+                many ? AssociationCardinality.ToMany : AssociationCardinality.ToOne, association.CanBeNull,
+                property.GetCustomAttribute<ColumnAttribute>(true) != null);
         }
 
         private static ImmutableArray<string> Keys(string? keys)

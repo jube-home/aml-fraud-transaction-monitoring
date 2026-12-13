@@ -40,9 +40,14 @@ namespace Jube.Test.Waf
         private static DefaultHttpContext Context(string method, string path, string? contentType, string? body,
             string? queryValue = null)
         {
-            var context = new DefaultHttpContext();
-            context.Request.Method = method;
-            context.Request.Path = path;
+            var context = new DefaultHttpContext
+            {
+                Request =
+                {
+                    Method = method,
+                    Path = path
+                }
+            };
 
             if (queryValue != null)
             {

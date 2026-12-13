@@ -30,9 +30,14 @@ using Newtonsoft.Json;
 namespace Jube.Service.Process
 {
     public sealed class ProcessTaskNotifier(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
-        TimeSpan? idleRelease = null, Func<string, int, Task>? releaseCaseLock = null,
-        ProcessTaskEmailOptions? email = null, ProcessChangeAnnouncer? announcer = null,
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        ILog log,
+        TimeSpan? idleRelease = null,
+        Func<string, int, Task>? releaseCaseLock = null,
+        ProcessTaskEmailOptions? email = null,
+        ProcessChangeAnnouncer? announcer = null,
         ProcessUnconfirmedSweepCursor? unconfirmedCursor = null)
     {
         public const string DedupePrefix = "ptask:";
@@ -74,7 +79,7 @@ namespace Jube.Service.Process
 
         private async Task NoticeOverdueAsync(
             int tenant, ProcessTask task, ProcessInstance row,
-            ProcessDefinitionVersion version, int? caseId, IReadOnlyCollection<string> recipients,
+            int? caseId, IReadOnlyCollection<string> recipients,
             UserNotificationRepository notifications, IReadOnlyDictionary<string, string> names,
             ProcessDueCalculator dueCalculator, ProcessTaskEmailer? emailer,
             TaskPolicy? policy, CancellationToken token)
@@ -139,7 +144,7 @@ namespace Jube.Service.Process
         }
 
         private async Task ReleaseIdleAsync(
-            int tenant, IReadOnlyDictionary<string, ProcessTask> open, ProcessInstanceRepository instances,
+            int tenant, Dictionary<string, ProcessTask> open, ProcessInstanceRepository instances,
             CancellationToken token)
         {
             var claims = new ProcessTaskClaimRepository(dbContext, tenant);
@@ -210,11 +215,12 @@ namespace Jube.Service.Process
             var policy = ProcessTaskPolicies.Of($"version:{version.Id}", version.Content)
                 .GetValueOrDefault(task.TaskDefinitionKey);
 
-            await NoticeOverdueAsync(tenant, task, row, version, caseId, recipients, notifications,
+            await NoticeOverdueAsync(tenant, task, row, caseId, recipients, notifications,
                 processNames, dueCalculator, emailer, policy, token).ConfigureAwait(false);
 
             if (emailer is not null && task.Created is { } taskCreated
-                                    && taskCreated.UtcDateTime > DateTime.UtcNow.AddHours(-ProcessTaskEmailer.MaximumCreatedAgeHours))
+                                    && taskCreated.UtcDateTime >
+                                    DateTime.UtcNow.AddHours(-ProcessTaskEmailer.MaximumCreatedAgeHours))
             {
                 await emailer.SendAsync(ProcessTaskEmailKind.Created, task.Id, task.Name,
                     processNames.GetValueOrDefault(row.DefinitionKey) ?? row.DefinitionKey,
@@ -398,12 +404,14 @@ namespace Jube.Service.Process
                     .SweepAsync(position, token).ConfigureAwait(false);
 
                 unconfirmedCursor?.Record(tenant, swept);
-                await new ProcessInstanceMirror(dbContext, engine, tenant, log, announcer).MirrorAsync(open, groups, token)
+                await new ProcessInstanceMirror(dbContext, engine, tenant, log, announcer)
+                    .MirrorAsync(open, groups, token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                log.Warn($"ProcessTaskNotifier: tenant {tenant} could not have its instances mirrored ({ex.GetType().Name}).");
+                log.Warn(
+                    $"ProcessTaskNotifier: tenant {tenant} could not have its instances mirrored ({ex.GetType().Name}).");
             }
 
             return (notified, resolved);

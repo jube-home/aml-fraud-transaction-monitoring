@@ -31,7 +31,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             int modelId, IReadOnlyList<JournalLane> lanes, IStringLocalizer strings, CancellationToken token,
             string property = "Merge", bool primaryIsCaseKey = false)
         {
-            return ResolveFromAsync(resolver, modelId, lanes, 0, strings, token, property, primaryIsCaseKey);
+            return ResolveFromAsync(resolver, modelId, lanes, 0, strings, property, primaryIsCaseKey, token);
         }
 
         public static async Task<JournalLaneSet> ResolveWithPayloadScanAsync(ArchiveKeyFieldResolver resolver,
@@ -44,14 +44,14 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             if (scan is null)
             {
-                var predicates = await ResolveFromAsync(resolver, modelId, lanes, 0, strings, token, property,
-                    primaryIsCaseKey).ConfigureAwait(false);
+                var predicates = await ResolveFromAsync(resolver, modelId, lanes, 0, strings, property,
+                    primaryIsCaseKey, token).ConfigureAwait(false);
 
                 return new JournalLaneSet(predicates[0], null, [.. predicates.Skip(1)]);
             }
 
-            var merges = await ResolveFromAsync(resolver, modelId, lanes, 1, strings, token, property,
-                primaryIsCaseKey).ConfigureAwait(false);
+            var merges = await ResolveFromAsync(resolver, modelId, lanes, 1, strings, property,
+                primaryIsCaseKey, token).ConfigureAwait(false);
 
             return new JournalLaneSet(null, scan, merges);
         }
@@ -72,7 +72,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private static async Task<IReadOnlyList<ArchiveKeyPredicate>> ResolveFromAsync(
             ArchiveKeyFieldResolver resolver, int modelId, IReadOnlyList<JournalLane> lanes, int first,
-            IStringLocalizer strings, CancellationToken token, string property, bool primaryIsCaseKey)
+            IStringLocalizer strings, string property, bool primaryIsCaseKey, CancellationToken token)
         {
             var predicates = new List<ArchiveKeyPredicate>();
             var failures = new List<ValidationFailure>();

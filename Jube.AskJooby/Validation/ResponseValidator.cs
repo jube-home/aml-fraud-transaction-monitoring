@@ -16,23 +16,26 @@ using Jube.AskJooby.Validation.Models;
 
 namespace Jube.AskJooby.Validation
 {
-    public static class ResponseValidator
+    public static partial class ResponseValidator
     {
-        private static readonly Regex statusPattern =
-            new(@"^\s*STATUS:\s*(PASSED|FAILED)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*STATUS:\s*(PASSED|FAILED)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex StatusPattern();
 
-        private static readonly Regex reasonPattern =
-            new(@"REASON:\s*(.*?)(?:\r?\n(?:KIND|ADDRESSES|UNADDRESSED):|$)",
-                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        [GeneratedRegex(@"REASON:\s*(.*?)(?:\r?\n(?:KIND|ADDRESSES|UNADDRESSED):|$)",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+        private static partial Regex ReasonPattern();
 
-        private static readonly Regex kindPattern =
-            new(@"^\s*KIND:\s*(OMISSION|ERROR)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*KIND:\s*(OMISSION|ERROR)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex KindPattern();
 
-        private static readonly Regex addressesPattern =
-            new(@"^\s*ADDRESSES:\s*(YES|PARTIAL|NO)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*ADDRESSES:\s*(YES|PARTIAL|NO)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex AddressesPattern();
 
-        private static readonly Regex unaddressedPattern =
-            new(@"^\s*UNADDRESSED:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*UNADDRESSED:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex UnaddressedPattern();
+
+        [GeneratedRegex(@"\d+")]
+        private static partial Regex NumberPattern();
 
         public static string BuildTask(
             string question, string docs, string reply, string toolEvidence = "", string systemContext = "",
@@ -122,7 +125,8 @@ namespace Jube.AskJooby.Validation
         {
             var plan = string.IsNullOrWhiteSpace(planSteps)
                 ? string.Empty
-                : "The plan the answering agent wrote for this question, with its steps numbered:\n" + planSteps.Trim() +
+                : "The plan the answering agent wrote for this question, with its steps numbered:\n" +
+                  planSteps.Trim() +
                   "\n\n";
 
             return "Separately from checking the specifics, judge whether the reply addresses what the question " +
@@ -135,17 +139,18 @@ namespace Jube.AskJooby.Validation
 
         private static string OnTaskFormat(string planSteps)
         {
-            return "ADDRESSES: [YES, PARTIAL or NO -- always give this line, whether the specifics passed or failed.]\n" +
-                   (string.IsNullOrWhiteSpace(planSteps)
-                       ? string.Empty
-                       : "UNADDRESSED: [Only if ADDRESSES is PARTIAL or NO -- the numbers of the plan steps the " +
-                         "reply does not address, separated by commas. Otherwise leave blank.]\n");
+            return
+                "ADDRESSES: [YES, PARTIAL or NO -- always give this line, whether the specifics passed or failed.]\n" +
+                (string.IsNullOrWhiteSpace(planSteps)
+                    ? string.Empty
+                    : "UNADDRESSED: [Only if ADDRESSES is PARTIAL or NO -- the numbers of the plan steps the " +
+                      "reply does not address, separated by commas. Otherwise leave blank.]\n");
         }
 
         public static ValidationResult ParseResult(string modelOutput)
         {
             var text = modelOutput.Trim();
-            var statusMatch = statusPattern.Match(text);
+            var statusMatch = StatusPattern().Match(text);
             var addresses = ParseAddresses(text);
             var unaddressed = ParseUnaddressed(text);
 
@@ -155,10 +160,10 @@ namespace Jube.AskJooby.Validation
                 return new ValidationResult(true, null, null, addresses, unaddressed);
             }
 
-            var reasonMatch = reasonPattern.Match(text);
+            var reasonMatch = ReasonPattern().Match(text);
             var feedback = reasonMatch.Success ? reasonMatch.Groups[1].Value.Trim() : text;
 
-            var kindMatch = kindPattern.Match(text);
+            var kindMatch = KindPattern().Match(text);
 
             var failureKind = kindMatch.Success &&
                               kindMatch.Groups[1].Value.Equals("OMISSION", StringComparison.OrdinalIgnoreCase)
@@ -171,7 +176,7 @@ namespace Jube.AskJooby.Validation
 
         private static AskAddressed ParseAddresses(string text)
         {
-            var match = addressesPattern.Match(text);
+            var match = AddressesPattern().Match(text);
 
             if (!match.Success)
             {
@@ -188,14 +193,14 @@ namespace Jube.AskJooby.Validation
 
         private static List<int>? ParseUnaddressed(string text)
         {
-            var match = unaddressedPattern.Match(text);
+            var match = UnaddressedPattern().Match(text);
 
             if (!match.Success)
             {
                 return null;
             }
 
-            var numbers = Regex.Matches(match.Groups[1].Value, @"\d+")
+            var numbers = NumberPattern().Matches(match.Groups[1].Value)
                 .Select(m => int.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture))
                 .Distinct()
                 .ToList();

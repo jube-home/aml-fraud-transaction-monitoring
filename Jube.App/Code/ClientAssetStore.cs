@@ -28,7 +28,10 @@ using StackExchange.Redis;
 
 namespace Jube.App.Code
 {
-    public sealed class ClientAssetStore(CacheService cacheService, IWebHostEnvironment webHostEnvironment, ILog log)
+    public sealed partial class ClientAssetStore(
+        CacheService cacheService,
+        IWebHostEnvironment webHostEnvironment,
+        ILog log)
     {
         public const string BuildCookieName = "jube-build";
 
@@ -41,22 +44,18 @@ namespace Jube.App.Code
         private const int RetainedBuilds = 2;
         private static readonly TimeSpan retirementDelay = TimeSpan.FromSeconds(1);
 
-        private static readonly Regex safePath = new("^[A-Za-z0-9._/-]+$", RegexOptions.Compiled);
-        private static readonly Regex buildIdShape = new("^[0-9]{1,20}$", RegexOptions.Compiled);
-        private static readonly Regex hashed = new(@"-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$", RegexOptions.Compiled);
-
         private static readonly string[] unpublished = ["index.html", ClientBuildId.FileName, "sw.js"];
 
         private readonly ConcurrentDictionary<string, byte[]> local = new();
 
         public static bool IsBuildId(string value)
         {
-            return value != null && buildIdShape.IsMatch(value);
+            return value != null && BuildIdShape().IsMatch(value);
         }
 
         public static bool IsHashedName(string path)
         {
-            return hashed.IsMatch(path);
+            return Hashed().IsMatch(path);
         }
 
         public async Task PublishAsync()
@@ -75,7 +74,7 @@ namespace Jube.App.Code
 
             foreach (var (path, file) in Enumerate(webRoot, string.Empty))
             {
-                if (unpublished.Contains(path, StringComparer.OrdinalIgnoreCase) || !safePath.IsMatch(path))
+                if (unpublished.Contains(path, StringComparer.OrdinalIgnoreCase) || !SafePath().IsMatch(path))
                 {
                     continue;
                 }
@@ -97,13 +96,14 @@ namespace Jube.App.Code
                 manifest.Add(new HashEntry(path, hash));
             }
 
-            database.HashSet(ManifestPrefix + buildId, manifest.ToArray());
+            database.HashSet(ManifestPrefix + buildId, [.. manifest]);
 
             await database.StringSetAsync(TargetKey, buildId).ConfigureAwait(false);
 
             if (log.IsInfoEnabled)
             {
-                log.Info($"Client assets: build {buildId} published {manifest.Count} file(s), {stored} new blob(s), and is now the target.");
+                log.Info(
+                    $"Client assets: build {buildId} published {manifest.Count} file(s), {stored} new blob(s), and is now the target.");
             }
 
             await RetireOlderBuildsAsync(database, buildId).ConfigureAwait(false);
@@ -157,7 +157,7 @@ namespace Jube.App.Code
 
                     if (paths.Count > 0)
                     {
-                        await database.HashDeleteAsync(ManifestPrefix + build.BuildId, paths.ToArray())
+                        await database.HashDeleteAsync(ManifestPrefix + build.BuildId, [.. paths])
                             .ConfigureAwait(false);
                     }
 
@@ -165,7 +165,8 @@ namespace Jube.App.Code
 
                     if (log.IsInfoEnabled)
                     {
-                        log.Info($"Client assets: build {build.BuildId} was retired, only the newest {RetainedBuilds} builds are kept.");
+                        log.Info(
+                            $"Client assets: build {build.BuildId} was retired, only the newest {RetainedBuilds} builds are kept.");
                     }
                 }
             }
@@ -232,7 +233,7 @@ namespace Jube.App.Code
 
         public async Task<byte[]> TryGetAsync(string buildId, string path)
         {
-            if (!IsBuildId(buildId) || !safePath.IsMatch(path))
+            if (!IsBuildId(buildId) || !SafePath().IsMatch(path))
             {
                 return null;
             }
@@ -301,5 +302,14 @@ namespace Jube.App.Code
                 }
             }
         }
+
+        [GeneratedRegex("^[A-Za-z0-9._/-]+$")]
+        private static partial Regex SafePath();
+
+        [GeneratedRegex("^[0-9]{1,20}$")]
+        private static partial Regex BuildIdShape();
+
+        [GeneratedRegex(@"-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$")]
+        private static partial Regex Hashed();
     }
 }

@@ -24,7 +24,7 @@ using PgSqlParser;
 
 namespace Jube.Data.Reporting
 {
-    public static class PostgresSqlValidator
+    public static partial class PostgresSqlValidator
     {
         private const int MaximumSqlLength = 65536;
         private const int MaximumNestingDepth = 64;
@@ -40,7 +40,8 @@ namespace Jube.Data.Reporting
             new(@"\b(?:union|intersect|except)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase,
                 TimeSpan.FromSeconds(1));
 
-        private static readonly Regex positionalParameterPattern = new(@"\$\d+", RegexOptions.Compiled);
+        [GeneratedRegex(@"\$\d+")]
+        private static partial Regex PositionalParameterPattern();
 
         private static readonly string[] deniedFunctionPrefixes =
         [
@@ -92,9 +93,11 @@ namespace Jube.Data.Reporting
             "ExhaustiveInstanceJsonRow", "ExhaustiveInstanceDatasetUpload", "ExhaustiveInstanceDatasetUploadFile",
             "PreservationOperation", "PreservationPackage", "PreservationPackageChunk",
             "ApplicationLogEntry", "AskJoobyAgentGuardRejection", "AskJoobyAgentGuardRule",
-            "AskJoobySetting", "AskJoobySettingVersion", "AskJoobyPromptAddition", "AskJoobyPromptAdditionVersion", "AskJoobyTurnEvent", "AskJoobyTurnCommand", "AskJoobySeedProvenance", "SeedProvenance",
+            "AskJoobySetting", "AskJoobySettingVersion", "AskJoobyPromptAddition", "AskJoobyPromptAdditionVersion",
+            "AskJoobyTurnEvent", "AskJoobyTurnCommand", "AskJoobySeedProvenance", "SeedProvenance",
             "ProcessDefinition", "ProcessDefinitionVersion", "ProcessHook", "ProcessOutbox", "ProcessInstance",
-            "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskEmail", "ProcessTaskClaim", "ProcessEmission", "ProcessDecisionLog", "CaseDecisionRequest", "ProcessBinding",
+            "ProcessStepLedger", "ProcessTaskCompletion", "ProcessTaskEmail", "ProcessTaskClaim", "ProcessEmission",
+            "ProcessDecisionLog", "CaseDecisionRequest", "ProcessBinding",
             "ProcessOffer", "WorkingCalendar", "WorkingCalendarDay", "WorkingCalendarHoliday",
             "CacheAbstraction", "CachePayload", "CachePayloadLatest",
             "CachePayloadLatestRemovalBatch", "CachePayloadLatestRemovalBatchEntry",
@@ -105,10 +108,12 @@ namespace Jube.Data.Reporting
             "CacheSetHash_3", "CacheTtlCounter", "CacheTtlCounterEntry",
             "CacheTtlCounterEntryRemovalBatch", "CacheTtlCounterEntryRemovalBatchEntry",
             "CacheTtlCounterEntryRemovalBatchResponseTime",
-            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter", "RespMessageQueuePerformanceCounter",
+            "BackgroundJobPerformanceCounter", "BackgroundQueuePerformanceCounter",
+            "RespMessageQueuePerformanceCounter",
             "DynamicSqlPerformanceCounter",
             "CaptureQueueHealth", "CaseCreationStagePerformanceCounter", "CaseExecutionLog",
-            "CaseSearchFilter", "CaseRiskAssessment", "CaseView", "CaseStatusTransition", "UserNotification", "UserPreference",
+            "CaseSearchFilter", "CaseRiskAssessment", "CaseView", "CaseStatusTransition", "UserNotification",
+            "UserPreference",
             "CaseServiceLevelBreach", "SanctionExemption", "SanctionRescreenRun", "SanctionRescreenHit", "CaseLink",
             "CaseSimilarityComponent", "CaseSimilarityComponentFrequency",
             "CaseAgentRun", "CaseQaReview", "CaseAnalystAssessment", "GraphEntityMatch", "TransactionInboundQueue",
@@ -116,8 +121,10 @@ namespace Jube.Data.Reporting
             "ErasureRequest", "EntityRiskRatingRequest", "ModelGovernanceRecord", "ModelDriftObservation",
             "CaseAgentReplay",
             "CaseAgentReplayResult", "CaseAgentReplayResultNote", "EntityRiskRating",
-            "AskJoobyModelProfile", "AskJoobyBenchmarkInstance", "AskJoobyBenchmarkProbeResult", "AskJoobyBenchmarkAskResult",
-            "FirstResponderInstance", "FirstResponderResult", "FirstResponderThreshold", "FirstResponderThresholdVersion",
+            "AskJoobyModelProfile", "AskJoobyBenchmarkInstance", "AskJoobyBenchmarkProbeResult",
+            "AskJoobyBenchmarkAskResult",
+            "FirstResponderInstance", "FirstResponderResult", "FirstResponderThreshold",
+            "FirstResponderThresholdVersion",
             "EnvironmentSetting", "EnvironmentSettingVersion",
             "PlatformHold", "PlatformHoldVersion", "PlatformHoldNode", "RespMessageQueueDeadLetter",
             "SanctionEntryImportFile",
@@ -133,9 +140,11 @@ namespace Jube.Data.Reporting
             "CaseWorkflowChecklist", "CaseWorkflowChecklistVersion", "CaseWorkflowChecklistItem",
             "CaseWorkflowChecklistItemVersion", "CaseChecklistEvent", "CaseChecklistOverride", "CaseChecklistItem",
             "ArchiveKeyReindex", "RagHash", "EntityAnalysisModelSvirfd", "DefaultProvision", "DefaultProcessDefinition",
-            "DefaultVisualisationRegistry", "DefaultVisualisationRegistryParameter", "DefaultVisualisationRegistryDatasource",
+            "DefaultVisualisationRegistry", "DefaultVisualisationRegistryParameter",
+            "DefaultVisualisationRegistryDatasource",
             "DefaultVisualisationRegistryDatasourceSeries",
-            "DefaultRoleRegistry", "DefaultRoleRegistryPermission", "DefaultWorkingCalendar", "DefaultWorkingCalendarDay",
+            "DefaultRoleRegistry", "DefaultRoleRegistryPermission", "DefaultWorkingCalendar",
+            "DefaultWorkingCalendarDay",
             "EntityAnalysisModelSvirfdVersion",
             "ContainerLogEntry", "DockerContainerMetric", "DockerEvent",
             "DockerHostMetric", "DotNetRuntimeMetric", "EntityAnalysisAsynchronousQueueBalance",
@@ -223,7 +232,7 @@ namespace Jube.Data.Reporting
         public static string RewriteTableReferencesPreservingNamedParameters(string sql,
             IReadOnlyDictionary<string, string> allowedTables)
         {
-            if (!string.IsNullOrEmpty(sql) && positionalParameterPattern.IsMatch(sql))
+            if (!string.IsNullOrEmpty(sql) && PositionalParameterPattern().IsMatch(sql))
             {
                 throw new InvalidOperationException(
                     "Positional parameters are not permitted in the SQL statement; use named parameters.");

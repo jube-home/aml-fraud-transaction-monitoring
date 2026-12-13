@@ -53,7 +53,9 @@ namespace Jube.RegulatoryReport
 
                 node = segment.Index is { } index
                     ? node is JsonArray array && index >= 0 && index < array.Count ? array[index] : null
-                    : node is JsonObject obj && obj.TryGetPropertyValue(segment.Name!, out var child) ? child : null;
+                    : node is JsonObject obj && obj.TryGetPropertyValue(segment.Name!, out var child)
+                        ? child
+                        : null;
             }
 
             return node;
@@ -98,16 +100,16 @@ namespace Jube.RegulatoryReport
             {
                 var bracket = part.IndexOf('[');
 
-                if (bracket < 0)
+                switch (bracket)
                 {
-                    yield return (part, null);
+                    case < 0:
+                        yield return (part, null);
 
-                    continue;
-                }
+                        continue;
+                    case > 0:
+                        yield return (part[..bracket], null);
 
-                if (bracket > 0)
-                {
-                    yield return (part[..bracket], null);
+                        break;
                 }
 
                 var rest = part[bracket..];

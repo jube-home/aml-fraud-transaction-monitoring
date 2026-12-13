@@ -110,6 +110,9 @@ namespace Jube.Test.Rag
             using var source = new CancellationTokenSource();
             source.Cancel();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ChunkExtractor.Extract(tree.Root, new ChunkingOptions(), source.Token);
 
             act.Should().Throw<OperationCanceledException>();

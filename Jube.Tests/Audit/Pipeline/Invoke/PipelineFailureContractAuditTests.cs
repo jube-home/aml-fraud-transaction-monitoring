@@ -65,7 +65,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
             using (new AssertionScope())
             {
                 failed.EntityAnalysisModelInstanceEntryPayload.ResponseBody.Should().BeNullOrEmpty();
-                log.Entries.Should().ContainSingle(e => e.Level == "ERROR" && e.Message.Contains("NullReferenceException"));
+                log.Entries.Should()
+                    .ContainSingle(e => e.Level == "ERROR" && e.Message.Contains("NullReferenceException"));
             }
 
             model.ConcurrentQueues.PersistToDatabaseAsync = TestRespMessageQueues.Archive();
@@ -146,9 +147,8 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         {
             var cancel = true;
             var model = AuditPipelineModel.Create((_, _, _, _, _) =>
-            {
-                return cancel ? throw new OperationCanceledException() : true;
-            }, TestLog.NoOp, out _, idempotent);
+                // ReSharper disable once AccessToModifiedClosure
+                cancel ? throw new OperationCanceledException() : true, TestLog.NoOp, out _, idempotent);
             AuditPipelineModel.Publish(model);
 
             var act = () => InvokeAsync(model);

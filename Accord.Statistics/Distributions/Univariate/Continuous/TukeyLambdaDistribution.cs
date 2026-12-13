@@ -159,8 +159,8 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                var lower = 1e-15;
-                var upper = 1.0 - 1e-15;
+                const double lower = 1e-15;
+                const double upper = 1.0 - 1e-15;
 
                 return NonAdaptiveGaussKronrod
                     .Integrate(LogQuantileDensityFunction, lower, upper);
@@ -201,15 +201,9 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </value>
         public override DoubleRange Support
         {
-            get
-            {
-                if (Lambda > 0)
-                {
-                    return new DoubleRange(-1 / Lambda, 1 / Lambda);
-                }
-
-                return new DoubleRange(double.NegativeInfinity, double.PositiveInfinity);
-            }
+            get => Lambda > 0
+                ? new DoubleRange(-1 / Lambda, 1 / Lambda)
+                : new DoubleRange(double.NegativeInfinity, double.PositiveInfinity);
             set { } //Not Implemented.
         }
 
@@ -336,7 +330,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void initialize(double lambda)
         {
-            this.Lambda = lambda;
+            Lambda = lambda;
         }
     }
 }

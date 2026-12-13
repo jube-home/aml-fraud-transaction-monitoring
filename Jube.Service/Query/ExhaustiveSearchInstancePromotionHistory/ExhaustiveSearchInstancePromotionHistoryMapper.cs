@@ -37,7 +37,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstancePromotionHistory
         public static List<ExhaustiveSearchInstancePromotionHistoryDto> ToDto(
             IEnumerable<GetExhaustiveSearchInstancePromotionHistoryQueryDto> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

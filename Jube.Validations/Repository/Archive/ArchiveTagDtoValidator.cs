@@ -36,7 +36,7 @@ namespace Jube.Validations.Repository.Archive
                 .WithErrorCode("TagNotNull");
 
             RuleFor(p => p.Tag)
-                .Must(t => t == null || t.Length <= MaxTagCount)
+                .Must(t => t is null or { Length: <= MaxTagCount })
                 .WithMessage(_ => string.Format(localiser[ArchiveResources.TagCountMax], MaxTagCount))
                 .WithErrorCode("TagCountMaximum");
 

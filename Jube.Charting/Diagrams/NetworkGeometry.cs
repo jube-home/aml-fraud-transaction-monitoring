@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Charting.Diagrams.Models;
 using Jube.Charting.Svg;
 
@@ -90,11 +91,13 @@ namespace Jube.Charting.Diagrams
 
             foreach (var (from, to) in edges)
             {
-                if (from != to)
+                if (from == to)
                 {
-                    sets[from].Add(to);
-                    sets[to].Add(from);
+                    continue;
                 }
+
+                sets[from].Add(to);
+                sets[to].Add(from);
             }
 
             return [.. sets.Select(s => s.ToList())];
@@ -121,13 +124,10 @@ namespace Jube.Charting.Diagrams
                         continue;
                     }
 
-                    foreach (var v in adjacency[u])
+                    foreach (var v in adjacency[u].Where(w => d[w] < 0))
                     {
-                        if (d[v] < 0)
-                        {
-                            d[v] = d[u] + 1;
-                            queue.Enqueue(v);
-                        }
+                        d[v] = d[u] + 1;
+                        queue.Enqueue(v);
                     }
                 }
 
@@ -328,7 +328,8 @@ namespace Jube.Charting.Diagrams
 
             var c1 = (X: start.X + 2.0 / 3 * (mx - start.X), Y: start.Y + 2.0 / 3 * (my - start.Y));
             var c2 = (X: end.X + 2.0 / 3 * (mx - end.X), Y: end.Y + 2.0 / 3 * (my - end.Y));
-            var curved = new PathBuilder().Move(start.X, start.Y).Cubic(c1.X, c1.Y, c2.X, c2.Y, end.X, end.Y).ToString();
+            var curved = new PathBuilder().Move(start.X, start.Y).Cubic(c1.X, c1.Y, c2.X, c2.Y, end.X, end.Y)
+                .ToString();
             var mid = NetworkRenderer.Bezier(start.X, start.Y, c1.X, c1.Y, c2.X, c2.Y, end.X, end.Y, 0.5);
             var tx = end.X - c2.X;
             var ty = end.Y - c2.Y;
@@ -347,11 +348,6 @@ namespace Jube.Charting.Diagrams
                 : Math.Atan2(node.Y - cy, node.X - cx);
             var r = Math.Max(node.Width, node.Height) / 2;
 
-            (double X, double Y) On(double a, double d)
-            {
-                return (node.X + d * Math.Cos(outward + a), node.Y + d * Math.Sin(outward + a));
-            }
-
             var p0 = On(-0.5, r);
             var p1 = On(0.5, r);
             var c1 = On(-0.62, r + 40);
@@ -364,6 +360,11 @@ namespace Jube.Charting.Diagrams
 
             return new PlacedGraphEdge(k, node.Index, node.Index, path, label.X, label.Y + 3, p1.X, p1.Y, dir.X / len,
                 dir.Y / len, true, false, [p0, mid, p1]);
+
+            (double X, double Y) On(double a, double d)
+            {
+                return (node.X + d * Math.Cos(outward + a), node.Y + d * Math.Sin(outward + a));
+            }
         }
 
         public static (double X, double Y) Toward((double X, double Y) centre, double radius, (double X, double Y) to)
@@ -372,12 +373,7 @@ namespace Jube.Charting.Diagrams
             var dy = to.Y - centre.Y;
             var length = Math.Sqrt(dx * dx + dy * dy);
 
-            if (length < 1e-9)
-            {
-                return centre;
-            }
-
-            return (centre.X + dx / length * radius, centre.Y + dy / length * radius);
+            return length < 1e-9 ? centre : (centre.X + dx / length * radius, centre.Y + dy / length * radius);
         }
     }
 }

@@ -158,6 +158,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
                 var image = algebra.MatrixVectorMultiply(a, vector).Values;
 
                 NumericsTestSupport.VectorShouldMatch(image,
+                    // ReSharper disable once AccessToModifiedClosure
                     [.. vector.Select(v => v * descending.RealEigenvalues[k])], 1e-9);
 
                 Math.Sqrt(vector.Sum(v => v * v)).Should().BeApproximately(1.0, 1e-9);

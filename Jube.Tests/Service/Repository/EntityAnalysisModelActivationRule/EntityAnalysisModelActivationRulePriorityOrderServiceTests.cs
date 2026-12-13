@@ -61,7 +61,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelActivationRule
 
                 await db.InsertAsync(new Data.Poco.EntityApproval
                 {
-                    TenantRegistryId = tenantId, EntityApprovalKindId = (int)EntityApprovalKind.EntityAnalysisModelActivationRule,
+                    TenantRegistryId = tenantId,
+                    EntityApprovalKindId = (int)EntityApprovalKind.EntityAnalysisModelActivationRule,
                     EntityId = rule.Id, EntityVersion = rule.Version, StateId = (int)EntityApprovalState.Approved,
                     CreatedUser = fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow
                 }).ConfigureAwait(false);
@@ -81,7 +82,8 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelActivationRule
                                                (int)EntityApprovalKind.EntityAnalysisModelActivationRule)
                 .DeleteAsync().ConfigureAwait(false);
             await db.GetTable<EntityAnalysisModelActivationRuleVersion>()
-                .Where(w => ids.Contains(w.EntityAnalysisModelActivationRuleId ?? 0)).DeleteAsync().ConfigureAwait(false);
+                .Where(w => ids.Contains(w.EntityAnalysisModelActivationRuleId ?? 0)).DeleteAsync()
+                .ConfigureAwait(false);
             await db.GetTable<Data.Poco.EntityAnalysisModelActivationRule>().Where(w => ids.Contains(w.Id))
                 .DeleteAsync().ConfigureAwait(false);
         }
@@ -90,9 +92,12 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelActivationRule
         {
             await using var db = fx.GetDbContext();
 
-            return (await new EntityAnalysisModelActivationRuleRepository(db, fx.Seed.UserWithPermission)
+            return
+            [
+                .. (await new EntityAnalysisModelActivationRuleRepository(db, fx.Seed.UserWithPermission)
                     .GetApprovedByEntityAnalysisModelIdInPriorityOrderAsync(seed.ModelId).ConfigureAwait(false))
-                .Select(s => s.Name).ToList();
+                .Select(s => s.Name)
+            ];
         }
 
         [Fact]
@@ -134,8 +139,12 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelActivationRule
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var suffix = Guid.NewGuid().ToString("N")[..8];
-            var names = new[] { $"{DatabaseFixture.Prefix}C{suffix}", $"{DatabaseFixture.Prefix}B{suffix}", $"{DatabaseFixture.Prefix}A{suffix}" };
-            var ids = await InsertApprovedAsync(fx, seed, names.Select(n => (n, 0d, (byte)0)).ToArray());
+            var names = new[]
+            {
+                $"{DatabaseFixture.Prefix}C{suffix}", $"{DatabaseFixture.Prefix}B{suffix}",
+                $"{DatabaseFixture.Prefix}A{suffix}"
+            };
+            var ids = await InsertApprovedAsync(fx, seed, [.. names.Select(n => (n, 0d, (byte)0))]);
 
             try
             {

@@ -179,16 +179,18 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
             var test = result.TestPredictions;
 
-            double Cost(double threshold)
-            {
-                return BinaryMetrics.Confusion(test.Probabilities, test.Labels, threshold).ExpectedCost(costs);
-            }
-
             var best = Enumerable.Range(1, 99).Select(k => Cost(k / 100d)).Min();
 
             metrics.ExpectedCostAtThreshold!.Value.Should().BeApproximately(Cost(1d / 11d), 1e-12);
             metrics.ExpectedCostAtThreshold.Value.Should().BeLessThan(best * 1.05);
             metrics.ExpectedCostAtThreshold.Value.Should().BeLessThan(Cost(0.5));
+
+            return;
+
+            double Cost(double threshold)
+            {
+                return BinaryMetrics.Confusion(test.Probabilities, test.Labels, threshold).ExpectedCost(costs);
+            }
         }
 
         [Fact]

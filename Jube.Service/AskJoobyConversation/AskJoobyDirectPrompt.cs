@@ -44,7 +44,10 @@ namespace Jube.Service.AskJoobyConversation
 
         private const string Blocked = "The safety guard blocked this request.";
         private const string Withheld = "The safety guard withheld the reply.";
-        private const string OverBudget = "The answer used more than the token budget of one automated turn, so it was discarded.";
+
+        private const string OverBudget =
+            "The answer used more than the token budget of one automated turn, so it was discarded.";
+
         private const string Unanswered = "The language model did not answer.";
 
         public async Task<AskJoobyDirectPromptResult> SendAsync(string prompt, IReadOnlyList<string> values, bool json,
@@ -113,10 +116,10 @@ namespace Jube.Service.AskJoobyConversation
             limit.CancelAfter(TimeSpan.FromSeconds(settings.Int32("AskJoobyAgentIdleTimeoutSeconds")));
 
             var response = await client.GetResponseAsync(
-                [
-                    new ChatMessage(ChatRole.System, InstructionsBuilder.BuildDirect(promptAdditions)),
-                    new ChatMessage(ChatRole.User, prompt)
-                ], Options(json), limit.Token).ConfigureAwait(false);
+            [
+                new ChatMessage(ChatRole.System, InstructionsBuilder.BuildDirect(promptAdditions)),
+                new ChatMessage(ChatRole.User, prompt)
+            ], Options(json), limit.Token).ConfigureAwait(false);
 
             if (OverTurnBudget(response.Usage, response.RawRepresentation))
             {
@@ -173,13 +176,12 @@ namespace Jube.Service.AskJoobyConversation
             {
                 MaxOutputTokens = settings.Int32("AskJoobyMaxOutputTokens"),
                 Temperature = (float?)settings.OptionalReal("AskJoobyTemperature"),
-                ResponseFormat = json ? ChatResponseFormat.Json : null
+                ResponseFormat = json ? ChatResponseFormat.Json : null,
+                RawRepresentationFactory = ThinkingOptions.Factory(
+                    ThinkingDialects.Resolve(settings, "AskJoobyThinkingDialect"),
+                    settings.Flag("AskJoobyEnableThinking"), settings.Int32("AskJoobyThinkingEffort"),
+                    settings.Flag("AskJoobyThinkingDisableExplicitly"))
             };
-
-            options.RawRepresentationFactory = ThinkingOptions.Factory(
-                ThinkingDialects.Resolve(settings, "AskJoobyThinkingDialect"),
-                settings.Flag("AskJoobyEnableThinking"), settings.Int32("AskJoobyThinkingEffort"),
-                settings.Flag("AskJoobyThinkingDisableExplicitly"));
 
             return options;
         }

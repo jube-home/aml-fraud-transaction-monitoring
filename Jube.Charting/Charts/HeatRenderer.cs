@@ -50,13 +50,6 @@ namespace Jube.Charting.Charts
             var prefix = m.Diverging ? "d" : "q";
             var textPrefix = m.Diverging ? "dt" : "qt";
 
-            int Bin(double v)
-            {
-                var t = (v - lo) / (hi - lo);
-
-                return Math.Clamp((int)Math.Floor(t * bins), 0, bins - 1);
-            }
-
             for (var r = 0; r < nr; r++)
             {
                 canvas.Text(plot.Left - 8, plot.Top + (r + 0.5) * ch, TextMetrics.Truncate(m.Rows[r], rowWidth, 11),
@@ -136,6 +129,13 @@ namespace Jube.Charting.Charts
             }
 
             return canvas.End();
+
+            int Bin(double v)
+            {
+                var t = (v - lo) / (hi - lo);
+
+                return Math.Clamp((int)Math.Floor(t * bins), 0, bins - 1);
+            }
         }
 
         private static void DrawLegendBar(ChartCanvas canvas, HeatModel m, Rect plot, int bins, string prefix,

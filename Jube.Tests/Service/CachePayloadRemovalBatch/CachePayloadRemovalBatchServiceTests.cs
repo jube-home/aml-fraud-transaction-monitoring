@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,7 +41,6 @@ namespace Jube.Test.Service.CachePayloadRemovalBatch
                 NullLoggerFactory.Instance);
 
         private readonly List<long> createdIds = [];
-        private readonly List<long> parentIds = [];
 
         public Task InitializeAsync()
         {
@@ -62,7 +59,8 @@ namespace Jube.Test.Service.CachePayloadRemovalBatch
 
         private static Task<CachePayloadRemovalBatchService> BuildServiceAsync(DbContext dbContext, string? userName)
         {
-            return CachePayloadRemovalBatchService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return CachePayloadRemovalBatchService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
@@ -82,7 +80,7 @@ namespace Jube.Test.Service.CachePayloadRemovalBatch
             return id;
         }
 
-        private string Mine => Guid.NewGuid().ToString();
+        private static string Mine => Guid.NewGuid().ToString();
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -110,16 +108,6 @@ namespace Jube.Test.Service.CachePayloadRemovalBatch
             var twinKey = Mine;
             var deletedOnlyKey = Mine;
 
-            async Task ModelAsync(string guid, string name, byte deleted)
-            {
-                await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
-                {
-                    Name = $"{DatabaseFixture.Prefix}{name}{Guid.NewGuid():N}"[..40], Guid = Guid.Parse(guid),
-                    TenantRegistryId = tenantId, Active = 1, Locked = 0, Deleted = deleted, Version = 1,
-                    CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
-                });
-            }
-
             await ModelAsync(twinKey, "Live", 0);
             await ModelAsync(twinKey, "Dead", 1);
             await ModelAsync(deletedOnlyKey, "Gone", 1);
@@ -131,13 +119,27 @@ namespace Jube.Test.Service.CachePayloadRemovalBatch
 
             var twin = (await service.ListAsync(search: twinKey)).Rows;
 
-            twin.Should().ContainSingle(r => r.Id == twinBatch, "a soft-deleted twin sharing the Guid must not double the row");
+            twin.Should().ContainSingle(r => r.Id == twinBatch,
+                "a soft-deleted twin sharing the Guid must not double the row");
             twin.Single().ModelName.Should().Contain("Live");
 
             var gone = (await service.ListAsync(search: deletedOnlyKey)).Rows;
 
             gone.Should().ContainSingle(r => r.Id == deletedOnlyBatch, "a batch whose model was deleted still lists");
             gone.Single().ModelName.Should().BeNull();
+
+            return;
+
+            async Task ModelAsync(string guid, string name, byte deleted)
+            {
+                // ReSharper disable once AccessToDisposedClosure
+                await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModel
+                {
+                    Name = $"{DatabaseFixture.Prefix}{name}{Guid.NewGuid():N}"[..40], Guid = Guid.Parse(guid),
+                    TenantRegistryId = tenantId, Active = 1, Locked = 0, Deleted = deleted, Version = 1,
+                    CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
+                });
+            }
         }
 
         [Fact]
@@ -215,7 +217,8 @@ namespace Jube.Test.Service.CachePayloadRemovalBatch
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

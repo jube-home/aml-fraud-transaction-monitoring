@@ -105,15 +105,16 @@ namespace Jube.Test.Preservation
                         ? sequence.GetGenericArguments()[0]
                         : property.PropertyType;
 
-                    if (element.Namespace == "Jube.Data.Poco" && element.GetCustomAttribute<TableAttribute>() != null)
+                    switch (element.Namespace)
                     {
-                        reachable.Add(element);
-                        queue.Enqueue(element);
-                    }
-                    else if (element.Namespace == "Jube.Preservation.Models"
-                             && element.GetCustomAttribute<MessagePackObjectAttribute>() != null)
-                    {
-                        queue.Enqueue(element);
+                        case "Jube.Data.Poco" when element.GetCustomAttribute<TableAttribute>() != null:
+                            reachable.Add(element);
+                            queue.Enqueue(element);
+                            break;
+                        case "Jube.Preservation.Models"
+                            when element.GetCustomAttribute<MessagePackObjectAttribute>() != null:
+                            queue.Enqueue(element);
+                            break;
                     }
                 }
             }
@@ -186,7 +187,7 @@ namespace Jube.Test.Preservation
 
             carried.Should().BeEquivalentTo(processRoundTripped);
 
-            typeof(Payload).GetProperty(nameof(Payload.Process))!.PropertyType.Should().Be(typeof(ProcessPayload));
+            typeof(Payload).GetProperty(nameof(Payload.Process))!.PropertyType.Should().Be<ProcessPayload>();
 
             PreservationCoverage.Excluded.Keys.Where(w => processRuntime.Contains(w)).Should()
                 .BeEquivalentTo(processRuntime, "instances, the step ledger, the outbox, emissions, task claims, " +
@@ -216,7 +217,10 @@ namespace Jube.Test.Preservation
         {
             return CoveredPocos().Select(s => new object[] { s })
                 .Concat(new[]
-                        { typeof(Payload), typeof(AdvancedAnalyticsPayload), typeof(ProcessPayload), typeof(Wrapper), typeof(EntityPermission) }
+                    {
+                        typeof(Payload), typeof(AdvancedAnalyticsPayload), typeof(ProcessPayload), typeof(Wrapper),
+                        typeof(EntityPermission)
+                    }
                     .Select(s => new object[] { s }));
         }
 
@@ -307,17 +311,17 @@ namespace Jube.Test.Preservation
                     var expected = property.GetValue(row);
                     var actual = property.GetValue(back);
 
-                    if (expected is byte[] expectedBytes)
+                    switch (expected)
                     {
-                        ((byte[])actual!).Should().Equal(expectedBytes);
-                    }
-                    else if (expected is DateTime expectedDate)
-                    {
-                        ((DateTime)actual!).Ticks.Should().Be(expectedDate.Ticks, property.Name);
-                    }
-                    else
-                    {
-                        actual.Should().Be(expected, $"{type.Name}.{property.Name}");
+                        case byte[] expectedBytes:
+                            ((byte[])actual!).Should().Equal(expectedBytes);
+                            break;
+                        case DateTime expectedDate:
+                            ((DateTime)actual!).Ticks.Should().Be(expectedDate.Ticks, property.Name);
+                            break;
+                        default:
+                            actual.Should().Be(expected, $"{type.Name}.{property.Name}");
+                            break;
                     }
                 }
             }

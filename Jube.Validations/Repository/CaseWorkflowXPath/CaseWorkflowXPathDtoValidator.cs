@@ -103,7 +103,7 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
                         dto.SourceMemberId, cancellation) is not null)
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.SourceNotFound])
                 .WithErrorCode("SourceNotFound")
-                .When(w => w.CompositionKindId == 0, ApplyConditionTo.AllValidators);
+                .When(w => w.CompositionKindId == 0);
 
             RuleFor(p => p.BoldLineFormatForeColor)
                 .NotEmpty()
@@ -140,7 +140,8 @@ namespace Jube.Validations.Repository.CaseWorkflowXPath
                 .WithMessage(_ => localiser[CaseWorkflowXPathResources.RegularExpressionInvalid])
                 .WithErrorCode("RegularExpressionInvalid")
                 .When(w => w.ConditionalRegularExpressionFormatting && !string.IsNullOrEmpty(w.RegularExpression)
-                           && w.RegularExpression.Length <= MaxRegularExpressionLength);
+                                                                    && w.RegularExpression.Length <=
+                                                                    MaxRegularExpressionLength);
 
             RuleFor(p => p.ConditionalFormatForeColor)
                 .NotEmpty()

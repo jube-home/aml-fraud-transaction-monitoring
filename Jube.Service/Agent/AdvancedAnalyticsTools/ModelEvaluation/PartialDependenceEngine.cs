@@ -32,6 +32,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var observed = trainRows.Select(r => r[column]).Where(double.IsFinite).OrderBy(v => v).ToArray();
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (observed.Length == 0 || observed[0] == observed[^1])
             {
                 throw new ArgumentException(
@@ -45,7 +46,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var random = new Random(SeededLibrary.Derive(seed, 3131));
             var take = Math.Min(rows.Length, 500);
-            var used = rows.Length <= take ? rows : rows.OrderBy(_ => random.Next()).Take(take).ToArray();
+            var used = rows.Length <= take ? rows : [.. rows.OrderBy(_ => random.Next()).Take(take)];
             var result = new List<PartialDependencePoint>();
             var work = used.Select(r => (double[])r.Clone()).ToArray();
 
@@ -99,10 +100,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Variable = variable,
                 Seed = seed,
                 RowsUsed = used.Length,
-                Points = result.ToArray(),
+                Points = [.. result],
                 Range = range,
                 Shape = shape,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = text
             };
         }

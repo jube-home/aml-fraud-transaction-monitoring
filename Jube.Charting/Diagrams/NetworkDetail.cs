@@ -60,6 +60,9 @@ namespace Jube.Charting.Diagrams
                     return new NetworkPlan(NetworkDetail.Elided, Raised(spec));
                 case NetworkDetail.Density:
                     return new NetworkPlan(NetworkDetail.Density, spec);
+                case NetworkDetail.Auto:
+                default:
+                    break;
             }
 
             var widest = layers.Max(l => l.Nodes.Count);

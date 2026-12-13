@@ -35,13 +35,12 @@ using HookRow = Jube.Data.Poco.ProcessHook;
 
 namespace Jube.Service.Repository.ProcessHook
 {
-    public sealed class ProcessHookService
+    public sealed partial class ProcessHookService
     {
         public const int AdministerPermission = 85;
         public const int MaximumNameCharacters = ProcessHookDtoValidator.MaximumNameCharacters;
 
         private static readonly int[] administerPermissions = [AdministerPermission];
-        private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -110,11 +109,13 @@ namespace Jube.Service.Repository.ProcessHook
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessHookService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessHookService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, auditLog,
                 serviceChangeBus, strings);
         }
 
-        [Description("Lists the platform events a case event can listen to and the variables each event exposes to the process it starts. Read-only.")]
+        [Description(
+            "Lists the platform events a case event can listen to and the variables each event exposes to the process it starts. Read-only.")]
         [ServiceOperation("ProcessHookListEvents", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessEventDto>> ListEventsAsync(CancellationToken token = default)
         {
@@ -127,7 +128,8 @@ namespace Jube.Service.Repository.ProcessHook
                 }).ToList()));
         }
 
-        [Description("Lists the case events: which event starts which process, the variable mapping, whether it is enabled, and its start rate and concurrency caps. Read-only.")]
+        [Description(
+            "Lists the case events: which event starts which process, the variable mapping, whether it is enabled, and its start rate and concurrency caps. Read-only.")]
         [ServiceOperation("ProcessHookList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessHookDto>> ListAsync(CancellationToken token = default)
         {
@@ -141,7 +143,8 @@ namespace Jube.Service.Repository.ProcessHook
             });
         }
 
-        [Description("Lists the approved processes a case event can start or wake: case processes and processes with no type.")]
+        [Description(
+            "Lists the approved processes a case event can start or wake: case processes and processes with no type.")]
         [ServiceOperation("ProcessHookListProcesses", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessBindingProcessDto>> ProcessesAsync(CancellationToken token = default)
         {
@@ -213,7 +216,8 @@ namespace Jube.Service.Repository.ProcessHook
                      "into one that is waiting. The process named must have an approved version. A case workflow is required on create and is fixed afterwards.")]
         [ServiceOperation("ProcessHookSave", OperationKind.Write)]
         public Task<ProcessHookDto> SaveAsync(
-            [Description("The case event: name, event kind, case workflow id (required on create, fixed afterwards), mode (1 starts a new instance, 2 correlates a message), the process definition key, the message name for mode 2, the variable mapping and whether it is enabled. Leave the id empty to create.")]
+            [Description(
+                "The case event: name, event kind, case workflow id (required on create, fixed afterwards), mode (1 starts a new instance, 2 correlates a message), the process definition key, the message name for mode 2, the variable mapping and whether it is enabled. Leave the id empty to create.")]
             ProcessHookDto request,
             CancellationToken token = default)
         {
@@ -304,7 +308,8 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (request.Description is { Length: > ProcessHookDtoValidator.MaximumDescriptionCharacters })
             {
-                throw Invalid("Description", ProcessHookResources.DescriptionMaxLength, "DescriptionMaximumLength", ProcessHookDtoValidator.MaximumDescriptionCharacters);
+                throw Invalid("Description", ProcessHookResources.DescriptionMaxLength, "DescriptionMaximumLength",
+                    ProcessHookDtoValidator.MaximumDescriptionCharacters);
             }
 
             var kind = (ProcessEventKind)request.EventKind;
@@ -320,43 +325,51 @@ namespace Jube.Service.Repository.ProcessHook
             }
 
             if (request.Mode == (int)ProcessHookMode.Correlate
-                && (string.IsNullOrWhiteSpace(request.MessageName) || request.MessageName.Trim().Length > ProcessHookDtoValidator.MaximumMessageNameCharacters))
+                && (string.IsNullOrWhiteSpace(request.MessageName) || request.MessageName.Trim().Length >
+                    ProcessHookDtoValidator.MaximumMessageNameCharacters))
             {
-                throw Invalid("MessageName", ProcessHookResources.MessageNameRequired, "MessageNameLength", ProcessHookDtoValidator.MaximumMessageNameCharacters);
+                throw Invalid("MessageName", ProcessHookResources.MessageNameRequired, "MessageNameLength",
+                    ProcessHookDtoValidator.MaximumMessageNameCharacters);
             }
 
             if (request.MaxStartsPerMinute is < 1 or > ProcessHookDtoValidator.MaximumStartsPerMinute)
             {
-                throw Invalid("MaxStartsPerMinute", ProcessHookResources.MaxStartsPerMinuteRange, "MaxStartsPerMinuteRange", ProcessHookDtoValidator.MaximumStartsPerMinute);
+                throw Invalid("MaxStartsPerMinute", ProcessHookResources.MaxStartsPerMinuteRange,
+                    "MaxStartsPerMinuteRange", ProcessHookDtoValidator.MaximumStartsPerMinute);
             }
 
             if (request.MaxConcurrentInstances is < 1 or > ProcessHookDtoValidator.MaximumConcurrentInstances)
             {
-                throw Invalid("MaxConcurrentInstances", ProcessHookResources.MaxConcurrentInstancesRange, "MaxConcurrentInstancesRange", ProcessHookDtoValidator.MaximumConcurrentInstances);
+                throw Invalid("MaxConcurrentInstances", ProcessHookResources.MaxConcurrentInstancesRange,
+                    "MaxConcurrentInstancesRange", ProcessHookDtoValidator.MaximumConcurrentInstances);
             }
 
             if (request.CompletionPolicy is not (0 or 1))
             {
-                throw Invalid("CompletionPolicy", ProcessHookResources.CompletionPolicyInvalid, "CompletionPolicyInvalid");
+                throw Invalid("CompletionPolicy", ProcessHookResources.CompletionPolicyInvalid,
+                    "CompletionPolicyInvalid");
             }
 
             if (request.CompletionPolicy != 0 && request.Mode != (int)ProcessHookMode.Start)
             {
-                throw Invalid("CompletionPolicy", ProcessHookResources.CompletionPolicyStartOnly, "CompletionPolicyStartOnly");
+                throw Invalid("CompletionPolicy", ProcessHookResources.CompletionPolicyStartOnly,
+                    "CompletionPolicyStartOnly");
             }
 
             var exposed = ProcessEventCatalogue.Variables(kind);
 
             foreach (var (target, source) in request.VariableMapping ?? [])
             {
-                if (!variableName.IsMatch(target) || target.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
+                if (!VariableName().IsMatch(target) || target.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
                 {
-                    throw Invalid("VariableMapping", ProcessHookResources.VariableNameNotAllowed, "VariableNameNotAllowed", target);
+                    throw Invalid("VariableMapping", ProcessHookResources.VariableNameNotAllowed,
+                        "VariableNameNotAllowed", target);
                 }
 
                 if (!exposed.Contains(source, StringComparer.Ordinal))
                 {
-                    throw Invalid("VariableMapping", ProcessHookResources.VariableSourceNotExposed, "VariableSourceNotExposed", source, string.Join(", ", exposed));
+                    throw Invalid("VariableMapping", ProcessHookResources.VariableSourceNotExposed,
+                        "VariableSourceNotExposed", source, string.Join(", ", exposed));
                 }
             }
 
@@ -366,7 +379,8 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (definition is null)
             {
-                throw Invalid("DefinitionKey", ProcessHookResources.DefinitionKeyNotFound, "DefinitionKeyNotFound", request.DefinitionKey ?? string.Empty);
+                throw Invalid("DefinitionKey", ProcessHookResources.DefinitionKeyNotFound, "DefinitionKeyNotFound",
+                    request.DefinitionKey ?? string.Empty);
             }
 
             var place = kind == ProcessEventKind.ActivationRuleMatched
@@ -375,7 +389,8 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (definition.ProcessTypeId is { } type && !ProcessTypeRules.IsOffered(type, place))
             {
-                throw Invalid("DefinitionKey", ProcessHookResources.ProcessTypeMismatch, "ProcessTypeMismatch", definition.DefinitionKey);
+                throw Invalid("DefinitionKey", ProcessHookResources.ProcessTypeMismatch, "ProcessTypeMismatch",
+                    definition.DefinitionKey);
             }
 
             var approved = await new ProcessDefinitionVersionRepository(dbContext, userName)
@@ -383,7 +398,8 @@ namespace Jube.Service.Repository.ProcessHook
 
             if (approved is null)
             {
-                throw new ConflictException(string.Format(strings[ProcessHookResources.DefinitionNotApproved], definition.DefinitionKey));
+                throw new ConflictException(string.Format(strings[ProcessHookResources.DefinitionNotApproved],
+                    definition.DefinitionKey));
             }
         }
 
@@ -408,12 +424,12 @@ namespace Jube.Service.Repository.ProcessHook
 
         private static void Apply(HookRow row, ProcessHookDto request)
         {
-            row.Name = request.Name.Trim();
+            row.Name = request.Name?.Trim() ?? string.Empty;
             row.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
             row.EventKindId = (short)request.EventKind;
             row.ScopeId = request.ScopeId;
             row.ModeId = (short)request.Mode;
-            row.DefinitionKey = request.DefinitionKey.Trim();
+            row.DefinitionKey = request.DefinitionKey?.Trim() ?? string.Empty;
             row.MessageName = request.Mode == (int)ProcessHookMode.Correlate ? request.MessageName!.Trim() : null;
             row.VariableMappingJson = request.VariableMapping is { Count: > 0 }
                 ? Newtonsoft.Json.JsonConvert.SerializeObject(request.VariableMapping)
@@ -553,5 +569,8 @@ namespace Jube.Service.Repository.ProcessHook
                 }
             ]));
         }
+
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$")]
+        private static partial Regex VariableName();
     }
 }

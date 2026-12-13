@@ -206,13 +206,10 @@ namespace Accord.MachineLearning
         {
             if (k <= 0)
             {
-                throw new ArgumentOutOfRangeException("k");
+                throw new ArgumentOutOfRangeException(nameof(k));
             }
 
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
             Tolerance = 1e-5;
             ComputeCovariances = true;
@@ -319,25 +316,19 @@ namespace Accord.MachineLearning
         public virtual KMeansClusterCollection Learn(double[][] x, double[] weights = null)
         {
             // Initial argument checking
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length < K)
             {
                 throw new ArgumentException(
-                    "Not enough points. There should be more points than the number K of clusters.", "x");
+                    "Not enough points. There should be more points than the number K of clusters.", nameof(x));
             }
 
-            if (weights == null)
-            {
-                weights = Vector.Ones(x.Length);
-            }
+            weights ??= Vector.Ones(x.Length);
 
             if (x.Length != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "Data weights vector must be the same length as data samples.");
             }
 
@@ -345,15 +336,15 @@ namespace Accord.MachineLearning
             if (weightSum <= 0)
             {
                 throw new ArgumentException(
-                    "Not enough points. There should be more points than the number K of clusters.", "x");
+                    "Not enough points. There should be more points than the number K of clusters.", nameof(x));
             }
 
             var cols = x[0].Length;
-            for (var i = 0; i < x.Length; i++)
+            foreach (var point in x)
             {
-                if (x[i].Length != cols)
+                if (point.Length != cols)
                 {
-                    throw new DimensionMismatchException("x",
+                    throw new DimensionMismatchException(nameof(x),
                         "The points matrix should be rectangular. The vector at position {} has a different length than previous ones.");
                 }
             }
@@ -510,9 +501,9 @@ namespace Accord.MachineLearning
             while (!shouldStop) // Main loop
             {
                 Array.Clear(count, 0, count.Length);
-                for (var i = 0; i < newCentroids.Length; i++)
+                foreach (var newCentroid in newCentroids)
                 {
-                    Array.Clear(newCentroids[i], 0, newCentroids[i].Length);
+                    Array.Clear(newCentroid, 0, newCentroid.Length);
                 }
 
                 // First we will accumulate the data points

@@ -65,28 +65,32 @@ namespace Jube.Service.Query.CaseTriage
                     return null;
                 }
 
-                var evidence = new List<string>();
-
-                if (root.TryGetProperty("evidence", out var items) && items.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (var item in items.EnumerateArray().Take(MaximumEvidence))
-                    {
-                        var citation = item.ValueKind == JsonValueKind.String ? item.GetString()?.Trim() : null;
-
-                        if (!string.IsNullOrEmpty(citation))
-                        {
-                            evidence.Add(citation.Length > MaximumCitation ? citation[..MaximumCitation] : citation);
-                        }
-                    }
-                }
-
                 return new CaseTriageAnswer(outcomeId.Value,
-                    rationale.Length > MaximumRationale ? rationale[..MaximumRationale] : rationale, evidence);
+                    rationale.Length > MaximumRationale ? rationale[..MaximumRationale] : rationale,
+                    EvidenceFrom(root));
             }
             catch (JsonException)
             {
                 return null;
             }
+        }
+
+        private static List<string> EvidenceFrom(JsonElement root)
+        {
+            if (!root.TryGetProperty("evidence", out var items) || items.ValueKind != JsonValueKind.Array)
+            {
+                return [];
+            }
+
+            return
+            [
+                .. items.EnumerateArray()
+                    .Take(MaximumEvidence)
+                    .Select(item => item.ValueKind == JsonValueKind.String ? item.GetString()?.Trim() : null)
+                    .OfType<string>()
+                    .Where(citation => citation.Length > 0)
+                    .Select(citation => citation.Length > MaximumCitation ? citation[..MaximumCitation] : citation)
+            ];
         }
     }
 }

@@ -191,9 +191,9 @@ namespace Accord.Statistics.Models.Fields.Learning
 
                 // Compute the marginal likelihood
                 var sum = double.NegativeInfinity;
-                for (var j = 0; j < lli.Length; j++)
+                foreach (var value in lli)
                 {
-                    sum = Special.LogSum(sum, lli[j]);
+                    sum = Special.LogSum(sum, value);
                 }
 
                 lnZx[i] = sum;
@@ -218,9 +218,9 @@ namespace Accord.Statistics.Models.Fields.Learning
             }
             else
             {
-                for (var c = 0; c < function.Factors.Length; c++)
+                foreach (var factor in function.Factors)
                 {
-                    InnerGradient(function.Factors[c], inputs, outputs, lnZx, lnZxy, gradient);
+                    InnerGradient(factor, inputs, outputs, lnZx, lnZxy, gradient);
                 }
             }
 
@@ -250,19 +250,18 @@ namespace Accord.Statistics.Models.Fields.Learning
             // Regularization
             if (Regularization != 0)
             {
-                for (var i = 0; i < parameters.Length; i++)
+                foreach (var parameter in parameters)
                 {
-                    if (!(double.IsInfinity(parameters[i]) || double.IsNaN(parameters[i])))
+                    if (!(double.IsInfinity(parameter) || double.IsNaN(parameter)))
                     {
-                        sumSquaredWeights += parameters[i] * parameters[i];
+                        sumSquaredWeights += parameter * parameter;
                     }
                 }
 
-                sumSquaredWeights = sumSquaredWeights / (2.0 * Regularization);
+                sumSquaredWeights /= 2.0 * Regularization;
             }
 
-            double[][] logLikelihoods;
-            var logLikelihood = model.LogLikelihood(inputs, outputs, out logLikelihoods);
+            var logLikelihood = model.LogLikelihood(inputs, outputs, out var logLikelihoods);
 
             this.logLikelihoods.Value = logLikelihoods;
 
@@ -283,8 +282,8 @@ namespace Accord.Statistics.Models.Fields.Learning
         /// <returns>The value of the gradient vector for the given parameters.</returns>
         public double[] Gradient(double[] parameters, T[] input, int output)
         {
-            Inputs = new[] { input };
-            Outputs = new[] { output };
+            Inputs = [input];
+            Outputs = [output];
             Parameters = parameters;
             return Gradient();
         }
@@ -379,9 +378,9 @@ namespace Accord.Statistics.Models.Fields.Learning
 
                     // The second term contains a different marginal p(w,y|x) which is the
                     // same marginal probability required in as fully-observed CRF.
-                    for (var j = 0; j < marginals.Length; j++)
+                    foreach (var marginal in marginals)
                     {
-                        lnsum2 = Special.LogSum(lnsum2, marginals[j] - lnZx[i]);
+                        lnsum2 = Special.LogSum(lnsum2, marginal - lnZx[i]);
                     }
 
                     Debug.Assert(!marginals.HasNaN());
@@ -473,40 +472,19 @@ namespace Accord.Statistics.Models.Fields.Learning
             if (disposing)
             {
                 // free managed resources
-                if (inputs != null)
-                {
-                    inputs.Dispose();
-                }
+                inputs?.Dispose();
 
-                if (outputs != null)
-                {
-                    outputs.Dispose();
-                }
+                outputs?.Dispose();
 
-                if (logLikelihoods != null)
-                {
-                    logLikelihoods.Dispose();
-                }
+                logLikelihoods?.Dispose();
 
-                if (gradient != null)
-                {
-                    gradient.Dispose();
-                }
+                gradient?.Dispose();
 
-                if (lnZx != null)
-                {
-                    lnZx.Dispose();
-                }
+                lnZx?.Dispose();
 
-                if (lnZxy != null)
-                {
-                    lnZxy.Dispose();
-                }
+                lnZxy?.Dispose();
 
-                if (error != null)
-                {
-                    error.Dispose();
-                }
+                error?.Dispose();
 
                 inputs = null;
                 outputs = null;

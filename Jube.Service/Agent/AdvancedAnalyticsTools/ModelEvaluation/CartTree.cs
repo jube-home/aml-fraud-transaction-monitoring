@@ -19,8 +19,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
     internal sealed class CartTree
     {
         public Node Root { get; private set; } = new();
-        public int FeatureCount { get; private set; }
-        public int Outputs { get; private set; } = 1;
+        public int FeatureCount { get; init; }
+        public int Outputs { get; init; } = 1;
         public int LeafCount => Nodes().Count(n => n.IsLeaf);
         public int Height => Nodes().Max(n => n.Depth);
 
@@ -85,11 +85,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 var node = stack.Pop();
                 yield return node;
 
-                if (!node.IsLeaf)
+                if (node.IsLeaf)
                 {
-                    stack.Push(node.Right!);
-                    stack.Push(node.Left!);
+                    continue;
                 }
+
+                stack.Push(node.Right!);
+                stack.Push(node.Left!);
             }
         }
 
@@ -104,12 +106,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var sum = totals.Sum();
 
-            return sum > 0 ? totals.Select(t => t / sum).ToArray() : totals;
+            return sum > 0 ? [.. totals.Select(t => t / sum)] : totals;
         }
 
         public void PruneReducedError(double[][] validationX, double[] validationY)
         {
-            Prune(Root, Enumerable.Range(0, validationX.Length).ToArray(), validationX, validationY, Outputs);
+            Prune(Root, [.. Enumerable.Range(0, validationX.Length)], validationX, validationY, Outputs);
         }
 
         public string ToText(string[] names, Func<double[], string> leaf)
@@ -123,9 +125,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         public string[] Rules(string[] names, Func<double[], string> leaf, int maximum)
         {
             var rules = new List<string>();
-            Collect(Root, names, leaf, new List<string>(), rules, maximum);
+            Collect(Root, names, leaf, [], rules, maximum);
 
-            return rules.ToArray();
+            return [.. rules];
         }
 
         private static Node Build(double[][] x, double[] y, double[]? w, int[] idx, int depth, Options options,
@@ -150,7 +152,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var node = new Node
             {
-                Values = sumWy.Select(v => sumW > 0 ? v / sumW : 0d).ToArray(),
+                Values = [.. sumWy.Select(v => sumW > 0 ? v / sumW : 0d)],
                 Weight = sumW,
                 Count = idx.Length,
                 Depth = depth
@@ -225,6 +227,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                     leftCount++;
 
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     if (keys[k] == keys[k + 1])
                     {
                         continue;
@@ -252,16 +255,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                         gain += leftWy[o] * leftWy[o] / leftW + rightWy * rightWy / rightW;
                     }
 
-                    if (gain > bestGain)
+                    if (!(gain > bestGain))
                     {
-                        bestGain = gain;
-                        bestFeature = f;
-                        bestThreshold = keys[k] + (keys[k + 1] - keys[k]) / 2d;
+                        continue;
+                    }
 
-                        if (bestThreshold >= keys[k + 1])
-                        {
-                            bestThreshold = keys[k];
-                        }
+                    bestGain = gain;
+                    bestFeature = f;
+                    bestThreshold = keys[k] + (keys[k + 1] - keys[k]) / 2d;
+
+                    if (bestThreshold >= keys[k + 1])
+                    {
+                        bestThreshold = keys[k];
                     }
                 }
             }
@@ -294,8 +299,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             node.Feature = bestFeature;
             node.Threshold = bestThreshold;
             node.Gain = bestGain;
-            node.Left = Build(x, y, w, left.ToArray(), depth + 1, options, random, features, outputs);
-            node.Right = Build(x, y, w, right.ToArray(), depth + 1, options, random, features, outputs);
+            node.Left = Build(x, y, w, [.. left], depth + 1, options, random, features, outputs);
+            node.Right = Build(x, y, w, [.. right], depth + 1, options, random, features, outputs);
 
             return node;
         }
@@ -322,37 +327,41 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var right = idx.Where(i => x[i][node.Feature] > node.Threshold).ToArray();
             var subtreeError = Prune(node.Left!, left, x, y, outputs) + Prune(node.Right!, right, x, y, outputs);
 
-            if (leafError <= subtreeError)
+            if (!(leafError <= subtreeError))
             {
-                node.Left = null;
-                node.Right = null;
-                node.Feature = -1;
-
-                return leafError;
+                return subtreeError;
             }
 
-            return subtreeError;
+            node.Left = null;
+            node.Right = null;
+            node.Feature = -1;
+
+            return leafError;
         }
 
         private static void Write(Node node, string[] names, Func<double[], string> leaf, StringBuilder builder,
             int indent)
         {
-            var pad = string.Concat(Enumerable.Repeat("|   ", indent));
-
-            if (node.IsLeaf)
+            while (true)
             {
-                builder.Append(pad).Append("|--- ").Append(leaf(node.Values)).Append(" (rows=").Append(node.Count)
-                    .Append(")\n");
+                var pad = string.Concat(Enumerable.Repeat("|   ", indent));
 
-                return;
+                if (node.IsLeaf)
+                {
+                    builder.Append(pad).Append("|--- ").Append(leaf(node.Values)).Append(" (rows=").Append(node.Count)
+                        .Append(")\n");
+
+                    return;
+                }
+
+                var name = names[node.Feature];
+                var threshold = node.Threshold.ToString("0.######", CultureInfo.InvariantCulture);
+                builder.Append(pad).Append("|--- ").Append(name).Append(" <= ").Append(threshold).Append('\n');
+                Write(node.Left!, names, leaf, builder, indent + 1);
+                builder.Append(pad).Append("|--- ").Append(name).Append(" > ").Append(threshold).Append('\n');
+                node = node.Right!;
+                indent++;
             }
-
-            var name = names[node.Feature];
-            var threshold = node.Threshold.ToString("0.######", CultureInfo.InvariantCulture);
-            builder.Append(pad).Append("|--- ").Append(name).Append(" <= ").Append(threshold).Append('\n');
-            Write(node.Left!, names, leaf, builder, indent + 1);
-            builder.Append(pad).Append("|--- ").Append(name).Append(" > ").Append(threshold).Append('\n');
-            Write(node.Right!, names, leaf, builder, indent + 1);
         }
 
         private static void Collect(Node node, string[] names, Func<double[], string> leaf, List<string> path,

@@ -61,8 +61,8 @@ namespace Accord.MachineLearning
         /// <param name="value">The value for the parameter.</param>
         public GridSearchParameter(string name, double value)
         {
-            this.Name = name;
-            this.Value = value;
+            Name = name;
+            Value = value;
         }
 
         /// <summary>
@@ -71,18 +71,7 @@ namespace Accord.MachineLearning
         /// </summary>
         public override bool Equals(object obj)
         {
-            if (obj is GridSearchParameter)
-            {
-                var g = (GridSearchParameter)obj;
-                if (g.Name != Name || g.Value != Value)
-                {
-                    return false;
-                }
-
-                return true;
-            }
-
-            return false;
+            return obj is GridSearchParameter g && g.Name == Name && g.Value == Value;
         }
 
         /// <summary>
@@ -117,7 +106,7 @@ namespace Accord.MachineLearning
         /// </returns>
         public override string ToString()
         {
-            return string.Format("{0}: {1}", Name, Value);
+            return $"{Name}: {Value}";
         }
 
         /// <summary>

@@ -18,7 +18,7 @@ using Jube.Service.Repository.AskJoobyAnalyticsModel.Models;
 
 namespace Jube.Service.Charts
 {
-    internal sealed record AdvancedAnalyticsNarrativeFacts(
+    internal sealed partial record AdvancedAnalyticsNarrativeFacts(
         string? ModelName,
         int VersionNumber,
         string Kind,
@@ -64,9 +64,12 @@ namespace Jube.Service.Charts
                 ? kind[..^"Pipeline".Length]
                 : kind;
 
-            var spaced = Regex.Replace(trimmed, "(?<=[a-z0-9])(?=[A-Z])", " ");
+            var spaced = WordBoundary().Replace(trimmed, " ");
 
             return spaced.Length == 0 ? "model" : spaced;
         }
+
+        [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
+        private static partial Regex WordBoundary();
     }
 }

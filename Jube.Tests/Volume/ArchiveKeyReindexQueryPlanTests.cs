@@ -35,12 +35,14 @@ namespace Jube.Test.Volume
                 plan.TryGetProperty("Relation Name", out var relation) ? relation.GetString() : null,
                 plan.TryGetProperty("Index Name", out var index) ? index.GetString() : null));
 
-            if (plan.TryGetProperty("Plans", out var children))
+            if (!plan.TryGetProperty("Plans", out var children))
             {
-                foreach (var child in children.EnumerateArray())
-                {
-                    Walk(child, nodes);
-                }
+                return;
+            }
+
+            foreach (var child in children.EnumerateArray())
+            {
+                Walk(child, nodes);
             }
         }
 
@@ -69,7 +71,8 @@ namespace Jube.Test.Volume
         }
 
         [Fact]
-        public async Task TheBatchStatementReachesArchiveByPrimaryKeyRangeAndProbesArchiveKeyByTheUniqueIndexWithoutScanningItAsync()
+        public async Task
+            TheBatchStatementReachesArchiveByPrimaryKeyRangeAndProbesArchiveKeyByTheUniqueIndexWithoutScanningItAsync()
         {
             await using var seed = await ArchiveKeyUpgradeSeedScope.CreateAsync(fx);
 
@@ -91,8 +94,8 @@ namespace Jube.Test.Volume
                 new NpgsqlParameter("lo", lo), new NpgsqlParameter("hi", hi),
                 new NpgsqlParameter("now", NpgsqlTypes.NpgsqlDbType.Timestamp) { Value = System.DateTime.UtcNow });
 
-            nodes.Where(n => n.Node == "Seq Scan" && n.Relation == "Archive").Should().BeEmpty();
-            nodes.Where(n => n.Node == "Seq Scan" && n.Relation == "ArchiveKey").Should().BeEmpty();
+            nodes.Where(n => n is { Node: "Seq Scan", Relation: "Archive" }).Should().BeEmpty();
+            nodes.Where(n => n is { Node: "Seq Scan", Relation: "ArchiveKey" }).Should().BeEmpty();
             nodes.Should().Contain(n => n.Relation == "Archive" && n.Index == "PK_Archive");
             json.Should().Contain("\"Conflict Arbiter Indexes\": [\"IX_ArchiveKey_Entry_Kind_Key\"]");
         }
@@ -110,7 +113,7 @@ namespace Jube.Test.Volume
                 new NpgsqlParameter("models", seed.Value.Models.ToArray()),
                 new NpgsqlParameter("batch", 10_000));
 
-            nodes.Where(n => n.Node == "Seq Scan" && n.Relation == "Archive").Should().BeEmpty();
+            nodes.Where(n => n is { Node: "Seq Scan", Relation: "Archive" }).Should().BeEmpty();
             nodes.Should().Contain(n => n.Relation == "Archive" && n.Index == "PK_Archive");
         }
     }

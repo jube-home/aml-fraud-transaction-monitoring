@@ -38,7 +38,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 .WithErrorCode("InstanceIdInvalid");
 
             RuleFor(p => p.AskJoobyAnalyticsInstanceId)
-                .MustAsync((id, cancellation) => instanceVisible(id, cancellation))
+                .MustAsync(instanceVisible)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.InstanceNotFound])
                 .WithErrorCode("InstanceNotFound")
                 .When(p => p.AskJoobyAnalyticsInstanceId > 0);
@@ -142,7 +142,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 .WithErrorCode("MinimumLeafSizeInvalid");
 
             RuleFor(p => p.DecisionThreshold)
-                .Must(v => v == null || (double.IsFinite(v.Value) && v.Value > 0 && v.Value < 1))
+                .Must(v => v == null || (double.IsFinite(v.Value) && v.Value is > 0 and < 1))
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.DecisionThresholdInvalid])
                 .WithErrorCode("DecisionThresholdInvalid");
 
@@ -170,7 +170,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
         private static bool Fraction(double value)
         {
-            return double.IsFinite(value) && value >= 0 && value < 1;
+            return double.IsFinite(value) && value is >= 0 and < 1;
         }
     }
 }

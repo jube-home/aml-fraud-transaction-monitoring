@@ -45,7 +45,7 @@ namespace Jube.Service.Repository.TenantRegistry
             };
 
         public static List<TenantRegistryDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(TenantRegistryDto dto) => new()
         {

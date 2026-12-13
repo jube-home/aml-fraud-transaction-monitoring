@@ -147,6 +147,7 @@ namespace Jube.Service.Query.PreservationOperation
                 var outcome = PreservationOperationOutcomes.Of(ex, token.IsCancellationRequested,
                     cancel.IsCancellationRequested);
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (outcome.Status)
                 {
                     case PreservationOperationStatus.Pending:
@@ -307,9 +308,9 @@ namespace Jube.Service.Query.PreservationOperation
                 : null;
 
             if (package is null || package.TenantRegistryId != row.TenantRegistryId
-                || package.CreatedUser != row.CreatedUser
-                || package.PreservationPackageSourceId != (byte)PreservationPackageSource.Upload
-                || package.StatusId != (byte)PreservationPackageStatus.Complete)
+                                || package.CreatedUser != row.CreatedUser
+                                || package.PreservationPackageSourceId != (byte)PreservationPackageSource.Upload
+                                || package.StatusId != (byte)PreservationPackageStatus.Complete)
             {
                 throw new InvalidPreservationFileException(Strings()[PreservationResources.PackageNotFound],
                     new InvalidOperationException("The stored package is no longer held."));

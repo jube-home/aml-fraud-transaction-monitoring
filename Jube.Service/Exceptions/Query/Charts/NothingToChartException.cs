@@ -11,10 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Service.Exceptions.Query.Charts
 {
-    public sealed class NothingToChartException(string message) : ArgumentException(message)
-    {
-    }
+    public sealed class NothingToChartException(string message) : ArgumentException(message);
 }

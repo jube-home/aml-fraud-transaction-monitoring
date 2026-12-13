@@ -33,6 +33,7 @@ namespace Jube.Test.Engine.BackgroundTasks
             var highest = 0;
             var completed = 0;
 
+            // ReSharper disable once AccessToDisposedClosure
             var work = Enumerable.Range(0, 20).Select(_ => Task.Run(() => limiter.RunAsync(async () =>
             {
                 var now = Interlocked.Increment(ref running);
@@ -61,6 +62,7 @@ namespace Jube.Test.Engine.BackgroundTasks
         {
             using var limiter = new AmqpConcurrencyLimiter(1);
 
+            // ReSharper disable once AccessToDisposedClosure
             var failing = async () => await limiter.RunAsync(() => throw new InvalidOperationException("boom"),
                 CancellationToken.None);
 
@@ -95,6 +97,7 @@ namespace Jube.Test.Engine.BackgroundTasks
             }, stop.Token);
 
             await stop.CancelAsync();
+            // ReSharper disable once MethodSupportsCancellation
             await waiting.WaitAsync(TimeSpan.FromSeconds(5));
             release.SetResult();
             await held;

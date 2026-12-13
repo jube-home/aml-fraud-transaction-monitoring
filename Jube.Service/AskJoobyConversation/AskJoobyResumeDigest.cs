@@ -52,23 +52,23 @@ namespace Jube.Service.AskJoobyConversation
                 .OrderBy(o => o.Id)
                 .Take(MaximumItems);
 
-            foreach (var call in calls)
+            lines.AddRange(calls.Select(call =>
             {
-                var outcome = AskJoobyRunPathBuilder.ToolStatusId(call.StatusId) == (int)AskJoobyToolCallStatus.Failed ? "failed" : "returned";
+                var outcome = AskJoobyRunPathBuilder.ToolStatusId(call.StatusId) == (int)AskJoobyToolCallStatus.Failed
+                    ? "failed"
+                    : "returned";
 
-                lines.Add($"- {call.ToolName}({Head(call.Arguments, ArgumentCharacters)}) {outcome}: "
-                          + Head(call.Result, ResultCharacters));
-            }
+                return $"- {call.ToolName}({Head(call.Arguments, ArgumentCharacters)}) {outcome}: "
+                       + Head(call.Result, ResultCharacters);
+            }));
 
             var reports = facts.Runs
                 .Where(w => w.ParentRunId is not null && !string.IsNullOrWhiteSpace(w.Result))
                 .OrderBy(o => o.Id)
                 .Take(MaximumItems);
 
-            foreach (var report in reports)
-            {
-                lines.Add($"- {report.AgentType} reported: {Head(report.Result, ReportCharacters)}");
-            }
+            lines.AddRange(reports.Select(report =>
+                $"- {report.AgentType} reported: {Head(report.Result, ReportCharacters)}"));
 
             if (lines.Count == 0)
             {

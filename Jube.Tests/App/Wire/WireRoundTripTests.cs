@@ -38,7 +38,7 @@ namespace Jube.Test.App.Wire
         private static IEnumerable<Type> WireTypes()
         {
             return typeof(WireSchemaDto).Assembly.GetTypes()
-                .Where(t => !t.IsGenericTypeDefinition && !t.IsAbstract
+                .Where(t => t is { IsGenericTypeDefinition: false, IsAbstract: false }
                             && t.GetCustomAttribute<MessagePackObjectAttribute>() != null)
                 .OrderBy(t => t.FullName, StringComparer.Ordinal);
         }
@@ -61,20 +61,18 @@ namespace Jube.Test.App.Wire
         [Fact]
         public void KeysAreUniqueWithinEveryHierarchy()
         {
-            var failures = new List<string>();
-
-            foreach (var type in WireTypes())
-            {
-                var keys = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                    .Select(p => p.GetCustomAttribute<KeyAttribute>()?.IntKey)
-                    .Where(k => k != null)
-                    .ToList();
-
-                if (keys.Count != keys.Distinct().Count())
+            var failures = WireTypes()
+                .Where(type =>
                 {
-                    failures.Add(type.FullName ?? type.Name);
-                }
-            }
+                    var keys = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                        .Select(p => p.GetCustomAttribute<KeyAttribute>()?.IntKey)
+                        .Where(k => k != null)
+                        .ToList();
+
+                    return keys.Count != keys.Distinct().Count();
+                })
+                .Select(type => type.FullName ?? type.Name)
+                .ToList();
 
             failures.Should().BeEmpty();
         }
@@ -141,65 +139,130 @@ namespace Jube.Test.App.Wire
         {
             type = Nullable.GetUnderlyingType(type) ?? type;
 
-            if (type == typeof(string)) return "text";
-            if (type == typeof(bool)) return true;
-            if (type == typeof(Guid)) return Guid.Parse("11111111-2222-3333-4444-555555555555");
-            if (type == typeof(DateTime)) return new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc);
-            if (type == typeof(DateTimeOffset)) return new DateTimeOffset(2026, 5, 6, 7, 8, 9, TimeSpan.Zero);
-            if (type == typeof(object)) return "any";
-            if (type == typeof(char)) return (object)'c';
-            if (type.IsEnum) return Enum.GetValues(type).Cast<object>().FirstOrDefault() ?? Activator.CreateInstance(type);
-            if (type == typeof(double)) return 1.5d;
-            if (type == typeof(float)) return 1.5f;
-            if (type == typeof(decimal)) return 2.5m;
-            if (type.IsPrimitive) return Convert.ChangeType(3, type);
+            if (type == typeof(string))
+            {
+                return "text";
+            }
+
+            if (type == typeof(bool))
+            {
+                return true;
+            }
+
+            if (type == typeof(Guid))
+            {
+                return Guid.Parse("11111111-2222-3333-4444-555555555555");
+            }
+
+            if (type == typeof(DateTime))
+            {
+                return new DateTime(2026, 5, 6, 7, 8, 9, DateTimeKind.Utc);
+            }
+
+            if (type == typeof(DateTimeOffset))
+            {
+                return new DateTimeOffset(2026, 5, 6, 7, 8, 9, TimeSpan.Zero);
+            }
+
+            if (type == typeof(object))
+            {
+                return "any";
+            }
+
+            if (type == typeof(char))
+            {
+                return 'c';
+            }
+
+            if (type.IsEnum)
+            {
+                return Enum.GetValues(type).Cast<object>().FirstOrDefault() ?? Activator.CreateInstance(type);
+            }
+
+            if (type == typeof(double))
+            {
+                return 1.5d;
+            }
+
+            if (type == typeof(float))
+            {
+                return 1.5f;
+            }
+
+            if (type == typeof(decimal))
+            {
+                return 2.5m;
+            }
+
+            if (type.IsPrimitive)
+            {
+                return Convert.ChangeType(3, type);
+            }
 
             if (type.IsArray)
             {
                 var element = type.GetElementType()!;
                 var array = Array.CreateInstance(element, depth > 2 ? 0 : 1);
 
-                if (array.Length == 1) array.SetValue(Populate(element, depth + 1), 0);
+                if (array.Length == 1)
+                {
+                    array.SetValue(Populate(element, depth + 1), 0);
+                }
 
                 return array;
             }
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (type.IsGenericType && type.GetGenericTypeDefinition() is var d
-                && (d == typeof(Dictionary<,>) || d == typeof(IDictionary<,>) || d == typeof(IReadOnlyDictionary<,>)))
+                                   && (d == typeof(Dictionary<,>) || d == typeof(IDictionary<,>) ||
+                                       d == typeof(IReadOnlyDictionary<,>)))
             {
-                var dictionary = (IDictionary)Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()))!;
+                var dictionary =
+                    (IDictionary)Activator.CreateInstance(
+                        typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()))!;
 
-                if (depth <= 2)
+                if (depth > 2)
                 {
-                    var key = type.GetGenericArguments()[0] == typeof(string)
-                        ? "k"
-                        : Populate(type.GetGenericArguments()[0], depth + 1);
-
-                    dictionary[key ?? throw new InvalidOperationException("A dictionary key could not be populated.")] = Populate(type.GetGenericArguments()[1], depth + 1);
+                    return dictionary;
                 }
+
+                var key = type.GetGenericArguments()[0] == typeof(string)
+                    ? "k"
+                    : Populate(type.GetGenericArguments()[0], depth + 1);
+
+                dictionary[key ?? throw new InvalidOperationException("A dictionary key could not be populated.")] =
+                    Populate(type.GetGenericArguments()[1], depth + 1);
 
                 return dictionary;
             }
 
             if (type.IsGenericType && typeof(IEnumerable).IsAssignableFrom(type)
-                && type.GetGenericArguments().Length == 1)
+                                   && type.GetGenericArguments().Length == 1)
             {
                 var element = type.GetGenericArguments()[0];
                 var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(element))!;
 
-                if (depth <= 2) list.Add(Populate(element, depth + 1));
+                if (depth <= 2)
+                {
+                    list.Add(Populate(element, depth + 1));
+                }
 
                 return list;
             }
 
             var constructor = type.GetConstructors().OrderBy(c => c.GetParameters().Length).First();
-            var instance = constructor.Invoke(constructor.GetParameters()
-                .Select(p => Populate(p.ParameterType, depth + 1)).ToArray());
+            var instance = constructor.Invoke([
+                .. constructor.GetParameters()
+                    .Select(p => Populate(p.ParameterType, depth + 1))
+            ]);
 
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                          .Where(p => p.SetMethod is { IsPublic: true } && p.GetCustomAttribute<KeyAttribute>() != null))
             {
-                if (depth > 3 && !property.PropertyType.IsValueType && property.PropertyType != typeof(string)) continue;
+                if (depth > 3 && !property.PropertyType.IsValueType && property.PropertyType != typeof(string))
+                {
+                    continue;
+                }
 
                 property.SetValue(instance, Populate(property.PropertyType, depth + 1));
             }

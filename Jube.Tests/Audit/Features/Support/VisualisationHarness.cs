@@ -30,6 +30,7 @@ using VisualisationRegistryDatasourceService =
 
 namespace Jube.Test.Audit.Features.Support
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class VisualisationHarness(DatabaseFixture fx)
     {
         public const int DatasourcePermissionSpec = 33;
@@ -235,3 +236,4 @@ namespace Jube.Test.Audit.Features.Support
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

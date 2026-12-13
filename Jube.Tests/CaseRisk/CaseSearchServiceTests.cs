@@ -86,13 +86,13 @@ namespace Jube.Test.CaseRisk
 
         private static CaseSearchRequestDto Request(CaseRiskSeeded workflow, CaseSearchView? view = null,
             CaseSearchSort sort = CaseSearchSort.Triage, int take = 50, int skip = 0) => new()
-            {
-                CaseWorkflowGuid = workflow.WorkflowGuid,
-                View = view ?? CaseSearchView.All,
-                Sort = sort,
-                Take = take,
-                Skip = skip
-            };
+        {
+            CaseWorkflowGuid = workflow.WorkflowGuid,
+            View = view ?? CaseSearchView.All,
+            Sort = sort,
+            Take = take,
+            Skip = skip
+        };
 
         private static CaseSearchRequestDto Find(CaseSearchRequestDto request, string find)
         {
@@ -101,7 +101,7 @@ namespace Jube.Test.CaseRisk
             return request;
         }
 
-        private static List<int> Ids(CaseSearchPageDto page) => page.Rows.Select(r => r.CaseId).ToList();
+        private static List<int> Ids(CaseSearchPageDto page) => [.. page.Rows.Select(r => r.CaseId)];
 
         [Fact]
         public async Task ASignedOutOrTenantlessUserIsRefusedAndOneWithoutThePermissionIsForbiddenAsync()
@@ -255,12 +255,14 @@ namespace Jube.Test.CaseRisk
 
             for (var i = 0; i < 5; i++)
             {
-                var id = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "Find-Me-" + i);
+                var id = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral,
+                    caseKeyValue: "Find-Me-" + i);
                 await seeder.AssessAsync(dbContext, id, 4, 10 + i);
                 wanted.Add(id);
             }
 
-            var other = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "Unrelated_100%");
+            var other = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral,
+                caseKeyValue: "Unrelated_100%");
             await seeder.AssessAsync(dbContext, other, 4, 10);
 
             var service = await BuildAsync(dbContext, Me);
@@ -304,10 +306,6 @@ namespace Jube.Test.CaseRisk
             await using var dbContext = fx.GetDbContext();
             var workflow = await WorkflowAsync(dbContext);
 
-            Task<int> SeedAsync(string value, string country, string amount) => seeder.SeedCaseAsync(dbContext, workflow,
-                workflow.Neutral, caseKeyValue: value,
-                json: "{\"payload\":{\"BillingCountry\":\"" + country + "\",\"Channel\":\"" + amount + "\"}}");
-
             var workflowId = await dbContext.CaseWorkflow.Where(w => w.Guid == workflow.WorkflowGuid).Select(w => w.Id)
                 .FirstAsync();
 
@@ -327,7 +325,8 @@ namespace Jube.Test.CaseRisk
 
             try
             {
-                async Task<List<int>> RunAsync(string find) => Ids(await service.RunAsync(Find(Request(workflow), find)));
+                async Task<List<int>> RunAsync(string find) =>
+                    Ids(await service.RunAsync(Find(Request(workflow), find)));
 
                 (await RunAsync("AccountId:ACC-1")).Should().BeEquivalentTo([gbWeb]);
                 (await RunAsync("accountid=ACC-2")).Should().BeEquivalentTo([gbShop]);
@@ -348,6 +347,13 @@ namespace Jube.Test.CaseRisk
             {
                 await dbContext.CaseWorkflowXPath.Where(x => x.CaseWorkflowId == workflowId).DeleteAsync();
             }
+
+            return;
+
+            Task<int> SeedAsync(string value, string country, string amount) => seeder.SeedCaseAsync(dbContext,
+                workflow,
+                workflow.Neutral, caseKeyValue: value,
+                json: "{\"payload\":{\"BillingCountry\":\"" + country + "\",\"Channel\":\"" + amount + "\"}}");
         }
 
         [Fact]
@@ -363,12 +369,14 @@ namespace Jube.Test.CaseRisk
             var equals = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "REF=77");
             var service = await BuildAsync(dbContext, Me);
 
-            async Task<List<int>> RunAsync(string find) => Ids(await service.RunAsync(Find(Request(workflow), find)));
-
             (await RunAsync("2001:db8::1")).Should().BeEquivalentTo([ipv6]);
             (await RunAsync("00:1A:2B:3C:4D:5E")).Should().BeEquivalentTo([mac]);
             (await RunAsync("ID:123")).Should().BeEquivalentTo([prefixed]);
             (await RunAsync("REF=77")).Should().BeEquivalentTo([equals]);
+
+            return;
+
+            async Task<List<int>> RunAsync(string find) => Ids(await service.RunAsync(Find(Request(workflow), find)));
         }
 
         [Fact]
@@ -468,7 +476,8 @@ namespace Jube.Test.CaseRisk
             var workflow = await WorkflowAsync(dbContext, Me);
             var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, caseKeyValue: "C");
 
-            (await dbContext.Case.Where(c => c.Id == caseId).Select(c => c.RiskSequence).FirstAsync()).Should().BeNull();
+            (await dbContext.Case.Where(c => c.Id == caseId).Select(c => c.RiskSequence).FirstAsync()).Should()
+                .BeNull();
 
             var first = await seeder.AssessAsync(dbContext, caseId, 4, 20);
             var second = await seeder.AssessAsync(dbContext, caseId, 2, 75);
@@ -524,7 +533,7 @@ namespace Jube.Test.CaseRisk
         {
             var row = (await service.RunAsync(Request(workflow))).Rows.Single(r => r.CaseId == caseId);
 
-            return row.Attention.Reasons.Select(r => r.Code).ToList();
+            return [.. row.Attention.Reasons.Select(r => r.Code)];
         }
 
         [Fact]
@@ -655,7 +664,9 @@ namespace Jube.Test.CaseRisk
             Ids(returned).OrderBy(i => i).Should().Equal(flagged);
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
-            counts.Single(c => c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.Returned).ToString()).Count
+            counts.Single(c =>
+                    c.KindId == (int)CaseSearchCountKind.View && c.Key == ((int)CaseSearchView.Returned).ToString())
+                .Count
                 .Should().Be(flagged.Count);
         }
 
@@ -766,10 +777,6 @@ namespace Jube.Test.CaseRisk
                 await dbContext.UserInTenant.Where(u => u.User == Me).Select(u => u.TenantRegistryId).FirstAsync());
             var workflowId = (await filters.GetAccessibleCaseWorkflowIdAsync(workflow.WorkflowGuid))!.Value;
 
-            string Filter(string value) => "{\"condition\":\"AND\",\"rules\":[{\"id\":\"CaseKeyValue\"," +
-                                           "\"field\":\"CaseKeyValue\",\"type\":\"string\"," +
-                                           "\"operator\":\"equal\",\"value\":\"" + value + "\"}]}";
-
             await filters.InsertAsync(new CaseSearchFilter
             {
                 CaseWorkflowId = workflowId,
@@ -782,14 +789,15 @@ namespace Jube.Test.CaseRisk
                 CaseWorkflowId = workflowId,
                 Name = "Broken",
                 FilterJson = "{\"condition\":\"AND\",\"rules\":[" +
-                    "{\"id\":\"NoSuchField\",\"field\":\"x\",\"type\":\"string\"," +
-                    "\"operator\":\"equal\",\"value\":\"1\"}]}",
+                             "{\"id\":\"NoSuchField\",\"field\":\"x\",\"type\":\"string\"," +
+                             "\"operator\":\"equal\",\"value\":\"1\"}]}",
                 SelectJson = "{\"condition\":\"AND\",\"rules\":[]}"
             });
 
             var counts = await service.CountsAsync(workflow.WorkflowGuid);
 
-            counts.Where(c => c.KindId == (int)CaseSearchCountKind.View).Select(c => c.Name).Should().Equal("My cases", "Returned to me",
+            counts.Where(c => c.KindId == (int)CaseSearchCountKind.View).Select(c => c.Name).Should().Equal("My cases",
+                "Returned to me",
                 "Free for all", "Urgent", "Overdue", "All open", "Quality review samples", "Checklist SLA breached",
                 "Checklist items open");
             counts.Single(c => c.Name == "All open").Count.Should().Be(3);
@@ -800,6 +808,12 @@ namespace Jube.Test.CaseRisk
             own.Mine.Should().BeTrue();
             own.Count.Should().Be(2);
             counts.Single(c => c.Name == "Broken").Failed.Should().BeTrue();
+
+            return;
+
+            string Filter(string value) => "{\"condition\":\"AND\",\"rules\":[{\"id\":\"CaseKeyValue\"," +
+                                           "\"field\":\"CaseKeyValue\",\"type\":\"string\"," +
+                                           "\"operator\":\"equal\",\"value\":\"" + value + "\"}]}";
         }
 
         [Fact]
@@ -862,7 +876,8 @@ namespace Jube.Test.CaseRisk
             });
 
             var refused = await Assert.ThrowsAsync<DtoValidationException>(() => service.RunAsync(
-                new CaseSearchRequestDto { CaseWorkflowGuid = workflow.WorkflowGuid, CaseSearchFilterGuid = saved.Guid }));
+                new CaseSearchRequestDto
+                    { CaseWorkflowGuid = workflow.WorkflowGuid, CaseSearchFilterGuid = saved.Guid }));
 
             refused.Result.Errors.Should().Contain(e => e.ErrorCode == "SearchInvalid");
         }
@@ -972,10 +987,10 @@ namespace Jube.Test.CaseRisk
             var matrix = await service.RiskMatrixAsync(Request(workflow));
 
             matrix.Total.Should().Be(6);
-            matrix.Cells.Single(c => c.LikelihoodBand == 3 && c.Impact == 4).Cases.Should().Be(3);
-            matrix.Cells.Single(c => c.LikelihoodBand == 1 && c.Impact == 2).Cases.Should().Be(1);
-            matrix.Cells.Single(c => c.LikelihoodBand == 4 && c.Impact == 5).Cases.Should().Be(1);
-            matrix.Cells.Single(c => c.LikelihoodBand == 0 && c.Impact == 0).Cases.Should().Be(1);
+            matrix.Cells.Single(c => c is { LikelihoodBand: 3, Impact: 4 }).Cases.Should().Be(3);
+            matrix.Cells.Single(c => c is { LikelihoodBand: 1, Impact: 2 }).Cases.Should().Be(1);
+            matrix.Cells.Single(c => c is { LikelihoodBand: 4, Impact: 5 }).Cases.Should().Be(1);
+            matrix.Cells.Single(c => c is { LikelihoodBand: 0, Impact: 0 }).Cases.Should().Be(1);
             matrix.Cells.Should().NotContain(c => c.LikelihoodBand == 2);
         }
 
@@ -1012,7 +1027,7 @@ namespace Jube.Test.CaseRisk
             stored.LockedDate.Should().NotBeNull();
 
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == top && w.CaseEventTypeId == 2
-                                                       && w.CreatedUser == Me)).Should().Be(1);
+                                                                       && w.CreatedUser == Me)).Should().Be(1);
             (await new CaseViewRepository(dbContext, Me).GetByCaseIdAsync(top)).Should().NotBeNull();
 
             var again = await service.SkimAsync(Request(workflow));
@@ -1058,6 +1073,14 @@ namespace Jube.Test.CaseRisk
                 await seeder.AssessAsync(setup, id, 4, 10 + i);
             }
 
+            var results = await Task.WhenAll(SkimmerAsync(Me), SkimmerAsync(Other));
+            var all = results.SelectMany(r => r).ToList();
+
+            all.Should().OnlyHaveUniqueItems();
+            all.Should().HaveCount(6);
+
+            return;
+
             async Task<List<int>> SkimmerAsync(string user)
             {
                 var taken = new List<int>();
@@ -1068,22 +1091,18 @@ namespace Jube.Test.CaseRisk
                 {
                     var skim = await service.SkimAsync(Request(workflow));
 
-                    if (skim.Case != null)
+                    if (skim.Case == null)
                     {
-                        taken.Add(skim.Case.CaseId);
-                        await dbContext.Case.Where(w => w.Id == skim.Case.CaseId)
-                            .Set(s => s.ClosedStatusId, (byte)3).UpdateAsync();
+                        continue;
                     }
+
+                    taken.Add(skim.Case.CaseId);
+                    await dbContext.Case.Where(w => w.Id == skim.Case.CaseId)
+                        .Set(s => s.ClosedStatusId, (byte)3).UpdateAsync();
                 }
 
                 return taken;
             }
-
-            var results = await Task.WhenAll(SkimmerAsync(Me), SkimmerAsync(Other));
-            var all = results.SelectMany(r => r).ToList();
-
-            all.Should().OnlyHaveUniqueItems();
-            all.Should().HaveCount(6);
         }
 
         [Fact]
@@ -1131,7 +1150,8 @@ namespace Jube.Test.CaseRisk
 
             (await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).WorkflowsAsync()).Select(w => w.Guid)
                 .Should().NotContain(granted.WorkflowGuid);
-            await Assert.ThrowsAsync<ForbiddenException>(async () => await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).WorkflowsAsync());
+            await Assert.ThrowsAsync<ForbiddenException>(async () =>
+                await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).WorkflowsAsync());
         }
 
         [Fact]

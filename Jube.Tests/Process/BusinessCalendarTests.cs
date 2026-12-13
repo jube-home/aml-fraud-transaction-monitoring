@@ -117,7 +117,8 @@ namespace Jube.Test.Process
         {
             var london = Weekdays("Europe/London");
 
-            london.AddWorkingTime(Utc(2026, 10, 23, 15, 30), TimeSpan.FromHours(1)).Should().Be(Utc(2026, 10, 26, 9, 30));
+            london.AddWorkingTime(Utc(2026, 10, 23, 15, 30), TimeSpan.FromHours(1)).Should()
+                .Be(Utc(2026, 10, 26, 9, 30));
         }
 
         [Fact]
@@ -145,10 +146,10 @@ namespace Jube.Test.Process
             var empty = new BusinessCalendar(TimeZoneInfo.Utc, []);
 
             var none = () => empty.AddWorkingTime(Utc(2026, 11, 16), TimeSpan.FromHours(1));
-            var long_ = () => nineToFive.AddWorkingTime(Utc(2026, 11, 16), TimeSpan.FromDays(5000));
+            var longRequest = () => nineToFive.AddWorkingTime(Utc(2026, 11, 16), TimeSpan.FromDays(5000));
 
             none.Should().Throw<InvalidOperationException>();
-            long_.Should().Throw<InvalidOperationException>();
+            longRequest.Should().Throw<InvalidOperationException>();
             empty.HasWorkingTime.Should().BeFalse();
         }
 
@@ -197,17 +198,17 @@ namespace Jube.Test.Process
         [Fact]
         public void ADiagramDeclaresWorkingHoursAndTheParserReadsThemBesideTheWallClockOne()
         {
-            var xml = "<bpmn:process xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" "
-                      + "xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" id=\"p\">"
-                      + "<bpmn:userTask id=\"a\"><bpmn:extensionElements><camunda:properties>"
-                      + "<camunda:property name=\"jube.dueBusiness\" value=\"PT8H\"/>"
-                      + "</camunda:properties></bpmn:extensionElements></bpmn:userTask>"
-                      + "<bpmn:userTask id=\"b\"><bpmn:extensionElements><camunda:properties>"
-                      + "<camunda:property name=\"jube.due\" value=\"PT1H\"/>"
-                      + "</camunda:properties></bpmn:extensionElements></bpmn:userTask>"
-                      + "<bpmn:userTask id=\"c\"><bpmn:extensionElements><camunda:properties>"
-                      + "<camunda:property name=\"jube.dueBusiness\" value=\"soon\"/>"
-                      + "</camunda:properties></bpmn:extensionElements></bpmn:userTask></bpmn:process>";
+            const string xml = "<bpmn:process xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" "
+                               + "xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" id=\"p\">"
+                               + "<bpmn:userTask id=\"a\"><bpmn:extensionElements><camunda:properties>"
+                               + "<camunda:property name=\"jube.dueBusiness\" value=\"PT8H\"/>"
+                               + "</camunda:properties></bpmn:extensionElements></bpmn:userTask>"
+                               + "<bpmn:userTask id=\"b\"><bpmn:extensionElements><camunda:properties>"
+                               + "<camunda:property name=\"jube.due\" value=\"PT1H\"/>"
+                               + "</camunda:properties></bpmn:extensionElements></bpmn:userTask>"
+                               + "<bpmn:userTask id=\"c\"><bpmn:extensionElements><camunda:properties>"
+                               + "<camunda:property name=\"jube.dueBusiness\" value=\"soon\"/>"
+                               + "</camunda:properties></bpmn:extensionElements></bpmn:userTask></bpmn:process>";
 
             var policies = ProcessTaskPolicies.Parse(xml);
 

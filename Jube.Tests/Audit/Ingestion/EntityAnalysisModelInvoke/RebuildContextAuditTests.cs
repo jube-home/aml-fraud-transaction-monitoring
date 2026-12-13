@@ -37,7 +37,7 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
                 EntityAnalysisModelInstanceEntryGuid = guid,
                 TenantRegistryId = model.Instance.TenantRegistryId,
                 EntityAnalysisModelGuid = model.Instance.Guid,
-                Request = """{"TxnId":"T-9","TxnDateTime":"2024-06-15T12:00:00Z"}"""u8.ToArray(),
+                Request = [.. """{"TxnId":"T-9","TxnDateTime":"2024-06-15T12:00:00Z"}"""u8],
                 ReferenceDate = referenceDate,
                 CreatedDate = createdDate,
                 IsSampled = false,

@@ -75,7 +75,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
                         document.Add(key, i);
                         break;
                     default:
-                        throw new ArgumentOutOfRangeException(nameof(value), value,
+                        throw new ArgumentOutOfRangeException(nameof(fields), value,
                             "Unsupported test fixture value type.");
                 }
             }
@@ -756,7 +756,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.ContextExtensions.Abstracti
             var offsetReduced = new List<DictionaryNoBoxing<string>> { testRecord };
             var rule = NewRule(16, "EventDate", intervalType: "d");
 
-            DateTime.TryParse(new InternalValue(currentRaw).ToString(), out var expectedCurrent);
+            DateTime.TryParse(new InternalValue(currentRaw).ToString(), CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var expectedCurrent);
 
             DateTimeOffset.TryParse(new InternalValue(testRaw).ToString(), CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal, out var expectedTestOffset);

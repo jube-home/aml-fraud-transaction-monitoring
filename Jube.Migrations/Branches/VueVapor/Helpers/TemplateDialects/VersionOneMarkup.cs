@@ -32,7 +32,8 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TemplateDialects
 
         private static readonly HashSet<string> voidTags = new(StringComparer.Ordinal) { "br", "hr", "input" };
 
-        private static readonly HashSet<string> fieldTags = new(StringComparer.Ordinal) { "input", "select", "textarea" };
+        private static readonly HashSet<string> fieldTags = new(StringComparer.Ordinal)
+            { "input", "select", "textarea" };
 
         private static readonly HashSet<string> attributes = new(StringComparer.Ordinal)
         {
@@ -53,11 +54,12 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TemplateDialects
 
         private static readonly Regex comment = new("<!--.*?(-->|$)", RegexOptions.Singleline, timeout);
 
-        private static readonly Regex markup = new(@"<(?<close>/)?(?<tag>[A-Za-z][A-Za-z0-9-]*)(?<rest>(?:[^>""']|""[^""]*""|'[^']*')*)>|<[!?/]",
+        private static readonly Regex markup = new(
+            """<(?<close>/)?(?<tag>[A-Za-z][A-Za-z0-9-]*)(?<rest>(?:[^>"']|"[^"]*"|'[^']*')*)>|<[!?/]""",
             RegexOptions.Singleline, timeout);
 
         private static readonly Regex attributeList = new(
-            @"^(?:\s+(?<name>[^\s=/>""']+)(?:=(?:""(?<value>[^""]*)""|'(?<value>[^']*)'|(?<value>[^\s>""']+)))?)*\s*(?<self>/)?\s*$",
+            """^(?:\s+(?<name>[^\s=/>"']+)(?:=(?:"(?<value>[^"]*)"|'(?<value>[^']*)'|(?<value>[^\s>"']+)))?)*\s*(?<self>/)?\s*$""",
             RegexOptions.Singleline, timeout);
 
         private static readonly Regex token = new(@"\[@(?<body>.*?)(?<close>@\]|$)", RegexOptions.Singleline, timeout);

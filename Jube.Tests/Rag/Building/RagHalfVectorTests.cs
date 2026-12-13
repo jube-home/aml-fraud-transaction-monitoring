@@ -55,7 +55,7 @@ namespace Jube.Test.Rag.Building
         [Fact]
         public void AnOddNumberOfBytesCannotBeDecoded()
         {
-            var act = () => RagHalfVector.Decode([0x00, 0x3C, 0x00]);
+            var act = () => RagHalfVector.Decode([.. "\0<\0"u8]);
 
             act.Should().Throw<InvalidDataException>();
         }

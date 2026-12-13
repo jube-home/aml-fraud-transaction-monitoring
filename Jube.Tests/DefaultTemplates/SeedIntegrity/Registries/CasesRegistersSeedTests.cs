@@ -18,13 +18,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class CasesRegistersSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     private static readonly string[] registers =
     [
@@ -38,10 +38,13 @@ public sealed class CasesRegistersSeedTests
         var offenders = registers.Where(n =>
         {
             var command = library.Datasource("Cases: Registers", n).Command;
-            var order = Regex.Match(command, @"ORDER BY(?<terms>.*?)(?:LIMIT \d+)?$", RegexOptions.Singleline | RegexOptions.RightToLeft)
+            var order = Regex.Match(command, @"ORDER BY(?<terms>.*?)(?:LIMIT \d+)?$",
+                    RegexOptions.Singleline | RegexOptions.RightToLeft)
                 .Groups["terms"].Value;
 
-            return !Regex.IsMatch(order.Trim(), @"""Id""(\s+(ASC|DESC))?\s*$");
+            return !Regex.IsMatch(order.Trim(), """
+                                                "Id"(\s+(ASC|DESC))?\s*$
+                                                """);
         }).ToList();
 
         offenders.Should().BeEmpty();
@@ -53,15 +56,18 @@ public sealed class CasesRegistersSeedTests
         var open = library.Datasource("Cases: Registers", "Open case register").Command;
         var closed = library.Datasource("Cases: Registers", "Closed case register").Command;
 
-        Regex.IsMatch(open, @"""ClosedStatusId""\s+IS DISTINCT FROM 3").Should().BeTrue();
+        Regex.IsMatch(open, """
+                            "ClosedStatusId"\s+IS DISTINCT FROM 3
+                            """).Should().BeTrue();
         closed.Should().Contain("WHERE cs.closed AND");
-        library.Registry("Cases: Registers").Commands.Count(c => c.Contains("IS NOT DISTINCT FROM 3", StringComparison.Ordinal)).Should().BeGreaterThan(0);
+        library.Registry("Cases: Registers").Commands
+            .Count(c => c.Contains("IS NOT DISTINCT FROM 3", StringComparison.Ordinal)).Should().BeGreaterThan(0);
     }
 
     [Fact]
     public void DiaryEntriesDueIsComparedWithUtcNow()
     {
-        library.Datasource("Cases: Registers", "Diary entries due").Command.Should().Contain("now() at time zone 'utc'");
+        library.Datasource("Cases: Registers", "Diary entries due").Command.Should()
+            .Contain("now() at time zone 'utc'");
     }
-
 }

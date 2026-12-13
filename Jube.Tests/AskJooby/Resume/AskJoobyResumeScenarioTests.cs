@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -38,7 +39,7 @@ namespace Jube.Test.AskJooby.Resume
             ["AskJoobyMaxModelCallsPerTurn"] = "6"
         };
 
-        private static readonly Dictionary<string, string> noLimits = new();
+        private static readonly IReadOnlyDictionary<string, string> noLimits = FrozenDictionary<string, string>.Empty;
 
         private readonly TurnScenario scenario = new(fx);
 
@@ -93,8 +94,11 @@ namespace Jube.Test.AskJooby.Resume
         {
             await using var db = fx.GetDbContext();
 
-            return (await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
-                .ToListAsync()).Select(r => (r.KindId, r.DetailJson)).ToList();
+            return
+            [
+                .. (await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
+                    .ToListAsync()).Select(r => (r.KindId, r.DetailJson))
+            ];
         }
 
         [Fact]
@@ -121,7 +125,8 @@ namespace Jube.Test.AskJooby.Resume
         {
             var (tenant, user) = await UserAsync();
 
-            var turn = await scenario.RunAsync(ScriptedModelClient.FromSteps(ScriptedModelClient.Sql("SELECT 1 AS \"V\"")),
+            var turn = await scenario.RunAsync(
+                ScriptedModelClient.FromSteps(ScriptedModelClient.Sql("SELECT 1 AS \"V\"")),
                 new Dictionary<string, string>(), tenantId: tenant, userName: user);
 
             turn.StopReasonId.Should().Be((byte)TurnStopReason.Completed);
@@ -144,7 +149,7 @@ namespace Jube.Test.AskJooby.Resume
 
             second.Text.Should().Contain("Carried on and finished.");
 
-            var firstCall = client.Calls.First();
+            var firstCall = client.Calls[0];
 
             firstCall.AllText.Should().Contain(Brief).And.Contain(PlanScripts.Ask);
             firstCall.AllText.Should().Contain("1. [x] Find the model").And.Contain("2. [>] Count the rows")
@@ -181,7 +186,8 @@ namespace Jube.Test.AskJooby.Resume
 
             await using var db = fx.GetDbContext();
 
-            (await db.AskJoobyRun.FirstAsync(w => w.Id == second.LatestRootRunId)).ResumeFromRunId.Should().Be(first.RootRunId);
+            (await db.AskJoobyRun.FirstAsync(w => w.Id == second.LatestRootRunId)).ResumeFromRunId.Should()
+                .Be(first.RootRunId);
 
             var resume = (await EventsAsync(second.LatestRootRunId!.Value))
                 .Where(e => e.Kind == (short)AskJoobyTurnEventKind.Resume).ToList();
@@ -206,9 +212,10 @@ namespace Jube.Test.AskJooby.Resume
             var second = await scenario.RunAsync(client, noLimits, "please carry on", tenantId: tenant,
                 userName: user, existingConversationId: first.ConversationId);
 
-            client.Calls.First().AllText.Should().Contain(Brief);
+            client.Calls[0].AllText.Should().Contain(Brief);
 
-            (await EventsAsync(second.LatestRootRunId!.Value)).Single(e => e.Kind == (short)AskJoobyTurnEventKind.Resume)
+            (await EventsAsync(second.LatestRootRunId!.Value))
+                .Single(e => e.Kind == (short)AskJoobyTurnEventKind.Resume)
                 .Json.Should().Contain("\"viaPhrase\":true");
         }
 
@@ -225,7 +232,7 @@ namespace Jube.Test.AskJooby.Resume
             await scenario.RunAsync(client, noLimits, "Continue", tenantId: tenant, userName: user,
                 existingConversationId: first.ConversationId, resumeFromRunId: first.RootRunId);
 
-            client.Calls.First().AllText.Should().NotContain(Brief);
+            client.Calls[0].AllText.Should().NotContain(Brief);
         }
 
         [Fact]
@@ -238,7 +245,7 @@ namespace Jube.Test.AskJooby.Resume
             await scenario.RunAsync(otherConversation, noLimits, "Continue", tenantId: tenant, userName: user,
                 resumeFromRunId: first.RootRunId);
 
-            otherConversation.Calls.First().AllText.Should().NotContain(Brief);
+            otherConversation.Calls[0].AllText.Should().NotContain(Brief);
 
             var (otherTenant, otherUser) = await UserAsync();
 
@@ -247,7 +254,7 @@ namespace Jube.Test.AskJooby.Resume
             await scenario.RunAsync(otherTenantClient, noLimits, "Continue", tenantId: otherTenant,
                 userName: otherUser, resumeFromRunId: first.RootRunId);
 
-            otherTenantClient.Calls.First().AllText.Should().NotContain(Brief);
+            otherTenantClient.Calls[0].AllText.Should().NotContain(Brief);
         }
 
         [Fact]

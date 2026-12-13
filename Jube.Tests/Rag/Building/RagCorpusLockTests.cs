@@ -33,6 +33,7 @@ namespace Jube.Test.Rag.Building
 
             await reference.BuildAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() => sandbox.BuildAsync())));
 
             results.Count(r => r.Wrote).Should().Be(1);
@@ -66,6 +67,7 @@ namespace Jube.Test.Rag.Building
                     LockTimeout = TimeSpan.FromMilliseconds(400)
                 };
 
+                // ReSharper disable once AccessToDisposedClosure
                 Func<Task> run = () => sandbox.BuildAsync(impatient);
 
                 await run.Should().ThrowAsync<IOException>();

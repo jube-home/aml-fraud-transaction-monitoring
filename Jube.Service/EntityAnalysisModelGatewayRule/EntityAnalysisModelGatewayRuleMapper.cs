@@ -56,7 +56,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
 
         public static List<EntityAnalysisModelGatewayRuleDto> ToDto(IEnumerable<GatewayRulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<GatewayRulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static GatewayRulePoco ToPoco(EntityAnalysisModelGatewayRuleDto dto)

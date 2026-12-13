@@ -65,7 +65,7 @@ namespace Jube.Data.Repository
             return await action(connection).ConfigureAwait(false);
         }
 
-        private async Task<List<Row>> GetActivityCoreAsync(NpgsqlConnection connection, CancellationToken token)
+        private static async Task<List<Row>> GetActivityCoreAsync(NpgsqlConnection connection, CancellationToken token)
         {
             var results = new List<Row>();
 

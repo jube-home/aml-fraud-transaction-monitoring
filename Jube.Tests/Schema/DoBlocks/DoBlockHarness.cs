@@ -41,7 +41,7 @@ namespace Jube.Test.Schema.DoBlocks
 
             var evaluation = new DoBlockInterpreter().Interpret(block, host);
 
-            executed = host.Executed;
+            executed = host.Statements;
 
             return evaluation;
         }
@@ -56,7 +56,7 @@ namespace Jube.Test.Schema.DoBlocks
 
             return evaluation.Status != DoBlockStatus.Evaluated
                 ? throw new Xunit.Sdk.XunitException("The block was not evaluated: " + evaluation.Reason)
-                : host.Executed;
+                : host.Statements;
         }
 
         public static IReadOnlyList<string> Executed(string body, params string[] setup)
@@ -110,13 +110,13 @@ namespace Jube.Test.Schema.DoBlocks
 
         private sealed class RecordingHost(IReadOnlyList<RelationDescription> relations) : IDoBlockHost
         {
-            public List<string> Executed { get; } = [];
+            public List<string> Statements { get; } = [];
 
             public ICatalogueView Catalogue { get; } = new View(relations);
 
             public FoldOutcome Execute(string sql)
             {
-                Executed.Add(sql);
+                Statements.Add(sql);
 
                 return FoldOutcome.Applied;
             }

@@ -25,6 +25,7 @@ namespace Jube.Analytics.Anomaly
                 {
                     var max = double.NegativeInfinity;
 
+                    // ReSharper disable once LoopCanBeConvertedToQuery
                     for (var i = 0; i < raw.Length; i++)
                     {
                         max = Math.Max(max, calibration[i].Standardise(raw[i]));
@@ -36,6 +37,7 @@ namespace Jube.Analytics.Anomaly
                 {
                     var sum = 0d;
 
+                    // ReSharper disable once LoopCanBeConvertedToQuery
                     for (var i = 0; i < raw.Length; i++)
                     {
                         sum += calibration[i].Rank(raw[i]);
@@ -43,10 +45,12 @@ namespace Jube.Analytics.Anomaly
 
                     return sum / raw.Length;
                 }
+                case ScoreCombination.Average:
                 default:
                 {
                     var sum = 0d;
 
+                    // ReSharper disable once LoopCanBeConvertedToQuery
                     for (var i = 0; i < raw.Length; i++)
                     {
                         sum += calibration[i].Standardise(raw[i]);

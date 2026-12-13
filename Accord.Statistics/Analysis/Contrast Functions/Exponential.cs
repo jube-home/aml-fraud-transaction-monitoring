@@ -52,7 +52,7 @@ namespace Accord.Statistics.Analysis.ContrastFunctions
         /// <param name="alpha">The exponential alpha constant. Default is 1.</param>
         public Exponential(double alpha)
         {
-            this.Alpha = alpha;
+            Alpha = alpha;
         }
 
         /// <summary>

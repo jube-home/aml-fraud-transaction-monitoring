@@ -1,7 +1,7 @@
 /* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
-
+ *
  * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License
  * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
  * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
@@ -11,24 +11,30 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-namespace Jube.Migrations.Branches.VueVapor
+using FluentAssertions;
+using Jube.Schema.Rendering;
+using Xunit;
+
+namespace Jube.Test.Schema.Rendering
 {
-    using Announcements;
-    using FluentMigrator;
-    using Helpers.TokenNames;
-
-    [Migration(2026120212000050)]
-    public class EscapeStoredNamesAsTokens : AnnouncedMigration
+    [Trait("Category", "Unit")]
+    public sealed class SchemaAreasTests
     {
-        public override void Up()
+        [Fact]
+        public void ARelationMatchingNoPrefixBelongsToOtherAndDoesNotThrow()
         {
-            Stage("storing the names of fields and rules as the tokens rule code uses, and the seeded gateway rule as a token.");
+            var area = SchemaAreas.For("ZzzNoSuchPrefix");
 
-            StoredTokenNameData.EscapeStoredNames(this);
+            area.Should().BeSameAs(SchemaAreas.Other);
         }
 
-        public override void Down()
+        [Fact]
+        public void ARelationMatchingAPrefixBelongsToTheAreaThatOwnsIt()
         {
+            var area = SchemaAreas.For("EntityAnalysisModel");
+
+            area.Should().NotBeSameAs(SchemaAreas.Other);
+            area.Prefixes.Should().Contain("EntityAnalysis");
         }
     }
 }

@@ -38,11 +38,13 @@ namespace Jube.Charting.Ticks
                 ticks = Collect(min, max, low, high, [1.0, 2.0, 5.0]);
             }
 
-            if (ticks.Count == 0)
+            if (ticks.Count != 0)
             {
-                ticks.Add(min);
-                ticks.Add(max);
+                return ticks;
             }
+
+            ticks.Add(min);
+            ticks.Add(max);
 
             return ticks;
         }
@@ -53,15 +55,10 @@ namespace Jube.Charting.Ticks
 
             for (var exponent = low; exponent <= high; exponent++)
             {
-                foreach (var multiplier in multipliers)
-                {
-                    var value = multiplier * Math.Pow(10, exponent);
+                var scale = Math.Pow(10, exponent);
 
-                    if (value >= min * (1 - 1e-9) && value <= max * (1 + 1e-9))
-                    {
-                        ticks.Add(value);
-                    }
-                }
+                ticks.AddRange(multipliers.Select(multiplier => multiplier * scale)
+                    .Where(value => value >= min * (1 - 1e-9) && value <= max * (1 + 1e-9)));
             }
 
             return ticks;

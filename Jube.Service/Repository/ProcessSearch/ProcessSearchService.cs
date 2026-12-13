@@ -114,7 +114,8 @@ namespace Jube.Service.Repository.ProcessSearch
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessSearchService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessSearchService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, auditLog,
                 serviceChangeBus, strings);
         }
 
@@ -124,7 +125,8 @@ namespace Jube.Service.Repository.ProcessSearch
                      "filter.")]
         [ServiceOperation("ProcessSearchList", OperationKind.Read, Idempotent = true)]
         public async Task<ProcessSearchResultDto> SearchAsync(
-            [Description("The filters, all optional: state, definition key, business key, case key value, started user, waiting on (me, any or none), step key, overdue and has-incident flags, and a limit.")]
+            [Description(
+                "The filters, all optional: state, definition key, business key, case key value, started user, waiting on (me, any or none), step key, overdue and has-incident flags, and a limit.")]
             ProcessSearchRequestDto query,
             CancellationToken token = default)
         {
@@ -159,7 +161,7 @@ namespace Jube.Service.Repository.ProcessSearch
 
                 if (!string.IsNullOrWhiteSpace(query.Cursor))
                 {
-                    (var cursorValue, var cursorId) = DecodeCursor(query.Cursor, sort);
+                    var (cursorValue, cursorId) = DecodeCursor(query.Cursor, sort);
 
                     filter.CursorValue = cursorValue;
                     filter.CursorId = cursorId;
@@ -182,54 +184,69 @@ namespace Jube.Service.Repository.ProcessSearch
                     result.NextCursor = EncodeCursor(sort, SortValue(sort, last), last.Id);
                 }
 
-                var nameOf = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                var nameOf = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                        .ListAsync(token)
                         .ConfigureAwait(false))
                     .GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
 
                 var cases = await CasesAsync(rows, token).ConfigureAwait(false);
 
-                result.Rows = [.. rows.Select(r =>
-                {
-                    cases.TryGetValue(r.BusinessKey, out var caseRow);
-
-                    return new ProcessSearchRowDto
+                result.Rows =
+                [
+                    .. rows.Select(r =>
                     {
-                        InstanceId = r.Id,
-                        DefinitionKey = r.DefinitionKey,
-                        DefinitionName = nameOf.GetValueOrDefault(r.DefinitionKey, r.DefinitionKey),
-                        BusinessKey = r.BusinessKey,
-                        CaseId = caseRow?.Id,
-                        CaseKeyValue = caseRow?.CaseKeyValue,
-                        StateId = r.StateId is RunningState or CompletedState ? r.StateId : (int)ProcessSearchRowState.Cancelled,
-                        StepName = r.CurrentStepName,
-                        WaitingOnKindId = r.WaitingOnKindId is { } kind && kind is >= 1 and <= 5 ? kind : null,
-                        WaitingOnName = r.WaitingOnName,
-                        WaitingSince = r.WaitingSince,
-                        DueDate = r.DueDate,
-                        Overdue = r.Overdue,
-                        HasIncident = r.HasIncident,
-                        StartedUser = r.StartedUser,
-                        CreatedDate = r.CreatedDate,
-                        EndedDate = r.EndedDate,
-                        Outcome = r.Outcome,
-                        MirroredDate = r.MirroredDate,
-                        StartedVia = r.StartedVia
-                    };
-                })];
+                        cases.TryGetValue(r.BusinessKey, out var caseRow);
 
-                result.ByState = [.. found.ByState
-                    .GroupBy(g => StateName(g.StateId))
-                    .Select(g => new ProcessSearchFacetDto { Name = g.Key, Count = g.Sum(x => x.Count) })
-                    .OrderBy(o => o.Name, StringComparer.Ordinal)];
+                        return new ProcessSearchRowDto
+                        {
+                            InstanceId = r.Id,
+                            DefinitionKey = r.DefinitionKey,
+                            DefinitionName = nameOf.GetValueOrDefault(r.DefinitionKey, r.DefinitionKey),
+                            BusinessKey = r.BusinessKey,
+                            CaseId = caseRow?.Id,
+                            CaseKeyValue = caseRow?.CaseKeyValue,
+                            StateId = r.StateId is RunningState or CompletedState
+                                ? r.StateId
+                                : (int)ProcessSearchRowState.Cancelled,
+                            StepName = r.CurrentStepName,
+                            WaitingOnKindId = r.WaitingOnKindId is { } kind and >= 1 and <= 5 ? kind : null,
+                            WaitingOnName = r.WaitingOnName,
+                            WaitingSince = r.WaitingSince,
+                            DueDate = r.DueDate,
+                            Overdue = r.Overdue,
+                            HasIncident = r.HasIncident,
+                            StartedUser = r.StartedUser,
+                            CreatedDate = r.CreatedDate,
+                            EndedDate = r.EndedDate,
+                            Outcome = r.Outcome,
+                            MirroredDate = r.MirroredDate,
+                            StartedVia = r.StartedVia
+                        };
+                    })
+                ];
 
-                result.ByDefinition = [.. found.ByDefinition
-                    .OrderByDescending(o => o.Count).ThenBy(o => o.Name, StringComparer.Ordinal)
-                    .Select(s => new ProcessSearchFacetDto { Name = s.Name, Count = s.Count })];
+                result.ByState =
+                [
+                    .. found.ByState
+                        .GroupBy(g => StateName(g.StateId))
+                        .Select(g => new ProcessSearchFacetDto { Name = g.Key, Count = g.Sum(x => x.Count) })
+                        .OrderBy(o => o.Name, StringComparer.Ordinal)
+                ];
 
-                result.ByStep = [.. found.ByStep
-                    .OrderByDescending(o => o.Count).ThenBy(o => o.Name, StringComparer.Ordinal)
-                    .Select(s => new ProcessSearchFacetDto { Name = s.Name, Count = s.Count })];
+                result.ByDefinition =
+                [
+                    .. found.ByDefinition
+                        .OrderByDescending(o => o.Count).ThenBy(o => o.Name, StringComparer.Ordinal)
+                        .Select(s => new ProcessSearchFacetDto { Name = s.Name, Count = s.Count })
+                ];
+
+                result.ByStep =
+                [
+                    .. found.ByStep
+                        .OrderByDescending(o => o.Count).ThenBy(o => o.Name, StringComparer.Ordinal)
+                        .Select(s => new ProcessSearchFacetDto { Name = s.Name, Count = s.Count })
+                ];
 
                 return result;
             }
@@ -272,7 +289,8 @@ namespace Jube.Service.Repository.ProcessSearch
         [ServiceOperation("ProcessSearchGetStatistics", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessStatisticsRowDto>> StatisticsAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("ProcessSearch", "Statistics", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("ProcessSearch", "Statistics", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -293,7 +311,8 @@ namespace Jube.Service.Repository.ProcessSearch
                 var ledger = statistics.Durations
                     .ToDictionary(r => (r.DefinitionKey, r.ActivityId!), r => r.Seconds);
 
-                var names = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                var names = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                        .ListAsync(token)
                         .ConfigureAwait(false))
                     .GroupBy(n => n.DefinitionKey, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
@@ -318,10 +337,9 @@ namespace Jube.Service.Repository.ProcessSearch
                         Incidents = own.Sum(s => s.Incidents)
                     });
 
-                    foreach (var step in own.Where(s => s.CurrentStepKey is not null)
-                                 .OrderByDescending(s => s.Running).ThenBy(s => s.CurrentStepName, StringComparer.Ordinal))
-                    {
-                        rows.Add(new ProcessStatisticsRowDto
+                    rows.AddRange(own.Where(s => s.CurrentStepKey is not null)
+                        .OrderByDescending(s => s.Running).ThenBy(s => s.CurrentStepName, StringComparer.Ordinal)
+                        .Select(step => new ProcessStatisticsRowDto
                         {
                             DefinitionKey = key,
                             DefinitionName = name,
@@ -330,11 +348,11 @@ namespace Jube.Service.Repository.ProcessSearch
                             Running = step.Running,
                             Overdue = step.Overdue,
                             Incidents = step.Incidents,
-                            AverageMinutesInStep = ledger.TryGetValue((key, step.CurrentStepKey!), out var seconds) && seconds.HasValue
-                                ? Math.Round((double)seconds.Value / 60d, 2)
+                            AverageMinutesInStep = ledger.TryGetValue((key, step.CurrentStepKey!), out var seconds) &&
+                                                   seconds.HasValue
+                                ? Math.Round(seconds.Value / 60d, 2)
                                 : null
-                        });
-                    }
+                        }));
                 }
 
                 return rows;
@@ -458,7 +476,9 @@ namespace Jube.Service.Repository.ProcessSearch
             List<Data.Poco.ProcessInstance> rows, CancellationToken token)
         {
             var ids = rows.Select(r => int.TryParse(r.BusinessKey, NumberStyles.None, CultureInfo.InvariantCulture,
-                    out var id) ? id : (int?)null)
+                    out var id)
+                    ? id
+                    : (int?)null)
                 .Where(i => i is not null).Select(i => i!.Value).Distinct().ToList();
 
             if (ids.Count == 0)
@@ -487,7 +507,8 @@ namespace Jube.Service.Repository.ProcessSearch
 
         private static string EncodeCursor(string sort, DateTime value, long id)
         {
-            var text = $"{sort}|{value.Ticks.ToString(CultureInfo.InvariantCulture)}|{id.ToString(CultureInfo.InvariantCulture)}";
+            var text =
+                $"{sort}|{value.Ticks.ToString(CultureInfo.InvariantCulture)}|{id.ToString(CultureInfo.InvariantCulture)}";
 
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(text)).Replace('+', '-').Replace('/', '_')
                 .TrimEnd('=');

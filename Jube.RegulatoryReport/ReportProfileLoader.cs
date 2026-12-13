@@ -38,9 +38,10 @@ namespace Jube.RegulatoryReport
 
             if (json.TryGetProperty("schemas", out var schemaList) && schemaList.ValueKind == JsonValueKind.Array)
             {
-                foreach (var entry in schemaList.EnumerateArray())
+                foreach (var relative in schemaList.EnumerateArray()
+                             .Select(entry =>
+                                 entry.GetString() ?? throw new InvalidDataException("A schema entry is empty.")))
                 {
-                    var relative = entry.GetString() ?? throw new InvalidDataException("A schema entry is empty.");
                     schemas[relative] = ReadInside(root, relative);
                 }
             }
@@ -63,13 +64,10 @@ namespace Jube.RegulatoryReport
 
         private static string Required(JsonElement json, string property)
         {
-            if (json.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
-                                                              && !string.IsNullOrWhiteSpace(value.GetString()))
-            {
-                return value.GetString()!;
-            }
-
-            throw new InvalidDataException($"The profile needs a '{property}'.");
+            return json.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+                                                                && !string.IsNullOrWhiteSpace(value.GetString())
+                ? value.GetString()!
+                : throw new InvalidDataException($"The profile needs a '{property}'.");
         }
 
         private static string ReadInside(string root, string relative)
@@ -88,12 +86,9 @@ namespace Jube.RegulatoryReport
                 throw new FileNotFoundException($"'{relative}' was not found in the profile directory.", path);
             }
 
-            if (info.Length > ReportProfile.MaximumTemplateCharacters * 4L)
-            {
-                throw new InvalidDataException($"'{relative}' is too large.");
-            }
-
-            return File.ReadAllText(path);
+            return info.Length > ReportProfile.MaximumTemplateCharacters * 4L
+                ? throw new InvalidDataException($"'{relative}' is too large.")
+                : File.ReadAllText(path);
         }
     }
 }

@@ -36,6 +36,7 @@ namespace Jube.Test.Audit.Platform.Migrations
                 values ('ZzTestDuplicateApprovals', {tenantId}, 1, 0, 2, '{Guid.NewGuid()}', now(), 'ZzTest') returning "Id"
                 """);
 
+            // ReSharper disable once AccessToDisposedClosure
             var duplicate = async () => await database.ExecuteAsync($"""
                 insert into "EntityApproval" ("TenantRegistryId","EntityApprovalKindId","EntityId","EntityVersion","StateId","CreatedDate","CreatedUser","Guid")
                 values ({tenantId}, 1, {modelId}, 2, 1, now(), 'ZzTestDuplicate', '{Guid.NewGuid()}'),

@@ -51,7 +51,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             };
         }
 
-        private static VisualisationRegistryDatasourceMappingEntryDto Role(DatasourceChartRole role, params string[] columns)
+        private static VisualisationRegistryDatasourceMappingEntryDto Role(DatasourceChartRole role,
+            params string[] columns)
         {
             return new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)role, Columns = [.. columns] };
         }
@@ -67,8 +68,9 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (dbContext, service, registryId) = await ArrangeAsync("Kind");
 
-            var saved = await service.InsertAsync(NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Column));
-            createdDatasourceIds.Add(saved.Id);
+            var saved = await service.InsertAsync(NewDatasource(registryId, ThreeColumns,
+                DatasourceDisplayKind.Column));
+            CreatedDatasourceIds.Add(saved.Id);
 
             (await StoredAsync(dbContext, saved.Id)).DisplayKindId.Should().Be((int)DatasourceDisplayKind.Column);
             (await service.GetByIdAsync(saved.Id))!.DisplayKindId.Should().Be((int)DatasourceDisplayKind.Column);
@@ -80,7 +82,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (dbContext, service, registryId) = await ArrangeAsync("NoKind");
 
             var saved = await service.InsertAsync(NewDatasource(registryId, ThreeColumns));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             (await StoredAsync(dbContext, saved.Id)).DisplayKindId.Should().BeNull();
             (await service.GetByIdAsync(saved.Id))!.DisplayKindId.Should().Be(0);
@@ -94,7 +96,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             dto.TemplateText = "[@ row.Alpha @]";
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             (await service.GetByIdAsync(saved.Id))!.TemplateText.Should().Be("[@ row.Alpha @]");
         }
@@ -105,10 +107,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (dbContext, service, registryId) = await ArrangeAsync("Ordinals");
 
             var saved = await service.InsertAsync(NewDatasource(registryId, ThreeColumns));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0).OrderBy(s => s.Ordinal).ToListAsync();
+                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0).OrderBy(s => s.Ordinal)
+                .ToListAsync();
 
             series.Select(s => s.Name).Should().Equal("Day", "Alpha", "Beta", "Notes");
             series.Select(s => s.Ordinal).Should().Equal(1, 2, 3, 4);
@@ -128,10 +131,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             ];
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0).OrderBy(s => s.Ordinal).ToListAsync();
+                .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0).OrderBy(s => s.Ordinal)
+                .ToListAsync();
 
             series.Single(s => s.Name == "Beta").RoleId.Should().Be((int)DatasourceChartRole.Value);
             series.Single(s => s.Name == "Beta").RoleOrder.Should().Be(1);
@@ -153,7 +157,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             dto.Mapping = [Role(DatasourceChartRole.Value, "Beta")];
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             (await service.GetByGuidAsync(saved.Guid))!.Mapping.Should().ContainSingle();
             (await service.GetByVisualisationRegistryIdAsync(registryId)).Single().Mapping.Should().BeEmpty();
@@ -167,7 +171,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             dto.Mapping = [Role(DatasourceChartRole.Value, "Alpha")];
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var update = NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Line);
             update.Id = saved.Id;
@@ -195,7 +199,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             dto.Mapping = [Role(DatasourceChartRole.Value, "Alpha")];
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var update = NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Column);
             update.Id = saved.Id;
@@ -205,7 +209,9 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             await service.UpdateAsync(update);
 
             (await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .CountAsync(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0 && s.RoleId != null)).Should().Be(0);
+                    .CountAsync(s =>
+                        s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0 && s.RoleId != null))
+                .Should().Be(0);
         }
 
         [Theory]
@@ -228,7 +234,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("BadRole");
             var unknown = NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Column);
-            unknown.Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["Alpha"] }];
+            unknown.Mapping =
+                [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["Alpha"] }];
 
             var duplicate = NewDatasource(registryId, ThreeColumns, DatasourceDisplayKind.Column);
             duplicate.Mapping = [Role(DatasourceChartRole.Value, "Alpha"), Role(DatasourceChartRole.Value, "Beta")];
@@ -321,7 +328,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             dto.Mapping = null!;
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             (await service.GetByIdAsync(saved.Id))!.Mapping.Should().BeEmpty();
         }

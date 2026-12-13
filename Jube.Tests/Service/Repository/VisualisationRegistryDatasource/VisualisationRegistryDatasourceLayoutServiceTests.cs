@@ -48,7 +48,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 IncludeGrid = true
             });
 
-            createdDatasourceIds.Add(created.Id);
+            CreatedDatasourceIds.Add(created.Id);
 
             return created;
         }
@@ -88,6 +88,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 .Where(w => w.Id == a.Id || w.Id == b.Id).ToListAsync();
 
             rows.Single(s => s.Id == a.Id).Should().Match<Data.Poco.VisualisationRegistryDatasource>(r =>
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 r.ColumnStart == 7 && r.RowStart == 3 && r.ColumnSpan == 4 && r.RowSpan == 2 && r.Priority == 10
                 && r.Version == 2 && r.UpdatedUser != null);
 
@@ -198,7 +199,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (dbContext, service, registryId) = await ArrangeAsync("LayoutOther");
             var other = await CreateRegistryAsync(dbContext, (await dbContext
-                .GetTable<Data.Poco.VisualisationRegistry>().SingleAsync(s => s.Id == registryId)).TenantRegistryId
+                    .GetTable<Data.Poco.VisualisationRegistry>().SingleAsync(s => s.Id == registryId)).TenantRegistryId
                 .GetValueOrDefault(), "layout");
             var a = await InsertTileAsync(service, registryId, "Here", 1);
             var elsewhere = await InsertTileAsync(service, other, "There", 1);
@@ -272,45 +273,67 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             yield return ["LayoutTilesInvalid", new List<VisualisationRegistryDatasourceLayoutTileDto>()];
 
-            yield return ["LayoutTilesInvalid", Enumerable.Range(1, 201)
-                .Select(i => new VisualisationRegistryDatasourceLayoutTileDto { Id = i, ColumnSpan = 1, RowSpan = 1 })
-                .ToList()];
+            yield return
+            [
+                "LayoutTilesInvalid", Enumerable.Range(1, 201)
+                    .Select(i => new VisualisationRegistryDatasourceLayoutTileDto
+                        { Id = i, ColumnSpan = 1, RowSpan = 1 })
+                    .ToList()
+            ];
 
-            yield return ["LayoutTilesInvalid",
+            yield return
+            [
+                "LayoutTilesInvalid",
                 new List<VisualisationRegistryDatasourceLayoutTileDto>
                 {
                     new() { Id = 5, ColumnSpan = 1, RowSpan = 1 }, new() { Id = 5, ColumnSpan = 1, RowSpan = 1 }
-                }];
+                }
+            ];
 
-            yield return ["ColumnStartRange",
+            yield return
+            [
+                "ColumnStartRange",
                 new List<VisualisationRegistryDatasourceLayoutTileDto>
                 {
                     new() { Id = 5, ColumnStart = 1001, ColumnSpan = 1, RowSpan = 1 }
-                }];
+                }
+            ];
 
-            yield return ["RowStartRange",
+            yield return
+            [
+                "RowStartRange",
                 new List<VisualisationRegistryDatasourceLayoutTileDto>
                 {
                     new() { Id = 5, RowStart = -1, ColumnSpan = 1, RowSpan = 1 }
-                }];
+                }
+            ];
 
-            yield return ["ColumnSpanRange",
+            yield return
+            [
+                "ColumnSpanRange",
                 new List<VisualisationRegistryDatasourceLayoutTileDto>
                 {
                     new() { Id = 5, ColumnSpan = -1, RowSpan = 1 }
-                }];
+                }
+            ];
 
-            yield return ["RowSpanRange",
+            yield return
+            [
+                "RowSpanRange",
                 new List<VisualisationRegistryDatasourceLayoutTileDto>
                 {
                     new() { Id = 5, ColumnSpan = 1, RowSpan = -1 }
-                }];
+                }
+            ];
 
-            yield return ["PriorityRange",
+            yield return
+            [
+                "PriorityRange",
                 new List<VisualisationRegistryDatasourceLayoutTileDto>
                 {
                     new() { Id = 5, ColumnSpan = 1, RowSpan = 1, Priority = -1 }
-                }];
+                }
+            ];
         }
 
         [Theory]

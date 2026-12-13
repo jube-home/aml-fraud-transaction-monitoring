@@ -183,7 +183,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 CaseWorkflowId = workflowId,
                 Name = name,
                 SourceKindId = 6,
-                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf(xPath), archiveKey: drill),
+                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                    ArchiveKeySeed.NameOf(xPath), archiveKey: drill),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
@@ -229,7 +230,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var json = facets ?? new JObject();
             json["payload"] = payload;
-            json["tag"] = new JArray(tags ?? []);
+            json["tag"] = new JArray((IEnumerable<string>?)tags ?? []);
 
             var guid = Guid.NewGuid();
             var id = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
@@ -281,10 +282,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             {
                 var payload = new JObject { ["Amount"] = amount(i) };
 
-                if (counterparty is not null) payload["Beneficiary"] = counterparty(i);
+                if (counterparty is not null)
+                {
+                    payload["Beneficiary"] = counterparty(i);
+                }
 
                 await self.CreateArchiveAsync(dbContext, model, key, payload: payload,
-                    facets: facets is null ? null : (JObject)facets.DeepClone(),
+                    facets: (JObject?)facets?.DeepClone(),
                     created: DateTime.UtcNow.AddHours(-(count - i)));
             }
         }
@@ -315,7 +319,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             Func<int, double> keyMedian, int keys = 40, string caseKey = DrillName)
         {
             var peer = PeerDistributionCalculator.Build(field, segment,
-                Enumerable.Range(0, keys).Select(i => (IReadOnlyList<double>)new[] { keyMedian(i) }).ToList())!;
+                [.. Enumerable.Range(0, keys).Select<int, IReadOnlyList<double>>(i => [keyMedian(i)])])!;
 
             return new CaseKeyJournalPeerRepository(dbContext).UpsertAsync(new Data.Poco.CaseKeyJournalPeer
             {
@@ -469,7 +473,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             all.Should().ContainSingle().Which.Minimum.Should().Be(100);
             gold.Should().ContainSingle().Which.Minimum.Should().Be(10);
             (await dbContext.CaseKeyJournalPeer.CountAsync(p => p.CaseWorkflowGuid == workflow)).Should().Be(2);
-            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(Guid.NewGuid(), DrillName, null!)).Should().BeEmpty();
+            (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(Guid.NewGuid(), DrillName, null!)).Should()
+                .BeEmpty();
             (await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, "OtherKey", null!)).Should().BeEmpty();
         }
 
@@ -498,12 +503,15 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (workflow, model) = await SetupAsync(dbContext);
             var key = NewKey();
             await SeedHistoryAsync(this, dbContext, model, key, 12, i => i,
-                facets: JObject.Parse("{\"abstraction\":{\"Volume\":12.5},\"exhaustiveAdaptation\":{\"StructNet\":0.4}}"));
+                facets: JObject.Parse(
+                    "{\"abstraction\":{\"Volume\":12.5},\"exhaustiveAdaptation\":{\"StructNet\":0.4}}"));
 
             var report = await AnalyseAsync(dbContext, workflow, key);
 
-            report.Fields.Select(field => field.Name).Should().Contain(["abstraction:Volume", "exhaustive:StructNet",
-                "ResponseElevation"]);
+            report.Fields.Select(field => field.Name).Should().Contain([
+                "abstraction:Volume", "exhaustive:StructNet",
+                "ResponseElevation"
+            ]);
             report.Meta.LowConfidence.Should().BeTrue();
         }
 

@@ -354,7 +354,7 @@ namespace Jube.Test.Service.DotNetRuntimeMetric
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

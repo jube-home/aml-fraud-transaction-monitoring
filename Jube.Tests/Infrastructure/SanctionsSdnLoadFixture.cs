@@ -103,6 +103,7 @@ namespace Jube.Test.Infrastructure
                         case SanctionEntryUpsertOutcome.Revived:
                             RevivedCount++;
                             break;
+                        case SanctionEntryUpsertOutcome.Unchanged:
                         default:
                             UnchangedCount++;
                             break;

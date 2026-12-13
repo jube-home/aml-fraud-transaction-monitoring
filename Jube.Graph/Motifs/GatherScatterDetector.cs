@@ -54,12 +54,19 @@ namespace Jube.Graph.Motifs
                         continue;
                     }
 
-                    var members = new List<PatternMember> { new(node, "Hub") };
-                    members.AddRange(sources.Select(s => new PatternMember(s, "Source")));
-                    members.AddRange(destinations.Select(d => new PatternMember(d, "Destination")));
+                    List<PatternMember> members =
+
+                    [
+                        new(node, "Hub"),
+
+                        .. sources.Select(s => new PatternMember(s, "Source")),
+
+                        .. destinations.Select(d => new PatternMember(d, "Destination"))
+                    ];
 
                     result.Add(new PatternInstance(PatternKind.GatherScatter, node, members, TimeWindow.Of(slice),
-                        sources.Length + destinations.Length, new SortedDictionary<string, double>
+                        sources.Length + destinations.Length,
+                        new SortedDictionary<string, double>(StringComparer.Ordinal)
                         {
                             ["K"] = p.K,
                             ["WindowSeconds"] = p.Window.TotalSeconds,

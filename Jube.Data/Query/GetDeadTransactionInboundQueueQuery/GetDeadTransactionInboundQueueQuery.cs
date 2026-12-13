@@ -27,24 +27,24 @@ namespace Jube.Data.Query.GetDeadTransactionInboundQueueQuery
         public Task<List<TransactionInboundQueue>> ExecuteAsync(int take,
             CancellationToken token = default)
         {
-            var dead = (short)TransactionInboundQueueStatus.Dead;
+            const short dead = (short)TransactionInboundQueueStatus.Dead;
 
             return (from q in dbContext.TransactionInboundQueue
-                    join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                    where q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
-                                             && (m.Deleted == 0 || m.Deleted == null)
-                    orderby q.Id
-                    select new TransactionInboundQueue
-                    {
-                        Id = q.Id,
-                        EntityAnalysisModelGuid = q.EntityAnalysisModelGuid,
-                        StatusId = q.StatusId,
-                        Attempts = q.Attempts,
-                        LastError = q.LastError,
-                        EnqueuedBy = q.EnqueuedBy,
-                        CreatedDate = q.CreatedDate,
-                        AvailableDate = q.AvailableDate
-                    }).Take(take).ToListAsync(token);
+                join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
+                where q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
+                                         && (m.Deleted == 0 || m.Deleted == null)
+                orderby q.Id
+                select new TransactionInboundQueue
+                {
+                    Id = q.Id,
+                    EntityAnalysisModelGuid = q.EntityAnalysisModelGuid,
+                    StatusId = q.StatusId,
+                    Attempts = q.Attempts,
+                    LastError = q.LastError,
+                    EnqueuedBy = q.EnqueuedBy,
+                    CreatedDate = q.CreatedDate,
+                    AvailableDate = q.AvailableDate
+                }).Take(take).ToListAsync(token);
         }
     }
 }

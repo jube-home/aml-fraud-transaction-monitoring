@@ -116,7 +116,8 @@ namespace Jube.Service.Repository.ProcessTrigger
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessTriggerService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new ProcessTriggerService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log,
                 auditLog, serviceChangeBus, stringLocalizerFactory, strings);
         }
 
@@ -125,7 +126,7 @@ namespace Jube.Service.Repository.ProcessTrigger
         [ServiceOperation("ProcessTriggerListByDefinitionKey", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessTriggerDto>> ListAsync(
             [Description("The process definition key.")]
-            string definitionKey,
+            string? definitionKey,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessTrigger", "List", userName, tenantRegistryId, auditLog, log,
@@ -139,7 +140,8 @@ namespace Jube.Service.Repository.ProcessTrigger
 
                 if (key.Length is 0 or > MaximumDefinitionKeyCharacters)
                 {
-                    throw Invalid("DefinitionKey", ProcessTriggerResources.DefinitionKeyLength, "DefinitionKeyLength", MaximumDefinitionKeyCharacters);
+                    throw Invalid("DefinitionKey", ProcessTriggerResources.DefinitionKeyLength, "DefinitionKeyLength",
+                        MaximumDefinitionKeyCharacters);
                 }
 
                 var found = new List<ProcessTriggerDto>();
@@ -147,7 +149,7 @@ namespace Jube.Service.Repository.ProcessTrigger
                 var hooks = await new ProcessHookRepository(dbContext, tenantRegistryId, userName)
                     .GetByDefinitionKeyUnboundOrderByIdAsync(key, token).ConfigureAwait(false);
 
-                foreach (var hook in hooks)
+                found.AddRange(hooks.Select(hook =>
                 {
                     var kind = (ProcessEventKind)hook.EventKindId;
                     var eventName = ProcessEventCatalogue.Name(kind);
@@ -157,24 +159,25 @@ namespace Jube.Service.Repository.ProcessTrigger
                             eventName)
                         : string.Format(strings[ProcessTriggerResources.HookSummaryStart], eventName);
 
-                    found.Add(new ProcessTriggerDto((int)ProcessTriggerKind.Hook, hook.Id, hook.Name, summary, hook.EventKindId, hook.ModeId,
-                        hook.MessageName, hook.ScopeId, hook.Enabled));
-                }
+                    return new ProcessTriggerDto((int)ProcessTriggerKind.Hook, hook.Id, hook.Name, summary,
+                        hook.EventKindId, hook.ModeId, hook.MessageName, hook.ScopeId, hook.Enabled);
+                }));
 
                 var bindings = await new ProcessBindingRepository(dbContext, tenantRegistryId, userName)
                     .GetByDefinitionKeyOrderByIdAsync(key, token).ConfigureAwait(false);
 
-                foreach (var binding in bindings)
+                found.AddRange(bindings.Select(binding =>
                 {
                     var when = strings[bindingKinds.GetValueOrDefault(binding.EntityKindId,
                         ProcessTriggerResources.BindingWhenOther)].Value;
 
-                    found.Add(new ProcessTriggerDto((int)ProcessTriggerKind.Binding, binding.Id, strings[ProcessTriggerResources.BindingName],
+                    return new ProcessTriggerDto((int)ProcessTriggerKind.Binding, binding.Id,
+                        strings[ProcessTriggerResources.BindingName],
                         string.Format(strings[binding.DecisionKindId == 0
                             ? ProcessTriggerResources.BindingSummaryStart
                             : ProcessTriggerResources.BindingSummaryDecide], when), 0, binding.ModeId, null, null,
-                        binding.Enabled));
-                }
+                        binding.Enabled);
+                }));
 
                 op.Rows(found.Count);
 
@@ -207,7 +210,8 @@ namespace Jube.Service.Repository.ProcessTrigger
                      "page. Use ProcessHookSave for a hook that correlates a message.")]
         [ServiceOperation("ProcessTriggerAddHook", OperationKind.Write)]
         public async Task<ProcessHookDto> AddHookAsync(
-            [Description("The trigger: the process definition key, the event kind, an optional scope, the variable mapping and whether it is enabled.")]
+            [Description(
+                "The trigger: the process definition key, the event kind, an optional scope, the variable mapping and whether it is enabled.")]
             ProcessTriggerRequestDto request,
             CancellationToken token = default)
         {
@@ -223,7 +227,8 @@ namespace Jube.Service.Repository.ProcessTrigger
 
                 var eventName = ProcessEventCatalogue.Name((ProcessEventKind)request.EventKindId);
                 var key = request.DefinitionKey?.Trim() ?? string.Empty;
-                var name = $"{(request.ModeId == (int)ProcessHookMode.Correlate ? "Message" : "Start")} {key} on {eventName}";
+                var name =
+                    $"{(request.ModeId == (int)ProcessHookMode.Correlate ? "Message" : "Start")} {key} on {eventName}";
 
                 var hooks = await ProcessHookService.CreateAsync(dbContext, userName, log, stringLocalizerFactory,
                         serviceChangeBus, auditLog, token)

@@ -19,13 +19,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class CasesSuppressionsSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void SuppressionStateLiteralsAreDefinedMembersOfTheStateEnumeration()
@@ -35,9 +35,12 @@ public sealed class CasesSuppressionsSeedTests
 
         foreach (var d in library.Registry("Cases: Suppressions and Overrides").Datasources)
         {
-            foreach (Match m in Regex.Matches(d.Command, @"""StateId""\s*(?:=|IN)\s*\(?([0-9, ]+)\)?"))
+            foreach (Match m in Regex.Matches(d.Command, """
+                                                         "StateId"\s*(?:=|IN)\s*\(?([0-9, ]+)\)?
+                                                         """))
             {
-                offenders.AddRange(m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                offenders.AddRange(m.Groups[1].Value
+                    .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                     .Select(int.Parse).Where(i => !defined.Contains(i)).Select(i => d.Display + " state " + i));
             }
         }
@@ -48,10 +51,10 @@ public sealed class CasesSuppressionsSeedTests
     [Fact]
     public void SuppressionsExpiringInThirtyDaysUseUtcNowAndAClosedInterval()
     {
-        var command = library.Datasource("Cases: Suppressions and Overrides", "Suppressions expiring in 30 days").Command;
+        var command = library.Datasource("Cases: Suppressions and Overrides", "Suppressions expiring in 30 days")
+            .Command;
 
         command.Should().Contain("\"ExpiryDate\" >= (now() at time zone 'utc')")
             .And.Contain("\"ExpiryDate\" <= (now() at time zone 'utc') + interval '30 days'");
     }
-
 }

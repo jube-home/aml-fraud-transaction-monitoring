@@ -55,12 +55,10 @@ namespace Jube.Test.Rag
             {
                 "bin", "obj", ".git", ".vs", ".idea", "node_modules", "TestResults", "packages", ".vscode"
             };
-            if (extraExcludes is not null)
+
+            foreach (var e in extraExcludes ?? [])
             {
-                foreach (var e in extraExcludes)
-                {
-                    excludes.Add(e);
-                }
+                excludes.Add(e);
             }
 
             return new ChunkingOptions
@@ -91,7 +89,8 @@ namespace Jube.Test.Rag
             WriteFile("Foo.cs");
             WriteFile("readme.md");
 
-            var files = SourceFileScanner.FindSourceFiles(root, NewOptions(includeDocs: false), CancellationToken.None).ToList();
+            var files = SourceFileScanner.FindSourceFiles(root, NewOptions(includeDocs: false), CancellationToken.None)
+                .ToList();
 
             files.Should().Contain(f => f.EndsWith("Foo.cs"));
             files.Should().NotContain(f => f.EndsWith("readme.md"));
@@ -164,7 +163,8 @@ namespace Jube.Test.Rag
             WriteFile("vendor/ThirdParty.cs");
             WriteFile("Mine.cs");
 
-            var files = SourceFileScanner.FindSourceFiles(root, NewOptions(extraExcludes: ["vendor"]), CancellationToken.None).ToList();
+            var files = SourceFileScanner
+                .FindSourceFiles(root, NewOptions(extraExcludes: ["vendor"]), CancellationToken.None).ToList();
 
             files.Should().Contain(f => f.EndsWith("Mine.cs"));
             files.Should().NotContain(f => f.EndsWith("ThirdParty.cs"));
@@ -191,7 +191,8 @@ namespace Jube.Test.Rag
         {
             WriteFile("Foo.g.cs");
 
-            var files = SourceFileScanner.FindSourceFiles(root, NewOptions(includeGenerated: true), CancellationToken.None).ToList();
+            var files = SourceFileScanner
+                .FindSourceFiles(root, NewOptions(includeGenerated: true), CancellationToken.None).ToList();
 
             files.Should().Contain(f => f.EndsWith("Foo.g.cs"));
         }
@@ -298,6 +299,7 @@ namespace Jube.Test.Rag
             using var source = new CancellationTokenSource();
             source.Cancel();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => SourceFileScanner.FindSourceFiles(root, NewOptions(), source.Token);
 
             act.Should().Throw<OperationCanceledException>();

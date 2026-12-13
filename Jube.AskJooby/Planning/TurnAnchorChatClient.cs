@@ -83,12 +83,12 @@ namespace Jube.AskJooby.Planning
             }
 
             if (options.Anchor == AnchorMode.Off || call < 2
-                || ledger.PlanOf(ownerStable).Current is not { } plan)
+                                                 || ledger.PlanOf(ownerStable).Current is not { } plan)
             {
                 return messages;
             }
 
-            var history = messages as IList<ChatMessage> ?? messages.ToList();
+            var history = messages as IList<ChatMessage> ?? [.. messages];
             var steered = history.Count > 0 && IsGuidance(history[^1]);
             var delegated = LastBatchWasDelegation(history);
 
@@ -109,7 +109,7 @@ namespace Jube.AskJooby.Planning
 
             if (reason is null)
             {
-                return messages;
+                return history;
             }
 
             anchored = true;
@@ -137,7 +137,7 @@ namespace Jube.AskJooby.Planning
             anchored = true;
 
             var text = ResumeBrief.Build(context, options.AnchorMaxAskCharacters);
-            var history = messages as IList<ChatMessage> ?? messages.ToList();
+            var history = messages as IList<ChatMessage> ?? [.. messages];
             var result = new List<ChatMessage>(history.Count + 1);
 
             result.AddRange(history);
@@ -206,7 +206,7 @@ namespace Jube.AskJooby.Planning
         private static bool IsGuidance(ChatMessage message)
         {
             return message.Role == ChatRole.User
-                   && (message.Text ?? string.Empty).StartsWith(GuidanceInjectingChatClient.Preamble,
+                   && message.Text.StartsWith(GuidanceInjectingChatClient.Preamble,
                        StringComparison.Ordinal);
         }
 

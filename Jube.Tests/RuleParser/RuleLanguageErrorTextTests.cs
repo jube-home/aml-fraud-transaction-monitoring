@@ -21,45 +21,62 @@ using Xunit;
 namespace Jube.Test.RuleParser
 {
     [Trait("Category", "Unit")]
-    public sealed class RuleLanguageErrorTextTests
+    public sealed partial class RuleLanguageErrorTextTests
     {
         private static readonly Regex[] forbidden =
         [
-            new(@"[A-Za-z]:\\|/home/|/usr/|\.cs\b|\.dll\b"),
-            new(@"\bat Jube\."),
-            new(@"System\.[A-Za-z.]*Exception"),
-            new("Npgsql|PostgresException"),
-            new("(?i)(Host|Password|Username)="),
-            new(@"Public (Shared )?Function Match|Public Class \w+|CursorPass"),
-            new(@"^Line -\d+:", RegexOptions.Multiline)
+            PathPattern(), JubeFramePattern(), SystemExceptionPattern(), NpgsqlPattern(), ConnectionPattern(),
+            WrapperSourcePattern(), LineMarkerPattern()
         ];
+
+        [GeneratedRegex(@"[A-Za-z]:\\|/home/|/usr/|\.cs\b|\.dll\b")]
+        private static partial Regex PathPattern();
+
+        [GeneratedRegex(@"\bat Jube\.")]
+        private static partial Regex JubeFramePattern();
+
+        [GeneratedRegex(@"System\.[A-Za-z.]*Exception")]
+        private static partial Regex SystemExceptionPattern();
+
+        [GeneratedRegex("Npgsql|PostgresException")]
+        private static partial Regex NpgsqlPattern();
+
+        [GeneratedRegex("(?i)(Host|Password|Username)=")]
+        private static partial Regex ConnectionPattern();
+
+        [GeneratedRegex(@"Public (Shared )?Function Match|Public Class \w+|CursorPass")]
+        private static partial Regex WrapperSourcePattern();
+
+        [GeneratedRegex(@"^Line -\d+:", RegexOptions.Multiline)]
+        private static partial Regex LineMarkerPattern();
 
         public static IEnumerable<object[]> Refusals()
         {
-            var texts = new List<(string Id, int Type, string Text)>();
-
-            texts.AddRange(RuleLanguageRejectionTests.RefusedWords()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageRejectionTests.OddWhitespace()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageRejectionTests.OptionStrict()
-                .Select(r => ((string)r[0], (int)r[1], (string)r[2])));
-            texts.AddRange(RuleLanguageRejectionTests.UnknownNames()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageRejectionTests.Structures()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageRejectionTests.DanglingReferences()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageSmugglingTests.HostileLiterals()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageSmugglingTests.WrapperEscapes()
-                .Select(r => ((string)r[0], (int)r[1], (string)r[2])));
-            texts.AddRange(RuleLanguageSmugglingTests.AllowedWordAbuse()
-                .Select(r => ((string)r[0], (int)r[1], (string)r[2])));
-            texts.AddRange(RuleLanguageTokenEdgeTests.Encodings()
-                .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])));
-            texts.AddRange(RuleLanguageLoopTests.LoopsInEveryKind()
-                .Select(r => ((string)r[0], (int)r[1], (string)r[2])));
+            List<(string Id, int Type, string Text)> texts =
+            [
+                .. RuleLanguageRejectionTests.RefusedWords()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageRejectionTests.OddWhitespace()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageRejectionTests.OptionStrict()
+                    .Select(r => ((string)r[0], (int)r[1], (string)r[2])),
+                .. RuleLanguageRejectionTests.UnknownNames()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageRejectionTests.Structures()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageRejectionTests.DanglingReferences()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageSmugglingTests.HostileLiterals()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageSmugglingTests.WrapperEscapes()
+                    .Select(r => ((string)r[0], (int)r[1], (string)r[2])),
+                .. RuleLanguageSmugglingTests.AllowedWordAbuse()
+                    .Select(r => ((string)r[0], (int)r[1], (string)r[2])),
+                .. RuleLanguageTokenEdgeTests.Encodings()
+                    .Select(r => ((string)r[0], RuleParse.ActivationRule, (string)r[1])),
+                .. RuleLanguageLoopTests.LoopsInEveryKind()
+                    .Select(r => ((string)r[0], (int)r[1], (string)r[2]))
+            ];
 
             return texts.Select(t => new object[] { t.Id, t.Type, t.Text });
         }

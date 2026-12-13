@@ -159,7 +159,7 @@ namespace Jube.Test.Case
         public async Task ARedirectIsRefusedAndTheLocationIsNeverFollowedAsync(int status)
         {
             await using var listener = new LoopbackListener(path => path == "/release"
-                ? (status, $"/followed")
+                ? (status, "/followed")
                 : (200, null));
             var endpoint = new GuardedHttpEndpoint(AllowLoopback, new StubHostResolver(_ => loopback));
 

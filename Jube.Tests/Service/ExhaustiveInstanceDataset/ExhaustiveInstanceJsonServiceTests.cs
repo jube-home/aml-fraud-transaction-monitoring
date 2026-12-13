@@ -593,7 +593,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 Body(SmallJson())).StoredAsync(service)).Should().ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.UploadJsonAsync(Name("No"), "x", SmallJson())
-                .StoredAsync(service)).Should()
+                    .StoredAsync(service)).Should()
                 .ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.UploadJsonFileAsync(Name("No"), "a.json", "application/json",
@@ -713,32 +713,29 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             viaCsv.ExhaustiveInstanceCsvId.Should().Be(csv.Id);
             viaCsv.ExhaustiveInstanceJsonId.Should().BeNull();
 
-            var basis = () => new ExhaustiveSearchInstanceDto
-                { EntityAnalysisModelId = modelId, Name = Name("Bad"), DataSourceId = 2 };
-
-            var none = basis();
+            var none = Basis();
             await ExpectAsync(none, "DatasetRequired");
 
-            var both = basis();
+            var both = Basis();
             both.ExhaustiveInstanceCsvId = csv.Id;
             both.ExhaustiveInstanceJsonId = json.Id;
             await ExpectAsync(both, "DatasetAmbiguous");
 
-            var unconfirmed = basis();
+            var unconfirmed = Basis();
             unconfirmed.ExhaustiveInstanceJsonId = pending.Id;
             await ExpectAsync(unconfirmed, "DatasetNotFound");
 
-            var wrongKind = basis();
+            var wrongKind = Basis();
             wrongKind.ExhaustiveInstanceCsvId = json.Id;
             await ExpectAsync(wrongKind, "DatasetNotFound");
 
-            var unknown = basis();
+            var unknown = Basis();
             unknown.ExhaustiveInstanceJsonId = json.Id + 1_000_000;
             await ExpectAsync(unknown, "DatasetNotFound");
 
             foreach (var source in new int?[] { null, 0, 1 })
             {
-                var notPermitted = basis();
+                var notPermitted = Basis();
                 notPermitted.DataSourceId = source;
                 notPermitted.ExhaustiveInstanceJsonId = json.Id;
                 await ExpectAsync(notPermitted, "DatasetNotPermitted");
@@ -749,6 +746,11 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             createdInstanceIds.Add(demo.Id);
             demo.ExhaustiveInstanceJsonId.Should().BeNull();
             demo.ExhaustiveInstanceCsvId.Should().BeNull();
+
+            return;
+
+            ExhaustiveSearchInstanceDto Basis() =>
+                new() { EntityAnalysisModelId = modelId, Name = Name("Bad"), DataSourceId = 2 };
 
             async Task ExpectAsync(ExhaustiveSearchInstanceDto dto, string code)
             {
@@ -850,6 +852,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             (await TryAsync(0, null, null)).Should().BeNull();
             (await TryAsync(null, null, null)).Should().BeNull();
             (await TryAsync(2, null, json.Id + 1_000_000))!.SqlState.Should().Be("23503");
+
+            return;
 
             async Task<PostgresException?> TryAsync(byte? source, int? csvId, int? jsonId)
             {
@@ -1097,6 +1101,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
             fromJson.Variables.Should().Equal(fromCsv.Variables);
             fromJson.Data.Should().HaveCount(fromCsv.Data.Count);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             fromJson.Data.Count(d => d[^1] == 1).Should().Be(fromJson.Data.Count(d => d[^1] == 0));
 
             for (var column = 0; column < fromJson.Data[0].Length; column++)

@@ -59,7 +59,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 throw new ArgumentException(
                     "weights sum to zero, so a weighted mean is undefined. Give at least one positive weight.",
-                    "weights");
+                    nameof(weights));
             }
 
             return DescriptiveInput.Scalar(v.WeightedMean(w), v.Length, missing);
@@ -79,7 +79,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (double.IsNaN(trimFraction) || trimFraction < 0 || trimFraction >= 0.5)
             {
                 throw new ArgumentException(
-                    "trimFraction must be from 0 up to but not including 0.5 (a share of each tail).", "trimFraction");
+                    "trimFraction must be from 0 up to but not including 0.5 (a share of each tail).",
+                    nameof(trimFraction));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -102,7 +103,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 throw new ArgumentException(
                     "winsorFraction must be from 0 up to but not including 0.5 (a share of each tail).",
-                    "winsorFraction");
+                    nameof(winsorFraction));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -187,10 +188,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (double.IsNaN(order) || double.IsInfinity(order))
             {
-                throw new ArgumentException("order must be a finite number such as 1, 2, 0 or -1.", "order");
+                throw new ArgumentException("order must be a finite number such as 1, 2, 0 or -1.", nameof(order));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var evenPositive = order > 0 && order == Math.Floor(order) && Math.Abs(order) % 2 == 0;
 
             if (!evenPositive)
@@ -230,10 +232,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             int order = 2,
             [Description(IgnoreMissingText)] bool ignoreMissing = false)
         {
-            if (order < 2 || order > 20)
+            if (order is < 2 or > 20)
             {
                 throw new ArgumentException("order must be between 2 and 20; 2 gives the classic contraharmonic mean.",
-                    "order");
+                    nameof(order));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -241,7 +243,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (v.Sum() == 0)
             {
                 throw new ArgumentException("The values sum to zero, so the contraharmonic mean is undefined.",
-                    "values");
+                    nameof(values));
             }
 
             return DescriptiveInput.Scalar(Measures.ContraHarmonicMean(v, order - 1), v.Length, missing);
@@ -260,7 +262,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (double.IsNaN(alpha) || alpha <= 0 || alpha > 1)
             {
-                throw new ArgumentException("alpha must be greater than 0 and at most 1.", "alpha");
+                throw new ArgumentException("alpha must be greater than 0 and at most 1.", nameof(alpha));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -280,18 +282,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (groupMeans == null || groupMeans.Length == 0)
             {
-                throw new ArgumentException("groupMeans is empty. Supply one mean per group.", "groupMeans");
+                throw new ArgumentException("groupMeans is empty. Supply one mean per group.", nameof(groupMeans));
             }
 
             if (sampleSizes == null || sampleSizes.Length != groupMeans.Length)
             {
-                throw new ArgumentException("sampleSizes must have one entry per group mean.", "sampleSizes");
+                throw new ArgumentException("sampleSizes must have one entry per group mean.", nameof(sampleSizes));
             }
 
             if (sampleSizes.Any(s => s < 1) || groupMeans.Any(double.IsNaN))
             {
                 throw new ArgumentException("Every sample size must be at least 1 and no group mean may be NaN.",
-                    "sampleSizes");
+                    nameof(sampleSizes));
             }
 
             return DescriptiveInput.Scalar(Measures.GrandMean(groupMeans, sampleSizes), sampleSizes.Sum(), 0);
@@ -324,7 +326,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
 
-            var q = v.Quantiles(new[] { 0.25, 0.5, 0.75 }, false,
+            var q = v.Quantiles([0.25, 0.5, 0.75], false,
                 DescriptiveInput.Map(DescriptiveQuantileInterpolation.Linear));
 
             return DescriptiveInput.Scalar((q[0] + 2 * q[1] + q[2]) / 4.0, v.Length, missing);
@@ -341,7 +343,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
 
-            var q = v.Quantiles(new[] { 0.25, 0.75 }, false,
+            var q = v.Quantiles([0.25, 0.75], false,
                 DescriptiveInput.Map(DescriptiveQuantileInterpolation.Linear));
 
             return DescriptiveInput.Scalar((q[0] + q[1]) / 2.0, v.Length, missing);
@@ -454,7 +456,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null)
             {
-                throw new ArgumentException("values is required. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is required. Supply an array of numbers.", nameof(values));
             }
 
             var missing = values.Count(double.IsNaN);
@@ -466,7 +468,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 Valid = valid.Length,
                 Missing = missing,
                 Infinite = valid.Count(double.IsInfinity),
-                Distinct = valid.Distinct().Count(),
+                Distinct = valid.ToHashSet().Count,
                 Zeros = valid.Count(x => x == 0),
                 Positives = valid.Count(x => x > 0),
                 Negatives = valid.Count(x => x < 0),
@@ -544,6 +546,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             }
 
             var best = totals.Values.Max();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var modes = totals.Where(p => p.Value == best).Select(p => p.Key).OrderBy(x => x).ToArray();
 
             return new DescriptiveNumericModeResult
@@ -610,7 +613,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 DescriptiveAngleUnit.Days7 => 7.0,
                 DescriptiveAngleUnit.Months12 => 12.0,
                 _ => throw new ArgumentException("Unknown unit. Use Radians, Degrees, Hours24, Days7 or Months12.",
-                    "unit")
+                    nameof(unit))
             };
         }
 
@@ -622,7 +625,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 {
                     throw new ArgumentException(
                         $"The {kind} mean needs strictly positive finite values; index {i} is {values[i].ToString(CultureInfo.InvariantCulture)}. Filter or shift the data first.",
-                        "values");
+                        nameof(values));
                 }
             }
         }
@@ -631,7 +634,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null)
             {
-                throw new ArgumentException("values is required. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is required. Supply an array of numbers.", nameof(values));
             }
 
             var bestIndex = -1;
@@ -645,7 +648,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     {
                         throw new ArgumentException(
                             $"values contains a missing (NaN) value at index {i}. Set ignoreMissing to true to skip it.",
-                            "values");
+                            nameof(values));
                     }
 
                     missing++;
@@ -661,7 +664,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (bestIndex < 0)
             {
                 throw new ArgumentException("values has no usable values. Supply at least one non-missing number.",
-                    "values");
+                    nameof(values));
             }
 
             return new DescriptiveLocatedValue

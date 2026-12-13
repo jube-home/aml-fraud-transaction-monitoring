@@ -62,7 +62,8 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var form = await SeedFormAsync(world);
 
-            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply], StartDocument(form.Guid));
+            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply],
+                StartDocument(form.Guid));
             await SeedProcessAsync(world.Tenant, PlainKey, [ProcessTopicCatalogue.DecisionApply]);
 
             var offers = await OfferServiceAsync(world.Administrator);
@@ -110,13 +111,15 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var form = await SeedFormAsync(world);
 
-            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply], StartDocument(form.Guid));
+            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply],
+                StartDocument(form.Guid));
 
             var instances = await InstanceServiceAsync(world.Administrator);
             var submissions = new List<CaseWorkflowFormEntryDto>();
             var requestId = Guid.NewGuid();
 
-            var request = Request(world, form, requestId, new Dictionary<string, object?> { ["to"] = "ops@example.invalid" });
+            var request = Request(world, form, requestId,
+                new Dictionary<string, object?> { ["to"] = "ops@example.invalid" });
 
             var first = await instances.StartFromAsync(request, "ui", SubmitAsync);
             var again = await instances.StartFromAsync(request, "ui", SubmitAsync);
@@ -130,6 +133,8 @@ namespace Jube.Test.Process
 
             started.Variables["to"].Raw.Should().Be("ops@example.invalid");
             started.BusinessKey.Should().Be(world.CaseId.ToString());
+
+            return;
 
             Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
             {
@@ -145,7 +150,8 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var form = await SeedFormAsync(world);
 
-            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply], StartDocument(form.Guid));
+            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply],
+                StartDocument(form.Guid));
 
             var instances = await InstanceServiceAsync(world.Administrator);
 
@@ -168,7 +174,8 @@ namespace Jube.Test.Process
             var form = await SeedFormAsync(world);
             var other = await SeedFormAsync(world, "Another form");
 
-            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply], StartDocument(form.Guid));
+            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply],
+                StartDocument(form.Guid));
             await SeedProcessAsync(world.Tenant, PlainKey, [ProcessTopicCatalogue.DecisionApply]);
 
             var instances = await InstanceServiceAsync(world.Administrator);
@@ -192,10 +199,13 @@ namespace Jube.Test.Process
             (await Record.ExceptionAsync(() => instances.StartFromAsync(noForm, "ui", NeverAsync)))
                 .Should().BeOfType<DtoValidationException>();
 
-            (await Record.ExceptionAsync(() => instances.StartFromAsync(Request(world, form, Guid.NewGuid(), []), "ui", null)))
+            (await Record.ExceptionAsync(() =>
+                    instances.StartFromAsync(Request(world, form, Guid.NewGuid(), []), "ui", null)))
                 .Should().BeOfType<DtoValidationException>();
 
             engine.Starts.Should().BeEmpty();
+
+            return;
 
             Task<CaseWorkflowFormEntryDto> NeverAsync(CaseWorkflowFormEntryDto entry)
             {
@@ -209,7 +219,8 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var form = await SeedFormAsync(world);
 
-            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply], StartDocument(form.Guid));
+            await SeedProcessAsync(world.Tenant, StartingKey, [ProcessTopicCatalogue.DecisionApply],
+                StartDocument(form.Guid));
 
             var instances = await InstanceServiceAsync(world.Administrator);
 
@@ -230,7 +241,8 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var stranger = await SeedAsync(bind: false);
 
-            var form = await SeedFormAsync(world, html: "<input type=\"text\" name=\"to\"><input type=\"number\" name=\"amount\">");
+            var form = await SeedFormAsync(world,
+                html: "<input type=\"text\" name=\"to\"><input type=\"number\" name=\"amount\">");
 
             await SeedFormAsync(stranger, "Foreign form");
 
@@ -263,9 +275,9 @@ namespace Jube.Test.Process
         private static string StartDocument(Guid form)
         {
             return ProcessDocuments.Process("<bpmn:extensionElements><camunda:properties>"
-                                           + $"<camunda:property name=\"jube.startForm\" value=\"{form}\"/>"
-                                           + "<camunda:property name=\"jube.startFormVariables\" value=\"to=to\"/>"
-                                           + "</camunda:properties></bpmn:extensionElements><bpmn:startEvent id=\"s\"/>");
+                                            + $"<camunda:property name=\"jube.startForm\" value=\"{form}\"/>"
+                                            + "<camunda:property name=\"jube.startFormVariables\" value=\"to=to\"/>"
+                                            + "</camunda:properties></bpmn:extensionElements><bpmn:startEvent id=\"s\"/>");
         }
 
         private static ProcessStartRequestDto Request(
@@ -286,7 +298,8 @@ namespace Jube.Test.Process
         }
 
         private async Task<(int Id, Guid Guid)> SeedFormAsync(
-            GovernedDecisionWorld world, string name = "Start request", string html = "<input type=\"text\" name=\"to\">")
+            GovernedDecisionWorld world, string name = "Start request",
+            string html = "<input type=\"text\" name=\"to\">")
         {
             await using var dbContext = Fixture.GetDbContext();
 
@@ -320,13 +333,15 @@ namespace Jube.Test.Process
         private Task<ProcessInstanceService> InstanceServiceAsync(string user)
         {
             return ProcessInstanceService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(), Environment(), CancellationToken.None);
+                localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(), Environment(),
+                CancellationToken.None);
         }
 
         private Task<ProcessDefinitionService> DefinitionServiceAsync(string user)
         {
             return ProcessDefinitionService.CreateAsync(Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), new ProcessDefinitionGuard(), engine, new ProcessTenantMapper());
+                localizers, new NullServiceChangeBus(), new ProcessDefinitionGuard(), engine,
+                new ProcessTenantMapper());
         }
 
         private Jube.DynamicEnvironment.DynamicEnvironment Environment()

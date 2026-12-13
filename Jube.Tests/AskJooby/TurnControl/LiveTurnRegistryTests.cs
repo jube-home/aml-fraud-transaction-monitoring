@@ -30,7 +30,7 @@ namespace Jube.Test.AskJooby.TurnControl
     {
         private static TurnGovernor Governor()
         {
-            return new TurnGovernor(TurnGovernorOptions.Default, new TurnActivityLedger(null), null,
+            return new TurnGovernor(TurnGovernorOptions.Default, new TurnActivityLedger(), null,
                 new ManualTimeProvider());
         }
 

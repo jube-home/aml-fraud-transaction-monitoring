@@ -205,6 +205,8 @@ namespace Jube.Test.Process
 
             Codes(list).Should().Contain("ExtensionElementNotAllowed");
 
+            return;
+
             string Mapping(string value)
             {
                 return ProcessDocuments.Process(
@@ -265,7 +267,8 @@ namespace Jube.Test.Process
         [InlineData("<bpmn:businessRuleTask id=\"b\" camunda:decisionRef=\"x\" camunda:class=\"a.B\"/>")]
         [InlineData("<bpmn:businessRuleTask id=\"b\" camunda:decisionRef=\"x\" camunda:type=\"external\" "
                     + "camunda:topic=\"jube.step.x\"/>")]
-        [InlineData("<bpmn:businessRuleTask id=\"b\" camunda:decisionRef=\"x\" camunda:decisionRefBinding=\"deployment\"/>")]
+        [InlineData(
+            "<bpmn:businessRuleTask id=\"b\" camunda:decisionRef=\"x\" camunda:decisionRefBinding=\"deployment\"/>")]
         [InlineData("<bpmn:businessRuleTask id=\"b\" camunda:decisionRef=\"x\" camunda:mapDecisionResult=\"custom\"/>")]
         [InlineData("<bpmn:businessRuleTask id=\"b\" camunda:decisionRef=\"x\" camunda:resultVariable=\"a.b\"/>")]
         public void AnUnsafeDecisionTaskIsRefused(string content)
@@ -315,6 +318,8 @@ namespace Jube.Test.Process
             {
                 Codes(Task($"jube.{family}.x")).Should().Contain("ErrorBoundaryRequired", family);
             }
+
+            return;
 
             string Task(string topic)
             {

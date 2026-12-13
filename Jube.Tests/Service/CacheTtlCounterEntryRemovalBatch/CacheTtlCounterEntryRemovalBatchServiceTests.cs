@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +40,6 @@ namespace Jube.Test.Service.CacheTtlCounterEntryRemovalBatch
                 NullLoggerFactory.Instance);
 
         private readonly List<long> createdIds = [];
-        private readonly List<long> parentIds = [];
 
         public Task InitializeAsync()
         {
@@ -59,9 +56,11 @@ namespace Jube.Test.Service.CacheTtlCounterEntryRemovalBatch
             }
         }
 
-        private static Task<CacheTtlCounterEntryRemovalBatchService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<CacheTtlCounterEntryRemovalBatchService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
-            return CacheTtlCounterEntryRemovalBatchService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return CacheTtlCounterEntryRemovalBatchService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
@@ -80,7 +79,7 @@ namespace Jube.Test.Service.CacheTtlCounterEntryRemovalBatch
             return id;
         }
 
-        private string Mine => Guid.NewGuid().ToString();
+        private static string Mine => Guid.NewGuid().ToString();
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -174,7 +173,8 @@ namespace Jube.Test.Service.CacheTtlCounterEntryRemovalBatch
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

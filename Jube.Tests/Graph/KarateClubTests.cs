@@ -78,9 +78,9 @@ namespace Jube.Test.Graph
 
             majority.Values.Should().Contain(true);
             majority.Values.Should().Contain(false);
-            Connected(graph, Enumerable.Range(0, graph.NodeCount).Where(i => majority[community[i]]).ToArray())
+            Connected(graph, [.. Enumerable.Range(0, graph.NodeCount).Where(i => majority[community[i]])])
                 .Should().BeTrue();
-            Connected(graph, Enumerable.Range(0, graph.NodeCount).Where(i => !majority[community[i]]).ToArray())
+            Connected(graph, [.. Enumerable.Range(0, graph.NodeCount).Where(i => !majority[community[i]])])
                 .Should().BeTrue();
         }
 

@@ -52,8 +52,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void FewerThanFortyTransactionsOrTwentyPerSideGivesNoJudgement()
         {
-            DriftCalculator.Compute(Daily(Enumerable.Repeat(1.0, 39).ToArray()), amount).Fields.Should().BeEmpty();
-            DriftCalculator.Compute(Daily(Enumerable.Repeat(1.0, 39).ToArray()), amount).SplitAt.Should().BeNull();
+            DriftCalculator.Compute(Daily([.. Enumerable.Repeat(1.0, 39)]), amount).Fields.Should().BeEmpty();
+            DriftCalculator.Compute(Daily([.. Enumerable.Repeat(1.0, 39)]), amount).SplitAt.Should().BeNull();
 
             var sparse = Enumerable.Range(0, 60).Select(i => i < 30 || i % 3 == 0
                 ? Event(i + 1, Start.AddDays(i), 1)

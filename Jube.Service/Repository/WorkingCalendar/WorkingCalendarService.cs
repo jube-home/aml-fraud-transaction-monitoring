@@ -104,7 +104,8 @@ namespace Jube.Service.Repository.WorkingCalendar
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new WorkingCalendarService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new WorkingCalendarService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, auditLog,
                 serviceChangeBus, strings);
         }
 
@@ -117,7 +118,7 @@ namespace Jube.Service.Repository.WorkingCalendar
         {
             minute = 0;
 
-            if (text is null || text.Length != 5 || text[2] != ':'
+            if (text is not [_, _, ':', _, _]
                 || !int.TryParse(text.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var hours)
                 || !int.TryParse(text.AsSpan(3, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var minutes)
                 || minutes > 59 || hours > 24 || (hours == 24 && minutes != 0))
@@ -152,12 +153,16 @@ namespace Jube.Service.Repository.WorkingCalendar
                     {
                         TimeZoneId = BusinessCalendar.DefaultTimeZoneId,
                         IsDefault = true,
-                        Days = [.. BusinessCalendar.Default.Intervals.OrderBy(i => i.Day).Select(i => new WorkingCalendarDayDto
-                        {
-                            DayOfWeek = (int)i.Day,
-                            Start = Format(i.StartMinute),
-                            End = Format(i.EndMinute)
-                        })]
+                        Days =
+                        [
+                            .. BusinessCalendar.Default.Intervals.OrderBy(i => i.Day).Select(i =>
+                                new WorkingCalendarDayDto
+                                {
+                                    DayOfWeek = (int)i.Day,
+                                    Start = Format(i.StartMinute),
+                                    End = Format(i.EndMinute)
+                                })
+                        ]
                     };
                 }
 
@@ -200,7 +205,8 @@ namespace Jube.Service.Repository.WorkingCalendar
                      "given. Repeating the same calendar changes nothing more.")]
         [ServiceOperation("WorkingCalendarReplace", OperationKind.Write, Idempotent = true)]
         public async Task<WorkingCalendarDto> ReplaceAsync(
-            [Description("The calendar: an IANA time zone name, the working periods for each weekday and the holidays as whole days.")]
+            [Description(
+                "The calendar: an IANA time zone name, the working periods for each weekday and the holidays as whole days.")]
             WorkingCalendarDto? request,
             CancellationToken token = default)
         {
@@ -262,14 +268,12 @@ namespace Jube.Service.Repository.WorkingCalendar
 
         private List<(short, short, short)> ValidateDays(List<WorkingCalendarDayDto> requested)
         {
-            if (requested.Count == 0)
+            switch (requested.Count)
             {
-                throw Invalid("Days", WorkingCalendarResources.DaysRequired, "DaysNotEmpty");
-            }
-
-            if (requested.Count > MaximumDays)
-            {
-                throw Invalid("Days", WorkingCalendarResources.DaysMaxCount, "DaysMaximumCount", MaximumDays);
+                case 0:
+                    throw Invalid("Days", WorkingCalendarResources.DaysRequired, "DaysNotEmpty");
+                case > MaximumDays:
+                    throw Invalid("Days", WorkingCalendarResources.DaysMaxCount, "DaysMaximumCount", MaximumDays);
             }
 
             var result = new List<(short Day, short Start, short End)>();
@@ -310,7 +314,8 @@ namespace Jube.Service.Repository.WorkingCalendar
         {
             if (requested.Count > MaximumHolidays)
             {
-                throw Invalid("Holidays", WorkingCalendarResources.HolidaysMaxCount, "HolidaysMaximumCount", MaximumHolidays);
+                throw Invalid("Holidays", WorkingCalendarResources.HolidaysMaxCount, "HolidaysMaximumCount",
+                    MaximumHolidays);
             }
 
             var result = new List<(DateTime Date, string Name)>();
@@ -327,7 +332,8 @@ namespace Jube.Service.Repository.WorkingCalendar
 
                 if (name.Length is 0 or > MaximumNameCharacters)
                 {
-                    throw Invalid("Holidays", WorkingCalendarResources.HolidayNameLength, "HolidayNameLength", MaximumNameCharacters);
+                    throw Invalid("Holidays", WorkingCalendarResources.HolidayNameLength, "HolidayNameLength",
+                        MaximumNameCharacters);
                 }
 
                 if (result.Any(r => r.Date == date))
@@ -347,17 +353,23 @@ namespace Jube.Service.Repository.WorkingCalendar
             {
                 TimeZoneId = rows.Calendar.TimeZoneId,
                 IsDefault = false,
-                Days = [.. rows.Days.Select(d => new WorkingCalendarDayDto
-                {
-                    DayOfWeek = d.DayOfWeekId,
-                    Start = Format(d.StartMinute),
-                    End = Format(d.EndMinute)
-                })],
-                Holidays = [.. rows.Holidays.Select(h => new WorkingCalendarHolidayDto
-                {
-                    Date = h.HolidayDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    Name = h.Name
-                })]
+                Days =
+                [
+                    .. rows.Days.Select(d => new WorkingCalendarDayDto
+                    {
+                        DayOfWeek = d.DayOfWeekId,
+                        Start = Format(d.StartMinute),
+                        End = Format(d.EndMinute)
+                    })
+                ],
+                Holidays =
+                [
+                    .. rows.Holidays.Select(h => new WorkingCalendarHolidayDto
+                    {
+                        Date = h.HolidayDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                        Name = h.Name
+                    })
+                ]
             };
         }
 

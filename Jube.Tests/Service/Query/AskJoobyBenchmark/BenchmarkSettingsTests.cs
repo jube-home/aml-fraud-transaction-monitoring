@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -24,13 +23,14 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
     [Trait("Category", "Unit")]
     public sealed class BenchmarkSettingsTests
     {
-        private static readonly BenchmarkLimits Limits = new(300, 6000000, 3, 400000, 40, 300, 60, 5, 20, 20, 0.8);
+        private static readonly BenchmarkLimits limits = new(300, 6000000, 3, 400000, 40, 300, 60, 5, 20, 20, 0.8);
 
         private static AskJoobyBenchmarkInstance Instance()
         {
             return new AskJoobyBenchmarkInstance
             {
-                ThinkingDialectId = 4, EnableThinking = 1, ThinkingEffort = 2, Temperature = 0.25, MaxOutputTokens = 4096
+                ThinkingDialectId = 4, EnableThinking = 1, ThinkingEffort = 2, Temperature = 0.25,
+                MaxOutputTokens = 4096
             };
         }
 
@@ -38,9 +38,11 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         public void TheRunSettingsComeFromTheInstanceAndNotFromTheLiveEnvironment()
         {
             var live = new Dictionary<string, string>
-                { ["AskJoobyThinkingDialect"] = "1", ["AskJoobyEnableThinking"] = "False", ["AskJoobyTemperature"] = "1.5" };
+            {
+                ["AskJoobyThinkingDialect"] = "1", ["AskJoobyEnableThinking"] = "False", ["AskJoobyTemperature"] = "1.5"
+            };
 
-            var snapshot = BenchmarkSettings.For(key => live.GetValueOrDefault(key), Instance(), Limits);
+            var snapshot = BenchmarkSettings.For(live.GetValueOrDefault, Instance(), limits);
 
             snapshot.Should().NotBeNull();
             snapshot.ToString().Should().NotBeNull();
@@ -56,7 +58,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             var instance = Instance();
             instance.PlanningCallThinking = pinned;
 
-            var snapshot = BenchmarkSettings.For(key => live.GetValueOrDefault(key), instance, Limits);
+            var snapshot = BenchmarkSettings.For(live.GetValueOrDefault, instance, limits);
 
             snapshot.Flag("AskJoobyPlanningCallThinking").Should().Be(expected);
         }
@@ -71,7 +73,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
                 asked.Add(key);
 
                 return null;
-            }, Instance(), Limits);
+            }, Instance(), limits);
 
             asked.Should().NotContain("AskJoobyThinkingDialect");
             asked.Should().NotContain("AskJoobyEnableThinking");
@@ -92,7 +94,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
                 asked.Add(key);
 
                 return null;
-            }, instance, Limits);
+            }, instance, limits);
 
             asked.Should().Contain("AskJoobyTemperature");
             asked.Should().Contain("AskJoobyMaxOutputTokens");

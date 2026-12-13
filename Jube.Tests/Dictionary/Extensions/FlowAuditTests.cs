@@ -183,7 +183,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void PlainArithmeticOnANumberReturnsANumberSoItFitsANumericRule()
         {
-            double total = 100d.Plus(5).Minus(1).Times(2).DividedBy(4);
+            var total = 100d.Plus(5).Minus(1).Times(2).DividedBy(4);
 
             total.Should().Be(52d);
         }

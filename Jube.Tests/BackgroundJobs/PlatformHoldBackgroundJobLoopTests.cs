@@ -70,6 +70,7 @@ namespace Jube.Test.BackgroundJobs
             using var cts = new CancellationTokenSource();
             var loop = RunLoopAsync(registry, name, (run, _) =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 Interlocked.Increment(ref cycles);
                 run.Items(1);
 

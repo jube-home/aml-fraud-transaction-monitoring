@@ -61,11 +61,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var y = TimeSeriesGuard.Finite(values, nameof(values), 3);
             var z = TimeSeriesGuard.Confidence(confidenceLevel, nameof(confidenceLevel));
 
-            if (horizon < 1 || horizon > 10000)
+            if (horizon is < 1 or > 10000)
             {
                 throw new ArgumentException($"horizon must be between 1 and 10000 but was {horizon}.", nameof(horizon));
             }
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (method == BaselineForecastMethod.SeasonalNaive)
             {
                 TimeSeriesGuard.AtLeast(seasonalPeriod, 2, nameof(seasonalPeriod));
@@ -107,7 +108,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var z = TimeSeriesGuard.Confidence(confidenceLevel, nameof(confidenceLevel));
             RequireHorizon(horizon);
 
-            if (!double.IsNaN(alpha) && !(alpha > 0 && alpha <= 1))
+            if (alpha is not double.NaN and not (> 0 and <= 1))
             {
                 throw new ArgumentException(
                     $"alpha must be above 0 and at most 1, or NaN to estimate it, but was {alpha}.",
@@ -140,22 +141,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var z = TimeSeriesGuard.Confidence(confidenceLevel, nameof(confidenceLevel));
             RequireHorizon(horizon);
 
-            if (!double.IsNaN(alpha) && !(alpha > 0 && alpha <= 1))
+            if (alpha is not double.NaN and not (> 0 and <= 1))
             {
                 throw new ArgumentException($"alpha must be in (0, 1] or NaN but was {alpha}.", nameof(alpha));
             }
 
-            if (!double.IsNaN(beta) && !(beta > 0 && beta <= 1))
+            if (beta is not double.NaN and not (> 0 and <= 1))
             {
                 throw new ArgumentException($"beta must be in (0, 1] or NaN but was {beta}.", nameof(beta));
             }
 
-            if (!(phi > 0 && phi <= 1))
-            {
-                throw new ArgumentException($"phi must be in (0, 1] but was {phi}.", nameof(phi));
-            }
-
-            return Holt(y, horizon, alpha, beta, phi, z, confidenceLevel);
+            return phi is not (> 0 and <= 1)
+                ? throw new ArgumentException($"phi must be in (0, 1] but was {phi}.", nameof(phi))
+                : Holt(y, horizon, alpha, beta, phi, z, confidenceLevel);
         }
 
         [AdvancedAnalyticsTool("HoltWintersSeasonalForecast")]
@@ -202,7 +200,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             foreach (var (name, weight) in new[]
                          { (nameof(alpha), alpha), (nameof(beta), beta), (nameof(gamma), gamma) })
             {
-                if (!double.IsNaN(weight) && !(weight > 0 && weight <= 1))
+                if (weight is not double.NaN and not (> 0 and <= 1))
                 {
                     throw new ArgumentException($"{name} must be in (0, 1] or NaN but was {weight}.", name);
                 }
@@ -274,9 +272,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var fits = Enumerable.Range(0, maxOrder + 1)
                 .Select(p => p == 0 ? FitAr0(y) : FitAr(y, p, AutoregressiveEstimation.YuleWalker)).ToArray();
 
-            return new AutoregressiveOrderResult(Enumerable.Range(0, maxOrder + 1).ToArray(),
-                fits.Select(f => f.Aic).ToArray(),
-                fits.Select(f => f.Bic).ToArray(), fits.OrderBy(f => f.Aic).First().Order,
+            return new AutoregressiveOrderResult([.. Enumerable.Range(0, maxOrder + 1)],
+                [.. fits.Select(f => f.Aic)],
+                [.. fits.Select(f => f.Bic)], fits.OrderBy(f => f.Aic).First().Order,
                 fits.OrderBy(f => f.Bic).First().Order);
         }
 
@@ -335,20 +333,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var smape = Enumerable.Range(0, n).Average(i =>
                 Math.Abs(a[i]) + Math.Abs(f[i]) == 0 ? 0 : 2 * absolute[i] / (Math.Abs(a[i]) + Math.Abs(f[i])));
 
-            var mase = double.NaN;
-
-            if (trainingValues != null && trainingValues.Length > seasonalPeriod)
+            if (trainingValues == null || trainingValues.Length <= seasonalPeriod)
             {
-                TimeSeriesGuard.Finite(trainingValues, nameof(trainingValues), 1);
-
-                var scale = Enumerable.Range(seasonalPeriod, trainingValues.Length - seasonalPeriod)
-                    .Average(t => Math.Abs(trainingValues[t] - trainingValues[t - seasonalPeriod]));
-
-                mase = scale > 0 ? absolute.Average() / scale : double.NaN;
+                return Accuracy(double.NaN);
             }
 
-            return new ForecastAccuracyResult(n, errors.Average(), absolute.Average(), TimeSeriesGuard.Median(absolute),
-                mse, Math.Sqrt(mse), mape, smape, mase, n - nonZero.Length);
+            TimeSeriesGuard.Finite(trainingValues, nameof(trainingValues), 1);
+
+            var scale = Enumerable.Range(seasonalPeriod, trainingValues.Length - seasonalPeriod)
+                .Average(t => Math.Abs(trainingValues[t] - trainingValues[t - seasonalPeriod]));
+
+            return Accuracy(scale > 0 ? absolute.Average() / scale : double.NaN);
+
+            ForecastAccuracyResult Accuracy(double mase)
+            {
+                return new ForecastAccuracyResult(n, errors.Average(), absolute.Average(),
+                    TimeSeriesGuard.Median(absolute),
+                    mse, Math.Sqrt(mse), mape, smape, mase, n - nonZero.Length);
+            }
         }
 
         [AdvancedAnalyticsTool("HoldOutForecastComparison")]
@@ -390,27 +392,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var skipped = new List<string>();
 
-            if (seasonalPeriod >= 2 && train.Length > seasonalPeriod)
+            switch (seasonalPeriod)
             {
-                candidates.Add(("SeasonalNaive",
-                    () => Baseline(train, holdOut, BaselineForecastMethod.SeasonalNaive, seasonalPeriod, 1, z, 0.95)
-                        .Forecast));
-            }
-            else if (seasonalPeriod >= 2)
-            {
-                skipped.Add("SeasonalNaive: training data shorter than one cycle.");
+                case >= 2 when train.Length > seasonalPeriod:
+                    candidates.Add(("SeasonalNaive",
+                        () => Baseline(train, holdOut, BaselineForecastMethod.SeasonalNaive, seasonalPeriod, 1, z,
+                                0.95)
+                            .Forecast));
+
+                    break;
+                case >= 2:
+                    skipped.Add("SeasonalNaive: training data shorter than one cycle.");
+                    break;
             }
 
-            if (seasonalPeriod >= 2 && train.Length >= 2 * seasonalPeriod)
+            switch (seasonalPeriod)
             {
-                candidates.Add(("HoltWintersAdditive",
-                    () => HoltWinters(train, holdOut, seasonalPeriod, false, double.NaN, double.NaN, double.NaN, z,
-                            0.95)
-                        .Forecast));
-            }
-            else if (seasonalPeriod >= 2)
-            {
-                skipped.Add("HoltWintersAdditive: training data shorter than two cycles.");
+                case >= 2 when train.Length >= 2 * seasonalPeriod:
+                    candidates.Add(("HoltWintersAdditive",
+                        () => HoltWinters(train, holdOut, seasonalPeriod, false, double.NaN, double.NaN, double.NaN, z,
+                                0.95)
+                            .Forecast));
+
+                    break;
+                case >= 2:
+                    skipped.Add("HoltWintersAdditive: training data shorter than two cycles.");
+                    break;
             }
 
             var maxOrder = Math.Min(10, train.Length / 3);
@@ -459,7 +466,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             return new HoldOutComparisonResult(ordered, ordered.Length > 0 ? ordered[0].Method : string.Empty,
                 train.Length,
-                holdOut, skipped.ToArray());
+                holdOut, [.. skipped]);
         }
 
         private static double Logistic(double x)
@@ -492,11 +499,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var t = 0; t < y.Length; t++)
             {
-                if (!double.IsNaN(fitted[t]))
+                if (double.IsNaN(fitted[t]))
                 {
-                    rss += (y[t] - fitted[t]) * (y[t] - fitted[t]);
-                    count++;
+                    continue;
                 }
+
+                rss += (y[t] - fitted[t]) * (y[t] - fitted[t]);
+                count++;
             }
 
             return Math.Sqrt(rss / Math.Max(1, count - estimated));
@@ -515,24 +524,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var t = 0; t < n; t++)
             {
-                switch (method)
+                fitted[t] = method switch
                 {
-                    case BaselineForecastMethod.Naive:
-                        fitted[t] = t >= 1 ? y[t - 1] : double.NaN;
-                        break;
-                    case BaselineForecastMethod.SeasonalNaive:
-                        fitted[t] = t >= period ? y[t - period] : double.NaN;
-                        break;
-                    case BaselineForecastMethod.Mean:
-                        fitted[t] = y.Average();
-                        break;
-                    case BaselineForecastMethod.Drift:
-                        fitted[t] = t >= 1 ? y[t - 1] + drift : double.NaN;
-                        break;
-                    default:
-                        fitted[t] = t >= window ? y.Skip(t - window).Take(window).Average() : double.NaN;
-                        break;
-                }
+                    BaselineForecastMethod.Naive => t >= 1 ? y[t - 1] : double.NaN,
+                    BaselineForecastMethod.SeasonalNaive => t >= period ? y[t - period] : double.NaN,
+                    BaselineForecastMethod.Mean => y.Average(),
+                    BaselineForecastMethod.Drift => t >= 1 ? y[t - 1] + drift : double.NaN,
+                    _ => t >= window ? y.Skip(t - window).Take(window).Average() : double.NaN
+                };
             }
 
             for (var h = 1; h <= horizon; h++)
@@ -550,7 +549,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             switch (method)
             {
                 case BaselineForecastMethod.SeasonalNaive:
-                    factor = h => (h - 1) / period + 1;
+                    factor = h => Math.DivRem(h - 1, period).Quotient + 1;
                     break;
                 case BaselineForecastMethod.Mean:
                     k = 1;
@@ -563,6 +562,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 case BaselineForecastMethod.MovingAverage:
                     factor = _ => 1 + 1.0 / window;
                     break;
+                case BaselineForecastMethod.Naive:
                 default:
                     factor = h => h;
                     break;
@@ -571,8 +571,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var sigma = ResidualSigma(y, fitted, k);
 
             return Build(method.ToString(), forecast, fitted, sigma, factor, z, confidence,
-                new[] { "period", "window" },
-                new double[] { period, window },
+                ["period", "window"],
+                [period, window],
                 "Interval widths use the standard closed-form variances for each benchmark method.");
         }
 
@@ -588,7 +588,27 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var estimated = double.IsNaN(alpha);
 
-            Func<double, double[]> run = a =>
+            if (estimated)
+            {
+                alpha = BrentSearch.Minimize(a =>
+                {
+                    var r = Run(a);
+
+                    return Enumerable.Range(1, y.Length - 1).Sum(t => (y[t] - r[t]) * (y[t] - r[t]));
+                }, 0.0001, 0.9999, 1e-8, 200);
+            }
+
+            var result = Run(alpha);
+            var final = result[^1];
+            var fittedValues = result.Take(y.Length).ToArray();
+            var sigma = ResidualSigma(y, fittedValues, estimated ? 1 : 0);
+            var a2 = alpha * alpha;
+
+            return Build("SimpleExponentialSmoothing", [.. Enumerable.Repeat(final, horizon)], fittedValues, sigma,
+                h => 1 + (h - 1) * a2, z, confidence, ["alpha", "finalLevel"], [alpha, final],
+                estimated ? "alpha was chosen by minimising the one-step squared error." : "alpha was supplied.");
+
+            double[] Run(double a)
             {
                 var level = y[0];
                 var fitted = new double[y.Length];
@@ -600,33 +620,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     level = a * y[t] + (1 - a) * level;
                 }
 
-                return fitted.Append(level).ToArray();
-            };
-
-            if (estimated)
-            {
-                alpha = BrentSearch.Minimize(a =>
-                {
-                    var r = run(a);
-
-                    return Enumerable.Range(1, y.Length - 1).Sum(t => (y[t] - r[t]) * (y[t] - r[t]));
-                }, 0.0001, 0.9999, 1e-8, 200);
+                return [.. fitted, level];
             }
-
-            var result = run(alpha);
-            var final = result[^1];
-            var fittedValues = result.Take(y.Length).ToArray();
-            var sigma = ResidualSigma(y, fittedValues, estimated ? 1 : 0);
-            var a2 = alpha * alpha;
-
-            return Build("SimpleExponentialSmoothing", Enumerable.Repeat(final, horizon).ToArray(), fittedValues, sigma,
-                h => 1 + (h - 1) * a2, z, confidence, new[] { "alpha", "finalLevel" }, new[] { alpha, final },
-                estimated ? "alpha was chosen by minimising the one-step squared error." : "alpha was supplied.");
         }
 
         private static void RequireHorizon(int horizon)
         {
-            if (horizon < 1 || horizon > 10000)
+            if (horizon is < 1 or > 10000)
             {
                 throw new ArgumentException($"horizon must be between 1 and 10000 but was {horizon}.", nameof(horizon));
             }
@@ -638,7 +638,59 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var estimated = double.IsNaN(alpha) || double.IsNaN(beta);
 
-            Func<double, double, (double[] Fitted, double Level, double Trend)> run = (a, b) =>
+            if (estimated)
+            {
+                var solution = Optimise(2, p =>
+                {
+                    var r = Run(0.0001 + 0.9998 * Logistic(p[0]), 0.0001 + 0.9998 * Logistic(p[1]));
+
+                    return Enumerable.Range(1, y.Length - 1).Sum(t => (y[t] - r.Fitted[t]) * (y[t] - r.Fitted[t]));
+                }, [-0.8, -1.5]);
+
+                alpha = 0.0001 + 0.9998 * Logistic(solution[0]);
+                beta = 0.0001 + 0.9998 * Logistic(solution[1]);
+            }
+
+            var result = Run(alpha, beta);
+            var forecast = new double[horizon];
+            var cumulative = 0.0;
+            var power = 1.0;
+
+            for (var h = 1; h <= horizon; h++)
+            {
+                power *= phi;
+                cumulative += power;
+                forecast[h - 1] = result.Level + cumulative * result.Trend;
+            }
+
+            var sigma = ResidualSigma(y, result.Fitted, estimated ? 2 : 0);
+            var betaStar = alpha * beta;
+
+            return Build(phi < 1 ? "DampedHoltLinearTrend" : "HoltLinearTrend", forecast, result.Fitted, sigma, Factor,
+                z,
+                confidence,
+                ["alpha", "beta", "phi", "finalLevel", "finalTrend"],
+                [alpha, beta, phi, result.Level, result.Trend],
+                "Level starts at the first value and trend at the first difference.");
+
+            double Factor(int h)
+            {
+                var sum = 1.0;
+                var phiSum = 0.0;
+                var p = 1.0;
+
+                for (var j = 1; j <= h - 1; j++)
+                {
+                    p *= phi;
+                    phiSum += p;
+                    var c = alpha + betaStar * phiSum;
+                    sum += c * c;
+                }
+
+                return sum;
+            }
+
+            (double[] Fitted, double Level, double Trend) Run(double a, double b)
             {
                 var level = y[0];
                 var trend = y[1] - y[0];
@@ -654,59 +706,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
 
                 return (fitted, level, trend);
-            };
-
-            if (estimated)
-            {
-                var solution = Optimise(2, p =>
-                {
-                    var r = run(0.0001 + 0.9998 * Logistic(p[0]), 0.0001 + 0.9998 * Logistic(p[1]));
-
-                    return Enumerable.Range(1, y.Length - 1).Sum(t => (y[t] - r.Fitted[t]) * (y[t] - r.Fitted[t]));
-                }, new[] { -0.8, -1.5 });
-
-                alpha = 0.0001 + 0.9998 * Logistic(solution[0]);
-                beta = 0.0001 + 0.9998 * Logistic(solution[1]);
             }
-
-            var result = run(alpha, beta);
-            var forecast = new double[horizon];
-            var cumulative = 0.0;
-            var power = 1.0;
-
-            for (var h = 1; h <= horizon; h++)
-            {
-                power *= phi;
-                cumulative += power;
-                forecast[h - 1] = result.Level + cumulative * result.Trend;
-            }
-
-            var sigma = ResidualSigma(y, result.Fitted, estimated ? 2 : 0);
-            var betaStar = alpha * beta;
-
-            Func<int, double> factor = h =>
-            {
-                var sum = 1.0;
-                var phiSum = 0.0;
-                var p = 1.0;
-
-                for (var j = 1; j <= h - 1; j++)
-                {
-                    p *= phi;
-                    phiSum += p;
-                    var c = alpha + betaStar * phiSum;
-                    sum += c * c;
-                }
-
-                return sum;
-            };
-
-            return Build(phi < 1 ? "DampedHoltLinearTrend" : "HoltLinearTrend", forecast, result.Fitted, sigma, factor,
-                z,
-                confidence,
-                new[] { "alpha", "beta", "phi", "finalLevel", "finalTrend" },
-                new[] { alpha, beta, phi, result.Level, result.Trend },
-                "Level starts at the first value and trend at the first difference.");
         }
 
         internal static SeriesForecastResult HoltWinters(double[] y, int horizon, int m, bool multiplicative,
@@ -718,57 +718,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var first = y.Take(m).Average();
             var second = y.Skip(m).Take(m).Average();
 
-            Func<double, double, double, (double[] Fitted, double Level, double Trend, double[] Season)> run =
-                (a, b, g) =>
-                {
-                    var level = first;
-                    var trend = (second - first) / m;
-
-                    var season = Enumerable.Range(0, m).Select(i => multiplicative ? y[i] / first : y[i] - first)
-                        .ToArray();
-
-                    var fitted = new double[n];
-
-                    for (var t = 0; t < n; t++)
-                    {
-                        var s = season[t % m];
-                        var predicted = multiplicative ? (level + trend) * s : level + trend + s;
-                        fitted[t] = predicted;
-
-                        var newLevel = multiplicative
-                            ? a * (y[t] / s) + (1 - a) * (level + trend)
-                            : a * (y[t] - s) + (1 - a) * (level + trend);
-
-                        trend = b * (newLevel - level) + (1 - b) * trend;
-
-                        season[t % m] = multiplicative
-                            ? g * (y[t] / newLevel) + (1 - g) * s
-                            : g * (y[t] - newLevel) + (1 - g) * s;
-
-                        level = newLevel;
-                    }
-
-                    return (fitted, level, trend, season);
-                };
-
             if (estimated)
             {
                 var solution = Optimise(3, p =>
                 {
-                    var r = run(0.0001 + 0.9998 * Logistic(p[0]), 0.0001 + 0.9998 * Logistic(p[1]),
+                    var r = Run(0.0001 + 0.9998 * Logistic(p[0]), 0.0001 + 0.9998 * Logistic(p[1]),
                         0.0001 + 0.9998 * Logistic(p[2]));
 
                     var sse = Enumerable.Range(0, n).Sum(t => (y[t] - r.Fitted[t]) * (y[t] - r.Fitted[t]));
 
                     return double.IsNaN(sse) ? double.MaxValue : sse;
-                }, new[] { -1.0, -2.0, -1.0 });
+                }, [-1.0, -2.0, -1.0]);
 
                 alpha = 0.0001 + 0.9998 * Logistic(solution[0]);
                 beta = 0.0001 + 0.9998 * Logistic(solution[1]);
                 gamma = 0.0001 + 0.9998 * Logistic(solution[2]);
             }
 
-            var result = run(alpha, beta, gamma);
+            var result = Run(alpha, beta, gamma);
             var forecast = new double[horizon];
 
             for (var h = 1; h <= horizon; h++)
@@ -783,7 +750,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var betaStar = alpha * beta;
             var gammaStar = (1 - alpha) * gamma;
 
-            Func<int, double> factor = h =>
+            return Build(multiplicative ? "HoltWintersMultiplicative" : "HoltWintersAdditive", forecast, result.Fitted,
+                sigma, Factor, z, confidence,
+                ["alpha", "beta", "gamma", "period", "finalLevel", "finalTrend"],
+                [alpha, beta, gamma, m, result.Level, result.Trend],
+                multiplicative
+                    ? "Prediction intervals for the multiplicative form are approximate (additive-form variance)."
+                    : "Intervals use the additive ETS variance formula.");
+
+            double Factor(int h)
             {
                 var sum = 1.0;
 
@@ -794,15 +769,39 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
 
                 return sum;
-            };
+            }
 
-            return Build(multiplicative ? "HoltWintersMultiplicative" : "HoltWintersAdditive", forecast, result.Fitted,
-                sigma, factor, z, confidence,
-                new[] { "alpha", "beta", "gamma", "period", "finalLevel", "finalTrend" },
-                new[] { alpha, beta, gamma, m, result.Level, result.Trend },
-                multiplicative
-                    ? "Prediction intervals for the multiplicative form are approximate (additive-form variance)."
-                    : "Intervals use the additive ETS variance formula.");
+            (double[] Fitted, double Level, double Trend, double[] Season) Run(double a, double b, double g)
+            {
+                var level = first;
+                var trend = (second - first) / m;
+
+                var season = Enumerable.Range(0, m).Select(i => multiplicative ? y[i] / first : y[i] - first)
+                    .ToArray();
+
+                var fitted = new double[n];
+
+                for (var t = 0; t < n; t++)
+                {
+                    var s = season[t % m];
+                    var predicted = multiplicative ? (level + trend) * s : level + trend + s;
+                    fitted[t] = predicted;
+
+                    var newLevel = multiplicative
+                        ? a * (y[t] / s) + (1 - a) * (level + trend)
+                        : a * (y[t] - s) + (1 - a) * (level + trend);
+
+                    trend = b * (newLevel - level) + (1 - b) * trend;
+
+                    season[t % m] = multiplicative
+                        ? g * (y[t] / newLevel) + (1 - g) * s
+                        : g * (y[t] - newLevel) + (1 - g) * s;
+
+                    level = newLevel;
+                }
+
+                return (fitted, level, trend, season);
+            }
         }
 
         internal static SeriesForecastResult LinearTrend(double[] y, int horizon, double confidence)
@@ -819,7 +818,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             return Build("LinearTrend", forecast, fitted, s, h => 1 + 1.0 / n + Math.Pow(n + h - 1 - meanT, 2) / sxx, q,
                 confidence,
-                new[] { "intercept", "slopePerStep" }, new[] { intercept, slope },
+                ["intercept", "slopePerStep"], [intercept, slope],
                 "Intervals use the t distribution with n - 2 degrees of freedom.");
         }
 
@@ -849,7 +848,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                         }
                     }
 
-                    phi = gamma[0] <= 0 ? new double[order] : Matrix.Solve(toeplitz, rhs, true);
+                    phi = gamma[0] <= 0 ? new double[order] : toeplitz.Solve(rhs, true);
                     variance = gamma[0] - Enumerable.Range(0, order).Sum(k => phi[k] * gamma[k + 1]);
                 }
 
@@ -911,7 +910,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var variance = TimeSeriesGuard.Autocovariances(y, 0)[0];
             var mean = TimeSeriesGuard.Mean(y);
 
-            return new AutoregressiveFitResult("YuleWalker", 0, mean, mean, Array.Empty<double>(), variance,
+            return new AutoregressiveFitResult("YuleWalker", 0, mean, mean, [], variance,
                 variance <= 0 ? double.NegativeInfinity : n * Math.Log(variance) + 2,
                 variance <= 0 ? double.NegativeInfinity : n * Math.Log(variance) + Math.Log(n), n);
         }
@@ -930,7 +929,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 for (var k = 1; k <= order; k++)
                 {
-                    value += fit.Coefficients[k - 1] * extended[extended.Count - k];
+                    value += fit.Coefficients[k - 1] * extended[^k];
                 }
 
                 forecast[h] = value;
@@ -962,8 +961,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             }
 
             return Build("Autoregressive" + order + fit.Method, forecast, fitted, Math.Sqrt(fit.InnovationVariance),
-                h => psi.Take(h).Sum(p => p * p), z, confidence, new[] { "order", "intercept", "innovationVariance" },
-                new[] { order, fit.Intercept, fit.InnovationVariance },
+                h => psi.Take(h).Sum(p => p * p), z, confidence, ["order", "intercept", "innovationVariance"],
+                [order, fit.Intercept, fit.InnovationVariance],
                 "Intervals use the moving-average (psi) weights of the fitted AR model.");
         }
     }

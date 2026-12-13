@@ -178,7 +178,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 tolerance = value;
@@ -197,7 +197,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 cacheSize = value;
@@ -234,9 +234,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
             // 3. Find solution
             double b = 0;
-            for (var i = 0; i < eta.Length; i++)
+            foreach (var e in eta)
             {
-                b += eta[i];
+                b += e;
             }
 
             b /= s;
@@ -268,9 +268,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             }
 
             double norm = 0;
-            for (var i = 0; i < r.Length; i++)
+            foreach (var v in r)
             {
-                norm += r[i] * r[i];
+                norm += v * v;
             }
 
             double beta = 1;
@@ -344,9 +344,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
                 // Prepare for a next iteration
                 double newNorm = 0;
-                for (var i = 0; i < r.Length; i++)
+                foreach (var v in r)
                 {
-                    newNorm += r[i] * r[i];
+                    newNorm += v * v;
                 }
 
                 beta = newNorm / norm;

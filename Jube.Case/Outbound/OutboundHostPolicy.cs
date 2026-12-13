@@ -17,12 +17,10 @@ using System.Text.RegularExpressions;
 
 namespace Jube.Case.Outbound
 {
-    public sealed class OutboundHostPolicy
+    public sealed partial class OutboundHostPolicy
     {
         public const string AllowedHostsKey = "JUBE_HOOK_ALLOWED_HOSTS";
         public const string AllowedCidrsKey = "JUBE_HOOK_ALLOWED_CIDRS";
-
-        private static readonly Regex tokenPattern = new(@"\[@.*?@\]", RegexOptions.Compiled);
 
         private static readonly ConditionalWeakTable<DynamicEnvironment.DynamicEnvironment, OutboundHostPolicy> cache =
             new();
@@ -34,7 +32,7 @@ namespace Jube.Case.Outbound
         {
             this.allowedHosts =
             [
-                .. (allowedHosts ?? []).Select(s => Normalise(s)).Where(w => w.Length > 0).Distinct()
+                .. (allowedHosts ?? []).Select(Normalise).Where(w => w.Length > 0).Distinct()
             ];
 
             var ranges = new List<IpRange>();
@@ -110,7 +108,7 @@ namespace Jube.Case.Outbound
                 return PolicyCode.NotAbsolute;
             }
 
-            var (url, refusal) = WebhookTarget.Resolve(template, t => tokenPattern.Replace(t, "x"));
+            var (url, refusal) = WebhookTarget.Resolve(template, t => TokenPattern().Replace(t, "x"));
 
             return url == null ? refusal : CheckUri(new Uri(url));
         }
@@ -151,10 +149,13 @@ namespace Jube.Case.Outbound
             return text.EndsWith('.') ? text[..^1] : text;
         }
 
-        private static IEnumerable<string> Split(string? value)
+        private static string[] Split(string? value)
         {
             return (value ?? string.Empty).Split([',', ';', ' ', '\n', '\r', '\t'],
                 StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }
+
+        [GeneratedRegex(@"\[@.*?@\]")]
+        private static partial Regex TokenPattern();
     }
 }

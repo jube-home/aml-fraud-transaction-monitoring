@@ -43,13 +43,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                         filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize,
                         filter.Predicate, token).ConfigureAwait(false);
 
-                    foreach (var row in page)
-                    {
-                        if (seen.Add(row.EntityAnalysisModelInstanceEntryGuid))
-                        {
-                            found.Add(row.EntityAnalysisModelInstanceEntryGuid);
-                        }
-                    }
+                    found.AddRange(page.Where(row => seen.Add(row.EntityAnalysisModelInstanceEntryGuid))
+                        .Select(row => row.EntityAnalysisModelInstanceEntryGuid));
 
                     if (found.Count > maximum)
                     {
@@ -91,7 +86,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         public static async IAsyncEnumerable<(GetCaseKeyJournalRowsQueryDto Record, string? Lane)> RowsAsync(
             string connectionString, ILog log, int modelId, string user, JournalMatchFilter filter, bool withLanes,
-            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
+            [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken token)
         {
             var query = new GetCaseKeyJournalMatchQuery(connectionString, log);
             var rowsQuery = new GetCaseKeyJournalMatchRowsQuery(connectionString, log);
@@ -125,13 +121,10 @@ namespace Jube.Service.Query.CaseKeyJournal
                         filter.ResponseElevation, filter.ActivationsOnly ? 1 : 0, before, PageSize, token,
                         filter.Predicate).ConfigureAwait(false);
 
-                    foreach (var record in page)
+                    foreach (var record in page.Where(record => seen.Add(record.EntityAnalysisModelInstanceEntryGuid)))
                     {
-                        if (seen.Add(record.EntityAnalysisModelInstanceEntryGuid))
-                        {
-                            yield return (record,
-                                letters?.GetValueOrDefault(record.EntityAnalysisModelInstanceEntryGuid, string.Empty));
-                        }
+                        yield return (record,
+                            letters?.GetValueOrDefault(record.EntityAnalysisModelInstanceEntryGuid, string.Empty));
                     }
 
                     if (page.Count < PageSize)

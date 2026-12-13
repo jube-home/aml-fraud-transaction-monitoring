@@ -105,10 +105,10 @@ namespace Accord.Statistics.Analysis
             int truePositives, int falseNegatives,
             int falsePositives, int trueNegatives)
         {
-            this.TruePositives = truePositives;
-            this.TrueNegatives = trueNegatives;
-            this.FalsePositives = falsePositives;
-            this.FalseNegatives = falseNegatives;
+            TruePositives = truePositives;
+            TrueNegatives = trueNegatives;
+            FalsePositives = falsePositives;
+            FalseNegatives = falseNegatives;
         }
 
         /// <summary>
@@ -118,7 +118,7 @@ namespace Accord.Statistics.Analysis
         {
             if (matrix.Rows() != 2 || matrix.Columns() != 2)
             {
-                throw new DimensionMismatchException("matrix");
+                throw new DimensionMismatchException(nameof(matrix));
             }
 
             TruePositives = matrix[0, 0];
@@ -136,19 +136,13 @@ namespace Accord.Statistics.Analysis
         public ConfusionMatrix(bool[] predicted, bool[] expected)
         {
             // Initial argument checking
-            if (predicted == null)
-            {
-                throw new ArgumentNullException("predicted");
-            }
+            ArgumentNullException.ThrowIfNull(predicted);
 
-            if (expected == null)
-            {
-                throw new ArgumentNullException("expected");
-            }
+            ArgumentNullException.ThrowIfNull(expected);
 
             if (predicted.Length != expected.Length)
             {
-                throw new DimensionMismatchException("expected",
+                throw new DimensionMismatchException(nameof(expected),
                     "The size of the predicted and expected arrays must match.");
             }
 
@@ -239,19 +233,13 @@ namespace Accord.Statistics.Analysis
         public ConfusionMatrix(int[] predicted, int[] expected, int positiveValue, int negativeValue)
         {
             // Initial argument checking
-            if (predicted == null)
-            {
-                throw new ArgumentNullException("predicted");
-            }
+            ArgumentNullException.ThrowIfNull(predicted);
 
-            if (expected == null)
-            {
-                throw new ArgumentNullException("expected");
-            }
+            ArgumentNullException.ThrowIfNull(expected);
 
             if (predicted.Length != expected.Length)
             {
-                throw new DimensionMismatchException("expected",
+                throw new DimensionMismatchException(nameof(expected),
                     "The size of the predicted and expected arrays must match.");
             }
 
@@ -317,17 +305,11 @@ namespace Accord.Statistics.Analysis
         ///     of false positives and true negatives on the second.
         /// </value>
         [DisplayName("Row Totals")]
-        public int[] RowTotals
-        {
-            get
-            {
-                return new[]
-                {
-                    TruePositives + FalseNegatives, // ActualPositives
-                    FalsePositives + TrueNegatives // ActualNegatives
-                };
-            }
-        }
+        public int[] RowTotals =>
+        [
+            TruePositives + FalseNegatives, // ActualPositives
+            FalsePositives + TrueNegatives // ActualNegatives
+        ];
 
         /// <summary>
         ///     Gets the marginal sums for table columns.
@@ -338,17 +320,11 @@ namespace Accord.Statistics.Analysis
         ///     of false negatives and true negatives on the second.
         /// </value>
         [DisplayName("Column Totals")]
-        public int[] ColumnTotals
-        {
-            get
-            {
-                return new[]
-                {
-                    TruePositives + FalsePositives, // PredictedPositives
-                    FalseNegatives + TrueNegatives // PredictedNegatives
-                };
-            }
-        }
+        public int[] ColumnTotals =>
+        [
+            TruePositives + FalsePositives, // PredictedPositives
+            FalseNegatives + TrueNegatives // PredictedNegatives
+        ];
 
         /// <summary>
         ///     Gets the number of observations for this matrix.
@@ -495,10 +471,7 @@ namespace Accord.Statistics.Analysis
         /// <summary>
         ///     Gets the diagonal of the confusion matrix.
         /// </summary>
-        public int[] Diagonal
-        {
-            get { return new[] { TruePositives, TrueNegatives }; }
-        }
+        public int[] Diagonal => [TruePositives, TrueNegatives];
 
         /// <summary>
         ///     Positive Predictive Value, also known as Positive Precision
@@ -747,8 +720,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdError == null)
                 {
-                    double se;
-                    kappaVariance = KappaTest.AsymptoticKappaVariance(ToGeneralMatrix(), out se);
+                    kappaVariance = KappaTest.AsymptoticKappaVariance(ToGeneralMatrix(), out var se);
                     kappaStdError = se;
                 }
 
@@ -767,8 +739,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVariance == null)
                 {
-                    double se;
-                    kappaVariance = KappaTest.AsymptoticKappaVariance(ToGeneralMatrix(), out se);
+                    kappaVariance = KappaTest.AsymptoticKappaVariance(ToGeneralMatrix(), out var se);
                     kappaStdError = se;
                 }
 
@@ -788,9 +759,8 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVariance0 == null)
                 {
-                    double se;
                     kappaVariance0 = KappaTest.AsymptoticKappaVariance(ToGeneralMatrix(),
-                        out se, true);
+                        out var se, true);
                     kappaStdError0 = se;
                 }
 
@@ -810,9 +780,8 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdError0 == null)
                 {
-                    double se;
                     kappaVariance0 = KappaTest.AsymptoticKappaVariance(ToGeneralMatrix(),
-                        out se, true);
+                        out var se, true);
                     kappaStdError0 = se;
                 }
 
@@ -933,19 +902,13 @@ namespace Accord.Statistics.Analysis
         private void compute(int[] predicted, int[] expected, int positiveValue)
         {
             // Initial argument checking
-            if (predicted == null)
-            {
-                throw new ArgumentNullException("predicted");
-            }
+            ArgumentNullException.ThrowIfNull(predicted);
 
-            if (expected == null)
-            {
-                throw new ArgumentNullException("expected");
-            }
+            ArgumentNullException.ThrowIfNull(expected);
 
             if (predicted.Length != expected.Length)
             {
-                throw new DimensionMismatchException("expected",
+                throw new DimensionMismatchException(nameof(expected),
                     "The size of the predicted and expected arrays must match.");
             }
 
@@ -1026,10 +989,7 @@ namespace Accord.Statistics.Analysis
         /// <param name="matrices">The matrices to combine.</param>
         public static ConfusionMatrix Combine(params ConfusionMatrix[] matrices)
         {
-            if (matrices == null)
-            {
-                throw new ArgumentNullException("matrices");
-            }
+            ArgumentNullException.ThrowIfNull(matrices);
 
             if (matrices.Length == 0)
             {

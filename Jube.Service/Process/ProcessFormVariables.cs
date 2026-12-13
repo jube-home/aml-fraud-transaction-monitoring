@@ -20,13 +20,14 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Service.Process
 {
-    public static class ProcessFormVariables
+    public static partial class ProcessFormVariables
     {
         public const string Property = "jube.formVariables";
         public const int MaximumVariables = 20;
         public const int MaximumFieldNameCharacters = 100;
 
-        private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$")]
+        private static partial Regex VariableName();
 
         public static IReadOnlyList<FormVariableMapping> Parse(string? declared)
         {
@@ -37,7 +38,8 @@ namespace Jube.Service.Process
                 return result;
             }
 
-            foreach (var part in declared.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var part in declared.Split('|',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var equals = part.IndexOf('=');
 
@@ -49,7 +51,7 @@ namespace Jube.Service.Process
                 var variable = part[..equals].Trim();
                 var field = part[(equals + 1)..].Trim();
 
-                if (!variableName.IsMatch(variable)
+                if (!VariableName().IsMatch(variable)
                     || variable.StartsWith("jube", StringComparison.OrdinalIgnoreCase)
                     || field.Length is 0 or > MaximumFieldNameCharacters
                     || result.Any(r => r.Variable == variable))

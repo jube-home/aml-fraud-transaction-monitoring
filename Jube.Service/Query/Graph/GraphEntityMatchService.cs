@@ -104,7 +104,8 @@ namespace Jube.Service.Query.Graph
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new GraphEntityMatchService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new GraphEntityMatchService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -205,7 +206,8 @@ namespace Jube.Service.Query.Graph
                      "changes nothing more. Confirmed matches merge the entities in graph views.")]
         [ServiceOperation("GraphEntityMatchDecide", OperationKind.Write, Idempotent = true)]
         public async Task<GraphEntityMatchDto> DecideAsync(
-            [Description("The decision: the numeric candidate id, the decision (2 Confirmed, 3 Rejected, 1 Pending to undo) and an optional note.")]
+            [Description(
+                "The decision: the numeric candidate id, the decision (2 Confirmed, 3 Rejected, 1 Pending to undo) and an optional note.")]
             GraphEntityMatchDecideDto? model,
             CancellationToken token = default)
         {
@@ -244,7 +246,8 @@ namespace Jube.Service.Query.Graph
                     throw new ConflictException(strings[GraphResources.MatchAlreadyDecided]);
                 }
 
-                var visible = await VisibleNodeIdsAsync([current.NodeIdA, current.NodeIdB], token).ConfigureAwait(false);
+                var visible = await VisibleNodeIdsAsync([current.NodeIdA, current.NodeIdB], token)
+                    .ConfigureAwait(false);
 
                 if (visible.Count != 2)
                 {
@@ -252,17 +255,19 @@ namespace Jube.Service.Query.Graph
                 }
 
                 await repository.DecideAsync(model.Id, (short)model.DecisionId,
-                    model.DecisionId == (int)GraphEntityMatchDecision.Pending ? null : userName,
-                    model.DecisionId == (int)GraphEntityMatchDecision.Pending ? null : note, token)
+                        model.DecisionId == (int)GraphEntityMatchDecision.Pending ? null : userName,
+                        model.DecisionId == (int)GraphEntityMatchDecision.Pending ? null : note, token)
                     .ConfigureAwait(false);
 
                 if (model.DecisionId == (int)GraphEntityMatchDecision.Pending)
                 {
-                    await new GraphEntityMatchRepository(dbContext, tenantRegistryId).UpdateDecidedDateClearedAsync(model.Id, token)
+                    await new GraphEntityMatchRepository(dbContext, tenantRegistryId)
+                        .UpdateDecidedDateClearedAsync(model.Id, token)
                         .ConfigureAwait(false);
                 }
 
-                await new RecomputeGraphEntityResolutionQuery(dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
+                await new RecomputeGraphEntityResolutionQuery(dbContext, tenantRegistryId).ExecuteAsync(token)
+                    .ConfigureAwait(false);
 
                 op.Entity((int)model.Id);
                 op.Updated();
@@ -309,8 +314,11 @@ namespace Jube.Service.Query.Graph
             var nodes = await new GraphNodeRepository(dbContext, tenantRegistryId).GetByIdsAsync(ids, token)
                 .ConfigureAwait(false);
 
-            return (await GraphViewerNodes.VisibleAsync(dbContext, tenantRegistryId, userName, nodes, token)
-                .ConfigureAwait(false)).Select(n => n.Id).ToList();
+            return
+            [
+                .. (await GraphViewerNodes.VisibleAsync(dbContext, tenantRegistryId, userName, nodes, token)
+                    .ConfigureAwait(false)).Select(n => n.Id)
+            ];
         }
 
         private async Task<List<GraphEntityMatchDto>> MapAsync(List<GraphEntityMatch> rows, CancellationToken token)

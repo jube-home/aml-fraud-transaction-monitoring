@@ -103,7 +103,7 @@ namespace Accord.Fuzzy
             OutputList = new List<OutputConstraint>(20);
 
             // output linguistic variable
-            this.OutputVariable = outputVar;
+            OutputVariable = outputVar;
         }
 
         /// <summary>
@@ -148,8 +148,8 @@ namespace Accord.Fuzzy
             /// <param name="firingStrength">The firing strength of a <see cref="Rule" />, to be applied to its output label.</param>
             internal OutputConstraint(string label, float firingStrength)
             {
-                this.Label = label;
-                this.FiringStrength = firingStrength;
+                Label = label;
+                FiringStrength = firingStrength;
             }
 
             /// <summary>

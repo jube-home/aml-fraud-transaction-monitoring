@@ -21,8 +21,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             try
             {
-                return LinearFit.Fit(data.X.Select(r => subset.Select(j => r[j]).ToArray()).ToArray(), data.Y, null,
-                    subset.Select(j => data.Names[j]).ToArray(), true);
+                return LinearFit.Fit([.. data.X.Select(r => subset.Select(j => r[j]).ToArray())], data.Y, null,
+                    [.. subset.Select(j => data.Names[j])], true);
             }
             catch (ArgumentException)
             {

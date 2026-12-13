@@ -185,10 +185,14 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             });
         }
 
-        private async Task<Guid> CreateArchiveAsync(DbContext dbContext, int modelId, string accountId, params string[] tags)
+        private async Task<Guid> CreateArchiveAsync(DbContext dbContext, int modelId, string accountId,
+            params string[] tags)
         {
             var guid = Guid.NewGuid();
-            var json = new JObject { ["payload"] = new JObject { ["AccountId"] = accountId }, ["tag"] = new JArray(tags.ToArray<object>()) };
+            var json = new JObject
+            {
+                ["payload"] = new JObject { ["AccountId"] = accountId }, ["tag"] = new JArray(tags.ToArray<object>())
+            };
 
             await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
             {
@@ -256,7 +260,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return (workflow, model, key, guids);
         }
 
-        private async Task RunAllAsync()
+        private static async Task RunAllAsync()
         {
             while (await Runner().RunNextAsync())
             {
@@ -529,23 +533,25 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             (await CodesAsync(Request(workflow, key, ["Invented"]))).Should().Contain("TagUnknown");
             (await CodesAsync(Request(workflow, key, [" "]))).Should().Contain("TagNameInvalid");
             (await CodesAsync(new CaseKeyJournalTagJobRequestDto
-                { CaseWorkflowGuid = workflow, Key = "", Value = "", Add = ["Alpha"] }))
+                    { CaseWorkflowGuid = workflow, Key = "", Value = "", Add = ["Alpha"] }))
                 .Should().Contain("KeyRequired").And.Contain("ValueRequired");
             (await CodesAsync(new CaseKeyJournalTagJobRequestDto
-                {
-                    CaseWorkflowGuid = workflow, Key = "AccountId", Value = key, Add = ["Alpha"],
-                    From = DateTimeOffset.UtcNow, To = DateTimeOffset.UtcNow.AddDays(-1)
-                })).Should().Contain("PeriodInvalid");
+            {
+                CaseWorkflowGuid = workflow, Key = "AccountId", Value = key, Add = ["Alpha"],
+                From = DateTimeOffset.UtcNow, To = DateTimeOffset.UtcNow.AddDays(-1)
+            })).Should().Contain("PeriodInvalid");
             (await CodesAsync(new CaseKeyJournalTagJobRequestDto
-                {
-                    CaseWorkflowGuid = workflow, Key = "AccountId", Value = key, Add = ["Alpha"], Merge = "{bad"
-                })).Should().Contain("MergeInvalid");
+            {
+                CaseWorkflowGuid = workflow, Key = "AccountId", Value = key, Add = ["Alpha"], Merge = "{bad"
+            })).Should().Contain("MergeInvalid");
+
+            return;
 
             async Task<string[]> CodesAsync(CaseKeyJournalTagJobRequestDto request)
             {
                 var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SubmitAsync(request));
 
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
             }
         }
 
@@ -760,7 +766,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             string channel, object amount, string? device = null)
         {
             var guid = Guid.NewGuid();
-            var payload = new JObject { ["AccountId"] = accountId, ["Channel"] = channel, ["Amount"] = JToken.FromObject(amount) };
+            var payload = new JObject
+                { ["AccountId"] = accountId, ["Channel"] = channel, ["Amount"] = JToken.FromObject(amount) };
 
             if (device is not null)
             {
@@ -921,11 +928,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             (await CodesAsync(wrongOperator)).Should().Contain("FilterInvalid");
 
+            return;
+
             async Task<string[]> CodesAsync(CaseKeyJournalTagJobRequestDto request)
             {
                 var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SubmitAsync(request));
 
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
             }
         }
 

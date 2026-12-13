@@ -36,6 +36,7 @@ using RuleRow = Jube.Data.Poco.EntityAnalysisModelReprocessingRule;
 
 namespace Jube.Test.Service.Reprocessing
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     public sealed class ReplayModel(ReprocessingReplayFixture fixture, ModelScaffold scaffold) : IAsyncDisposable
     {
         private readonly List<Guid> entries = [];
@@ -82,7 +83,8 @@ namespace Jube.Test.Service.Reprocessing
             }
         }
 
-        public Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelActivationRule
+        public Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.
+            EntityAnalysisModelActivationRule
             Rule(string name)
         {
             return Engine.Snapshot.ModelActivationRules.Single(r => r.Name == name);
@@ -93,25 +95,27 @@ namespace Jube.Test.Service.Reprocessing
             Rule(name).ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => false;
         }
 
-        public Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelActivationRule
+        public Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.
+            EntityAnalysisModelActivationRule
             AddRule(string name, bool flagged, double elevation, bool visible = true)
         {
             var rule =
-                new Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.EntityAnalysisModelActivationRule
-                {
-                    Id = 900000 + Engine.Snapshot.ModelActivationRules.Count,
-                    Guid = Guid.NewGuid(),
-                    Name = name,
-                    Visible = visible,
-                    EnableReprocessing = flagged,
-                    EnableResponseElevation = elevation > 0,
-                    ResponseElevation = (int)elevation,
-                    ResponseElevationForeColor = "#000000",
-                    ResponseElevationBackColor = "#ffffff",
-                    ActivationSample = 1,
-                    LastChangedDate = DateTime.UtcNow,
-                    ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => true
-                };
+                new Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.
+                    EntityAnalysisModelActivationRule
+                    {
+                        Id = 900000 + Engine.Snapshot.ModelActivationRules.Count,
+                        Guid = Guid.NewGuid(),
+                        Name = name,
+                        Visible = visible,
+                        EnableReprocessing = flagged,
+                        EnableResponseElevation = elevation > 0,
+                        ResponseElevation = (int)elevation,
+                        ResponseElevationForeColor = "#000000",
+                        ResponseElevationBackColor = "#ffffff",
+                        ActivationSample = 1,
+                        LastChangedDate = DateTime.UtcNow,
+                        ActivationRuleCompileDelegate = (_, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => true
+                    };
 
             Engine.Snapshot.ModelActivationRules.Add(rule);
 
@@ -210,12 +214,15 @@ namespace Jube.Test.Service.Reprocessing
         {
             await using var dbContext = Db();
 
-            return (await dbContext.ArchiveVersion.Where(w => w.EntityAnalysisModelInstanceEntryGuid == entryGuid)
+            return
+            [
+                .. (await dbContext.ArchiveVersion.Where(w => w.EntityAnalysisModelInstanceEntryGuid == entryGuid)
                     .OrderBy(o => o.Id).ToListAsync())
                 .Select(row => new ReplayArchiveRow(row.Id, row.EntityAnalysisModelInstanceEntryGuid,
                     JObject.Parse(row.Json), row.ResponseElevation, row.EntityAnalysisModelActivationRuleId,
                     row.ActivationRuleCount, row.CreatedDate, row.Version,
-                    row.EntityAnalysisModelsReprocessingRuleInstanceId)).ToList();
+                    row.EntityAnalysisModelsReprocessingRuleInstanceId))
+            ];
         }
 
         public async Task TagAsync(Guid entryGuid, params string[] tags)
@@ -378,7 +385,8 @@ namespace Jube.Test.Service.Reprocessing
             return ArchiveKeyEngineProbe.ScalarAsync(sql, parameters);
         }
 
-        public async Task<long> WaitForCountAsync(string sql, long atLeast, params (string Name, object Value)[] parameters)
+        public async Task<long> WaitForCountAsync(string sql, long atLeast,
+            params (string Name, object Value)[] parameters)
         {
             var deadline = DateTime.UtcNow.AddSeconds(60);
             long count;
@@ -417,3 +425,4 @@ namespace Jube.Test.Service.Reprocessing
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

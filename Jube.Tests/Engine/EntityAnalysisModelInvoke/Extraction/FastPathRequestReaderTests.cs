@@ -35,17 +35,21 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static readonly string[] requestPaths =
         [
-            "$.TxnId", "$.Amount", "$.Whole", "$.Exp", "$.Trail", "$.Int", "$.Neg", "$.Big", "$.NegZero", "$.NegZeroReal",
+            "$.TxnId", "$.Amount", "$.Whole", "$.Exp", "$.Trail", "$.Int", "$.Neg", "$.Big", "$.NegZero",
+            "$.NegZeroReal",
             "$.Tiny", "$.Huge", "$.Flag", "$.Off", "$.Nothing", "$.When", "$.Text", "$.Empty", "$.Obj",
             "$.Obj.a", "$.Obj.a.b", "$.Obj.a.b[0]", "$.Obj.a.b[1].c", "$.Obj.a.b[2][1]", "$.Obj.a.b[2]", "$.Obj.a.b[3]",
-            "$.Arr[0]", "$.Arr[2]", "$.Arr[3]", "$.Arr[99999]", "$.Arr[1].x", "$.Arr.x", "$.TxnId.x", "$.TxnId[0]", "$.Int.x",
-            "$.Mixed[0]", "$.Mixed[1]", "$.Mixed[2]", "$.Mixed[3]", "$.payload.Channel", "$.payload.Lat", "$.payload.Nope",
+            "$.Arr[0]", "$.Arr[2]", "$.Arr[3]", "$.Arr[99999]", "$.Arr[1].x", "$.Arr.x", "$.TxnId.x", "$.TxnId[0]",
+            "$.Int.x",
+            "$.Mixed[0]", "$.Mixed[1]", "$.Mixed[2]", "$.Mixed[3]", "$.payload.Channel", "$.payload.Lat",
+            "$.payload.Nope",
             "$.A", "$.a", "$.txnid", "$.TXNID", "$._u", "$.n1", "$.Missing", "$.Missing.Deeper", "$.Obj.a.zz.yy"
         ];
 
         private static readonly string[] notSimple =
         [
-            "a.b", "$", "$.", "$..Int", "$.Arr[*]", "$.Arr[-1]", "$.Arr[0:1]", "$['TxnId']", "$.Arr[?(@ == 'p')]", "$.Arr[00]",
+            "a.b", "$", "$.", "$..Int", "$.Arr[*]", "$.Arr[-1]", "$.Arr[0:1]", "$['TxnId']", "$.Arr[?(@ == 'p')]",
+            "$.Arr[00]",
             "$.Arr[1234567]", "$.Arr[ 1]", "$.TxnId ", " $.TxnId", "$.user-id", "$.Obj.a.b[0,1]", "$.1abc"
         ];
 
@@ -104,7 +108,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                 return 0;
             }
 
-            NewtonsoftParses(bytes).Should().BeTrue("the reader must never accept what the DOM parse rejects: " + Encoding.UTF8.GetString(bytes));
+            NewtonsoftParses(bytes).Should().BeTrue("the reader must never accept what the DOM parse rejects: " +
+                                                    Encoding.UTF8.GetString(bytes));
 
             var answered = 0;
 
@@ -155,8 +160,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var path in new[]
                      {
-                         "$.TxnId", "$.Amount", "$.Whole", "$.Exp", "$.Int", "$.Neg", "$.Big", "$.NegZero", "$.NegZeroReal", "$.Flag",
-                         "$.Nothing", "$.When", "$.Text", "$.Obj.a.b[1].c", "$.Arr[2]", "$.payload.Channel", "$.Missing", "$.Arr[99999]"
+                         "$.TxnId", "$.Amount", "$.Whole", "$.Exp", "$.Int", "$.Neg", "$.Big", "$.NegZero",
+                         "$.NegZeroReal", "$.Flag",
+                         "$.Nothing", "$.When", "$.Text", "$.Obj.a.b[1].c", "$.Arr[2]", "$.payload.Channel",
+                         "$.Missing", "$.Arr[99999]"
                      })
             {
                 reader.TrySelect(path, out _).Should().BeTrue(path);
@@ -236,21 +243,23 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [InlineData("{\"a\":undefined}", null)]
         [InlineData("{\"a\":/*c*/2}", "2")]
         [InlineData("{\"a\":[/*c*/1,/*d*/2]}", null)]
-        public void LeniencyIsIdenticalBecauseItIsTheSameParser(string json, string expected)
+        public void LeniencyIsIdenticalBecauseItIsTheSameParser(string json, string? expected)
         {
             var bytes = Encoding.UTF8.GetBytes(json);
             var reader = FastPathRequestReader.TryRead(bytes, PlanOf(["$.a"]));
 
             reader.Should().NotBeNull();
 
-            if (reader.TrySelect("$.a", out var value))
+            if (!reader.TrySelect("$.a", out var value))
             {
-                value.Should().Be(Oracle(bytes, "$.a"));
+                return;
+            }
 
-                if (expected != null)
-                {
-                    value.Should().Be(expected);
-                }
+            value.Should().Be(Oracle(bytes, "$.a"));
+
+            if (expected != null)
+            {
+                value.Should().Be(expected);
             }
         }
 
@@ -284,7 +293,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void ADuplicatedKeyThatNoPathTracksIsIrrelevantAndStillAgrees()
         {
-            var bytes = Encoding.UTF8.GetBytes("{\"x\":1,\"x\":{\"y\":2},\"a\":\"kept\"}");
+            byte[] bytes = [.. "{\"x\":1,\"x\":{\"y\":2},\"a\":\"kept\"}"u8];
             var reader = FastPathRequestReader.TryRead(bytes, PlanOf(["$.a"]));
 
             reader.Should().NotBeNull();
@@ -299,7 +308,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [InlineData(200)]
         public void NestingDepthIsPolicedByTheSameReaderAndNeverOverrunsTheStack(int depth)
         {
-            var bytes = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("{\"a\":", depth)) + "1" + new string('}', depth));
+            var bytes = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("{\"a\":", depth)) + "1" +
+                                               new string('}', depth));
             var reader = FastPathRequestReader.TryRead(bytes, PlanOf(["$.a.a", "$.a"]));
 
             if (NewtonsoftParses(bytes))
@@ -327,14 +337,17 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                     CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultures[iteration % cultures.Length]);
 
                     var root = RandomObject(random, 0);
-                    var text = root.ToString(random.Next(2) == 0 ? Newtonsoft.Json.Formatting.None : Newtonsoft.Json.Formatting.Indented);
+                    var text = root.ToString(random.Next(2) == 0
+                        ? Newtonsoft.Json.Formatting.None
+                        : Newtonsoft.Json.Formatting.Indented);
                     var paths = new List<string>();
 
                     CollectPaths(root, "$", paths);
 
                     for (var i = 0; i < 6; i++)
                     {
-                        paths.Add("$." + RandomName(random) + (random.Next(3) == 0 ? "[" + random.Next(4) + "]" : string.Empty));
+                        paths.Add("$." + RandomName(random) +
+                                  (random.Next(3) == 0 ? "[" + random.Next(4) + "]" : string.Empty));
                     }
 
                     answered += AssertAgreement(Encoding.UTF8.GetBytes(text), paths);
@@ -433,7 +446,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                 {
                     0 => random.NextInt64().ToString(CultureInfo.InvariantCulture),
                     1 => (-random.NextInt64()).ToString(CultureInfo.InvariantCulture),
-                    2 => (long.MaxValue - random.Next(3)).ToString(CultureInfo.InvariantCulture) + (random.Next(2) == 0 ? "0" : string.Empty),
+                    2 => (long.MaxValue - random.Next(3)).ToString(CultureInfo.InvariantCulture) +
+                         (random.Next(2) == 0 ? "0" : string.Empty),
                     3 => "-0",
                     _ => random.Next(-5, 5).ToString(CultureInfo.InvariantCulture)
                 };
@@ -449,7 +463,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var accessor = RequestJsonAccessor.Create(new MemoryStream(bytes), PlanOf(requestPaths));
             var json = RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8));
 
-            foreach (var path in requestPaths.Concat(notSimple).Concat(["$.Arr[*]", "$..c", "$.Obj.a.b[?(@.c=='deep')].c", null, ""]))
+            foreach (var path in requestPaths.Concat(notSimple)
+                         .Concat(["$.Arr[*]", "$..c", "$.Obj.a.b[?(@.c=='deep')].c", null, ""]))
             {
                 foreach (var defaultValue in new[] { null, string.Empty, "fallback", "5" })
                 {
@@ -486,7 +501,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                     foreach (var assumeLocal in new[] { false, true })
                     {
                         Outcome(() => accessor.ReferenceDate(typeId, path, assumeLocal, utcNow).ToString("O")).Should()
-                            .Be(Outcome(() => RequestFieldExtraction.ReferenceDate(json, typeId, path, assumeLocal, utcNow).ToString("O")),
+                            .Be(
+                                Outcome(() =>
+                                    RequestFieldExtraction.ReferenceDate(json, typeId, path, assumeLocal, utcNow)
+                                        .ToString("O")),
                                 $"{path} type {typeId} local {assumeLocal}");
                     }
                 }
@@ -502,7 +520,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var path in requestPaths.Concat(["$.Arr[*]", "$..When"]))
             {
-                Outcome(() => accessor.SelectToString(path)).Should().Be(Outcome(() => json.SelectToken(path)?.ToString()), path);
+                Outcome(() => accessor.SelectToString(path)).Should()
+                    .Be(Outcome(() => json.SelectToken(path)?.ToString()), path);
             }
         }
 
@@ -515,7 +534,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             accessor.Select("$.TxnId", null).Value.Should().Be("T-1");
 
             JToken.DeepEquals(accessor.JObject,
-                RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8))).Should().BeTrue();
+                    RequestFieldExtraction.Parse(new StreamReader(new MemoryStream(bytes), Encoding.UTF8))).Should()
+                .BeTrue();
             accessor.JObject.Should().BeSameAs(accessor.JObject);
         }
 
@@ -528,14 +548,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var path in requestPaths)
             {
-                Outcome(() => eager.Select(path, null).Value).Should().Be(Outcome(() => planned.Select(path, null).Value), path);
+                Outcome(() => eager.Select(path, null).Value).Should()
+                    .Be(Outcome(() => planned.Select(path, null).Value), path);
             }
         }
 
         [Fact]
         public void DocumentsWithADuplicatedTrackedKeyFallBackToTheDomAndStillAnswerLastWins()
         {
-            var accessor = RequestJsonAccessor.Create(new MemoryStream(Encoding.UTF8.GetBytes("{\"a\":{\"b\":1},\"a\":2}")),
+            var accessor = RequestJsonAccessor.Create(new MemoryStream([.. "{\"a\":{\"b\":1},\"a\":2}"u8]),
                 PlanOf(["$.a.b", "$.a"]));
 
             accessor.Select("$.a", null).Value.Should().Be("2");
@@ -545,7 +566,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void MalformedDocumentsStillThrowFromCreateAsBefore()
         {
-            var act = () => RequestJsonAccessor.Create(new MemoryStream(Encoding.UTF8.GetBytes("{\"a\":")), PlanOf(["$.a"]));
+            var act = () => RequestJsonAccessor.Create(new MemoryStream([.. "{\"a\":"u8]), PlanOf(["$.a"]));
 
             act.Should().Throw<Newtonsoft.Json.JsonReaderException>();
         }
@@ -576,12 +597,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                 2 => "true",
                 3 => "false",
                 4 => "null",
-                5 => "\"" + new[] { "", "x", "caf\\u00e9", "q\\\"uote", "a\\nb", "2026-11-07T10:11:12Z" }[random.Next(6)] + "\"",
+                5 => "\"" +
+                     new[] { "", "x", "caf\\u00e9", "q\\\"uote", "a\\nb", "2026-11-07T10:11:12Z" }[random.Next(6)] +
+                     "\"",
                 6 => "1e" + random.Next(-5, 5),
                 7 => "12345678901234567890",
                 8 => "-0",
                 9 or 10 => RawObject(random, depth + 1),
-                _ => "[" + string.Join(",", Enumerable.Range(0, random.Next(0, 4)).Select(_ => Pad(random) + RawValue(random, depth + 1))) + "]"
+                _ => "[" + string.Join(",",
+                    Enumerable.Range(0, random.Next(0, 4)).Select(_ => Pad(random) + RawValue(random, depth + 1))) + "]"
             };
         }
 
@@ -593,7 +617,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         private static string RawObject(Random random, int depth)
         {
             var members = Enumerable.Range(0, random.Next(0, 6))
-                .Select(_ => Pad(random) + "\"" + RandomName(random) + "\"" + Pad(random) + ":" + Pad(random) + RawValue(random, depth + 1));
+                .Select(_ =>
+                    Pad(random) + "\"" + RandomName(random) + "\"" + Pad(random) + ":" + Pad(random) +
+                    RawValue(random, depth + 1));
 
             return "{" + string.Join(",", members) + (random.Next(15) == 0 ? "," : string.Empty) + Pad(random) + "}";
         }
@@ -620,11 +646,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 0 => new JValue(random.Next(-1000, 1000)),
                 1 => new JValue(random.NextInt64()),
-                2 => new JValue(BitConverter.Int64BitsToDouble(random.NextInt64()) is var d && double.IsFinite(d) ? d : 1.5),
+                2 => new JValue(BitConverter.Int64BitsToDouble(random.NextInt64()) is var d && double.IsFinite(d)
+                    ? d
+                    : 1.5),
                 3 => new JValue(Math.Round(random.NextDouble() * 1000, random.Next(0, 5))),
                 4 => new JValue(random.Next(2) == 0),
                 5 => JValue.CreateNull(),
-                6 => new JValue(new[] { "", "x", "café", "q\"uote", "line\nbreak", "\U0001F600", "2026-11-07T10:11:12Z", "True", "1.0" }[random.Next(9)]),
+                6 => new JValue(new[]
+                    { "", "x", "café", "q\"uote", "line\nbreak", "\U0001F600", "2026-11-07T10:11:12Z", "True", "1.0" }[
+                    random.Next(9)]),
                 7 => new JValue((double)random.Next(0, 5)),
                 8 => RandomObject(random, depth),
                 _ => new JArray(Enumerable.Range(0, random.Next(0, 4)).Select(_ => RandomToken(random, depth + 1)))
@@ -633,27 +663,34 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static void CollectPaths(JToken token, string prefix, List<string> paths)
         {
-            if (token is JObject o)
+            switch (token)
             {
-                foreach (var p in o.Properties())
+                case JObject o:
                 {
-                    var path = prefix + "." + p.Name;
+                    foreach (var p in o.Properties())
+                    {
+                        var path = prefix + "." + p.Name;
 
-                    paths.Add(path);
-                    CollectPaths(p.Value, path, paths);
+                        paths.Add(path);
+                        CollectPaths(p.Value, path, paths);
+                    }
+
+                    break;
                 }
-            }
-            else if (token is JArray a)
-            {
-                for (var i = 0; i < a.Count; i++)
+                case JArray a:
                 {
-                    var path = prefix + "[" + i + "]";
+                    for (var i = 0; i < a.Count; i++)
+                    {
+                        var path = prefix + "[" + i + "]";
 
-                    paths.Add(path);
-                    CollectPaths(a[i], path, paths);
+                        paths.Add(path);
+                        CollectPaths(a[i], path, paths);
+                    }
+
+                    paths.Add(prefix + "[" + a.Count + "]");
+
+                    break;
                 }
-
-                paths.Add(prefix + "[" + a.Count + "]");
             }
         }
     }

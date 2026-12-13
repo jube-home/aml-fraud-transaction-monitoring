@@ -168,7 +168,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             decimal[,] a;
@@ -176,14 +176,14 @@ namespace Accord.Math.Decompositions
 
             if (m == 0)
             {
-                throw new ArgumentException("Matrix does not have any rows.", "value");
+                throw new ArgumentException("Matrix does not have any rows.", nameof(value));
             }
 
             n = value.Columns(); // cols
 
             if (n == 0)
             {
-                throw new ArgumentException("Matrix does not have any columns.", "value");
+                throw new ArgumentException("Matrix does not have any columns.", nameof(value));
             }
 
             if (m < n) // Check if we are violating JAMA's assumption
@@ -280,7 +280,7 @@ namespace Accord.Math.Decompositions
 
                 for (var j = k + 1; j < n; j++)
                 {
-                    if ((k < nct) && (Diagonal[k] != 0))
+                    if (k < nct && Diagonal[k] != 0)
                     {
                         // Apply the transformation.
                         decimal t = 0;
@@ -341,7 +341,7 @@ namespace Accord.Math.Decompositions
                     }
 
                     e[k] = -e[k];
-                    if ((k + 1 < m) && (e[k] != 0))
+                    if (k + 1 < m && e[k] != 0)
                     {
                         // Apply the transformation.
                         for (var i = k + 1; i < work.Rows(); i++)
@@ -461,7 +461,7 @@ namespace Accord.Math.Decompositions
             {
                 for (var k = n - 1; k >= 0; k--)
                 {
-                    if ((k < nrt) && (e[k] != 0))
+                    if (k < nrt && e[k] != 0)
                     {
                         // TODO: The following is a pseudo correction to make SVD
                         //  work on matrices with n > m (less rows than columns).
@@ -503,7 +503,7 @@ namespace Accord.Math.Decompositions
 
             var pp = p - 1;
             var iter = 0;
-            var eps = Constants.DecimalEpsilon;
+            const decimal eps = Constants.DecimalEpsilon;
             while (p > 0)
             {
                 int k, kase;
@@ -1435,12 +1435,14 @@ namespace Accord.Math.Decompositions
         /// </returns>
         public object Clone()
         {
-            var svd = new SingularValueDecompositionD();
-            svd.m = m;
-            svd.n = n;
-            svd.Diagonal = (decimal[])Diagonal.Clone();
-            svd.Ordering = (int[])Ordering.Clone();
-            svd.swapped = swapped;
+            var svd = new SingularValueDecompositionD
+            {
+                m = m,
+                n = n,
+                Diagonal = (decimal[])Diagonal.Clone(),
+                Ordering = (int[])Ordering.Clone(),
+                swapped = swapped
+            };
             if (LeftSingularVectors != null)
             {
                 svd.LeftSingularVectors = Matrix.MemberwiseClone(LeftSingularVectors);

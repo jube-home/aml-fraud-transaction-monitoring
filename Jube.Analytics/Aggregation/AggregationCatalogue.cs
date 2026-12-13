@@ -13,6 +13,7 @@
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Reflection;
 using Jube.Analytics.Aggregation.Models;
 
@@ -101,9 +102,9 @@ namespace Jube.Analytics.Aggregation
             return new AggregationParameterDescriptor(parameter.Name ?? string.Empty, kind,
                 kind == AggregationParameterKind.Flag
                     ? (bool)parameter.DefaultValue! ? 1 : 0
-                    : Convert.ToDouble(parameter.DefaultValue),
-                range == null ? null : Convert.ToDouble(range.Minimum),
-                range == null ? null : Convert.ToDouble(range.Maximum),
+                    : Convert.ToDouble(parameter.DefaultValue, CultureInfo.InvariantCulture),
+                range == null ? null : Convert.ToDouble(range.Minimum, CultureInfo.InvariantCulture),
+                range == null ? null : Convert.ToDouble(range.Maximum, CultureInfo.InvariantCulture),
                 range is { MinimumIsExclusive: true }, range is { MaximumIsExclusive: true },
                 parameter.GetCustomAttribute<DescriptionAttribute>()?.Description ?? string.Empty);
         }

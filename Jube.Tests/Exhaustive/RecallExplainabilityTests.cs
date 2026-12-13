@@ -129,7 +129,7 @@ namespace Jube.Test.Exhaustive
 
             var result = RecallExplainability.Explain(network, input, ["A", "B", "C"]);
 
-            var expectedPathWeightA = 0.5 * 0.7 + -0.4 * -0.5;
+            const double expectedPathWeightA = 0.5 * 0.7 + -0.4 * -0.5;
             result.Variables[0].ConnectionWeight.Should().BeApproximately(expectedPathWeightA * input[0], 1e-9);
         }
 

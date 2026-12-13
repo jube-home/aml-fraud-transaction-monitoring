@@ -122,7 +122,9 @@ namespace Jube.Test.DefaultTemplates.Provision
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var none = async () => await scenario.ServiceAsync(dbContext, null);
+            // ReSharper disable once AccessToDisposedClosure
             var unknown = async () => await scenario.ServiceAsync(dbContext, "no-such-user-" + Guid.NewGuid());
 
             await none.Should().ThrowAsync<NotAuthenticatedException>();
@@ -218,6 +220,7 @@ namespace Jube.Test.DefaultTemplates.Provision
             using var source = new System.Threading.CancellationTokenSource();
             await source.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             var call = async () => await service.ProvisionAsync(1, source.Token);
 
             await call.Should().ThrowAsync<OperationCanceledException>();

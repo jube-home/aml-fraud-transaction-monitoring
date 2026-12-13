@@ -13,6 +13,7 @@
 
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Xml;
 using FluentAssertions;
 using Jube.Service.Charts;
@@ -95,6 +96,16 @@ namespace Jube.Test.Service.ExhaustiveCharts
 
             hostile.Should().NotContainEquivalentOf("<script");
             WellFormed(hostile);
+        }
+
+        [Fact]
+        public void ATagWithNoNameIsRefusedAsInconsistent()
+        {
+            var nameless = JsonSerializer.Deserialize<BacktestChartTag>("{\"Name\":null,\"Count\":1}")
+                           ?? throw new InvalidOperationException();
+
+            new Action(() => BacktestChartRenderer.Tags(Request(true, nameless))).Should()
+                .Throw<ArgumentException>();
         }
     }
 }

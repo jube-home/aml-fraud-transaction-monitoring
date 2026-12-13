@@ -162,7 +162,7 @@ namespace Jube.Test.Audit.Platform.Middlewares
         [Fact]
         public async Task ADeleteCarryingAnOverflowingNumberIsPassedOnBecauseOnlyPostPutAndPatchAreInspectedAsync()
         {
-            var context = JsonEndpoint("DELETE", "{\"a\":1e999}"u8.ToArray());
+            var context = JsonEndpoint("DELETE", [.. "{\"a\":1e999}"u8]);
 
             (await RunAsync(context)).NextCalled.Should().BeTrue();
         }

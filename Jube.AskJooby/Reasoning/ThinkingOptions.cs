@@ -49,6 +49,7 @@ namespace Jube.AskJooby.Reasoning
                 case ThinkingDialect.ChatTemplateKwargs:
                     raw.Patch.Set("$.chat_template_kwargs.enable_thinking"u8, true);
                     break;
+                case ThinkingDialect.None:
                 default:
                     return null;
             }
@@ -76,6 +77,8 @@ namespace Jube.AskJooby.Reasoning
                 case ThinkingDialect.ChatTemplateKwargs:
                     raw.Patch.Set("$.chat_template_kwargs.enable_thinking"u8, false);
                     break;
+                case ThinkingDialect.None:
+                case ThinkingDialect.ReasoningEffort:
                 default:
                     return null;
             }

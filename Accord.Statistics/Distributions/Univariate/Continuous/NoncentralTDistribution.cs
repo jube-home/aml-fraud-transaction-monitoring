@@ -104,7 +104,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (degreesOfFreedom <= 0)
             {
-                throw new ArgumentOutOfRangeException("degreesOfFreedom",
+                throw new ArgumentOutOfRangeException(nameof(degreesOfFreedom),
                     "The number of degrees of freedom must be positive.");
             }
 
@@ -286,22 +286,20 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </example>
         protected internal override double InnerProbabilityDensityFunction(double x)
         {
-            var u = Noncentrality; // μ
-            var v = DegreesOfFreedom;
             var F = distributionFunctionLowerTail;
 
             if (x != 0)
             {
-                var A = F(x * System.Math.Sqrt(1 + 2 / v), v + 2, u);
-                var B = F(x, v, u);
-                var C = v / x;
+                var A = F(x * System.Math.Sqrt(1 + 2 / DegreesOfFreedom), DegreesOfFreedom + 2, Noncentrality);
+                var B = F(x, DegreesOfFreedom, Noncentrality);
+                var C = DegreesOfFreedom / x;
                 return C * (A - B);
             }
             else
             {
-                var A = Gamma.Function((v + 1) / 2);
-                var B = System.Math.Sqrt(System.Math.PI * v) * Gamma.Function(v / 2);
-                var C = System.Math.Exp(-(u * u) / 2);
+                var A = Gamma.Function((DegreesOfFreedom + 1) / 2);
+                var B = System.Math.Sqrt(System.Math.PI * DegreesOfFreedom) * Gamma.Function(DegreesOfFreedom / 2);
+                var C = System.Math.Exp(-(Noncentrality * Noncentrality) / 2);
                 return A / B * C;
             }
         }
@@ -338,14 +336,14 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         private static double distributionFunctionLowerTail(double t, double df, double delta)
         {
-            var alnrpi = 0.57236494292470008707;
-            var errmax = 1.0E-10;
-            var itrmax = 100;
-            var r2pi = 0.79788456080286535588;
+            const double alnrpi = 0.57236494292470008707;
+            const double errmax = 1.0E-10;
+            const int itrmax = 100;
+            const double r2pi = 0.79788456080286535588;
 
             if (df <= 0.0)
             {
-                throw new ArgumentOutOfRangeException("df",
+                throw new ArgumentOutOfRangeException(nameof(df),
                     "Degrees of freedom must be positive.");
             }
 
@@ -403,19 +401,19 @@ namespace Accord.Statistics.Distributions.Univariate
             // Repeat until convergence.
             while (true)
             {
-                a = a + 1.0;
-                xodd = xodd - godd;
-                xeven = xeven - geven;
+                a += 1.0;
+                xodd -= godd;
+                xeven -= geven;
                 godd = godd * x * (a + b - 1.0) / a;
                 geven = geven * x * (a + b - 0.5) / (a + 0.5);
                 p = p * lambda / (2.0 * en);
                 q = q * lambda / (2.0 * en + 1.0);
-                s = s - p;
-                en = en + 1.0;
+                s -= p;
+                en += 1.0;
                 value = value + p * xodd + q * xeven;
                 var errbd = 2.0 * s * (xodd - godd);
 
-                if (errbd <= errmax || double.IsNaN(errbd))
+                if (errbd is <= errmax or double.NaN)
                 {
                     break;
                 }
@@ -427,7 +425,7 @@ namespace Accord.Statistics.Distributions.Univariate
             }
 
             // upper tail of normal cumulative function
-            value = value + Normal.Complemented(del);
+            value += Normal.Complemented(del);
 
             if (negdel)
             {

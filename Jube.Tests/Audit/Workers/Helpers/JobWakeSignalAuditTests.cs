@@ -44,6 +44,7 @@ namespace Jube.Test.Audit.Workers.Helpers
             await cancelled.CancelAsync();
             JobWakeSignal.Signal(name);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => JobWakeSignal.WaitAsync(name, TimeSpan.FromHours(1), cancelled.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

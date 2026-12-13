@@ -13,7 +13,6 @@
 
 using System;
 using System.Security.Cryptography;
-using System.Text;
 using FluentAssertions;
 using Jube.Mfa.Totp;
 using Xunit;
@@ -23,7 +22,7 @@ namespace Jube.Test.Mfa
     [Trait("Category", "Unit")]
     public sealed class TotpAuthenticatorTests
     {
-        private static readonly byte[] rfcSecret = Encoding.ASCII.GetBytes("12345678901234567890");
+        private static readonly byte[] rfcSecret = [.. "12345678901234567890"u8];
 
         private static DateTime At(long unixSeconds) => DateTimeOffset.FromUnixTimeSeconds(unixSeconds).UtcDateTime;
 
@@ -95,7 +94,7 @@ namespace Jube.Test.Mfa
         [Fact]
         public void ACodeFromADifferentSecretIsRefused()
         {
-            var other = Encoding.ASCII.GetBytes("09876543210987654321");
+            byte[] other = [.. "09876543210987654321"u8];
 
             TotpAuthenticator.Verify(other, "287082", 0, out _, At(59)).Should().BeFalse();
         }

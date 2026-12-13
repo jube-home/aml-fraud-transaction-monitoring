@@ -30,7 +30,7 @@ namespace Jube.Test.CaseRisk.Journal
             var baseline = Enumerable.Range(0, 30).Select(i => 100.0 + i % 5).ToList();
             baseline.Add(5000);
 
-            return Daily(baseline.ToArray());
+            return Daily([.. baseline]);
         }
 
         [Fact]
@@ -58,7 +58,7 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void TheWorstRowsComeFirstAndTheLimitCapsThem()
         {
-            var events = Daily(Enumerable.Repeat(100.0, 40).Concat([900, 1000, 2000]).ToArray());
+            var events = Daily([.. Enumerable.Repeat(100.0, 40).Concat([900, 1000, 2000])]);
 
             var report = NotableCalculator.Compute(events, amount, threshold: 2, maximumRows: 2);
 
@@ -70,7 +70,7 @@ namespace Jube.Test.CaseRisk.Journal
         public void FewerThanTwentyValuesAreFlaggedAsLowConfidenceAndFewerThanFiveAreNeverJudged()
         {
             var few = Daily(1, 2, 3);
-            var some = Daily(Enumerable.Range(0, 10).Select(i => (double)i).Concat([500]).ToArray());
+            var some = Daily([.. Enumerable.Range(0, 10).Select(i => (double)i).Concat([500])]);
 
             NotableCalculator.Compute(few, amount).Rows.Should().BeEmpty();
             NotableCalculator.Compute(some, amount).LowConfidenceFields.Should().Equal("Amount");
@@ -80,7 +80,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void EachFieldKeepsItsOwnNorm()
         {
-            var events = Enumerable.Range(0, 25).Select(i => Event(i + 1, Start.AddDays(i), 100 + i % 3, other: 5000 + i % 3))
+            var events = Enumerable.Range(0, 25)
+                .Select(i => Event(i + 1, Start.AddDays(i), 100 + i % 3, other: 5000 + i % 3))
                 .ToList();
 
             var report = NotableCalculator.Compute(events, ["Amount", "Other"]);

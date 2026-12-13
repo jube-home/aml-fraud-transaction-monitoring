@@ -80,13 +80,6 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         {
             var state = seed;
 
-            double Next()
-            {
-                state = unchecked(1664525u * state + 1013904223u);
-
-                return state / 4294967296.0;
-            }
-
             var inputs = new double[n][];
             var labels = new int[n];
 
@@ -120,6 +113,13 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             }
 
             return new SliceDataset(inputs, labels, ["x0", "x1", "x2"]);
+
+            double Next()
+            {
+                state = unchecked(1664525u * state + 1013904223u);
+
+                return state / 4294967296.0;
+            }
         }
 
         public static double[][] Copy(double[][] source)

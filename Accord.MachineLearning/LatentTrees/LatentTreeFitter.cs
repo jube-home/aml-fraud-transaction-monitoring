@@ -83,7 +83,7 @@ namespace Accord.MachineLearning.LatentTrees
             var rng = new Random(seed);
             var cpts = new double[nodes][][];
             var counts = new double[nodes][][];
-            cpts[0] = new[] { (double[])classPrior.Clone() };
+            cpts[0] = [(double[])classPrior.Clone()];
             for (var u = 1; u < nodes; u++)
             {
                 var sp = shape.States[shape.Parents[u]];
@@ -224,15 +224,15 @@ namespace Accord.MachineLearning.LatentTrees
                 LogLikelihood = finalLl,
                 Objective = finalLl + Penalty(cpts, alpha),
                 Iterations = iterations,
-                History = history.ToArray()
+                History = [.. history]
             };
         }
 
         private static void Clear(double[][] counts)
         {
-            for (var s = 0; s < counts.Length; s++)
+            foreach (var row in counts)
             {
-                Array.Clear(counts[s], 0, counts[s].Length);
+                Array.Clear(row, 0, row.Length);
             }
         }
 

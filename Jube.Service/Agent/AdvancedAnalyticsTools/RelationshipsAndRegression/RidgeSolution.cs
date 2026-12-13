@@ -18,15 +18,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
     internal sealed class RidgeSolution
     {
         public double Lambda { get; init; }
-        public double[] Standardised { get; init; } = Array.Empty<double>();
-        public double[] Coefficients { get; init; } = Array.Empty<double>();
+        public double[] Standardised { get; init; } = [];
+        public double[] Coefficients { get; init; } = [];
         public double Intercept { get; init; }
         public double EffectiveDegreesOfFreedom { get; init; }
         public double Rss { get; init; }
         public double RSquared { get; init; }
         public double Gcv { get; init; }
-        public double[] StandardErrors { get; init; } = Array.Empty<double>();
-        public double[] Fitted { get; init; } = Array.Empty<double>();
+        public double[] StandardErrors { get; init; } = [];
+        public double[] Fitted { get; init; } = [];
         public double ResidualStandardError { get; init; }
 
         public static RidgeSolution Solve(RidgeSetup s, double lambda)
@@ -52,7 +52,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 throw new ArgumentException(
                     "The predictors are perfectly collinear and lambda is 0, so the coefficients are not identifiable. Use a positive lambda or remove a redundant column.",
-                    "lambda");
+                    nameof(lambda));
             }
 
             var trace = 0d;
@@ -95,7 +95,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 RSquared = s.Tss > 0 ? 1 - rss / s.Tss : double.NaN,
                 Gcv = residualDf > 0 ? s.N * rss / (residualDf * residualDf) : double.NaN,
                 StandardErrors = standardErrors,
-                Fitted = fittedCentred.Select(v => v + s.YMean).ToArray(),
+                Fitted = [.. fittedCentred.Select(v => v + s.YMean)],
                 ResidualStandardError = Math.Sqrt(sigma2)
             };
         }

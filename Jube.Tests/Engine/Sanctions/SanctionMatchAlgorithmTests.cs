@@ -45,9 +45,12 @@ namespace Jube.Test.Engine.Sanctions
         {
             var dictionary = Entries(entries);
 
-            return new LevenshteinDistance(null, null, options)
-                .CheckMultipartString(input, distance, dictionary, noStopTokens)
-                .Select(r => r.SanctionEntry.SanctionElementValue[0]).ToArray();
+            return
+            [
+                .. new LevenshteinDistance(null, null, options)
+                    .CheckMultipartString(input, distance, dictionary, noStopTokens)
+                    .Select(r => r.SanctionEntry.SanctionElementValue[0])
+            ];
         }
 
         [Fact]
@@ -62,7 +65,7 @@ namespace Jube.Test.Engine.Sanctions
         {
             var entries = new[] { "john smith" };
 
-            Match("jon smith", entries, new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler, 0.9))
+            Match("jon smith", entries, new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler))
                 .Should().Equal("john smith");
             Match("jon smith", entries, new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler, 0.99))
                 .Should().BeEmpty();
@@ -83,7 +86,7 @@ namespace Jube.Test.Engine.Sanctions
         {
             var entries = new[] { "christopher johnson" };
 
-            Match("christofer jonson", entries, new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler, 0.9))
+            Match("christofer jonson", entries, new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler))
                 .Should().Equal("christopher johnson");
         }
 
@@ -92,7 +95,7 @@ namespace Jube.Test.Engine.Sanctions
         {
             var entries = new[] { "john smith", "maria garcia" };
 
-            Match("smith john", entries, new SanctionMatchOptions(SanctionMatchOptions.TokenSet, 0.9))
+            Match("smith john", entries, new SanctionMatchOptions(SanctionMatchOptions.TokenSet))
                 .Should().Equal("john smith");
         }
 
@@ -101,7 +104,7 @@ namespace Jube.Test.Engine.Sanctions
         {
             var entries = new[] { "john michael smith" };
 
-            Match("smith john", entries, new SanctionMatchOptions(SanctionMatchOptions.TokenSet, 0.9)).Should().BeEmpty();
+            Match("smith john", entries, new SanctionMatchOptions(SanctionMatchOptions.TokenSet)).Should().BeEmpty();
             Match("smith john", entries, new SanctionMatchOptions(SanctionMatchOptions.TokenSet, 0.6))
                 .Should().Equal("john michael smith");
         }
@@ -109,7 +112,7 @@ namespace Jube.Test.Engine.Sanctions
         [Fact]
         public void TokenSetRejectsUnrelatedNamesAndEmptyInput()
         {
-            var options = new SanctionMatchOptions(SanctionMatchOptions.TokenSet, 0.9);
+            var options = new SanctionMatchOptions(SanctionMatchOptions.TokenSet);
 
             Match("completely different", ["john smith"], options).Should().BeEmpty();
             Match("   ", ["john smith"], options).Should().BeEmpty();

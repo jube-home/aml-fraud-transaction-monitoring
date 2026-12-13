@@ -47,7 +47,7 @@ namespace Jube.Data.Security
             return GetPermissionsFromDatabaseAsync(connection, userName);
         }
 
-        private async Task<PermissionValidationDto> GetPermissionsFromDatabaseAsync(
+        private static async Task<PermissionValidationDto> GetPermissionsFromDatabaseAsync(
             DbConnection connection, string userName)
         {
             var dto = new PermissionValidationDto
@@ -101,7 +101,7 @@ namespace Jube.Data.Security
             return dto;
         }
 
-        private async Task<int> GetTenantRegistryIdAsync(DbConnection connection, string userName)
+        private static async Task<int> GetTenantRegistryIdAsync(DbConnection connection, string userName)
         {
             const string sql =
                 "select \"TenantRegistryId\" " +
@@ -130,7 +130,7 @@ namespace Jube.Data.Security
             return 0;
         }
 
-        private async Task<bool> IsActiveUserAsync(DbConnection connection, string userName)
+        private static async Task<bool> IsActiveUserAsync(DbConnection connection, string userName)
         {
             const string sql =
                 "select 1 " +
@@ -160,7 +160,7 @@ namespace Jube.Data.Security
             return await reader.ReadAsync().ConfigureAwait(false);
         }
 
-        private async Task<bool> IsLandlordAsync(DbConnection connection, string userName)
+        private static async Task<bool> IsLandlordAsync(DbConnection connection, string userName)
         {
             const string sql =
                 "select tr.\"Landlord\" " +
@@ -188,12 +188,14 @@ namespace Jube.Data.Security
 
             await using var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
 
-            if (await reader.ReadAsync().ConfigureAwait(false))
+            if (!await reader.ReadAsync().ConfigureAwait(false))
             {
-                if (!await reader.IsDBNullAsync(0).ConfigureAwait(false))
-                {
-                    return reader.GetValue(0).AsShort() == 1;
-                }
+                return false;
+            }
+
+            if (!await reader.IsDBNullAsync(0).ConfigureAwait(false))
+            {
+                return reader.GetValue(0).AsShort() == 1;
             }
 
             return false;

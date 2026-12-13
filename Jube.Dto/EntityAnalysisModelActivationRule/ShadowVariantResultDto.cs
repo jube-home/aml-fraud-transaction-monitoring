@@ -31,7 +31,7 @@ namespace Jube.Dto.EntityAnalysisModelActivationRule
 
         [Description("The new rule's Guid.")]
         [Key(1)]
-        public System.Guid Guid { get; set; }
+        public Guid Guid { get; set; }
 
         [Description("The new rule's name.")]
         [Key(2)]

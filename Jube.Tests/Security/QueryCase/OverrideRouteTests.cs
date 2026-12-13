@@ -40,6 +40,7 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
 
     protected static bool? FlagFor(PenTestResponse response, Guid modelGuid, string? ruleName = null)
     {
+        // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
         foreach (var row in ArrayOf(response) ?? [])
         {
             if (GuidOf(row) != modelGuid)
@@ -61,7 +62,7 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
     private static bool Empty(PenTestResponse response) =>
         response.Status == 200 && ArrayOf(response) is { Count: 0 };
 
-    private string Key() => QueryCaseSeeder.Unique("Sup");
+    private static string Key() => QueryCaseSeeder.Unique("Sup");
 
     [Fact]
     public async Task AuthenticationAndAuthorisationMatrixAsync()
@@ -138,13 +139,6 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
         var modelDeleted = await ScenarioAsync(UserA, QueryCaseSeeder.Unique("Sup"), "x", true, modelDeleted: true);
         var client = As(PenTestUser.WithPermission);
 
-        async Task<bool?> QueryAsync(Scenario s, string value)
-        {
-            var response = run.Check(await client.GetAsync(Target(s.Key, value, s.ModelGuid)));
-
-            return FlagFor(response, s.ModelGuid, NameOf(s));
-        }
-
         run.Expect(await QueryAsync(active, "act") == true, R(), "ACTIVE");
         run.Expect(await QueryAsync(future, "fut") == true, R(), "FUTURE-EXPIRY");
         run.Expect(await QueryAsync(expired, "exp") == false, R(), "EXPIRED-SUPPRESSION-STILL-ACTIVE");
@@ -157,6 +151,15 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
         run.Expect(await QueryAsync(xpathDeleted, "x") == null, R(), "DELETED-XPATH-LISTED");
         run.Expect(await QueryAsync(modelDeleted, "x") == null, R(), "DELETED-MODEL-LISTED");
         await run.AssertCleanAsync(Output);
+
+        return;
+
+        async Task<bool?> QueryAsync(Scenario s, string value)
+        {
+            var response = run.Check(await client.GetAsync(Target(s.Key, value, s.ModelGuid)));
+
+            return FlagFor(response, s.ModelGuid, NameOf(s));
+        }
     }
 
     private static PenTestResponse R() => new() { Request = "state" };
@@ -169,6 +172,16 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
         var scenario = await ScenarioAsync(UserA, key, "v1", true);
         var foreign = await ScenarioAsync(UserB, key, "v1", true);
         var client = As(PenTestUser.WithPermission);
+
+        await run.ForEachAsync(HostileValues(), v => ProbeAsync(key, v, false));
+        await run.ForEachAsync(HostileSeeds, v => ProbeAsync(v, "v1", true));
+        await run.ForEachAsync(HostileSeeds.Take(40), v => ProbeAsync(v, v, true));
+
+        var still = run.Check(await client.GetAsync(Target(key, "v1", scenario.ModelGuid)));
+        run.Expect(FlagFor(still, scenario.ModelGuid, NameOf(scenario)) == true, still, "STATE-DAMAGED");
+        await run.AssertCleanAsync(Output);
+
+        return;
 
         async Task ProbeAsync(string probeKey, string probeValue, bool keyIsHostile)
         {
@@ -194,14 +207,6 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
                     "HOSTILE-VALUE-SUPPRESSED", "a hostile value must never report an active override");
             }
         }
-
-        await run.ForEachAsync(HostileValues(), v => ProbeAsync(key, v, false));
-        await run.ForEachAsync(HostileSeeds, v => ProbeAsync(v, "v1", true));
-        await run.ForEachAsync(HostileSeeds.Take(40), v => ProbeAsync(v, v, true));
-
-        var still = run.Check(await client.GetAsync(Target(key, "v1", scenario.ModelGuid)));
-        run.Expect(FlagFor(still, scenario.ModelGuid, NameOf(scenario)) == true, still, "STATE-DAMAGED");
-        await run.AssertCleanAsync(Output);
     }
 
     [Fact]
@@ -273,6 +278,7 @@ public abstract class OverrideRouteTests(DatabaseFixture fx, ITestOutputHelper o
         var response = run.Check(await client.GetAsync(target));
         var allowed = AllowedProperties.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+        // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
         foreach (var row in ArrayOf(response) ?? [])
         {
             foreach (var property in row.EnumerateObject())

@@ -89,14 +89,15 @@ namespace Jube.Test.Preservation
 
         internal static async Task<Dictionary<Type, List<object>>> CollectAsync(DbContext db, int modelId)
         {
-            var rows = new Dictionary<Type, List<object>>();
-
-            rows[typeof(ExhaustiveSearchInstance)] =
-            [
-                .. (await db.ExhaustiveSearchInstance
-                    .Where(w => w.EntityAnalysisModelId == modelId && (w.Deleted == 0 || w.Deleted == null))
-                    .OrderBy(o => o.Id).ToListAsync())
-            ];
+            var rows = new Dictionary<Type, List<object>>
+            {
+                [typeof(ExhaustiveSearchInstance)] =
+                [
+                    .. await db.ExhaustiveSearchInstance
+                        .Where(w => w.EntityAnalysisModelId == modelId && (w.Deleted == 0 || w.Deleted == null))
+                        .OrderBy(o => o.Id).ToListAsync()
+                ]
+            };
 
             foreach (var primary in ExhaustiveTreeSpec.Links.Where(w => w.Primary))
             {

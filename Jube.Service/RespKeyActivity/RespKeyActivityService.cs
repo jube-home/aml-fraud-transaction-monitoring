@@ -139,7 +139,8 @@ namespace Jube.Service.RespKeyActivity
                     log.Debug($"RespKeyActivity.List: {dtos.Count} rows user={userName}");
                 }
 
-                return new PayloadResult<RespKeyActivityDto>(dtos, dtos.Count, new PayloadStatistics(new()));
+                return new PayloadResult<RespKeyActivityDto>(dtos, dtos.Count,
+                    new PayloadStatistics(new Dictionary<string, ColumnStatistics>()));
             }
             catch (ForbiddenException)
             {

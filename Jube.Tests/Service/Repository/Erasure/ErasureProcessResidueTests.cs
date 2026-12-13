@@ -52,7 +52,6 @@ namespace Jube.Test.Service.Repository.Erasure
         private readonly List<int> models = [];
         private readonly List<int> conversations = [];
         private readonly List<int> cases = [];
-        private readonly List<int> tenants = [];
         private readonly List<int> definitions = [];
         private readonly string keyName = "ErPr" + Guid.NewGuid().ToString("N")[..8];
         private readonly RecordingErasureEngine engine = new();
@@ -75,7 +74,8 @@ namespace Jube.Test.Service.Repository.Erasure
             var businessKeys = cases.Select(s => s.ToString()).ToList();
             await dbContext.ErasureRequest.Where(w => w.KeyName == keyName).DeleteAsync();
             await dbContext.ProcessInstance.Where(w => businessKeys.Contains(w.BusinessKey)).DeleteAsync();
-            await dbContext.ProcessDefinitionVersion.Where(w => definitions.Contains(w.ProcessDefinitionId)).DeleteAsync();
+            await dbContext.ProcessDefinitionVersion.Where(w => definitions.Contains(w.ProcessDefinitionId))
+                .DeleteAsync();
             await dbContext.ProcessDefinition.Where(w => definitions.Contains(w.Id)).DeleteAsync();
             await dbContext.ProcessStepLedger.Where(w => w.BusinessKey != null && businessKeys.Contains(w.BusinessKey))
                 .DeleteAsync();
@@ -83,16 +83,21 @@ namespace Jube.Test.Service.Repository.Erasure
             await dbContext.ProcessEmission.Where(w => w.BusinessKey != null && businessKeys.Contains(w.BusinessKey))
                 .DeleteAsync();
             await dbContext.CaseDecisionRequest.Where(w => cases.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.ProcessDecisionLog.Where(w => w.CaseId != null && cases.Contains(w.CaseId.Value)).DeleteAsync();
+            await dbContext.ProcessDecisionLog.Where(w => w.CaseId != null && cases.Contains(w.CaseId.Value))
+                .DeleteAsync();
             var runs = await dbContext.AskJoobyRun.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value))
                 .Select(s => s.Id).ToListAsync();
             await dbContext.AskJoobyToolCall.Where(w => runs.Contains(w.AskJoobyRunId!.Value)).DeleteAsync();
-            await dbContext.AskJoobyMessage.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value)).DeleteAsync();
+            await dbContext.AskJoobyMessage.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value))
+                .DeleteAsync();
             await dbContext.AskJoobyRun.Where(w => runs.Contains(w.Id)).DeleteAsync();
-            await dbContext.AskJoobyMemory.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value)).DeleteAsync();
-            await dbContext.AskJoobyDataCache.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value)).DeleteAsync();
+            await dbContext.AskJoobyMemory.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value))
+                .DeleteAsync();
+            await dbContext.AskJoobyDataCache.Where(w => conversations.Contains(w.AskJoobyConversationId!.Value))
+                .DeleteAsync();
             await dbContext.AskJoobyConversation.Where(w => conversations.Contains(w.Id)).DeleteAsync();
-            await dbContext.ArchiveKey.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ArchiveKey.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.Archive.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
             await dbContext.EntityAnalysisModel.Where(w => models.Contains(w.Id)).DeleteAsync();
@@ -329,7 +334,8 @@ namespace Jube.Test.Service.Repository.Erasure
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = value, Reason = "DSR-1" });
 
             return await (await ErasureService.CreateAsync(dbContext, Approver, TestLog.NoOp,
-                localizers, new NullServiceChangeBus(), 0)).ApproveAsync(new ErasureDecisionDto { Guid = requested.Guid });
+                    localizers, new NullServiceChangeBus(), 0))
+                .ApproveAsync(new ErasureDecisionDto { Guid = requested.Guid });
         }
 
         [Fact]
@@ -367,18 +373,21 @@ namespace Jube.Test.Service.Repository.Erasure
             var key = subjectCase.ToString();
             (await dbContext.ProcessInstance.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == key))
                 .EndedNote.Should().BeNull();
-            var ledger = await dbContext.ProcessStepLedger.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == key);
+            var ledger =
+                await dbContext.ProcessStepLedger.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == key);
             ledger.ResultJson.Should().BeNull();
             ledger.Message.Should().BeNull();
             (await dbContext.ProcessOutbox.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == key))
-                .Should().Match<ProcessOutbox>(m => m.VariablesJson == null && m.StatusId == 4 && m.ReasonCode == "Erased");
+                .Should().Match<ProcessOutbox>(m =>
+                    m.VariablesJson == null && m.StatusId == 4 && m.ReasonCode == "Erased");
             (await dbContext.ProcessEmission.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == key))
                 .EventJson.Should().NotContain("Jane");
             (await dbContext.ProcessDecisionLog.AnyAsync(w => w.TenantRegistryId == tenant && w.CaseId == subjectCase))
                 .Should().BeFalse("the decision log of the subject's case is deleted");
             (await dbContext.ProcessDecisionLog.CountAsync(w => w.TenantRegistryId == tenant && w.CaseId == otherCase))
                 .Should().Be(1, "another subject's decision log is untouched");
-            (await dbContext.ProcessDecisionLog.CountAsync(w => w.TenantRegistryId == foreignTenant && w.CaseId == subjectCase))
+            (await dbContext.ProcessDecisionLog.CountAsync(w =>
+                    w.TenantRegistryId == foreignTenant && w.CaseId == subjectCase))
                 .Should().Be(1, "another tenant's decision log is untouched");
             (await dbContext.CaseDecisionRequest.FirstAsync(w => w.CaseId == subjectCase))
                 .Should().Match<CaseDecisionRequest>(m => !m.PayloadJson.Contains("Jane") && m.FingerprintJson == null
@@ -389,13 +398,16 @@ namespace Jube.Test.Service.Repository.Erasure
             (await dbContext.AskJoobyMessage.Where(w => w.AskJoobyConversationId == conversation).ToListAsync())
                 .Should().OnlyContain(m => m.Content == "Jane Doe account" && m.Detail == "Jane Doe detail");
             var runs = await dbContext.AskJoobyRun.Where(w => w.AskJoobyConversationId == conversation).ToListAsync();
-            runs.Should().NotBeEmpty().And.OnlyContain(m => m.Task == "Look at Jane Doe" && m.Result == "Jane Doe is risky");
+            runs.Should().NotBeEmpty().And
+                .OnlyContain(m => m.Task == "Look at Jane Doe" && m.Result == "Jane Doe is risky");
             (await dbContext.AskJoobyToolCall.Where(w => runs.Select(r => r.Id).Contains(w.AskJoobyRunId!.Value))
                 .ToListAsync()).Should().NotBeEmpty().And.OnlyContain(m => m.Arguments != null && m.Result != null);
             (await dbContext.AskJoobyMemory.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should().BeTrue();
-            (await dbContext.AskJoobyDataCache.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should().BeTrue();
+            (await dbContext.AskJoobyDataCache.AnyAsync(w => w.AskJoobyConversationId == conversation)).Should()
+                .BeTrue();
 
-            (await dbContext.ProcessInstance.FirstAsync(w => w.TenantRegistryId == tenant && w.BusinessKey == otherCase.ToString()))
+            (await dbContext.ProcessInstance.FirstAsync(w =>
+                    w.TenantRegistryId == tenant && w.BusinessKey == otherCase.ToString()))
                 .EndedNote.Should().NotBeNull();
             (await dbContext.ProcessStepLedger.FirstAsync(w => w.BusinessKey == otherCase.ToString()))
                 .ResultJson.Should().NotBeNull();
@@ -404,13 +416,16 @@ namespace Jube.Test.Service.Repository.Erasure
             (await dbContext.AskJoobyMessage.FirstAsync(w => w.AskJoobyConversationId == otherConversation))
                 .Content.Should().NotBeNull();
 
-            (await dbContext.ProcessInstance.FirstAsync(w => w.TenantRegistryId == foreignTenant && w.BusinessKey == key))
+            (await dbContext.ProcessInstance.FirstAsync(w =>
+                    w.TenantRegistryId == foreignTenant && w.BusinessKey == key))
                 .EndedNote.Should().NotBeNull();
-            (await dbContext.ProcessStepLedger.FirstAsync(w => w.TenantRegistryId == foreignTenant && w.BusinessKey == key))
+            (await dbContext.ProcessStepLedger.FirstAsync(w =>
+                    w.TenantRegistryId == foreignTenant && w.BusinessKey == key))
                 .ResultJson.Should().NotBeNull();
             (await dbContext.AskJoobyMessage.FirstAsync(w => w.AskJoobyConversationId == foreignConversation))
                 .Content.Should().NotBeNull();
-            (await dbContext.AskJoobyMemory.AnyAsync(w => w.AskJoobyConversationId == foreignConversation)).Should().BeTrue();
+            (await dbContext.AskJoobyMemory.AnyAsync(w => w.AskJoobyConversationId == foreignConversation)).Should()
+                .BeTrue();
         }
 
         [Fact]
@@ -425,6 +440,7 @@ namespace Jube.Test.Service.Repository.Erasure
             var approved = await ApprovedAsync(dbContext, "pr-fail");
             engine.Failure = new InvalidOperationException("The engine is down.");
 
+            // ReSharper disable once AccessToDisposedClosure
             var attempt = () => ErasureExecutor.RunAsync(dbContext, 0, now);
             await attempt.Should().ThrowAsync<InvalidOperationException>();
 
@@ -450,6 +466,7 @@ namespace Jube.Test.Service.Repository.Erasure
             await InstanceAsync(dbContext, tenant, subjectCase, "eng-none");
             await ApprovedAsync(dbContext, "pr-none");
 
+            // ReSharper disable once AccessToDisposedClosure
             var attempt = () => ErasureExecutor.RunAsync(dbContext, 0, now);
             await attempt.Should().ThrowAsync<InvalidOperationException>();
 
@@ -469,6 +486,7 @@ namespace Jube.Test.Service.Repository.Erasure
             var behind = await ApprovedAsync(dbContext, "pr-behind");
             engine.Failure = new InvalidOperationException("The engine is down.");
 
+            // ReSharper disable once AccessToDisposedClosure
             var attempt = () => ErasureExecutor.RunAsync(dbContext, 0, now);
             await attempt.Should().ThrowAsync<InvalidOperationException>();
 

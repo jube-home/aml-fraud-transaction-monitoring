@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Repository;
@@ -138,16 +139,22 @@ namespace Jube.Service.PostgresActivity
 
                 await using var repository = new PostgresActivityRepository(connectionString);
                 var rows = await repository.GetActivityAsync(token).ConfigureAwait(false);
-                rows = rows.Select(r => r with { Query = SensitiveTextRedactor.Redact(r.Query) }).ToList();
+                rows = [.. rows.Select(r => r with { Query = SensitiveTextRedactor.Redact(r.Query) })];
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var lowerSearch = search.ToLower();
+                    var lowerSearch = search.ToLower(CultureInfo.CurrentCulture);
 
-                    rows = rows.Where(r =>
-                        (r.UserName != null && r.UserName.ToLower().Contains(lowerSearch)) ||
-                        (r.ApplicationName != null && r.ApplicationName.ToLower().Contains(lowerSearch)) ||
-                        (r.Query != null && r.Query.ToLower().Contains(lowerSearch))).ToList();
+                    rows =
+                    [
+                        .. rows.Where(r =>
+                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.ApplicationName != null && r.ApplicationName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                    ];
                 }
 
                 var dtos = rows.Select(r => new PostgresActivityDto(
@@ -159,10 +166,16 @@ namespace Jube.Service.PostgresActivity
 
                 var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
                 {
-                    ["transactionDurationSeconds"] = dtos.Where(w => w.TransactionDurationSeconds.HasValue)
-                        .Select(s => s.TransactionDurationSeconds!.Value).ToArray(),
-                    ["queryDurationSeconds"] = dtos.Where(w => w.QueryDurationSeconds.HasValue)
-                        .Select(s => s.QueryDurationSeconds!.Value).ToArray()
+                    ["transactionDurationSeconds"] =
+                    [
+                        .. dtos.Where(w => w.TransactionDurationSeconds.HasValue)
+                            .Select(s => s.TransactionDurationSeconds!.Value)
+                    ],
+                    ["queryDurationSeconds"] =
+                    [
+                        .. dtos.Where(w => w.QueryDurationSeconds.HasValue)
+                            .Select(s => s.QueryDurationSeconds!.Value)
+                    ]
                 });
 
                 op.Rows(dtos.Count);
@@ -228,7 +241,7 @@ namespace Jube.Service.PostgresActivity
                 _ => dtos
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresActivityDto> OrderBy<TKey>(List<PostgresActivityDto> dtos,

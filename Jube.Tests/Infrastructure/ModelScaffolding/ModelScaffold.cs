@@ -39,7 +39,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
         internal const string Root = "EntityAnalysisModel";
         internal const string ApprovedBy = "ZzTestChecker";
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly List<int> scheduleIds = [];
         private int disposed;
 

@@ -94,7 +94,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             if (k <= 1)
             {
-                return Build(values, labels, Array.Empty<double>());
+                return Build(values, labels, []);
             }
 
             var sorted = finite.OrderBy(v => v).ToArray();
@@ -122,7 +122,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             for (var c = 0; c < k; c++)
             {
-                model.Clusters.Centroids[c] = new[] { seeds[c] };
+                model.Clusters.Centroids[c] = [seeds[c]];
             }
 
             model.Learn(points);
@@ -175,15 +175,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var height = (int)Math.Ceiling(Math.Log2(maximumBins));
 
-            var learner = new C45Learning(new[] { DecisionVariable.Continuous("value") })
+            var learner = new C45Learning([DecisionVariable.Continuous("value")])
             {
                 MaxHeight = height,
                 Join = height,
                 MinimumLeafSize = Math.Max(1, (int)Math.Ceiling(minimumBinFraction * usable.Length))
             };
 
-            var tree = learner.Learn(usable.Select(i => new[] { values[i] }).ToArray(),
-                usable.Select(i => labels[i]).ToArray());
+            var tree = learner.Learn([.. usable.Select(i => new[] { values[i] })],
+                [.. usable.Select(i => labels[i])]);
 
             var thresholds = new List<double>();
             var queue = new Queue<DecisionNode>();
@@ -248,7 +248,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             DataPreparationGuard.Vector(values, nameof(values), 0);
             ValidateEdges(edges, nameof(edges));
 
-            return values.Select(v => Assign(v, edges)).ToArray();
+            return [.. values.Select(v => Assign(v, edges))];
         }
 
         private static double[] Prepare(double[] values, int[]? labels, int bins)
@@ -260,21 +260,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var usable = Enumerable.Range(0, values.Length).Where(i => !DataPreparationGuard.IsMissing(values[i]))
                 .ToArray();
 
-            if (usable.Length == 0)
-            {
-                throw new ArgumentException("Every value is missing, so there is nothing to bin.", nameof(values));
-            }
-
-            return usable.Select(i => values[i]).ToArray();
+            return usable.Length == 0
+                ? throw new ArgumentException("Every value is missing, so there is nothing to bin.", nameof(values))
+                : [.. usable.Select(i => values[i])];
         }
 
         private static void ValidateLabels(double[] values, int[]? labels)
         {
-            if (labels is { Length: > 0 })
+            if (labels is not { Length: > 0 })
             {
-                DataPreparationGuard.Binary(labels, nameof(labels));
-                DataPreparationGuard.SameLength(values.Length, labels.Length, nameof(labels), nameof(values));
+                return;
             }
+
+            DataPreparationGuard.Binary(labels, nameof(labels));
+            DataPreparationGuard.SameLength(values.Length, labels.Length, nameof(labels), nameof(values));
         }
 
         private static void ValidateEdges(double[]? edges, string parameterName)
@@ -285,12 +284,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     parameterName);
             }
 
-            for (var i = 0; i < edges.Length; i++)
+            if (edges.Where((edge, i) => !double.IsFinite(edge) || (i > 0 && edge <= edges[i - 1])).Any())
             {
-                if (!double.IsFinite(edges[i]) || (i > 0 && edges[i] <= edges[i - 1]))
-                {
-                    throw new ArgumentException("Edges must be finite and strictly ascending.", parameterName);
-                }
+                throw new ArgumentException("Edges must be finite and strictly ascending.", parameterName);
             }
         }
 
@@ -351,7 +347,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     usable == 0 ? 0 : members.Length / (double)usable, labelled ? events : 0, rate, woe));
             }
 
-            return new BinningResult(edges, assignments, rows.ToArray(), labelled ? informationValue : double.NaN,
+            return new BinningResult(edges, assignments, [.. rows], labelled ? informationValue : double.NaN,
                 values.Length - usable);
         }
     }

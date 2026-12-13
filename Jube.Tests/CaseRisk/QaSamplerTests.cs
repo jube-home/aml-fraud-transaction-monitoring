@@ -106,8 +106,10 @@ namespace Jube.Test.CaseRisk
         public void TheReportIsEnoughOnceTenSampledCasesHaveAnOutcomeAndSaysNothingBeforeThat()
         {
             var empty = QaSampleCalculator.Compute([Fact(1)]);
-            var ten = QaSampleCalculator.Compute(Enumerable.Range(1, 10)
-                .Select(i => Fact(i, closedMinutes: 5, outcome: i % 2 == 0 ? 1 : 2) with { QaSample = true }).ToList());
+            var ten = QaSampleCalculator.Compute([
+                .. Enumerable.Range(1, 10)
+                    .Select(i => Fact(i, closedMinutes: 5, outcome: i % 2 == 0 ? 1 : 2) with { QaSample = true })
+            ]);
 
             empty.Picked.Should().Be(0);
             empty.ConfirmedRate.Should().BeNull();

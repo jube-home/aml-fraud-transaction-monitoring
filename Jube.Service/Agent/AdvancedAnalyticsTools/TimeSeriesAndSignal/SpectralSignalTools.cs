@@ -83,9 +83,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 phases[k] = spectrum[k].Phase;
             }
 
-            return new FourierResult(spectrum.Select(c => c.Real).ToArray(),
-                spectrum.Select(c => c.Imaginary).ToArray(),
-                Enumerable.Range(0, bins).Select(k => k / (n * samplingIntervalSeconds)).ToArray(),
+            return new FourierResult([.. spectrum.Select(c => c.Real)],
+                [.. spectrum.Select(c => c.Imaginary)],
+                [.. Enumerable.Range(0, bins).Select(k => k / (n * samplingIntervalSeconds))],
                 magnitudes, amplitudes, phases, samplingIntervalSeconds, n);
         }
 
@@ -105,8 +105,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var data = re.Select((r, i) => new Complex(r, im[i])).ToArray();
             FourierTransform2.FFT(data, FourierTransform.Direction.Backward);
 
-            return new InverseFourierResult(data.Select(c => c.Real).ToArray(),
-                data.Select(c => c.Imaginary).ToArray());
+            return new InverseFourierResult([.. data.Select(c => c.Real)],
+                [.. data.Select(c => c.Imaginary)]);
         }
 
         [AdvancedAnalyticsTool("PowerSpectrumOfSeries")]
@@ -179,7 +179,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 segments++;
             }
 
-            return BuildSpectrum(sum.Select(p => p / segments).ToArray(), segmentLength, samplingIntervalSeconds,
+            return BuildSpectrum([.. sum.Select(p => p / segments)], segmentLength, samplingIntervalSeconds,
                 segments,
                 window);
         }
@@ -224,11 +224,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var top = peaks.OrderByDescending(k => power[k]).ThenBy(k => k).Take(topK).ToArray();
 
             return new DominantPeriodsResult(
-                top.Select(k => n * samplingIntervalSeconds / k).ToArray(),
-                top.Select(k => (double)n / k).ToArray(),
-                top.Select(k => k / (n * samplingIntervalSeconds)).ToArray(),
-                top.Select(k => power[k]).ToArray(),
-                top.Select(k => total > 0 ? power[k] / total : double.NaN).ToArray(),
+                [.. top.Select(k => n * samplingIntervalSeconds / k)],
+                [.. top.Select(k => (double)n / k)],
+                [.. top.Select(k => k / (n * samplingIntervalSeconds))],
+                [.. top.Select(k => power[k])],
+                [.. top.Select(k => total > 0 ? power[k] / total : double.NaN)],
                 1 / (n * samplingIntervalSeconds), n);
         }
 
@@ -277,11 +277,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             {
                 cumulative += shares[i];
 
-                if (cumulative >= 0.85)
+                if (!(cumulative >= 0.85))
                 {
-                    rolloff = frequencies[i];
-                    break;
+                    continue;
                 }
+
+                rolloff = frequencies[i];
+                break;
             }
 
             var top = Array.IndexOf(power, power.Max());
@@ -373,15 +375,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            switch (mode)
+            return mode switch
             {
-                case ConvolutionMode.Same:
-                    return full.Skip((k.Length - 1) / 2).Take(x.Length).ToArray();
-                case ConvolutionMode.Valid:
-                    return full.Skip(k.Length - 1).Take(x.Length - k.Length + 1).ToArray();
-                default:
-                    return full;
-            }
+                ConvolutionMode.Same => [.. full.Skip((k.Length - 1) / 2).Take(x.Length)],
+                ConvolutionMode.Valid => [.. full.Skip(k.Length - 1).Take(x.Length - k.Length + 1)],
+                _ => full
+            };
         }
 
         [AdvancedAnalyticsTool("TemplateMatchNormalisedCrossCorrelation")]
@@ -457,7 +456,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            return new TemplateMatchResult(scores, chosen.ToArray(), chosen.Select(i => scores[i]).ToArray(), m);
+            return new TemplateMatchResult(scores, [.. chosen], [.. chosen.Select(i => scores[i])], m);
         }
 
         [AdvancedAnalyticsTool("HilbertEnvelopeAndPhase")]
@@ -559,7 +558,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             for (var level = 0; level < levels; level++)
             {
                 var half = length / 2;
-                details[level] = coefficients.Skip(half).Take(half).ToArray();
+                details[level] = [.. coefficients.Skip(half).Take(half)];
                 length = half;
             }
 
@@ -567,9 +566,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var total = energies.Sum();
 
             return new HaarDecompositionResult(
-                coefficients.Take(length).ToArray(),
+                [.. coefficients.Take(length)],
                 details,
-                energies.Select(e => total > 0 ? e / total : double.NaN).ToArray(),
+                [.. energies.Select(e => total > 0 ? e / total : double.NaN)],
                 levels);
         }
 
@@ -658,7 +657,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 throw new ArgumentException($"lowCutoff must be 0 or more but was {lowCutoff}.", nameof(lowCutoff));
             }
 
-            var band = kind == FrequencyFilterKind.BandPass || kind == FrequencyFilterKind.BandStop;
+            var band = kind is FrequencyFilterKind.BandPass or FrequencyFilterKind.BandStop;
 
             if (band && (double.IsNaN(highCutoff) || highCutoff <= lowCutoff))
             {
@@ -696,7 +695,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             FourierTransform2.FFT(spectrum, FourierTransform.Direction.Backward);
             var filtered = spectrum.Select(c => c.Real).ToArray();
 
-            return new FrequencyFilterResult(filtered, v.Select((x, i) => x - filtered[i]).ToArray(), kept, n);
+            return new FrequencyFilterResult(filtered, [.. v.Select((x, i) => x - filtered[i])], kept, n);
         }
 
         [AdvancedAnalyticsTool("ZeroCrossingAnalysis")]
@@ -729,7 +728,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var period = positions.Count >= 2 ? 2 * (positions[^1] - positions[0]) / (positions.Count - 1) : double.NaN;
 
-            return new ZeroCrossingResult(positions.Count, positions.ToArray(),
+            return new ZeroCrossingResult(positions.Count, [.. positions],
                 positions.Count / (double)(v.Length - 1),
                 period);
         }
@@ -761,7 +760,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                     nameof(minProminence));
             }
 
-            var s = findTroughs ? v.Select(x => -x).ToArray() : v;
+            var s = findTroughs ? [.. v.Select(x => -x)] : v;
             var n = s.Length;
             var candidates = new List<(int Index, double Prominence, double Left, double Right)>();
             var i = 1;
@@ -772,6 +771,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 {
                     var j = i;
 
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     while (j + 1 < n && s[j + 1] == s[i])
                     {
                         j++;
@@ -820,12 +820,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 }
             }
 
-            kept = kept.OrderBy(c => c.Index).ToList();
+            kept = [.. kept.OrderBy(c => c.Index)];
 
-            return new PeakDetectionResult(kept.Select(c => c.Index).ToArray(), kept.Select(c => v[c.Index]).ToArray(),
-                kept.Select(c => c.Prominence).ToArray(),
-                kept.Select(c => findTroughs ? -c.Left : c.Left).ToArray(),
-                kept.Select(c => findTroughs ? -c.Right : c.Right).ToArray());
+            return new PeakDetectionResult([.. kept.Select(c => c.Index)], [.. kept.Select(c => v[c.Index])],
+                [.. kept.Select(c => c.Prominence)],
+                [.. kept.Select(c => findTroughs ? -c.Left : c.Left)],
+                [.. kept.Select(c => findTroughs ? -c.Right : c.Right)]);
         }
 
         private static Complex[] Transform(double[] values)
@@ -842,6 +842,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var n = values.Length;
             var work = (double[])values.Clone();
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (detrend == SpectralDetrend.Mean)
             {
                 var mean = TimeSeriesGuard.Mean(work);
@@ -863,27 +864,29 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             windowPower = 1.0;
 
-            if (window != SpectralWindow.None)
+            if (window == SpectralWindow.None)
             {
-                var sumSquares = 0.0;
-
-                for (var i = 0; i < n; i++)
-                {
-                    var phase = 2 * Math.PI * i / n;
-
-                    var w = window switch
-                    {
-                        SpectralWindow.Hann => 0.5 - 0.5 * Math.Cos(phase),
-                        SpectralWindow.Hamming => 0.54 - 0.46 * Math.Cos(phase),
-                        _ => 0.42 - 0.5 * Math.Cos(phase) + 0.08 * Math.Cos(2 * phase)
-                    };
-
-                    work[i] *= w;
-                    sumSquares += w * w;
-                }
-
-                windowPower = sumSquares / n;
+                return work;
             }
+
+            var sumSquares = 0.0;
+
+            for (var i = 0; i < n; i++)
+            {
+                var phase = 2 * Math.PI * i / n;
+
+                var w = window switch
+                {
+                    SpectralWindow.Hann => 0.5 - 0.5 * Math.Cos(phase),
+                    SpectralWindow.Hamming => 0.54 - 0.46 * Math.Cos(phase),
+                    _ => 0.42 - 0.5 * Math.Cos(phase) + 0.08 * Math.Cos(2 * phase)
+                };
+
+                work[i] *= w;
+                sumSquares += w * w;
+            }
+
+            windowPower = sumSquares / n;
 
             return work;
         }
@@ -943,9 +946,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
         private static void RequireHaarLength(int length, int levels, string parameter)
         {
-            if (levels < 1 || levels > 30)
+            if (levels is < 1 or > 30)
             {
-                throw new ArgumentException($"levels must be between 1 and 30 but was {levels}.", "levels");
+                throw new ArgumentException($"levels must be between 1 and 30 but was {levels}.", nameof(levels));
             }
 
             if (length % (1L << levels) != 0)

@@ -187,6 +187,8 @@ namespace Jube.Test.Process
             submissions.Should().ContainSingle("a retry never saves the entry twice");
             engine.CompletedTasks.Should().ContainSingle();
 
+            return;
+
             Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
             {
                 submissions.Add(entry);
@@ -251,6 +253,8 @@ namespace Jube.Test.Process
             submissions.Should().Be(1);
             engine.CompletedTasks.Should().ContainSingle();
 
+            return;
+
             Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
             {
                 submissions++;
@@ -271,7 +275,8 @@ namespace Jube.Test.Process
             var colleague = await SeedColleagueAsync(world);
             var first = await TaskServiceAsync(world.Worker, engine);
 
-            (await Record.ExceptionAsync(() => first.CompleteAsync("t1", null, _ => throw new InvalidOperationException())))
+            (await Record.ExceptionAsync(() =>
+                    first.CompleteAsync("t1", null, _ => throw new InvalidOperationException())))
                 .Should().BeOfType<ProcessEngineUnavailableException>();
 
             await first.ReleaseAsync("t1", null);
@@ -300,12 +305,13 @@ namespace Jube.Test.Process
             var service = await TaskServiceAsync(world.Worker, engine);
 
             (await Record.ExceptionAsync(() => service.CompleteAsync("t1", Entry(world),
-                _ => throw new InvalidOperationException("validators said no"))))
+                    _ => throw new InvalidOperationException("validators said no"))))
                 .Should().BeOfType<InvalidOperationException>();
 
             engine.CompletedTasks.Should().BeEmpty();
 
-            (await service.CompleteAsync("t1", Entry(world), _ => Task.FromResult(new CaseWorkflowFormEntryDto { Id = 9 })))
+            (await service.CompleteAsync("t1", Entry(world),
+                    _ => Task.FromResult(new CaseWorkflowFormEntryDto { Id = 9 })))
                 .FormEntryId.Should().Be(9);
         }
 
@@ -338,6 +344,8 @@ namespace Jube.Test.Process
             saved.Should().BeFalse();
             engine.CompletedTasks.Should().BeEmpty();
 
+            return;
+
             Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
             {
                 saved = true;
@@ -363,7 +371,8 @@ namespace Jube.Test.Process
 
             engine.CompletedTasks.Should().ContainSingle().Which.TaskId.Should().Be("plain");
 
-            (await Record.ExceptionAsync(() => service.CompleteAsync("hidden", null, _ => throw new InvalidOperationException())))
+            (await Record.ExceptionAsync(() =>
+                    service.CompleteAsync("hidden", null, _ => throw new InvalidOperationException())))
                 .Should().BeOfType<NotFoundException>();
         }
 
@@ -382,7 +391,8 @@ namespace Jube.Test.Process
             diagram.VersionNumber.Should().Be(1);
             diagram.ActivityId.Should().Be("Task_review");
 
-            (await Record.ExceptionAsync(async () => await (await TaskServiceAsync(world.WorkerWithoutAuthority, engine)).GetDiagramAsync("t1")))
+            (await Record.ExceptionAsync(async () =>
+                    await (await TaskServiceAsync(world.WorkerWithoutAuthority, engine)).GetDiagramAsync("t1")))
                 .Should().BeOfType<NotFoundException>("another role's task is not theirs to see");
 
             var outsider = await TaskServiceAsync(world.Outsider, engine);
@@ -404,7 +414,8 @@ namespace Jube.Test.Process
 
             if (administrator)
             {
-                var roleId = await dbContext.RoleRegistry.Where(w => w.Name == world.Role).Select(r => r.Id).FirstAsync();
+                var roleId = await dbContext.RoleRegistry.Where(w => w.Name == world.Role).Select(r => r.Id)
+                    .FirstAsync();
 
                 await dbContext.InsertAsync(new RoleRegistryPermission
                 {
@@ -448,12 +459,12 @@ namespace Jube.Test.Process
             var calls = new List<(int, string?)>();
 
             return (calls, (caseId, lockTo) =>
-            {
-                calls.Add((caseId, lockTo));
+                    {
+                        calls.Add((caseId, lockTo));
 
-                return Task.CompletedTask;
-            }
-            );
+                        return Task.CompletedTask;
+                    }
+                );
         }
 
         [FactIfRestrictedApplicationRole]
@@ -527,7 +538,8 @@ namespace Jube.Test.Process
 
             var (calls, setLock) = LockRecorder();
 
-            (await Record.ExceptionAsync(async () => await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", setLock)))
+            (await Record.ExceptionAsync(async () =>
+                    await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", setLock)))
                 .Should().BeOfType<ProcessEngineUnavailableException>();
 
             calls.Should().Equal((world.CaseId, world.Worker), (world.CaseId, null));
@@ -549,13 +561,14 @@ namespace Jube.Test.Process
             await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", setLock);
 
             (await Record.ExceptionAsync(async () => await (await TaskServiceAsync(colleague, engine)
-).CompleteAsync("t1", Entry(world), SubmitAsync, setLock)))
+                    ).CompleteAsync("t1", Entry(world), SubmitAsync, setLock)))
                 .Should().BeOfType<ConflictException>();
 
             submissions.Should().Be(0, "nothing may be saved for a task someone else holds");
             engine.CompletedTasks.Should().BeEmpty();
 
-            var done = await (await TaskServiceAsync(world.Worker, engine)).CompleteAsync("t1", Entry(world), SubmitAsync, setLock);
+            var done = await (await TaskServiceAsync(world.Worker, engine)).CompleteAsync("t1", Entry(world),
+                SubmitAsync, setLock);
 
             done.FormEntryId.Should().Be(5);
             engine.CompletedTasks.Should().ContainSingle();
@@ -573,6 +586,8 @@ namespace Jube.Test.Process
 
             otherCalls.Should().Equal((other.CaseId, other.Worker), (other.CaseId, null));
             otherEngine.Claims.Should().Equal(("t2", other.Worker));
+
+            return;
 
             Task<CaseWorkflowFormEntryDto> SubmitAsync(CaseWorkflowFormEntryDto entry)
             {
@@ -596,7 +611,8 @@ namespace Jube.Test.Process
 
             await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", setLock);
 
-            (await Record.ExceptionAsync(async () => await (await TaskServiceAsync(colleague, engine)).ReleaseAsync("t1", setLock)))
+            (await Record.ExceptionAsync(async () =>
+                    await (await TaskServiceAsync(colleague, engine)).ReleaseAsync("t1", setLock)))
                 .Should().BeOfType<ForbiddenException>();
 
             var released = await (await TaskServiceAsync(world.Worker, engine)).ReleaseAsync("t1", setLock);
@@ -612,7 +628,8 @@ namespace Jube.Test.Process
             var forced = await (await TaskServiceAsync(admin, engine)).ReleaseAsync("t1",
                 (_, _) => throw new InvalidOperationException("the holder's lock cannot be broken by this caller"));
 
-            forced.Assignee.Should().BeNull("an administrator's release still frees the task when the case lock cannot be broken");
+            forced.Assignee.Should()
+                .BeNull("an administrator's release still frees the task when the case lock cannot be broken");
         }
 
         private async Task<List<UserNotification>> NotificationsAsync(ProcessTaskWorld world)
@@ -620,7 +637,8 @@ namespace Jube.Test.Process
             await using var dbContext = fx.GetDbContext();
 
             return await dbContext.UserNotification.Where(w => w.TenantRegistryId == world.TenantId
-                                                               && w.KindId == (short)NotificationKind.ProcessTaskWaiting)
+                                                               && w.KindId ==
+                                                               (short)NotificationKind.ProcessTaskWaiting)
                 .ToListAsync();
         }
 
@@ -649,7 +667,7 @@ namespace Jube.Test.Process
 
             told.Select(n => n.RecipientUser).Should().BeEquivalentTo(world.Worker, colleague);
             told.Should().OnlyContain(n => n.ResolvedDate == null && n.DedupeKey == "ptask:t1"
-                                           && n.ArgumentsJson!.Contains("Review"),
+                                                                  && n.ArgumentsJson!.Contains("Review"),
                 "the second sweep must not repeat it");
 
             await (await TaskServiceAsync(world.Worker, engine)).ClaimAsync("t1", null);
@@ -694,7 +712,8 @@ namespace Jube.Test.Process
             };
         }
 
-        private static void AddTask(RecordingProcessEngine engine, ProcessTaskWorld world, ProcessStartResultDto instance,
+        private static void AddTask(RecordingProcessEngine engine, ProcessTaskWorld world,
+            ProcessStartResultDto instance,
             string id, string group, string? formKey)
         {
             engine.Tasks.Add((new ProcessTask(id, "Review", null, "Task_review",
@@ -705,7 +724,8 @@ namespace Jube.Test.Process
         private async Task<ProcessStartResultDto> StartAsync(ProcessTaskWorld world, RecordingProcessEngine engine,
             string businessKey)
         {
-            var service = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()), world.WorkerWithAuthority,
+            var service = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()),
+                world.WorkerWithAuthority,
                 TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, new ProcessTenantMapper(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
@@ -825,7 +845,8 @@ namespace Jube.Test.Process
 
             await GrantCaseVisibilityAsync(workflowGuid, statusGuid, role, plainRole);
 
-            return new ProcessTaskWorld(tenantId, formGuid, formId, caseKeyValue, role, plainRole, worker, worker, plain, outsider, caseId);
+            return new ProcessTaskWorld(tenantId, formGuid, formId, caseKeyValue, role, plainRole, worker, worker,
+                plain, outsider, caseId);
         }
 
         private async Task GrantCaseVisibilityAsync(Guid workflowGuid, Guid statusGuid, params string[] roleNames)

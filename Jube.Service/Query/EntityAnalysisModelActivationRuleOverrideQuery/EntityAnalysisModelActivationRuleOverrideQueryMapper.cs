@@ -40,7 +40,7 @@ namespace Jube.Service.Query.EntityAnalysisModelActivationRuleOverrideQuery
         public static List<EntityAnalysisModelActivationRuleOverrideQueryDto> ToDto(
             IEnumerable<global::Jube.Data.Query.Models.EntityAnalysisModelActivationRuleOverrideQueryRow> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

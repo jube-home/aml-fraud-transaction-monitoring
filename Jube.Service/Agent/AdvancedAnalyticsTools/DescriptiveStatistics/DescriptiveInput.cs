@@ -75,7 +75,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
         public static QuantileMethod Map(DescriptiveQuantileInterpolation interpolation)
         {
-            if (!Enum.IsDefined(typeof(DescriptiveQuantileInterpolation), interpolation))
+            if (!Enum.IsDefined(interpolation))
             {
                 throw new ArgumentException(
                     "Unknown interpolation. Use Linear (the common spreadsheet default) or Weibull.",
@@ -123,21 +123,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     name);
             }
 
-            return kept.ToArray();
+            return [.. kept];
         }
 
         public static double[] Finite(double[] values, string name, bool ignoreMissing, int minimum, out int missing)
         {
             var cleaned = Clean(values, name, ignoreMissing, minimum, out missing);
 
-            for (var i = 0; i < cleaned.Length; i++)
+            if (cleaned.Any(double.IsInfinity))
             {
-                if (double.IsInfinity(cleaned[i]))
-                {
-                    throw new ArgumentException(
-                        $"{name} contains an infinite value. Remove or cap infinite values before using this tool.",
-                        name);
-                }
+                throw new ArgumentException(
+                    $"{name} contains an infinite value. Remove or cap infinite values before using this tool.",
+                    name);
             }
 
             return cleaned;
@@ -201,7 +198,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     {
                         throw new ArgumentException(
                             $"values contains a missing (NaN) value at index {i}. Set ignoreMissing to true to drop it together with its weight.",
-                            "values");
+                            nameof(values));
                     }
 
                     missing++;
@@ -215,11 +212,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (v.Count == 0)
             {
                 throw new ArgumentException("values has no usable values. Supply at least one non-missing number.",
-                    "values");
+                    nameof(values));
             }
 
-            cleanValues = v.ToArray();
-            cleanWeights = w.ToArray();
+            cleanValues = [.. v];
+            cleanWeights = [.. w];
         }
 
         public static void RequireProbability(double p, string name)
@@ -279,8 +276,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             if (columnNames == null || columnNames.Length == 0)
             {
-                return Enumerable.Range(0, columns).Select(i => "column" + i.ToString(CultureInfo.InvariantCulture))
-                    .ToArray();
+                return
+                [
+                    .. Enumerable.Range(0, columns).Select(i => "column" + i.ToString(CultureInfo.InvariantCulture))
+                ];
             }
 
             if (columnNames.Length != columns)
@@ -292,15 +291,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
 
-            foreach (var name in columnNames)
-            {
-                if (string.IsNullOrWhiteSpace(name) || !seen.Add(name))
-                {
-                    throw new ArgumentException("columnNames must be non-empty and unique.", nameof(columnNames));
-                }
-            }
-
-            return columnNames;
+            return columnNames.Any(name => string.IsNullOrWhiteSpace(name) || !seen.Add(name))
+                ? throw new ArgumentException("columnNames must be non-empty and unique.", nameof(columnNames))
+                : columnNames;
         }
 
         public static double[] Column(double[][] rows, int column)
@@ -317,17 +310,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
         public static double[] NonMissing(double[] values)
         {
-            var list = new List<double>(values.Length);
-
-            foreach (var v in values)
-            {
-                if (!double.IsNaN(v))
-                {
-                    list.Add(v);
-                }
-            }
-
-            return list.ToArray();
+            return [.. values.Where(v => !double.IsNaN(v))];
         }
 
         public static string[] CleanLabels(string?[] values, string name, bool ignoreMissing, out int missing)
@@ -359,12 +342,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 }
             }
 
-            if (kept.Count == 0)
-            {
-                throw new ArgumentException($"{name} has no usable values. Supply at least one label.", name);
-            }
-
-            return kept.ToArray();
+            return kept.Count == 0
+                ? throw new ArgumentException($"{name} has no usable values. Supply at least one label.", name)
+                : [.. kept];
         }
     }
 

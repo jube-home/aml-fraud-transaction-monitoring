@@ -47,6 +47,7 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var version = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Select(s => s.Id).FirstAsync();
@@ -71,6 +72,7 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Set(s => s.Content, content).UpdateAsync();
@@ -81,6 +83,7 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Set(s => s.Content, Due).UpdateAsync();

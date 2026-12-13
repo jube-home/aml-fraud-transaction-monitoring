@@ -34,8 +34,11 @@ namespace Jube.Test.Schema.PocoSchema.Support
             this.expected = expected;
 
             classes = data.GetTypes()
-                .Where(t => t is { Namespace: PocoReader.PocoNamespace, IsClass: true } && t.GetCustomAttribute<TableAttribute>(false) != null)
-                .ToDictionary(t => $"{t.GetCustomAttribute<TableAttribute>(false)!.Schema ?? "public"}.{PocoReader.TableNameOf(t)}",
+                .Where(t => t is { Namespace: PocoReader.PocoNamespace, IsClass: true } &&
+                            t.GetCustomAttribute<TableAttribute>(false) != null)
+                .ToDictionary(
+                    t =>
+                        $"{t.GetCustomAttribute<TableAttribute>(false)!.Schema ?? "public"}.{PocoReader.TableNameOf(t)}",
                     t => t, StringComparer.Ordinal);
         }
 
@@ -73,22 +76,27 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 yield break;
             }
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (difference.Facet)
             {
                 case DifferenceFacet.Schema:
-                    yield return $"Add [assembly: DatabaseSchema({PocoAttributeText.Literal(difference.Subject)})] to Jube.Data/Schema/DatabaseDeclarations.cs, or remove the declaration if the migrations no longer create the schema.";
+                    yield return
+                        $"Add [assembly: DatabaseSchema({PocoAttributeText.Literal(difference.Subject)})] to Jube.Data/Schema/DatabaseDeclarations.cs, or remove the declaration if the migrations no longer create the schema.";
 
                     break;
                 case DifferenceFacet.Extension:
-                    yield return $"Add [assembly: DatabaseExtension({PocoAttributeText.Literal(difference.Subject)})] to Jube.Data/Schema/DatabaseDeclarations.cs, or remove the declaration if the migrations no longer create the extension.";
+                    yield return
+                        $"Add [assembly: DatabaseExtension({PocoAttributeText.Literal(difference.Subject)})] to Jube.Data/Schema/DatabaseDeclarations.cs, or remove the declaration if the migrations no longer create the extension.";
 
                     break;
                 case DifferenceFacet.Relation when relation == null:
-                    yield return $"{location} The migrations do not create this table. Delete the class, or correct its [Table(Name = ...)].";
+                    yield return
+                        $"{location} The migrations do not create this table. Delete the class, or correct its [Table(Name = ...)].";
 
                     break;
                 case DifferenceFacet.Relation:
-                    yield return $"No class maps table {difference.Relation}. Add a class to Jube.Data/Poco named {relation.Name} (or any name with [Table(Name = {PocoAttributeText.Literal(relation.Name)})]), a public ITable<> property for it in Jube.Data/Context/DbContext.cs, and these attributes:";
+                    yield return
+                        $"No class maps table {difference.Relation}. Add a class to Jube.Data/Poco named {relation.Name} (or any name with [Table(Name = {PocoAttributeText.Literal(relation.Name)})]), a public ITable<> property for it in Jube.Data/Context/DbContext.cs, and these attributes:";
 
                     foreach (var line in ClassAttributes(relation))
                     {
@@ -99,7 +107,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
                     {
                         yield return $"    property {column.Name}:";
 
-                        foreach (var line in PocoAttributeText.Column(relation, column, relation.Columns.IndexOf(column) + 1))
+                        foreach (var line in PocoAttributeText.Column(relation, column,
+                                     relation.Columns.IndexOf(column) + 1))
                         {
                             yield return "        " + line;
                         }
@@ -109,7 +118,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 case DifferenceFacet.RelationKind:
                 case DifferenceFacet.PartitionParent:
                 case DifferenceFacet.PartitionBound:
-                    yield return $"{location} a partition child has no class of its own: the partitioned parent states it with [TablePartition]. The migrations built {difference.Expected} and the classes say {difference.Actual}.";
+                    yield return
+                        $"{location} a partition child has no class of its own: the partitioned parent states it with [TablePartition]. The migrations built {difference.Expected} and the classes say {difference.Actual}.";
 
                     break;
                 case DifferenceFacet.PartitionKey:
@@ -142,7 +152,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
                     break;
                 case DifferenceFacet.ColumnOrder:
                     yield return location;
-                    yield return $"Give the columns these [Column(Order = n)] positions, in this order: {difference.Expected}.";
+                    yield return
+                        $"Give the columns these [Column(Order = n)] positions, in this order: {difference.Expected}.";
 
                     break;
                 case DifferenceFacet.Constraint:
@@ -153,7 +164,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
 
                     if (constraint == null)
                     {
-                        yield return $"Remove the attribute for constraint {difference.Subject}; the migrations do not create it.";
+                        yield return
+                            $"Remove the attribute for constraint {difference.Subject}; the migrations do not create it.";
                     }
                     else
                     {
@@ -161,7 +173,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
 
                         if (constraint.Kind == ConstraintKind.PrimaryKey)
                         {
-                            yield return $"and [PrimaryKey] (or [PrimaryKey(n)] for a composite key, n from 0) on {string.Join(", ", constraint.Columns)}.";
+                            yield return
+                                $"and [PrimaryKey] (or [PrimaryKey(n)] for a composite key, n from 0) on {string.Join(", ", constraint.Columns)}.";
                         }
                     }
 
@@ -188,7 +201,8 @@ namespace Jube.Test.Schema.PocoSchema.Support
             }
         }
 
-        private static IEnumerable<string> ColumnAdvice(SchemaDifference difference, RelationDescription? relation, string location)
+        private static IEnumerable<string> ColumnAdvice(SchemaDifference difference, RelationDescription? relation,
+            string location)
         {
             var column = relation?.Columns.SingleOrDefault(c => c.Name == difference.Subject);
 
@@ -196,14 +210,16 @@ namespace Jube.Test.Schema.PocoSchema.Support
 
             if (column == null)
             {
-                yield return $"Property {difference.Subject} has a column attribute but the migrations create no such column. Remove the property, or correct [Column(Name = ...)].";
+                yield return
+                    $"Property {difference.Subject} has a column attribute but the migrations create no such column. Remove the property, or correct [Column(Name = ...)].";
 
                 yield break;
             }
 
             var order = relation!.Columns.IndexOf(column) + 1;
 
-            yield return $"The class has no property for column {column.Name} ({column.Type}). Add one, with a C# type that reads and writes {column.Type}, and the attributes:";
+            yield return
+                $"The class has no property for column {column.Name} ({column.Type}). Add one, with a C# type that reads and writes {column.Type}, and the attributes:";
 
             foreach (var line in PocoAttributeText.Column(relation, column, order))
             {
@@ -211,10 +227,13 @@ namespace Jube.Test.Schema.PocoSchema.Support
             }
 
             yield return "    [Key(n)] with the next unused number, so existing preserved exports stay readable.";
-            yield return "If the platform never writes this column, use [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = " + order + ")] instead and put [IgnoreMember] in place of [Key(n)].";
+            yield return
+                "If the platform never writes this column, use [Column(SkipOnInsert = true, SkipOnUpdate = true, Order = " +
+                order + ")] instead and put [IgnoreMember] in place of [Key(n)].";
         }
 
-        private static IEnumerable<string> ColumnFacetAdvice(SchemaDifference difference, RelationDescription? relation, string location)
+        private static IEnumerable<string> ColumnFacetAdvice(SchemaDifference difference, RelationDescription? relation,
+            string location)
         {
             var column = relation?.Columns.SingleOrDefault(c => c.Name == difference.Subject);
 
@@ -227,37 +246,23 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 yield break;
             }
 
-            switch (difference.Facet)
+            yield return difference.Facet switch
             {
-                case DifferenceFacet.ColumnType:
-                    yield return PocoAttributeText.ColumnType(column);
-
-                    break;
-                case DifferenceFacet.ColumnNullability:
-                    yield return PocoAttributeText.Nullability(column);
-
-                    break;
-                case DifferenceFacet.ColumnDefault:
-                    yield return column.Default == null ? "Remove [ColumnDefault]; the column has no default." : PocoAttributeText.ColumnDefault(column);
-
-                    break;
-                case DifferenceFacet.ColumnIdentity:
-                    yield return column.Identity == IdentityKind.None
-                        ? "Remove [Identity] and [ColumnIdentity]; the column is not an identity column."
-                        : "[Identity] and " + PocoAttributeText.ColumnIdentity(column);
-
-                    break;
-                case DifferenceFacet.ColumnGenerated:
-                    yield return column.GeneratedExpression == null
-                        ? "Remove [ColumnGenerated]; the column is not generated."
-                        : PocoAttributeText.ColumnGenerated(column);
-
-                    break;
-                default:
-                    yield return column.Comment == null ? "Remove [ColumnComment]; the column has no comment." : PocoAttributeText.ColumnComment(column);
-
-                    break;
-            }
+                DifferenceFacet.ColumnType => PocoAttributeText.ColumnType(column),
+                DifferenceFacet.ColumnNullability => PocoAttributeText.Nullability(column),
+                DifferenceFacet.ColumnDefault => column.Default == null
+                    ? "Remove [ColumnDefault]; the column has no default."
+                    : PocoAttributeText.ColumnDefault(column),
+                DifferenceFacet.ColumnIdentity => column.Identity == IdentityKind.None
+                    ? "Remove [Identity] and [ColumnIdentity]; the column is not an identity column."
+                    : "[Identity] and " + PocoAttributeText.ColumnIdentity(column),
+                DifferenceFacet.ColumnGenerated => column.GeneratedExpression == null
+                    ? "Remove [ColumnGenerated]; the column is not generated."
+                    : PocoAttributeText.ColumnGenerated(column),
+                _ => column.Comment == null
+                    ? "Remove [ColumnComment]; the column has no comment."
+                    : PocoAttributeText.ColumnComment(column)
+            };
         }
 
         private IEnumerable<string> ClassAttributes(RelationDescription relation)
@@ -277,19 +282,21 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 yield return PocoAttributeText.Storage(relation);
             }
 
-            foreach (var constraint in relation.Constraints.OrderBy(c => c.Kind).ThenBy(c => c.Name, StringComparer.Ordinal))
+            foreach (var constraint in relation.Constraints.OrderBy(c => c.Kind)
+                         .ThenBy(c => c.Name, StringComparer.Ordinal))
             {
                 yield return PocoAttributeText.Constraint(relation, constraint);
             }
 
-            foreach (var index in relation.Indexes.Where(i => i.BackingConstraint == null).OrderBy(i => i.Name, StringComparer.Ordinal))
+            foreach (var index in relation.Indexes.Where(i => i.BackingConstraint == null)
+                         .OrderBy(i => i.Name, StringComparer.Ordinal))
             {
                 yield return PocoAttributeText.Index(index);
             }
 
             foreach (var partition in expected.Relations.Where(r => r.Kind == RelationKind.Partition &&
-                                                                   r.PartitionOf == relation.Name &&
-                                                                   r.PartitionOfSchema == relation.Schema)
+                                                                    r.PartitionOf == relation.Name &&
+                                                                    r.PartitionOfSchema == relation.Schema)
                          .OrderBy(r => r.Name, StringComparer.Ordinal))
             {
                 yield return PocoAttributeText.Partition(partition);

@@ -39,7 +39,7 @@ namespace Jube.Service.AskJoobyConversation
             {
                 lock (taken)
                 {
-                    return taken.ToArray();
+                    return [.. taken];
                 }
             }
         }

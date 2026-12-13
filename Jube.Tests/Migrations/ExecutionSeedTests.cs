@@ -163,6 +163,7 @@ namespace Jube.Test.Migrations
             var ranges = EngineRows("ResponseElevationRanges", "EntityAnalysisModelResponseElevationRange");
 
             watched.Should().Contain(w => w["PreviousLatitude"]!.Type != JTokenType.Null
+                                          // ReSharper disable once CompareOfFloatsByEqualityOperator
                                           && w["PreviousLatitude"]!.Value<double>() != w["Latitude"]!.Value<double>(),
                 "the capture holds an activation whose key had moved");
             ranges.Should().Contain(r => r["Hold"]!.Value<int>() == 1).And.Contain(r => r["Decline"]!.Value<int>() == 1);
@@ -172,6 +173,7 @@ namespace Jube.Test.Migrations
 
             (await CountAsync("\"ActivationWatcher\" where \"PreviousLatitude\" is not null and \"PreviousLatitude\" <> \"Latitude\""))
                 .Should().BeGreaterThanOrEqualTo(watched.Count(w => w["PreviousLatitude"]!.Type != JTokenType.Null
+                                                               // ReSharper disable once CompareOfFloatsByEqualityOperator
                                                                && w["PreviousLatitude"]!.Value<double>() != w["Latitude"]!.Value<double>()));
 
             foreach (var range in ranges)

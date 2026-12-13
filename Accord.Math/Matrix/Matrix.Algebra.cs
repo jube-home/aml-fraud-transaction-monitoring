@@ -332,14 +332,11 @@ namespace Accord.Math
         /// </summary>
         public static double[,] Power(this double[,] matrix, int n)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             if (!matrix.IsSquare())
             {
-                throw new ArgumentException("Matrix must be square", "matrix");
+                throw new ArgumentException("Matrix must be square", nameof(matrix));
             }
 
             if (n == 0)
@@ -374,12 +371,12 @@ namespace Accord.Math
         /// </remarks>
         public static IEnumerable<IEnumerable<T>> Cartesian<T>(this IEnumerable<IEnumerable<T>> sequences)
         {
-            IEnumerable<IEnumerable<T>> empty = new[] { Enumerable.Empty<T>() };
+            IEnumerable<IEnumerable<T>> empty = [[]];
 
             return sequences.Aggregate(empty, (accumulator, sequence) =>
                 from accumulatorSequence in accumulator
                 from item in sequence
-                select accumulatorSequence.Concat(new[] { item }));
+                select accumulatorSequence.Concat([item]));
         }
 
         /// <summary>
@@ -392,10 +389,10 @@ namespace Accord.Math
             var list = new List<T[]>();
             foreach (var point in result)
             {
-                list.Add(point.ToArray());
+                list.Add([.. point]);
             }
 
-            return list.ToArray();
+            return [.. list];
         }
 
         /// <summary>
@@ -858,12 +855,7 @@ namespace Accord.Math
         [Obsolete("Please use the Elementwise.AddToDiagonal(a, b) method instead.")]
         public static double[,] AddToDiagonal(double[,] matrix, double scalar, bool inPlace = false)
         {
-            if (inPlace)
-            {
-                return matrix.AddToDiagonal(scalar, matrix);
-            }
-
-            return matrix.AddToDiagonal(scalar);
+            return inPlace ? matrix.AddToDiagonal(scalar, matrix) : matrix.AddToDiagonal(scalar);
         }
 
         /// <summary>
@@ -872,12 +864,7 @@ namespace Accord.Math
         [Obsolete("Please use the Elementwise.AddToDiagonal(a, b) method instead.")]
         public static double[][] AddToDiagonal(double[][] matrix, double scalar, bool inPlace = false)
         {
-            if (inPlace)
-            {
-                return matrix.AddToDiagonal(scalar, matrix);
-            }
-
-            return matrix.AddToDiagonal(scalar);
+            return inPlace ? matrix.AddToDiagonal(scalar, matrix) : matrix.AddToDiagonal(scalar);
         }
 
         /// <summary>
@@ -886,12 +873,7 @@ namespace Accord.Math
         [Obsolete("Please use the Elementwise.SubtractFromDiagonal(a, b) method instead.")]
         public static double[][] SubtractFromDiagonal(double[][] matrix, double scalar, bool inPlace = false)
         {
-            if (inPlace)
-            {
-                return matrix.SubtractFromDiagonal(scalar, matrix);
-            }
-
-            return matrix.SubtractFromDiagonal(scalar);
+            return inPlace ? matrix.SubtractFromDiagonal(scalar, matrix) : matrix.SubtractFromDiagonal(scalar);
         }
 
         #endregion

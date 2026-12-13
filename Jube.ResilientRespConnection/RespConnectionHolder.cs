@@ -118,6 +118,7 @@ namespace Jube.ResilientRespConnection
                             await subscriber.UnsubscribeAsync(subscription.Channel, subscription.Handler)
                                 .ConfigureAwait(false);
                         }
+                        // ReSharper disable once EmptyGeneralCatchClause
                         catch (Exception)
                         {
                         }
@@ -149,6 +150,7 @@ namespace Jube.ResilientRespConnection
                 {
                     Current.Multiplexer.GetSubscriber().Unsubscribe(subscription.Channel, subscription.Handler);
                 }
+                // ReSharper disable once EmptyGeneralCatchClause
                 catch (Exception)
                 {
                 }
@@ -172,6 +174,7 @@ namespace Jube.ResilientRespConnection
                         await Current.Multiplexer.GetSubscriber()
                             .UnsubscribeAsync(subscription.Channel, subscription.Handler).ConfigureAwait(false);
                     }
+                    // ReSharper disable once EmptyGeneralCatchClause
                     catch (Exception)
                     {
                     }

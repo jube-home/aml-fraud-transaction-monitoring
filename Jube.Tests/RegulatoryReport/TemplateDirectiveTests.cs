@@ -26,13 +26,17 @@ namespace Jube.Test.RegulatoryReport
         private const string Open = "<r xmlns:jr=\"urn:jube:regulatory-report:template:1\">";
 
         private static (string? Xml, ReportIssue[] Issues) Run(string body, string data,
-            string schema = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"/></xs:schema>")
+            string schema =
+                "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"/></xs:schema>")
         {
             var profile = ExampleProfile.Create(Open + body + "</r>", schema);
-            var template = profile with { SchemaDocuments = new System.Collections.Generic.Dictionary<string, string>() };
+            var template = profile with
+            {
+                SchemaDocuments = new System.Collections.Generic.Dictionary<string, string>()
+            };
             var result = ReportBuilder.Build(template, JsonNode.Parse(data));
 
-            return (result.Xml, result.Issues.Where(i => i.Stage == ReportIssueStage.Mapping).ToArray());
+            return (result.Xml, [.. result.Issues.Where(i => i.Stage == ReportIssueStage.Mapping)]);
         }
 
         [Fact]
@@ -49,7 +53,8 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void DefaultFillsAnEmptyValueAndKeepEmptyKeepsTheElement()
         {
-            const string body = "<a jr:value=\"missing\" jr:default=\"N/A\"/><b jr:value=\"missing\" jr:keep-empty=\"true\"/>";
+            const string body =
+                "<a jr:value=\"missing\" jr:default=\"N/A\"/><b jr:value=\"missing\" jr:keep-empty=\"true\"/>";
 
             var (xml, _) = Run(body, "{}");
 
@@ -140,7 +145,8 @@ namespace Jube.Test.RegulatoryReport
             }
 
             var profile = ExampleProfile.Create(Open + "<i jr:each=\"rows\"/></r>");
-            var result = ReportBuilder.Build(profile with { SchemaDocuments = new System.Collections.Generic.Dictionary<string, string>() },
+            var result = ReportBuilder.Build(
+                profile with { SchemaDocuments = new System.Collections.Generic.Dictionary<string, string>() },
                 new JsonObject { ["rows"] = items });
 
             result.Issues.Should().Contain(i => i.Code == "TooManyItems");

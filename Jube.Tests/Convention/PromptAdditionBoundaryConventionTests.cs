@@ -37,10 +37,12 @@ namespace Jube.Test.Convention
 
         private static string[] Sources(string project)
         {
-            return Directory.EnumerateFiles(Path.Combine(Root(), project), "*.cs", SearchOption.AllDirectories)
-                .Where(w => !w.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
-                            && !w.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
-                .ToArray();
+            return
+            [
+                .. Directory.EnumerateFiles(Path.Combine(Root(), project), "*.cs", SearchOption.AllDirectories)
+                    .Where(w => !w.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+                                && !w.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
+            ];
         }
 
         [Fact]
@@ -59,15 +61,21 @@ namespace Jube.Test.Convention
         [Fact]
         public void TheValidatorAndTheGuardPromptsAreNeverBuiltWithPromptAdditions()
         {
-            var validator = File.ReadAllText(Path.Combine(Root(), "Jube.AskJooby", "Security", "AskJoobyInjectionGuard.cs"));
+            var validator =
+                File.ReadAllText(Path.Combine(Root(), "Jube.AskJooby", "Security", "AskJoobyInjectionGuard.cs"));
 
             validator.Should().NotContain("PromptAddition");
 
             var service = File.ReadAllText(Path.Combine(Root(), "Jube.Service", "AskJoobyConversation",
                 "AskJoobyConversationService.cs"));
 
-            var validatorMethod = service[service.IndexOf("IAsyncEnumerable<AgentStreamItem> RunValidatorSubAgentStreamingAsync(", StringComparison.Ordinal)..];
-            validatorMethod = validatorMethod[..validatorMethod.IndexOf("Task<GovernedMove> MoveNextGovernedAsync(", StringComparison.Ordinal)];
+            var validatorMethod =
+                service[
+                    service.IndexOf("IAsyncEnumerable<AgentStreamItem> RunValidatorSubAgentStreamingAsync(",
+                        StringComparison.Ordinal)..];
+            validatorMethod =
+                validatorMethod[
+                    ..validatorMethod.IndexOf("Task<GovernedMove> MoveNextGovernedAsync(", StringComparison.Ordinal)];
 
             validatorMethod.Should().NotContain("PromptAdditions");
         }
@@ -94,8 +102,10 @@ namespace Jube.Test.Convention
         [Fact]
         public void TheNarrativeAndTriageJobsAppendTheirAdditionsAfterTheFixedPromptNeverBeforeIt()
         {
-            var narrative = File.ReadAllText(Path.Combine(Root(), "Jube.Service", "Query", "CaseNarrative", "CaseNarrativeJob.cs"));
-            var triage = File.ReadAllText(Path.Combine(Root(), "Jube.Service", "Query", "CaseTriage", "CaseTriageJob.cs"));
+            var narrative = File.ReadAllText(Path.Combine(Root(), "Jube.Service", "Query", "CaseNarrative",
+                "CaseNarrativeJob.cs"));
+            var triage =
+                File.ReadAllText(Path.Combine(Root(), "Jube.Service", "Query", "CaseTriage", "CaseTriageJob.cs"));
 
             narrative.Should().Contain("PromptAdditionComposer.Append(CaseNarrativePrompt.Narrative");
             narrative.Should().Contain("PromptAdditionComposer.Append(CaseNarrativePrompt.Retry(problems)");

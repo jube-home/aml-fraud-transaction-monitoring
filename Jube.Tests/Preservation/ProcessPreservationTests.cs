@@ -16,10 +16,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
-using Jube.Dto.Repository.Preservation;
 using Jube.Dto.Repository.PreservationSnapshot;
 using Jube.Preservation.Models;
 using Jube.Process;
@@ -78,7 +76,8 @@ namespace Jube.Test.Preservation
         {
             await using var dbContext = fx.GetDbContext();
 
-            var definitions = await dbContext.ProcessDefinition.Where(w => w.Deleted == 0 && w.TenantRegistryId == tenantId)
+            var definitions = await dbContext.ProcessDefinition
+                .Where(w => w.Deleted == 0 && w.TenantRegistryId == tenantId)
                 .OrderBy(o => o.DefinitionKey).ToListAsync();
 
             var versions = await dbContext.ProcessDefinitionVersion
@@ -135,8 +134,8 @@ namespace Jube.Test.Preservation
                         s.RequiredPermissionsJson, s.SubmittedUser, s.SubmittedDate, s.DecidedUser, s.DecidedDate,
                         s.DecisionReason, s.TopicsJson))
                     .Should().Equal(original.Select(s => (s.VersionNumber, s.StatusId, s.ContentHash, s.Content,
-                        s.RunAsUser, s.RequiredPermissionsJson, s.SubmittedUser, s.SubmittedDate, s.DecidedUser,
-                        s.DecidedDate, s.DecisionReason, s.TopicsJson)),
+                            s.RunAsUser, s.RequiredPermissionsJson, s.SubmittedUser, s.SubmittedDate, s.DecidedUser,
+                            s.DecidedDate, s.DecisionReason, s.TopicsJson)),
                         "versions, their approval history and their content travel verbatim");
             }
 
@@ -166,14 +165,15 @@ namespace Jube.Test.Preservation
                 .OrderBy(o => o.EntityKindId).ToListAsync();
 
             offers.Select(s => (s.EntityKindId, s.EntityGuid, s.DefinitionKey, s.SortOrder)).Should().Equal(
-                ((short)3, entities.Status, ProcessPreservationSeed.ReviewKey, 0),
-                ((short)4, entities.Workflow, ProcessPreservationSeed.ReviewKey, 0));
+                (3, entities.Status, ProcessPreservationSeed.ReviewKey, 0),
+                (4, entities.Workflow, ProcessPreservationSeed.ReviewKey, 0));
 
             offers.Select(s => s.Guid).Should().NotIntersectWith(
                 await dbContext.ProcessOffer.Where(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id)
                     .Select(s => s.Guid).ToListAsync());
 
-            var binding = await dbContext.ProcessBinding.SingleAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id);
+            var binding =
+                await dbContext.ProcessBinding.SingleAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id);
 
             binding.EntityGuid.Should().Be(entities.Workflow);
             binding.EntityKindId.Should().Be(4);
@@ -188,21 +188,24 @@ namespace Jube.Test.Preservation
             hooks.Single(s => s.Name == "Bound hook").BindingId.Should().Be(binding.Id);
             hooks.Single(s => s.Name == "Scoped hook").ScopeId.Should().Be(entities.WorkflowId);
 
-            var calendar = await dbContext.WorkingCalendar.SingleAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id);
+            var calendar =
+                await dbContext.WorkingCalendar.SingleAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id);
 
             calendar.TimeZoneId.Should().Be("Europe/London");
 
             (await dbContext.WorkingCalendarDay.Where(w => w.Deleted == 0 && w.WorkingCalendarId == calendar.Id)
                     .OrderBy(o => o.DayOfWeekId).ToListAsync())
                 .Select(s => (s.DayOfWeekId, s.StartMinute, s.EndMinute))
-                .Should().Equal(((short)1, (short)540, (short)1020), ((short)2, (short)540, (short)1020));
+                .Should().Equal((1, 540, 1020), (2, 540, 1020));
 
-            (await dbContext.WorkingCalendarHoliday.Where(w => w.Deleted == 0 && w.WorkingCalendarId == calendar.Id).ToListAsync())
+            (await dbContext.WorkingCalendarHoliday.Where(w => w.Deleted == 0 && w.WorkingCalendarId == calendar.Id)
+                    .ToListAsync())
                 .Select(s => (s.HolidayDate, s.Name)).Should().Equal((new DateTime(2026, 12, 25), "Christmas Day"));
 
             (await DefinitionsAsync(source.Tenant.Id)).Should().HaveCount(2, "the source is never changed");
 
-            (await dbContext.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id)).Should().Be(3);
+            (await dbContext.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id))
+                .Should().Be(3);
         }
 
         [Fact]
@@ -239,7 +242,8 @@ namespace Jube.Test.Preservation
 
             await using var check = fx.GetDbContext();
 
-            (await check.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == target.Id).Select(s => s.Name).ToListAsync())
+            (await check.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == target.Id).Select(s => s.Name)
+                    .ToListAsync())
                 .Should().BeEquivalentTo("Bound hook", "Scoped hook");
 
             (await check.WorkingCalendar.SingleAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).TimeZoneId
@@ -267,7 +271,7 @@ namespace Jube.Test.Preservation
                 .Be(1);
 
             (await check.WorkingCalendarDay.CountAsync(w => w.Deleted == 1 && w.ImportId == clearedDefinition.ImportId
-                                                                       && w.StartMinute == 60)).Should().Be(1);
+                                                                           && w.StartMinute == 60)).Should().Be(1);
         }
 
         [Fact]
@@ -302,8 +306,11 @@ namespace Jube.Test.Preservation
                     ProcessDefinitionVersionStatus.Approved, ProcessDocuments.Plain(id: "target-running"),
                     target.UserName));
 
-                foreach (var (versionId, key) in new[] { (inUseId, ProcessPreservationSeed.ReviewKey),
-                             (running.Id, "target-running") })
+                foreach (var (versionId, key) in new[]
+                         {
+                             (inUseId, ProcessPreservationSeed.ReviewKey),
+                             (running.Id, "target-running")
+                         })
                 {
                     await dbContext.InsertAsync(new ProcessInstance
                     {
@@ -353,7 +360,8 @@ namespace Jube.Test.Preservation
         public async Task RestoringASnapshotPutsTheApprovedVersionBackAndRemovesWhatWasAddedAfterItAsync()
         {
             var source = await SourceAsync("SnS");
-            await using var library = new Jube.Preservation.Preservation(fx.GetApplicationDbContext(), source.Tenant.UserName,
+            await using var library = new Jube.Preservation.Preservation(fx.GetApplicationDbContext(),
+                source.Tenant.UserName,
                 new ProcessDefinitionGuard());
 
             var snapshot = await library.SnapshotAsync(new ExportOptions { Lists = true, Dictionaries = true },
@@ -370,10 +378,12 @@ namespace Jube.Test.Preservation
                 await versions.MarkApprovedVersionsAsync(review.Id, 0, ProcessDefinitionVersionStatus.Retired);
 
                 await versions.InsertAsync(ProcessPreservationSeed.Version(review.Id, 5,
-                    ProcessDefinitionVersionStatus.Approved, ProcessPreservationSeed.Review("Added after the snapshot."),
+                    ProcessDefinitionVersionStatus.Approved,
+                    ProcessPreservationSeed.Review("Added after the snapshot."),
                     source.Tenant.UserName));
 
-                await dbContext.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id).DeleteAsync();
+                await dbContext.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id)
+                    .DeleteAsync();
             }
 
             await library.ImportSnapshotAsync(snapshot.Id);
@@ -388,7 +398,8 @@ namespace Jube.Test.Preservation
 
             await using var check = fx.GetDbContext();
 
-            (await check.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id)).Should().Be(2);
+            (await check.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == source.Tenant.Id)).Should()
+                .Be(2);
         }
 
         [Fact]
@@ -399,12 +410,13 @@ namespace Jube.Test.Preservation
 
             await harness.ImportAsync(target, await ExportAsync(source.Tenant));
 
-            var engine = new Jube.Test.Process.ProcessDefinitionServiceFakeEngine();
+            var engine = new Process.ProcessDefinitionServiceFakeEngine();
 
             await using (var dbContext = fx.GetDbContext())
             {
                 await new Jube.Service.Process.ProcessCatalogueReconciler(dbContext, engine, new ProcessTenantMapper(),
-                    new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default), TestLog.NoOp).ReconcileOnceAsync();
+                    new ProcessDefinitionGuard(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default),
+                    TestLog.NoOp).ReconcileOnceAsync();
             }
 
             engine.Deployments.Where(w => w.TenantRegistryId == target.Id).Select(s => s.DefinitionKey)
@@ -440,7 +452,8 @@ namespace Jube.Test.Preservation
 
             await using var check = fx.GetDbContext();
 
-            (await check.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == target.Id).Select(s => s.Name).ToListAsync())
+            (await check.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == target.Id).Select(s => s.Name)
+                    .ToListAsync())
                 .Should().Equal("Kept hook");
         }
 
@@ -474,7 +487,7 @@ namespace Jube.Test.Preservation
                 "a definition key that is not the process id",
                 "something-else",
                 (Action<ProcessPayload>)(p => p.ProcessDefinition!.Single(s => s.DefinitionKey ==
-                                                                              ProcessPreservationSeed.ReviewKey)
+                                                                               ProcessPreservationSeed.ReviewKey)
                     .DefinitionKey = "something-else")
             ];
 
@@ -483,7 +496,7 @@ namespace Jube.Test.Preservation
                 "two approved versions of one definition",
                 null,
                 (Action<ProcessPayload>)(p => p.ProcessDefinitionVersion!.Single(s =>
-                    s.StatusId == (byte)ProcessDefinitionVersionStatus.Draft).StatusId =
+                        s.StatusId == (byte)ProcessDefinitionVersionStatus.Draft).StatusId =
                     (byte)ProcessDefinitionVersionStatus.Approved)
             ];
 
@@ -505,7 +518,7 @@ namespace Jube.Test.Preservation
         private static void Tamper(ProcessPayload payload, Action<ProcessDefinitionVersion> change)
         {
             var approved = payload.ProcessDefinitionVersion!.Single(s =>
-                s.StatusId == (byte)ProcessDefinitionVersionStatus.Approved && s.RunAsUser != null);
+                s is { StatusId: (byte)ProcessDefinitionVersionStatus.Approved, RunAsUser: not null });
 
             change(approved);
         }
@@ -570,12 +583,14 @@ namespace Jube.Test.Preservation
             (await check.EntityAnalysisModel.CountAsync(w => w.Id == targetModel && w.Deleted == 0)).Should().Be(1,
                 "the model delete and every insert of the failed import are rolled back together");
 
-            (await check.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == target.Id).Select(s => s.Name).ToListAsync())
+            (await check.ProcessHook.Where(w => w.Deleted == 0 && w.TenantRegistryId == target.Id).Select(s => s.Name)
+                    .ToListAsync())
                 .Should().Equal("Survivor");
 
             (await DefinitionsAsync(target.Id)).Should().BeEmpty();
 
-            (await check.WorkingCalendar.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0);
+            (await check.WorkingCalendar.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should()
+                .Be(0);
         }
 
         [Fact]

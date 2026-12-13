@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
@@ -22,20 +21,15 @@ namespace Jube.Service.Query.AskJoobyBenchmark
         public static IReadOnlyList<RecommendationCell> Recommend(IReadOnlyList<BenchmarkCandidate> candidates,
             double passRateBar)
         {
-            var baseline = candidates.Where(w => w.Baseline && w.ToolRecall is not null)
+            var baseline = candidates.Where(w => w is { Baseline: true, ToolRecall: not null })
                 .OrderByDescending(o => o.ToolRecall).FirstOrDefault();
             var tiers = Enum.GetValues<AskJoobyModelMemoryTier>().Select(s => (int)s).ToList();
-            var cells = new List<RecommendationCell>();
 
-            foreach (var role in Enum.GetValues<ModelRole>())
-            {
-                foreach (var tier in tiers)
-                {
-                    cells.Add(Cell(candidates, baseline, role, tier, passRateBar));
-                }
-            }
-
-            return cells;
+            return
+            [
+                .. Enum.GetValues<ModelRole>()
+                    .SelectMany(role => tiers.Select(tier => Cell(candidates, baseline, role, tier, passRateBar)))
+            ];
         }
 
         private static RecommendationCell Cell(IReadOnlyList<BenchmarkCandidate> candidates,
@@ -65,19 +59,16 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 return false;
             }
 
-            switch (role)
+            return role switch
             {
-                case ModelRole.Validator:
-                    return candidate.Verdict.Validator;
-                case ModelRole.Utility:
-                    return candidate.Verdict.Utility;
-                default:
-                    return candidate.Verdict.MainChat && baseline?.ToolRecall is { } reference
-                                                       && candidate.ToolRecall is { } rate
-                                                       && string.Equals(candidate.CorpusHash, baseline.CorpusHash,
-                                                           StringComparison.Ordinal)
-                                                       && rate >= reference * passRateBar;
-            }
+                ModelRole.Validator => candidate.Verdict.Validator,
+                ModelRole.Utility => candidate.Verdict.Utility,
+                _ => candidate.Verdict.MainChat && baseline?.ToolRecall is { } reference
+                                                && candidate.ToolRecall is { } rate
+                                                && string.Equals(candidate.CorpusHash, baseline.CorpusHash,
+                                                    StringComparison.Ordinal)
+                                                && rate >= reference * passRateBar
+            };
         }
     }
 }

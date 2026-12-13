@@ -1505,8 +1505,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             mixed.ClassVoteShares[0][0].Should().BeApproximately(2.0 / 3.0, Tight);
             mixed.ClassVoteShares[0][1].Should().BeApproximately(1.0 / 3.0, Tight);
-            var near = 1.0 / 1.1 + 1.0 / 1.9;
-            var far = 1.0 / 2.1;
+            const double near = 1.0 / 1.1 + 1.0 / 1.9;
+            const double far = 1.0 / 2.1;
             mixed.ClassDistanceWeightedShares[0][0].Should().BeApproximately(near / (near + far), 1e-9);
             mixed.PredictedLabels[0].Should().Be(0);
         }
@@ -1535,7 +1535,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "DetectOutliersByNearestNeighbourDistance")]
         public void NearestNeighbourOutliersFlagOnlyTheIsolatedRow()
         {
-            var grid = Enumerable.Range(0, 20).Select(i => new[] { (double)(i % 5), i / 5 })
+            var grid = Enumerable.Range(0, 20).Select(i => new[] { i % 5, Math.Floor(i / 5d) })
                 .Concat([[100.0, 100.0]]).ToArray();
 
             var result = neighbours.DetectOutliersByNearestNeighbourDistance(grid, 3);
@@ -1586,8 +1586,9 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             result.FrequentItemsets.Should().NotContain(f => f.Items.Contains("eggs"));
 
-            var rule = result.Rules.Single(r => r.Antecedent.OrderBy(a => a).SequenceEqual(["diaper", "milk"])
-                                                && r.Consequent.SequenceEqual(new[] { "beer" }));
+            var rule = result.Rules.Single(r =>
+                r.Antecedent.OrderBy(a => a, StringComparer.CurrentCulture).SequenceEqual(["diaper", "milk"])
+                && r.Consequent.SequenceEqual(new[] { "beer" }));
 
             rule.Support.Should().BeApproximately(0.4, Tight);
             rule.Confidence.Should().BeApproximately(2.0 / 3.0, Tight);
@@ -2330,11 +2331,6 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             first.Perplexity.Should().BeLessThan(13.0);
             again.Coordinates.Select(c => c[0]).Should().Equal(first.Coordinates.Select(c => c[0]));
 
-            double Distance(double[] a, double[] b)
-            {
-                return Math.Sqrt(a.Zip(b, (x, y) => (x - y) * (x - y)).Sum());
-            }
-
             var within = 0.0;
             var between = 0.0;
             var withinCount = 0;
@@ -2360,6 +2356,13 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             }
 
             (within / withinCount).Should().BeLessThan(between / betweenCount);
+
+            return;
+
+            double Distance(double[] a, double[] b)
+            {
+                return Math.Sqrt(a.Zip(b, (x, y) => (x - y) * (x - y)).Sum());
+            }
         }
 
         [Fact]

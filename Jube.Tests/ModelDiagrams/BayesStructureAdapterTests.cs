@@ -47,11 +47,6 @@ namespace Jube.Test.ModelDiagrams
         {
             var n = parents.Length;
 
-            double[] Row()
-            {
-                return new double[n];
-            }
-
             return new JObject
             {
                 ["priors"] = new JArray(0.4, 0.6),
@@ -61,6 +56,11 @@ namespace Jube.Test.ModelDiagrams
                 ["variances"] = new JArray(new JArray(Row()), new JArray(Row())),
                 ["mutualInformation"] = new JArray(information.Select(r => new JArray(r)))
             }.ToString();
+
+            double[] Row()
+            {
+                return new double[n];
+            }
         }
 
         private static string KDependence(int[] order, int[][] parents)
@@ -252,9 +252,11 @@ namespace Jube.Test.ModelDiagrams
 
             var spec = Spec(model.ToString());
 
-            var stored = parents.SelectMany((ps, j) => ps.Select(p => "f" + p + ">f" + j)).OrderBy(x => x).ToArray();
+            var stored = parents.SelectMany((ps, j) => ps.Select(p => "f" + p + ">f" + j))
+                .OrderBy(x => x, StringComparer.Ordinal).ToArray();
 
-            spec.Edges.Where(e => e.From != "class").Select(e => e.From + ">" + e.To).OrderBy(x => x).Should()
+            spec.Edges.Where(e => e.From != "class").Select(e => e.From + ">" + e.To)
+                .OrderBy(x => x, StringComparer.Ordinal).Should()
                 .Equal(stored);
 
             spec.Options.Subtitle.Should().Contain("up to " + (int)model["k"]!);

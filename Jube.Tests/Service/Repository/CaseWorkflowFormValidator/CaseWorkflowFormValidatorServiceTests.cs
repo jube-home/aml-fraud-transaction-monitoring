@@ -63,7 +63,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             await using var dbContext = fx.GetDbContext();
 
             await dbContext.GetTable<Data.Poco.CaseWorkflowFormValidatorVersion>()
-                .Where(w => w.CaseWorkflowFormValidatorId != null && validatorIds.Contains(w.CaseWorkflowFormValidatorId.Value))
+                .Where(w => w.CaseWorkflowFormValidatorId != null &&
+                            validatorIds.Contains(w.CaseWorkflowFormValidatorId.Value))
                 .DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseWorkflowFormValidator>().Where(w => validatorIds.Contains(w.Id))
                 .DeleteAsync();
@@ -78,7 +79,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
         }
 
         private static Task<CaseWorkflowFormValidatorService> BuildServiceAsync(DbContext dbContext, string? userName)
@@ -158,6 +160,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => BuildServiceAsync(dbContext, null);
 
             (await act.Should().ThrowAsync<NotAuthenticatedException>()).Which.Code.Should().Be("NotAuthenticated");
@@ -254,13 +257,45 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var (form, _) = await CreateFormAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            (await CodesAsync(m => { m.KindId = 5; m.Argument1 = "(["; })).Should().Contain("PatternInvalid");
-            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "huh"; m.Argument2 = "amount"; })).Should().Contain("Argument1Relation");
-            (await CodesAsync(m => { m.KindId = 6; m.Argument1 = "eq"; m.Argument2 = "missing"; })).Should().Contain("OtherFieldNotInForm");
-            (await CodesAsync(m => { m.KindId = 4; m.Argument1 = "9"; m.Argument2 = "2"; })).Should().Contain("LengthOrder");
-            (await CodesAsync(m => { m.KindId = 2; m.Argument1 = null; m.Argument2 = "x"; })).Should().Contain("Argument1NotEmpty");
-            (await CodesAsync(m => { m.KindId = 7; m.Argument1 = "NoSuchList"; })).Should().Contain("ListNotFound");
-            (await CodesAsync(m => { m.KindId = 8; m.Argument1 = "NoSuchDictionary"; })).Should().Contain("DictionaryNotFound");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 5;
+                m.Argument1 = "([";
+            })).Should().Contain("PatternInvalid");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 6;
+                m.Argument1 = "huh";
+                m.Argument2 = "amount";
+            })).Should().Contain("Argument1Relation");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 6;
+                m.Argument1 = "eq";
+                m.Argument2 = "missing";
+            })).Should().Contain("OtherFieldNotInForm");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 4;
+                m.Argument1 = "9";
+                m.Argument2 = "2";
+            })).Should().Contain("LengthOrder");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 2;
+                m.Argument1 = null;
+                m.Argument2 = "x";
+            })).Should().Contain("Argument1NotEmpty");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 7;
+                m.Argument1 = "NoSuchList";
+            })).Should().Contain("ListNotFound");
+            (await CodesAsync(m =>
+            {
+                m.KindId = 8;
+                m.Argument1 = "NoSuchDictionary";
+            })).Should().Contain("DictionaryNotFound");
             (await CodesAsync(m => { m.KindId = 99; })).Should().Contain("KindIdInvalid");
 
             async Task<string[]> CodesAsync(Action<CaseWorkflowFormValidatorDto> shape)
@@ -271,8 +306,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
 
                 var act = () => service.InsertAsync(model);
 
-                return (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
-                    .Select(e => e.ErrorCode).ToArray();
+                return
+                [
+                    .. (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
+                    .Select(e => e.ErrorCode)
+                ];
             }
         }
 

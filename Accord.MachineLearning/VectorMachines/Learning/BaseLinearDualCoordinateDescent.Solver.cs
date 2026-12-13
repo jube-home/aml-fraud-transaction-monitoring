@@ -234,8 +234,6 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
             private bool UpdateCoordinate(int s)
             {
-                double PG;
-
                 var i = index[s];
                 var yi = y[i];
 
@@ -246,7 +244,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 var C = upper_bound[i];
                 G += alpha[i] * diag[i];
 
-                if (!TryComputeProjectedGradient(i, s, G, C, out PG))
+                if (!TryComputeProjectedGradient(i, s, G, C, out var PG))
                 {
                     return true;
                 }

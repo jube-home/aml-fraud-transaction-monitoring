@@ -128,7 +128,7 @@ Database.
 
 ### BacktestChartRendererTests
 
-`Jube.Test.Service.ExhaustiveCharts.BacktestChartRendererTests` — 5 tests. Category: Service.
+`Jube.Test.Service.ExhaustiveCharts.BacktestChartRendererTests` — 6 tests. Category: Service.
 
 | Test                                                               | Kind | Verifies                                                                        |
 |--------------------------------------------------------------------|------|---------------------------------------------------------------------------------|
@@ -137,6 +137,7 @@ Database.
 | `TheRatesAreComputedFromTheCountsAndOnlyTheFiredRateWithoutAClass` | Fact | The rates are computed from the counts and only the fired rate without a class. |
 | `TheTagsAreTheLargestFirstCappedAndEmptyIsRefused`                 | Fact | The tags are the largest first capped and empty is refused.                     |
 | `InconsistentFiguresAreRefusedAndHostileTagNamesAreEscaped`        | Fact | Inconsistent figures are refused and hostile tag names are escaped.             |
+| `ATagWithNoNameIsRefusedAsInconsistent`                            | Fact | A tag with no name is refused as inconsistent.                                  |
 
 ### ExhaustiveChartServiceTests
 

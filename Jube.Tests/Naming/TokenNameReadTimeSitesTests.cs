@@ -97,7 +97,7 @@ namespace Jube.Test.Naming
 
             for (var length = 1; length <= 4; length++)
             {
-                level = level.SelectMany(prefix => alphabet.Select(letter => prefix + letter)).ToList();
+                level = [.. level.SelectMany(prefix => alphabet.Select(letter => prefix + letter))];
                 strings.AddRange(level);
             }
 
@@ -122,7 +122,10 @@ namespace Jube.Test.Naming
         public void TheGraphRecallPlanNamesTheRequestFieldAsItAlwaysDidForAsciiNamesAndStoredTokens(string field)
         {
             var plan = GraphRecallPlan.Build(
-                [new EntityAnalysisModelGraphRecall { Id = 1, Name = "Account", RequestXPathName = field, Active = 1, Deleted = 0 }],
+                [
+                    new EntityAnalysisModelGraphRecall
+                        { Id = 1, Name = "Account", RequestXPathName = field, Active = 1, Deleted = 0 }
+                ],
                 3);
 
             plan.Entities.Single().Field.Should().Be(field.Replace(" ", "_"));
@@ -134,7 +137,9 @@ namespace Jube.Test.Naming
         public void TheSvirfdPlanNamesTheRequestFieldAsItAlwaysDidForAsciiNamesAndStoredTokens(string field)
         {
             var plan = SvirfdPlan.Build(
-                [new EntityAnalysisModelSvirfd { Id = 1, Name = "IP", RequestXPathName = field, Active = 1, Deleted = 0 }]);
+            [
+                new EntityAnalysisModelSvirfd { Id = 1, Name = "IP", RequestXPathName = field, Active = 1, Deleted = 0 }
+            ]);
 
             plan.Entities.Single().Field.Should().Be(field.Replace(" ", "_"));
         }
@@ -170,14 +175,15 @@ namespace Jube.Test.Naming
         }
 
         [Fact]
-        public void TheArchiveKeyIsTheEscapeAndWhatTheReplaceGaveForEveryShortAsciiStringOfLettersDigitsUnderscoresAndSpaces()
+        public void
+            TheArchiveKeyIsTheEscapeAndWhatTheReplaceGaveForEveryShortAsciiStringOfLettersDigitsUnderscoresAndSpaces()
         {
             var alphabet = new[] { "a", "Z", "_", "5", " " };
             var level = new List<string> { string.Empty };
 
             for (var length = 1; length <= 5; length++)
             {
-                level = level.SelectMany(prefix => alphabet.Select(letter => prefix + letter)).ToList();
+                level = [.. level.SelectMany(prefix => alphabet.Select(letter => prefix + letter))];
 
                 foreach (var text in level.Where(w => w.Trim() == w && !char.IsDigit(w[0])))
                 {
@@ -190,7 +196,7 @@ namespace Jube.Test.Naming
         [Fact]
         public void TheArchiveKeyOfAFixtureCaseIsTheEscapeOfIt()
         {
-            var path = System.IO.Path.Combine(Jube.Test.RuleParser.BuilderOperatorCatalogueSnapshotTests
+            var path = System.IO.Path.Combine(RuleParser.BuilderOperatorCatalogueSnapshotTests
                 .VueTestsDirectory(), "..", "..", "naming", "__tests__", "tokenNameFixture.json");
 
             var inputs = ((Newtonsoft.Json.Linq.JArray)Newtonsoft.Json.Linq.JObject

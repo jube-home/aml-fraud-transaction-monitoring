@@ -25,6 +25,7 @@ namespace Jube.Test.Schema.Recording
     [Collection("SchemaRecording")]
     public sealed class RecordedStatementParsingTests(SchemaRecordingFixture fx, ITestOutputHelper output)
     {
+        // ReSharper disable once CollectionNeverUpdated.Local
         private static readonly Dictionary<(long Version, int Ordinal), string> knownUnparseable = new();
 
         [Fact]

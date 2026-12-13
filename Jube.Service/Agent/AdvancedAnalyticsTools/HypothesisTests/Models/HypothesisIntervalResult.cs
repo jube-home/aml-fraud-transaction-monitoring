@@ -28,7 +28,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models
         public double ConfidenceLevel { get; set; }
         public double? AchievedConfidenceLevel { get; set; }
         public int SampleSize { get; set; }
-        public string[] Warnings { get; set; } = Array.Empty<string>();
+        public string[] Warnings { get; set; } = [];
         public string Interpretation { get; set; } = string.Empty;
     }
 }

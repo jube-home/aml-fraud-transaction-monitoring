@@ -16,7 +16,7 @@ namespace Jube.Service.Query.Parser
     internal static class ParseRateLimiter
     {
         private const int MaximumKeys = 10_000;
-        private static readonly object gate = new();
+        private static readonly Lock gate = new();
         private static readonly Dictionary<string, (DateTime Start, int Count)> windows = new();
 
         internal static bool TryAcquire(string key, int limit, TimeSpan window, DateTime now)

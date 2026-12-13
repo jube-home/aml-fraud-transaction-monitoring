@@ -213,25 +213,27 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
 
             return partialIndexNames.Contains(name)
                    && !indexes.Any(a => a.IndexName == name + LiveRowsIndexSuffix && a.IsValid
-                                        && !string.IsNullOrWhiteSpace(a.Predicate));
+                       && !string.IsNullOrWhiteSpace(a.Predicate));
         }
 
         internal List<ArchiveKeyFindingDto> Findings(IReadOnlyList<GetArchiveKeyTableStatisticsQueryDto> tables,
             IReadOnlyList<GetArchiveKeyIndexStatisticsQueryDto> indexes,
             IReadOnlyList<GetArchiveKeyReindexListQueryDto> fields, DateTime now)
         {
-            var findings = new List<ArchiveKeyFindingDto>();
-
-            findings.AddRange(indexes.Where(w => !w.IsValid).Select(index => Finding(
-                ArchiveKeyFindingCodes.IndexInvalid, ArchiveKeyFindingSeverity.ActionRequired, index.IndexName,
-                ArchiveKeyStatisticsResources.FindingIndexInvalid,
-                ArchiveKeyStatisticsResources.FindingIndexInvalidMeaning,
-                ArchiveKeyStatisticsResources.FindingIndexInvalidAction, index.IndexName)));
+            List<ArchiveKeyFindingDto> findings =
+            [
+                .. indexes.Where(w => !w.IsValid).Select(index => Finding(
+                    ArchiveKeyFindingCodes.IndexInvalid, ArchiveKeyFindingSeverity.ActionRequired, index.IndexName,
+                    ArchiveKeyStatisticsResources.FindingIndexInvalid,
+                    ArchiveKeyStatisticsResources.FindingIndexInvalidMeaning,
+                    ArchiveKeyStatisticsResources.FindingIndexInvalidAction, index.IndexName))
+            ];
 
             if (!indexes.Any(a => a is { IndexName: UniqueIndexName, IsValid: true }))
             {
                 findings.Add(Finding(ArchiveKeyFindingCodes.UniqueIndexAbsent, ArchiveKeyFindingSeverity.ActionRequired,
-                    UniqueIndexName, ArchiveKeyStatisticsResources.FindingUniqueIndexAbsent, ArchiveKeyStatisticsResources.FindingUniqueIndexAbsentMeaning,
+                    UniqueIndexName, ArchiveKeyStatisticsResources.FindingUniqueIndexAbsent,
+                    ArchiveKeyStatisticsResources.FindingUniqueIndexAbsentMeaning,
                     ArchiveKeyStatisticsResources.FindingUniqueIndexAbsentAction));
             }
 
@@ -265,17 +267,19 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
                 if (stale)
                 {
                     findings.Add(Finding(ArchiveKeyFindingCodes.StatisticsStale, ArchiveKeyFindingSeverity.Advisory,
-                        table.TableName, ArchiveKeyStatisticsResources.FindingStatisticsStale, ArchiveKeyStatisticsResources.FindingStatisticsStaleMeaning,
+                        table.TableName, ArchiveKeyStatisticsResources.FindingStatisticsStale,
+                        ArchiveKeyStatisticsResources.FindingStatisticsStaleMeaning,
                         ArchiveKeyStatisticsResources.FindingStatisticsStaleAction, table.TableName));
                 }
 
                 var tuples = table.LiveTuples + table.DeadTuples;
 
                 if (table.DeadTuples > DeadTupleMinimum && tuples > 0
-                                                         && table.DeadTuples / (double)tuples > DeadTupleRatioLimit)
+                                                        && table.DeadTuples / (double)tuples > DeadTupleRatioLimit)
                 {
                     findings.Add(Finding(ArchiveKeyFindingCodes.DeadTuplesHigh, ArchiveKeyFindingSeverity.Advisory,
-                        table.TableName, ArchiveKeyStatisticsResources.FindingDeadTuplesHigh, ArchiveKeyStatisticsResources.FindingDeadTuplesHighMeaning,
+                        table.TableName, ArchiveKeyStatisticsResources.FindingDeadTuplesHigh,
+                        ArchiveKeyStatisticsResources.FindingDeadTuplesHighMeaning,
                         ArchiveKeyStatisticsResources.FindingDeadTuplesHighAction, table.TableName));
                 }
             }
@@ -285,7 +289,8 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
             if (failed > 0)
             {
                 findings.Add(Finding(ArchiveKeyFindingCodes.FieldsFailed, ArchiveKeyFindingSeverity.ActionRequired,
-                    string.Empty, ArchiveKeyStatisticsResources.FindingFieldsFailed, ArchiveKeyStatisticsResources.FindingFieldsFailedMeaning,
+                    string.Empty, ArchiveKeyStatisticsResources.FindingFieldsFailed,
+                    ArchiveKeyStatisticsResources.FindingFieldsFailedMeaning,
                     ArchiveKeyStatisticsResources.FindingFieldsFailedAction, failed));
             }
 
@@ -296,8 +301,10 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
 
             if (waiting > 0)
             {
-                findings.Add(Finding(ArchiveKeyFindingCodes.FieldsAwaitingSynchronisation, ArchiveKeyFindingSeverity.Advisory,
-                    string.Empty, ArchiveKeyStatisticsResources.FindingFieldsAwaiting, ArchiveKeyStatisticsResources.FindingFieldsAwaitingMeaning,
+                findings.Add(Finding(ArchiveKeyFindingCodes.FieldsAwaitingSynchronisation,
+                    ArchiveKeyFindingSeverity.Advisory,
+                    string.Empty, ArchiveKeyStatisticsResources.FindingFieldsAwaiting,
+                    ArchiveKeyStatisticsResources.FindingFieldsAwaitingMeaning,
                     ArchiveKeyStatisticsResources.FindingFieldsAwaitingAction, waiting,
                     AwaitingSynchronisationMinutes));
             }

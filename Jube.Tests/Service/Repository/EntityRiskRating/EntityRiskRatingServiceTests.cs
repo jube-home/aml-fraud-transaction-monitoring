@@ -68,7 +68,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
         private async Task<EntityRiskRatingDto> SetApprovedAsync(DbContext dbContext, EntityRiskRatingDto rating)
         {
             var request = await (await BuildAsync(dbContext, Proposer)).SetAsync(rating);
-            await (await BuildAsync(dbContext, User)).ApproveAsync(new EntityRiskRatingDecisionDto { Guid = request.Guid });
+            await (await BuildAsync(dbContext, User)).ApproveAsync(new EntityRiskRatingDecisionDto
+                { Guid = request.Guid });
 
             return (await (await BuildAsync(dbContext, User)).GetAsync(rating.KeyName, rating.KeyValue)).Current!;
         }
@@ -104,9 +105,12 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
                      {
                          Rating("A1", 0), Rating("A1", 4), Rating("A1", 2, null), Rating("A1", 2, "  "),
                          Rating("", 2), Rating("A1", 2, new string('x', 501)),
-                         new EntityRiskRatingDto { KeyName = new string('k', 129), KeyValue = "A1", TierId = 1, Reason = "r" },
-                         new EntityRiskRatingDto { KeyName = name, KeyValue = new string('v', 257), TierId = 1, Reason = "r" },
-                         new EntityRiskRatingDto { KeyName = name, KeyValue = "A1", TierId = 1, Reason = "r", Score = double.NaN }
+                         new EntityRiskRatingDto
+                             { KeyName = new string('k', 129), KeyValue = "A1", TierId = 1, Reason = "r" },
+                         new EntityRiskRatingDto
+                             { KeyName = name, KeyValue = new string('v', 257), TierId = 1, Reason = "r" },
+                         new EntityRiskRatingDto
+                             { KeyName = name, KeyValue = "A1", TierId = 1, Reason = "r", Score = double.NaN }
                      })
             {
                 await ((Func<Task>)(() => service.SetAsync(bad))).Should().ThrowAsync<DtoValidationException>();
@@ -121,7 +125,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
                 .Be(((int)EntityRiskRequestState.Pending, Proposer, 0));
             (await (await BuildAsync(dbContext, User)).GetAsync(name, "A2")).Current.Should().BeNull();
 
-            await (await BuildAsync(dbContext, User)).ApproveAsync(new EntityRiskRatingDecisionDto { Guid = proposed.Guid });
+            await (await BuildAsync(dbContext, User)).ApproveAsync(new EntityRiskRatingDecisionDto
+                { Guid = proposed.Guid });
             var stored = (await service.GetAsync(name, "A2")).Current!;
             (stored.Version, stored.SourceId, stored.CreatedUser).Should().Be((1, 2, Proposer));
         }
@@ -152,9 +157,9 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             var service = await BuildAsync(dbContext, User);
 
             await ((Func<Task>)(() => service.ImportAsync(new EntityRiskRatingImportDto
-                {
-                    Ratings = Enumerable.Range(0, 501).Select(i => Rating("X" + i, 1, null)).ToList()
-                }))).Should().ThrowAsync<DtoValidationException>();
+            {
+                Ratings = [.. Enumerable.Range(0, 501).Select(i => Rating("X" + i, 1, null))]
+            }))).Should().ThrowAsync<DtoValidationException>();
         }
 
         [Fact]
@@ -184,7 +189,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             await ((Func<Task>)(() => without.GetAsync(name, "T1"))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.ListDueAsync())).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.SetAsync(Rating("T1", 1)))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => without.ImportAsync(new EntityRiskRatingImportDto()))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => without.ImportAsync(new EntityRiskRatingImportDto()))).Should()
+                .ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             (await other.GetAsync(name, "T1")).Current.Should().BeNull();
@@ -196,7 +202,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
         public async Task TheReviewJobNotifiesWorkflowHoldersOncePerDayWhenRatingsAreDueAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await SetApprovedAsync(dbContext, Rating("J1", 2, "r", new DateTime(2099, 12, 30, 0, 0, 0, DateTimeKind.Utc)));
+            await SetApprovedAsync(dbContext,
+                Rating("J1", 2, "r", new DateTime(2099, 12, 30, 0, 0, 0, DateTimeKind.Utc)));
             var now = new DateTime(2099, 12, 31, 8, 0, 0, DateTimeKind.Utc);
 
             await EntityRiskReviewJob.RunOnceAsync(dbContext, now);
@@ -223,7 +230,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             (await approver.GetAsync(name, "F1")).Current.Should().BeNull();
             (await approver.ListPendingAsync()).Should().Contain(r => r.Guid == request.Guid);
 
-            var approved = await approver.ApproveAsync(new EntityRiskRatingDecisionDto { Guid = request.Guid, Note = "ok" });
+            var approved = await approver.ApproveAsync(new EntityRiskRatingDecisionDto
+                { Guid = request.Guid, Note = "ok" });
             (approved.StateId, approved.DecidedUser, approved.ResultingVersion).Should()
                 .Be(((int)EntityRiskRequestState.Approved, User, 1));
             (await approver.GetAsync(name, "F1")).Current!.TierId.Should().Be(3);
@@ -239,7 +247,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
 
             await ((Func<Task>)(() => approver.ApproveAsync(new EntityRiskRatingDecisionDto { Guid = own.Guid })))
                 .Should().ThrowAsync<ConflictException>();
-            await ((Func<Task>)(() => approver.RejectAsync(new EntityRiskRatingDecisionDto { Guid = own.Guid, Note = "n" })))
+            await ((Func<Task>)(() =>
+                    approver.RejectAsync(new EntityRiskRatingDecisionDto { Guid = own.Guid, Note = "n" })))
                 .Should().ThrowAsync<ConflictException>();
 
             var proposer = await BuildAsync(dbContext, Proposer);
@@ -264,7 +273,8 @@ namespace Jube.Test.Service.Repository.EntityRiskRating
             await ((Func<Task>)(() => approver.RetractAsync(request.Guid)))
                 .Should().ThrowAsync<ConflictException>();
 
-            var rejected = await approver.RejectAsync(new EntityRiskRatingDecisionDto { Guid = request.Guid, Note = "no" });
+            var rejected = await approver.RejectAsync(new EntityRiskRatingDecisionDto
+                { Guid = request.Guid, Note = "no" });
             rejected.StateId.Should().Be((int)EntityRiskRequestState.Rejected);
             (await approver.GetAsync(name, "F3")).Current.Should().BeNull();
 

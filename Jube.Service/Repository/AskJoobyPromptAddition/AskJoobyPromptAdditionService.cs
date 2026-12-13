@@ -114,13 +114,15 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
                 .ConfigureAwait(false);
 
             return new AskJoobyPromptAdditionService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, screen ?? (content => AskJoobyInjectionGuard.FindInToolContentAsync(content)), log,
+                permissionValidation, screen ?? (content => AskJoobyInjectionGuard.FindInToolContentAsync(content)),
+                log,
                 auditLog, serviceChangeBus, strings);
         }
 
         public async Task<AskJoobyPromptAdditionListDto> ListAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobyPromptAddition", "List", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobyPromptAddition", "List", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -154,9 +156,11 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
             }
         }
 
-        public async Task<AskJoobyPromptAdditionViewDto> CreateAdditionAsync(AskJoobyPromptAdditionChangeDto? request, CancellationToken token = default)
+        public async Task<AskJoobyPromptAdditionViewDto> CreateAdditionAsync(AskJoobyPromptAdditionChangeDto? request,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobyPromptAddition", "Create", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobyPromptAddition", "Create", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -166,8 +170,10 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
 
                 var content = await ValidateContentAsync(null, request, token).ConfigureAwait(false);
 
-                var (outcome, guid) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName).UpsertAsync(null, content.Scope, content.Body, content.Description, content.Active, Note(request?.ChangeNote),
-                    AskJoobyPromptAdditionAction.Set, null, null, token).ConfigureAwait(false);
+                var (outcome, guid) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
+                    .UpsertAsync(null, content.Scope, content.Body, content.Description, content.Active,
+                        Note(request?.ChangeNote),
+                        AskJoobyPromptAdditionAction.Set, null, null, token).ConfigureAwait(false);
 
                 return await FinishAsync(guid, outcome, token).ConfigureAwait(false);
             }
@@ -204,9 +210,11 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
             }
         }
 
-        public async Task<AskJoobyPromptAdditionViewDto> UpdateAsync(Guid guid, AskJoobyPromptAdditionChangeDto? request, CancellationToken token = default)
+        public async Task<AskJoobyPromptAdditionViewDto> UpdateAsync(Guid guid,
+            AskJoobyPromptAdditionChangeDto? request, CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobyPromptAddition", "Update", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobyPromptAddition", "Update", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -216,8 +224,10 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
 
                 var content = await ValidateContentAsync(guid, request, token).ConfigureAwait(false);
 
-                var (outcome, _) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName).UpsertAsync(guid, content.Scope, content.Body, content.Description, content.Active, Note(request?.ChangeNote),
-                    AskJoobyPromptAdditionAction.Set, null, request?.ExpectedVersion, token).ConfigureAwait(false);
+                var (outcome, _) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
+                    .UpsertAsync(guid, content.Scope, content.Body, content.Description, content.Active,
+                        Note(request?.ChangeNote),
+                        AskJoobyPromptAdditionAction.Set, null, request?.ExpectedVersion, token).ConfigureAwait(false);
 
                 return await FinishAsync(guid, outcome, token).ConfigureAwait(false);
             }
@@ -257,7 +267,8 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
         public async Task DeleteAsync(Guid guid, AskJoobyPromptAdditionRemoveDto? request,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobyPromptAddition", "Delete", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobyPromptAddition", "Delete", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -266,8 +277,9 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
                     AskJoobyPromptAdditionResources.WritePermissionDenied);
 
 
-                var outcome = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName).DeleteAsync(guid,
-                    Note(request?.ChangeNote), request?.ExpectedVersion, token).ConfigureAwait(false);
+                var outcome = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
+                    .DeleteAsync(guid,
+                        Note(request?.ChangeNote), request?.ExpectedVersion, token).ConfigureAwait(false);
 
                 Throw(outcome);
             }
@@ -304,9 +316,11 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
             }
         }
 
-        public async Task<AskJoobyPromptAdditionViewDto> RevertAsync(Guid guid, AskJoobyPromptAdditionRevertDto? request, CancellationToken token = default)
+        public async Task<AskJoobyPromptAdditionViewDto> RevertAsync(Guid guid,
+            AskJoobyPromptAdditionRevertDto? request, CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobyPromptAddition", "Revert", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobyPromptAddition", "Revert", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -316,14 +330,15 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
 
                 if (request is null)
                 {
-                    throw Invalid("AskJoobyPromptAddition.Revert", nameof(request), AskJoobyPromptAdditionResources.VersionRequired,
+                    throw Invalid("AskJoobyPromptAddition.Revert", nameof(request),
+                        AskJoobyPromptAdditionResources.VersionRequired,
                         "VersionRequired");
                 }
 
 
                 var source = await new AskJoobyPromptAdditionVersionRepository(dbContext, tenantRegistryId)
-                    .GetByGuidVersionAsync(guid, request.Version, token).ConfigureAwait(false)
-                    ?? throw new NotFoundException(strings[AskJoobyPromptAdditionResources.VersionNotFound]);
+                                 .GetByGuidVersionAsync(guid, request.Version, token).ConfigureAwait(false)
+                             ?? throw new NotFoundException(strings[AskJoobyPromptAdditionResources.VersionNotFound]);
 
                 if (source.Body is null || source.ActionId == (short)AskJoobyPromptAdditionAction.Delete)
                 {
@@ -339,8 +354,10 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
                     Active = source.Active
                 }, token).ConfigureAwait(false);
 
-                var (outcome, _) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName).UpsertAsync(guid, content.Scope, content.Body, content.Description, content.Active, Note(request.ChangeNote),
-                    AskJoobyPromptAdditionAction.Revert, source.Version, request.ExpectedVersion, token)
+                var (outcome, _) = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
+                    .UpsertAsync(guid, content.Scope, content.Body, content.Description, content.Active,
+                        Note(request.ChangeNote),
+                        AskJoobyPromptAdditionAction.Revert, source.Version, request.ExpectedVersion, token)
                     .ConfigureAwait(false);
 
                 return await FinishAsync(guid, outcome, token).ConfigureAwait(false);
@@ -378,9 +395,11 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
             }
         }
 
-        public async Task<List<AskJoobyPromptAdditionVersionDto>> VersionsAsync(Guid guid, CancellationToken token = default)
+        public async Task<List<AskJoobyPromptAdditionVersionDto>> VersionsAsync(Guid guid,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("AskJoobyPromptAddition", "Versions", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("AskJoobyPromptAddition", "Versions", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -425,7 +444,8 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
 
             return trimmed.Length > MaximumNoteCharacters
                 ? throw Invalid("AskJoobyPromptAddition.Note", nameof(AskJoobyPromptAdditionChangeDto.ChangeNote),
-                    AskJoobyPromptAdditionResources.ChangeNoteMaxLength, "ChangeNoteMaximumLength", MaximumNoteCharacters)
+                    AskJoobyPromptAdditionResources.ChangeNoteMaxLength, "ChangeNoteMaximumLength",
+                    MaximumNoteCharacters)
                 : trimmed;
         }
 
@@ -437,6 +457,9 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
                     throw new ConflictException(strings[AskJoobyPromptAdditionResources.ChangedBySomeoneElse]);
                 case AskJoobyPromptAdditionWriteOutcome.NotFound:
                     throw new NotFoundException(strings[AskJoobyPromptAdditionResources.AdditionNotFound]);
+                case AskJoobyPromptAdditionWriteOutcome.Written:
+                default:
+                    break;
             }
         }
 
@@ -477,7 +500,8 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
         {
             if (request is null)
             {
-                throw Invalid("AskJoobyPromptAddition.Validate", nameof(request), AskJoobyPromptAdditionResources.AdditionRequired,
+                throw Invalid("AskJoobyPromptAddition.Validate", nameof(request),
+                    AskJoobyPromptAdditionResources.AdditionRequired,
                     "AdditionRequired");
             }
 
@@ -528,7 +552,8 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
                 await EnsureWithinBudgetAsync(guid, body, token).ConfigureAwait(false);
             }
 
-            return new AskJoobyPromptAdditionContent(scope, body, description.Length == 0 ? null : description, request.Active);
+            return new AskJoobyPromptAdditionContent(scope, body, description.Length == 0 ? null : description,
+                request.Active);
         }
 
         private async Task EnsureWithinBudgetAsync(Guid? guid, string body, CancellationToken token)
@@ -558,15 +583,16 @@ namespace Jube.Service.Repository.AskJoobyPromptAddition
             Throw(outcome);
 
             var row = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
-                .GetByGuidAsync(guid, token).ConfigureAwait(false)
-                ?? throw new NotFoundException(strings[AskJoobyPromptAdditionResources.AdditionNotFound]);
+                          .GetByGuidAsync(guid, token).ConfigureAwait(false)
+                      ?? throw new NotFoundException(strings[AskJoobyPromptAdditionResources.AdditionNotFound]);
 
             return AskJoobyPromptAdditionMapper.ToViewDto(row);
         }
 
         private async Task<AskJoobyPromptAdditionListDto> BuildAsync(CancellationToken token)
         {
-            var rows = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName).GetOrderByIdAsync(token)
+            var rows = await new AskJoobyPromptAdditionRepository(dbContext, tenantRegistryId, userName)
+                .GetOrderByIdAsync(token)
                 .ConfigureAwait(false);
 
             var active = rows.Where(w => w.Active).ToList();

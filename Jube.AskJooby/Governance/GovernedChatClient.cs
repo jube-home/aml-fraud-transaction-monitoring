@@ -74,7 +74,7 @@ namespace Jube.AskJooby.Governance
                 if (Interlocked.CompareExchange(ref wrapUpAnnounced, 1, 0) == 0)
                 {
                     await AnnounceAsync(
-                        $"Wrapping up: {TurnGovernorMessages.Describe(reason)} has been reached.")
+                            $"Wrapping up: {TurnGovernorMessages.Describe(reason)} has been reached.")
                         .ConfigureAwait(false);
                 }
 
@@ -82,19 +82,19 @@ namespace Jube.AskJooby.Governance
                     stripped);
             }
 
-            if (governor.TryClaimSoftSteer(out var steer))
+            if (!governor.TryClaimSoftSteer(out var steer))
             {
-                await AnnounceAsync("Nudged to answer with what it has.").ConfigureAwait(false);
-
-                await governor.EmitAsync(DriftEventKind.SoftSteer, JsonSerializer.Serialize(new
-                {
-                    reason = governor.LastSoftReason?.ToString()
-                })).ConfigureAwait(false);
-
-                return (messages.Append(new ChatMessage(ChatRole.User, steer)), options);
+                return (messages, options);
             }
 
-            return (messages, options);
+            await AnnounceAsync("Nudged to answer with what it has.").ConfigureAwait(false);
+
+            await governor.EmitAsync(DriftEventKind.SoftSteer, JsonSerializer.Serialize(new
+            {
+                reason = governor.LastSoftReason?.ToString()
+            })).ConfigureAwait(false);
+
+            return (messages.Append(new ChatMessage(ChatRole.User, steer)), options);
         }
 
         private async Task AnnounceHealthAsync()

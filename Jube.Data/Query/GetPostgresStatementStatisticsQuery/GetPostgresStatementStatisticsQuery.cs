@@ -65,7 +65,8 @@ namespace Jube.Data.Query.GetPostgresStatementStatisticsQuery
             return await action(connection).ConfigureAwait(false);
         }
 
-        private async Task<List<PostgresStatementStatisticRow>> GetStatementStatisticsCoreAsync(NpgsqlConnection connection,
+        private static async Task<List<PostgresStatementStatisticRow>> GetStatementStatisticsCoreAsync(
+            NpgsqlConnection connection,
             CancellationToken token)
         {
             var results = new List<PostgresStatementStatisticRow>();

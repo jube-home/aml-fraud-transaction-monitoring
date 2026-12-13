@@ -28,12 +28,9 @@ namespace Jube.Schema.Diagrams
             var assigned = new Dictionary<string, string>(StringComparer.Ordinal);
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var name in names)
+            foreach (var name in names.Where(n => MermaidIdentifiers.Entity(n) == n && taken.Add(n)))
             {
-                if (MermaidIdentifiers.Entity(name) == name && taken.Add(name))
-                {
-                    assigned[name] = name;
-                }
+                assigned[name] = name;
             }
 
             foreach (var name in names.Where(n => !assigned.ContainsKey(n)))

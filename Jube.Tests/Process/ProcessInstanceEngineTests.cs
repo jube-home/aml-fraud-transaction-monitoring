@@ -122,7 +122,8 @@ namespace Jube.Test.Process
 
             inspected.IsAccepted.Should().BeTrue();
             await engine.DeployAsync(inspected.Definition!);
-            await SeedApprovedAsync(tenant, "contract", System.Text.Encoding.UTF8.GetString(inspected.Definition!.Content));
+            await SeedApprovedAsync(tenant, "contract",
+                System.Text.Encoding.UTF8.GetString(inspected.Definition!.Content));
 
             var service = await ProcessInstanceService.CreateAsync(fx.GetDbContext(), starter, TestLog.NoOp,
                 localizers, new NullServiceChangeBus(), engine, mapper);
@@ -131,7 +132,7 @@ namespace Jube.Test.Process
             {
                 DefinitionKey = "contract",
                 BusinessKey = "case-" + Guid.NewGuid().ToString("N")[..8],
-                Variables = new() { ["amount"] = "250" }
+                Variables = new Dictionary<string, string> { ["amount"] = "250" }
             });
 
             var detail = await service.GetAsync(started.InstanceId);
@@ -144,7 +145,7 @@ namespace Jube.Test.Process
             detail.Incidents.Should().BeEmpty();
 
             var task = (await tasks.FetchAndLockAsync(new ExternalTaskFetchRequest("w", 5, TimeSpan.FromSeconds(1),
-                [new ExternalTaskTopic(Topic, TimeSpan.FromSeconds(30), [engineTenant], null)])))
+                    [new ExternalTaskTopic(Topic, TimeSpan.FromSeconds(30), [engineTenant], null)])))
                 .Single(t => t.BusinessKey == started.BusinessKey);
 
             task.Variables.Should().ContainKey("jubeInitiator");

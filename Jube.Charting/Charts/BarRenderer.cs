@@ -356,25 +356,34 @@ namespace Jube.Charting.Charts
 
                     canvas.CloseMark();
 
-                    if (spec.ShowValues && stacked && si == count - 1 && !horizontal && !percent)
+                    if (!spec.ShowValues)
                     {
-                        var total = series.Sum(x => double.IsFinite(x.Values[i]) ? x.Values[i] : 0);
-
-                        canvas.Text(start + sub / 2, Math.Min(a, b) - 6,
-                            format is null ? NumberFormat.Value(total) : format(total), "lbl ctr");
+                        continue;
                     }
-                    else if (spec.ShowValues && !stacked && canvas.Interactive)
-                    {
-                        var label = format is null ? NumberFormat.Value(v) : format(v);
 
-                        if (horizontal)
-                        {
-                            canvas.Text(v >= 0 ? anchor + 6 : value.Map(0) + 6, start + sub / 2, label, "lbl mid");
-                        }
-                        else if (TextMetrics.Width(label, 11) <= Math.Max(sub + gap * 2, 26))
-                        {
-                            canvas.Text(start + sub / 2, anchor + (v >= 0 ? -6 : 14), label, "lbl ctr");
-                        }
+                    switch (stacked)
+                    {
+                        case true when si == count - 1 && !horizontal && !percent:
+                            var total = series.Sum(x => double.IsFinite(x.Values[i]) ? x.Values[i] : 0);
+
+                            canvas.Text(start + sub / 2, Math.Min(a, b) - 6,
+                                format is null ? NumberFormat.Value(total) : format(total), "lbl ctr");
+
+                            break;
+                        case false when canvas.Interactive:
+                            var label = format is null ? NumberFormat.Value(v) : format(v);
+
+                            if (horizontal)
+                            {
+                                canvas.Text(v >= 0 ? anchor + 6 : value.Map(0) + 6, start + sub / 2, label,
+                                    "lbl mid");
+                            }
+                            else if (TextMetrics.Width(label, 11) <= Math.Max(sub + gap * 2, 26))
+                            {
+                                canvas.Text(start + sub / 2, anchor + (v >= 0 ? -6 : 14), label, "lbl ctr");
+                            }
+
+                            break;
                     }
                 }
 
@@ -412,46 +421,42 @@ namespace Jube.Charting.Charts
 
             if (!horizontal)
             {
-                var x0 = start;
                 var x1 = start + size;
-                var top = lo;
-                var bottom = hi;
 
                 if (r <= 0)
                 {
-                    return p.Move(x0, top).Line(x1, top).Line(x1, bottom).Line(x0, bottom).Close().ToString();
+                    return p.Move(start, lo).Line(x1, lo).Line(x1, hi).Line(start, hi).Close().ToString();
                 }
 
                 if (positive)
                 {
-                    p.Move(x0, bottom).Line(x0, top + r).Arc(r, false, true, x0 + r, top).Line(x1 - r, top)
-                        .Arc(r, false, true, x1, top + r).Line(x1, bottom).Close();
+                    p.Move(start, hi).Line(start, lo + r).Arc(r, false, true, start + r, lo).Line(x1 - r, lo)
+                        .Arc(r, false, true, x1, lo + r).Line(x1, hi).Close();
                 }
                 else
                 {
-                    p.Move(x0, top).Line(x1, top).Line(x1, bottom - r).Arc(r, false, true, x1 - r, bottom)
-                        .Line(x0 + r, bottom).Arc(r, false, true, x0, bottom - r).Close();
+                    p.Move(start, lo).Line(x1, lo).Line(x1, hi - r).Arc(r, false, true, x1 - r, hi)
+                        .Line(start + r, hi).Arc(r, false, true, start, hi - r).Close();
                 }
 
                 return p.ToString();
             }
 
-            var y0 = start;
             var y1 = start + size;
 
             if (r <= 0)
             {
-                return p.Move(lo, y0).Line(hi, y0).Line(hi, y1).Line(lo, y1).Close().ToString();
+                return p.Move(lo, start).Line(hi, start).Line(hi, y1).Line(lo, y1).Close().ToString();
             }
 
             if (positive)
             {
-                p.Move(lo, y0).Line(hi - r, y0).Arc(r, false, true, hi, y0 + r).Line(hi, y1 - r)
+                p.Move(lo, start).Line(hi - r, start).Arc(r, false, true, hi, start + r).Line(hi, y1 - r)
                     .Arc(r, false, true, hi - r, y1).Line(lo, y1).Close();
             }
             else
             {
-                p.Move(hi, y0).Line(lo + r, y0).Arc(r, false, false, lo, y0 + r).Line(lo, y1 - r)
+                p.Move(hi, start).Line(lo + r, start).Arc(r, false, false, lo, start + r).Line(lo, y1 - r)
                     .Arc(r, false, false, lo + r, y1).Line(hi, y1).Close();
             }
 

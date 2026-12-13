@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using FluentAssertions;
@@ -25,9 +24,7 @@ namespace Jube.Test.Convention
     {
         private static bool IsCategory(CustomAttributeData data)
         {
-            return data.AttributeType.Name == "TraitAttribute"
-                   && data.ConstructorArguments.Count == 2
-                   && Equals(data.ConstructorArguments[0].Value, "Category");
+            return data is { AttributeType.Name: "TraitAttribute", ConstructorArguments: [{ Value: "Category" }, _] };
         }
 
         private static bool CarriesCategory(Type type)
@@ -62,25 +59,14 @@ namespace Jube.Test.Convention
         [Fact]
         public void EveryTestClassCarriesACategoryTraitSoTheContinuousIntegrationFilterRunsIt()
         {
-            var offenders = new List<string>();
-
-            foreach (var type in typeof(TestClassCategoryConventionTests).Assembly.GetTypes()
-                         .Where(w => w is { IsClass: true, IsAbstract: false }))
-            {
-                var tests = type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(IsTest).ToList();
-
-                if (tests.Count == 0 || CarriesCategory(type))
-                {
-                    continue;
-                }
-
-                if (tests.All(a => a.GetCustomAttributesData().Any(IsCategory)))
-                {
-                    continue;
-                }
-
-                offenders.Add(type.FullName ?? type.Name);
-            }
+            var offenders = typeof(TestClassCategoryConventionTests).Assembly.GetTypes()
+                .Where(w => w is { IsClass: true, IsAbstract: false })
+                .Select(type => (Type: type,
+                    Tests: type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(IsTest).ToList()))
+                .Where(w => w.Tests.Count != 0 && !CarriesCategory(w.Type))
+                .Where(w => !w.Tests.All(a => a.GetCustomAttributesData().Any(IsCategory)))
+                .Select(w => w.Type.FullName ?? w.Type.Name)
+                .ToList();
 
             offenders.Should().BeEmpty(
                 "a test class with no Category trait is matched by no workflow filter and never runs in any gate; "

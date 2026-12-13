@@ -195,12 +195,7 @@ namespace Accord.Math
         [Obsolete("Please use the functions in the Elementwise class instead.")]
         public static double[,] ElementwiseDivide(double[,] a, double[] b, int dimension = 0, bool inPlace = false)
         {
-            if (inPlace)
-            {
-                return a.Divide(b, dimension, a);
-            }
-
-            return a.Divide(b, dimension);
+            return inPlace ? a.Divide(b, dimension, a) : a.Divide(b, dimension);
         }
 
         /// <summary>

@@ -45,7 +45,6 @@ using Xunit;
 using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelper;
 using RequestRow = Jube.Data.Poco.CaseDecisionRequest;
 
-
 namespace Jube.Test.Process
 {
     public abstract class GovernedDecisionTestBase(DatabaseFixture fx) : IAsyncLifetime
@@ -117,7 +116,8 @@ namespace Jube.Test.Process
             var workflowGuids = await dbContext.CaseWorkflow.Where(w => workflowIds.Contains(w.Id))
                 .Select(s => s.Guid).ToListAsync();
 
-            await dbContext.CaseWorkflowStatusRole.Where(w => statusGuids.Contains(w.CaseWorkflowStatusGuid)).DeleteAsync();
+            await dbContext.CaseWorkflowStatusRole.Where(w => statusGuids.Contains(w.CaseWorkflowStatusGuid))
+                .DeleteAsync();
             await dbContext.CaseWorkflowRole.Where(w => workflowGuids.Contains(w.CaseWorkflowGuid)).DeleteAsync();
             await dbContext.CaseWorkflowStatus.Where(w => statusIds.Contains(w.Id)).DeleteAsync();
             await dbContext.CaseWorkflow.Where(w => workflowIds.Contains(w.Id)).DeleteAsync();
@@ -161,7 +161,7 @@ namespace Jube.Test.Process
                 world.CaseId.ToString(), new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, null,
                 variables);
 
-            var executor = new DecisionStepExecutor(() => fx.GetDbContext(),
+            var executor = new DecisionStepExecutor(fx.GetDbContext,
                 new ServiceAgentServiceProvider(TestLog.NoOp, localizers, new NullServiceChangeBus(), null,
                     TestDynamicEnvironment.Create(new Dictionary<string, string>
                     {
@@ -227,7 +227,8 @@ namespace Jube.Test.Process
         {
             return CaseService.CreateAsync(Track(fx.GetApplicationDbContext()), user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(),
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = fx.ConnectionString }),
                 jsonSerializationHelper, TestLog.NoOp);
         }
 
@@ -436,7 +437,8 @@ namespace Jube.Test.Process
 
             caseIds.Add(caseId);
 
-            var world = new GovernedDecisionWorld(tenantId, caseId, workflowGuid, statusGuid, requester.User, approver.User,
+            var world = new GovernedDecisionWorld(tenantId, caseId, workflowGuid, statusGuid, requester.User,
+                approver.User,
                 admin.User, none.User, modelId, workflowId);
 
             await SeedProcessAsync(tenantId, ProcessKey, [ProcessTopicCatalogue.DecisionApply]);

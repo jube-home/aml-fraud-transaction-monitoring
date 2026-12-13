@@ -80,11 +80,13 @@ namespace Jube.Test.Convention
 
         private static List<string> Offenders(Regex pattern)
         {
-            return ProductionSources()
-                .Where(path => pattern.IsMatch(File.ReadAllText(path)))
-                .Select(path => Path.GetRelativePath(PenTestPaths.RepositoryRoot, path))
-                .OrderBy(path => path, StringComparer.Ordinal)
-                .ToList();
+            return
+            [
+                .. ProductionSources()
+                    .Where(path => pattern.IsMatch(File.ReadAllText(path)))
+                    .Select(path => Path.GetRelativePath(PenTestPaths.RepositoryRoot, path))
+                    .OrderBy(path => path, StringComparer.Ordinal)
+            ];
         }
 
         [Fact]

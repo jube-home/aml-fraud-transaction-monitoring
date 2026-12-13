@@ -69,10 +69,13 @@ namespace Jube.Test.CaseRisk
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.GetTable<CaseWorkflowFilterRole>().Where(w => dbContext.GetTable<CaseWorkflowFilter>()
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(f => dbContext.CaseWorkflow.Where(c => seeder.WorkflowGuids.Contains(c.Guid))
                     .Select(c => c.Id).Contains(f.CaseWorkflowId ?? 0)).Select(f => f.Guid)
                 .Contains(w.CaseWorkflowFilterGuid)).DeleteAsync();
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.GetTable<CaseWorkflowFilter>().Where(w => dbContext.CaseWorkflow
                 .Where(c => seeder.WorkflowGuids.Contains(c.Guid)).Select(c => c.Id)
                 .Contains(w.CaseWorkflowId ?? 0)).DeleteAsync();
@@ -135,7 +138,7 @@ namespace Jube.Test.CaseRisk
             Skip = skip
         };
 
-        private static List<int> Ids(CaseSearchPageDto page) => page.Rows.Select(r => r.CaseId).ToList();
+        private static List<int> Ids(CaseSearchPageDto page) => [.. page.Rows.Select(r => r.CaseId)];
 
         [Fact]
         public async Task AFilterThatStoresColumnsReturnsThemInStoredOrderWithoutWhatEveryListAlreadyShowsAsync()
@@ -276,7 +279,8 @@ namespace Jube.Test.CaseRisk
         }
 
         [Fact]
-        public async Task AnUnknownOrNoLongerAvailableFieldAnUnsortedRuleOrJsonOfTheWrongShapeIsSkippedNeverAnErrorAsync()
+        public async Task
+            AnUnknownOrNoLongerAvailableFieldAnUnsortedRuleOrJsonOfTheWrongShapeIsSkippedNeverAnErrorAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var workflow = await WorkflowAsync(dbContext);

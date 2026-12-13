@@ -62,14 +62,6 @@ namespace Jube.LoadTest
                     values[pair.Key] = pair.Value;
                 }
 
-                double GetDouble(string key)
-                {
-                    return values.TryGetValue(key, out var raw) &&
-                           double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-                        ? value
-                        : 0;
-                }
-
                 var connectedClients = GetDouble("connected_clients");
                 var usedMemoryBytes = GetDouble("used_memory");
                 var opsPerSec = GetDouble("instantaneous_ops_per_sec");
@@ -89,6 +81,14 @@ namespace Jube.LoadTest
                 lastSample = (hits, misses);
 
                 return (connectedClients, usedMemoryBytes / 1024.0 / 1024.0, opsPerSec, hitRatePct);
+
+                double GetDouble(string key)
+                {
+                    return values.TryGetValue(key, out var raw) &&
+                           double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                        ? value
+                        : 0;
+                }
             }
             catch (Exception ex)
             {

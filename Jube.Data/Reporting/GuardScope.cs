@@ -26,8 +26,11 @@ using Jube.Data.Observability.Models;
 
 namespace Jube.Data.Reporting
 {
-    internal sealed class GuardScope(Jube.ResilientNpgsqlConnection.ResilientNpgsqlConnection guarded,
-        string consumer, string sql, CancellationToken token) : IAsyncDisposable
+    internal sealed class GuardScope(
+        Jube.ResilientNpgsqlConnection.ResilientNpgsqlConnection guarded,
+        string consumer,
+        string sql,
+        CancellationToken token) : IAsyncDisposable
     {
         private static readonly ILog log = LogManager.GetLogger(typeof(GuardScope));
         private static readonly TimeSpan slowWarnInterval = TimeSpan.FromMinutes(1);
@@ -90,6 +93,7 @@ namespace Jube.Data.Reporting
                         $"The slow statement threshold is {Postgres.SlowStatementSeconds} s.");
                 }
             }
+            // ReSharper disable once EmptyGeneralCatchClause
             catch
             {
             }
@@ -102,11 +106,13 @@ namespace Jube.Data.Reporting
 
             for (var inner = exception; inner != null; inner = inner.InnerException)
             {
-                if (inner is PostgresException postgres)
+                if (inner is not PostgresException postgres)
                 {
-                    sqlState = postgres.SqlState ?? string.Empty;
-                    break;
+                    continue;
                 }
+
+                sqlState = postgres.SqlState ?? string.Empty;
+                break;
             }
 
             if (token.IsCancellationRequested || exception is OperationCanceledException)

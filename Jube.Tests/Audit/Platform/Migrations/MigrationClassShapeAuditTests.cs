@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using System.Reflection;
 using FluentAssertions;
@@ -25,8 +24,11 @@ namespace Jube.Test.Audit.Platform.Migrations
     {
         private static System.Type[] MigrationTypes()
         {
-            return [.. Assembly.Load("Jube.Migrations").GetTypes()
-                .Where(t => t.GetCustomAttribute<MigrationAttribute>() != null)];
+            return
+            [
+                .. Assembly.Load("Jube.Migrations").GetTypes()
+                    .Where(t => t.GetCustomAttribute<MigrationAttribute>() != null)
+            ];
         }
 
         [Fact]
@@ -41,7 +43,7 @@ namespace Jube.Test.Audit.Platform.Migrations
         }
 
         [Fact]
-        public void TheSevenBranchMigrationsRunInTheDeclaredOrder()
+        public void TheFiveBranchMigrationsRunInTheDeclaredOrder()
         {
             var branch = MigrationTypes().Where(t => t.Namespace == "Jube.Migrations.Branches.VueVapor")
                 .Select(t => (t.GetCustomAttribute<MigrationAttribute>()!.Version, t.Name))
@@ -49,12 +51,10 @@ namespace Jube.Test.Audit.Platform.Migrations
 
             branch.Should().Equal(
                 (2026120212000000L, "DatabaseMigration"),
-                (2026120212000050L, "EscapeStoredNamesAsTokens"),
                 (2026120212000100L, "SeedDemonstration"),
                 (2026120212000200L, "WriteArchiveKeyHistoryAndMakeKeysUnique"),
                 (2026120212000300L, "BuildIndexesConcurrently"),
-                (2026120212000400L, "MovePayloadHashFieldsToTopLevelKeys"),
-                (2026120212000500L, "MoveInvokeIdempotencyHashFieldsToTopLevelKeys"));
+                (2026120212000400L, "MoveHashFieldsToTopLevelKeys"));
         }
     }
 }

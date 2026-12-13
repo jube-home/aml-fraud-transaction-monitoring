@@ -52,14 +52,17 @@ namespace Jube.Graph.Motifs
                 var inbound = index.Inbound(s.NodeId);
                 var outbound = index.Outbound(s.NodeId);
                 var evidence = inbound.Concat(outbound).ToArray();
-                var members = new List<PatternMember> { new(s.NodeId, "PassThrough") };
-                members.AddRange(inbound.Select(e => e.From).Distinct().OrderBy(n => n)
-                    .Select(n => new PatternMember(n, "Source")));
-                members.AddRange(outbound.Select(e => e.To).Distinct().OrderBy(n => n)
-                    .Select(n => new PatternMember(n, "Destination")));
+                List<PatternMember> members =
+                [
+                    new(s.NodeId, "PassThrough"),
+                    .. inbound.Select(e => e.From).Distinct().OrderBy(n => n)
+                        .Select(n => new PatternMember(n, "Source")),
+                    .. outbound.Select(e => e.To).Distinct().OrderBy(n => n)
+                        .Select(n => new PatternMember(n, "Destination"))
+                ];
 
                 result.Add(new PatternInstance(PatternKind.PassThrough, s.NodeId, members, TimeWindow.Of(evidence),
-                    ratio, new SortedDictionary<string, double>
+                    ratio, new SortedDictionary<string, double>(StringComparer.Ordinal)
                     {
                         ["MinimumRatio"] = p.MinimumRatio,
                         ["MaximumRatio"] = p.MaximumRatio,

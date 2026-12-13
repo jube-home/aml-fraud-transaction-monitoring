@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Text;
 using FluentAssertions;
 using Xunit;
 using CallbackDto = Jube.Cache.Resp.Callback.Callback;
@@ -27,7 +26,7 @@ namespace Jube.Test.Cache.Resp.Callback
         public void HoldsAssignedCreatedDateAndPayload()
         {
             var createdDate = DateTime.UtcNow;
-            var payload = Encoding.UTF8.GetBytes("{\"result\":true}");
+            var payload = "{\"result\":true}"u8.ToArray();
 
             var callback = new CallbackDto
             {

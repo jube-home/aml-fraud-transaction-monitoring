@@ -27,7 +27,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             "Which distribution to use. Call ListDistributions to see every choice, its parameters and its support.";
 
         private static readonly double[] summaryProbabilities =
-            { 0.001, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 0.999 };
+            [0.001, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99, 0.999];
 
         [AdvancedAnalyticsTool("ListDistributions")]
         [Description(
@@ -37,24 +37,27 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             "Call this first when you are unsure which distribution suits a problem or what order the parameters go in.")]
         public DistributionInfo[] ListDistributions()
         {
-            return DistributionCatalogue.All.Select(e => new DistributionInfo(
-                e.Name,
-                e.Discrete,
-                e.Description,
-                e.Support,
-                e.Uses,
-                e.Variadic ? new[] { "probabilities" } : e.Parameters.Select(p => p.Name).ToArray(),
-                e.Variadic ? new[] { e.Parameters[0].Description } : e.Parameters.Select(p => p.Description).ToArray(),
-                e.Examples,
-                e.Fit != FitMode.None,
-                e.Fit switch
-                {
-                    FitMode.Library =>
-                        "Estimated directly from the data (maximum likelihood or moments, whichever suits the distribution).",
-                    FitMode.Numeric => "Estimated by numerical maximum likelihood search" +
-                                       (e.FitNote.Length > 0 ? ". " + e.FitNote : "."),
-                    _ => "Not fittable: supply the parameters directly."
-                })).ToArray();
+            return
+            [
+                .. DistributionCatalogue.All.Select(e => new DistributionInfo(
+                    e.Name,
+                    e.Discrete,
+                    e.Description,
+                    e.Support,
+                    e.Uses,
+                    e.Variadic ? ["probabilities"] : [.. e.Parameters.Select(p => p.Name)],
+                    e.Variadic ? [e.Parameters[0].Description] : [.. e.Parameters.Select(p => p.Description)],
+                    e.Examples,
+                    e.Fit != FitMode.None,
+                    e.Fit switch
+                    {
+                        FitMode.Library =>
+                            "Estimated directly from the data (maximum likelihood or moments, whichever suits the distribution).",
+                        FitMode.Numeric => "Estimated by numerical maximum likelihood search" +
+                                           (e.FitNote.Length > 0 ? ". " + e.FitNote : "."),
+                        _ => "Not fittable: supply the parameters directly."
+                    }))
+            ];
         }
 
         [AdvancedAnalyticsTool("DescribeDistribution")]
@@ -83,7 +86,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 DistributionGuard.N(model.SupportLower),
                 DistributionGuard.N(model.SupportUpper),
                 summaryProbabilities,
-                DistributionGuard.N(summaryProbabilities.Select(model.Quantile).ToArray()));
+                DistributionGuard.N([.. summaryProbabilities.Select(model.Quantile)]));
         }
 
         [AdvancedAnalyticsTool("DistributionDensity")]
@@ -497,15 +500,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         private static string[] ParameterLabels(UnivariateModel model)
         {
             return model.Entry.Variadic
-                ? model.Parameters.Select((_, i) => $"probabilityOf{i}").ToArray()
-                : model.Entry.Parameters.Select(p => p.Name).ToArray();
+                ? [.. model.Parameters.Select((_, i) => $"probabilityOf{i}")]
+                : [.. model.Entry.Parameters.Select(p => p.Name)];
         }
 
         internal static string[] LabelsFor(DistributionEntry entry, int count)
         {
             return entry.Variadic
-                ? Enumerable.Range(0, count).Select(i => $"probabilityOf{i}").ToArray()
-                : entry.Parameters.Select(p => p.Name).ToArray();
+                ? [.. Enumerable.Range(0, count).Select(i => $"probabilityOf{i}")]
+                : [.. entry.Parameters.Select(p => p.Name)];
         }
 
         private static DistributionEvaluation Evaluate(UnivariateModel model, string quantity, double[] inputs,

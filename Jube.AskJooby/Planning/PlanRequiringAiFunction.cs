@@ -41,20 +41,20 @@ namespace Jube.AskJooby.Planning
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            if (!ledger.HasPlan && Name != PlanTool.ToolName && Name != CheckTurnHealthTool.ToolName
-                && DueForPlan(ledger.NotePlanlessToolCall()) && ledger.TryClaimPlanRefusal())
+            if (ledger.HasPlan || Name == PlanTool.ToolName || Name == CheckTurnHealthTool.ToolName
+                || !DueForPlan(ledger.NotePlanlessToolCall()) || !ledger.TryClaimPlanRefusal())
             {
-                if (recorder is not null && runId is not null)
-                {
-                    await recorder.RecordTurnEventAsync(runId, (int)PlanEventKind.Refusal,
-                        JsonSerializer.Serialize(new { reason = "PlanRequired", tool = Name }), cancellationToken)
-                        .ConfigureAwait(false);
-                }
-
-                return Refusal;
+                return await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false);
             }
 
-            return await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false);
+            if (recorder is not null && runId is not null)
+            {
+                await recorder.RecordTurnEventAsync(runId, (int)PlanEventKind.Refusal,
+                        JsonSerializer.Serialize(new { reason = "PlanRequired", tool = Name }), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            return Refusal;
         }
 
         private bool DueForPlan(int attempt)

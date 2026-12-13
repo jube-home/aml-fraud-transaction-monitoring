@@ -63,12 +63,14 @@ namespace Jube.Test.Charting.More
                     allowedAttributes.Should().Contain(attribute.Name.LocalName);
                     attribute.Name.LocalName.Should().NotStartWith("on");
 
-                    if (strict && attribute.Name.LocalName != "xmlns")
+                    if (!strict || attribute.Name.LocalName == "xmlns")
                     {
-                        attribute.Value.Should().NotContain("javascript:");
-                        attribute.Value.Should().NotContain("http");
-                        attribute.Value.Should().NotContain("url(");
+                        continue;
                     }
+
+                    attribute.Value.Should().NotContain("javascript:");
+                    attribute.Value.Should().NotContain("http");
+                    attribute.Value.Should().NotContain("url(");
                 }
             }
 

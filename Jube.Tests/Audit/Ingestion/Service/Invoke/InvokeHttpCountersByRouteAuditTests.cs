@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -39,16 +38,17 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
             var before = (counters.HttpCounterAllRequests, counters.HttpCounterCallback, counters.HttpCounterTag,
                 counters.HttpCounterExhaustive, counters.HttpCounterCallbackTimeout, counters.HttpCounterAllError);
 
-            var response = await fixture.Api.SendAsync(method, Route + path.Replace("{unknown}", Guid.NewGuid().ToString()),
-                fixture.Shared.UserName, "{}"u8.ToArray(), "application/json");
+            var response = await fixture.Api.SendAsync(method,
+                Route + path.Replace("{unknown}", Guid.NewGuid().ToString()),
+                fixture.Shared.UserName, [.. "{}"u8], "application/json");
 
             response.Status.Should().Be(status);
             (counters.HttpCounterAllRequests - before.HttpCounterAllRequests,
-                counters.HttpCounterCallback - before.HttpCounterCallback,
-                counters.HttpCounterTag - before.HttpCounterTag,
-                counters.HttpCounterExhaustive - before.HttpCounterExhaustive,
-                counters.HttpCounterCallbackTimeout - before.HttpCounterCallbackTimeout,
-                counters.HttpCounterAllError - before.HttpCounterAllError).Should()
+                    counters.HttpCounterCallback - before.HttpCounterCallback,
+                    counters.HttpCounterTag - before.HttpCounterTag,
+                    counters.HttpCounterExhaustive - before.HttpCounterExhaustive,
+                    counters.HttpCounterCallbackTimeout - before.HttpCounterCallbackTimeout,
+                    counters.HttpCounterAllError - before.HttpCounterAllError).Should()
                 .Be((1, callback, tag, exhaustive, callbackTimeout, 0));
         }
     }

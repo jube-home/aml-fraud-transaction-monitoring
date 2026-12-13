@@ -104,13 +104,10 @@ namespace Accord.MachineLearning.DecisionTrees
         {
             if (classes <= 0)
             {
-                throw new ArgumentOutOfRangeException("classes");
+                throw new ArgumentOutOfRangeException(nameof(classes));
             }
 
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
             for (var i = 0; i < inputs.Count; i++)
             {
@@ -222,10 +219,7 @@ namespace Accord.MachineLearning.DecisionTrees
         /// <returns>A predicted class for the given input.</returns>
         public int[] Decide(int?[][] input)
         {
-            if (input == null)
-            {
-                throw new ArgumentNullException("input");
-            }
+            ArgumentNullException.ThrowIfNull(input);
 
             return Decide(input, new int[input.Length]);
         }
@@ -238,15 +232,9 @@ namespace Accord.MachineLearning.DecisionTrees
         /// <returns>A predicted class for the given input.</returns>
         public int[] Decide(int?[][] input, int[] result)
         {
-            if (input == null)
-            {
-                throw new ArgumentNullException("input");
-            }
+            ArgumentNullException.ThrowIfNull(input);
 
-            if (result == null)
-            {
-                throw new ArgumentNullException("result");
-            }
+            ArgumentNullException.ThrowIfNull(result);
 
             for (var i = 0; i < input.Length; i++)
             {
@@ -264,14 +252,11 @@ namespace Accord.MachineLearning.DecisionTrees
         /// <returns>A predicted class for the given input.</returns>
         public int Decide(double[] input, DecisionNode subtree)
         {
-            if (subtree == null)
-            {
-                throw new ArgumentNullException("subtree");
-            }
+            ArgumentNullException.ThrowIfNull(subtree);
 
             if (subtree.Owner != this)
             {
-                throw new ArgumentException("The node does not belong to this tree.", "subtree");
+                throw new ArgumentException("The node does not belong to this tree.", nameof(subtree));
             }
 
             try
@@ -493,7 +478,7 @@ namespace Accord.MachineLearning.DecisionTrees
         {
             if (subtree.Owner != this)
             {
-                throw new ArgumentException("The node does not belong to this tree.", "subtree");
+                throw new ArgumentException("The node does not belong to this tree.", nameof(subtree));
             }
 
             return new TreeTraversal(subtree, method);
@@ -696,7 +681,7 @@ namespace Accord.MachineLearning.DecisionTrees
         [OnDeserialized]
         private void OnDeserialized(StreamingContext context)
         {
-            if (Root != null && Root.Owner == null)
+            if (Root is { Owner: null })
             {
                 Root.Owner = this;
             }
@@ -741,15 +726,14 @@ namespace Accord.MachineLearning.DecisionTrees
 
             public static implicit operator DecisionTree(DecisionTree_2_13 obj)
             {
-                var tree = new DecisionTree(obj.Attributes, obj.OutputClasses);
-                tree.Root = obj.Root;
+                var tree = new DecisionTree(obj.Attributes, obj.OutputClasses)
+                {
+                    Root = obj.Root
+                };
 
                 foreach (var node in tree)
                 {
-                    if (node.Owner == null)
-                    {
-                        node.Owner = tree;
-                    }
+                    node.Owner ??= tree;
                 }
 
                 return tree;

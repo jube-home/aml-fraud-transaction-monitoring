@@ -41,7 +41,9 @@ namespace Jube.Test.Service.Concurrency
         private static MethodInfo? ToPocoOf(Type dto)
         {
             return services.GetTypes()
-                .Where(type => type.Name.EndsWith("Mapper", StringComparison.Ordinal) && type.IsAbstract && type.IsSealed)
+                .Where(type =>
+                    type.Name.EndsWith("Mapper", StringComparison.Ordinal) &&
+                    type is { IsAbstract: true, IsSealed: true })
                 .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
                 .FirstOrDefault(method => method.Name == "ToPoco" && method.GetParameters().Length == 1 &&
                                           method.GetParameters()[0].ParameterType == dto);

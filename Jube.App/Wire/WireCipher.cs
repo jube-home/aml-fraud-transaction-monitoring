@@ -24,12 +24,11 @@ namespace Jube.App.Wire
         public const int NonceSize = 12;
         public const int TagSize = 16;
 
-        private readonly string privatePem;
         private readonly ThreadLocal<RSA> keys;
 
         public WireCipher(string privateKeyBase64, string publicKeyBase64)
         {
-            privatePem = Encoding.UTF8.GetString(Convert.FromBase64String(privateKeyBase64));
+            var privatePem = Encoding.UTF8.GetString(Convert.FromBase64String(privateKeyBase64));
 
             using var rsa = Import(privatePem);
 

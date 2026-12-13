@@ -40,13 +40,21 @@ namespace Jube.Test.App.Wire
 
         private static DefaultHttpContext Context(byte[] body, string contentType, System.Type? requestType)
         {
-            var context = new DefaultHttpContext();
-            context.Request.Method = "POST";
-            context.Request.Path = "/api/Test";
-            context.Request.Body = new MemoryStream(body);
-            context.Request.ContentLength = body.Length;
-            context.Request.ContentType = contentType;
-            context.Response.Body = new MemoryStream();
+            var context = new DefaultHttpContext
+            {
+                Request =
+                {
+                    Method = "POST",
+                    Path = "/api/Test",
+                    Body = new MemoryStream(body),
+                    ContentLength = body.Length,
+                    ContentType = contentType
+                },
+                Response =
+                {
+                    Body = new MemoryStream()
+                }
+            };
 
             var metadata = requestType == null
                 ? new EndpointMetadataCollection()
@@ -104,7 +112,8 @@ namespace Jube.Test.App.Wire
 
             context.Response.StatusCode.Should().Be(StatusCodes.Status200OK);
             contentType.Should().Be("application/json");
-            JsonSerializer.Deserialize<WireRouteDto>(downstream ?? string.Empty, web)!.Template.Should().Be("api/Ordinary");
+            JsonSerializer.Deserialize<WireRouteDto>(downstream ?? string.Empty, web)!.Template.Should()
+                .Be("api/Ordinary");
         }
 
         [Theory]
@@ -247,7 +256,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AJsonRequestPassesThroughUntouchedAsync()
         {
-            var json = Encoding.UTF8.GetBytes("{\"template\":\"a\"}");
+            var json = "{\"template\":\"a\"}"u8.ToArray();
             string? downstream = null;
             var context = Context(json, "application/json", typeof(WireRouteDto));
 

@@ -133,6 +133,7 @@ namespace Jube.Test.UploadScan
         {
             await using var server = new FakeClamdServer { Silent = true };
             var gate = new UploadScanGate(
+                // ReSharper disable once AccessToDisposedClosure
                 () => UploadScanTestSettings.For(server.Port, timeout: TimeSpan.FromMilliseconds(500)),
                 UploadScanners.For, new RecordingUploadScanEventWriter(), TestLog.NoOp, TestLog.NoOp);
 

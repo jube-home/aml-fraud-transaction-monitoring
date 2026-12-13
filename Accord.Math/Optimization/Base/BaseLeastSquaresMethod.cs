@@ -85,7 +85,7 @@ namespace Accord.Math.Optimization
             {
                 if (value.Length != numberOfParameters)
                 {
-                    throw new ArgumentException("Parameter vectors must have the same length", "value");
+                    throw new ArgumentException("Parameter vectors must have the same length", nameof(value));
                 }
 
                 solution = value;
@@ -118,7 +118,7 @@ namespace Accord.Math.Optimization
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 init(value);

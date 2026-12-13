@@ -86,16 +86,16 @@ namespace Accord.Math
     public static class Normal
     {
         private static readonly double[] inverse_P0 =
-        {
+        [
             -59.963350101410789,
             98.001075418599967,
             -56.676285746907027,
             13.931260938727968,
             -1.2391658386738125
-        };
+        ];
 
         private static readonly double[] inverse_Q0 =
-        {
+        [
             1.9544885833814176,
             4.6762791289888153,
             86.360242139089053,
@@ -104,10 +104,10 @@ namespace Accord.Math
             -82.037225616833339,
             15.90562251262117,
             -1.1833162112133
-        };
+        ];
 
         private static readonly double[] inverse_P1 =
-        {
+        [
             4.0554489230596245,
             31.525109459989388,
             57.162819224642128,
@@ -117,10 +117,10 @@ namespace Accord.Math
             -0.14025607917135449,
             -0.035042462682784818,
             -0.00085745678515468545
-        };
+        ];
 
         private static readonly double[] inverse_Q1 =
-        {
+        [
             15.779988325646675,
             45.390763512887922,
             41.317203825467203,
@@ -129,10 +129,10 @@ namespace Accord.Math
             -0.14218292285478779,
             -0.038080640769157827,
             -0.00093325948089545744
-        };
+        ];
 
         private static readonly double[] inverse_P2 =
-        {
+        [
             3.2377489177694603,
             6.9152288906898418,
             3.9388102529247444,
@@ -142,10 +142,10 @@ namespace Accord.Math
             0.00030158155350823543,
             2.6580697468673755E-06,
             6.2397453918498331E-09
-        };
+        ];
 
         private static readonly double[] inverse_Q2 =
-        {
+        [
             6.02427039364742,
             3.6798356385616087,
             1.3770209948908132,
@@ -154,58 +154,58 @@ namespace Accord.Math
             0.00032801446468212774,
             2.8924786474538068E-06,
             6.7901940800998127E-09
-        };
+        ];
 
         private static readonly double[] high_R =
-        {
+        [
             1.25331413731550025, 0.421369229288054473, 0.236652382913560671,
             0.162377660896867462, 0.123131963257932296, 0.0990285964717319214,
             0.0827662865013691773, 0.0710695805388521071, 0.0622586659950261958
-        };
+        ];
 
         private static readonly double[] BVND_WN20 =
-        {
+        [
             0.01761400713915212, 0.04060142980038694,
             0.06267204833410906, 0.08327674157670475,
             0.1019301198172404, 0.1181945319615184,
             0.1316886384491766, 0.1420961093183821,
             0.1491729864726037, 0.1527533871307259
-        };
+        ];
 
         private static readonly double[] BVND_XN20 =
-        {
+        [
             -0.9931285991850949, -0.9639719272779138,
             -0.9122344282513259, -0.8391169718222188,
             -0.7463319064601508, -0.6360536807265150,
             -0.5108670019508271, -0.3737060887154196,
             -0.2277858511416451, -0.07652652113349733
-        };
+        ];
 
         private static readonly double[] BVND_WN12 =
-        {
+        [
             0.04717533638651177, 0.1069393259953183, 0.1600783285433464,
             0.2031674267230659, 0.2334925365383547, 0.2491470458134029
-        };
+        ];
 
         private static readonly double[] BVND_XN12 =
-        {
+        [
             -0.9815606342467191, -0.9041172563704750, -0.7699026741943050,
             -0.5873179542866171, -0.3678314989981802, -0.1252334085114692
-        };
+        ];
 
         private static readonly double[] BVND_WN6 =
-        {
+        [
             0.1713244923791705,
             0.3607615730481384,
             0.4679139345726904
-        };
+        ];
 
         private static readonly double[] BVND_XN6 =
-        {
+        [
             -0.9324695142031522,
             -0.6612093864662647,
             -0.2386191860831970
-        };
+        ];
 
         /// <summary>
         ///     Normal cumulative distribution function.
@@ -275,22 +275,12 @@ namespace Accord.Math
         {
             if (y0 <= 0.0)
             {
-                if (y0 == 0)
-                {
-                    return double.NegativeInfinity;
-                }
-
-                throw new ArgumentOutOfRangeException("y0");
+                return y0 == 0 ? double.NegativeInfinity : throw new ArgumentOutOfRangeException(nameof(y0));
             }
 
             if (y0 >= 1.0)
             {
-                if (y0 == 1)
-                {
-                    return double.PositiveInfinity;
-                }
-
-                throw new ArgumentOutOfRangeException("y0");
+                return y0 == 1 ? double.PositiveInfinity : throw new ArgumentOutOfRangeException(nameof(y0));
             }
 
 
@@ -532,16 +522,15 @@ namespace Accord.Math
                 w = BVND_WN20;
             }
 
-            var h = dh;
             var k = dk;
-            var hk = h * k;
+            var hk = dh * k;
             double bvn = 0;
 
             if (System.Math.Abs(r) < 0.925)
             {
                 if (System.Math.Abs(r) > 0)
                 {
-                    var sh = (h * h + k * k) / 2;
+                    var sh = (dh * dh + k * k) / 2;
                     var asr = System.Math.Asin(r);
 
                     for (var i = 0; i < x.Length; i++)
@@ -549,14 +538,14 @@ namespace Accord.Math
                         for (var j = -1; j <= 1; j += 2)
                         {
                             var sn = System.Math.Sin(asr * (j * x[i] + 1) / 2);
-                            bvn = bvn + w[i] * System.Math.Exp((sn * hk - sh) / (1 - sn * sn));
+                            bvn += w[i] * System.Math.Exp((sn * hk - sh) / (1 - sn * sn));
                         }
                     }
 
                     bvn = bvn * asr / (2 * TWOPI);
                 }
 
-                return bvn + Function(-h) * Function(-k);
+                return bvn + Function(-dh) * Function(-k);
             }
 
 
@@ -570,8 +559,8 @@ namespace Accord.Math
             {
                 var sa = (1 - r) * (1 + r);
                 var A = System.Math.Sqrt(sa);
-                var sb = h - k;
-                sb = sb * sb;
+                var sb = dh - k;
+                sb *= sb;
                 var c = (4 - hk) / 8;
                 var d = (12 - hk) / 16;
                 var asr = -(sb / sa + hk) / 2;
@@ -584,26 +573,26 @@ namespace Accord.Math
                 if (-hk < 100)
                 {
                     var B = System.Math.Sqrt(sb);
-                    bvn = bvn - System.Math.Exp(-hk / 2) * System.Math.Sqrt(TWOPI) * Function(-B / A) * B
-                        * (1 - c * sb * (1 - d * sb / 5) / 3);
+                    bvn -= System.Math.Exp(-hk / 2) * System.Math.Sqrt(TWOPI) * Function(-B / A) * B
+                           * (1 - c * sb * (1 - d * sb / 5) / 3);
                 }
 
-                A = A / 2;
+                A /= 2;
 
                 for (var i = 0; i < x.Length; i++)
                 {
                     for (var j = -1; j <= 1; j += 2)
                     {
                         var xs = A * (j * x[i] + 1);
-                        xs = xs * xs;
+                        xs *= xs;
                         var rs = System.Math.Sqrt(1 - xs);
                         asr = -(sb / xs + hk) / 2;
 
                         if (asr > -100)
                         {
-                            bvn = bvn + A * w[i] * System.Math.Exp(asr)
-                                * (System.Math.Exp(-hk * xs / (2 * (1 + rs) * (1 + rs))) / rs
-                                   - (1 + c * xs * (1 + d * xs)));
+                            bvn += A * w[i] * System.Math.Exp(asr)
+                                   * (System.Math.Exp(-hk * xs / (2 * (1 + rs) * (1 + rs))) / rs
+                                      - (1 + c * xs * (1 + d * xs)));
                         }
                     }
                 }
@@ -613,22 +602,22 @@ namespace Accord.Math
 
             if (r > 0)
             {
-                return bvn + Function(-System.Math.Max(h, k));
+                return bvn + Function(-System.Math.Max(dh, k));
             }
 
             bvn = -bvn;
 
-            if (k <= h)
+            if (k <= dh)
             {
                 return bvn;
             }
 
-            if (h < 0)
+            if (dh < 0)
             {
-                return bvn + Function(k) - Function(h);
+                return bvn + Function(k) - Function(dh);
             }
 
-            return bvn + Function(-h) - Function(-k);
+            return bvn + Function(-dh) - Function(-k);
         }
 
         /// <summary>
@@ -712,7 +701,7 @@ namespace Accord.Math
             // check for evem size and for out of range
             if (size % 2 == 0 || size < 3)
             {
-                throw new ArgumentOutOfRangeException("size", "Kernel size must be odd and higher than 2.");
+                throw new ArgumentOutOfRangeException(nameof(size), "Kernel size must be odd and higher than 2.");
             }
 
             var r = size / 2;
@@ -745,7 +734,7 @@ namespace Accord.Math
             // check for evem size and for out of range
             if (size % 2 == 0 || size < 3)
             {
-                throw new ArgumentOutOfRangeException("size", "Kernel size must be odd and higher than 2.");
+                throw new ArgumentOutOfRangeException(nameof(size), "Kernel size must be odd and higher than 2.");
             }
 
             var r = size / 2;

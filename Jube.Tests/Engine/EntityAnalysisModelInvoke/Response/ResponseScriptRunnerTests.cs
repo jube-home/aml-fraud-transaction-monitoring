@@ -78,7 +78,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
                     InvokeTaskPerformance = new InvokeTaskPerformance(),
                     EntityAnalysisModelInstanceEntryGuid = Guid.NewGuid(),
                     ResponseJson = Encoding.UTF8.GetBytes(PlatformJson),
-                    ArchiveJson = Encoding.UTF8.GetBytes("{\"Archive\":true}")
+                    ArchiveJson = [.. "{\"Archive\":true}"u8]
                 },
                 Log = log,
                 Stopwatch = Stopwatch.StartNew(),
@@ -108,7 +108,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
             await ResponseFinaliser.ApplyAsync(context);
 
             Body(context).Should().Be("{\"status\":\"OK\"}");
-            context.EntityAnalysisModelInstanceEntryPayload.ResponseContentType.Should().Be("application/vnd.vendor+json");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseContentType.Should()
+                .Be("application/vnd.vendor+json");
         }
 
         [Fact]
@@ -176,7 +177,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
 
             await ResponseFinaliser.ApplyAsync(context);
 
-            JObject.Parse(Body(context)).Should().BeEquivalentTo(JObject.Parse("{\"ref\":\"T-9\",\"amount\":125.50,\"decline\":true}"));
+            JObject.Parse(Body(context)).Should()
+                .BeEquivalentTo(JObject.Parse("{\"ref\":\"T-9\",\"amount\":125.50,\"decline\":true}"));
         }
 
         [Fact]
@@ -362,7 +364,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
 
             Body(context).Should().Be(PlatformJson);
             stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(10));
-            log.Entries.Should().Contain(e => e.Level == "ERROR" && e.Message.Contains("Response Inline Script 3 timed out"));
+            log.Entries.Should().Contain(e =>
+                e.Level == "ERROR" && e.Message.Contains("Response Inline Script 3 timed out"));
         }
 
         [Fact]
@@ -400,16 +403,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var ran = new List<int>();
 
-            Func<int, Func<object, Context, Task<bool>>> make = id => (_, c) =>
-            {
-                ran.Add(id);
-                c.SetResponse("from " + id, null);
-
-                return Task.FromResult(true);
-            };
-
-            var (context, log) = NewContext(PayloadFormat.Json, Script(5, 0, make(5)), Script(6, 9, make(6)),
-                Script(4, 3, make(4)));
+            var (context, log) = NewContext(PayloadFormat.Json, Script(5, 0, Make(5)), Script(6, 9, Make(6)),
+                Script(4, 3, Make(4)));
 
             await ResponseFinaliser.ApplyAsync(context);
 
@@ -417,6 +412,16 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
             Body(context).Should().Be("from 4");
             log.Entries.Should().Contain(e => e.Level == "WARN" && e.Message.Contains("3 Response Inline Scripts")
                                                                 && e.Message.Contains("Id 4"));
+
+            return;
+
+            Func<object, Context, Task<bool>> Make(int id) => (_, c) =>
+            {
+                ran.Add(id);
+                c.SetResponse("from " + id, null);
+
+                return Task.FromResult(true);
+            };
         }
 
         [Fact]
@@ -512,7 +517,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
 
             var (context, _) = NewContext(PayloadFormat.Json, script);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseJson = Encoding.UTF8.GetBytes("{\"ImplicitAsyncTimedOut\":true}");
+            context.ImplicitAsyncTimeoutResponseJson = [.. "{\"ImplicitAsyncTimedOut\":true}"u8];
 
             await ResponseFinaliser.ApplyAsync(context);
 
@@ -577,7 +582,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var script = Script(1, 0, (_, c) =>
             {
-                c.SetResponse(c.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid.ToString(), null);
+                c.SetResponse(c.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid.ToString(),
+                    null);
 
                 return Task.FromResult(true);
             });
@@ -586,7 +592,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
 
             await ResponseFinaliser.ApplyAsync(context);
 
-            Body(context).Should().Be(context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid.ToString());
+            Body(context).Should().Be(context.EntityAnalysisModelInstanceEntryPayload
+                .EntityAnalysisModelInstanceEntryGuid.ToString());
         }
 
         [Fact]
@@ -637,7 +644,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
                 return context;
             }).ToList();
 
-            await Task.WhenAll(contexts.Select(c => ResponseFinaliser.ApplyAsync(c)));
+            await Task.WhenAll(contexts.Select(ResponseFinaliser.ApplyAsync));
 
             for (var i = 0; i < contexts.Count; i++)
             {

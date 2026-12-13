@@ -208,7 +208,8 @@ namespace Jube.Schema.Fold
 
             if (exclusion != null)
             {
-                state.Resolve(Resolution(block, DoBlockDisposition.Excluded, DoBlockTemplate.None, exclusion.Detail, 0));
+                state.Resolve(Resolution(block, DoBlockDisposition.Excluded, DoBlockTemplate.None, exclusion.Detail,
+                    0));
 
                 return NoEffect(NoSchemaEffectReason.DateDependent);
             }
@@ -224,6 +225,9 @@ namespace Jube.Schema.Fold
                         0));
 
                     return NoEffect(NoSchemaEffectReason.TemporaryObject);
+                case DoBlockShape.NeedsInterpretation:
+                default:
+                    break;
             }
 
             var scratchState = state.Clone();

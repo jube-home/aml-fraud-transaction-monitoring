@@ -28,23 +28,23 @@ namespace Jube.Data.Query.GetAskJoobyRecentToolCallsQuery
         public Task<List<GetAskJoobyRecentToolCallsQueryDto>> ExecuteAsync(int conversationId, int tenantRegistryId,
             string userName, DateTime since, CancellationToken token = default)
         {
-            var owner = (userName ?? string.Empty).ToLower();
+            var owner = (userName ?? string.Empty).ToLowerInvariant();
 
             return (from call in dbContext.AskJoobyToolCall
-                    join run in dbContext.AskJoobyRun on call.AskJoobyRunId equals run.Id
-                    where run.AskJoobyConversationId == conversationId
-                          && run.TenantRegistryId == tenantRegistryId
-                          && run.CreatedUser != null && run.CreatedUser.ToLower() == owner
-                          && call.CreatedDate >= since
-                    orderby call.Id
-                    select new GetAskJoobyRecentToolCallsQueryDto
-                    {
-                        Id = call.Id,
-                        ToolName = call.ToolName,
-                        Arguments = call.Arguments,
-                        ResultStart = call.Result == null ? null : call.Result.Substring(0, ResultStartLength),
-                        CreatedDate = call.CreatedDate.Value
-                    }).ToListAsync(token);
+                join run in dbContext.AskJoobyRun on call.AskJoobyRunId equals run.Id
+                where run.AskJoobyConversationId == conversationId
+                      && run.TenantRegistryId == tenantRegistryId
+                      && run.CreatedUser != null && run.CreatedUser.ToLower() == owner
+                      && call.CreatedDate >= since
+                orderby call.Id
+                select new GetAskJoobyRecentToolCallsQueryDto
+                {
+                    Id = call.Id,
+                    ToolName = call.ToolName,
+                    Arguments = call.Arguments,
+                    ResultStart = call.Result == null ? null : call.Result.Substring(0, ResultStartLength),
+                    CreatedDate = call.CreatedDate.Value
+                }).ToListAsync(token);
         }
     }
 }

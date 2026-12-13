@@ -175,7 +175,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (dbContext, service, registryId) = await ArrangeAsync("Parameters");
 
-            var user = createdUserNames[^1];
+            var user = CreatedUserNames[^1];
             await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5", user);
             await AddParameterAsync(dbContext, registryId, "Minimum Spend", 3, "1.5", user);
             await AddParameterAsync(dbContext, registryId, "Switch", 5, "1", user);
@@ -257,7 +257,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             var result = await service.IntrospectAsync(Shape(registryId,
                 "SELECT 'a' AS \"Day\", 1.5 AS \"Alpha\", 2 AS \"Beta\"", DatasourceDisplayKind.Column,
-                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }));
+                new VisualisationRegistryDatasourceMappingEntryDto
+                    { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }));
 
             var value = result.ResolvedMapping.Single(r => r.RoleId == (int)DatasourceChartRole.Value);
             value.Columns.Should().Equal("Beta");
@@ -300,12 +301,15 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (_, service, registryId) = await ArrangeAsync("FitsBadEntry");
 
             var unknownRole = await service.IntrospectAsync(Shape(registryId, "SELECT 1 AS \"A\"",
-                DatasourceDisplayKind.Column, new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["A"] }));
+                DatasourceDisplayKind.Column,
+                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = 999, Columns = ["A"] }));
 
             var twice = await service.IntrospectAsync(Shape(registryId, "SELECT 1 AS \"A\", 2 AS \"B\"",
                 DatasourceDisplayKind.Column,
-                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["A"] },
-                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["B"] }));
+                new VisualisationRegistryDatasourceMappingEntryDto
+                    { RoleId = (int)DatasourceChartRole.Value, Columns = ["A"] },
+                new VisualisationRegistryDatasourceMappingEntryDto
+                    { RoleId = (int)DatasourceChartRole.Value, Columns = ["B"] }));
 
             var empty = Shape(registryId, "SELECT 1 AS \"A\"", DatasourceDisplayKind.Column);
             empty.Mapping = [null!];
@@ -408,7 +412,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("Long");
 
-            var act = () => service.IntrospectAsync(Request(registryId, "SELECT 1 AS \"A\" -- " + new string('x', 70000)));
+            var act = () =>
+                service.IntrospectAsync(Request(registryId, "SELECT 1 AS \"A\" -- " + new string('x', 70000)));
 
             var thrown = await act.Should().ThrowAsync<DtoValidationException>();
             thrown.Which.Result.Errors.Should().Contain(e => e.PropertyName == "Command");
@@ -432,10 +437,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             var saved = await service.InsertAsync(NewDatasource(registryId,
                 "SELECT 1::numeric AS \"Zebra\", 'a'::text AS \"Apple\", now() AS \"Mango\""));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).OrderBy(o => o.Id).ToListAsync();
+                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).OrderBy(o => o.Id)
+                .ToListAsync();
 
             series.Select(s => s.Name).Should().Equal("Zebra", "Apple", "Mango");
             series.Select(s => s.DataTypeId).Should().Equal(3, 1, 4);
@@ -447,7 +453,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (dbContext, service, registryId) = await ArrangeAsync("SaveReplace");
 
             var saved = await service.InsertAsync(NewDatasource(registryId, "SELECT 1 AS \"One\", 2 AS \"Two\""));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var update = NewDatasource(registryId, "SELECT 'b'::text AS \"Second\", 1.5::real AS \"First\"");
             update.Id = saved.Id;
@@ -457,7 +463,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             await service.UpdateAsync(update);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).OrderBy(o => o.Id).ToListAsync();
+                .Where(w => w.VisualisationRegistryDatasourceId == saved.Id && w.Deleted == 0).OrderBy(o => o.Id)
+                .ToListAsync();
 
             series.Select(s => s.Name).Should().Equal("Second", "First");
             series.Select(s => s.DataTypeId).Should().Equal(1, 3);

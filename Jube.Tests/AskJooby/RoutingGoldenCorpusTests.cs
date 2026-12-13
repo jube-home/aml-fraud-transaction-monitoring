@@ -27,9 +27,11 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "Unit")]
     public sealed class RoutingGoldenCorpusTests
     {
-        private static IEnumerable<GoldenAsk> Routed() => GoldenCorpus.Load().Asks.Where(a => a.ExpectedRoute is not null);
+        private static IEnumerable<GoldenAsk> Routed() =>
+            GoldenCorpus.Load().Asks.Where(a => a.ExpectedRoute is not null);
 
-        private static IEnumerable<GoldenAsk> Unrouted() => GoldenCorpus.Load().Asks.Where(a => a.ExpectedRoute is null);
+        private static IEnumerable<GoldenAsk> Unrouted() =>
+            GoldenCorpus.Load().Asks.Where(a => a.ExpectedRoute is null);
 
         [Fact]
         public async Task EveryGoldenAskThatExpectsARouteGetsItWithoutAModelBeingAskedAsync()
@@ -46,7 +48,8 @@ namespace Jube.Test.AskJooby
 
                 if (routed != ask.ExpectedRoute || chat.Calls != 0 || ledger.Stage != AgentRoutingStage.Pattern)
                 {
-                    misses.Add($"{ask.Id} expected {ask.ExpectedRoute} got {routed} stage {ledger.Stage} model calls {chat.Calls}");
+                    misses.Add(
+                        $"{ask.Id} expected {ask.ExpectedRoute} got {routed} stage {ledger.Stage} model calls {chat.Calls}");
                 }
             }
 
@@ -67,7 +70,8 @@ namespace Jube.Test.AskJooby
         public void AnAskTheCorpusLeavesToTheRouterIsNotCapturedByAWordingRule()
         {
             var captured = Unrouted()
-                .Select(a => (a.Id, Route: RoutingDirectRules.All.FirstOrDefault(r => r.Pattern.IsMatch(a.Ask))?.AgentType))
+                .Select(a => (a.Id,
+                    Route: RoutingDirectRules.All.FirstOrDefault(r => r.Pattern.IsMatch(a.Ask))?.AgentType))
                 .Where(x => x.Route is not null)
                 .ToList();
 
@@ -77,18 +81,12 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void NoSecondRuleDisagreesWithTheRouteOfAGoldenAskItWouldBeChosenAfter()
         {
-            var disagreements = new List<string>();
-
-            foreach (var ask in Routed())
-            {
-                var matches = RoutingDirectRules.All.Where(r => r.Pattern.IsMatch(ask.Ask)).Select(r => r.AgentType)
-                    .Distinct().ToList();
-
-                if (matches.Count > 1)
-                {
-                    disagreements.Add($"{ask.Id}: {string.Join(", ", matches)}");
-                }
-            }
+            var disagreements = Routed()
+                .Select(ask => (ask.Id, Matches: RoutingDirectRules.All.Where(r => r.Pattern.IsMatch(ask.Ask))
+                    .Select(r => r.AgentType).Distinct().ToList()))
+                .Where(entry => entry.Matches.Count > 1)
+                .Select(entry => $"{entry.Id}: {string.Join(", ", entry.Matches)}")
+                .ToList();
 
             disagreements.Should().BeEmpty("overlapping rules make the route depend on the order of the families");
         }

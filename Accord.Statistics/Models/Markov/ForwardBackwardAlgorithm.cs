@@ -165,9 +165,9 @@ namespace Accord.Statistics.Models.Markov
             Forward(model, observations, coefficients, fwd);
 
             logLikelihood = 0;
-            for (var i = 0; i < coefficients.Length; i++)
+            foreach (var c in coefficients)
             {
-                logLikelihood += System.Math.Log(coefficients[i]);
+                logLikelihood += System.Math.Log(c);
             }
 
             return fwd;
@@ -195,9 +195,9 @@ namespace Accord.Statistics.Models.Markov
             Forward(model, observations, scaling, fwd);
 
             logLikelihood = 0;
-            for (var i = 0; i < scaling.Length; i++)
+            foreach (var c in scaling)
             {
-                logLikelihood += System.Math.Log(scaling[i]);
+                logLikelihood += System.Math.Log(c);
             }
 
             return fwd;
@@ -288,9 +288,9 @@ namespace Accord.Statistics.Models.Markov
             Forward(model, observations, scaling, fwd);
 
             logLikelihood = 0;
-            for (var i = 0; i < scaling.Length; i++)
+            foreach (var c in scaling)
             {
-                logLikelihood += System.Math.Log(scaling[i]);
+                logLikelihood += System.Math.Log(c);
             }
 
             return fwd;
@@ -321,9 +321,9 @@ namespace Accord.Statistics.Models.Markov
             Forward(model, observations, scaling, fwd);
 
             logLikelihood = 0;
-            for (var i = 0; i < scaling.Length; i++)
+            foreach (var c in scaling)
             {
-                logLikelihood += System.Math.Log(scaling[i]);
+                logLikelihood += System.Math.Log(c);
             }
 
             return fwd;

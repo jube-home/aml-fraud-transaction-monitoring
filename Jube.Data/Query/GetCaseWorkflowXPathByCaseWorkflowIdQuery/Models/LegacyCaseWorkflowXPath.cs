@@ -16,12 +16,13 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery.Models
     using System;
     using System.Text.RegularExpressions;
 
-    public static class LegacyCaseWorkflowXPath
+    public static partial class LegacyCaseWorkflowXPath
     {
         private const int StringDataTypeId = 1;
 
-        private static readonly Regex payloadMember =
-            new(@"^(?:\$\.)?payload\.([A-Za-z0-9_]+)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        [GeneratedRegex(@"^(?:\$\.)?payload\.([A-Za-z0-9_]+)$",
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+        private static partial Regex PayloadMember();
 
         public static GetCaseWorkflowXPathByCaseWorkflowIdQueryDto ToDto(string name, string xPath, byte? drill)
         {
@@ -53,7 +54,7 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery.Models
 
         private static string KeyOf(string name, string path)
         {
-            var match = payloadMember.Match(path);
+            var match = PayloadMember().Match(path);
 
             return match.Success ? match.Groups[1].Value : name;
         }

@@ -13,7 +13,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,7 +28,7 @@ namespace Jube.Test.AskJooby
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
-            Messages = messages.ToList();
+            Messages = [.. messages];
             Options = options;
 
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "reply")));
@@ -39,7 +38,7 @@ namespace Jube.Test.AskJooby
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            Messages = messages.ToList();
+            Messages = [.. messages];
             Options = options;
 
             await Task.CompletedTask;

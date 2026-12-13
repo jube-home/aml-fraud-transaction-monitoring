@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark
@@ -38,12 +37,11 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             var reference = weak ? 1 : Rate(baseline);
             var recallRatio = Clamp(Rate(candidate) / reference);
             var others = weak ? Absolute(candidate) : Others(candidate, baseline);
-            var components = new List<BenchmarkViabilityComponent>
-            {
-                new(BenchmarkViabilityWeights.ToolRecallName, BenchmarkViabilityWeights.ToolRecall, recallRatio)
-            };
-
-            components.AddRange(others);
+            List<BenchmarkViabilityComponent> components =
+            [
+                new(BenchmarkViabilityWeights.ToolRecallName, BenchmarkViabilityWeights.ToolRecall, recallRatio),
+                .. others
+            ];
 
             var (low, high) = Wilson((int)Math.Round(Rate(candidate) * candidate.Asks), candidate.Asks);
             var lowRatio = Clamp(low / reference);
@@ -51,7 +49,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
 
             return new BenchmarkViabilityResult(Combine(components, recallRatio),
                 Combine(components, lowRatio), Combine(components, highRatio), false, tooFew, [],
-                components.Select(s => s with { Value = Math.Round(s.Value * 100, 1) }).ToList(),
+                [.. components.Select(s => s with { Value = Math.Round(s.Value * 100, 1) })],
                 BenchmarkViabilityWeights.Version, weak, !candidate.Complete);
         }
 
@@ -62,7 +60,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 return (0, 1);
             }
 
-            var z = BenchmarkViabilityWeights.WilsonZ;
+            const double z = BenchmarkViabilityWeights.WilsonZ;
             var p = successes / (double)trials;
             var denominator = 1 + z * z / trials;
             var centre = (p + z * z / (2 * trials)) / denominator;
@@ -109,7 +107,9 @@ namespace Jube.Service.Query.AskJoobyBenchmark
         {
             var weights = components.Sum(s => s.Weight);
             var total = components.Sum(s => s.Weight *
-                                            (s.Name == BenchmarkViabilityWeights.ToolRecallName ? recallRatio : s.Value));
+                                            (s.Name == BenchmarkViabilityWeights.ToolRecallName
+                                                ? recallRatio
+                                                : s.Value));
 
             return Math.Round(total / weights * 100, 1);
         }
@@ -122,7 +122,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
         private static double ToolQuality(BenchmarkViabilityInput input)
         {
             return (input.ToolRecall ?? 0) / (1 + Math.Max(0, input.WastedCallsPerAsk))
-                   / (1 + Math.Max(0, input.UnexpectedWriteCalls));
+                                           / (1 + Math.Max(0, input.UnexpectedWriteCalls));
         }
 
         private static double Reliability(BenchmarkViabilityInput input)

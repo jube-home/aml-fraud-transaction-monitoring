@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -136,6 +137,8 @@ namespace Jube.Test.Service.Repository.CaseNote
             results.Where(r => !r.Agent).Should().OnlyContain(r => r.Source == 1);
             AgentInvocationScope.Active.Should().BeFalse();
 
+            return;
+
             async Task<(bool Agent, int Source)> WriteAsync(int index)
             {
                 var agent = index % 2 == 0;
@@ -145,6 +148,7 @@ namespace Jube.Test.Service.Repository.CaseNote
                 using var scope = agent ? AgentInvocationScope.Enter() : null;
                 await Task.Delay(Random.Shared.Next(1, 25));
 
+                // ReSharper disable once AccessToDisposedClosure
                 var saved = await service.InsertAsync(Draft(seed, $"concurrent {index}"));
 
                 return (agent, (await dbContext.CaseNote.FirstAsync(w => w.Id == saved.Id)).SourceId);

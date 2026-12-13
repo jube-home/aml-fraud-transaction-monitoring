@@ -121,7 +121,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             return mean;
@@ -158,7 +158,7 @@ namespace Accord.Statistics
             var rows = matrix.Length;
             if (rows == 0)
             {
-                return new double[0];
+                return [];
             }
 
             double[] mean;
@@ -178,7 +178,7 @@ namespace Accord.Statistics
                         mean[j] += matrix[i][j];
                     }
 
-                    mean[j] = mean[j] / N;
+                    mean[j] /= N;
                 }
             }
             else if (dimension == 1)
@@ -194,12 +194,12 @@ namespace Accord.Statistics
                         mean[j] += matrix[j][i];
                     }
 
-                    mean[j] = mean[j] / matrix[j].Length;
+                    mean[j] /= matrix[j].Length;
                 }
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             return mean;
@@ -443,7 +443,7 @@ namespace Accord.Statistics
             var rows = matrix.Length;
             if (rows == 0)
             {
-                return new double[0];
+                return [];
             }
 
             var cols = matrix[0].Length;
@@ -534,8 +534,7 @@ namespace Accord.Statistics
         public static double[] Quartiles(this double[,] matrix, out DoubleRange[] range,
             QuantileMethod type = QuantileMethod.Default)
         {
-            double[] q1, q3;
-            var median = Quartiles(matrix, out q1, out q3, type);
+            var median = Quartiles(matrix, out var q1, out var q3, type);
 
             range = new DoubleRange[median.Length];
             for (var i = 0; i < range.Length; i++)
@@ -556,8 +555,7 @@ namespace Accord.Statistics
         public static double[] Quartiles(this double[][] matrix, out DoubleRange[] range,
             QuantileMethod type = QuantileMethod.Default)
         {
-            double[] q1, q3;
-            var median = Quartiles(matrix, out q1, out q3, type);
+            var median = Quartiles(matrix, out var q1, out var q3, type);
 
             range = new DoubleRange[median.Length];
             for (var i = 0; i < range.Length; i++)
@@ -579,10 +577,7 @@ namespace Accord.Statistics
         public static double[] Quartiles(double[][] matrix, out double[] q1, out double[] q3,
             QuantileMethod type = QuantileMethod.Default)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.Rows();
             var cols = matrix.Columns();
@@ -612,10 +607,7 @@ namespace Accord.Statistics
         public static double[] Quartiles(double[,] matrix, out double[] q1, out double[] q3,
             QuantileMethod type = QuantileMethod.Default)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var rows = matrix.Rows();
             var cols = matrix.Columns();
@@ -806,9 +798,9 @@ namespace Accord.Statistics
                 double s2 = 0;
                 double s3 = 0;
 
-                for (var i = 0; i < matrix.Length; i++)
+                foreach (var row in matrix)
                 {
-                    var dev = matrix[i][j] - means[j];
+                    var dev = row[j] - means[j];
 
                     s2 += dev * dev;
                     s3 += dev * dev * dev;
@@ -956,9 +948,9 @@ namespace Accord.Statistics
                 double s2 = 0;
                 double s4 = 0;
 
-                for (var i = 0; i < matrix.Length; i++)
+                foreach (var row in matrix)
                 {
-                    var dev = matrix[i][j] - means[j];
+                    var dev = row[j] - means[j];
 
                     s2 += dev * dev;
                     s4 += dev * dev * dev * dev;
@@ -1148,7 +1140,7 @@ namespace Accord.Statistics
                 if (means.Length != cols)
                 {
                     throw new ArgumentException("Length of the mean vector should equal the number of columns",
-                        "means");
+                        nameof(means));
                 }
 
                 cov = new double[cols, cols];
@@ -1173,7 +1165,7 @@ namespace Accord.Statistics
                 if (means.Length != rows)
                 {
                     throw new ArgumentException(
-                        "Length of the mean vector should equal the number of rows", "means");
+                        "Length of the mean vector should equal the number of rows", nameof(means));
                 }
 
                 cov = new double[rows, rows];
@@ -1195,7 +1187,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             return cov;
@@ -1346,7 +1338,7 @@ namespace Accord.Statistics
             var rows = matrix.Length;
             if (rows == 0)
             {
-                return new double[0][];
+                return [];
             }
 
             var cols = matrix[0].Length;
@@ -1358,7 +1350,7 @@ namespace Accord.Statistics
                 if (means.Length != cols)
                 {
                     throw new ArgumentException("Length of the mean vector should equal the number of columns",
-                        "means");
+                        nameof(means));
                 }
 
                 cov = Jagged.Zeros(cols, cols);
@@ -1382,7 +1374,8 @@ namespace Accord.Statistics
             {
                 if (means.Length != rows)
                 {
-                    throw new ArgumentException("Length of the mean vector should equal the number of rows", "means");
+                    throw new ArgumentException("Length of the mean vector should equal the number of rows",
+                        nameof(means));
                 }
 
                 cov = Jagged.Zeros(rows, rows);
@@ -1404,7 +1397,7 @@ namespace Accord.Statistics
             }
             else
             {
-                throw new ArgumentException("Invalid dimension.", "dimension");
+                throw new ArgumentException("Invalid dimension.", nameof(dimension));
             }
 
             return cov;

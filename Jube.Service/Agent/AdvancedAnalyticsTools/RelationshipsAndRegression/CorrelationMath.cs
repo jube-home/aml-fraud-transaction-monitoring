@@ -52,7 +52,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 keptY.Add(y[i]);
             }
 
-            return (keptX.ToArray(), keptY.ToArray(), x.Length - keptX.Count);
+            return ([.. keptX], [.. keptY], x.Length - keptX.Count);
         }
 
         public static void RequirePairs(int n, int minimum, string what)
@@ -106,12 +106,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double PValueFromT(double r, int n)
         {
-            if (double.IsNaN(r))
-            {
-                return double.NaN;
-            }
-
-            return RegressionStats.TwoSidedTp(TStatistic(r, n), n - 2d);
+            return double.IsNaN(r) ? double.NaN : RegressionStats.TwoSidedTp(TStatistic(r, n), n - 2d);
         }
 
         public static (double Lower, double Upper) FisherInterval(double r, double standardError, double level)
@@ -161,7 +156,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     return (tau, KendallP(counts));
                 }
                 default:
-                    throw new ArgumentException("Unknown method. Use Pearson, Spearman or Kendall.", "method");
+                    throw new ArgumentException("Unknown method. Use Pearson, Spearman or Kendall.", nameof(method));
             }
         }
 
@@ -173,7 +168,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 throw new ArgumentException(
                     $"Kendall tau needs every pair of rows and is limited to {MaximumKendallRows} rows; {n} were supplied. Use Spearman for larger data or sample the rows.",
-                    "x");
+                    nameof(x));
             }
 
             long concordant = 0;
@@ -192,25 +187,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     var dx = xi.CompareTo(x[j]);
                     var dy = yi.CompareTo(y[j]);
 
-                    if (dx == 0 && dy == 0)
+                    switch (dx, dy)
                     {
-                        tiedBoth++;
-                    }
-                    else if (dx == 0)
-                    {
-                        tiedX++;
-                    }
-                    else if (dy == 0)
-                    {
-                        tiedY++;
-                    }
-                    else if (dx == dy)
-                    {
-                        concordant++;
-                    }
-                    else
-                    {
-                        discordant++;
+                        case (0, 0):
+                            tiedBoth++;
+                            break;
+                        case (0, _):
+                            tiedX++;
+                            break;
+                        case (_, 0):
+                            tiedY++;
+                            break;
+                        case var _ when dx == dy:
+                            concordant++;
+                            break;
+                        default:
+                            discordant++;
+                            break;
                     }
                 }
             }
@@ -257,6 +250,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var i = 1; i <= sorted.Length; i++)
             {
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (i < sorted.Length && sorted[i] == sorted[i - 1])
                 {
                     run++;
@@ -311,13 +305,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static string Describe(double coefficient, string method)
         {
-            if (double.IsNaN(coefficient))
-            {
-                return $"{method} is undefined because at least one variable is constant (no variation).";
-            }
-
-            return
-                $"{char.ToUpperInvariant(RegressionStats.DescribeStrength(coefficient)[0])}{RegressionStats.DescribeStrength(coefficient).Substring(1)} ({method} {coefficient:0.####}).";
+            return double.IsNaN(coefficient)
+                ? $"{method} is undefined because at least one variable is constant (no variation)."
+                : $"{char.ToUpperInvariant(RegressionStats.DescribeStrength(coefficient)[0])}{RegressionStats.DescribeStrength(coefficient)[1..]} ({method} {coefficient:0.####}).";
         }
     }
 }

@@ -111,13 +111,10 @@ namespace Accord.Statistics.Models.Markov.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
-            if (Model == null)
-            {
-                Model = Create(x, y.Max() + 1);
-            }
+            Model ??= Create(x, y.Max() + 1);
 
             MarkovHelperMethods.CheckObservationDimensions(x, Model);
 
@@ -132,9 +129,9 @@ namespace Accord.Statistics.Models.Markov.Learning
 
 
             // 1. Count first state occurrences
-            for (var i = 0; i < y.Length; i++)
+            foreach (var sequence in y)
             {
-                initial[y[i][0]]++;
+                initial[sequence[0]]++;
             }
 
             // 2. Count all state transitions
@@ -149,9 +146,9 @@ namespace Accord.Statistics.Models.Markov.Learning
             if (UseWeights)
             {
                 var totalObservations = 0;
-                for (var i = 0; i < x.Length; i++)
+                foreach (var observation in x)
                 {
-                    totalObservations += x[i].Length;
+                    totalObservations += observation.Length;
                 }
 
                 var totalWeights = new double[states][];
@@ -183,7 +180,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                 var clusters = new List<TObservation>[model.NumberOfStates];
                 for (var i = 0; i < clusters.Length; i++)
                 {
-                    clusters[i] = new List<TObservation>();
+                    clusters[i] = [];
                 }
 
                 // Count symbol frequencies per state

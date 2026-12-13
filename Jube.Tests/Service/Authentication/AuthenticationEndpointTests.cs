@@ -783,7 +783,7 @@ public sealed class AuthenticationEndpointTests(DatabaseFixture fx) : Authentica
     {
         var generic = new[]
         {
-            "{", "not json", "[]", "\"text\"", "12", "true", "{\"userName\":\"a\",}", "\u0000", "  ",
+            "{", "not json", "[]", "\"text\"", "12", "true", "{\"userName\":\"a\",}", "\0", "  ",
             "{\"userName\":\"unterminated"
         };
 

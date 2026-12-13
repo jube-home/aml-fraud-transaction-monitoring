@@ -38,10 +38,12 @@ namespace Jube.Test.Service.Repository.UserNotification
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static Task<UserNotificationService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
+        private static Task<UserNotificationService> BuildServiceAsync(DbContext dbContext, string? userName,
+            ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return UserNotificationService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
+            return UserNotificationService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
         [Theory]
@@ -99,7 +101,7 @@ namespace Jube.Test.Service.Repository.UserNotification
             var bus = new RecordingServiceChangeBus();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, auditLog: auditLog, bus: bus);
 
-            await service.ListAsync(default);
+            await service.ListAsync(CancellationToken.None);
 
             auditLog.Entries.Should().ContainSingle();
             auditLog.Entries[0].Message.Should().Contain("op=List");

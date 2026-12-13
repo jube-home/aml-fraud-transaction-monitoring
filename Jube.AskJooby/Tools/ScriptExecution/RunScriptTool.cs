@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 using Jube.AskJooby.Tools.ScriptExecution.Interfaces;
 using Jube.AskJooby.ScriptExecution.Models;
@@ -40,20 +41,22 @@ namespace Jube.AskJooby.Tools.ScriptExecution
 
             var builder = new StringBuilder();
             builder.Append($"Status: {health.Status}. R {health.RVersion}, Plumber {health.PlumberVersion}, ");
-            builder.Append($"up since {health.UpSinceUtc} ({health.UptimeSeconds:0.#}s). ");
+            builder.Append(CultureInfo.CurrentCulture, $"up since {health.UpSinceUtc} ({health.UptimeSeconds:0.#}s). ");
 
-            builder.Append(
+            builder.Append(CultureInfo.CurrentCulture,
                 $"Timeout default {health.DefaultTimeoutSeconds:0.#}s, max {health.MaxTimeoutSeconds:0.#}s.");
 
-            if (health.ScriptRules is { } rules)
+            if (health.ScriptRules is not { } rules)
             {
-                builder.Append($" Script rules: max {rules.MaxScriptChars:N0} characters, max nesting depth ");
-                builder.Append($"{rules.MaxNestingDepth}, forbidden functions: ");
-
-                builder.Append(rules.ForbiddenFunctions.Count == 0
-                    ? "none."
-                    : string.Join(", ", rules.ForbiddenFunctions) + ".");
+                return builder.ToString();
             }
+
+            builder.Append($" Script rules: max {rules.MaxScriptChars:N0} characters, max nesting depth ");
+            builder.Append($"{rules.MaxNestingDepth}, forbidden functions: ");
+
+            builder.Append(rules.ForbiddenFunctions.Count == 0
+                ? "none."
+                : string.Join(", ", rules.ForbiddenFunctions) + ".");
 
             return builder.ToString();
         }

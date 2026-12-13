@@ -99,7 +99,7 @@ namespace Accord.Statistics.Kernels
                 return 0;
             }
 
-            norm = norm / sigma;
+            norm /= sigma;
             var a = c2dPI * System.Math.Acos(-norm);
             var b = c2dPI * norm;
             var c = 1.0 - norm * norm;
@@ -121,7 +121,7 @@ namespace Accord.Statistics.Kernels
                 return 0;
             }
 
-            norm = norm / sigma;
+            norm /= sigma;
             var a = c2dPI * System.Math.Acos(-norm);
             var b = c2dPI * norm;
             var c = 1.0 - norm * norm;

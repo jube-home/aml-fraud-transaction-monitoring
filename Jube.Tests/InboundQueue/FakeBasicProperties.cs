@@ -24,7 +24,8 @@ namespace Jube.Test.InboundQueue
         public static IBasicProperties Create(IDictionary<string, object> headers)
         {
             var proxy = DispatchProxy.Create<IBasicProperties, FakeBasicProperties>();
-            ((FakeBasicProperties)(object)proxy).Headers = headers;
+            // ReSharper disable once SuspiciousTypeConversion.Global
+            ((FakeBasicProperties)proxy).Headers = headers;
 
             return proxy;
         }
@@ -38,7 +39,9 @@ namespace Jube.Test.InboundQueue
 
             var returnType = targetMethod.ReturnType;
 
-            return returnType == typeof(void) || !returnType.IsValueType ? null : System.Activator.CreateInstance(returnType);
+            return returnType == typeof(void) || !returnType.IsValueType
+                ? null
+                : System.Activator.CreateInstance(returnType);
         }
     }
 }

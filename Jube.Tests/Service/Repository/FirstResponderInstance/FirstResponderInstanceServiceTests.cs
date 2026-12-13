@@ -95,6 +95,7 @@ namespace Jube.Test.Service.Repository.FirstResponderInstance
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -105,6 +106,7 @@ namespace Jube.Test.Service.Repository.FirstResponderInstance
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, fx.Seed.UserNoTenant);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -119,7 +121,8 @@ namespace Jube.Test.Service.Repository.FirstResponderInstance
             await ((Func<Task>)(() => service.StartAsync(null))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.ListAsync())).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.GetAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.ListResultsAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => service.ListResultsAsync(Guid.NewGuid()))).Should()
+                .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.DeleteAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
 
             FirstResponderInstanceService.RequiresLandlord.Should().BeTrue();
@@ -257,7 +260,8 @@ namespace Jube.Test.Service.Repository.FirstResponderInstance
             var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
 
             await ((Func<Task>)(() => service.GetAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => service.ListResultsAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
+            await ((Func<Task>)(() => service.ListResultsAsync(Guid.NewGuid()))).Should()
+                .ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => service.DeleteAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
         }
 
@@ -279,10 +283,9 @@ namespace Jube.Test.Service.Repository.FirstResponderInstance
 
             var results = await service.ListResultsAsync(guid);
 
-            results.Select(s => (s.CheckKey, s.Subject, s.Value, s.Threshold)).Should().BeEquivalentTo(new[]
-            {
+            results.Select(s => (s.CheckKey, s.Subject, s.Value, s.Threshold)).Should().BeEquivalentTo([
                 ("Fixed.Value", "s1", 1d, 0d), ("Fixed.Value", "s2", 2d, 0d)
-            });
+            ]);
 
             (await service.ListResultsAsync(guid, (int)FirstResponderSeverity.Note)).Should().BeEmpty();
             (await service.ListResultsAsync(guid, familyId: (int)FirstResponderFamily.Runtime)).Should().HaveCount(2);
@@ -355,6 +358,7 @@ namespace Jube.Test.Service.Repository.FirstResponderInstance
             using var cancelled = new CancellationTokenSource();
             await cancelled.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.ListAsync(token: cancelled.Token)))
                 .Should().ThrowAsync<OperationCanceledException>();
         }

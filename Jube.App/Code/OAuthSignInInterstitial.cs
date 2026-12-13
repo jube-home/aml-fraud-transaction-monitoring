@@ -26,7 +26,7 @@ namespace Jube.App.Code
                 return false;
             }
 
-            if (target.StartsWith("/", StringComparison.Ordinal))
+            if (target.StartsWith('/'))
             {
                 return !target.StartsWith("//", StringComparison.Ordinal)
                        && !target.StartsWith("/\\", StringComparison.Ordinal);

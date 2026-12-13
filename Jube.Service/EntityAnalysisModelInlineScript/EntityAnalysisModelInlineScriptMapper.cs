@@ -47,7 +47,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
 
         public static List<EntityAnalysisModelInlineScriptDto> ToDto(IEnumerable<InlineScriptPoco>? source)
         {
-            return (source ?? Enumerable.Empty<InlineScriptPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static InlineScriptPoco ToPoco(EntityAnalysisModelInlineScriptDto dto)

@@ -98,8 +98,8 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <param name="cols">The number of rows for matrices modeled by the distribution.</param>
         protected MatrixContinuousDistribution(int rows, int cols)
         {
-            this.NumberOfRows = rows;
-            this.NumberOfColumns = cols;
+            NumberOfRows = rows;
+            NumberOfColumns = cols;
         }
 
         /// <summary>
@@ -269,10 +269,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public double DistributionFunction(double[,] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerDistributionFunction(x);
         }
@@ -289,10 +286,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </remarks>
         public double ComplementaryDistributionFunction(double[,] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerComplementaryDistributionFunction(x);
         }
@@ -411,7 +405,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random observation drawn from this distribution.</returns>
         public double[,] Generate(double[,] result, Random source)
         {
-            return Generate(1, new[] { result }, source)[0];
+            return Generate(1, [result], source)[0];
         }
 
         /// <summary>
@@ -435,7 +429,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// <returns>A random observation drawn from this distribution.</returns>
         public double[] Generate(double[] result, Random source)
         {
-            return Generate(1, new[] { result }, source)[0];
+            return Generate(1, [result], source)[0];
         }
 
         double[][] ISampleableDistribution<double[]>.Generate(int samples, Random source)
@@ -531,10 +525,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public double ProbabilityDensityFunction(double[,] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerProbabilityDensityFunction(x);
         }
@@ -575,10 +566,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public double LogProbabilityDensityFunction(double[,] x)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             return InnerLogProbabilityDensityFunction(x);
         }
@@ -734,26 +722,24 @@ namespace Accord.Statistics.Distributions.Multivariate
 
         void IDistribution.Fit(Array observations, double[] weights, IFittingOptions options)
         {
-            var multivariate = observations as double[][,];
-            if (multivariate != null)
+            if (observations is double[][,] multivariate)
             {
                 Fit(multivariate, weights, options);
                 return;
             }
 
-            throw new ArgumentException("Unsupported parameter type.", "observations");
+            throw new ArgumentException("Unsupported parameter type.", nameof(observations));
         }
 
         void IDistribution.Fit(Array observations, int[] weights, IFittingOptions options)
         {
-            var multivariate = observations as double[][,];
-            if (multivariate != null)
+            if (observations is double[][,] multivariate)
             {
                 Fit(multivariate, weights, options);
                 return;
             }
 
-            throw new ArgumentException("Unsupported parameter type.", "observations");
+            throw new ArgumentException("Unsupported parameter type.", nameof(observations));
         }
 
         #endregion

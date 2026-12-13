@@ -26,7 +26,7 @@ namespace Jube.Test.Migrations.Upgrade
     [Trait("Category", "Unit")]
     public sealed class SchemaCurrentWaitTests
     {
-        private const long Version = 2026120212000500;
+        private const long Version = 2026120212000400;
 
         private readonly ManualUtcTimeProvider clock = new(new DateTime(2026, 12, 8, 0, 0, 0, DateTimeKind.Utc));
 
@@ -58,8 +58,9 @@ namespace Jube.Test.Migrations.Upgrade
 
             reached.Should().BeTrue();
             reader.Reads.Should().Be(6);
-            log.Entries.Count(e => e.Level == "WARN").Should().Be(3, "five reads behind over two and a half minutes warn at the first, after one minute and after two");
-            log.Entries.Last().Level.Should().Be("INFO");
+            log.Entries.Count(e => e.Level == "WARN").Should().Be(3,
+                "five reads behind over two and a half minutes warn at the first, after one minute and after two");
+            log.Entries[^1].Level.Should().Be("INFO");
         }
 
         [Fact]
@@ -87,7 +88,7 @@ namespace Jube.Test.Migrations.Upgrade
 
             await shutdown.CancelAsync();
 
-            (await waiting.WaitAsync(TimeSpan.FromSeconds(30))).Should().BeFalse();
+            (await waiting.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None)).Should().BeFalse();
         }
     }
 }

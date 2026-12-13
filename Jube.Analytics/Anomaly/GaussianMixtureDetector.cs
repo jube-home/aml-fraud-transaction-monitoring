@@ -36,22 +36,21 @@ namespace Jube.Analytics.Anomaly
             var data = AnomalyInput.Subsample(all, rowCap, AnomalyInput.DeriveSeed(seed, 1));
             var n = data.Length;
             var d = data[0].Length;
-            var k = Components;
-            var needed = FullCovariance ? k * (d + 1) : 2 * k;
+            var needed = FullCovariance ? Components * (d + 1) : 2 * Components;
 
             if (n < needed)
             {
                 throw new ArgumentException(
-                    $"A {(FullCovariance ? "full" : "diagonal")} mixture of {k} components over {d} variables needs at least {needed} rows and {n} were supplied.");
+                    $"A {(FullCovariance ? "full" : "diagonal")} mixture of {Components} components over {d} variables needs at least {needed} rows and {n} were supplied.");
             }
 
             var rng = new Random(AnomalyInput.DeriveSeed(seed, 2));
-            means = new double[k][];
+            means = new double[Components][];
             var first = rng.Next(n);
             means[0] = (double[])data[first].Clone();
             var nearest = data.Select(r => DenseLinearAlgebra.SquaredDistance(r, means[0])).ToArray();
 
-            for (var c = 1; c < k; c++)
+            for (var c = 1; c < Components; c++)
             {
                 var total = nearest.Sum();
                 var target = rng.NextDouble() * total;
@@ -62,11 +61,13 @@ namespace Jube.Analytics.Anomaly
                 {
                     acc += nearest[i];
 
-                    if (acc >= target)
+                    if (!(acc >= target))
                     {
-                        pick = i;
-                        break;
+                        continue;
                     }
+
+                    pick = i;
+                    break;
                 }
 
                 means[c] = (double[])data[pick].Clone();
@@ -89,26 +90,28 @@ namespace Jube.Analytics.Anomaly
             }
 
             var floor = globalVariance.Select(v => Math.Max(v * 1e-3, 1e-9)).ToArray();
-            weight = Enumerable.Repeat(1d / k, k).ToArray();
+            weight = [.. Enumerable.Repeat(1d / Components, Components)];
 
-            variances = Enumerable.Range(0, k)
-                .Select(_ => globalVariance.Select((v, j) => Math.Max(v, floor[j])).ToArray())
-                .ToArray();
+            variances =
+            [
+                .. Enumerable.Range(0, Components)
+                    .Select(_ => globalVariance.Select((v, j) => Math.Max(v, floor[j])).ToArray())
+            ];
 
-            factors = new double[k][,];
+            factors = new double[Components][,];
 
-            for (var c = 0; c < k; c++)
+            for (var c = 0; c < Components; c++)
             {
                 factors[c] = DiagonalFactor(variances[c]);
             }
 
-            constants = new double[k];
-            Refresh(k, d);
+            constants = new double[Components];
+            Refresh(Components, d);
             var resp = new double[n][];
 
             for (var i = 0; i < n; i++)
             {
-                resp[i] = new double[k];
+                resp[i] = new double[Components];
             }
 
             var previous = double.NegativeInfinity;
@@ -120,9 +123,9 @@ namespace Jube.Analytics.Anomaly
 
                 for (var i = 0; i < n; i++)
                 {
-                    var logs = new double[k];
+                    var logs = new double[Components];
 
-                    for (var c = 0; c < k; c++)
+                    for (var c = 0; c < Components; c++)
                     {
                         logs[c] = Math.Log(weight[c]) + ComponentLogDensity(c, data[i]);
                     }
@@ -130,20 +133,20 @@ namespace Jube.Analytics.Anomaly
                     var max = logs.Max();
                     var sum = 0d;
 
-                    for (var c = 0; c < k; c++)
+                    for (var c = 0; c < Components; c++)
                     {
                         sum += Math.Exp(logs[c] - max);
                     }
 
                     likelihood += max + Math.Log(sum);
 
-                    for (var c = 0; c < k; c++)
+                    for (var c = 0; c < Components; c++)
                     {
                         resp[i][c] = Math.Exp(logs[c] - max) / sum;
                     }
                 }
 
-                for (var c = 0; c < k; c++)
+                for (var c = 0; c < Components; c++)
                 {
                     var mass = 0d;
 
@@ -185,42 +188,44 @@ namespace Jube.Analytics.Anomaly
                         variances[c][j] = Math.Max(v[j] / mass, floor[j]);
                     }
 
-                    if (FullCovariance)
+                    if (!FullCovariance)
                     {
-                        var s = new double[d, d];
+                        continue;
+                    }
 
-                        for (var i = 0; i < n; i++)
-                        {
-                            var r = resp[i][c];
+                    var s = new double[d, d];
 
-                            for (var a = 0; a < d; a++)
-                            {
-                                var ca = r * (data[i][a] - m[a]);
-
-                                for (var b = a; b < d; b++)
-                                {
-                                    s[a, b] += ca * (data[i][b] - m[b]);
-                                }
-                            }
-                        }
+                    for (var i = 0; i < n; i++)
+                    {
+                        var r = resp[i][c];
 
                         for (var a = 0; a < d; a++)
                         {
+                            var ca = r * (data[i][a] - m[a]);
+
                             for (var b = a; b < d; b++)
                             {
-                                s[a, b] /= mass;
-                                s[b, a] = s[a, b];
+                                s[a, b] += ca * (data[i][b] - m[b]);
                             }
+                        }
+                    }
 
-                            s[a, a] = Math.Max(s[a, a], floor[a]) + 1e-3 * globalVariance.Average();
+                    for (var a = 0; a < d; a++)
+                    {
+                        for (var b = a; b < d; b++)
+                        {
+                            s[a, b] /= mass;
+                            s[b, a] = s[a, b];
                         }
 
-                        factors[c] = DenseLinearAlgebra.Cholesky(s) ??
-                                     throw new ArgumentException("A mixture component covariance is singular.");
+                        s[a, a] = Math.Max(s[a, a], floor[a]) + 1e-3 * globalVariance.Average();
                     }
+
+                    factors[c] = DenseLinearAlgebra.Cholesky(s) ??
+                                 throw new ArgumentException("A mixture component covariance is singular.");
                 }
 
-                Refresh(k, d);
+                Refresh(Components, d);
 
                 if (Math.Abs(likelihood - previous) < 1e-6 * Math.Abs(likelihood))
                 {
@@ -267,6 +272,7 @@ namespace Jube.Analytics.Anomaly
 
             var q = 0d;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var j = 0; j < x.Length; j++)
             {
                 var diff = x[j] - means[c][j];

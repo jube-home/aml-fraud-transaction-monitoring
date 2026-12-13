@@ -26,49 +26,49 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
     public sealed class JournalTransactionReaderTests
     {
         private static readonly JObject archived = JObject.Parse("""
-            {
-              "entityAnalysisModelName": "Retail",
-              "tag": ["mule"],
-              "activation": {
-                "Velocity": { "forced": false, "visible": true },
-                "Sanctioned": { "forced": true, "visible": true },
-                "Internal": { "forced": false, "visible": false }
-              },
-              "abstraction": { "Volume": 12.5 },
-              "abstractionCalculation": { "Ratio": 0.5 },
-              "ttlCounter": { "All": 3 },
-              "dictionary": { "Watch": 1 },
-              "sanction": { "Fuzzy": 0.82 },
-              "payload": { "AccountId": "A1", "Amount": 120.5, "Device": "D-9" },
-              "exhaustiveAdaptation": { "StructNet": 0.91 },
-              "exhaustiveAdaptationDetail": {
-                "StructNet": {
-                  "value": 0.91,
-                  "humanLabel": "Very likely",
-                  "narrative": "Large cash in, then out.",
-                  "model": { "name": "StructNet", "family": "NeuralNetwork", "version": "7", "artifactHash": "abc",
-                             "trainedDate": "2026-09-01T00:00:00Z", "featureCount": 4 },
-                  "result": { "threshold": 0.8, "activated": true, "expectedPositiveRate": 0.31 },
-                  "calibration": { "space": "Probability", "calibrated": true, "method": "Platt", "sample": 212, "brier": 0.12,
-                                   "intercept": -0.1, "slope": 1.02,
-                                   "band": [ { "lower": 0, "upper": 0.5, "expected": 0.2, "observed": 0.18, "count": 100 },
-                                             { "lower": 0.5, "upper": 1, "expected": 0.8, "observed": 0.7, "count": 112 } ] },
-                  "contribution": { "space": "LogOdds", "method": "TreePathContribution", "exact": true, "baseValue": -3.18,
-                                    "items": [ { "name": "Amount", "weight": 2.2, "source": "Payload" },
-                                               { "name": "Secret", "weight": 1.1, "source": "Payload" },
-                                               { "name": "Volume", "weight": 0.5, "direction": -1, "source": "Abstraction",
-                                                 "humanLabel": "Cash volume" } ] },
-                  "journey": { "path": [ { "feature": "Amount", "operator": ">", "threshold": 5000, "source": "Payload" },
-                                         { "feature": "Secret", "operator": "<=", "threshold": 9, "source": "Payload" },
-                                         { "feature": "Volume", "operator": ">", "threshold": 10, "source": "Abstraction",
-                                           "humanLabel": "Cash volume" } ] }
-                }
-              },
-              "advancedAnalyticsAdaptation": { "Gradient": 0.4 },
-              "advancedAnalyticsAdaptationDetail": { "Gradient": { "value": 0.4, "error": "partial" } },
-              "httpAdaptation": { "Bureau": { "value": 640, "humanLabel": "Score" } }
-            }
-            """);
+                                                                 {
+                                                                   "entityAnalysisModelName": "Retail",
+                                                                   "tag": ["mule"],
+                                                                   "activation": {
+                                                                     "Velocity": { "forced": false, "visible": true },
+                                                                     "Sanctioned": { "forced": true, "visible": true },
+                                                                     "Internal": { "forced": false, "visible": false }
+                                                                   },
+                                                                   "abstraction": { "Volume": 12.5 },
+                                                                   "abstractionCalculation": { "Ratio": 0.5 },
+                                                                   "ttlCounter": { "All": 3 },
+                                                                   "dictionary": { "Watch": 1 },
+                                                                   "sanction": { "Fuzzy": 0.82 },
+                                                                   "payload": { "AccountId": "A1", "Amount": 120.5, "Device": "D-9" },
+                                                                   "exhaustiveAdaptation": { "StructNet": 0.91 },
+                                                                   "exhaustiveAdaptationDetail": {
+                                                                     "StructNet": {
+                                                                       "value": 0.91,
+                                                                       "humanLabel": "Very likely",
+                                                                       "narrative": "Large cash in, then out.",
+                                                                       "model": { "name": "StructNet", "family": "NeuralNetwork", "version": "7", "artifactHash": "abc",
+                                                                                  "trainedDate": "2026-09-01T00:00:00Z", "featureCount": 4 },
+                                                                       "result": { "threshold": 0.8, "activated": true, "expectedPositiveRate": 0.31 },
+                                                                       "calibration": { "space": "Probability", "calibrated": true, "method": "Platt", "sample": 212, "brier": 0.12,
+                                                                                        "intercept": -0.1, "slope": 1.02,
+                                                                                        "band": [ { "lower": 0, "upper": 0.5, "expected": 0.2, "observed": 0.18, "count": 100 },
+                                                                                                  { "lower": 0.5, "upper": 1, "expected": 0.8, "observed": 0.7, "count": 112 } ] },
+                                                                       "contribution": { "space": "LogOdds", "method": "TreePathContribution", "exact": true, "baseValue": -3.18,
+                                                                                         "items": [ { "name": "Amount", "weight": 2.2, "source": "Payload" },
+                                                                                                    { "name": "Secret", "weight": 1.1, "source": "Payload" },
+                                                                                                    { "name": "Volume", "weight": 0.5, "direction": -1, "source": "Abstraction",
+                                                                                                      "humanLabel": "Cash volume" } ] },
+                                                                       "journey": { "path": [ { "feature": "Amount", "operator": ">", "threshold": 5000, "source": "Payload" },
+                                                                                              { "feature": "Secret", "operator": "<=", "threshold": 9, "source": "Payload" },
+                                                                                              { "feature": "Volume", "operator": ">", "threshold": 10, "source": "Abstraction",
+                                                                                                "humanLabel": "Cash volume" } ] }
+                                                                     }
+                                                                   },
+                                                                   "advancedAnalyticsAdaptation": { "Gradient": 0.4 },
+                                                                   "advancedAnalyticsAdaptationDetail": { "Gradient": { "value": 0.4, "error": "partial" } },
+                                                                   "httpAdaptation": { "Bureau": { "value": 640, "humanLabel": "Score" } }
+                                                                 }
+                                                                 """);
 
         private static readonly HashSet<string> visible = new(["Amount", "Device", "AccountId"],
             System.StringComparer.OrdinalIgnoreCase);
@@ -84,11 +84,11 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var adaptations = JournalTransactionReader.Adaptations(archived, visible);
 
-            adaptations.Select(a => (a.SourceId, a.Name)).Should().BeEquivalentTo(new[]
-            {
-                ((int)JournalAdaptationSource.Exhaustive, "StructNet"), ((int)JournalAdaptationSource.Advanced, "Gradient"),
+            adaptations.Select(a => (a.SourceId, a.Name)).Should().BeEquivalentTo([
+                ((int)JournalAdaptationSource.Exhaustive, "StructNet"),
+                ((int)JournalAdaptationSource.Advanced, "Gradient"),
                 ((int)JournalAdaptationSource.Http, "Bureau")
-            });
+            ]);
             adaptations.Single(a => a.Name == "Bureau").Value.Should().Be(640);
             adaptations.Single(a => a.Name == "Gradient").Error.Should().Be("partial");
         }
@@ -190,8 +190,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var names = JournalTransactionReader.VisibleNames(
             [
-                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto { Name = "Amt", XPath = "$.payload.Amount", Key = "Amount" },
-                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto { Name = "Dev", XPath = "$.payload['Device']", Key = "Device" }
+                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    { Name = "Amt", XPath = "$.payload.Amount", Key = "Amount" },
+                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    { Name = "Dev", XPath = "$.payload['Device']", Key = "Device" }
             ]);
 
             names.Should().Contain(["Amt", "Amount", "Dev", "Device"]);
@@ -203,11 +205,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var values = JournalTransactionReader.Values(archived);
 
-            values.Select(v => (v.Group, v.Name)).Should().BeEquivalentTo(new[]
-            {
+            values.Select(v => (v.Group, v.Name)).Should().BeEquivalentTo([
                 ("abstraction", "Volume"), ("calculation", "Ratio"), ("counter", "All"),
                 ("dictionary", "Watch"), ("sanction", "Fuzzy"), ("http", "Bureau")
-            });
+            ]);
             values.Single(v => v.Name == "Bureau").Value.Should().Be(640L);
         }
 
@@ -215,11 +216,11 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void GraphAndSvirfdRecordsAreFlattenedIntoDottedValuesUnderTheirOwnGroups()
         {
             var json = JObject.Parse("""
-                {
-                  "graph": { "Payee": { "degree": 3 } },
-                  "svirfd": { "IP": { "ip": "8.8.8.8", "privacy": { "vpn": false }, "asn": { "name": "Google LLC" } } }
-                }
-                """);
+                                     {
+                                       "graph": { "Payee": { "degree": 3 } },
+                                       "svirfd": { "IP": { "ip": "8.8.8.8", "privacy": { "vpn": false }, "asn": { "name": "Google LLC" } } }
+                                     }
+                                     """);
 
             var values = JournalTransactionReader.Values(json);
 
@@ -234,10 +235,9 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var activations = JournalTransactionReader.Activations(archived);
 
-            activations.Select(a => (a.Name, a.Forced)).Should().BeEquivalentTo(new[]
-            {
+            activations.Select(a => (a.Name, a.Forced)).Should().BeEquivalentTo([
                 ("Velocity", false), ("Sanctioned", true)
-            });
+            ]);
         }
 
         [Fact]
@@ -245,10 +245,14 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var keys = JournalTransactionReader.Keys(archived,
             [
-                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto { Name = "Device", XPath = "$.payload.Device", Key = "Device", Drill = true },
-                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto { Name = "Account", XPath = "$.payload.AccountId", Key = "AccountId", RoleId = 4 },
-                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto { Name = "Amount", XPath = "$.payload.Amount", Key = "Amount" },
-                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto { Name = "Gone", XPath = "$.payload.Gone", Key = "Gone", Drill = true }
+                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    { Name = "Device", XPath = "$.payload.Device", Key = "Device", Drill = true },
+                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    { Name = "Account", XPath = "$.payload.AccountId", Key = "AccountId", RoleId = 4 },
+                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    { Name = "Amount", XPath = "$.payload.Amount", Key = "Amount" },
+                new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    { Name = "Gone", XPath = "$.payload.Gone", Key = "Gone", Drill = true }
             ]);
 
             keys.Select(key => (key.Name, key.Value, key.Drill)).Should().Equal(
@@ -292,18 +296,18 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void GarbageInTheArchiveIsToleratedRatherThanFailing()
         {
             var json = JObject.Parse("""
-                {
-                  "exhaustiveAdaptationDetail": {
-                    "A": { "value": "x", "model": 5, "result": [], "calibration": { "band": "no" },
-                           "contribution": { "items": [ 1, "two", { "name": 3, "weight": "heavy" } ] },
-                           "journey": { "path": 7 } },
-                    "B": "text",
-                    "C": null
-                  },
-                  "activation": [],
-                  "httpAdaptation": 5
-                }
-                """);
+                                     {
+                                       "exhaustiveAdaptationDetail": {
+                                         "A": { "value": "x", "model": 5, "result": [], "calibration": { "band": "no" },
+                                                "contribution": { "items": [ 1, "two", { "name": 3, "weight": "heavy" } ] },
+                                                "journey": { "path": 7 } },
+                                         "B": "text",
+                                         "C": null
+                                       },
+                                       "activation": [],
+                                       "httpAdaptation": 5
+                                     }
+                                     """);
 
             var adaptations = JournalTransactionReader.Adaptations(json, visible);
 

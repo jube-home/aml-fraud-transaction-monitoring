@@ -28,7 +28,7 @@ namespace Jube.Test.Security.QueryExhaustive
         public const string MarkupName =
             "<script>alert(1)</script>\"><img src=x onerror=alert(1)>&amp;'</title><svg onload=alert(1)>]]>";
 
-        public const string ControlName = "Qx\u0001Ctl\u0008\u001f\uFFFE\u2028<b>end";
+        public const string ControlName = "Qx\u0001Ctl\b\u001f\uFFFE\u2028<b>end";
         private readonly List<int> classIds = [];
         private readonly List<int> histogramIds = [];
         private readonly List<int> prescriptionHistogramIds = [];

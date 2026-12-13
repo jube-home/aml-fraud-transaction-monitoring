@@ -254,7 +254,7 @@ namespace Jube.Service.DynamicSql
                 return
                 [
                     .. rows.Select(IReadOnlyDictionary<string, object?> (row) => row.ToDictionary(
-                        pair => pair.Key, pair => (object?)pair.Value))
+                        pair => pair.Key, object? (pair) => pair.Value))
                 ];
             }
             catch (OperationCanceledException)

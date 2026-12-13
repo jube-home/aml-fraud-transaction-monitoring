@@ -349,7 +349,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
                 await EnsureValidAsync("Create", () => createValidator.ValidateAsync(model, token)).ConfigureAwait(false);
 
-                var payload = model.PayloadJson.Trim();
+                var payload = (model.PayloadJson ?? string.Empty).Trim();
 
                 var existing = await caseRepository.GetByIdActiveOnlyAsync(model.CaseId, token).ConfigureAwait(false)
                                ?? throw new NotFoundException(strings[CaseDecisionRequestResources.CaseNotFound]);

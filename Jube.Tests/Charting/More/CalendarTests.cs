@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
@@ -52,7 +53,8 @@ namespace Jube.Test.Charting.More
             var sundayCell = Regex.Matches(sunday, "<rect class=\"cell m q\\d\" x=\"([0-9.]+)\" y=\"([0-9.]+)\"")
                 .Single();
 
-            double.Parse(sundayCell.Groups[2].Value).Should().BeGreaterThan(double.Parse(monday.Groups[2].Value));
+            double.Parse(sundayCell.Groups[2].Value, CultureInfo.InvariantCulture).Should()
+                .BeGreaterThan(double.Parse(monday.Groups[2].Value, CultureInfo.InvariantCulture));
         }
 
         [Fact]
@@ -108,17 +110,20 @@ namespace Jube.Test.Charting.More
         [Fact]
         public void HeightGrowsWithTheNumberOfYears()
         {
-            double Height(string svg)
-            {
-                return double.Parse(Regex.Match(svg, "viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").Groups[1].Value);
-            }
-
             var one = Chart.CalendarHeatmap().Day(new DateTime(2025, 1, 1), 1).Render();
 
             var three = Chart.CalendarHeatmap().Day(new DateTime(2023, 1, 1), 1).Day(new DateTime(2025, 1, 1), 1)
                 .Render();
 
             Height(three).Should().BeGreaterThan(Height(one));
+
+            return;
+
+            double Height(string svg)
+            {
+                return double.Parse(Regex.Match(svg, "viewBox=\"0 0 [0-9.]+ ([0-9.]+)\"").Groups[1].Value,
+                    CultureInfo.InvariantCulture);
+            }
         }
     }
 }

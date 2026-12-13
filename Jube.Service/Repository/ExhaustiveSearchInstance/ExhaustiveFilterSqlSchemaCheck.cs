@@ -39,13 +39,14 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 return;
             }
 
-            var finding = SqlSchemaChecker.Check(Prefix + filterSql + Suffix, snapshot, new SqlCheckOptions())
-                .FirstOrDefault();
+            var findings = SqlSchemaChecker.Check(Prefix + filterSql + Suffix, snapshot, new SqlCheckOptions());
 
-            if (finding == null)
+            if (findings.Count == 0)
             {
                 return;
             }
+
+            var finding = findings[0];
 
             var message = SqlFindingText.Render(finding);
             var offset = finding.Position - Prefix.Length;

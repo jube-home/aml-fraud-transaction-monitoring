@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -87,7 +88,7 @@ namespace Jube.Test.Exhaustive
 
                 for (var j = 0; j < fields.Count; j++)
                 {
-                    model.Add(fields[j], double.Parse(splits[j]));
+                    model.Add(fields[j], double.Parse(splits[j], CultureInfo.InvariantCulture));
                 }
 
                 var request = new HttpRequestMessage
@@ -101,7 +102,7 @@ namespace Jube.Test.Exhaustive
                 var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
                 response.EnsureSuccessStatusCode();
 
-                var recall = double.Parse(await response.Content.ReadAsStringAsync());
+                var recall = double.Parse(await response.Content.ReadAsStringAsync(), CultureInfo.InvariantCulture);
 
                 if ((recall > 0.5 ? 1 : 0) == (int)model["Abstraction.Dependent"])
                 {

@@ -242,13 +242,13 @@ namespace Jube.Validations.EntityAnalysisModel
                            !string.IsNullOrEmpty(p.ReferenceDateXPath));
 
             RuleFor(p => p.EntryXPath)
-                .Must(x => Data.Helpers.BoundedJsonPath.IsValid(x))
+                .Must(Data.Helpers.BoundedJsonPath.IsValid)
                 .WithMessage(_ => localiser[EntityAnalysisModelResources.JsonPathInvalid])
                 .WithErrorCode("EntryJsonPathInvalid")
                 .When(p => p.EntryPayloadLocationTypeId != 2 && !string.IsNullOrEmpty(p.EntryXPath));
 
             RuleFor(p => p.ReferenceDateXPath)
-                .Must(x => Data.Helpers.BoundedJsonPath.IsValid(x))
+                .Must(Data.Helpers.BoundedJsonPath.IsValid)
                 .WithMessage(_ => localiser[EntityAnalysisModelResources.JsonPathInvalid])
                 .WithErrorCode("ReferenceDateJsonPathInvalid")
                 .When(p => p.EntryPayloadLocationTypeId != 2 && p.ReferenceDatePayloadLocationTypeId != 3 &&

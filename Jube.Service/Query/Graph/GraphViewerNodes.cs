@@ -59,24 +59,28 @@ namespace Jube.Service.Query.Graph
                 }
             }
 
-            if (!rows.Any(r => r.Key == GraphCaseEdge.NodeKey))
+            if (rows.All(r => r.Key != GraphCaseEdge.NodeKey))
             {
-                return rows.ToList();
+                return [.. rows];
             }
 
             var allowed = caseIds.Count == 0
                 ? []
                 : (await new GetGraphAccessibleCasesQuery(context)
-                    .ExecuteAsync(tenant, user, caseIds.ToArray(), token).ConfigureAwait(false)).ToHashSet();
+                    .ExecuteAsync(tenant, user, [.. caseIds], token).ConfigureAwait(false)).ToHashSet();
 
-            return rows.Where(r => r.Key != GraphCaseEdge.NodeKey
-                                   || (int.TryParse(r.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
-                                       && allowed.Contains(id))).ToList();
+            return
+            [
+                .. rows.Where(r => r.Key != GraphCaseEdge.NodeKey
+                                   || (int.TryParse(r.Value, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                                           out var id)
+                                       && allowed.Contains(id)))
+            ];
         }
 
         private async Task<GraphNode?> VisibleOrNullAsync(GraphNode? node, CancellationToken token)
         {
-            if (node == null || node.Key != GraphCaseEdge.NodeKey)
+            if (node is not { Key: GraphCaseEdge.NodeKey })
             {
                 return node;
             }

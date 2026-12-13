@@ -17,7 +17,7 @@ namespace Jube.Service.Process
 {
     public static class ProcessServiceRegistry
     {
-        private static readonly object gate = new();
+        private static readonly Lock gate = new();
         private static IProcessEngine? engine;
         private static IProcessTenantMapper? tenantMapper;
         private static IProcessDefinitionGuard? guard;

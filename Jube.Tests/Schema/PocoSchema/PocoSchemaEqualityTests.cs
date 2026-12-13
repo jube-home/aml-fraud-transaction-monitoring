@@ -76,7 +76,11 @@ namespace Jube.Test.Schema.PocoSchema
                 Relations =
                 [
                     .. actual.Relations.Select(r => r == relation
-                        ? r with { Columns = [.. r.Columns.Select(c => c == column ? c with { Default = "999" } : c)], Comment = "changed" }
+                        ? r with
+                        {
+                            Columns = [.. r.Columns.Select(c => c == column ? c with { Default = "999" } : c)],
+                            Comment = "changed"
+                        }
                         : r)
                 ]
             };
@@ -94,17 +98,24 @@ namespace Jube.Test.Schema.PocoSchema
             var column = relation.Columns.Single(c => c.Name == "Name");
             var qualified = $"{relation.Schema}.{relation.Name}";
 
-            var typeText = advice.Describe(new SchemaDifference(DifferenceFacet.ColumnType, qualified, column.Name, column.Type, "other"));
-            var nullText = advice.Describe(new SchemaDifference(DifferenceFacet.ColumnNullability, qualified, column.Name, "NOT NULL", "NULL"));
-            var commentText = advice.Describe(new SchemaDifference(DifferenceFacet.RelationComment, qualified, string.Empty, "x", "y"));
-            var missingText = advice.Describe(new SchemaDifference(DifferenceFacet.Column, qualified, column.Name, column.Type, SchemaDifference.Absent));
+            var typeText = advice.Describe(new SchemaDifference(DifferenceFacet.ColumnType, qualified, column.Name,
+                column.Type, "other"));
+            var nullText = advice.Describe(new SchemaDifference(DifferenceFacet.ColumnNullability, qualified,
+                column.Name, "NOT NULL", "NULL"));
+            var commentText =
+                advice.Describe(
+                    new SchemaDifference(DifferenceFacet.RelationComment, qualified, string.Empty, "x", "y"));
+            var missingText = advice.Describe(new SchemaDifference(DifferenceFacet.Column, qualified, column.Name,
+                column.Type, SchemaDifference.Absent));
             var indexName = relation.Indexes.First(i => i.BackingConstraint == null).Name;
-            var indexText = advice.Describe(new SchemaDifference(DifferenceFacet.Index, qualified, indexName, "x", SchemaDifference.Absent));
+            var indexText = advice.Describe(new SchemaDifference(DifferenceFacet.Index, qualified, indexName, "x",
+                SchemaDifference.Absent));
 
             typeText.Should().Contain("Jube.Data.Poco.RoleRegistry").And.Contain(PocoAttributeText.ColumnType(column));
             nullText.Should().Contain(PocoAttributeText.Nullability(column));
             commentText.Should().Contain(PocoAttributeText.TableComment(relation));
-            missingText.Should().Contain("[Column(Order = ").And.Contain(PocoAttributeText.ColumnType(column)).And.Contain("SkipOnInsert");
+            missingText.Should().Contain("[Column(Order = ").And.Contain(PocoAttributeText.ColumnType(column)).And
+                .Contain("SkipOnInsert");
             indexText.Should().Contain(PocoAttributeText.Index(relation.Indexes.First(i => i.Name == indexName)));
         }
 
@@ -121,20 +132,28 @@ namespace Jube.Test.Schema.PocoSchema
 
             foreach (var relation in expected.Relations.Where(r => types.ContainsKey(r.Name)))
             {
-                var source = File.ReadAllLines(Path.Combine(root, "Jube.Data", "Poco", types[relation.Name].Name + ".cs"))
+                var source = File
+                    .ReadAllLines(Path.Combine(root, "Jube.Data", "Poco", types[relation.Name].Name + ".cs"))
                     .Select(l => l.Trim()).ToHashSet(StringComparer.Ordinal);
 
                 string[] lines = relation.Comment == null ? [] : [PocoAttributeText.TableComment(relation)];
 
-                lines = [.. lines, .. relation.Constraints.Select(c => PocoAttributeText.Constraint(relation, c)),
-                    .. relation.Indexes.Where(i => i.BackingConstraint == null).Select(i => PocoAttributeText.Index(i))];
+                lines =
+                [
+                    .. lines, .. relation.Constraints.Select(c => PocoAttributeText.Constraint(relation, c)),
+                    .. relation.Indexes.Where(i => i.BackingConstraint == null).Select(i => PocoAttributeText.Index(i))
+                ];
 
-                foreach (var partition in expected.Relations.Where(r => r.Kind == RelationKind.Partition &&
-                                                                       r.PartitionOf == relation.Name))
-                {
-                    lines = [.. lines, PocoAttributeText.Partition(partition),
-                        .. partition.Indexes.Select(i => PocoAttributeText.Index(i, partition.Name))];
-                }
+                lines =
+                [
+                    .. lines,
+                    .. expected.Relations.Where(r => r.Kind == RelationKind.Partition && r.PartitionOf == relation.Name)
+                        .SelectMany(partition => (string[])
+                        [
+                            PocoAttributeText.Partition(partition),
+                            .. partition.Indexes.Select(i => PocoAttributeText.Index(i, partition.Name))
+                        ])
+                ];
 
                 var position = 0;
 
@@ -142,14 +161,19 @@ namespace Jube.Test.Schema.PocoSchema
                 {
                     position++;
 
-                    lines = [.. lines, .. PocoAttributeText.Column(relation, column, position)
-                        .Where(l => !l.StartsWith("[Column(", StringComparison.Ordinal))];
+                    lines =
+                    [
+                        .. lines, .. PocoAttributeText.Column(relation, column, position)
+                            .Where(l => !l.StartsWith("[Column(", StringComparison.Ordinal))
+                    ];
                 }
 
                 missing.AddRange(lines.Where(l => !source.Contains(l)).Select(l => $"{relation.Name}: {l}"));
             }
 
-            missing.Should().BeEmpty("the text shown in a failure message must be exactly what the classes carry, so a developer can paste it");
+            missing.Should()
+                .BeEmpty(
+                    "the text shown in a failure message must be exactly what the classes carry, so a developer can paste it");
         }
     }
 }

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Process.Abstractions.Exceptions;
@@ -19,8 +20,13 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessUnconfirmedInstanceSweeper(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, int tenantRegistryId, ILog log,
-        TimeSpan? grace = null, int pageSize = ProcessUnconfirmedInstanceSweeper.DefaultPageSize,
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        int tenantRegistryId,
+        ILog log,
+        TimeSpan? grace = null,
+        int pageSize = ProcessUnconfirmedInstanceSweeper.DefaultPageSize,
         int maximumRowsPerCycle = ProcessUnconfirmedInstanceSweeper.DefaultMaximumRowsPerCycle)
     {
         public static readonly TimeSpan DefaultGrace = TimeSpan.FromMinutes(10);
@@ -68,7 +74,7 @@ namespace Jube.Service.Process
         }
 
         private async Task<bool> SettleAsync(ProcessInstanceRepository instances, string engineTenant,
-            Jube.Data.Poco.ProcessInstance row, CancellationToken token)
+            Data.Poco.ProcessInstance row, CancellationToken token)
         {
             try
             {
@@ -88,7 +94,8 @@ namespace Jube.Service.Process
             }
             catch (ProcessEngineException ex)
             {
-                log.Warn($"ProcessUnconfirmedInstanceSweeper: instance {row.Id} could not be settled ({ex.GetType().Name}).");
+                log.Warn(
+                    $"ProcessUnconfirmedInstanceSweeper: instance {row.Id} could not be settled ({ex.GetType().Name}).");
 
                 return false;
             }

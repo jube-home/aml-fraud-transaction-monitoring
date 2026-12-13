@@ -633,6 +633,7 @@ namespace Jube.Test.Engine.TtlCounter
             await Task.Delay(TimeSpan.FromSeconds(2) + TimeSpan.FromMilliseconds(pollMs * 4), pumpCts.Token);
 
             await CancelBatchAdministrationAsync(cancellationTokenProvider, pumpCts);
+            // ReSharper disable once MethodSupportsCancellation
             await Task.WhenAny(Task.WhenAll(loopTask, pumpTask), Task.Delay(TimeSpan.FromSeconds(5)));
 
             var remaining = await model.Services.CacheService.CacheTtlCounterRepository
@@ -736,6 +737,7 @@ namespace Jube.Test.Engine.TtlCounter
             await Task.Delay(pollMs * 5, pumpCts.Token);
 
             await CancelBatchAdministrationAsync(cancellationTokenProvider, pumpCts);
+            // ReSharper disable once MethodSupportsCancellation
             await Task.WhenAny(Task.WhenAll(loopTask, pumpTask), Task.Delay(TimeSpan.FromSeconds(5)));
 
             var remaining = await model.Services.CacheService.CacheTtlCounterRepository
@@ -838,6 +840,7 @@ namespace Jube.Test.Engine.TtlCounter
             await Task.Delay(TimeSpan.FromSeconds(2) + TimeSpan.FromMilliseconds(pollMs * 4), pumpCts.Token);
 
             await CancelBatchAdministrationAsync(cancellationTokenProvider, pumpCts);
+            // ReSharper disable once MethodSupportsCancellation
             await Task.WhenAny(Task.WhenAll(loopTask, pumpTask), Task.Delay(TimeSpan.FromSeconds(5)));
 
             var shortRemaining = await model.Services.CacheService.CacheTtlCounterRepository
@@ -933,6 +936,7 @@ namespace Jube.Test.Engine.TtlCounter
             await Task.Delay(TimeSpan.FromSeconds(2) + TimeSpan.FromMilliseconds(pollMs * 4), pumpCts.Token);
 
             await CancelBatchAdministrationAsync(cancellationTokenProvider, pumpCts);
+            // ReSharper disable once MethodSupportsCancellation
             await Task.WhenAny(Task.WhenAll(loopTask, pumpTask), Task.Delay(TimeSpan.FromSeconds(5)));
 
             var remaining = await model.Services.CacheService.CacheTtlCounterRepository

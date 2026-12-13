@@ -122,7 +122,5 @@ namespace Jube.Test.Cache.Resp.Serialization
     }
 
     [GeneratedMessagePackResolver]
-    internal partial class JubeTestsGeneratedMessagePackResolver
-    {
-    }
+    internal partial class JubeTestsGeneratedMessagePackResolver;
 }

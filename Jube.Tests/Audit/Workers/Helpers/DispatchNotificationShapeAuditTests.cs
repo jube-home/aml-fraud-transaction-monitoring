@@ -143,6 +143,7 @@ namespace Jube.Test.Audit.Workers.Helpers
             using var stop = new CancellationTokenSource();
             await stop.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => DispatchNotificationHelpers.DispatchNotificationAsync(NewContext(log), Sms(), token: stop.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

@@ -17,11 +17,9 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.AskJooby.Control;
 using Jube.Service.AskJoobyTurnControl;
-using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
-using LinqToDB.Async;
 using Xunit;
 
 namespace Jube.Test.AskJooby.TurnControl
@@ -30,12 +28,12 @@ namespace Jube.Test.AskJooby.TurnControl
     [Collection("Database")]
     public sealed class AskJoobyTurnClaimTests(DatabaseFixture fx) : AskJoobyTurnControlFixtureBase(fx)
     {
-        private string connectionString => Fixture.ApplicationConnectionString;
+        private string ConnectionString => Fixture.ApplicationConnectionString;
 
         private Task<AskJoobyTurnSupervisor?> BeginAsync(LiveTurnRegistry registry, int tenant, string user,
             int conversation)
         {
-            return AskJoobyTurnSupervisor.TryBeginAsync(connectionString, registry, TestLog.NoOp, conversation, tenant,
+            return AskJoobyTurnSupervisor.TryBeginAsync(ConnectionString, registry, TestLog.NoOp, conversation, tenant,
                 user, 1);
         }
 
@@ -67,19 +65,19 @@ namespace Jube.Test.AskJooby.TurnControl
             var (tenant, owner, _, conversation) = await SeedAsync();
             var registry = new LiveTurnRegistry();
 
-            (await AskJoobyTurnSupervisor.IsHeldAsync(connectionString, TestLog.NoOp, conversation, tenant))
+            (await AskJoobyTurnSupervisor.IsHeldAsync(ConnectionString, TestLog.NoOp, conversation, tenant))
                 .Should().BeFalse();
 
             var held = await BeginAsync(registry, tenant, owner, conversation);
 
             held.Should().NotBeNull();
-            (await AskJoobyTurnSupervisor.IsHeldAsync(connectionString, TestLog.NoOp, conversation, tenant))
+            (await AskJoobyTurnSupervisor.IsHeldAsync(ConnectionString, TestLog.NoOp, conversation, tenant))
                 .Should().BeTrue();
             (await BeginAsync(new LiveTurnRegistry(), tenant, owner, conversation)).Should().BeNull();
 
             await held!.DisposeAsync();
 
-            (await AskJoobyTurnSupervisor.IsHeldAsync(connectionString, TestLog.NoOp, conversation, tenant))
+            (await AskJoobyTurnSupervisor.IsHeldAsync(ConnectionString, TestLog.NoOp, conversation, tenant))
                 .Should().BeFalse();
 
             var again = await BeginAsync(registry, tenant, owner, conversation);
@@ -102,7 +100,7 @@ namespace Jube.Test.AskJooby.TurnControl
                     .UpdateAsync();
             }
 
-            (await AskJoobyTurnSupervisor.IsHeldAsync(connectionString, TestLog.NoOp, conversation, tenant))
+            (await AskJoobyTurnSupervisor.IsHeldAsync(ConnectionString, TestLog.NoOp, conversation, tenant))
                 .Should().BeFalse("a claim past the stale threshold is not a live turn");
 
             var taken = await BeginAsync(new LiveTurnRegistry(), tenant, owner, conversation);
@@ -122,7 +120,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var held = await BeginAsync(new LiveTurnRegistry(), tenant, owner, conversation);
 
-            (await AskJoobyTurnSupervisor.IsHeldAsync(connectionString, TestLog.NoOp, conversation, otherTenant))
+            (await AskJoobyTurnSupervisor.IsHeldAsync(ConnectionString, TestLog.NoOp, conversation, otherTenant))
                 .Should().BeFalse();
 
             await held!.DisposeAsync();
@@ -137,10 +135,10 @@ namespace Jube.Test.AskJooby.TurnControl
 
             await using (var db = Fixture.GetDbContext())
             {
-                await db.InsertAsync(new Jube.Data.Poco.AskJoobyTurnCommand
+                await db.InsertAsync(new Data.Poco.AskJoobyTurnCommand
                 {
                     TenantRegistryId = tenant, AskJoobyConversationId = conversation,
-                    KindId = (short)Jube.Data.Repository.Models.AskJoobyTurnCommandKind.Stop,
+                    KindId = (short)Data.Repository.Models.AskJoobyTurnCommandKind.Stop,
                     CreatedDate = DateTime.UtcNow, CreatedUser = owner, Deleted = 0
                 });
             }

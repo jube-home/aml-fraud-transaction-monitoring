@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Test.Infrastructure.DatabaseFixture;
@@ -42,7 +43,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
             };
         }
 
-        private static Task<DateTime?> StaleAsync(Jube.Data.Context.DbContext dbContext, int caseId)
+        private static Task<DateTime?> StaleAsync(DbContext dbContext, int caseId)
         {
             return dbContext.Case.Where(w => w.Id == caseId).Select(s => s.ChecklistStaleDate).FirstAsync();
         }
@@ -72,7 +73,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 await repository.InsertAsync(EventOf(caseId, typeId));
             }
 
-            await repository.BulkInsertAsync(Enumerable.Range(21, 8).Select(t => EventOf(caseId, t)).ToList());
+            await repository.BulkInsertAsync([.. Enumerable.Range(21, 8).Select(t => EventOf(caseId, t))]);
 
             (await StaleAsync(dbContext, caseId)).Should().BeNull();
         }
@@ -151,7 +152,8 @@ namespace Jube.Test.Service.Query.CaseChecklist
 
             await service.GetAsync(caseId);
 
-            (await TimelineCountAsync(dbContext, caseId, Jube.Service.Query.CaseChecklist.CaseChecklistService.ShownEventTypeId)).Should().BeGreaterThan(0);
+            (await TimelineCountAsync(dbContext, caseId,
+                Jube.Service.Query.CaseChecklist.CaseChecklistService.ShownEventTypeId)).Should().BeGreaterThan(0);
             (await StaleAsync(dbContext, caseId)).Should().BeNull();
         }
 

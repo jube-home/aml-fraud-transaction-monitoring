@@ -101,12 +101,7 @@ namespace Jube.Process.Fluxnova
 
             using (response)
             {
-                if (response.IsSuccessStatusCode)
-                {
-                    return Body(text);
-                }
-
-                throw Failure(response.StatusCode, text);
+                return response.IsSuccessStatusCode ? Body(text) : throw Failure(response.StatusCode, text);
             }
         }
 

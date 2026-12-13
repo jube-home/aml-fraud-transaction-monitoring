@@ -162,7 +162,7 @@ namespace Jube.Test.Service.Repository.ExhaustiveSearchInstancePromotedTrialInst
             return promotedTrialInstance.Id;
         }
 
-        private async Task<byte?> ReadActiveAsync(DbContext dbContext, int id)
+        private static async Task<byte?> ReadActiveAsync(DbContext dbContext, int id)
         {
             var row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstancePromotedTrialInstance>()
                 .FirstAsync(w => w.Id == id).ConfigureAwait(false);
@@ -225,9 +225,8 @@ namespace Jube.Test.Service.Repository.ExhaustiveSearchInstancePromotedTrialInst
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            await Assert.ThrowsAsync<NotFoundException>(
-                () => service.UpdateActiveAsync(
-                    new ExhaustiveSearchInstancePromotedTrialInstanceDto { Id = id, Active = true }));
+            await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateActiveAsync(
+                new ExhaustiveSearchInstancePromotedTrialInstanceDto { Id = id, Active = true }));
 
             var active = await ReadActiveAsync(dbContext, id);
             active.Should().NotBe(1);

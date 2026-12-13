@@ -34,7 +34,7 @@ namespace Jube.Parser
 
             return new TokenIndex(
                 snapshot.Where(w => !w.Contains(' ')).ToHashSet(StringComparer.OrdinalIgnoreCase),
-                snapshot.Where(w => w.Contains(' ')).ToList());
+                [.. snapshot.Where(w => w.Contains(' '))]);
         }
     }
 }

@@ -68,7 +68,7 @@ namespace Accord.Math.Optimization
 
             var r = new Regex(@"[\-\+]?[\s]*((\d*\" + separator + @"{0,1}\d+)|[a-zA-Z][²]?)+");
             var number = new Regex(@"\d*\" + separator + @"{0,1}\d+");
-            var symbol = new Regex(@"[a-zA-Z]");
+            var symbol = new Regex("[a-zA-Z]");
 
 
             var matches = r.Matches(f, 0);
@@ -120,10 +120,9 @@ namespace Accord.Math.Optimization
             }
 
             var eb = expr as BinaryExpression;
-            var em = expr as MemberExpression;
             var eu = expr as UnaryExpression;
 
-            if (em != null) // member expression
+            if (expr is MemberExpression em) // member expression
             {
                 var term = Tuple.Create(em.Member.Name, (string)null);
                 terms[term] = 1;
@@ -320,9 +319,8 @@ namespace Accord.Math.Optimization
                 if (expr.NodeType == ExpressionType.UnaryPlus)
                 {
                     var lb = eu.Operand as BinaryExpression;
-                    var lm = eu.Operand as MemberExpression;
 
-                    if (lm != null)
+                    if (eu.Operand is MemberExpression lm)
                     {
                         scalar = 1;
                         var term = Tuple.Create(lm.Member.Name, (string)null);
@@ -350,9 +348,8 @@ namespace Accord.Math.Optimization
                 else if (expr.NodeType == ExpressionType.Negate)
                 {
                     var lb = eu.Operand as BinaryExpression;
-                    var lm = eu.Operand as MemberExpression;
 
-                    if (lm != null)
+                    if (eu.Operand is MemberExpression lm)
                     {
                         scalar = -1;
                         var term = Tuple.Create(lm.Member.Name, (string)null);

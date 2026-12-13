@@ -36,6 +36,7 @@ using Xunit;
 
 namespace Jube.Test.Service.RoleGrantAccess
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     [Trait("Category", "Service")]
     [Collection("Database")]
     public abstract class RoleGrantAccessBase(DatabaseFixture fx) : IAsyncLifetime
@@ -524,3 +525,4 @@ namespace Jube.Test.Service.RoleGrantAccess
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

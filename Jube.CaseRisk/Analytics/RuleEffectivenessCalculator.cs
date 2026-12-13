@@ -19,10 +19,6 @@ namespace Jube.CaseRisk.Analytics
     {
         public static List<RuleEffectiveness> Compute(IReadOnlyCollection<CaseFact> facts)
         {
-            double Handling(CaseFact f) => f.ClosedDate.HasValue
-                ? Math.Max(0, (f.ClosedDate.Value - f.CreatedDate).TotalMinutes)
-                : 0;
-
             var groups = facts.GroupBy(f => f.RuleGuid).Select(g =>
             {
                 var confirmed = g.Count(f => f is { Closed: true, OutcomeId: 1 });
@@ -48,10 +44,17 @@ namespace Jube.CaseRisk.Analytics
 
             var totalWasted = groups.Sum(g => g.Wasted);
 
-            return groups.Select(g => new RuleEffectiveness(g.Key, g.Name, g.Cases, g.Open, g.Confirmed,
-                    g.NotConfirmed, g.NoOutcome, g.Precision, g.Mean, g.Wasted,
-                    totalWasted > 0 ? g.Wasted / totalWasted : 0))
-                .OrderByDescending(r => r.WastedMinutes).ThenByDescending(r => r.Cases).ToList();
+            return
+            [
+                .. groups.Select(g => new RuleEffectiveness(g.Key, g.Name, g.Cases, g.Open, g.Confirmed,
+                        g.NotConfirmed, g.NoOutcome, g.Precision, g.Mean, g.Wasted,
+                        totalWasted > 0 ? g.Wasted / totalWasted : 0))
+                    .OrderByDescending(r => r.WastedMinutes).ThenByDescending(r => r.Cases)
+            ];
+
+            double Handling(CaseFact f) => f.ClosedDate.HasValue
+                ? Math.Max(0, (f.ClosedDate.Value - f.CreatedDate).TotalMinutes)
+                : 0;
         }
     }
 }

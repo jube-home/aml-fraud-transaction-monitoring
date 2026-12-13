@@ -61,6 +61,7 @@ namespace Jube.Charting.Theme
         {
             var b = new StringBuilder();
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (family)
             {
                 case StyleFamily.Sankey:

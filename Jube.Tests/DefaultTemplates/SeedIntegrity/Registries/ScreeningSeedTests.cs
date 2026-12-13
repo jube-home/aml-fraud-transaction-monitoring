@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
@@ -25,12 +26,13 @@ public sealed class ScreeningSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
-
     [Fact]
     public void ScreeningReadsHitsOnlyFromTheEngineSanctionSectionAndNeverFromAConfiguredSource()
     {
         var offenders = library.Registries.Where(r => r.Name.Contains("Screening", StringComparison.Ordinal))
-            .SelectMany(r => r.Datasources.Where(d => Regex.IsMatch(d.Command, @"""Json""|\.json\b") &&
+            .SelectMany(r => r.Datasources.Where(d => Regex.IsMatch(d.Command, """
+                                                                               "Json"|\.json\b
+                                                                               """) &&
                                                       !Regex.IsMatch(d.Command, """(?:"Json"|\.json)->'sanction'""")))
             .Select(d => d.Display).ToList();
 
@@ -45,11 +47,17 @@ public sealed class ScreeningSeedTests
             var executive = library.Datasource("Executive: Screening Overview", name);
             var screening = library.Datasource("Screening: Sanctions Lists", name);
 
-            executive.Series.Select(x => (x.Name, x.DataTypeId)).Should().Equal(screening.Series.Select(x => (x.Name, x.DataTypeId)));
+            executive.Series.Select(x => (x.Name, x.DataTypeId)).Should()
+                .Equal(screening.Series.Select(x => (x.Name, x.DataTypeId)));
             executive.DisplayKindId.Should().Be(screening.DisplayKindId);
 
-            Regex.Matches(executive.Command, @"(?:FROM|JOIN)\s+""(\w+)""").Select(x => x.Groups[1].Value).OrderBy(x => x, StringComparer.Ordinal)
-                .Should().Equal(Regex.Matches(screening.Command, @"(?:FROM|JOIN)\s+""(\w+)""").Select(x => x.Groups[1].Value).OrderBy(x => x, StringComparer.Ordinal));
+            Regex.Matches(executive.Command, """
+                                             (?:FROM|JOIN)\s+"(\w+)"
+                                             """).Select(x => x.Groups[1].Value).OrderBy(x => x, StringComparer.Ordinal)
+                .Should().Equal(Regex.Matches(screening.Command, """
+                                                                 (?:FROM|JOIN)\s+"(\w+)"
+                                                                 """).Select(x => x.Groups[1].Value)
+                    .OrderBy(x => x, StringComparer.Ordinal));
         }
     }
 }

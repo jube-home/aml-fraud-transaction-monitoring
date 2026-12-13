@@ -51,6 +51,7 @@ namespace Jube.Test.Audit.Workers.Counters
             {
                 await using var dbContext = fx.GetDbContext();
                 row = await dbContext.GetTable<EntityAnalysisModelProcessingCounter>()
+                    // ReSharper disable once AccessToDisposedClosure
                     .Where(c => c.EntityAnalysisModelGuid == scaffold.ModelGuid && c.CreatedDate > before)
                     .OrderBy(c => c.Id).FirstOrDefaultAsync();
 

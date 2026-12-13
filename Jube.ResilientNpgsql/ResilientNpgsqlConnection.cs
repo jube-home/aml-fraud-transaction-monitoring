@@ -89,29 +89,17 @@ namespace Jube.ResilientNpgsqlConnection
         [AllowNull]
         public override string ConnectionString
         {
-            get { return UnderlyingConnection.ConnectionString; }
-            set { UnderlyingConnection.ConnectionString = value; }
+            get => UnderlyingConnection.ConnectionString;
+            set => UnderlyingConnection.ConnectionString = value;
         }
 
-        public override string Database
-        {
-            get { return UnderlyingConnection.Database; }
-        }
+        public override string Database => UnderlyingConnection.Database;
 
-        public override string DataSource
-        {
-            get { return UnderlyingConnection.DataSource; }
-        }
+        public override string DataSource => UnderlyingConnection.DataSource;
 
-        public override string ServerVersion
-        {
-            get { return UnderlyingConnection.ServerVersion; }
-        }
+        public override string ServerVersion => UnderlyingConnection.ServerVersion;
 
-        public override ConnectionState State
-        {
-            get { return UnderlyingConnection.State; }
-        }
+        public override ConnectionState State => UnderlyingConnection.State;
 
         public override Task OpenAsync(CancellationToken cancellationToken)
         {
@@ -181,6 +169,7 @@ namespace Jube.ResilientNpgsqlConnection
         {
             await UnderlyingConnection.DisposeAsync();
             base.Dispose(false);
+            GC.SuppressFinalize(this);
         }
     }
 }

@@ -21,8 +21,10 @@ namespace Jube.Test.AskJooby
             params (string Step, string? Specialist, string? Stable)[] steps)
         {
             turn.PlanOf(owner).Apply(
-                steps.Select((s, i) => new PlanStepState(i + 1, s.Step, s.Specialist, s.Stable, "It is observed",
-                    PlanStepStatus.Pending)).ToList(), null, 2);
+            [
+                .. steps.Select((s, i) => new PlanStepState(i + 1, s.Step, s.Specialist, s.Stable, "It is observed",
+                    PlanStepStatus.Pending))
+            ], null, 2);
         }
     }
 }

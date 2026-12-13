@@ -46,30 +46,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                                 BindingFlags.DeclaredOnly)
                     .OrderBy(m => m.MetadataToken);
 
-                foreach (var method in methods)
-                {
-                    var tool = method.GetCustomAttribute<AdvancedAnalyticsToolAttribute>(false);
-
-                    if (tool == null)
-                    {
-                        continue;
-                    }
-
-                    var permissions = method
-                        .GetCustomAttributes<AdvancedAnalyticsRequiresPermissionAttribute>(false)
-                        .Select(a => a.Permission)
-                        .Concat(groupPermissions)
-                        .Distinct(StringComparer.Ordinal)
-                        .ToList();
-
-                    descriptors.Add(new AdvancedAnalyticsToolDescriptor(
+                descriptors.AddRange(methods
+                    .Select(method => (method, tool: method.GetCustomAttribute<AdvancedAnalyticsToolAttribute>(false)))
+                    .Where(candidate => candidate.tool != null)
+                    .Select(candidate => new AdvancedAnalyticsToolDescriptor(
                         group.Name,
                         type,
-                        method,
-                        tool.Name,
-                        method.GetCustomAttribute<DescriptionAttribute>(false)?.Description,
-                        permissions));
-                }
+                        candidate.method,
+                        candidate.tool!.Name,
+                        candidate.method.GetCustomAttribute<DescriptionAttribute>(false)?.Description,
+                        [
+                            .. candidate.method
+                                .GetCustomAttributes<AdvancedAnalyticsRequiresPermissionAttribute>(false)
+                                .Select(a => a.Permission)
+                                .Concat(groupPermissions)
+                                .Distinct(StringComparer.Ordinal)
+                        ])));
             }
 
             return descriptors;
@@ -113,11 +105,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                     violations.Add($"{label}: no required permission declared.");
                 }
 
-                foreach (var permission in descriptor.Permissions.Where(p =>
-                             !AdvancedAnalyticsPermissions.All.Contains(p)))
-                {
-                    violations.Add($"{label}: unknown permission '{permission}'.");
-                }
+                violations.AddRange(descriptor.Permissions
+                    .Where(p => !AdvancedAnalyticsPermissions.All.Contains(p))
+                    .Select(permission => $"{label}: unknown permission '{permission}'."));
 
                 foreach (var parameter in descriptor.Method.GetParameters()
                              .Where(p => p.ParameterType != typeof(CancellationToken)))
@@ -146,14 +136,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                 }
             }
 
-            foreach (var duplicate in descriptors
-                         .Where(d => !string.IsNullOrWhiteSpace(d.ToolName))
-                         .GroupBy(d => d.ToolName!, StringComparer.OrdinalIgnoreCase)
-                         .Where(g => g.Count() > 1))
-            {
-                violations.Add(
-                    $"Tool name '{duplicate.Key}' is used by {string.Join(", ", duplicate.Select(d => d.GroupType.FullName + "." + d.Method.Name))}.");
-            }
+            violations.AddRange(descriptors
+                .Where(d => !string.IsNullOrWhiteSpace(d.ToolName))
+                .GroupBy(d => d.ToolName!, StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() > 1)
+                .Select(duplicate =>
+                    $"Tool name '{duplicate.Key}' is used by {string.Join(", ", duplicate.Select(d => d.GroupType.FullName + "." + d.Method.Name))}."));
 
             return violations;
         }
@@ -162,11 +150,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
             IReadOnlyList<AdvancedAnalyticsToolDescriptor> descriptors,
             IReadOnlyCollection<string> coveredNames)
         {
-            return descriptors
-                .Where(d => !coveredNames.Contains(d.Method.Name, StringComparer.Ordinal)
-                            && !coveredNames.Contains(d.GroupType.Name + "." + d.Method.Name, StringComparer.Ordinal))
-                .Select(d => $"{d.GroupType.FullName}.{d.Method.Name}")
-                .ToList();
+            return
+            [
+                .. descriptors
+                    .Where(d => !coveredNames.Contains(d.Method.Name, StringComparer.Ordinal)
+                                && !coveredNames.Contains(d.GroupType.Name + "." + d.Method.Name,
+                                    StringComparer.Ordinal))
+                    .Select(d => $"{d.GroupType.FullName}.{d.Method.Name}")
+            ];
         }
 
         private static bool ContainsLibraryName(string text)

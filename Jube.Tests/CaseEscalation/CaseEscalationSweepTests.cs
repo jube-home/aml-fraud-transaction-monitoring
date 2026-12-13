@@ -42,7 +42,8 @@ namespace Jube.Test.CaseEscalation
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -50,7 +51,8 @@ namespace Jube.Test.CaseEscalation
             Func<Jube.Data.Poco.Case, CaseWorkflowStatus, Task>? afterMove = null) =>
             CaseEscalationSweep.RunAsync(dbContext, DateTime.UtcNow, 1000, TestLog.NoOp, afterMove);
 
-        private static async Task RuleAsync(DbContext dbContext, Guid source, Guid target, CaseEscalationTrigger trigger,
+        private static async Task RuleAsync(DbContext dbContext, Guid source, Guid target,
+            CaseEscalationTrigger trigger,
             int? threshold, bool releaseLock = false, byte sourcePriority = 3, byte targetPriority = 1)
         {
             await dbContext.CaseWorkflowStatus.Where(w => w.Guid == target)
@@ -204,7 +206,8 @@ namespace Jube.Test.CaseEscalation
                 .Set(s => s.DeadlineBreached, (byte)1).UpdateAsync();
             await seeder.AssessAsync(dbContext, superseded, 4, 10);
 
-            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.LaneAtLeastUrgent, 2);
+            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.LaneAtLeastUrgent,
+                2);
             await SweepAsync(dbContext);
             (await ReadAsync(dbContext, urgent)).CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);
             (await ReadAsync(dbContext, calm)).CaseWorkflowStatusGuid.Should().Be(workflow.Neutral);
@@ -218,7 +221,8 @@ namespace Jube.Test.CaseEscalation
             (await ReadAsync(dbContext, calm)).CaseWorkflowStatusGuid.Should().Be(workflow.Neutral);
             (await ReadAsync(dbContext, superseded)).CaseWorkflowStatusGuid.Should().Be(workflow.Neutral);
 
-            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.DeadlineOverdue, null);
+            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.DeadlineOverdue,
+                null);
             var late = await CaseInAsync(dbContext, workflow, workflow.Neutral);
             var assessment = await seeder.AssessAsync(dbContext, late, 3, 30);
             await dbContext.CaseRiskAssessment.Where(w => w.CaseId == late && w.Sequence == assessment.Sequence)
@@ -237,13 +241,15 @@ namespace Jube.Test.CaseEscalation
             var other = await seeder.SeedWorkflowAsync(dbContext);
             var caseId = await CaseInAsync(dbContext, workflow, workflow.Neutral, 600);
 
-            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1, false,
+            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1,
+                false,
                 2, 2);
             var same = await SweepAsync(dbContext);
             same.Skipped.Should().BeGreaterThanOrEqualTo(1);
             (await ReadAsync(dbContext, caseId)).CaseWorkflowStatusGuid.Should().Be(workflow.Neutral);
 
-            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1, false,
+            await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1,
+                false,
                 1, 3);
             await SweepAsync(dbContext);
             (await ReadAsync(dbContext, caseId)).CaseWorkflowStatusGuid.Should().Be(workflow.Neutral);
@@ -267,7 +273,8 @@ namespace Jube.Test.CaseEscalation
             var caseId = await CaseInAsync(dbContext, workflow, workflow.Neutral, 600);
 
             await RuleAsync(dbContext, workflow.Neutral, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1);
-            await RuleAsync(dbContext, workflow.Confirmed, workflow.Neutral, CaseEscalationTrigger.TimeInStatus, 1, false, 1, 3);
+            await RuleAsync(dbContext, workflow.Confirmed, workflow.Neutral, CaseEscalationTrigger.TimeInStatus, 1,
+                false, 1, 3);
 
             await SweepAsync(dbContext);
             await SweepAsync(dbContext);
@@ -284,8 +291,10 @@ namespace Jube.Test.CaseEscalation
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             var caseId = await CaseInAsync(dbContext, workflow, workflow.Neutral, 600);
 
-            await RuleAsync(dbContext, workflow.Neutral, workflow.NotConfirmed, CaseEscalationTrigger.TimeInStatus, 1, false, 4, 2);
-            await RuleAsync(dbContext, workflow.NotConfirmed, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1, false, 2);
+            await RuleAsync(dbContext, workflow.Neutral, workflow.NotConfirmed, CaseEscalationTrigger.TimeInStatus, 1,
+                false, 4, 2);
+            await RuleAsync(dbContext, workflow.NotConfirmed, workflow.Confirmed, CaseEscalationTrigger.TimeInStatus, 1,
+                false, 2);
 
             await SweepAsync(dbContext);
             await dbContext.GetTable<CaseStatusTransition>().Where(w => w.CaseId == caseId && w.ExitedDate == null)
@@ -293,7 +302,8 @@ namespace Jube.Test.CaseEscalation
             await SweepAsync(dbContext);
 
             (await ReadAsync(dbContext, caseId)).CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);
-            (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Should().HaveCount(3);
+            (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Should()
+                .HaveCount(3);
         }
 
         [Fact]
@@ -309,7 +319,8 @@ namespace Jube.Test.CaseEscalation
             (await CaseStatusMover.MoveAsync(dbContext, move, DateTime.UtcNow)).Should().BeFalse();
 
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId)).Should().Be(1);
-            (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Should().HaveCount(2);
+            (await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId)).Should()
+                .HaveCount(2);
         }
 
         [Fact]
@@ -332,10 +343,12 @@ namespace Jube.Test.CaseEscalation
                 seen.Add(moved.Id);
                 target.Guid.Should().Be(workflow.Confirmed);
 
-                return moved.Id == first ? throw new InvalidOperationException("notification down") : Task.CompletedTask;
+                return moved.Id == first
+                    ? throw new InvalidOperationException("notification down")
+                    : Task.CompletedTask;
             });
 
-            seen.Should().BeEquivalentTo(new[] { first, second });
+            seen.Should().BeEquivalentTo([first, second]);
             result.Failed.Should().BeGreaterThanOrEqualTo(1);
             (await ReadAsync(dbContext, first)).CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);
             (await ReadAsync(dbContext, second)).CaseWorkflowStatusGuid.Should().Be(workflow.Confirmed);

@@ -22,10 +22,7 @@ namespace Jube.Graph.Algorithms
 
         public UnionFind(int count)
         {
-            if (count < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(count));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             parent = new int[count];
             rank = new int[count];
@@ -72,7 +69,7 @@ namespace Jube.Graph.Algorithms
                 sizes[label]++;
             }
 
-            return (component, sizes.ToArray());
+            return (component, [.. sizes]);
         }
 
         public int Find(int x)

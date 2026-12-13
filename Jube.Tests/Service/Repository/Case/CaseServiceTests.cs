@@ -626,11 +626,13 @@ namespace Jube.Test.Service.Repository.Case
             reopened[2].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Reopened);
             reopened[2].ExitedDate.Should().BeNull();
 
-            CaseDto Change(Guid status, byte closed) => new()
+            return;
+
+            CaseDto Change(Guid status, byte closedStatusId) => new()
             {
                 Id = created.Id,
                 CaseWorkflowStatusGuid = status,
-                ClosedStatusId = closed,
+                ClosedStatusId = closedStatusId,
                 Rating = 1,
                 Payload = "{}"
             };
@@ -667,7 +669,8 @@ namespace Jube.Test.Service.Repository.Case
             await service.UpdateAsync(Change(3, 7, "Changed after the fact."));
 
             var stillClosed = (await service.GetByIdAsync(created.Id)).Required();
-            stillClosed.ClosedReasonId.Should().Be(4, "a case that is already closed keeps the reason it was closed with");
+            stillClosed.ClosedReasonId.Should()
+                .Be(4, "a case that is already closed keeps the reason it was closed with");
             stillClosed.ClosedReasonNote.Should().Be("Not enough to act on.");
 
             await service.UpdateAsync(Change(2, 4, "Stale"));
@@ -676,11 +679,13 @@ namespace Jube.Test.Service.Repository.Case
             reopened.ClosedReasonId.Should().Be(0);
             reopened.ClosedReasonNote.Should().BeNull();
 
-            CaseDto Change(byte closed, byte reason, string? note) => new()
+            return;
+
+            CaseDto Change(byte closedStatusId, byte reason, string? note) => new()
             {
                 Id = created.Id,
                 CaseWorkflowStatusGuid = statusGuid,
-                ClosedStatusId = closed,
+                ClosedStatusId = closedStatusId,
                 ClosedReasonId = reason,
                 ClosedReasonNote = note,
                 Rating = 1,
@@ -736,6 +741,8 @@ namespace Jube.Test.Service.Repository.Case
             off.RiskCheckedDate.Should().BeNull();
             off.RiskRecheckTriggerId.Should().Be((byte)CaseRiskTrigger.DiaryLaneThreshold);
 
+            return;
+
             CaseDto Edit(bool diary, DateTimeOffset? date) => new()
             {
                 Id = created.Id,
@@ -747,6 +754,7 @@ namespace Jube.Test.Service.Repository.Case
                 DiaryDate = date
             };
 
+            // ReSharper disable once AccessToDisposedClosure
             async Task SettleAsync() => await dbContext.Case.Where(w => w.Id == created.Id)
                 .Set(s => s.RiskCheckedDate, DateTime.UtcNow).Set(s => s.RiskRecheckTriggerId, (byte?)null)
                 .UpdateAsync();
@@ -790,7 +798,8 @@ namespace Jube.Test.Service.Repository.Case
                 Json = "{}"
             }, TestLog.NoOp, jsonSerializationHelper);
 
-            var stays = await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(created.Id);
+            var stays =
+                await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(created.Id);
 
             stays.Should().HaveCount(2);
             stays[1].EnterReasonId.Should().Be((byte)CaseTransitionEnterReason.Escalated);
@@ -834,6 +843,8 @@ namespace Jube.Test.Service.Repository.Case
             warnings.Should().ContainSingle().Which.Message.Should()
                 .Contain(tenantId.ToString()).And.Contain(workflowGuid.ToString()).And.Contain("account")
                 .And.Contain(caseKeyValue);
+
+            return;
 
             EngineCreateCase Message() => new()
             {

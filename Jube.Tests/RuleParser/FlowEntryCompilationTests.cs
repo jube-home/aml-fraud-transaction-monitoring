@@ -24,6 +24,7 @@ using Xunit;
 
 namespace Jube.Test.RuleParser
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     [Trait("Category", "Unit")]
     [Collection("EvalExpressionRegistry")]
     public sealed class FlowEntryCompilationTests
@@ -38,11 +39,11 @@ namespace Jube.Test.RuleParser
         private sealed record Values
         {
             public double Amount { get; init; } = 150;
-            public int Count { get; } = 7;
+            public int Count => 7;
             public bool Flag { get; init; } = true;
             public DateTime Date { get; } = new(2024, 3, 15, 10, 0, 0, DateTimeKind.Utc);
             public string? Narrative { get; init; } = "Jon Smith";
-            public string? Name { get; } = "  ABC ";
+            public string? Name => "  ABC ";
             public string? Text { get; init; } = "42";
         }
 
@@ -602,3 +603,4 @@ namespace Jube.Test.RuleParser
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

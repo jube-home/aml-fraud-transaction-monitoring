@@ -24,7 +24,10 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessDecisionCollector(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log)
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        ILog log)
     {
         public const int BatchSize = 200;
         public static readonly TimeSpan OrphanGrace = TimeSpan.FromMinutes(2);
@@ -91,7 +94,8 @@ namespace Jube.Service.Process
             }
 
             var row = await recorder.RecordAsync(tenant, evaluation, attribution, false, token).ConfigureAwait(false)
-                      ?? await repository.GetByEngineDecisionInstanceIdAsync(evaluation.Id, token).ConfigureAwait(false);
+                      ?? await repository.GetByEngineDecisionInstanceIdAsync(evaluation.Id, token)
+                          .ConfigureAwait(false);
 
             return row is not null && await recorder.DeleteFromEngineAsync(tenant, row, token).ConfigureAwait(false);
         }
@@ -112,23 +116,21 @@ namespace Jube.Service.Process
                 return null;
             }
 
-            int? caseId = null;
-            string? caseKeyValue = null;
-
-            if (int.TryParse(instance.BusinessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed))
+            if (!int.TryParse(instance.BusinessKey, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed))
             {
-                var found = await new GetProcessCaseByIdQuery(dbContext, tenant).ExecuteAsync(parsed, token)
-                    .ConfigureAwait(false);
-
-                if (found is not null)
-                {
-                    caseId = parsed;
-                    caseKeyValue = found.CaseKeyValue;
-                }
+                return Attributed(null, null);
             }
 
-            return new ProcessDecisionAttribution(caseId, caseKeyValue, instance.Id, instance.EngineInstanceId,
-                instance.RunAsUser ?? instance.StartedUser);
+            var found = await new GetProcessCaseByIdQuery(dbContext, tenant).ExecuteAsync(parsed, token)
+                .ConfigureAwait(false);
+
+            return found is null ? Attributed(null, null) : Attributed(parsed, found.CaseKeyValue);
+
+            ProcessDecisionAttribution Attributed(int? caseId, string? caseKeyValue)
+            {
+                return new ProcessDecisionAttribution(caseId, caseKeyValue, instance.Id, instance.EngineInstanceId,
+                    instance.RunAsUser ?? instance.StartedUser);
+            }
         }
 
         private async Task<bool> DiscardUnattributedAsync(DecisionEvaluation evaluation, CancellationToken token)
@@ -149,7 +151,8 @@ namespace Jube.Service.Process
             }
             catch (ProcessEngineException ex)
             {
-                log.Warn($"ProcessDecisionLog: an unattributed engine decision history record could not be deleted ({ex.GetType().Name}).");
+                log.Warn(
+                    $"ProcessDecisionLog: an unattributed engine decision history record could not be deleted ({ex.GetType().Name}).");
 
                 return false;
             }

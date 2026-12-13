@@ -38,13 +38,12 @@ namespace Jube.Charting.Charts
 
         private MapModel Model()
         {
-            var s = Spec;
-            ChartLimits.Points(s.Points.Count + s.Countries.Count);
+            ChartLimits.Points(Spec.Points.Count + Spec.Countries.Count);
 
             var values = new Dictionary<string, double>(StringComparer.Ordinal);
             var unmatched = 0;
 
-            foreach (var entry in s.Countries)
+            foreach (var entry in Spec.Countries)
             {
                 var country = WorldMap.Find(entry.Code);
 
@@ -66,17 +65,14 @@ namespace Jube.Charting.Charts
                 }
             }
 
-            foreach (var point in s.Points)
+            if (Spec.Points.Any(point => !double.IsFinite(point.Latitude) || !double.IsFinite(point.Longitude) ||
+                                         Math.Abs(point.Latitude) > 90 || Math.Abs(point.Longitude) > 180))
             {
-                if (!double.IsFinite(point.Latitude) || !double.IsFinite(point.Longitude) ||
-                    Math.Abs(point.Latitude) > 90 || Math.Abs(point.Longitude) > 180)
-                {
-                    throw new ChartSpecificationException(
-                        "A point has a latitude outside -90 to 90 or a longitude outside -180 to 180.");
-                }
+                throw new ChartSpecificationException(
+                    "A point has a latitude outside -90 to 90 or a longitude outside -180 to 180.");
             }
 
-            var groups = s.Points.Select(p => p.Group ?? string.Empty).Distinct(StringComparer.Ordinal).ToList();
+            var groups = Spec.Points.Select(p => p.Group ?? string.Empty).Distinct(StringComparer.Ordinal).ToList();
             ChartLimits.Series(groups.Count);
 
             var extent = new Extent();
@@ -102,9 +98,9 @@ namespace Jube.Charting.Charts
                            NumberFormat.Value(hi) + ".");
             }
 
-            if (s.Points.Count > 0)
+            if (Spec.Points.Count > 0)
             {
-                detail.Add(s.Points.Count.ToString(CultureInfo.InvariantCulture) + " points are plotted.");
+                detail.Add(Spec.Points.Count.ToString(CultureInfo.InvariantCulture) + " points are plotted.");
             }
 
             if (unmatched > 0)
@@ -114,14 +110,14 @@ namespace Jube.Charting.Charts
 
             return new MapModel
             {
-                Options = s.Options,
+                Options = Spec.Options,
                 ValuesByIso3 = values,
-                Points = s.Points,
+                Points = Spec.Points,
                 Groups = groups,
                 Domain = (lo, hi),
-                Format = s.ValueFormat ?? NumberFormat.Value,
+                Format = Spec.ValueFormat ?? NumberFormat.Value,
                 Detail = string.Join(" ", detail),
-                LegendTitle = s.LegendTitle
+                LegendTitle = Spec.LegendTitle
             };
         }
     }

@@ -35,7 +35,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
 {
     private const string EncryptionKey = "a long random test key for the verifier";
 
-    private static readonly (string Key, string Value)[] TotpOn =
+    private static readonly (string Key, string Value)[] totpOn =
     [
         MfaOn, ("MultifactorAuthenticationProvider", "Totp"), ("MfaSecretEncryptionKey", EncryptionKey),
         ("MfaTotpIssuer", "JubeTest"), ("PasswordAttempts", "10")
@@ -69,7 +69,8 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
     {
         var secret = await PendingAsync(user);
         await using var db = Fx.GetDbContext();
-        await new ConfirmUserRegistryTotpEnrolmentByNameQuery(db).ExecuteAsync(user.Name, 1, Clock.GetUtcNow().UtcDateTime,
+        await new ConfirmUserRegistryTotpEnrolmentByNameQuery(db).ExecuteAsync(user.Name, 1,
+            Clock.GetUtcNow().UtcDateTime,
             NotBefore);
 
         return secret;
@@ -129,7 +130,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
         (await Verifier(log: log).VerifyAsync(user.Name, Current(secret))).Should().BeFalse();
 
         log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains(user.Name)
-                                                 && e.Message.Contains("never confirmed"));
+                                                                  && e.Message.Contains("never confirmed"));
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
         (await Verifier(log: log).VerifyAsync(user.Name, "123456")).Should().BeFalse();
 
         log.Entries.Should().ContainSingle(e => e.Level == "WARN" && e.Message.Contains(user.Name)
-                                                 && e.Message.Contains("no authenticator"));
+                                                                  && e.Message.Contains("no authenticator"));
     }
 
     [Fact]
@@ -151,7 +152,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
         var secret = await PendingAsync(user);
         await using var db = Fx.GetDbContext();
 
-        var outcome = await ServiceWithVerifier(db, Verifier(), TotpOn).ByUserNamePasswordAsync(
+        var outcome = await ServiceWithVerifier(db, Verifier(), totpOn).ByUserNamePasswordAsync(
             new AuthenticationRequestDto { UserName = user.Name, Password = user.Password, Mfa = Current(secret) },
             Context());
 
@@ -167,7 +168,7 @@ public sealed class TotpMfaVerifierTests(DatabaseFixture fx) : AuthenticationTes
     {
         var user = await AddUserAsync("TvReplay");
         await using var db = Fx.GetDbContext();
-        var service = ServiceWithVerifier(db, Verifier(), TotpOn);
+        var service = ServiceWithVerifier(db, Verifier(), totpOn);
         var begun = await service.BeginTotpEnrolmentAsync(new AuthenticationRequestDto
         {
             UserName = user.Name, Password = user.Password, EnrolmentCode = await IssueEnrolmentCodeAsync(user)

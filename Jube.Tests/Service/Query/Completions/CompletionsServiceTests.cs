@@ -50,8 +50,8 @@ namespace Jube.Test.Service.Query.Completions
     [Collection("Database")]
     public sealed class CompletionsServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly string[] names = ["bInt", "aString"];
@@ -296,8 +296,8 @@ namespace Jube.Test.Service.Query.Completions
             var datasetService = await BuildDatasetServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             var pending = await datasetService.UploadCsvAsync($"{DatabaseFixture.Prefix}Ds{Guid.NewGuid():N}"[..40],
-                "p.csv", "text/csv", new MemoryStream("A,B\n1,2\n"u8.ToArray()))
-                    .StoredAsync(datasetService);
+                    "p.csv", "text/csv", new MemoryStream([.. "A,B\n1,2\n"u8]))
+                .StoredAsync(datasetService);
             createdDatasetIds.Add(pending.Id);
 
             var confirmed = await ConfirmedDatasetAsync(dbContext, fx.Seed.UserTenantB);

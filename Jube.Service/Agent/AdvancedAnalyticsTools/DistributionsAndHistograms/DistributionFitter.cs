@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Buffers;
 using Accord.Math.Optimization;
 using Accord.Statistics.Distributions.Univariate;
 
@@ -28,6 +29,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         private const double Penalty = 1e300;
         private const double LogRange = 9.0;
         private const int NumericSampleLimit = 5000;
+        private static readonly SearchValues<char> lineBreaks = SearchValues.Create("\r\n");
 
         public static string? DataProblem(DistributionEntry entry, double[] data)
         {
@@ -40,30 +42,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                     DataDomain.Any => true,
                     DataDomain.Positive => v > 0,
                     DataDomain.NonNegative => v >= 0,
-                    DataDomain.OpenUnit => v > 0 && v < 1,
+                    DataDomain.OpenUnit => v is > 0 and < 1,
                     DataDomain.NonNegativeInteger => v >= 0 && Math.Abs(v - Math.Round(v)) < 1e-9,
-                    DataDomain.BinaryZeroOne => v == 0 || v == 1,
+                    DataDomain.BinaryZeroOne => v is 0 or 1,
                     DataDomain.PositiveInteger => v >= 1 && Math.Abs(v - Math.Round(v)) < 1e-9,
                     DataDomain.Integer => Math.Abs(v - Math.Round(v)) < 1e-9,
                     _ => true
                 };
 
-                if (!ok)
+                if (ok)
                 {
-                    var need = entry.DataDomain switch
-                    {
-                        DataDomain.Positive => "strictly greater than 0",
-                        DataDomain.NonNegative => "0 or more",
-                        DataDomain.OpenUnit => "strictly between 0 and 1",
-                        DataDomain.NonNegativeInteger => "whole numbers of 0 or more",
-                        DataDomain.BinaryZeroOne => "exactly 0 or 1",
-                        DataDomain.PositiveInteger => "whole numbers of 1 or more",
-                        DataDomain.Integer => "whole numbers",
-                        _ => "valid"
-                    };
-
-                    return $"values[{i}] = {v}, but a {entry.Name} distribution needs every value {need}.";
+                    continue;
                 }
+
+                var need = entry.DataDomain switch
+                {
+                    DataDomain.Positive => "strictly greater than 0",
+                    DataDomain.NonNegative => "0 or more",
+                    DataDomain.OpenUnit => "strictly between 0 and 1",
+                    DataDomain.NonNegativeInteger => "whole numbers of 0 or more",
+                    DataDomain.BinaryZeroOne => "exactly 0 or 1",
+                    DataDomain.PositiveInteger => "whole numbers of 1 or more",
+                    DataDomain.Integer => "whole numbers",
+                    _ => "valid"
+                };
+
+                return $"values[{i}] = {v}, but a {entry.Name} distribution needs every value {need}.";
             }
 
             return null;
@@ -97,7 +101,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"fixedParameters must have {entry.Parameters.Length} entries in the order {string.Join(", ", entry.Parameters.Select(p => p.Name))} (NaN to estimate a parameter), but has {fixedParameters.Length}.",
-                    "fixedParameters");
+                    nameof(fixedParameters));
             }
 
             if (entry.Fit == FitMode.Library && !anyFixed)
@@ -109,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"{entry.Name} cannot be fitted with some parameters held fixed. Leave fixedParameters empty or all NaN.",
-                    "fixedParameters");
+                    nameof(fixedParameters));
             }
 
             return FitNumerically(entry, data, fixedParameters);
@@ -174,7 +178,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         private static string FirstLine(string message)
         {
-            var index = message.IndexOfAny(new[] { '\r', '\n' });
+            var index = message.AsSpan().IndexOfAny(lineBreaks);
             var line = index >= 0 ? message[..index] : message;
 
             return line.EndsWith('.') ? line : line + ".";
@@ -192,6 +196,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         private static double ToUnconstrained(ParameterDomain domain, double value)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (domain)
             {
                 case ParameterDomain.Positive:
@@ -263,12 +268,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     "Every parameter is held fixed so there is nothing to estimate. Leave at least one NaN in fixedParameters.",
-                    "fixedParameters");
+                    nameof(fixedParameters));
             }
 
             UnivariateModel.ValidateParameters(entry,
-                values.Select((v, i) => estimated[i] ? entry.Examples[i] : v).ToArray(),
-                "fixedParameters");
+                [.. values.Select((v, i) => estimated[i] ? entry.Examples[i] : v)],
+                nameof(fixedParameters));
 
             var z0 = free.Select(i => ToUnconstrained(entry.Parameters[i].Domain, values[i])).ToArray();
 
@@ -279,28 +284,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             var upper = free.Select((i, j) =>
                     entry.Parameters[i].Domain == ParameterDomain.Positive ? z0[j] + LogRange : double.PositiveInfinity)
                 .ToArray();
-
-            double Objective(double[] z)
-            {
-                var p = (double[])values.Clone();
-
-                for (var j = 0; j < free.Length; j++)
-                {
-                    p[free[j]] = ToConstrained(entry.Parameters[free[j]].Domain, Math.Clamp(z[j], lower[j], upper[j]));
-                }
-
-                try
-                {
-                    var model = UnivariateModel.Create(entry.Kind, p);
-                    var ll = model.LogLikelihood(data);
-
-                    return double.IsFinite(ll) ? -ll : Penalty;
-                }
-                catch (ArgumentException)
-                {
-                    return Penalty;
-                }
-            }
 
             var best = (double[])z0.Clone();
             var bestValue = Objective(best);
@@ -320,11 +303,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 optimiser.Convergence.RelativeParameterTolerance = 1e-10;
                 optimiser.Minimize((double[])best.Clone());
 
-                if (optimiser.Value < bestValue)
+                if (!(optimiser.Value < bestValue))
                 {
-                    bestValue = optimiser.Value;
-                    best = (double[])optimiser.Solution.Clone();
+                    continue;
                 }
+
+                bestValue = optimiser.Value;
+                best = (double[])optimiser.Solution.Clone();
             }
 
             if (bestValue >= Penalty)
@@ -352,6 +337,28 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
 
             return new FitOutcome(fitted, final, estimated, method, fitted.LogLikelihood(fullData));
+
+            double Objective(double[] z)
+            {
+                var p = (double[])values.Clone();
+
+                for (var j = 0; j < free.Length; j++)
+                {
+                    p[free[j]] = ToConstrained(entry.Parameters[free[j]].Domain, Math.Clamp(z[j], lower[j], upper[j]));
+                }
+
+                try
+                {
+                    var model = UnivariateModel.Create(entry.Kind, p);
+                    var ll = model.LogLikelihood(data);
+
+                    return double.IsFinite(ll) ? -ll : Penalty;
+                }
+                catch (ArgumentException)
+                {
+                    return Penalty;
+                }
+            }
         }
     }
 }

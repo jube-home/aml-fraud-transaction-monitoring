@@ -81,7 +81,7 @@ namespace Jube.Test.App.Wire
                 var expected = System.Text.Json.JsonSerializer.Deserialize<string>(
                     System.Text.Json.JsonSerializer.Serialize(cell, web));
 
-                RoundTrip<object>(cell).Should().Be(expected, cell.GetType().Name);
+                RoundTrip(cell).Should().Be(expected, cell.GetType().Name);
             }
         }
 

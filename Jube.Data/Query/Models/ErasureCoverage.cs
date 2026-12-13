@@ -93,12 +93,12 @@ namespace Jube.Data.Query.Models
                 "purged by UserNotificationRetentionDays, and one for a case under legal hold is kept."
         };
 
-        private static IReadOnlyDictionary<Type, string> Reason(string reason, params Type[] types)
+        private static Dictionary<Type, string> Reason(string reason, params Type[] types)
         {
             return types.ToDictionary(t => t, _ => reason);
         }
 
-        private static IReadOnlyDictionary<Type, string> Combine(Dictionary<Type, string> own,
+        private static Dictionary<Type, string> Combine(Dictionary<Type, string> own,
             params IReadOnlyDictionary<Type, string>[] others)
         {
             foreach (var other in others)
@@ -112,18 +112,22 @@ namespace Jube.Data.Query.Models
             return own;
         }
 
-        public static readonly string[] FamilyPatterns = ["^Process[A-Z]", "^WorkingCalendar", "^Case", "^SanctionRescreen", "^UserNotification$"];
+        public static readonly string[] FamilyPatterns =
+            ["^Process[A-Z]", "^WorkingCalendar", "^Case", "^SanctionRescreen", "^UserNotification$"];
 
         public static readonly IReadOnlyDictionary<Type, string> Erased = new Dictionary<Type, string>
         {
             [typeof(ProcessInstance)] = "EndedNote is cleared for the instances of the subject's cases.",
-            [typeof(ProcessStepLedger)] = "ResultJson and Message are cleared; they carry agent answers and step output.",
-            [typeof(ProcessOutbox)] = "VariablesJson is cleared and a row not yet delivered is made Dead so it cannot fire.",
+            [typeof(ProcessStepLedger)] =
+                "ResultJson and Message are cleared; they carry agent answers and step output.",
+            [typeof(ProcessOutbox)] =
+                "VariablesJson is cleared and a row not yet delivered is made Dead so it cannot fire.",
             [typeof(ProcessEmission)] = "EventJson is replaced with an empty object; it carried the case key value.",
             [typeof(ProcessDecisionLog)] =
                 "Rows for the subject's cases, or carrying the subject's key value, are deleted; the inputs and outputs of a decision carried case values.",
             [typeof(CaseDecisionRequest)] = "PayloadJson, FingerprintJson and DecisionReason are cleared.",
-            [typeof(Case)] = "The payload copy Json is cleared on closed cases raised from the subject's transactions or opened on the same key value."
+            [typeof(Case)] =
+                "The payload copy Json is cleared on closed cases raised from the subject's transactions or opened on the same key value."
         };
 
         public static readonly IReadOnlyDictionary<Type, string> Retained = new Dictionary<Type, string>

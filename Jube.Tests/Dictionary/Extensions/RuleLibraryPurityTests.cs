@@ -129,12 +129,8 @@ namespace Jube.Test.Dictionary.Extensions
                 var memberName = ownerName + "." + reference.Name;
 
                 if (forbiddenNamespacePrefixes.Any(prefix => ownerName.StartsWith(prefix, StringComparison.Ordinal)) &&
-                    !allowedIoTypes.Contains(ownerName))
-                {
-                    yield return $"{type.FullName}.{caller.Name} references {memberName}.";
-                }
-
-                if (forbiddenMemberList.Any(entry => entry.EndsWith('.')
+                    !allowedIoTypes.Contains(ownerName) ||
+                    forbiddenMemberList.Any(entry => entry.EndsWith('.')
                         ? memberName.StartsWith(entry, StringComparison.Ordinal)
                         : memberName == entry))
                 {

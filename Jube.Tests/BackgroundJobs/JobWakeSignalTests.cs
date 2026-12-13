@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.BackgroundJobs;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.TaskCancellation
 {
     [Trait("Category", "Unit")]

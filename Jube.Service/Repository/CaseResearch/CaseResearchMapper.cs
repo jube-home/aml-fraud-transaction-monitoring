@@ -29,10 +29,10 @@ namespace Jube.Service.Repository.CaseResearch
             CaseId = research.CaseId,
             CaseKey = research.CaseKey,
             CaseKeyValue = research.CaseKeyValue,
-            Topic = HtmlSanitiser.Sanitise(research.Topic) ?? string.Empty,
-            Findings = HtmlSanitiser.Sanitise(research.Findings) ?? string.Empty,
+            Topic = HtmlSanitiser.Sanitise(research.Topic),
+            Findings = HtmlSanitiser.Sanitise(research.Findings),
             SourceId = research.SourceId,
-            Sources = sources.Where(w => CitationAddress.IsWeb(w.Url)).Select(ToDto).ToList(),
+            Sources = [.. sources.Where(w => CitationAddress.IsWeb(w.Url)).Select(ToDto)],
             Files = files?.ToList() ?? [],
             CreatedUser = research.CreatedUser,
             CreatedDate = research.CreatedDate.HasValue ? Utc(research.CreatedDate.Value) : null
@@ -54,8 +54,11 @@ namespace Jube.Service.Repository.CaseResearch
             var attached = (files ?? []).Where(w => w.CaseResearchId.HasValue)
                 .GroupBy(w => w.CaseResearchId!.Value).ToDictionary(g => g.Key, g => g.ToList());
 
-            return research.Select(r => ToDto(r, grouped.GetValueOrDefault(r.Id) ?? [],
-                attached.GetValueOrDefault(r.Id))).ToList();
+            return
+            [
+                .. research.Select(r => ToDto(r, grouped.GetValueOrDefault(r.Id) ?? [],
+                    attached.GetValueOrDefault(r.Id)))
+            ];
         }
 
         public static SourcePoco ToPoco(CaseResearchSourceDto source, DateTime now) => new()

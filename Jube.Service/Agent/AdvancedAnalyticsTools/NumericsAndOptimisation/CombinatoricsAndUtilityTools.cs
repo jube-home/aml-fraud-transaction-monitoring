@@ -47,7 +47,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsEnumerationResult
     {
-        public double[][] Items { get; init; } = Array.Empty<double[]>();
+        public double[][] Items { get; init; } = [];
         public double TotalCount { get; init; }
         public int Returned { get; init; }
         public bool Truncated { get; init; }
@@ -55,7 +55,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsIntegerEnumerationResult
     {
-        public int[][] Items { get; init; } = Array.Empty<int[]>();
+        public int[][] Items { get; init; } = [];
         public double TotalCount { get; init; }
         public int Returned { get; init; }
         public bool Truncated { get; init; }
@@ -70,8 +70,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsSortResult
     {
-        public double[] Values { get; init; } = Array.Empty<double>();
-        public int[] OriginalIndices { get; init; } = Array.Empty<int>();
+        public double[] Values { get; init; } = [];
+        public int[] OriginalIndices { get; init; } = [];
     }
 
     public sealed record NumericsMonteCarloResult
@@ -93,9 +93,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsTransformResult
     {
-        public double[] Real { get; init; } = Array.Empty<double>();
-        public double[] Imaginary { get; init; } = Array.Empty<double>();
-        public double[] Magnitude { get; init; } = Array.Empty<double>();
+        public double[] Real { get; init; } = [];
+        public double[] Imaginary { get; init; } = [];
+        public double[] Magnitude { get; init; } = [];
     }
 
     [AdvancedAnalyticsToolGroup("NumericsAndOptimisation")]
@@ -125,7 +125,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 items.Add((double[])item.Clone());
             }
 
-            return items.ToArray();
+            return [.. items];
         }
 
         [AdvancedAnalyticsTool("EnumeratePermutations")]
@@ -232,7 +232,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             return new NumericsIntegerEnumerationResult
             {
-                Items = items.ToArray(),
+                Items = [.. items],
                 TotalCount = Math.Pow(symbols, length),
                 Returned = items.Count,
                 Truncated = truncated
@@ -309,21 +309,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
                     log = Special.LogBinomial(n + k - 1, k);
                     break;
+                case NumericsCountKind.Sequences:
                 default:
                     log = n == 0 ? k == 0 ? 0 : double.NegativeInfinity : k * Math.Log(n);
                     break;
             }
 
             var count = Math.Exp(log);
-            var exact = false;
 
-            if (log < 30.0)
-            {
-                count = Math.Round(count);
-                exact = true;
-            }
-
-            return new NumericsCountResult { Count = count, NaturalLogOfCount = log, IsExact = exact };
+            return log < 30.0
+                ? new NumericsCountResult { Count = Math.Round(count), NaturalLogOfCount = log, IsExact = true }
+                : new NumericsCountResult { Count = count, NaturalLogOfCount = log, IsExact = false };
         }
 
         [AdvancedAnalyticsTool("GreatestCommonDivisorAndLeastCommonMultiple")]
@@ -362,7 +358,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                 lcms[i] = g == 0 ? 0 : Math.Abs((double)a[i] / g * b[i]);
             }
 
-            return NumericsGuard.ToVectorResult(gcds.Concat(lcms).ToArray());
+            return NumericsGuard.ToVectorResult([.. gcds.Concat(lcms)]);
         }
 
         [AdvancedAnalyticsTool("EuclideanModulo")]
@@ -377,7 +373,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(x, nameof(x));
             NumericsGuard.RequirePositive(modulus, nameof(modulus));
 
-            return NumericsGuard.ToVectorResult(x.Select(v => Tools.Mod(v, modulus)).ToArray());
+            return NumericsGuard.ToVectorResult([.. x.Select(v => Tools.Mod(v, modulus))]);
         }
 
         [AdvancedAnalyticsTool("PowerOfTwoProperties")]
@@ -400,11 +396,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             }
 
             return NumericsGuard.ToVectorResult(
-                values.Select(v => (double)Tools.NextPowerOf2(v))
+            [
+                .. values.Select(v => (double)Tools.NextPowerOf2(v))
                     .Concat(values.Select(v => (double)Tools.PreviousPowerOf2(v)))
                     .Concat(values.Select(v => (double)Tools.Log2(v)))
                     .Concat(values.Select(v => Tools.IsPowerOf2(v) ? 1.0 : 0.0))
-                    .ToArray());
+            ]);
         }
 
         [AdvancedAnalyticsTool("FindIntegerByBinarySearch")]
@@ -475,7 +472,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(values, nameof(values), keys.Length, keys.Length);
             var order = Enumerable.Range(0, keys.Length).OrderBy(i => keys[i]).ThenBy(i => i).ToArray();
 
-            return NumericsGuard.ToVectorResult(order.Select(i => values[i]).ToArray());
+            return NumericsGuard.ToVectorResult([.. order.Select(i => values[i])]);
         }
 
         [AdvancedAnalyticsTool("SelectNthSmallestValue")]
@@ -492,7 +489,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequireVector(values, nameof(values));
             NumericsGuard.RequireInRange(n, nameof(n), 0, values.Length - 1);
 
-            return Sort.NthElement((double[])values.Clone(), n, !descending);
+            return ((double[])values.Clone()).NthElement(n, !descending);
         }
 
         [AdvancedAnalyticsTool("SelectSmallestValuesSorted")]
@@ -524,7 +521,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
             Sort.Partial(copy, count, !descending);
 
-            return NumericsGuard.ToVectorResult(copy.Take(count).ToArray());
+            return NumericsGuard.ToVectorResult([.. copy.Take(count)]);
         }
 
         [AdvancedAnalyticsTool("GenerateUniformRandomNumbers")]
@@ -573,7 +570,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequirePositive(standardDeviation, nameof(standardDeviation));
             var standard = new ZigguratNormalGenerator(seed).Generate(count);
 
-            return NumericsGuard.ToVectorResult(standard.Select(z => mean + standardDeviation * z).ToArray());
+            return NumericsGuard.ToVectorResult([.. standard.Select(z => mean + standardDeviation * z)]);
         }
 
         [AdvancedAnalyticsTool("GenerateExponentialRandomNumbers")]
@@ -592,13 +589,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             NumericsGuard.RequirePositive(rate, nameof(rate));
             var standard = new ZigguratExponentialGenerator(seed).Generate(count);
 
-            return NumericsGuard.ToVectorResult(standard.Select(z => z / rate).ToArray());
+            return NumericsGuard.ToVectorResult([.. standard.Select(z => z / rate)]);
         }
 
         private static double[] Draw(NumericsSamplingDistribution distribution, double[]? distributionParameters,
             int samples, int seed)
         {
-            var p = distributionParameters ?? Array.Empty<double>();
+            var p = distributionParameters ?? [];
 
             switch (distribution)
             {
@@ -616,14 +613,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     NumericsGuard.RequireVector(p, nameof(distributionParameters), 2, 2);
                     NumericsGuard.RequirePositive(p[1], nameof(distributionParameters));
 
-                    return new ZigguratNormalGenerator(seed).Generate(samples)
-                        .Select(z => p[0] + p[1] * z).ToArray();
+                    return [.. new ZigguratNormalGenerator(seed).Generate(samples).Select(z => p[0] + p[1] * z)];
+                case NumericsSamplingDistribution.Exponential:
                 default:
                     NumericsGuard.RequireVector(p, nameof(distributionParameters), 1, 1);
                     NumericsGuard.RequirePositive(p[0], nameof(distributionParameters));
 
-                    return new ZigguratExponentialGenerator(seed).Generate(samples).Select(z => z / p[0])
-                        .ToArray();
+                    return [.. new ZigguratExponentialGenerator(seed).Generate(samples).Select(z => z / p[0])];
             }
         }
 
@@ -705,17 +701,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             }
 
             var draws = Draw(distribution, distributionParameters, samples, seed);
-            var inside = 0;
 
-            foreach (var draw in draws)
+            var inside = draws.Count(draw =>
             {
                 var value = f(draw);
 
-                if ((!lower.HasValue || value >= lower.Value) && (!upper.HasValue || value <= upper.Value))
-                {
-                    inside++;
-                }
-            }
+                return (!lower.HasValue || value >= lower.Value) && (!upper.HasValue || value <= upper.Value);
+            });
 
             var p = (double)inside / samples;
             var standardError = Math.Sqrt(p * (1 - p) / samples);
@@ -737,8 +729,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             "Use it instead of typing constants from memory. Every entry has Name, Value and Meaning; no inputs are needed.")]
         public NumericsNamedConstant[] GetMathematicalConstants()
         {
-            return new[]
-            {
+            return
+            [
                 new NumericsNamedConstant
                     { Name = "Pi", Value = Math.PI, Meaning = "Ratio of a circle's circumference to its diameter" },
                 new NumericsNamedConstant { Name = "E", Value = Math.E, Meaning = "Base of the natural logarithm" },
@@ -797,16 +789,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     Name = "LogMin", Value = Constants.LogMin,
                     Meaning = "Smallest x for which exp(x) does not underflow to zero"
                 }
-            };
+            ];
         }
 
         private static NumericsTransformResult ComplexResult(Complex[] data)
         {
             return new NumericsTransformResult
             {
-                Real = data.Select(c => c.Real).ToArray(),
-                Imaginary = data.Select(c => c.Imaginary).ToArray(),
-                Magnitude = data.Select(c => c.Magnitude).ToArray()
+                Real = [.. data.Select(c => c.Real)],
+                Imaginary = [.. data.Select(c => c.Imaginary)],
+                Magnitude = [.. data.Select(c => c.Magnitude)]
             };
         }
 
@@ -919,7 +911,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             HilbertTransform.FHT(analytic, FourierTransform.Direction.Forward);
 #pragma warning restore CS0618
 
-            return NumericsGuard.ToVectorResult(analytic.Select(c => c.Imaginary).ToArray());
+            return NumericsGuard.ToVectorResult([.. analytic.Select(c => c.Imaginary)]);
         }
 
         [AdvancedAnalyticsTool("NumericsHaarWaveletTransform")]

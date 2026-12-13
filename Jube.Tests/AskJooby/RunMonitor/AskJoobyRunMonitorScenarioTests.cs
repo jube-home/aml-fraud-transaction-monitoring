@@ -75,13 +75,9 @@ namespace Jube.Test.AskJooby.RunMonitor
             var held = await dbContext.RoleRegistryPermission.Where(w => w.RoleRegistryId == roleId)
                 .Select(s => s.PermissionSpecificationId!.Value).ToListAsync();
 
-            foreach (var permission in await dbContext.PermissionSpecification.Select(s => s.Id).ToListAsync())
+            foreach (var permission in (await dbContext.PermissionSpecification.Select(s => s.Id).ToListAsync())
+                     .Where(permission => !held.Contains(permission)))
             {
-                if (held.Contains(permission))
-                {
-                    continue;
-                }
-
                 await dbContext.InsertAsync(new RoleRegistryPermission
                 {
                     Guid = Guid.NewGuid(), PermissionSpecificationId = permission, RoleRegistryId = roleId,
@@ -112,7 +108,8 @@ namespace Jube.Test.AskJooby.RunMonitor
                     .FirstAsync();
 
                 if (!await dbContext.RoleRegistryPermission.AnyAsync(w =>
-                        w.RoleRegistryId == roleId && w.PermissionSpecificationId == AskJoobyRunMonitorService.ReadPermission))
+                        w.RoleRegistryId == roleId &&
+                        w.PermissionSpecificationId == AskJoobyRunMonitorService.ReadPermission))
                 {
                     await dbContext.InsertAsync(new RoleRegistryPermission
                     {
@@ -126,7 +123,8 @@ namespace Jube.Test.AskJooby.RunMonitor
             var context = fx.GetApplicationDbContext();
             opened.Add(context);
 
-            return await AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, localizers, audit: TestLog.NoOp);
+            return await AskJoobyRunMonitorService.CreateAsync(context, user, TestLog.NoOp, localizers,
+                audit: TestLog.NoOp);
         }
 
         private static ScriptStep.ToolCall Plan(params (string Step, string Specialist)[] steps)
@@ -170,7 +168,8 @@ namespace Jube.Test.AskJooby.RunMonitor
 
             detail.Nodes.Should().ContainSingle();
             detail.Path.HasPlan.Should().BeFalse();
-            detail.Path.Items.Should().Contain(i => i.KindId == (int)AskJoobyRunMonitorPathItemKind.ToolCall && i.Name == "RunSqlQuery");
+            detail.Path.Items.Should().Contain(i =>
+                i.KindId == (int)AskJoobyRunMonitorPathItemKind.ToolCall && i.Name == "RunSqlQuery");
         }
 
         [Fact]
@@ -213,18 +212,21 @@ namespace Jube.Test.AskJooby.RunMonitor
             var row = await OnlyRowAsync(user);
             var detail = await monitor.GetAsync(row.RootRunId);
 
-            detail.Path.HasPlan.Should().BeTrue(string.Join(", ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.StatusId}")));
+            detail.Path.HasPlan.Should()
+                .BeTrue(string.Join(", ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.StatusId}")));
             detail.Path.Steps.Should().HaveCount(2);
             detail.Path.Items.Should().Contain(i => i.KindId == (int)AskJoobyRunMonitorPathItemKind.Plan);
 
-            var delegation = detail.Path.Items.Should().ContainSingle(s => s.KindId == (int)AskJoobyRunMonitorPathItemKind.Delegation,
+            var delegation = detail.Path.Items.Should().ContainSingle(
+                s => s.KindId == (int)AskJoobyRunMonitorPathItemKind.Delegation,
                 string.Join(" | ", detail.ToolCalls.Select(s => $"{s.Tool}:{s.StatusId}:{s.Result}"))).Subject;
 
             delegation.Name.Should().Be(Stable);
             delegation.Alignment.Should().Be("OnPlan");
             delegation.PlanStepNumber.Should().Be(1);
             detail.Path.StepStatusFromEvents.Should().BeTrue("the plan was recorded as it ran");
-            detail.Path.Steps[0].StatusId.Should().Be((int)AskJoobyRunMonitorPathStepStatus.Returned, "the specialist reported and the scripted model never checked the step");
+            detail.Path.Steps[0].StatusId.Should().Be((int)AskJoobyRunMonitorPathStepStatus.Returned,
+                "the specialist reported and the scripted model never checked the step");
             detail.Path.Steps[0].Delegations.Should().BeGreaterThan(0);
             detail.Path.Steps[1].StatusId.Should().Be((int)AskJoobyRunMonitorPathStepStatus.Pending);
             detail.Nodes.Should().HaveCount(2);

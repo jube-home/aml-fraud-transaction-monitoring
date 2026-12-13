@@ -127,8 +127,8 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
                 statusRoles: [UserA, Fx.Seed.UserWithoutPermission])
         };
 
-        var invisible = new List<CaseGraph>
-        {
+        List<CaseGraph> invisible =
+        [
             await GraphAsync(UserA, key, statusRoles: []),
             await GraphAsync(UserA, key, workflowRoles: []),
             await GraphAsync(UserA, key, workflowRoles: [], statusRoles: []),
@@ -137,9 +137,9 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
             await GraphAsync(UserA, key, workflowRoles: [UserB], statusRoles: [UserA]),
             await GraphAsync(UserA, key, workflowDeleted: true),
             await GraphAsync(UserA, key, statusDeleted: true),
-            await GraphAsync(UserA, key, modelDeleted: true)
-        };
-        invisible.AddRange(await ExtraInvisibleVariantsAsync(key));
+            await GraphAsync(UserA, key, modelDeleted: true),
+            .. await ExtraInvisibleVariantsAsync(key)
+        ];
 
         foreach (var graph in visible)
         {
@@ -192,13 +192,6 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
         var client = As(PenTestUser.WithPermission);
         var values = HostileValues().ToList();
 
-        async Task ProbeAsync(string probeKey, string probeValue, string what)
-        {
-            var response = run.Check(await client.GetAsync(Target(probeKey, probeValue)), BlindBound);
-            var ok = Empty(response) || response.Status is 400 or 403 or 414 or 431 or 404;
-            run.Expect(ok, response, "INJECTION", $"{what}: expected [] (exact match), got {response.Status}");
-        }
-
         await run.ForEachAsync(values, v => ProbeAsync(key, v, "value"));
         await run.ForEachAsync(HostileSeeds, v => ProbeAsync(v, graph.Value, "key"));
         await run.ForEachAsync(HostileSeeds.Take(40), v => ProbeAsync(v, v, "key+value"));
@@ -210,6 +203,15 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
             "the legitimate lookup must be unaffected by the injection attempts");
 
         await run.AssertCleanAsync(Output);
+
+        return;
+
+        async Task ProbeAsync(string probeKey, string probeValue, string what)
+        {
+            var response = run.Check(await client.GetAsync(Target(probeKey, probeValue)), BlindBound);
+            var ok = Empty(response) || response.Status is 400 or 403 or 414 or 431 or 404;
+            run.Expect(ok, response, "INJECTION", $"{what}: expected [] (exact match), got {response.Status}");
+        }
     }
 
     [Fact]
@@ -301,6 +303,7 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
         run.Expect(rows is { Count: > 0 }, response, "NO-ROWS", "seeded row not returned");
         var allowed = AllowedProperties.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+        // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
         foreach (var row in rows ?? [])
         {
             foreach (var property in row.EnumerateObject())
@@ -335,7 +338,7 @@ public abstract class KeyValueCaseRouteTests(DatabaseFixture fx, ITestOutputHelp
         {
             var response = run.Check(await client.SendAsync(method, target,
                 Utf8($"{{\"id\":{graph.CaseId},\"caseId\":{graph.CaseId},\"deleted\":1,\"caseKeyValue\":\"x\"}}"),
-                "application/json", [("X-HTTP-Method-Override", "GET")]));
+                "application/json", ("X-HTTP-Method-Override", "GET")));
 
             run.Expect(!response.IsSuccess, response, "OVERRIDE-SUCCEEDED", method);
         }

@@ -11,10 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Poco;
+
 namespace Jube.Service.Query.CaseKeyJournal.Models
 {
     internal sealed record JournalPeerSet(
-        List<Jube.Data.Poco.CaseKeyJournalPeer> Rows,
+        List<CaseKeyJournalPeer> Rows,
         string? Segment,
         string? SegmentValue,
         bool Fallback);

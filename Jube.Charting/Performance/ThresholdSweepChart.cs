@@ -32,8 +32,7 @@ namespace Jube.Charting.Performance
 
         public string Render()
         {
-            var s = Spec;
-            var points = s.Sweep?.Points ?? [];
+            var points = Spec.Sweep?.Points ?? [];
 
             var series = new List<PointSeries>
             {
@@ -42,7 +41,7 @@ namespace Jube.Charting.Performance
                 Line("F1", points, p => p.F1)
             };
 
-            if (s.ShowMcc)
+            if (Spec.ShowMcc)
             {
                 series.Add(Line("MCC", points, p => p.Mcc));
             }
@@ -54,7 +53,7 @@ namespace Jube.Charting.Performance
 
             if (points.Length > 0)
             {
-                if (s.CurrentThreshold is { } current && double.IsFinite(current))
+                if (Spec.CurrentThreshold is { } current && double.IsFinite(current))
                 {
                     references.Add(new ReferenceLine(current, 0, current, 1,
                         "Current threshold " + NumberFormat.Value(current)));
@@ -63,7 +62,7 @@ namespace Jube.Charting.Performance
                     summary.Add("Current threshold " + NumberFormat.Value(current) + ".");
                 }
 
-                if (s.MinimumRiskThreshold is { } risk && double.IsFinite(risk))
+                if (Spec.MinimumRiskThreshold is { } risk && double.IsFinite(risk))
                 {
                     references.Add(new ReferenceLine(risk, 0, risk, 1,
                         "Minimum-risk threshold " + NumberFormat.Value(Math.Round(risk, 3)), 5));
@@ -74,7 +73,7 @@ namespace Jube.Charting.Performance
                     summary.Add("Minimum-risk threshold " + NumberFormat.Value(Math.Round(risk, 3)) + ".");
                 }
 
-                var best = s.Sweep!.BestF1Index;
+                var best = Spec.Sweep!.BestF1Index;
 
                 if (best >= 0 && best < points.Length)
                 {
@@ -92,14 +91,14 @@ namespace Jube.Charting.Performance
                 }
             }
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
-                XAxisTitle = s.Options.XAxisTitle ?? "Decision threshold",
-                YAxisTitle = s.Options.YAxisTitle ?? "Measure",
-                Legend = s.Options.Legend == LegendPosition.Auto ? LegendPosition.Bottom : s.Options.Legend
+                XAxisTitle = Spec.Options.XAxisTitle ?? "Decision threshold",
+                YAxisTitle = Spec.Options.YAxisTitle ?? "Measure",
+                Legend = Spec.Options.Legend == LegendPosition.Auto ? LegendPosition.Bottom : Spec.Options.Legend
             };
 
-            var lowest = s.ShowMcc && points.Any(p => p.Mcc < 0) ? Math.Floor(points.Min(p => p.Mcc) * 10) / 10 : 0;
+            var lowest = Spec.ShowMcc && points.Any(p => p.Mcc < 0) ? Math.Floor(points.Min(p => p.Mcc) * 10) / 10 : 0;
 
             return ChartRun.Execute(options, id => XyRenderer.Render(new XyModel
             {

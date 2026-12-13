@@ -143,15 +143,6 @@ namespace Jube.Test.Audit.Ingestion.Models.Payload
         [Fact]
         public void AnActivationRuleIsReturnedOnlyWhenFlaggedAndOnlyWhenItActivated()
         {
-            void Snapshot(Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.ModelSnapshotBuilder s)
-            {
-                s.ModelActivationRules =
-                [
-                    new EntityAnalysisModelActivationRule { Name = "Shown", ResponsePayload = true },
-                    new EntityAnalysisModelActivationRule { Name = "Quiet", ResponsePayload = false }
-                ];
-            }
-
             var (activated, _) = PartialResponseHarness.Build(snapshot: Snapshot, payload: p =>
             {
                 p.Activation.Add("Shown", new EntityModelActivationRulePayload { Visible = true });
@@ -163,6 +154,17 @@ namespace Jube.Test.Audit.Ingestion.Models.Payload
             activated["Activation"]!["Shown"]!["Visible"]!.Value<bool>().Should().BeTrue();
             notActivated["Activation"].Should().NotBeNull();
             ((JObject)notActivated["Activation"]!).Properties().Should().BeEmpty();
+
+            return;
+
+            void Snapshot(Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.ModelSnapshotBuilder s)
+            {
+                s.ModelActivationRules =
+                [
+                    new EntityAnalysisModelActivationRule { Name = "Shown", ResponsePayload = true },
+                    new EntityAnalysisModelActivationRule { Name = "Quiet", ResponsePayload = false }
+                ];
+            }
         }
 
         [Fact]
@@ -212,21 +214,25 @@ namespace Jube.Test.Audit.Ingestion.Models.Payload
             var (json, _) = PartialResponseHarness.Build(
                 snapshot: s =>
                 {
-                    s.EntityAnalysisModelRequestXPaths = [new EntityAnalysisModelRequestXPath { Name = "S", ResponsePayload = true }];
+                    s.EntityAnalysisModelRequestXPaths =
+                        [new EntityAnalysisModelRequestXPath { Name = "S", ResponsePayload = true }];
                     s.KvpDictionaries = new System.Collections.Generic.Dictionary<int, EntityAnalysisModelDictionary>
                     {
                         [1] = new() { Name = "K", ResponsePayload = true }
                     };
                     s.ModelTtlCounters = [new EntityAnalysisModelTtlCounter { Name = "C", ResponsePayload = true }];
-                    s.EntityAnalysisModelSanctions = [new EntityAnalysisModelSanction { Name = "N", ResponsePayload = true }];
-                    s.ModelAbstractionRules = [new EntityAnalysisModelAbstractionRule { Name = "A", ResponsePayload = true }];
+                    s.EntityAnalysisModelSanctions =
+                        [new EntityAnalysisModelSanction { Name = "N", ResponsePayload = true }];
+                    s.ModelAbstractionRules =
+                        [new EntityAnalysisModelAbstractionRule { Name = "A", ResponsePayload = true }];
                     s.EntityAnalysisModelAbstractionCalculations =
                         [new EntityAnalysisModelAbstractionCalculation { Name = "X", ResponsePayload = true }];
                     s.EntityAnalysisModelAdaptations =
                         [new EntityAnalysisModelHttpAdaptation(1, false, 1000) { Name = "H", ResponsePayload = true }];
                     s.ExhaustiveModels = [new ExhaustiveSearchInstance { Name = "E", ResponsePayload = true }];
                     s.AdvancedAnalyticsModels = [new AdvancedAnalyticsModel { Name = "M", ResponsePayload = true }];
-                    s.ModelActivationRules = [new EntityAnalysisModelActivationRule { Name = "R", ResponsePayload = true }];
+                    s.ModelActivationRules =
+                        [new EntityAnalysisModelActivationRule { Name = "R", ResponsePayload = true }];
                 },
                 payload: p =>
                 {
@@ -307,8 +313,27 @@ namespace Jube.Test.Audit.Ingestion.Models.Payload
         }
 
         [Fact]
-        public void AnInlineFunctionFlaggedForTheResponseCarriesItsValueWithTheMatchingJsonTypeAndOneNotFlaggedIsNeverAMember()
+        public void
+            AnInlineFunctionFlaggedForTheResponseCarriesItsValueWithTheMatchingJsonTypeAndOneNotFlaggedIsNeverAMember()
         {
+            var text = Body(p => p.Payload.Add("F", "x"));
+            var integer = Body(p => p.Payload.Add("F", 3));
+            var number = Body(p => p.Payload.Add("F", 2.5));
+            var boolean = Body(p => p.Payload.Add("F", false));
+            var date = Body(p => p.Payload.Add("F", stamp));
+
+            text["F"]!.Type.Should().Be(JTokenType.String);
+            text["F"]!.Value<string>().Should().Be("x");
+            integer["F"]!.Type.Should().Be(JTokenType.Integer);
+            number["F"]!.Type.Should().Be(JTokenType.Float);
+            number["F"]!.Value<double>().Should().Be(2.5);
+            boolean["F"]!.Type.Should().Be(JTokenType.Boolean);
+            boolean["F"]!.Value<bool>().Should().BeFalse();
+            date["F"]!.Value<string>().Should().Be("2024-06-15T12:00:00.0000000Z");
+            new[] { text, integer, number, boolean, date }.Should().OnlyContain(o => o.Property("G") == null);
+
+            return;
+
             JObject Body(Action<EntityAnalysisModelInstanceEntryPayload> add)
             {
                 var (json, _) = PartialResponseHarness.Build(
@@ -325,22 +350,6 @@ namespace Jube.Test.Audit.Ingestion.Models.Payload
 
                 return (JObject)json["Payload"]!;
             }
-
-            var text = Body(p => p.Payload.Add("F", "x"));
-            var integer = Body(p => p.Payload.Add("F", 3));
-            var number = Body(p => p.Payload.Add("F", 2.5));
-            var boolean = Body(p => p.Payload.Add("F", false));
-            var date = Body(p => p.Payload.Add("F", stamp));
-
-            text["F"]!.Type.Should().Be(JTokenType.String);
-            text["F"]!.Value<string>().Should().Be("x");
-            integer["F"]!.Type.Should().Be(JTokenType.Integer);
-            number["F"]!.Type.Should().Be(JTokenType.Float);
-            number["F"]!.Value<double>().Should().Be(2.5);
-            boolean["F"]!.Type.Should().Be(JTokenType.Boolean);
-            boolean["F"]!.Value<bool>().Should().BeFalse();
-            date["F"]!.Value<string>().Should().Be("2024-06-15T12:00:00.0000000Z");
-            new[] { text, integer, number, boolean, date }.Should().OnlyContain(o => o.Property("G") == null);
         }
 
         [Fact]

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.CaseRisk.Analytics.Models;
 
 namespace Jube.CaseRisk.Analytics
@@ -55,8 +56,8 @@ namespace Jube.CaseRisk.Analytics
         public static string Minutes(double minutes) => minutes switch
         {
             < 60 => (int)minutes + " min",
-            < 1440 => Math.Round(minutes / 60, 1).ToString("0.#") + " h",
-            _ => Math.Round(minutes / 1440, 1).ToString("0.#") + " d"
+            < 1440 => Math.Round(minutes / 60, 1).ToString("0.#", CultureInfo.CurrentCulture) + " h",
+            _ => Math.Round(minutes / 1440, 1).ToString("0.#", CultureInfo.CurrentCulture) + " d"
         };
     }
 }

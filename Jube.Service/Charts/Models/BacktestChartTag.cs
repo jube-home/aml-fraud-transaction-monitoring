@@ -13,5 +13,5 @@
 
 namespace Jube.Service.Charts.Models
 {
-    public sealed record BacktestChartTag(string Name, long Count);
+    public sealed record BacktestChartTag(string? Name, long Count);
 }

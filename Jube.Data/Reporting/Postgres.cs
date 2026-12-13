@@ -86,6 +86,7 @@ namespace Jube.Data.Reporting
 
             disposed = true;
             connection.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         private static async Task<DbDataReader> ReadSchemaAsync(ResilientNpgsqlCommand command, string original,
@@ -365,14 +366,14 @@ namespace Jube.Data.Reporting
             [EnumeratorCancellation] CancellationToken token = default)
         {
             var dynamicGatedSql = $"""
-                                  SELECT a."Json"
-                                  FROM "Archive" a
-                                  INNER JOIN "EntityAnalysisModel" e ON a."EntityAnalysisModelId" = e."Id"
-                                  WHERE e."Id" = @entityAnalysisModelId
-                                  AND a."ReferenceDate" BETWEEN @dateFrom AND @dateTo
-                                  AND random() < @sample
-                                  LIMIT {ArchiveSampleMaximumRows + 1}
-                                  """;
+                                   SELECT a."Json"
+                                   FROM "Archive" a
+                                   INNER JOIN "EntityAnalysisModel" e ON a."EntityAnalysisModelId" = e."Id"
+                                   WHERE e."Id" = @entityAnalysisModelId
+                                   AND a."ReferenceDate" BETWEEN @dateFrom AND @dateTo
+                                   AND random() < @sample
+                                   LIMIT {ArchiveSampleMaximumRows + 1}
+                                   """;
 
             PostgresSqlValidator.AssertSelectOnly(dynamicGatedSql, blockProtectedRelations);
 
@@ -442,8 +443,9 @@ namespace Jube.Data.Reporting
                 command.Parameters.Add(new NpgsqlParameter("afterReferenceDate", NpgsqlDbType.Timestamp)
                     { Value = DateTime.SpecifyKind(afterReferenceDate, DateTimeKind.Unspecified) });
 
-                command.Parameters.Add(new NpgsqlParameter("afterEntityAnalysisModelInstanceEntryGuid", NpgsqlDbType.Uuid)
-                    { Value = afterEntityAnalysisModelInstanceEntryGuid });
+                command.Parameters.Add(
+                    new NpgsqlParameter("afterEntityAnalysisModelInstanceEntryGuid", NpgsqlDbType.Uuid)
+                        { Value = afterEntityAnalysisModelInstanceEntryGuid });
 
                 command.Parameters.AddWithValue("limit", limit);
 

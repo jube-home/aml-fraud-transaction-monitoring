@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -60,10 +59,12 @@ namespace Jube.CaseRisk.Journal
             }
 
             return new NotableReport(
-                measures.Select(field => new FieldNorm(field, fits[field].Count, Finite(fits[field].Median),
-                    Finite(fits[field].Scale), fits[field].Confident)).ToList(),
-                rows.OrderByDescending(row => row.Score).ThenByDescending(row => row.Id).Take(maximumRows).ToList(),
-                measures.Where(field => fits[field].Count > 0 && !fits[field].Confident).ToList());
+                [
+                    .. measures.Select(field => new FieldNorm(field, fits[field].Count, Finite(fits[field].Median),
+                        Finite(fits[field].Scale), fits[field].Confident))
+                ],
+                [.. rows.OrderByDescending(row => row.Score).ThenByDescending(row => row.Id).Take(maximumRows)],
+                [.. measures.Where(field => fits[field].Count > 0 && !fits[field].Confident)]);
         }
 
         private static double Finite(double value)

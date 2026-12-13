@@ -39,27 +39,33 @@ namespace Jube.Service.AskJoobyTurnControl
                 return true;
             }
 
-            if (command.KindId == (short)AskJoobyTurnCommandKind.Stop)
+            switch (command.KindId)
             {
-                var outcome = live.RequestStop();
+                case (short)AskJoobyTurnCommandKind.Stop:
+                {
+                    var outcome = live.RequestStop();
 
-                await eventRepository.InsertAsync(tenantRegistryId, live.RootRunId, AskJoobyTurnEventKind.UserStop,
-                    JsonSerializer.Serialize(new { outcome = Describe(outcome), by = command.CreatedUser }),
-                    command.CreatedUser, token).ConfigureAwait(false);
+                    await eventRepository.InsertAsync(tenantRegistryId, live.RootRunId,
+                        AskJoobyTurnEventKind.UserStop,
+                        JsonSerializer.Serialize(new { outcome = Describe(outcome), by = command.CreatedUser }),
+                        command.CreatedUser, token).ConfigureAwait(false);
 
-                return true;
-            }
+                    return true;
+                }
+                case (short)AskJoobyTurnCommandKind.Steer when !string.IsNullOrWhiteSpace(command.Text):
+                {
+                    live.Steer(command.Text);
 
-            if (command.KindId == (short)AskJoobyTurnCommandKind.Steer && !string.IsNullOrWhiteSpace(command.Text))
-            {
-                live.Steer(command.Text);
+                    await eventRepository.InsertAsync(tenantRegistryId, live.RootRunId,
+                        AskJoobyTurnEventKind.UserSteer,
+                        JsonSerializer.Serialize(new
+                        {
+                            by = command.CreatedUser,
+                            characters = command.Text.Length.ToString(CultureInfo.InvariantCulture)
+                        }), command.CreatedUser, token).ConfigureAwait(false);
 
-                await eventRepository.InsertAsync(tenantRegistryId, live.RootRunId, AskJoobyTurnEventKind.UserSteer,
-                    JsonSerializer.Serialize(new
-                    {
-                        by = command.CreatedUser,
-                        characters = command.Text.Length.ToString(CultureInfo.InvariantCulture)
-                    }), command.CreatedUser, token).ConfigureAwait(false);
+                    break;
+                }
             }
 
             return true;

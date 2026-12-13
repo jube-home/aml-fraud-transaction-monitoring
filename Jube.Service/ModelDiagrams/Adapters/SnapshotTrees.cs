@@ -112,6 +112,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             return Node(a, 0, 0, seen, weight);
         }
 
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         private TreeNode Node(NodeArrays a, int index, int depth, bool[] seen, double weight)
         {
             if (depth > 200)
@@ -167,8 +168,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
             var total = SplitWeights.Sum();
 
             return total > 0
-                ? names.Select((n, i) => new FeatureImportance(n, SplitWeights[i] / total)).Where(i => i.Value > 0)
-                    .ToArray()
+                ? [.. names.Select((n, i) => new FeatureImportance(n, SplitWeights[i] / total)).Where(i => i.Value > 0)]
                 : [];
         }
 

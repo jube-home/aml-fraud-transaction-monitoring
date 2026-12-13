@@ -29,7 +29,7 @@ namespace Jube.App.Endpoints.Mocks
 {
     public static class MockRsaMfaEndpoints
     {
-        private static readonly JsonSerializerSettings apiSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings apiSettings = new()
         {
             ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() }
         };

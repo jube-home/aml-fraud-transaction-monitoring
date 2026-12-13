@@ -70,12 +70,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
                 InlineScriptCompilationExtensions.BuildDependencyArray(binaryPath, frameworkPath, null),
                 TestLog.NoOp);
 
-            if (compile.Errors != null)
-            {
-                throw new InvalidOperationException("Did not compile: " + compile.ErrorsSummary);
-            }
-
-            return script;
+            return compile.Errors != null
+                ? throw new InvalidOperationException("Did not compile: " + compile.ErrorsSummary)
+                : script;
         }
 
         private static Context NewContext(PayloadFormat format, params EntityAnalysisModelInlineScript[] scripts)
@@ -102,7 +99,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
                     InvokeTaskPerformance = new InvokeTaskPerformance(),
                     EntityAnalysisModelInstanceEntryGuid = Guid.NewGuid(),
                     ResponseJson = Encoding.UTF8.GetBytes(PlatformJson),
-                    ArchiveJson = Encoding.UTF8.GetBytes("{\"Archive\":true}")
+                    ArchiveJson = [.. "{\"Archive\":true}"u8]
                 },
                 Log = TestLog.NoOp,
                 Stopwatch = Stopwatch.StartNew(),
@@ -208,7 +205,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
 
             JObject.Parse(Body(context)).Should().BeEquivalentTo(
                 JObject.Parse("{\"transactionReference\":\"T-9\",\"account\":\"A1\",\"approved\":false}"));
-            context.EntityAnalysisModelInstanceEntryPayload.ResponseContentType.Should().Be("application/vnd.vendor+json");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseContentType.Should()
+                .Be("application/vnd.vendor+json");
         }
 
         [Fact]
@@ -339,7 +337,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
                 .Select(Path.GetFileName).ToList();
 
             references.Should().Contain("System.Private.Xml.dll");
-            references.Should().Contain(r => r!.StartsWith("System.Private.Xml.Linq") || r.StartsWith("System.Xml.Linq"));
+            references.Should()
+                .Contain(r => r!.StartsWith("System.Private.Xml.Linq") || r.StartsWith("System.Xml.Linq"));
         }
 
         [Fact]
@@ -358,7 +357,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
                 return context;
             }).ToList();
 
-            await Task.WhenAll(contexts.Select(c => ResponseFinaliser.ApplyAsync(c)));
+            await Task.WhenAll(contexts.Select(ResponseFinaliser.ApplyAsync));
 
             for (var i = 0; i < contexts.Count; i++)
             {

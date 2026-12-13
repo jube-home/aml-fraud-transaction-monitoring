@@ -32,9 +32,11 @@ namespace Jube.CaseRisk.Analytics
             var reopened = facts.Count(f => f.Reopens > 0);
 
             return new HandoffReport(distribution, reopened, facts.Count > 0 ? (double)reopened / facts.Count : 0,
-                facts.Where(f => f.Handoffs >= PingPongThreshold || f.Reopens > 1)
+            [
+                .. facts.Where(f => f.Handoffs >= PingPongThreshold || f.Reopens > 1)
                     .OrderByDescending(f => f.Handoffs + f.Reopens).ThenBy(f => f.CaseId).Take(take)
-                    .Select(f => new HandoffCase(f.CaseId, f.Handoffs, f.Reopens)).ToList());
+                    .Select(f => new HandoffCase(f.CaseId, f.Handoffs, f.Reopens))
+            ]);
         }
     }
 }

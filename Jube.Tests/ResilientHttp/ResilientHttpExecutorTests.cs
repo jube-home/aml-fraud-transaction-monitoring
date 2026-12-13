@@ -91,7 +91,8 @@ namespace Jube.Test.ResilientHttp
             for (var i = 0; i < 2; i++)
             {
                 var act = async () =>
-                    await executor.ExecuteAsync("tenant-1|host", tripsAfterTwo, _ => FailAsync(HttpStatusCode.BadGateway));
+                    await executor.ExecuteAsync("tenant-1|host", tripsAfterTwo,
+                        _ => FailAsync(HttpStatusCode.BadGateway));
 
                 await act.Should().ThrowAsync<HttpRequestException>();
             }
@@ -228,7 +229,7 @@ namespace Jube.Test.ResilientHttp
 
             ok.ThrowIfUnsuccessful();
 
-            var act = () => bad.ThrowIfUnsuccessful();
+            var act = bad.ThrowIfUnsuccessful;
 
             act.Should().Throw<HttpRequestException>().Which.StatusCode.Should().Be(HttpStatusCode.BadGateway);
         }

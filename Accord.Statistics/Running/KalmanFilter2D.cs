@@ -193,7 +193,7 @@ namespace Accord.Statistics.Running
         {
             if (value.Length != 2)
             {
-                throw new DimensionMismatchException("value");
+                throw new DimensionMismatchException(nameof(value));
             }
 
             Push(value[0], value[1]);

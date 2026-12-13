@@ -11,9 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ClientModel;
-using System.Net.Sockets;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
@@ -23,23 +21,17 @@ namespace Jube.Service.Query.AskJoobyBenchmark
     {
         public static ProviderErrorResult Classify(Exception exception, bool askTimedOut)
         {
-            switch (exception)
+            return exception switch
             {
-                case ClientResultException client:
-                    return FromStatus(client.Status);
-                case HttpRequestException { StatusCode: not null } http:
-                    return FromStatus((int)http.StatusCode.Value);
-                case OperationCanceledException when askTimedOut:
-                    return new ProviderErrorResult(AskJoobyBenchmarkAskError.Timeout, null, null);
-                case OperationCanceledException:
-                    return new ProviderErrorResult(AskJoobyBenchmarkAskError.Cancelled, null, null);
-                case TimeoutException:
-                    return new ProviderErrorResult(AskJoobyBenchmarkAskError.Timeout, null, null);
-                case HttpRequestException or IOException or SocketException:
-                    return new ProviderErrorResult(AskJoobyBenchmarkAskError.Transport, null, null);
-                default:
-                    return new ProviderErrorResult(AskJoobyBenchmarkAskError.Transport, null, null);
-            }
+                ClientResultException client => FromStatus(client.Status),
+                HttpRequestException { StatusCode: not null } http => FromStatus((int)http.StatusCode.Value),
+                OperationCanceledException when askTimedOut => new ProviderErrorResult(
+                    AskJoobyBenchmarkAskError.Timeout, null, null),
+                OperationCanceledException => new ProviderErrorResult(AskJoobyBenchmarkAskError.Cancelled, null,
+                    null),
+                TimeoutException => new ProviderErrorResult(AskJoobyBenchmarkAskError.Timeout, null, null),
+                _ => new ProviderErrorResult(AskJoobyBenchmarkAskError.Transport, null, null)
+            };
         }
 
         public static ProviderErrorResult FromStatus(int status)

@@ -106,10 +106,10 @@ namespace Jube.Test.Migrations
         {
             var plan = Migration.Plan(
             [
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(1, 3, "Refunds Sum", "Total Sales Sum"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(2, 1, "Bad-Name", "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(3, 4, null, "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(4, 2, "A", "B")
+                new Migration.Row(1, 3, "Refunds Sum", "Total Sales Sum"),
+                new Migration.Row(2, 1, "Bad-Name", "Right"),
+                new Migration.Row(3, 4, null, "Right"),
+                new Migration.Row(4, 2, "A", "B")
             ]);
 
             plan.Should().HaveCount(4);
@@ -179,9 +179,9 @@ namespace Jube.Test.Migrations
         {
             var plan = Migration.Plan(
             [
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(1, 5, "Left", "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(2, null, "Left", "Right"),
-                new ConvertArithmeticAbstractionCalculationsToCoder.Row(3, 0, "Left", "Right")
+                new Migration.Row(1, 5, "Left", "Right"),
+                new Migration.Row(2, null, "Left", "Right"),
+                new Migration.Row(3, 0, "Left", "Right")
             ]);
 
             plan.Should().BeEmpty();

@@ -55,11 +55,11 @@ namespace Jube.Data.Repository
 
         public Task<int> ResumeAsync(long id, string workerId, CancellationToken token = default)
         {
-            var failed = (short)ProcessStepStatus.Failed;
-            var running = (short)ProcessStepStatus.Running;
+            const short failed = (short)ProcessStepStatus.Failed;
+            const short running = (short)ProcessStepStatus.Running;
 
             return dbContext.ProcessStepLedger.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id && w.StatusId == failed)
+                                                          && w.Id == id && w.StatusId == failed)
                 .Set(s => s.StatusId, running)
                 .Set(s => s.Attempts, s => s.Attempts + 1)
                 .Set(s => s.WorkerId, workerId)
@@ -74,7 +74,7 @@ namespace Jube.Data.Repository
             var statusId = (short)status;
 
             return dbContext.ProcessStepLedger.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id)
+                                                          && w.Id == id)
                 .Set(s => s.StatusId, statusId)
                 .Set(s => s.ResultJson, resultJson)
                 .Set(s => s.ErrorCode, errorCode)
@@ -86,7 +86,7 @@ namespace Jube.Data.Repository
         public Task<int> MarkAcknowledgedAsync(long id, CancellationToken token = default)
         {
             return dbContext.ProcessStepLedger.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id)
+                                                          && w.Id == id)
                 .Set(s => s.AcknowledgedDate, DateTime.UtcNow)
                 .UpdateAsync(token);
         }
@@ -98,16 +98,17 @@ namespace Jube.Data.Repository
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.StartedDate >= since)
                 .GroupBy(g => g.StatusId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(token);
 
-            var running = (short)ProcessStepStatus.Running;
+            const short running = (short)ProcessStepStatus.Running;
 
             var runningCount = await dbContext.ProcessStepLedger
                 .CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.StatusId == running, token);
 
             var unacknowledged = await dbContext.ProcessStepLedger
                 .CountAsync(w => w.TenantRegistryId == tenantRegistryId && w.StatusId != running
-                                                                     && w.AcknowledgedDate == null, token);
+                                                                        && w.AcknowledgedDate == null, token);
 
-            return new ProcessStepLedgerSummary(recent.ToDictionary(r => r.Key, r => r.Count), runningCount, unacknowledged);
+            return new ProcessStepLedgerSummary(recent.ToDictionary(r => r.Key, r => r.Count), runningCount,
+                unacknowledged);
         }
 
         public Task<List<ProcessStepLedger>> GetByProcessInstanceIdOrderByIdDescAsync(string processInstanceId,

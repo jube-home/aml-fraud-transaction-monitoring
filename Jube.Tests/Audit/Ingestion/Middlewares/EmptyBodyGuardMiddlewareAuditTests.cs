@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.IO;
 using System.Text;
@@ -126,7 +125,7 @@ namespace Jube.Test.Audit.Ingestion.Middlewares
         [Fact]
         public async Task ABodyWithARawNulByteIsRefusedAsync()
         {
-            byte[] body = "{\"\0\"}"u8.ToArray();
+            var body = "{\"\0\"}"u8.ToArray();
 
             var (context, next, _) = await SendAsync("POST", body, body.Length);
 

@@ -251,12 +251,7 @@ namespace Accord.Statistics.Models.Regression
         /// </summary>
         public double GetCoefficient(int index)
         {
-            if (index == 0)
-            {
-                return Intercept;
-            }
-
-            return Weights[index - 1];
+            return index == 0 ? Intercept : Weights[index - 1];
         }
 
         /// <summary>
@@ -484,10 +479,10 @@ namespace Accord.Statistics.Models.Regression
             double y0 = 0;
             double y1 = 0;
 
-            for (var i = 0; i < output.Length; i++)
+            foreach (var o in output)
             {
-                y0 += 1.0 - output[i];
-                y1 += output[i];
+                y0 += 1.0 - o;
+                y1 += o;
             }
 
             var regression = new GeneralizedLinearRegression(linkFunction)
@@ -744,16 +739,13 @@ namespace Accord.Statistics.Models.Regression
         [OnDeserialized]
         private void SetValuesOnDeserialized(StreamingContext context)
         {
-            if (linear == null)
+            linear ??= new MultipleLinearRegression
             {
-                linear = new MultipleLinearRegression
-                {
 #pragma warning disable 612, 618
-                    Weights = coefficients.Get(1, 0),
-                    Intercept = coefficients[0]
+                Weights = coefficients.Get(1, 0),
+                Intercept = coefficients[0]
 #pragma warning restore 612, 618
-                };
-            }
+            };
         }
     }
 }

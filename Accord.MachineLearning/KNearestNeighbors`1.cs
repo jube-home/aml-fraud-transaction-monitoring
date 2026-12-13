@@ -143,8 +143,7 @@ namespace Accord.MachineLearning
         /// <returns>System.Double[].</returns>
         public override double[] Scores(TInput input, double[] result)
         {
-            double[] distances;
-            var idx = getNearestIndices(input, out distances);
+            var idx = getNearestIndices(input, out var distances);
 
             // Compute the scores for these points
             for (var i = 0; i < idx.Length; i++)
@@ -274,7 +273,8 @@ namespace Accord.MachineLearning
             if (classes != NumberOfOutputs)
             {
                 throw new ArgumentException(
-                    "The number of classes does not match the number of outputs learned from the data.", "classes");
+                    "The number of classes does not match the number of outputs learned from the data.",
+                    nameof(classes));
             }
         }
 
@@ -309,8 +309,7 @@ namespace Accord.MachineLearning
         [Obsolete("Please use the Score(input, out decision) method instead.")]
         public int Compute(TInput input, out double response)
         {
-            int decision;
-            response = Score(input, out decision);
+            response = Score(input, out int decision);
             return decision;
         }
 
@@ -323,8 +322,7 @@ namespace Accord.MachineLearning
         [Obsolete("Please use the Scores(input, out decision) method instead.")]
         public virtual int Compute(TInput input, out double[] scores)
         {
-            int decision;
-            scores = Scores(input, out decision);
+            scores = Scores(input, out int decision);
             return decision;
         }
 

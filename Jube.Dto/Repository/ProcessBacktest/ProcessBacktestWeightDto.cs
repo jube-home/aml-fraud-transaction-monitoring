@@ -26,7 +26,7 @@ namespace Jube.Dto.Repository.ProcessBacktest
         [property: Key(0)] [property: Description("Identifier of the person step or wait the weight applies to.")]
         string ElementId,
         [property: Key(1)] [property: Description("One of the outcome keys of that step.")]
-        string Key,
+        string? Key,
         [property: Key(2)]
         [property: Description("Share of the cases that take this outcome, relative to the other weights of the step, from 0 to " +
             "1,000,000.")]

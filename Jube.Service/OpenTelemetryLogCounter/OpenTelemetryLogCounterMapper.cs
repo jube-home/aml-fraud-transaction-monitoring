@@ -45,7 +45,7 @@ namespace Jube.Service.OpenTelemetryLogCounter
 
         public static List<OpenTelemetryLogCounterDto> ToDto(IEnumerable<LogCounterPoco>? source)
         {
-            return (source ?? Enumerable.Empty<LogCounterPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static LogCounterPoco ToPoco(OpenTelemetryLogCounterDto dto)

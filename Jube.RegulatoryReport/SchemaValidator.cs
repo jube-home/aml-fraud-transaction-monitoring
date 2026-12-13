@@ -33,15 +33,6 @@ namespace Jube.RegulatoryReport
 
             var set = new XmlSchemaSet { XmlResolver = null };
 
-            void OnSchemaProblem(object? sender, ValidationEventArgs e)
-            {
-                if (e.Severity == XmlSeverityType.Error)
-                {
-                    issues.Add(new ReportIssue(ReportIssueStage.Profile, "SchemaInvalid", e.Message, null,
-                        e.Exception.LineNumber, e.Exception.LinePosition));
-                }
-            }
-
             try
             {
                 foreach (var (name, text) in profile.SchemaDocuments)
@@ -97,6 +88,7 @@ namespace Jube.RegulatoryReport
 
                 while (reader.Read())
                 {
+                    // ReSharper disable once ConvertIfStatementToSwitchStatement
                     if (reader.NodeType == XmlNodeType.Element)
                     {
                         path.Push(reader.LocalName);
@@ -119,6 +111,15 @@ namespace Jube.RegulatoryReport
             }
 
             return issues;
+
+            void OnSchemaProblem(object? sender, ValidationEventArgs e)
+            {
+                if (e.Severity == XmlSeverityType.Error)
+                {
+                    issues.Add(new ReportIssue(ReportIssueStage.Profile, "SchemaInvalid", e.Message, null,
+                        e.Exception.LineNumber, e.Exception.LinePosition));
+                }
+            }
         }
     }
 }

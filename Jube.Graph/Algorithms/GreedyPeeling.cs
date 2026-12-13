@@ -135,11 +135,13 @@ namespace Jube.Graph.Algorithms
 
                 var density = total / remaining;
 
-                if (density > bestDensity + 1e-12)
+                if (!(density > bestDensity + 1e-12))
                 {
-                    bestDensity = density;
-                    bestRemaining = remaining;
+                    continue;
                 }
+
+                bestDensity = density;
+                bestRemaining = remaining;
             }
 
             var kept = new bool[n];
@@ -150,7 +152,7 @@ namespace Jube.Graph.Algorithms
                 kept[order[i]] = false;
             }
 
-            return (Enumerable.Range(0, n).Where(i => kept[i]).ToArray(), bestDensity);
+            return ([.. Enumerable.Range(0, n).Where(i => kept[i])], bestDensity);
         }
 
         private static void Adjust(SortedSet<int> live, double[] priority, int v, double delta)

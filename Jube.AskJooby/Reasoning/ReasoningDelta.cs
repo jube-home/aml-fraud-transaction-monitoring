@@ -62,14 +62,13 @@ namespace Jube.AskJooby.Reasoning
                 return ReasoningField.None;
             }
 
-            if (update.RawRepresentation is StreamingChatCompletionUpdate raw)
-            {
-                var field = ReadField(raw, out _);
+            var field = update.RawRepresentation is StreamingChatCompletionUpdate raw
+                ? ReadField(raw, out _)
+                : ReasoningField.None;
 
-                if (field != ReasoningField.None)
-                {
-                    return field;
-                }
+            if (field != ReasoningField.None)
+            {
+                return field;
             }
 
             return update.Contents.OfType<TextReasoningContent>().Any(content => !string.IsNullOrEmpty(content.Text))

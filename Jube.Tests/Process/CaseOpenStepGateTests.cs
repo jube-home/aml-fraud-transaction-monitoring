@@ -63,20 +63,22 @@ namespace Jube.Test.Process
             await OpenStepAsync(world);
 
             var refusal = (await Record.ExceptionAsync(async () =>
-                await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
+                    await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
                 .Should().BeOfType<ChecklistIncompleteException>().Subject;
 
             refusal.Code.Should().Be("ChecklistIncomplete");
             refusal.OpenItems.Should().BeEmpty();
-            refusal.OpenSteps.Should().ContainSingle().Which.Should().Match<Jube.Service.Query.CaseChecklist.Models.OpenProcessStep>(
-                s => s.StepName == StepName && s.ProcessName == ProcessKey && s.Assignee == null);
+            refusal.OpenSteps.Should().ContainSingle().Which.Should()
+                .Match<Jube.Service.Query.CaseChecklist.Models.OpenProcessStep>(s =>
+                    s.StepName == StepName && s.ProcessName == ProcessKey && s.Assignee == null);
             refusal.Message.Should().Contain(StepName).And.Contain(ProcessKey);
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(0);
 
             await using var dbContext = Fixture.GetApplicationDbContext();
 
             (await dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == world.CaseId
-                                                               && w.ActionId == (byte)Jube.Dto.Options.CaseChecklistAction.GateBlocked))
+                                                                && w.ActionId == (byte)Dto.Options.CaseChecklistAction
+                                                                    .GateBlocked))
                 .Should().Be(1);
             (await dbContext.CaseChecklistEvent.FirstAsync(w => w.CaseId == world.CaseId)).Detail.Should()
                 .Contain("1 process step(s)").And.Contain(StepName);
@@ -89,7 +91,7 @@ namespace Jube.Test.Process
             await OpenStepAsync(world, assignee: "someone.else");
 
             var refusal = (await Record.ExceptionAsync(async () =>
-                await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
+                    await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world))))
                 .Should().BeOfType<ChecklistIncompleteException>().Subject;
 
             refusal.OpenSteps.Should().ContainSingle().Which.Assignee.Should().Be("someone.else");
@@ -228,6 +230,19 @@ namespace Jube.Test.Process
                         ["ConnectionString"] = Fixture.ConnectionString
                     })), Fixture.ApplicationConnectionString, TestLog.NoOp);
 
+            var refused = await CloseAsync("a-different-process-instance");
+
+            refused.Kind.Should().Be(StepOutcomeKind.BpmnError);
+            refused.Code.Should().Be(ProcessErrorCodes.StepRefused);
+            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(0);
+
+            var closed = await CloseAsync(instance);
+
+            closed.Kind.Should().Be(StepOutcomeKind.Completed);
+            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3);
+
+            return;
+
             async Task<StepOutcome> CloseAsync(string engineInstance)
             {
                 var task = new ExternalTask("t", ProcessTopicCatalogue.CasePrefix + "close", "w", "A", "ai", "ex",
@@ -244,17 +259,6 @@ namespace Jube.Test.Process
                     new StepContext(world.Tenant, task, new ProcessIdentity(world.Requester, world.Tenant, _ => true),
                         world.Requester, null), System.Threading.CancellationToken.None);
             }
-
-            var refused = await CloseAsync("a-different-process-instance");
-
-            refused.Kind.Should().Be(StepOutcomeKind.BpmnError);
-            refused.Code.Should().Be(ProcessErrorCodes.StepRefused);
-            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(0);
-
-            var closed = await CloseAsync(instance);
-
-            closed.Kind.Should().Be(StepOutcomeKind.Completed);
-            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3);
         }
 
         [Fact]
@@ -295,7 +299,8 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task TheMinimalCaseWithNoProcessNoBindingAndNoChecklistIsTakenNotedEscalatedAndClosedAsBeforeAsync()
+        public async Task
+            TheMinimalCaseWithNoProcessNoBindingAndNoChecklistIsTakenNotedEscalatedAndClosedAsBeforeAsync()
         {
             var world = await SeedAsync(bind: false);
             var next = await AddStatusAsync(world);
@@ -398,7 +403,8 @@ namespace Jube.Test.Process
             (await dbContext.CaseChecklistOverride.FirstAsync(w => w.CaseId == world.CaseId)).ConsumedDate
                 .Should().NotBeNull();
             (await dbContext.CaseChecklistEvent.CountAsync(w => w.CaseId == world.CaseId
-                && w.ActionId == (byte)Jube.Dto.Options.CaseChecklistAction.GateOverridden)).Should().Be(1);
+                                                                && w.ActionId == (byte)Dto.Options.CaseChecklistAction
+                                                                    .GateOverridden)).Should().Be(1);
         }
 
         [Fact]
@@ -414,7 +420,6 @@ namespace Jube.Test.Process
 
             (await ChecklistOverrideAsync(supervisor, world.CaseId, "Now there is something.")).OpenItems
                 .Should().HaveCount(1);
-
         }
 
         private async Task<string> SeeingUserAsync(GovernedDecisionWorld world, params int[] permissions)
@@ -450,7 +455,8 @@ namespace Jube.Test.Process
         {
             return CaseChecklistService.CreateAsync(
                 Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }));
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = Fixture.ConnectionString }));
         }
 
         private async Task<CaseChecklistOverrideDto> ChecklistOverrideAsync(string user, int caseId, string reason)
@@ -459,11 +465,13 @@ namespace Jube.Test.Process
                 new CaseChecklistOverrideRequestDto { Reason = reason });
         }
 
-        private async Task<string> OpenStepAsync(GovernedDecisionWorld world, string? assignee = null, bool withTask = true)
+        private async Task<string> OpenStepAsync(GovernedDecisionWorld world, string? assignee = null,
+            bool withTask = true)
         {
             await using var dbContext = Fixture.GetDbContext();
 
             var version = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Select(s => s.Id).FirstAsync();

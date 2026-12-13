@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark;
@@ -54,7 +54,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             await using var dbContext = fx.GetDbContext();
 
             var profile = await new AskJoobyModelProfileRepository(dbContext, "test").InsertAsync(
-                new Jube.Data.Poco.AskJoobyModelProfile
+                new AskJoobyModelProfile
                 {
                     Name = prefix, Endpoint = "https://models.invalid:8443/v1", Model = "a-model",
                     ThinkingDialectId = 1, ThinkingEffort = 1, MemoryTierId = 3, ThirdParty = 1, Active = 1,
@@ -77,12 +77,12 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             await dbContext.AskJoobyModelProfile.Where(w => w.Id == profileId).DeleteAsync();
         }
 
-        private async Task<Jube.Data.Poco.AskJoobyBenchmarkInstance> RunningInstanceAsync()
+        private async Task<AskJoobyBenchmarkInstance> RunningInstanceAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
             var instance = await new AskJoobyBenchmarkInstanceRepository(dbContext).InsertAsync(
-                new Jube.Data.Poco.AskJoobyBenchmarkInstance
+                new AskJoobyBenchmarkInstance
                 {
                     AskJoobyModelProfileId = profileId, KindId = 1, Model = "a-model", EndpointHost = "models.invalid",
                     ThinkingDialectId = 1, Repeats = 1, AreaIds = string.Empty, AskIds = string.Empty, MaxAsks = 1,
@@ -95,7 +95,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             return instance;
         }
 
-        private async Task<List<Jube.Data.Poco.AskJoobyBenchmarkProbeResult>> RowsAsync(long instanceId)
+        private async Task<List<AskJoobyBenchmarkProbeResult>> RowsAsync(long instanceId)
         {
             await using var dbContext = fx.GetDbContext();
 
@@ -177,6 +177,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
 
             var act = () => Run(
                 new ScriptedProbe(AskJoobyCompatibilityProbe.EndpointReachable, true, AskJoobyProbeOutcome.Passed)
+                // ReSharper disable once AccessToDisposedClosure
             ).RunAsync(instance, null, source.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

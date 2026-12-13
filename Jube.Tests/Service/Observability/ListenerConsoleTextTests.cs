@@ -24,11 +24,11 @@ namespace Jube.Test.Service.Observability
         [Theory]
         [InlineData("text/plain\r\n[2000-01-01T00:00:00Z] POST /v1/logs forged")]
         [InlineData("a\nb")]
-        [InlineData("\u0000nul")]
+        [InlineData("\0nul")]
         [InlineData("\u0085next")]
         [InlineData("\u2028sep\u2029para")]
         [InlineData("\u202Ereversed")]
-        [InlineData("\u001b[31mred")]
+        [InlineData("\e[31mred")]
         public void ControlSeparatorAndDirectionalCharactersNeverReachTheConsoleLiterally(string hostile)
         {
             var escaped = ConsoleText.Escape(hostile);
@@ -55,7 +55,7 @@ namespace Jube.Test.Service.Observability
         [Fact]
         public void EscapedProtobufStringsKeepTheirValuesButLoseTheirLineBreaks()
         {
-            var payload = new byte[] { 0x0A, 0x09, (byte)'l', (byte)'i', (byte)'n', (byte)'e', (byte)'1', 0x0D, 0x0A, (byte)'X', (byte)'Y' };
+            var payload = "\n\tline1\r\nXY"u8;
 
             var strings = ProtobufStringScanner.ExtractStrings(payload).Select(ConsoleText.Escape).ToList();
 

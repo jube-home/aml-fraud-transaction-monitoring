@@ -33,7 +33,7 @@ using Xunit;
 namespace Jube.Test.Process
 {
     [Trait("Category", "Unit")]
-    public sealed class ProcessScenarioTests
+    public sealed partial class ProcessScenarioTests
     {
         private static readonly ProcessDefinitionGuard guard = new(tools: ProcessToolRegistry.Default);
 
@@ -64,7 +64,8 @@ namespace Jube.Test.Process
             return directory?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
         }
 
-        private static string ScenarioDirectory => Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios");
+        private static string ScenarioDirectory =>
+            Path.Combine(Root(), "docs", "Configuration", "Models", "Processes", "Scenarios");
 
         private static string PagePath(string slug)
         {
@@ -83,14 +84,15 @@ namespace Jube.Test.Process
 
         private static HashSet<string> LocaleValues()
         {
-            var json = JObject.Parse(File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "locales", "en.json")));
+            var json = JObject.Parse(File.ReadAllText(Path.Combine(Root(), "Jube.App", "Vue", "src", "locales",
+                "en.json")));
 
             var values = json.DescendantsAndSelf().OfType<JValue>().Where(v => v.Type == JTokenType.String)
                 .Select(v => (string)v!).ToHashSet(StringComparer.Ordinal);
 
-            foreach (var label in typeof(Jube.Dto.Forms.FormChildAttribute).Assembly.GetTypes()
-                         .SelectMany(t => t.GetCustomAttributes(typeof(Jube.Dto.Forms.FormChildAttribute), false))
-                         .Cast<Jube.Dto.Forms.FormChildAttribute>().Select(a => a.Label)
+            foreach (var label in typeof(Dto.Forms.FormChildAttribute).Assembly.GetTypes()
+                         .SelectMany(t => t.GetCustomAttributes(typeof(Dto.Forms.FormChildAttribute), false))
+                         .Cast<Dto.Forms.FormChildAttribute>().Select(a => a.Label)
                          .Where(l => !string.IsNullOrEmpty(l)))
             {
                 values.Add(label);
@@ -104,11 +106,15 @@ namespace Jube.Test.Process
         {
             ProcessScenarioLibrary.Definitions.Count.Should().BeInRange(15, 25);
             ProcessScenarioLibrary.Definitions.Select(d => d.Key).Should().OnlyHaveUniqueItems();
-            ProcessScenarioLibrary.Definitions.Select(d => d.Key).Should().BeSubsetOf(ProcessLibrary.Definitions.Select(d => d.Key));
-            ProcessScenarioLibrary.Definitions.Select(d => d.Key).Should().BeEquivalentTo(ProcessScenarioCatalogue.LibraryKeys);
-            ProcessScenarioLibrary.Definitions.Should().OnlyContain(d => Regex.IsMatch(d.Key, "^[a-z]+(-[a-z]+)*$"));
-            ProcessScenarioLibrary.Definitions.Should().OnlyContain(d => d.Name.Length > 8 && d.Description.Length > 40);
-            ProcessScenarioLibrary.Definitions.Should().OnlyContain(d => d.RunAsUser == ProcessLibraryInstaller.Installer);
+            ProcessScenarioLibrary.Definitions.Select(d => d.Key).Should()
+                .BeSubsetOf(ProcessLibrary.Definitions.Select(d => d.Key));
+            ProcessScenarioLibrary.Definitions.Select(d => d.Key).Should()
+                .BeEquivalentTo(ProcessScenarioCatalogue.LibraryKeys);
+            ProcessScenarioLibrary.Definitions.Should().OnlyContain(d => KebabKeyRegex().IsMatch(d.Key));
+            ProcessScenarioLibrary.Definitions.Should()
+                .OnlyContain(d => d.Name.Length > 8 && d.Description.Length > 40);
+            ProcessScenarioLibrary.Definitions.Should()
+                .OnlyContain(d => d.RunAsUser == ProcessLibraryInstaller.Installer);
         }
 
         [Theory]
@@ -121,7 +127,8 @@ namespace Jube.Test.Process
                 Encoding.UTF8.GetBytes(library.Xml)));
 
             result.Findings.Should().BeEmpty(key + ": "
-                                             + string.Join("; ", result.Findings.Select(f => f.Code + " " + f.Message)));
+                                                 + string.Join("; ",
+                                                     result.Findings.Select(f => f.Code + " " + f.Message)));
             result.IsAccepted.Should().BeTrue(key);
 
             var documentation = XDocument.Parse(library.Xml).Descendants(bpmn + "process").Single()
@@ -138,7 +145,8 @@ namespace Jube.Test.Process
             var result = new ProcessDryRunner(ProcessToolRegistry.Default).Run(Definition(key).Xml,
                 ProcessDryRunInput.Empty with
                 {
-                    Variables = new Dictionary<string, object?> { ["caseId"] = 1L, ["priority"] = 1L, ["requestId"] = 1L }
+                    Variables = new Dictionary<string, object?>
+                        { ["caseId"] = 1L, ["priority"] = 1L, ["requestId"] = 1L }
                 });
 
             result.Problem.Should().BeNull($"{key}: {result.Problem?.Message}");
@@ -156,7 +164,8 @@ namespace Jube.Test.Process
                 .Select(b => (string?)b.Attribute("attachedToRef")).ToHashSet();
 
             foreach (var task in process.Elements(bpmn + "serviceTask")
-                         .Where(t => ((string?)t.Attribute(XNamespace.Get("http://camunda.org/schema/1.0/bpmn") + "topic"))
+                         .Where(t => ((string?)t.Attribute(XNamespace.Get("http://camunda.org/schema/1.0/bpmn") +
+                                                           "topic"))
                              ?.StartsWith("jube.tool.", StringComparison.Ordinal) == true))
             {
                 var topic = (string)task.Attribute(XNamespace.Get("http://camunda.org/schema/1.0/bpmn") + "topic")!;
@@ -180,11 +189,12 @@ namespace Jube.Test.Process
 
             ProcessScenarioCatalogue.All.Select(s => s.Slug).Should().OnlyHaveUniqueItems();
             ProcessScenarioCatalogue.Cases.Select(c => c.Key).Should().OnlyHaveUniqueItems();
-            ProcessScenarioCatalogue.Cases.Should().OnlyContain(c => Regex.IsMatch(c.Key, "^PRC-[A-Z]+-[0-9]+$"));
+            ProcessScenarioCatalogue.Cases.Should().OnlyContain(c => PrcCaseKeyRegex().IsMatch(c.Key));
 
             foreach (var scenario in ProcessScenarioCatalogue.All)
             {
-                scenario.Processes.Should().NotBeEmpty(scenario.Slug).And.OnlyContain(p => keys.Contains(p), scenario.Slug);
+                scenario.Processes.Should().NotBeEmpty(scenario.Slug).And
+                    .OnlyContain(p => keys.Contains(p), scenario.Slug);
 
                 foreach (var key in scenario.Cases)
                 {
@@ -238,7 +248,7 @@ namespace Jube.Test.Process
                 page.Should().Contain(heading);
             }
 
-            Regex.Count(page, @"^\d+\. ", RegexOptions.Multiline).Should().BeGreaterThan(3, slug);
+            NumberedStepRegex().Count(page).Should().BeGreaterThan(3, slug);
         }
 
         [Fact]
@@ -278,8 +288,9 @@ namespace Jube.Test.Process
                         continue;
                     }
 
-                    actual.Should().Be(expected, $"the steps table of {key} on the page of {scenario.Slug} is out of date; " +
-                                                 "run this test with JubeWriteProcessDocs=1 to regenerate it");
+                    actual.Should().Be(expected,
+                        $"the steps table of {key} on the page of {scenario.Slug} is out of date; " +
+                        "run this test with JubeWriteProcessDocs=1 to regenerate it");
                 }
 
                 if (changed)
@@ -330,20 +341,14 @@ namespace Jube.Test.Process
             var prefixes = values.Where(v => v.Contains('{'))
                 .Select(v => v[..v.IndexOf('{')].TrimEnd(':', ' ').Trim()).Where(p => p.Length >= 4).ToHashSet();
 
-            var missing = new List<string>();
-
-            foreach (var scenario in ProcessScenarioCatalogue.All)
-            {
-                foreach (Match match in Regex.Matches(Page(scenario.Slug), @"\*\*([^*\n]+)\*\*"))
-                {
-                    var label = match.Groups[1].Value;
-
-                    if (!values.Contains(label) && !prefixes.Contains(label))
-                    {
-                        missing.Add($"{scenario.Slug}: {label}");
-                    }
-                }
-            }
+            List<string> missing =
+            [
+                .. ProcessScenarioCatalogue.All
+                    .SelectMany(scenario => BoldLabelRegex().Matches(Page(scenario.Slug))
+                        .Select(match => (scenario.Slug, Label: match.Groups[1].Value)))
+                    .Where(w => !values.Contains(w.Label) && !prefixes.Contains(w.Label))
+                    .Select(s => $"{s.Slug}: {s.Label}")
+            ];
 
             missing.Should().BeEmpty();
         }
@@ -356,14 +361,15 @@ namespace Jube.Test.Process
             foreach (var scenario in ProcessScenarioCatalogue.All)
             {
                 var page = Page(scenario.Slug);
-                var markers = Regex.Matches(page, @"\{% comment %\}SHOT id=(?<id>[a-z0-9-]+)(?<body>[\s\S]*?)\{% endcomment %\}");
+                var markers = ShotMarkerRegex().Matches(page);
 
                 markers.Count.Should().BeGreaterThanOrEqualTo(2, scenario.Slug);
 
                 foreach (Match marker in markers)
                 {
                     ids.Add(marker.Groups["id"].Value);
-                    marker.Groups["body"].Value.Should().Contain("steps=none").And.Contain("route=/").And.Contain("alt=");
+                    marker.Groups["body"].Value.Should().Contain("steps=none").And.Contain("route=/").And
+                        .Contain("alt=");
                     marker.Groups["id"].Value.Should().StartWith("scenario-" + scenario.Slug);
                 }
             }
@@ -398,7 +404,23 @@ namespace Jube.Test.Process
             ProcessScenarioCatalogue.Cases.Select(c => c.Key).Should().Contain(ProcessScenarioCatalogue.Sentinel);
             ProcessScenarioCatalogue.Starts.Select(s => s.CaseKeyValue)
                 .Should().OnlyContain(k => ProcessScenarioCatalogue.Cases.Any(c => c.Key == k));
-            ProcessScenarioCatalogue.Cases.Where(c => c.Held).Select(c => c.Key).Should().Equal("PRC-HOLD-1", "PRC-HOLD-2");
+            ProcessScenarioCatalogue.Cases.Where(c => c.Held).Select(c => c.Key).Should()
+                .Equal("PRC-HOLD-1", "PRC-HOLD-2");
         }
+
+        [GeneratedRegex("^[a-z]+(-[a-z]+)*$")]
+        private static partial Regex KebabKeyRegex();
+
+        [GeneratedRegex("^PRC-[A-Z]+-[0-9]+$")]
+        private static partial Regex PrcCaseKeyRegex();
+
+        [GeneratedRegex(@"^\d+\. ", RegexOptions.Multiline)]
+        private static partial Regex NumberedStepRegex();
+
+        [GeneratedRegex(@"\*\*([^*\n]+)\*\*")]
+        private static partial Regex BoldLabelRegex();
+
+        [GeneratedRegex(@"\{% comment %\}SHOT id=(?<id>[a-z0-9-]+)(?<body>[\s\S]*?)\{% endcomment %\}")]
+        private static partial Regex ShotMarkerRegex();
     }
 }

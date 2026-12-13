@@ -64,12 +64,14 @@ namespace Jube.Test.Rag.Embedding
 
             var loop = Task.Run(async () =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 while (listener.IsListening)
                 {
                     HttpListenerContext context;
 
                     try
                     {
+                        // ReSharper disable once AccessToDisposedClosure
                         context = await listener.GetContextAsync();
                     }
                     catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException

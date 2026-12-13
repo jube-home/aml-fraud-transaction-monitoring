@@ -115,7 +115,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 await ResolveAsync(caseId, token).ConfigureAwait(false);
 
                 var pinned = await new CaseKeyJournalPinRepository(dbContext, userName)
-                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(caseId, token).ConfigureAwait(false);
+                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(caseId, token)
+                    .ConfigureAwait(false);
 
                 op.Rows(pinned.Count);
 
@@ -182,9 +183,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                         .ListEntityAnalysisModelInstanceEntryGuidByEntityAnalysisModelIdAsync(modelId, requested, token)
                         .ConfigureAwait(false);
 
-                    distinct = distinct.Where(known.Contains).ToList();
+                    distinct = [.. distinct.Where(known.Contains)];
 
-                    var current = await repository.ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId, token).ConfigureAwait(false);
+                    var current = await repository
+                        .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId, token)
+                        .ConfigureAwait(false);
 
                     if (current.Union(distinct).Count() > MaximumPins)
                     {
@@ -195,7 +198,9 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 await repository.SetAsync(request.CaseId, distinct, request.Pinned, token).ConfigureAwait(false);
 
-                var pinned = await repository.ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId, token).ConfigureAwait(false);
+                var pinned = await repository
+                    .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId, token)
+                    .ConfigureAwait(false);
 
                 op.Rows(distinct.Count);
 

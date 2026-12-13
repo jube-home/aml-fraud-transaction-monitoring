@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Jube.App.Code.Waf.Models;
 
@@ -101,15 +102,7 @@ namespace Jube.App.Code.Waf
 
         private static bool IsSuppressed(WafRuleSet ruleSet, string route, string field, int signatureId)
         {
-            foreach (var exception in ruleSet.Exceptions)
-            {
-                if (exception.Suppresses(route, field, signatureId))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return ruleSet.Exceptions.Any(exception => exception.Suppresses(route, field, signatureId));
         }
 
         private static bool SafeMatch(Regex regex, string input)

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Text;
 using System.Threading.Tasks;
@@ -55,8 +54,8 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
         public async Task OneKeyGovernsTheTagAndExhaustiveRoutesAsWellAsInvokeAsync()
         {
             var scaffold = fixture.Shared;
-            var oversize = PaddedTo("{}"u8.ToArray(), 4001);
-            var atLimit = PaddedTo("{}"u8.ToArray(), 4000);
+            var oversize = PaddedTo([.. "{}"u8], 4001);
+            var atLimit = PaddedTo([.. "{}"u8], 4000);
 
             var tag = await fixture.Api.SendAsync("PUT", "/api/Invoke/Archive/Tag", scaffold.UserName, oversize,
                 "application/json");

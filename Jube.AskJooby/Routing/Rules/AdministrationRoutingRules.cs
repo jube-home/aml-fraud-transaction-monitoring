@@ -16,21 +16,28 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class AdministrationRoutingRules
+    public static partial class AdministrationRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("role-registry-author", new Regex(
-                @"\b(create|add|define)\s+(a\s+|an\s+|the\s+)?(new\s+)?role\b",
-                Options)),
-            new("user-registry-author", new Regex(
-                @"\b(create|add|invite)\s+(a\s+|an\s+|the\s+)?(new\s+)?user\b",
-                Options)),
-            new("access-admin", new Regex(
-                @"\b(which|what)\s+roles?\b|\bwho holds\b|\bapi keys?\b|\bwhich tenant\b|\block (this|the) account\b|\bwho can see\b|\bpermissions? (does|for|on)\b",
-                Options))
+            new("role-registry-author", RoleRegistryAuthor()),
+            new("user-registry-author", UserRegistryAuthor()),
+            new("access-admin", AccessAdmin())
         ];
+
+        [GeneratedRegex(
+            @"\b(create|add|define)\s+(a\s+|an\s+|the\s+)?(new\s+)?role\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex RoleRegistryAuthor();
+
+        [GeneratedRegex(
+            @"\b(create|add|invite)\s+(a\s+|an\s+|the\s+)?(new\s+)?user\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex UserRegistryAuthor();
+
+        [GeneratedRegex(
+            @"\b(which|what)\s+roles?\b|\bwho holds\b|\bapi keys?\b|\bwhich tenant\b|\block (this|the) account\b|\bwho can see\b|\bpermissions? (does|for|on)\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex AccessAdmin();
     }
 }

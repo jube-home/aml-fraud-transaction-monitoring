@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Linq;
 using System.Reflection;
 using FluentAssertions;
@@ -34,7 +35,7 @@ namespace Jube.Test.Service.Agent
         {
             var unresolved = ServiceToolCatalogue.All.Select(t => t.Name)
                 .Where(name => !ServiceOperationIndex.All.ContainsKey(name))
-                .OrderBy(name => name)
+                .OrderBy(name => name, StringComparer.Ordinal)
                 .ToList();
 
             unresolved.Should().BeEmpty(
@@ -63,7 +64,7 @@ namespace Jube.Test.Service.Agent
                                                | BindingFlags.Static)
                     .All(method => method.Name != "CreateAsync"))
                 .Select(type => type.Name)
-                .OrderBy(name => name)
+                .OrderBy(name => name, StringComparer.Ordinal)
                 .ToList();
 
             withoutFactory.Should().BeEmpty(

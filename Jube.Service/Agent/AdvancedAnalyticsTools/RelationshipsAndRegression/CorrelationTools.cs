@@ -102,7 +102,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireLevel(confidenceLevel, nameof(confidenceLevel));
 
-            if (!Enum.IsDefined(typeof(KendallTauVariant), variant))
+            if (!Enum.IsDefined(variant))
             {
                 throw new ArgumentException("Unknown variant. Use TauB, TauA or TauC.", nameof(variant));
             }
@@ -171,7 +171,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var g1 = numbers.Where((_, i) => flags[i] == 1).ToArray();
             var g0 = numbers.Where((_, i) => flags[i] == 0).ToArray();
             var n = numbers.Length;
-            var r = CorrelationMath.Pearson(flags.Select(f => (double)f).ToArray(), numbers);
+            var r = CorrelationMath.Pearson([.. flags.Select(f => (double)f)], numbers);
 
             var interval =
                 CorrelationMath.FisherInterval(r, n > 3 ? 1 / Math.Sqrt(n - 3d) : double.NaN, confidenceLevel);
@@ -278,24 +278,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             var columns = RegressionInput.ColumnCount(inputs, nameof(inputs));
 
-            if (columns < 2)
+            switch (columns)
             {
-                throw new ArgumentException("Supply at least two columns to correlate.", nameof(inputs));
+                case < 2:
+                    throw new ArgumentException("Supply at least two columns to correlate.", nameof(inputs));
+                case > 2000:
+                    throw new ArgumentException(
+                        "At most 2000 columns are accepted; select the columns of interest first.",
+                        nameof(inputs));
             }
 
-            if (columns > 2000)
-            {
-                throw new ArgumentException("At most 2000 columns are accepted; select the columns of interest first.",
-                    nameof(inputs));
-            }
-
-            if (maximumPairsReported < 0 || maximumPairsReported > 1000)
+            if (maximumPairsReported is < 0 or > 1000)
             {
                 throw new ArgumentException("maximumPairsReported must be between 0 and 1000.",
                     nameof(maximumPairsReported));
             }
 
-            if (!Enum.IsDefined(typeof(CorrelationMethod), method))
+            if (!Enum.IsDefined(method))
             {
                 throw new ArgumentException("Unknown method. Use Pearson, Spearman or Kendall.", nameof(method));
             }
@@ -307,7 +306,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             if (!pairwiseDeletion)
             {
-                rows = inputs.Where(r => r.All(v => !double.IsNaN(v))).ToArray();
+                rows = [.. inputs.Where(r => r.All(v => !double.IsNaN(v)))];
                 dropped = inputs.Length - rows.Length;
             }
 
@@ -377,7 +376,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 }
             }
 
-            var adjusted = RegressionStats.BenjaminiHochberg(pairs.Select(p => p.PValue).ToArray());
+            var adjusted = RegressionStats.BenjaminiHochberg([.. pairs.Select(p => p.PValue)]);
 
             var strongest = pairs
                 .Select((p, i) => p with { AdjustedPValue = adjusted[i] })
@@ -432,7 +431,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         nameof(inputs));
                 }
 
-                rows = inputs.Where(r => r.All(v => !double.IsNaN(v))).ToArray();
+                rows = [.. inputs.Where(r => r.All(v => !double.IsNaN(v)))];
                 dropped = inputs.Length - rows.Length;
             }
 
@@ -447,7 +446,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             if (!unbiased)
             {
                 var factor = (rows.Length - 1d) / rows.Length;
-                covariance = covariance.Select(row => row.Select(v => v * factor).ToArray()).ToArray();
+                covariance = [.. covariance.Select(row => row.Select(v => v * factor).ToArray())];
             }
 
             var variances = Enumerable.Range(0, columns).Select(i => covariance[i][i]).ToArray();
@@ -458,7 +457,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 Covariance = covariance,
                 Means = rows.Mean(0),
                 Variances = variances,
-                StandardDeviations = variances.Select(v => Math.Sqrt(Math.Max(0, v))).ToArray(),
+                StandardDeviations = [.. variances.Select(v => Math.Sqrt(Math.Max(0, v)))],
                 TotalVariance = variances.Sum(),
                 GeneralisedVariance = covariance.ToMatrix().Determinant(false),
                 RowsUsed = rows.Length,
@@ -544,7 +543,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var rx = LinearFit.Fit(z, cx, null, ControlNames(k), true).Residuals;
             var r = CorrelationMath.Pearson(rx, cy);
             var combined = cx.Select((v, i) => new[] { v }.Concat(z[i]).ToArray()).ToArray();
-            var full = LinearFit.Fit(combined, cy, null, new[] { "x" }.Concat(ControlNames(k)).ToArray(), true);
+            var full = LinearFit.Fit(combined, cy, null, ["x", .. ControlNames(k)], true);
             var t = full.Beta[1] / full.StandardError(1);
             var df = full.DfResidual;
 
@@ -603,7 +602,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         nameof(inputs));
                 }
 
-                rows = inputs.Where(r => r.All(v => !double.IsNaN(v))).ToArray();
+                rows = [.. inputs.Where(r => r.All(v => !double.IsNaN(v)))];
             }
 
             if (rows.Length <= columns + 1)
@@ -737,21 +736,23 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     : (names[j], MutualInformationCore.Estimate(cx, cy, bins, binning, false, 0)));
             }
 
-            var adjusted = RegressionStats.BenjaminiHochberg(scored.Select(s => s.Result.PValue).ToArray());
+            var adjusted = RegressionStats.BenjaminiHochberg([.. scored.Select(s => s.Result.PValue)]);
 
-            return scored
-                .Select((s, i) => new PredictorInformationScore
-                {
-                    Variable = s.Name,
-                    MutualInformationBits = s.Result.MutualInformationBits,
-                    NormalisedMutualInformation = s.Result.NormalisedMutualInformation,
-                    PValue = s.Result.PValue,
-                    AdjustedPValue = adjusted[i],
-                    PairCount = s.Result.PairCount
-                })
-                .OrderByDescending(s => double.IsNaN(s.MutualInformationBits) ? -1 : s.MutualInformationBits)
-                .Select((s, i) => s with { Rank = i + 1 })
-                .ToArray();
+            return
+            [
+                .. scored
+                    .Select((s, i) => new PredictorInformationScore
+                    {
+                        Variable = s.Name,
+                        MutualInformationBits = s.Result.MutualInformationBits,
+                        NormalisedMutualInformation = s.Result.NormalisedMutualInformation,
+                        PValue = s.Result.PValue,
+                        AdjustedPValue = adjusted[i],
+                        PairCount = s.Result.PairCount
+                    })
+                    .OrderByDescending(s => double.IsNaN(s.MutualInformationBits) ? -1 : s.MutualInformationBits)
+                    .Select((s, i) => s with { Rank = i + 1 })
+            ];
         }
 
         [AdvancedAnalyticsTool("RankPredictorsByCorrelation")]
@@ -780,7 +781,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     nameof(target));
             }
 
-            if (!Enum.IsDefined(typeof(CorrelationMethod), method))
+            if (!Enum.IsDefined(method))
             {
                 throw new ArgumentException("Unknown method. Use Pearson, Spearman or Kendall.", nameof(method));
             }
@@ -810,20 +811,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 scores.Add((names[j], r, p, cx.Length));
             }
 
-            var adjusted = RegressionStats.BenjaminiHochberg(scores.Select(s => s.P).ToArray());
+            var adjusted = RegressionStats.BenjaminiHochberg([.. scores.Select(s => s.P)]);
 
-            return scores
-                .Select((s, i) => new PredictorCorrelationScore
-                {
-                    Variable = s.Name,
-                    Coefficient = s.R,
-                    PValue = s.P,
-                    AdjustedPValue = adjusted[i],
-                    PairCount = s.N
-                })
-                .OrderByDescending(s => double.IsNaN(s.Coefficient) ? -1 : Math.Abs(s.Coefficient))
-                .Select((s, i) => s with { Rank = i + 1 })
-                .ToArray();
+            return
+            [
+                .. scores
+                    .Select((s, i) => new PredictorCorrelationScore
+                    {
+                        Variable = s.Name,
+                        Coefficient = s.R,
+                        PValue = s.P,
+                        AdjustedPValue = adjusted[i],
+                        PairCount = s.N
+                    })
+                    .OrderByDescending(s => double.IsNaN(s.Coefficient) ? -1 : Math.Abs(s.Coefficient))
+                    .Select((s, i) => s with { Rank = i + 1 })
+            ];
         }
 
         [AdvancedAnalyticsTool("CorrelationRatio")]
@@ -1044,7 +1047,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         private static void RequireOpenCorrelation(double value, string name)
         {
-            if (!(value > -1 && value < 1))
+            if (value is not (> -1 and < 1))
             {
                 throw new ArgumentException($"{name} must be strictly between -1 and 1.", name);
             }
@@ -1067,7 +1070,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         private static string[] ControlNames(int count)
         {
-            return Enumerable.Range(1, count).Select(i => "c" + i).ToArray();
+            return [.. Enumerable.Range(1, count).Select(i => "c" + i)];
         }
 
         private static (int[] Flags, double[] Values, int Dropped) SplitGroups(int[]? group, double[]? values,
@@ -1115,14 +1118,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 numbers.Add(values[i]);
             }
 
-            if (flags.Count(f => f == 1) < 1 || flags.Count(f => f == 0) < 1 || numbers.Count < 3)
+            if (flags.All(f => f != 1) || flags.All(f => f != 0) || numbers.Count < 3)
             {
                 throw new ArgumentException(
                     "Both groups need at least one usable observation and there must be at least 3 observations in total.",
                     nameof(group));
             }
 
-            return (flags.ToArray(), numbers.ToArray(), values.Length - numbers.Count);
+            return ([.. flags], [.. numbers], values.Length - numbers.Count);
         }
 
         private static (double[] X, double[] Y, double[][] Z, int Dropped) PrepareControlled(double[]? x, double[]? y,
@@ -1131,7 +1134,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             RegressionInput.RequireLevel(level, nameof(level));
             RegressionInput.RequireSameLength(x, y, nameof(x), nameof(y));
 
-            if (method == CorrelationMethod.Kendall || !Enum.IsDefined(typeof(CorrelationMethod), method))
+            if (method == CorrelationMethod.Kendall || !Enum.IsDefined(method))
             {
                 throw new ArgumentException("Use Pearson or Spearman; Kendall is not supported here.", nameof(method));
             }
@@ -1157,16 +1160,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         nameof(x));
                 }
 
-                if (missing && !ignoreMissing)
+                switch (missing)
                 {
-                    throw new ArgumentException(
-                        $"Row {i} has a missing (NaN) value. Set ignoreMissing to true to drop incomplete rows, or fill the gap first.",
-                        nameof(x));
-                }
-
-                if (!missing)
-                {
-                    keep.Add(i);
+                    case true when !ignoreMissing:
+                        throw new ArgumentException(
+                            $"Row {i} has a missing (NaN) value. Set ignoreMissing to true to drop incomplete rows, or fill the gap first.",
+                            nameof(x));
+                    case false:
+                        keep.Add(i);
+                        break;
                 }
             }
 
@@ -1180,12 +1182,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var cy = keep.Select(i => y![i]).ToArray();
             var z = keep.Select(i => (double[])controls[i].Clone()).ToArray();
 
-            if (method == CorrelationMethod.Spearman)
+            if (method != CorrelationMethod.Spearman)
             {
-                cx = cx.Rank();
-                cy = cy.Rank();
-                z = RegressionInput.FromColumns(RegressionInput.Columns(z).Select(c => c.Rank()).ToArray());
+                return (cx, cy, z, x.Length - keep.Count);
             }
+
+            cx = cx.Rank();
+            cy = cy.Rank();
+            z = RegressionInput.FromColumns([.. RegressionInput.Columns(z).Select(c => c.Rank())]);
 
             return (cx, cy, z, x.Length - keep.Count);
         }

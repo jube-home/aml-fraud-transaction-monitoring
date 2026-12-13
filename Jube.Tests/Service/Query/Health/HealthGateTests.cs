@@ -42,7 +42,7 @@ namespace Jube.Test.Service.Query.Health
 
         private HealthGate Gate(IReadOnlyList<IFirstResponderCheckSource> sources, HealthOptions? options = null)
         {
-            return new HealthGate(options ?? uncached, () => fx.GetDbContext(), TestLog.NoOp, CancellationToken.None,
+            return new HealthGate(options ?? uncached, fx.GetDbContext, TestLog.NoOp, CancellationToken.None,
                 sources);
         }
 
@@ -204,6 +204,9 @@ namespace Jube.Test.Service.Query.Health
             using var impatient = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
 
             var patient = gate.EvaluateAsync(5, [], CancellationToken.None);
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var gaveUp = () => gate.EvaluateAsync(5, [], impatient.Token);
 
             await gaveUp.Should().ThrowAsync<OperationCanceledException>();

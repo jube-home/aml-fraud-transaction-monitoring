@@ -520,17 +520,18 @@ namespace Accord.Statistics.Distributions.Multivariate
         /// </returns>
         public override object Clone()
         {
-            var e = new MultivariateEmpiricalDistribution(Dimension);
-
-            e.chol = (CholeskyDecomposition)chol.Clone();
-            e.determinant = determinant;
-            e.Kernel = Kernel;
-            e.Length = Length;
-            e.repeats = (int[])repeats.Clone();
-            e.Samples = Matrix.MemberwiseClone(Samples);
-            e.Smoothing = Matrix.MemberwiseClone(Smoothing);
-            e.sumOfWeights = sumOfWeights;
-            e.type = type;
+            var e = new MultivariateEmpiricalDistribution(Dimension)
+            {
+                chol = (CholeskyDecomposition)chol.Clone(),
+                determinant = determinant,
+                Kernel = Kernel,
+                Length = Length,
+                repeats = (int[])repeats.Clone(),
+                Samples = Matrix.MemberwiseClone(Samples),
+                Smoothing = Matrix.MemberwiseClone(Smoothing),
+                sumOfWeights = sumOfWeights,
+                type = type
+            };
 
             if (e.weights != null)
             {
@@ -559,8 +560,8 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             for (var i = 0; i < samples; i++)
             {
-                var j = source.Next(this.Samples.Length);
-                Array.Copy(this.Samples[j], result[i], Dimension);
+                var j = source.Next(Samples.Length);
+                Array.Copy(Samples[j], result[i], Dimension);
             }
 
             return result;
@@ -589,11 +590,11 @@ namespace Accord.Statistics.Distributions.Multivariate
 
             if (type == WeightType.None)
             {
-                for (var i = 0; i < Samples.Length; i++)
+                foreach (var sample in Samples)
                 {
                     for (var j = 0; j < x.Length; j++)
                     {
-                        delta[j] = x[j] - Samples[i][j];
+                        delta[j] = x[j] - sample[j];
                     }
 
                     sum += Kernel.Function(chol.Solve(delta));
@@ -658,12 +659,12 @@ namespace Accord.Statistics.Distributions.Multivariate
             if (type == WeightType.None)
             {
                 var sum = 0; // Normal sample, no weights
-                for (var i = 0; i < Samples.Length; i++)
+                foreach (var sample in Samples)
                 {
                     var j = 0;
                     for (; j < x.Length; j++)
                     {
-                        if (Samples[i][j] > x[j])
+                        if (sample[j] > x[j])
                         {
                             break;
                         }
@@ -796,19 +797,13 @@ namespace Accord.Statistics.Distributions.Multivariate
         private void initialize(IDensityKernel kernel, double[][] observations,
             double[] weights, int[] repeats, double[,] smoothing)
         {
-            if (smoothing == null)
-            {
-                smoothing = SilvermanRule(observations, weights, repeats);
-            }
+            smoothing ??= SilvermanRule(observations, weights, repeats);
 
-            if (kernel == null)
-            {
-                kernel = new GaussianKernel(Dimension);
-            }
+            kernel ??= new GaussianKernel(Dimension);
 
-            this.Kernel = kernel;
+            Kernel = kernel;
             Samples = observations;
-            this.Smoothing = smoothing;
+            Smoothing = smoothing;
             determinant = smoothing.Determinant();
 
             this.weights = weights;
@@ -935,12 +930,7 @@ namespace Accord.Statistics.Distributions.Multivariate
                 return SilvermanRule(observations, weights);
             }
 
-            if (repeats != null)
-            {
-                return SilvermanRule(observations, repeats);
-            }
-
-            return SilvermanRule(observations);
+            return repeats != null ? SilvermanRule(observations, repeats) : SilvermanRule(observations);
         }
 
         private static double[,] silverman(double[] sigma, double d, double n)

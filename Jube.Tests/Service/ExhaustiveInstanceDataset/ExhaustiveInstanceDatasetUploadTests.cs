@@ -308,11 +308,11 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
             (await QueueAsync(other)).StatusId.Should().Be(Pending);
 
-            Task<int> WaitingAsync()
-            {
-                return db.ExhaustiveInstanceDatasetUpload.CountAsync(w =>
+            return;
+
+            Task<int> WaitingAsync() =>
+                db.ExhaustiveInstanceDatasetUpload.CountAsync(w =>
                     w.TenantRegistryId == tenant && (w.StatusId == Pending || w.StatusId == Running));
-            }
         }
 
         [Fact]
@@ -385,6 +385,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                                                  && current.HeartbeatDate == current.StartDate));
                  current = await RowAsync(db, upload.Guid))
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(20);
             }
 
@@ -399,6 +400,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             after.StatusId.Should().Be(Pending);
             after.ClaimedBy.Should().BeNull();
             (await HeldBytesAsync(db, row.Id)).Should().Be(csv.Length);
+            // ReSharper disable once MethodSupportsCancellation
             (await db.ExhaustiveInstanceCsvRow.CountAsync()).Should().Be(rowsBefore);
         }
 

@@ -697,7 +697,7 @@ namespace Jube.Service.Repository.Case
             }
 
             var gate = new CaseDecisionGate(dbContext, tenantRegistryId, userName, log,
-                        ProcessChangeAnnouncer.For(serviceChangeBus));
+                ProcessChangeAnnouncer.For(serviceChangeBus));
 
             foreach (var (kind, entity, extra) in candidates)
             {
@@ -783,7 +783,7 @@ namespace Jube.Service.Repository.Case
                     !string.Equals(model.LockedUser, userName, StringComparison.Ordinal) &&
                     !(await new GetCaseEligibleAnalystsQuery(dbContext).ExecuteAsync(tenantRegistryId,
                             existing.CaseWorkflowGuid, model.CaseWorkflowStatusGuid, token).ConfigureAwait(false))
-                    .Contains(model.LockedUser, StringComparer.Ordinal))
+                        .Contains(model.LockedUser, StringComparer.Ordinal))
                 {
                     throw new DtoValidationException(new ValidationResult(
                     [
@@ -796,7 +796,7 @@ namespace Jube.Service.Repository.Case
                 var readLockedUser = existing.LockedUser;
 
                 CaseChecklistOverride? overrideToConsume = null;
-                ICaseChecklistGate? checklistGate = null;
+                CaseChecklistGate? checklistGate = null;
                 var stepsUnavailable = false;
                 var leavingStatus = existing.CaseWorkflowStatusGuid != model.CaseWorkflowStatusGuid;
                 var closing = existing.ClosedStatusId is 0 or 1 or 2 && model.ClosedStatusId == 3;
@@ -1101,11 +1101,11 @@ namespace Jube.Service.Repository.Case
                                     jsonSerializationHelper.DefaultJsonSerializerSettingsSettings);
 
                             await dispatcher.DispatchAsync(statusSource,
-                                new DispatchCase(movedCase.Id, movedCase.CaseKey, movedCase.CaseKeyValue), null,
-                                payload is null
-                                    ? null
-                                    : new LegacyRender(text => payload.ReplaceTokens(text),
-                                        () => PreparePostBodyString(movedCase, payload, movedStatus)), null, token)
+                                    new DispatchCase(movedCase.Id, movedCase.CaseKey, movedCase.CaseKeyValue), null,
+                                    payload is null
+                                        ? null
+                                        : new LegacyRender(text => payload.ReplaceTokens(text),
+                                            () => PreparePostBodyString(movedCase, payload, movedStatus)), null, token)
                                 .ConfigureAwait(false);
                         };
                     }
@@ -1178,7 +1178,7 @@ namespace Jube.Service.Repository.Case
                     if (statusChanged)
                     {
                         await transitions.EnterAsync(saved.Id, saved.CaseWorkflowGuid, saved.CaseWorkflowStatusGuid,
-                            CaseTransitionEnterReason.StatusChanged, userName, changedAt, token)
+                                CaseTransitionEnterReason.StatusChanged, userName, changedAt, token)
                             .ConfigureAwait(false);
                     }
 
@@ -1319,7 +1319,8 @@ namespace Jube.Service.Repository.Case
             try
             {
                 var reconciler = checklistReconcilerFactory?.Invoke(dbContext) ?? new CaseChecklistReconciler(dbContext,
-                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"), TimeProvider.System, log);
+                    FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"),
+                    TimeProvider.System, log);
 
                 var changes = await reconciler.ReconcileAsync(caseId, userName, trigger, token).ConfigureAwait(false);
 
@@ -1336,7 +1337,8 @@ namespace Jube.Service.Repository.Case
 
         private async Task EnsureNoReportAwaitingAsync(int caseId, CancellationToken token)
         {
-            var open = await new CaseReportRepository(dbContext, tenantRegistryId).CountByCaseIdOpenOnlyAsync(caseId, token)
+            var open = await new CaseReportRepository(dbContext, tenantRegistryId)
+                .CountByCaseIdOpenOnlyAsync(caseId, token)
                 .ConfigureAwait(false);
 
             if (open == 0 || permissionValidation.Validate([76]))
@@ -1349,10 +1351,11 @@ namespace Jube.Service.Repository.Case
                 : "This case cannot be closed yet. Ask a supervisor to review it.");
         }
 
-        private ICaseChecklistGate BuildChecklistGate()
+        private CaseChecklistGate BuildChecklistGate()
         {
             var reconciler = new CaseChecklistReconciler(dbContext,
-                FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"), TimeProvider.System, log);
+                FormValidatorRuntime.SqlRunner(dynamicEnvironment, userName, log, "ChecklistShow"), TimeProvider.System,
+                log);
 
             return new CaseChecklistGate(dbContext, reconciler,
                 () => DataConnectionDbContext.GetResilientDbContextDataConnection(
@@ -1378,7 +1381,7 @@ namespace Jube.Service.Repository.Case
             try
             {
                 await new MarkCaseRiskRecheckByCaseKeyQuery(dbContext).ExecuteAsync(closed.CaseWorkflowGuid,
-                    closed.CaseKey, closed.CaseKeyValue, closed.Id, CaseRiskTrigger.LinkedKeyChanged, token)
+                        closed.CaseKey, closed.CaseKeyValue, closed.Id, CaseRiskTrigger.LinkedKeyChanged, token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

@@ -196,6 +196,8 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             (await ApprovedAsync()).Should().Be(0.9);
 
+            return;
+
             async Task<double?> ApprovedAsync() =>
                 (await repository.GetApprovedByEntityAnalysisModelIdOrderByIdAsync(modelId))
                 .Single(a => a.Id == saved.Id).MonitoringThreshold;
@@ -301,7 +303,8 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
             saved.FilterSql = "1=1";
             var updated = await service.UpdateAsync(saved);
 
-            row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>().SingleAsync(w => w.Id == updated.Id && (w.Deleted ?? 0) == 0);
+            row = await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
+                .SingleAsync(w => w.Id == updated.Id && (w.Deleted ?? 0) == 0);
             row.FilterSql.Should().BeNull();
             row.FilterTokens.Should().BeNull();
             row.FilterJson.Should().Contain("Payload.Amount");
@@ -316,7 +319,8 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             var dryRun = await service.ValidateAsync(dto);
 
-            dryRun.Errors.Should().Contain(e => e.ErrorCode == "FilterJsonNotCompilable" && e.PropertyName == "FilterJson");
+            dryRun.Errors.Should()
+                .Contain(e => e.ErrorCode == "FilterJsonNotCompilable" && e.PropertyName == "FilterJson");
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
             ex.Result.Errors.Select(e => e.ErrorCode).Should().Contain("FilterJsonNotCompilable");
             (await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
@@ -775,7 +779,8 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
             ex.Result.Errors.Should().ContainSingle(e => e.ErrorCode == "FilterJsonNotEmpty");
-            ex.Result.Errors.Should().NotContain(e => e.PropertyName == "FilterSql" || e.PropertyName == "FilterTokens");
+            ex.Result.Errors.Should()
+                .NotContain(e => e.PropertyName == "FilterSql" || e.PropertyName == "FilterTokens");
         }
 
         [Fact]
@@ -973,8 +978,10 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             resubmitted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
-                .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(1,
-                "resubmitting a rejected delete must re-open approval without un-deleting it");
+                    .Where(w => w.Id == resubmitted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault()
+                .Should()
+                .Be(1,
+                    "resubmitting a rejected delete must re-open approval without un-deleting it");
         }
 
         [Fact]
@@ -1031,7 +1038,7 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             retracted.Version.Should().Be(3);
             retracted.ReportTable.Should().BeFalse("retracting abandons the rejected edit and restores the last " +
-                                                 "approved content");
+                                                   "approved content");
             retracted.Name.Should().Be(saved.Name);
 
             var rejectionRow = await dbContext.EntityApproval.FirstAsync(w =>
@@ -1062,7 +1069,8 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
 
             retracted.Version.Should().Be(3);
             (await dbContext.GetTable<Data.Poco.ExhaustiveSearchInstance>()
-                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(0,
+                .Where(w => w.Id == retracted.Id).Select(s => s.Deleted).FirstAsync()).GetValueOrDefault().Should().Be(
+                0,
                 "retracting a rejected delete undeletes the record");
         }
 

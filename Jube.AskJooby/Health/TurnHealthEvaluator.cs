@@ -237,7 +237,7 @@ namespace Jube.AskJooby.Health
         }
 
         private static TurnHealthAdvice Advise(TurnHealthLevel level, TurnEffortGrade effort,
-            IReadOnlyCollection<DriftSignal> signals, IReadOnlyList<TurnHealthMeter> meters,
+            List<DriftSignal> signals, IReadOnlyList<TurnHealthMeter> meters,
             TurnHealthThresholds t, TurnHealthInput input)
         {
             if (level == TurnHealthLevel.OnTrack)
@@ -246,7 +246,7 @@ namespace Jube.AskJooby.Health
             }
 
             if (input.EndedOffTrack || meters.Any(m => m.Limit > 0 && m.Key != TurnHealthMeterKey.Depth
-                                                    && m.Percent >= t.OffTrackPercent)
+                                                                   && m.Percent >= t.OffTrackPercent)
                                     || level == TurnHealthLevel.OffTrack)
             {
                 return TurnHealthAdvice.AnswerNow;

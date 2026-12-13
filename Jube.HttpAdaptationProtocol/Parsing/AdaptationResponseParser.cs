@@ -19,7 +19,7 @@ namespace Jube.HttpAdaptationProtocol.Parsing
 
     public static class AdaptationResponseParser
     {
-        private static readonly JsonSerializerSettings ResponseSerializerSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings responseSerializerSettings = new()
         {
             MissingMemberHandling = MissingMemberHandling.Ignore
         };
@@ -55,7 +55,7 @@ namespace Jube.HttpAdaptationProtocol.Parsing
 
             try
             {
-                var adaptation = JsonConvert.DeserializeObject<Adaptation>(trimmed, ResponseSerializerSettings)
+                var adaptation = JsonConvert.DeserializeObject<Adaptation>(trimmed, responseSerializerSettings)
                                  ?? new Adaptation();
 
                 if (!string.IsNullOrEmpty(adaptation.Error) && adaptation.Value is not null)
@@ -78,7 +78,8 @@ namespace Jube.HttpAdaptationProtocol.Parsing
 
                 return new Adaptation
                 {
-                    Error = "The HTTP Adaptation endpoint returned a response body that could not be parsed as a bare number or a protocol Adaptation object."
+                    Error =
+                        "The HTTP Adaptation endpoint returned a response body that could not be parsed as a bare number or a protocol Adaptation object."
                 };
             }
         }

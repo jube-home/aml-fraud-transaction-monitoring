@@ -11,10 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 
@@ -49,19 +45,17 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
                 return Of(AskJoobyProbeOutcome.Warning, observedValue: prompt);
             }
 
-            if (needed > window)
-            {
-                return Of(AskJoobyProbeOutcome.Failed, observedValue: prompt);
-            }
-
-            return Of(estimated ? AskJoobyProbeOutcome.Warning : AskJoobyProbeOutcome.Passed, observedValue: prompt);
+            return needed > window
+                ? Of(AskJoobyProbeOutcome.Failed, observedValue: prompt)
+                : Of(estimated ? AskJoobyProbeOutcome.Warning : AskJoobyProbeOutcome.Passed, observedValue: prompt);
         }
 
-        private static async Task<(long Tokens, bool Estimated)?> MeasureAsync(ProbeContext context, string instructions,
+        private static async Task<(long Tokens, bool Estimated)?> MeasureAsync(ProbeContext context,
+            string instructions,
             CancellationToken token)
         {
             var options = ProbeSupport.Options(context, context.Toolbox, false, maxOutputTokens: 16);
-            var messages = new System.Collections.Generic.List<Microsoft.Extensions.AI.ChatMessage>
+            var messages = new List<Microsoft.Extensions.AI.ChatMessage>
             {
                 new(Microsoft.Extensions.AI.ChatRole.System, instructions),
                 new(Microsoft.Extensions.AI.ChatRole.User, "Reply with the single word: ready")

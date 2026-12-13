@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 namespace Jube.Data.Helpers
 {
     using System.Linq;
@@ -18,32 +19,35 @@ namespace Jube.Data.Helpers
 
     public static class CaseRoleVisibility
     {
-        public static IQueryable<Case> VisibleInLiveWorkflowTo(this IQueryable<Case> cases, DbContext dbContext,
-            string userName)
+        extension(IQueryable<Case> cases)
         {
-            return cases.Where(c => dbContext.CaseWorkflow.Any(w => w.Guid == c.CaseWorkflowGuid
-                                                                    && (w.Deleted == 0 || w.Deleted == null)))
-                .VisibleTo(dbContext, userName);
-        }
+            public IQueryable<Case> VisibleInLiveWorkflowTo(DbContext dbContext,
+                string userName)
+            {
+                return cases.Where(c => dbContext.CaseWorkflow.Any(w => w.Guid == c.CaseWorkflowGuid
+                                                                        && (w.Deleted == 0 || w.Deleted == null)))
+                    .VisibleTo(dbContext, userName);
+            }
 
-        public static IQueryable<Case> VisibleTo(this IQueryable<Case> cases, DbContext dbContext, string userName)
-        {
-            return cases.Where(c =>
-                dbContext.CaseWorkflowStatus.Any(s => s.Guid == c.CaseWorkflowStatusGuid
-                                                      && (s.Deleted == 0 || s.Deleted == null))
-                && dbContext.CaseWorkflowRole
-                    .Where(r => r.CaseWorkflowGuid == c.CaseWorkflowGuid && (r.Deleted == 0 || r.Deleted == null))
-                    .Any(r => dbContext.RoleRegistry
-                        .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                        .Any(rr => dbContext.UserRegistry
-                            .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
-                && dbContext.CaseWorkflowStatusRole
-                    .Where(r => r.CaseWorkflowStatusGuid == c.CaseWorkflowStatusGuid
-                                && (r.Deleted == 0 || r.Deleted == null))
-                    .Any(r => dbContext.RoleRegistry
-                        .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
-                        .Any(rr => dbContext.UserRegistry
-                            .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))));
+            public IQueryable<Case> VisibleTo(DbContext dbContext, string userName)
+            {
+                return cases.Where(c =>
+                    dbContext.CaseWorkflowStatus.Any(s => s.Guid == c.CaseWorkflowStatusGuid
+                                                          && (s.Deleted == 0 || s.Deleted == null))
+                    && dbContext.CaseWorkflowRole
+                        .Where(r => r.CaseWorkflowGuid == c.CaseWorkflowGuid && (r.Deleted == 0 || r.Deleted == null))
+                        .Any(r => dbContext.RoleRegistry
+                            .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
+                            .Any(rr => dbContext.UserRegistry
+                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName)))
+                    && dbContext.CaseWorkflowStatusRole
+                        .Where(r => r.CaseWorkflowStatusGuid == c.CaseWorkflowStatusGuid
+                                    && (r.Deleted == 0 || r.Deleted == null))
+                        .Any(r => dbContext.RoleRegistry
+                            .Where(rr => rr.Guid == r.RoleRegistryGuid && (rr.Deleted == 0 || rr.Deleted == null))
+                            .Any(rr => dbContext.UserRegistry
+                                .Any(u => u.RoleRegistryGuid == rr.Guid && u.Name == userName))));
+            }
         }
     }
 }

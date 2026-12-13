@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,8 +25,11 @@ using Xunit;
 namespace Jube.Test.Charting.Diagrams
 {
     [Trait("Category", "Unit")]
-    public class GraphNetworkLayoutTests
+    public partial class GraphNetworkLayoutTests
     {
+        [GeneratedRegex("class=\"ah\"")]
+        private static partial Regex ArrowHead();
+
         private static IEnumerable<GraphDiagramBuilder> Samples()
         {
             yield return DiagramSamples.ForceRing();
@@ -155,7 +159,8 @@ namespace Jube.Test.Charting.Diagrams
 
             for (var i = 0; i < 24; i++)
             {
-                b.Node("n" + i, "N" + i, GraphNodeShape.Circle, group: "Lane").Time("n" + i, DiagramSamples.Epoch.AddMinutes(i));
+                b.Node("n" + i, "N" + i, GraphNodeShape.Circle, group: "Lane")
+                    .Time("n" + i, DiagramSamples.Epoch.AddMinutes(i));
             }
 
             b.Invoking(x => x.Render()).Should().Throw<DiagramTooLargeException>().Which.Limit.Should()
@@ -170,17 +175,19 @@ namespace Jube.Test.Charting.Diagrams
             seed.Layer.Should().Be(0);
             layout.LayerCount.Should().Be(3);
 
-            double Radius(PlacedGraphNode n)
-            {
-                return Math.Sqrt(Math.Pow(n.X - seed.X, 2) + Math.Pow(n.Y - seed.Y, 2));
-            }
-
             var ring1 = layout.Nodes.Where(n => n.Layer == 1).Select(Radius).ToArray();
             var ring2 = layout.Nodes.Where(n => n.Layer == 2).Select(Radius).ToArray();
             ring1.Should().HaveCount(4);
             ring2.Should().HaveCount(6);
             ring1.Max().Should().BeApproximately(ring1.Min(), 1);
             ring2.Min().Should().BeGreaterThan(ring1.Max());
+
+            return;
+
+            double Radius(PlacedGraphNode n)
+            {
+                return Math.Sqrt(Math.Pow(n.X - seed.X, 2) + Math.Pow(n.Y - seed.Y, 2));
+            }
         }
 
         [Fact]
@@ -204,8 +211,9 @@ namespace Jube.Test.Charting.Diagrams
             first.Attribute("data-to")!.Value.Should().Be("hub");
             first.Attribute("data-kind")!.Value.Should().Be("directed");
             first.Attribute("data-first")!.Value.Should().Be(DiagramSamples.Epoch.ToUnixTimeSeconds().ToString());
-            first.Attribute("data-last")!.Value.Should().Be(DiagramSamples.Epoch.AddHours(2).ToUnixTimeSeconds().ToString());
-            edges.Should().Contain(e => e.Attribute("data-edge")!.Value.StartsWith("x"));
+            first.Attribute("data-last")!.Value.Should()
+                .Be(DiagramSamples.Epoch.AddHours(2).ToUnixTimeSeconds().ToString());
+            edges.Should().Contain(e => e.Attribute("data-edge")!.Value.StartsWith('x'));
 
             var markers = document.Descendants().Where(e => e.Name.LocalName == "marker").ToList();
             markers.Should().HaveCount(1);
@@ -215,7 +223,7 @@ namespace Jube.Test.Charting.Diagrams
             document.Descendants().Where(e => e.Attribute("marker-end") is not null).Should()
                 .OnlyContain(e => e.Attribute("marker-end")!.Value == "url(#" + id + ")").And.NotBeEmpty();
 
-            Regex.Matches(svg, "class=\"ah\"").Count.Should().Be(1);
+            ArrowHead().Count(svg).Should().Be(1);
             svg.Should().Contain("<defs>");
             SvgAssert.IsSafe(svg, false);
         }

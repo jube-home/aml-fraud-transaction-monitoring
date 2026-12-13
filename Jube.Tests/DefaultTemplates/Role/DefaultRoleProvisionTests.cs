@@ -281,6 +281,7 @@ namespace Jube.Test.DefaultTemplates.Role
             await using var dbContext = fx.GetDbContext();
             var validation = await PermissionValidation.CreateAsync(dbContext, fx.Seed.UserWithPermission, TestLog.NoOp);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => DefaultRoleProvisionGuard.EnsureAsync(dbContext, 1, validation, CancellationToken.None);
 
             await act.Should().ThrowAsync<ForbiddenException>();
@@ -292,6 +293,7 @@ namespace Jube.Test.DefaultTemplates.Role
             await using var dbContext = fx.GetDbContext();
             var validation = await PermissionValidation.CreateAsync(dbContext, fx.Seed.LandlordUser, TestLog.NoOp);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => DefaultRoleProvisionGuard.EnsureAsync(dbContext, 1, validation, CancellationToken.None);
 
             await act.Should().NotThrowAsync();

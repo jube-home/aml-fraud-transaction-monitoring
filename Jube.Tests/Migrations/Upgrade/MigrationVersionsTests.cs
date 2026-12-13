@@ -27,9 +27,8 @@ namespace Jube.Test.Migrations.Upgrade
         {
             var declared = new[]
             {
-                typeof(DatabaseMigration), typeof(EscapeStoredNamesAsTokens), typeof(SeedDemonstration), typeof(WriteArchiveKeyHistoryAndMakeKeysUnique),
-                typeof(BuildIndexesConcurrently), typeof(MovePayloadHashFieldsToTopLevelKeys),
-                typeof(MoveInvokeIdempotencyHashFieldsToTopLevelKeys)
+                typeof(DatabaseMigration), typeof(SeedDemonstration), typeof(WriteArchiveKeyHistoryAndMakeKeysUnique),
+                typeof(BuildIndexesConcurrently), typeof(MoveHashFieldsToTopLevelKeys)
             }.Select(MigrationVersions.Declared).ToList();
 
             declared.Should().OnlyContain(v => v > 0);

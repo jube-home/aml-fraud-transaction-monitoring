@@ -82,6 +82,7 @@ public sealed class SeededVisualisationIsolationTests(DatabaseFixture fx) : IAsy
         {
             var parameters = await SeededExecution.ParametersAsync(db!, snapshot, registry);
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var datasource in snapshot.Datasources.Where(d => d.VisualisationRegistryId == registry.Id))
             {
                 seen += (await SeededExecution.RunAsync(fx, datasource.Command,

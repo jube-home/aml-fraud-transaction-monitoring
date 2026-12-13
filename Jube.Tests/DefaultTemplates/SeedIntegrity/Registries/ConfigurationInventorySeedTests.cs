@@ -19,13 +19,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class ConfigurationInventorySeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void EveryApprovalKindLiteralIsADefinedKind()
@@ -35,7 +35,9 @@ public sealed class ConfigurationInventorySeedTests
 
         foreach (var d in library.Registry("Configuration: Inventory and Change Audit").Datasources)
         {
-            foreach (Match m in Regex.Matches(d.Command, @"""EntityApprovalKindId""\s*=\s*(\d+)"))
+            foreach (Match m in Regex.Matches(d.Command, """
+                                                         "EntityApprovalKindId"\s*=\s*(\d+)
+                                                         """))
             {
                 if (!defined.Contains(int.Parse(m.Groups[1].Value)))
                 {
@@ -54,5 +56,4 @@ public sealed class ConfigurationInventorySeedTests
 
         offenders.Should().BeEmpty();
     }
-
 }

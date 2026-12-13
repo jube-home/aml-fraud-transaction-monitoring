@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,13 +48,13 @@ namespace Jube.Test.Service.Repository.CaseNote
         private JubeDynamicEnvironment Environment() => TestDynamicEnvironment.Create(
             new Dictionary<string, string> { ["ConnectionString"] = fx.ConnectionString });
 
-        private Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext, string? user)
+        private Task<CaseNoteService> ServiceAsync(Data.Context.DbContext dbContext, string? user)
         {
             return CaseNoteService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), Environment(), jsonSerializationHelper, TestLog.NoOp);
         }
 
-        private CaseNoteDto Draft(CaseNoteSeed seed, string text = "analyst note") => new()
+        private static CaseNoteDto Draft(CaseNoteSeed seed, string text = "analyst note") => new()
         {
             Note = text, ActionId = seed.ActionId, PriorityId = 2, CaseId = seed.CaseId, CaseKey = seed.CaseKey,
             CaseKeyValue = seed.CaseKeyValue, Payload = "{}"
@@ -89,7 +90,8 @@ namespace Jube.Test.Service.Repository.CaseNote
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var saved = await service.InsertAsync(Draft(seed));
 
-            var marked = await service.SetFindingAsync(new CaseNoteFindingRequestDto { Id = saved.Id, IsFinding = true });
+            var marked =
+                await service.SetFindingAsync(new CaseNoteFindingRequestDto { Id = saved.Id, IsFinding = true });
             marked.IsFinding.Should().BeTrue();
             (await dbContext.CaseNote.FirstAsync(w => w.Id == saved.Id)).IsFinding.Should().BeTrue();
 
@@ -125,7 +127,8 @@ namespace Jube.Test.Service.Repository.CaseNote
             await seed.LockToAsync(other);
 
             var written = await author.InsertAsync(Draft(seed, "written on a held case"));
-            await ((Func<Task>)(() => author.SetFindingAsync(new CaseNoteFindingRequestDto { Id = own.Id, IsFinding = true })))
+            await ((Func<Task>)(() =>
+                    author.SetFindingAsync(new CaseNoteFindingRequestDto { Id = own.Id, IsFinding = true })))
                 .Should().ThrowAsync<CaseLockedException>();
 
             (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(2);
@@ -214,8 +217,10 @@ namespace Jube.Test.Service.Repository.CaseNote
             var saved = await author.InsertAsync(Draft(seed));
 
             var foreign = await ServiceAsync(dbContext, fx.Seed.UserTenantB);
-            var found = () => foreign.SetFindingAsync(new CaseNoteFindingRequestDto { Id = saved.Id, IsFinding = true });
-            var missing = () => foreign.SetFindingAsync(new CaseNoteFindingRequestDto { Id = int.MaxValue, IsFinding = true });
+            var found = () =>
+                foreign.SetFindingAsync(new CaseNoteFindingRequestDto { Id = saved.Id, IsFinding = true });
+            var missing = () =>
+                foreign.SetFindingAsync(new CaseNoteFindingRequestDto { Id = int.MaxValue, IsFinding = true });
 
             var first = (await found.Should().ThrowAsync<NotFoundException>()).Which.Message;
             var second = (await missing.Should().ThrowAsync<NotFoundException>()).Which.Message;
@@ -256,7 +261,6 @@ namespace Jube.Test.Service.Repository.CaseNote
             row.Action.Should().BeNull();
             row.Files.Should().BeEmpty();
         }
-
 
         [Fact]
         public async Task TheNoteListCarriesEachNotesFilesAsync()
@@ -345,6 +349,9 @@ namespace Jube.Test.Service.Repository.CaseNote
 
                 return await repository.InsertNarrativeAsync(new Data.Poco.CaseNote
                 {
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
                     Note = "n", CaseId = seed.CaseId, CaseKey = seed.CaseKey, CaseKeyValue = seed.CaseKeyValue,
                     FactsHash = $"hash-{i}"
                 });
@@ -370,6 +377,9 @@ namespace Jube.Test.Service.Repository.CaseNote
 
                 return await repository.InsertNarrativeAsync(new Data.Poco.CaseNote
                 {
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
                     Note = "n", CaseId = seed.CaseId, CaseKey = seed.CaseKey, CaseKeyValue = seed.CaseKeyValue,
                     FactsHash = "same"
                 });

@@ -111,13 +111,13 @@ namespace Accord.Math
                 var m = new T[array.Length][];
                 for (var i = 0; i < array.Length; i++)
                 {
-                    m[i] = new[] { array[i] };
+                    m[i] = [array[i]];
                 }
 
                 return m;
             }
 
-            return new[] { array };
+            return [array];
         }
 
         /// <summary>
@@ -473,7 +473,7 @@ namespace Accord.Math
             else
 #endif
             {
-                var deep = true;
+                const bool deep = true;
 
                 if (destination.GetLength().Contains(-1))
                 {
@@ -630,13 +630,9 @@ namespace Accord.Math
 
         private static object convertValue(Type outputElementType, object inputValue)
         {
-            var inputArray = inputValue as Array;
-            if (inputArray != null)
-            {
-                return To(inputArray, outputElementType);
-            }
-
-            return inputValue.To(outputElementType);
+            return inputValue is Array inputArray
+                ? To(inputArray, outputElementType)
+                : inputValue.To(outputElementType);
         }
 
         #endregion
@@ -836,14 +832,14 @@ namespace Accord.Math
             var table = new DataTable();
             table.Locale = CultureInfo.CurrentCulture;
 
-            for (var i = 0; i < columnNames.Length; i++)
+            foreach (var columnName in columnNames)
             {
-                table.Columns.Add(columnNames[i], typeof(double));
+                table.Columns.Add(columnName, typeof(double));
             }
 
-            for (var i = 0; i < matrix.Length; i++)
+            foreach (var row in matrix)
             {
-                table.Rows.Add(matrix[i].Convert(x => (object)x));
+                table.Rows.Add(row.Convert(x => (object)x));
             }
 
             return table;
@@ -1004,12 +1000,7 @@ namespace Accord.Math
                 return typeof(int);
             }
 
-            if (types.Any(x => x == typeof(sbyte)))
-            {
-                return typeof(int);
-            }
-
-            return typeof(object);
+            return types.Any(x => x == typeof(sbyte)) ? typeof(int) : typeof(object);
         }
 
         /// <summary>

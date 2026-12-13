@@ -29,8 +29,12 @@ public sealed class SeededVisualisationSqlTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
-    private static readonly Regex bareNow = new(@"now\(\)(?!\s+at\s+time\s+zone\s+'utc')", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex clockWords = new(@"\b(CURRENT_DATE|CURRENT_TIMESTAMP|LOCALTIMESTAMP|LOCALTIME|CURRENT_TIME)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex bareNow = new(@"now\(\)(?!\s+at\s+time\s+zone\s+'utc')",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex clockWords =
+        new(@"\b(CURRENT_DATE|CURRENT_TIMESTAMP|LOCALTIMESTAMP|LOCALTIME|CURRENT_TIME)\b",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly string[] singleRow =
     [
@@ -47,25 +51,14 @@ public sealed class SeededVisualisationSqlTests
     [Fact]
     public void EverySeriesIsTheOutputColumnOfTheOuterSelectInTheSameOrder()
     {
-        var offenders = new List<string>();
-
-        foreach (var d in library.Datasources)
-        {
-            var outer = SqlAnalysis.Outer(d.Command);
-
-            if (outer.HasStar)
-            {
-                continue;
-            }
-
-            var aliases = outer.Aliases.Select(a => a ?? "?").ToList();
-
-            if (!aliases.SequenceEqual(d.Series.OrderBy(s => s.Ordinal).Select(s => s.Name)))
-            {
-                offenders.Add(d.Display + " select [" + string.Join("|", aliases) + "] series [" +
-                              string.Join("|", d.Series.Select(s => s.Name)) + "]");
-            }
-        }
+        var offenders = library.Datasources
+            .Select(d => (Datasource: d, Outer: SqlAnalysis.Outer(d.Command)))
+            .Where(w => !w.Outer.HasStar)
+            .Select(w => (w.Datasource, Aliases: w.Outer.Aliases.Select(a => a ?? "?").ToList()))
+            .Where(w => !w.Aliases.SequenceEqual(w.Datasource.Series.OrderBy(s => s.Ordinal).Select(s => s.Name)))
+            .Select(w => w.Datasource.Display + " select [" + string.Join("|", w.Aliases) + "] series [" +
+                         string.Join("|", w.Datasource.Series.Select(s => s.Name)) + "]")
+            .ToList();
 
         offenders.Should().BeEmpty();
     }
@@ -105,7 +98,8 @@ public sealed class SeededVisualisationSqlTests
 
         foreach (var d in library.Datasources)
         {
-            foreach (var table in PostgresSqlValidator.CollectTableReferences(SqlAnalysis.PositionalForm(d.Command)).Distinct())
+            foreach (var table in PostgresSqlValidator.CollectTableReferences(SqlAnalysis.PositionalForm(d.Command))
+                         .Distinct())
             {
                 if (!registered.Contains(table))
                 {
@@ -131,14 +125,14 @@ public sealed class SeededVisualisationSqlTests
         {
             try
             {
-                var rewritten = PostgresSqlValidator.RewriteTableReferencesPreservingNamedParameters(d.Command, allowed);
+                var rewritten =
+                    PostgresSqlValidator.RewriteTableReferencesPreservingNamedParameters(d.Command, allowed);
 
                 PostgresSqlValidator.AssertSelectOnly(SqlAnalysis.PositionalForm(rewritten), false, true);
 
-                foreach (var name in SqlAnalysis.Parameters(d.Command).Where(n => !rewritten.Contains("@" + n, StringComparison.Ordinal)))
-                {
-                    offenders.Add(d.Display + " lost @" + name);
-                }
+                offenders.AddRange(SqlAnalysis.Parameters(d.Command)
+                    .Where(n => !rewritten.Contains("@" + n, StringComparison.Ordinal))
+                    .Select(name => d.Display + " lost @" + name));
             }
             catch (Exception e)
             {
@@ -153,7 +147,8 @@ public sealed class SeededVisualisationSqlTests
     public void NoCommandUsesPositionalTokensOrFunctionsTheValidatorRefuses()
     {
         library.Datasources.Where(d => Regex.IsMatch(SqlAnalysis.StripLiterals(d.Command), @"\$\d") ||
-                                       Regex.IsMatch(d.Command, @"\b(format|lpad|repeat)\s*\(", RegexOptions.IgnoreCase))
+                                       Regex.IsMatch(d.Command, @"\b(format|lpad|repeat)\s*\(",
+                                           RegexOptions.IgnoreCase))
             .Select(d => d.Display).Should().BeEmpty();
     }
 
@@ -174,7 +169,8 @@ public sealed class SeededVisualisationSqlTests
     [Fact]
     public void EveryClockReadIsUtcAndNoSessionZoneClockIsUsed()
     {
-        library.Datasources.Where(d => bareNow.IsMatch(d.Command) || clockWords.IsMatch(SqlAnalysis.StripLiterals(d.Command)))
+        library.Datasources.Where(d =>
+                bareNow.IsMatch(d.Command) || clockWords.IsMatch(SqlAnalysis.StripLiterals(d.Command)))
             .Select(d => d.Display).Should().BeEmpty();
     }
 
@@ -192,7 +188,8 @@ public sealed class SeededVisualisationSqlTests
     {
         library.Datasources.Where(d => Regex.IsMatch(d.Command, "\"TenantRegistryId\"\\s*=\\s*\\d") ||
                                        Regex.IsMatch(d.Command, "\"Id\"\\s*=\\s*\\d") ||
-                                       Regex.IsMatch(d.Command, "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
+                                       Regex.IsMatch(d.Command,
+                                           "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))
             .Select(d => d.Display).Should().BeEmpty();
     }
 }

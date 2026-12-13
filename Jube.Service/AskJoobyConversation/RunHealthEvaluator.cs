@@ -62,14 +62,16 @@ namespace Jube.Service.AskJoobyConversation
                     continue;
                 }
 
-                if (string.Equals(run.AgentType, grandparent.AgentType, StringComparison.Ordinal))
+                if (!string.Equals(run.AgentType, grandparent.AgentType, StringComparison.Ordinal))
                 {
-                    handoffBounces.Add($"Run #{run.Id} ({run.AgentType}) bounced back to the same agent type as " +
-                                       $"grandparent run #{grandparentId}, via run #{parentId} " +
-                                       $"({parent.AgentType}).");
-                    findings.Add(new RunHealthFinding(AskJoobyRunHealthFlag.Bounce, run.Id, run.AgentType ?? string.Empty,
-                        1));
+                    continue;
                 }
+
+                handoffBounces.Add($"Run #{run.Id} ({run.AgentType}) bounced back to the same agent type as " +
+                                   $"grandparent run #{grandparentId}, via run #{parentId} " +
+                                   $"({parent.AgentType}).");
+                findings.Add(new RunHealthFinding(AskJoobyRunHealthFlag.Bounce, run.Id, run.AgentType ?? string.Empty,
+                    1));
             }
 
             var fanOuts = new List<string>();

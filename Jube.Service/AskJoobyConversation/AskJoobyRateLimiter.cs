@@ -16,11 +16,11 @@ namespace Jube.Service.AskJoobyConversation
     public static class AskJoobyRateLimiter
     {
         private const int MaximumKeys = 10_000;
-        private static readonly object gate = new();
+        private static readonly Lock gate = new();
         private static readonly Dictionary<string, (DateTime Start, int Count)> windows = new();
         private static readonly Dictionary<string, int> running = new();
 
-        public static bool TryBegin(int tenantRegistryId, string userName, AskJoobyRateLimits limits, DateTime now,
+        public static bool TryBegin(int tenantRegistryId, string? userName, AskJoobyRateLimits limits, DateTime now,
             out IDisposable? slot)
         {
             var userKey = $"user:{tenantRegistryId}:{(userName ?? string.Empty).ToLowerInvariant()}";

@@ -473,7 +473,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowMacroExecution
 
             await serviceA.ExecuteAsync(Request(tenantA));
             await serviceB.ExecuteAsync(Request(tenantB));
-            hook.Snapshot().Select(r => r.Path).Should().BeEquivalentTo(["/a", "/b"]);
+            hook.Snapshot().Select(r => r.Path).Should().BeEquivalentTo("/a", "/b");
         }
 
         [Fact]

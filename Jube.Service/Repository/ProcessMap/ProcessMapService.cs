@@ -116,7 +116,8 @@ namespace Jube.Service.Repository.ProcessMap
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessMapService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessMapService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+                auditLog,
                 serviceChangeBus, strings);
         }
 
@@ -154,60 +155,63 @@ namespace Jube.Service.Repository.ProcessMap
 
                 if (caseWorkflowGuid is not null)
                 {
-                    models = [..models.Where(m => workflows.Any(w => w.EntityAnalysisModelId == m.Id))];
+                    models = [.. models.Where(m => workflows.Any(w => w.EntityAnalysisModelId == m.Id))];
                 }
 
                 var workflowIds = workflows.Select(w => w.Id).ToList();
 
-                var children = new List<(ProcessMapKind Kind, short EntityKind, Guid Guid, string Name, int WorkflowId)>();
-
-                children.AddRange((await new CaseWorkflowFormRepository(dbContext, tenantRegistryId)
+                List<(ProcessMapKind Kind, short EntityKind, Guid Guid, string Name, int WorkflowId)> children =
+                [
+                    .. (await new CaseWorkflowFormRepository(dbContext, tenantRegistryId)
                         .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
                     .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
                     .Select(row => (ProcessMapKind.Form, (short)ProcessBindingEntityKind.Form, row.Guid, row.Name,
-                        row.Workflow)));
-
-                children.AddRange((await new CaseWorkflowMacroRepository(dbContext, tenantRegistryId)
+                        row.Workflow)),
+                    .. (await new CaseWorkflowMacroRepository(dbContext, tenantRegistryId)
                         .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
                     .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
                     .Select(row => (ProcessMapKind.Macro, (short)ProcessBindingEntityKind.Macro, row.Guid, row.Name,
-                        row.Workflow)));
-
-                children.AddRange((await new CaseWorkflowStatusRepository(dbContext, tenantRegistryId)
+                        row.Workflow)),
+                    .. (await new CaseWorkflowStatusRepository(dbContext, tenantRegistryId)
                         .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
                     .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
                     .Select(row => (ProcessMapKind.Status, (short)ProcessBindingEntityKind.Status, row.Guid, row.Name,
-                        row.Workflow)));
-
-                children.AddRange((await new CaseWorkflowActionRepository(dbContext, tenantRegistryId)
+                        row.Workflow)),
+                    .. (await new CaseWorkflowActionRepository(dbContext, tenantRegistryId)
                         .GetByCaseWorkflowIdsAsync(workflowIds, token).ConfigureAwait(false))
                     .Select(s => new { s.Guid, s.Name, Workflow = s.CaseWorkflowId!.Value })
                     .Select(row => (ProcessMapKind.Action, (short)ProcessBindingEntityKind.Action, row.Guid, row.Name,
-                        row.Workflow)));
+                        row.Workflow))
+                ];
 
-                var bindings = await new ProcessBindingRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
+                var bindings = await new ProcessBindingRepository(dbContext, tenantRegistryId, userName)
+                    .ListAsync(token)
                     .ConfigureAwait(false);
 
                 var hooks = await new ProcessHookRepository(dbContext, tenantRegistryId, userName).ListAsync(token)
                     .ConfigureAwait(false);
 
                 var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, string.Empty)
-                    .GetNamesByDefinitionKeysAsync([.. bindings.Select(b => b.DefinitionKey).Concat(hooks.Select(h => h.DefinitionKey))],
+                    .GetNamesByDefinitionKeysAsync(
+                        [.. bindings.Select(b => b.DefinitionKey).Concat(hooks.Select(h => h.DefinitionKey))],
                         token).ConfigureAwait(false);
 
                 var since = DateTime.UtcNow.AddHours(-24);
 
                 var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
 
-                var recent = await instances.CountByDefinitionKeyCreatedDateSinceAsync(since, token).ConfigureAwait(false);
+                var recent = await instances.CountByDefinitionKeyCreatedDateSinceAsync(since, token)
+                    .ConfigureAwait(false);
 
                 var recentRunning = await instances
                     .CountByDefinitionKeyStateIdCreatedDateSinceAsync(RunningState, since, token).ConfigureAwait(false);
 
-                var runs = recent.ToDictionary(r => r.Key, r => (Runs: r.Value, Running: recentRunning.GetValueOrDefault(r.Key)),
+                var runs = recent.ToDictionary(r => r.Key,
+                    r => (Runs: r.Value, Running: recentRunning.GetValueOrDefault(r.Key)),
                     StringComparer.Ordinal);
 
-                var running = await instances.CountByDefinitionKeyStateIdAsync(RunningState, token).ConfigureAwait(false);
+                var running = await instances.CountByDefinitionKeyStateIdAsync(RunningState, token)
+                    .ConfigureAwait(false);
 
                 var nodes = new Dictionary<string, ProcessMapNodeDto>(StringComparer.Ordinal);
                 var edges = new List<ProcessMapEdgeDto>();
@@ -229,7 +233,8 @@ namespace Jube.Service.Repository.ProcessMap
                                     tenantRegistryId)
                                 .GetByEntityAnalysisModelIdOrderByIdAsync(model.Id, token: token).ConfigureAwait(false))
                             .Where(h => bindings.Any(b =>
-                                b.EntityKindId == (short)ProcessBindingEntityKind.ReleaseHook && b.EntityGuid == h.Guid))
+                                b.EntityKindId == (short)ProcessBindingEntityKind.ReleaseHook &&
+                                b.EntityGuid == h.Guid))
                             .Select(h => (h.Guid, h.Name)));
                     }
 
@@ -241,13 +246,15 @@ namespace Jube.Service.Repository.ProcessMap
 
                     if (caseWorkflowGuid is null)
                     {
-                        nodes[modelId] = new ProcessMapNodeDto(modelId, (int)ProcessMapKind.Model, model.Name, null, true, 0, 0);
+                        nodes[modelId] = new ProcessMapNodeDto(modelId, (int)ProcessMapKind.Model, model.Name, null,
+                            true, 0, 0);
                     }
 
                     foreach (var binding in modelBindings)
                     {
                         Process(binding.DefinitionKey, modelId, Decision(binding.DecisionKindId), binding.Enabled);
-                        hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Model, model.Name, null, Decision(binding.DecisionKindId),
+                        hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Model, model.Name, null,
+                            Decision(binding.DecisionKindId),
                             binding.DefinitionKey, binding.Enabled, RunsOf(binding.DefinitionKey).Running,
                             RunsOf(binding.DefinitionKey).Runs));
                     }
@@ -276,17 +283,20 @@ namespace Jube.Service.Repository.ProcessMap
                     {
                         var workflowId = $"workflow:{workflow.Id}";
 
-                        nodes[workflowId] = new ProcessMapNodeDto(workflowId, (int)ProcessMapKind.Workflow, workflow.Name, null, true, 0, 0);
+                        nodes[workflowId] = new ProcessMapNodeDto(workflowId, (int)ProcessMapKind.Workflow,
+                            workflow.Name, null, true, 0, 0);
 
                         if (caseWorkflowGuid is null)
                         {
                             edges.Add(new ProcessMapEdgeDto(modelId, workflowId, null));
                         }
 
-                        foreach (var binding in bindings.Where(b => b.EntityKindId == (short)ProcessBindingEntityKind.Workflow
-                                                                    && b.EntityGuid == workflow.Guid))
+                        foreach (var binding in bindings.Where(b =>
+                                     b.EntityKindId == (short)ProcessBindingEntityKind.Workflow
+                                     && b.EntityGuid == workflow.Guid))
                         {
-                            Process(binding.DefinitionKey, workflowId, Decision(binding.DecisionKindId), binding.Enabled);
+                            Process(binding.DefinitionKey, workflowId, Decision(binding.DecisionKindId),
+                                binding.Enabled);
                             hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Workflow, workflow.Name, workflow.Name,
                                 Decision(binding.DecisionKindId), binding.DefinitionKey, binding.Enabled,
                                 RunsOf(binding.DefinitionKey).Running, RunsOf(binding.DefinitionKey).Runs));
@@ -299,12 +309,14 @@ namespace Jube.Service.Repository.ProcessMap
 
                             var childId = $"{child.Kind.ToString().ToLowerInvariant()}:{child.Guid}";
 
-                            nodes[childId] = new ProcessMapNodeDto(childId, (int)child.Kind, child.Name, null, true, 0, 0);
+                            nodes[childId] =
+                                new ProcessMapNodeDto(childId, (int)child.Kind, child.Name, null, true, 0, 0);
                             edges.Add(new ProcessMapEdgeDto(workflowId, childId, null));
 
                             foreach (var binding in matched)
                             {
-                                Process(binding.DefinitionKey, childId, Decision(binding.DecisionKindId), binding.Enabled);
+                                Process(binding.DefinitionKey, childId, Decision(binding.DecisionKindId),
+                                    binding.Enabled);
                                 hosts.Add(new ProcessMapHostDto((int)child.Kind,
                                     child.Name, workflow.Name, Decision(binding.DecisionKindId), binding.DefinitionKey,
                                     binding.Enabled, RunsOf(binding.DefinitionKey).Running,
@@ -313,22 +325,25 @@ namespace Jube.Service.Repository.ProcessMap
                         }
 
                         foreach (var hook in hooks.Where(h => h.ScopeId == workflow.Id
-                                                              && h.EventKindId <= (short)ProcessEventKind.ProcessTaskOverdue))
+                                                              && h.EventKindId <=
+                                                              (short)ProcessEventKind.ProcessTaskOverdue))
                         {
                             var hookId = $"hook:{hook.Id}";
                             var eventName = ((ProcessEventKind)hook.EventKindId).ToString();
 
-                            nodes[hookId] = new ProcessMapNodeDto(hookId, (int)ProcessMapKind.Hook, hook.Name, eventName, hook.Enabled, 0, 0);
+                            nodes[hookId] = new ProcessMapNodeDto(hookId, (int)ProcessMapKind.Hook, hook.Name,
+                                eventName, hook.Enabled, 0, 0);
                             edges.Add(new ProcessMapEdgeDto(workflowId, hookId, null));
                             Process(hook.DefinitionKey, hookId, eventName, hook.Enabled);
-                            hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Hook, hook.Name, workflow.Name, eventName,
+                            hosts.Add(new ProcessMapHostDto((int)ProcessMapKind.Hook, hook.Name, workflow.Name,
+                                eventName,
                                 hook.DefinitionKey, hook.Enabled, RunsOf(hook.DefinitionKey).Running,
                                 RunsOf(hook.DefinitionKey).Runs));
                         }
                     }
                 }
 
-                return new ProcessMapDto([..nodes.Values], edges, hosts);
+                return new ProcessMapDto([.. nodes.Values], edges, hosts);
 
                 (int Runs, int Running) RunsOf(string key) =>
                     (runs.GetValueOrDefault(key).Runs, running.GetValueOrDefault(key));
@@ -338,9 +353,11 @@ namespace Jube.Service.Repository.ProcessMap
                     var id = $"process:{key}";
                     var (count, live) = RunsOf(key);
 
-                    nodes.TryAdd(id, new ProcessMapNodeDto(id, (int)ProcessMapKind.Process, names.GetValueOrDefault(key) ?? key,
+                    nodes.TryAdd(id, new ProcessMapNodeDto(id, (int)ProcessMapKind.Process,
+                        names.GetValueOrDefault(key) ?? key,
                         names.ContainsKey(key) ? key : null, true, live, count));
-                    edges.Add(new ProcessMapEdgeDto(from, id, enabled ? label : string.Format(strings[ProcessMapResources.EdgeOff], label)));
+                    edges.Add(new ProcessMapEdgeDto(from, id,
+                        enabled ? label : string.Format(strings[ProcessMapResources.EdgeOff], label)));
                 }
 
                 string Decision(short kind) =>
@@ -400,16 +417,21 @@ namespace Jube.Service.Repository.ProcessMap
                 var hidden = await new GetProcessHiddenCaseIdsQuery(dbContext, tenantRegistryId, userName)
                     .ExecuteAsync([.. caseIds], token).ConfigureAwait(false);
 
-                var keys = caseIds.Where(id => !hidden.Contains(id)).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
+                var keys = caseIds.Where(id => !hidden.Contains(id))
+                    .Select(id => id.ToString(CultureInfo.InvariantCulture)).ToList();
 
                 var counts = await new ProcessInstanceRepository(dbContext, tenantRegistryId)
                     .CountByBusinessKeysStateIdAsync(keys, RunningState, token).ConfigureAwait(false);
 
-                return [..caseIds.Select(id => new ProcessCaseStateDto(id,
-                    !hidden.Contains(id) && counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count)
-                        ? count
-                        : 0,
-                    !hidden.Contains(id) && waitingOnMe.Contains(id)))];
+                return
+                [
+                    .. caseIds.Select(id => new ProcessCaseStateDto(id,
+                        !hidden.Contains(id) &&
+                        counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count)
+                            ? count
+                            : 0,
+                        !hidden.Contains(id) && waitingOnMe.Contains(id)))
+                ];
             }
             catch (ForbiddenException)
             {

@@ -19,12 +19,12 @@ using Jube.AskJooby.Settings.Interfaces;
 
 namespace Jube.Test.AskJooby.RunMonitor.Models
 {
-    internal sealed class AskJoobyRunMonitorTenantHealthOverrideSettings(IReadOnlyDictionary<string, string> overrides) : IAskJoobySettings
+    internal sealed class AskJoobyRunMonitorTenantHealthOverrideSettings(IReadOnlyDictionary<string, string> overrides)
+        : IAskJoobySettings
     {
         public Task<AskJoobySettingsSnapshot> SnapshotAsync(int tenantRegistryId, CancellationToken token = default)
         {
-            return Task.FromResult(AskJoobySettingsSnapshot.FromEnvironment(key =>
-                overrides.TryGetValue(key, out var value) ? value : null));
+            return Task.FromResult(AskJoobySettingsSnapshot.FromEnvironment(overrides.GetValueOrDefault));
         }
 
         public void Invalidate()

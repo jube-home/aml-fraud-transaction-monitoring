@@ -233,6 +233,7 @@ namespace Jube.Test.Cache.Orchestrator
             const string unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1";
             var reachable = false;
             var writer = new RespOrchestratorRowWriter(() => null!, () => [], () => new RespOrchestratorSettings(),
+                // ReSharper disable once AccessToModifiedClosure
                 () => reachable ? fx.ConnectionString : unreachable, TestLog.NoOp, new BackgroundJobRegistry(),
                 () =>
                 {

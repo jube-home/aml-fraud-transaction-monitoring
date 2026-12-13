@@ -77,20 +77,25 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkSummaryQuery
                 .QueryToListAsync<GetAskJoobyBenchmarkSummaryErrorDto>(token).ConfigureAwait(false);
 
             foreach (var figure in figures)
+            {
                 figure.FlakeRate = flakes.FirstOrDefault(f => f.AreaId == figure.AreaId)?.FlakeRate;
+            }
 
             return new GetAskJoobyBenchmarkSummaryQueryDto
             {
                 Overall = figures.FirstOrDefault(f => f.AreaId is null),
-                Areas = figures.Where(f => f.AreaId is not null).OrderBy(o => o.AreaId).ToList(),
+                Areas = [.. figures.Where(f => f.AreaId is not null).OrderBy(o => o.AreaId)],
                 ErroredByKind = errors
             };
         }
 
+        // ReSharper disable once ClassNeverInstantiated.Local
         private sealed class FlakeRow
         {
+            // ReSharper disable once UnusedAutoPropertyAccessor.Local
             public int? AreaId { get; set; }
 
+            // ReSharper disable once UnusedAutoPropertyAccessor.Local
             public double? FlakeRate { get; set; }
         }
     }

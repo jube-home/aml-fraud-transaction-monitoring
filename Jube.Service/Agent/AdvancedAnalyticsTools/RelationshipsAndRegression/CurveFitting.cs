@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Accord.Math;
 using Accord.Math.Optimization;
 using Accord.Statistics.Models.Regression;
@@ -82,7 +83,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             catch (Exception)
             {
                 throw new ArgumentException(
-                    $"The {definition.Family} curve could not be fitted from the starting values {string.Join(", ", initial.Select(v => v.ToString("0.####")))}: the search produced non-finite numbers. Try different startValues or another family.",
+                    $"The {definition.Family} curve could not be fitted from the starting values {string.Join(", ", initial.Select(v => v.ToString("0.####", CultureInfo.CurrentCulture)))}: the search produced non-finite numbers. Try different startValues or another family.",
                     "startValues");
             }
 
@@ -194,23 +195,25 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 warnings.Add($"{dropped} row(s) with missing values were dropped before fitting.");
             }
 
-            CurvePrediction[]? predictions = null;
-
-            if (predictAt != null && predictAt.Length > 0)
+            if (predictAt is not { Length: > 0 })
             {
-                if (predictAt.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
-                {
-                    throw new ArgumentException("predictAt must contain finite numbers only.", nameof(predictAt));
-                }
+                return BuildResult(null);
+            }
 
-                if (definition.RequiresPositiveX && predictAt.Any(v => !(v > 0)))
-                {
-                    throw new ArgumentException(
-                        $"The {definition.Family} curve needs every predictAt value greater than 0.",
-                        nameof(predictAt));
-                }
+            if (predictAt.Any(v => double.IsNaN(v) || double.IsInfinity(v)))
+            {
+                throw new ArgumentException("predictAt must contain finite numbers only.", nameof(predictAt));
+            }
 
-                predictions = predictAt.Select(v =>
+            if (definition.RequiresPositiveX && predictAt.Any(v => !(v > 0)))
+            {
+                throw new ArgumentException(
+                    $"The {definition.Family} curve needs every predictAt value greater than 0.",
+                    nameof(predictAt));
+            }
+
+            return BuildResult([
+                .. predictAt.Select(v =>
                 {
                     var g = new double[p];
                     definition.Gradient(theta, v, g);
@@ -245,31 +248,34 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         PredictionLower = value - quantile * predSe,
                         PredictionUpper = value + quantile * predSe
                     };
-                }).ToArray();
-            }
+                })
+            ]);
 
-            return new NonlinearCurveResult
+            NonlinearCurveResult BuildResult(CurvePrediction[]? predictions)
             {
-                Family = definition.Family.ToString(),
-                Formula = definition.Formula,
-                Parameters = rows,
-                Converged = converged,
-                ResidualSumOfSquares = rss,
-                ResidualStandardError = Math.Sqrt(sigma2),
-                RSquared = tss > 0 ? 1 - rss / tss : double.NaN,
-                AdjustedRSquared = tss > 0 ? 1 - rss / dfResidual / (tss / (n - 1)) : double.NaN,
-                Aic = -2 * logLikelihood + 2 * parameters,
-                Bic = -2 * logLikelihood + parameters * Math.Log(n),
-                LogLikelihood = logLikelihood,
-                ResidualDegreesOfFreedom = dfResidual,
-                StartValuesUsed = initial,
-                FittedValues = includeSeries ? fitted : null,
-                Residuals = includeSeries ? residuals : null,
-                Predictions = predictions,
-                Observations = n,
-                RowsDropped = dropped,
-                Warnings = warnings.ToArray()
-            };
+                return new NonlinearCurveResult
+                {
+                    Family = definition.Family.ToString(),
+                    Formula = definition.Formula,
+                    Parameters = rows,
+                    Converged = converged,
+                    ResidualSumOfSquares = rss,
+                    ResidualStandardError = Math.Sqrt(sigma2),
+                    RSquared = tss > 0 ? 1 - rss / tss : double.NaN,
+                    AdjustedRSquared = tss > 0 ? 1 - rss / dfResidual / (tss / (n - 1)) : double.NaN,
+                    Aic = -2 * logLikelihood + 2 * parameters,
+                    Bic = -2 * logLikelihood + parameters * Math.Log(n),
+                    LogLikelihood = logLikelihood,
+                    ResidualDegreesOfFreedom = dfResidual,
+                    StartValuesUsed = initial,
+                    FittedValues = includeSeries ? fitted : null,
+                    Residuals = includeSeries ? residuals : null,
+                    Predictions = predictions,
+                    Observations = n,
+                    RowsDropped = dropped,
+                    Warnings = [.. warnings]
+                };
+            }
         }
     }
 }

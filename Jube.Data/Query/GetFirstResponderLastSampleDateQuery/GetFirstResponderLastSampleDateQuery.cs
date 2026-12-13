@@ -25,8 +25,8 @@ namespace Jube.Data.Query.GetFirstResponderLastSampleDateQuery
 {
     public class GetFirstResponderLastSampleDateQuery(DbContext dbContext)
     {
-        private static readonly IReadOnlyDictionary<FirstResponderSampledTable, string> statements =
-            new Dictionary<FirstResponderSampledTable, string>
+        private static readonly Dictionary<FirstResponderSampledTable, string> statements =
+            new()
             {
                 [FirstResponderSampledTable.DotNetRuntimeMetric] =
                     """SELECT MAX("CreatedDate") AS "LastSampleDate" FROM "DotNetRuntimeMetric" WHERE "CreatedDate" < @To""",

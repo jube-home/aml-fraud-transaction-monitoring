@@ -64,10 +64,13 @@ namespace Jube.Test.AskJooby.Resume
         {
             await using var db = fx.GetDbContext();
 
-            return (await db.AskJoobyTurnEvent
+            return
+            [
+                .. (await db.AskJoobyTurnEvent
                     .Where(w => w.AskJoobyRunId == rootRunId && w.KindId == (short)AskJoobyTurnEventKind.UserFlag)
                     .ToListAsync())
-                .Select(r => (r.KindId, r.DetailJson)).ToList();
+                .Select(r => (r.KindId, r.DetailJson))
+            ];
         }
 
         [Fact]

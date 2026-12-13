@@ -110,6 +110,9 @@ namespace Jube.Test.Svirfd
             await using var host = await StartAsync(handler, Remote());
             using var cancelled = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(() => host.LookupAsync("8.8.8.8", cancelled.Token))
                 .Should().ThrowAsync<OperationCanceledException>();
 

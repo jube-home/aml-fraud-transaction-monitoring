@@ -108,21 +108,18 @@ namespace Accord.Statistics.Testing
         public BinomialTest(bool[] trials, double hypothesizedProbability = 0.5,
             OneSampleHypothesis alternate = OneSampleHypothesis.ValueIsDifferentFromHypothesis)
         {
-            if (trials == null)
-            {
-                throw new ArgumentNullException("trials");
-            }
+            ArgumentNullException.ThrowIfNull(trials);
 
-            if (hypothesizedProbability < 0 || hypothesizedProbability > 1.0)
+            if (hypothesizedProbability is < 0 or > 1.0)
             {
-                throw new ArgumentOutOfRangeException("hypothesizedProbability");
+                throw new ArgumentOutOfRangeException(nameof(hypothesizedProbability));
             }
 
             var successes = 0;
 
-            for (var i = 0; i < trials.Length; i++)
+            foreach (var trial in trials)
             {
-                if (trials[i])
+                if (trial)
                 {
                     successes++;
                 }
@@ -143,12 +140,12 @@ namespace Accord.Statistics.Testing
         {
             if (successes > trials)
             {
-                throw new ArgumentOutOfRangeException("successes");
+                throw new ArgumentOutOfRangeException(nameof(successes));
             }
 
-            if (hypothesizedProbability < 0 || hypothesizedProbability > 1.0)
+            if (hypothesizedProbability is < 0 or > 1.0)
             {
-                throw new ArgumentOutOfRangeException("hypothesizedProbability");
+                throw new ArgumentOutOfRangeException(nameof(hypothesizedProbability));
             }
 
             Compute(successes, trials, hypothesizedProbability, alternate);

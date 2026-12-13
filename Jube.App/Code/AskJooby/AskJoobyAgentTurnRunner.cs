@@ -59,7 +59,8 @@ namespace Jube.App.Code.AskJooby
                 dynamicEnvironment.AppSettings("ConnectionString"), log);
 
             var budgetSettings = await AskJoobyAutomatedBudgetService.SnapshotAsync(
-                serviceProvider.GetService<IAskJoobySettings>(), dynamicEnvironment, request.TenantRegistryId, token)
+                    serviceProvider.GetService<IAskJoobySettings>(), dynamicEnvironment, request.TenantRegistryId,
+                    token)
                 .ConfigureAwait(false);
 
             var budget = await new AskJoobyAutomatedBudgetService(dbContext).CheckAsync(request.TenantRegistryId,
@@ -69,7 +70,8 @@ namespace Jube.App.Code.AskJooby
             {
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"AskJoobyAgentTurnRunner: the daily budget for process agent steps is spent for tenant {request.TenantRegistryId} ({budget.Describe()}); the step {request.CorrelationId} did not run.");
+                    log.Warn(
+                        $"AskJoobyAgentTurnRunner: the daily budget for process agent steps is spent for tenant {request.TenantRegistryId} ({budget.Describe()}); the step {request.CorrelationId} did not run.");
                 }
 
                 return new AgentTurnResult(AgentTurnStatus.BudgetExhausted,
@@ -86,8 +88,8 @@ namespace Jube.App.Code.AskJooby
             var streamed = new StringBuilder();
             var guarded = false;
 
-            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request), null,
-                               pinnedAgentType: request.AgentType, token: token)
+            await foreach (var item in service.SendMessageAsync(conversation.Id, PromptOf(request),
+                                   pinnedAgentType: request.AgentType, token: token)
                                .ConfigureAwait(false))
             {
                 switch (item.Kind)

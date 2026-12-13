@@ -70,7 +70,7 @@ namespace Jube.Service.AskJoobyConversation
 
         public static List<AskJoobyConversationDto> ToDto(IEnumerable<ConversationPoco>? source)
         {
-            return (source ?? Enumerable.Empty<ConversationPoco>()).Select(p => ToDto(p)!).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p)!)];
         }
 
         public static AskJoobyConversationEntryDto ToEntryDto(MessagePoco message,
@@ -132,7 +132,7 @@ namespace Jube.Service.AskJoobyConversation
             IReadOnlyDictionary<int, RunStats>? runStats = null,
             IReadOnlyDictionary<int, List<AskJoobyMessageAttachmentDto>>? attachmentsByMessageId = null)
         {
-            return source.Select(m => ToEntryDto(m, runStats, attachmentsByMessageId)).ToList();
+            return [.. source.Select(m => ToEntryDto(m, runStats, attachmentsByMessageId))];
         }
 
         private static DateTimeOffset? ToOffset(DateTime? value)

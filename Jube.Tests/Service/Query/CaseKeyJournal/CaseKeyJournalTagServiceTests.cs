@@ -159,7 +159,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return guid;
         }
 
-        private Task CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
+        private Task<int> CreateTagAsync(DbContext dbContext, int modelId, string name, bool active = true,
             bool deleted = false)
         {
             return dbContext.InsertAsync(new Data.Poco.EntityAnalysisModelTag
@@ -179,7 +179,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         private async Task<Guid> CreateArchiveAsync(DbContext dbContext, int modelId, params string[] tags)
         {
             var guid = Guid.NewGuid();
-            var json = new JObject { ["payload"] = new JObject(), ["tag"] = new JArray(tags) };
+            var json = new JObject { ["payload"] = new JObject(), ["tag"] = new JArray((IEnumerable<string>)tags) };
 
             await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
             {
@@ -197,7 +197,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             return guid;
         }
 
-        private Task CreateCaseAsync(DbContext dbContext, Guid workflow, Guid transaction, string lockedUser,
+        private static Task<int> CreateCaseAsync(DbContext dbContext, Guid workflow, Guid transaction,
+            string lockedUser,
             bool locked = true)
         {
             return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
@@ -230,7 +231,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var json = await dbContext.Archive.Where(a => a.EntityAnalysisModelInstanceEntryGuid == guid)
                 .Select(a => a.Json).FirstAsync();
 
-            return (JObject.Parse(json)["tag"] as JArray)!.Select(t => t.ToString()).ToArray();
+            return [.. (JObject.Parse(json)["tag"] as JArray)!.Select(t => t.ToString())];
         }
 
         private async Task<(Guid Workflow, int Model)> SetupAsync(DbContext dbContext, params string[] tags)
@@ -470,35 +471,40 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var guid = await CreateArchiveAsync(dbContext, model);
             var service = await BuildServiceAsync(dbContext, Me);
 
-            async Task<string[]> CodesAsync(CaseKeyJournalTagRequestDto request)
-            {
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(request));
-
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
-            }
-
             (await CodesAsync(new CaseKeyJournalTagRequestDto
-                { CaseWorkflowGuid = workflow, Transactions = [], Add = ["Alpha"] }))
+                    { CaseWorkflowGuid = workflow, Transactions = [], Add = ["Alpha"] }))
                 .Should().Contain("TagTransactionsInvalid");
             (await CodesAsync(new CaseKeyJournalTagRequestDto
-                { CaseWorkflowGuid = workflow, Transactions = [guid, guid], Add = ["Alpha"] }))
+                    { CaseWorkflowGuid = workflow, Transactions = [guid, guid], Add = ["Alpha"] }))
                 .Should().Contain("TagTransactionsInvalid");
             (await CodesAsync(new CaseKeyJournalTagRequestDto
-                { CaseWorkflowGuid = workflow, Transactions = Enumerable.Range(0, 501).Select(_ => Guid.NewGuid()).ToArray(), Add = ["Alpha"] }))
+                {
+                    CaseWorkflowGuid = workflow,
+                    Transactions = [.. Enumerable.Range(0, 501).Select(_ => Guid.NewGuid())], Add = ["Alpha"]
+                }))
                 .Should().Contain("TagTransactionsInvalid");
             (await CodesAsync(new CaseKeyJournalTagRequestDto { CaseWorkflowGuid = workflow, Transactions = [guid] }))
                 .Should().Contain("TagChangeRequired");
             (await CodesAsync(new CaseKeyJournalTagRequestDto
-                { CaseWorkflowGuid = workflow, Transactions = [guid], Add = [" "] }))
+                    { CaseWorkflowGuid = workflow, Transactions = [guid], Add = [" "] }))
                 .Should().Contain("TagNameInvalid");
             (await CodesAsync(new CaseKeyJournalTagRequestDto
-                { CaseWorkflowGuid = workflow, Transactions = [guid], Remove = [new string('x', 257)] }))
+                    { CaseWorkflowGuid = workflow, Transactions = [guid], Remove = [new string('x', 257)] }))
                 .Should().Contain("TagNameInvalid");
             (await CodesAsync(new CaseKeyJournalTagRequestDto
-                {
-                    CaseWorkflowGuid = workflow, Transactions = [guid],
-                    Remove = Enumerable.Range(0, 21).Select(i => $"T{i}").ToArray()
-                })).Should().Contain("TagLimitInvalid");
+            {
+                CaseWorkflowGuid = workflow, Transactions = [guid],
+                Remove = [.. Enumerable.Range(0, 21).Select(i => $"T{i}")]
+            })).Should().Contain("TagLimitInvalid");
+
+            return;
+
+            async Task<string[]> CodesAsync(CaseKeyJournalTagRequestDto request)
+            {
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(request));
+
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
+            }
         }
 
         [Fact]
@@ -510,19 +516,21 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var service = await BuildServiceAsync(dbContext, Me);
             var set = new CaseKeyJournalTagSetDto { Transaction = guid, Tag = ["Alpha"] };
 
+            (await CodesAsync()).Should().Contain("TagTransactionsInvalid");
+            (await CodesAsync(set, set)).Should().Contain("TagTransactionsInvalid");
+            (await CodesAsync(new CaseKeyJournalTagSetDto
+                    { Transaction = guid, Tag = [.. Enumerable.Range(0, 21).Select(i => $"T{i}")] }))
+                .Should().Contain("TagLimitInvalid");
+
+            return;
+
             async Task<string[]> CodesAsync(params CaseKeyJournalTagSetDto[] sets)
             {
                 var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(
                     new CaseKeyJournalTagRestoreRequestDto { CaseWorkflowGuid = workflow, Sets = sets }));
 
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
             }
-
-            (await CodesAsync()).Should().Contain("TagTransactionsInvalid");
-            (await CodesAsync(set, set)).Should().Contain("TagTransactionsInvalid");
-            (await CodesAsync(new CaseKeyJournalTagSetDto
-                { Transaction = guid, Tag = Enumerable.Range(0, 21).Select(i => $"T{i}").ToArray() }))
-                .Should().Contain("TagLimitInvalid");
         }
 
         [Fact]
@@ -567,7 +575,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var nullName = await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(
                 new CaseKeyJournalTagRequestDto { CaseWorkflowGuid = workflow, Transactions = [guid], Add = [null!] }));
             var nullTransactions = await Assert.ThrowsAsync<DtoValidationException>(() => service.UpdateAsync(
-                new CaseKeyJournalTagRequestDto { CaseWorkflowGuid = workflow, Transactions = null!, Add = ["Alpha"] }));
+                new CaseKeyJournalTagRequestDto
+                    { CaseWorkflowGuid = workflow, Transactions = null!, Add = ["Alpha"] }));
             var nullSet = await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(
                 new CaseKeyJournalTagRestoreRequestDto { CaseWorkflowGuid = workflow, Sets = [null!] }));
             var nullSets = await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(
@@ -598,13 +607,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var guid = await CreateArchiveAsync(dbContext, model);
             var service = await BuildServiceAsync(dbContext, Me);
 
-            CaseKeyJournalTagRestoreRequestDto Restore(string name) => new()
-            {
-                CaseWorkflowGuid = workflow, Sets = [new CaseKeyJournalTagSetDto { Transaction = guid, Tag = [name] }]
-            };
-
-            var unknown = await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(Restore("Invented")));
-            var elsewhere = await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(Restore("Elsewhere")));
+            var unknown =
+                await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(Restore("Invented")));
+            var elsewhere =
+                await Assert.ThrowsAsync<DtoValidationException>(() => service.RestoreAsync(Restore("Elsewhere")));
 
             unknown.Result.Errors.Select(e => e.ErrorCode).Should().Contain("TagUnknown");
             elsewhere.Result.Errors.Select(e => e.ErrorCode).Should().Contain("TagUnknown");
@@ -612,6 +618,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             (await service.RestoreAsync(Restore("Retired"))).Current.Single().Tag.Should().Equal("Retired");
             (await service.RestoreAsync(Restore("Removed"))).Current.Single().Tag.Should().Equal("Removed");
+
+            return;
+
+            CaseKeyJournalTagRestoreRequestDto Restore(string name) => new()
+            {
+                CaseWorkflowGuid = workflow, Sets = [new CaseKeyJournalTagSetDto { Transaction = guid, Tag = [name] }]
+            };
         }
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -45,7 +44,8 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static readonly BenchmarkLimits Limits = new(300, 6000000, 3, 400000, 40, 300, 60, 5, 20, 20, 0.8);
+        private static readonly BenchmarkLimits defaultLimits =
+            new(300, 6000000, 3, 400000, 40, 300, 60, 5, 20, 20, 0.8);
 
         private readonly string prefix = $"{DatabaseFixture.Prefix}Run{Guid.NewGuid():N}"[..28];
         private int profileId;
@@ -55,12 +55,14 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
         {
             await using var dbContext = fx.GetDbContext();
 
-            var profile = await new AskJoobyModelProfileRepository(dbContext, "test").InsertAsync(new Jube.Data.Poco.AskJoobyModelProfile
-            {
-                Name = prefix, Endpoint = "https://models.invalid:8443/v1", Model = "a-model", ThinkingDialectId = 1,
-                ThinkingEffort = 1, MemoryTierId = 3, ThirdParty = 1, Active = 1, InputPricePerMillion = 1,
-                OutputPricePerMillion = 2
-            });
+            var profile = await new AskJoobyModelProfileRepository(dbContext, "test").InsertAsync(
+                new Jube.Data.Poco.AskJoobyModelProfile
+                {
+                    Name = prefix, Endpoint = "https://models.invalid:8443/v1", Model = "a-model",
+                    ThinkingDialectId = 1,
+                    ThinkingEffort = 1, MemoryTierId = 3, ThirdParty = 1, Active = 1, InputPricePerMillion = 1,
+                    OutputPricePerMillion = 2
+                });
 
             profileId = profile.Id;
             profileGuid = profile.Guid;
@@ -85,10 +87,11 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             BenchmarkLimits? limits = null, ILog? log = null)
         {
             return AskJoobyBenchmarkInstanceService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
-                new NullServiceChangeBus(), limits ?? Limits, TestLog.NoOp);
+                new NullServiceChangeBus(), limits ?? defaultLimits, TestLog.NoOp);
         }
 
-        private AskJoobyBenchmarkInstanceRequestDto Request(AskJoobyBenchmarkKind kind = AskJoobyBenchmarkKind.Compatibility,
+        private AskJoobyBenchmarkInstanceRequestDto Request(
+            AskJoobyBenchmarkKind kind = AskJoobyBenchmarkKind.Compatibility,
             bool confirm = true)
         {
             return new AskJoobyBenchmarkInstanceRequestDto
@@ -134,6 +137,7 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -150,7 +154,8 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             await ((Func<Task>)(() => service.GetAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.CancelAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.DeleteAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto { Guids = [Guid.NewGuid()] })))
+            await ((Func<Task>)(() =>
+                    service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto { Guids = [Guid.NewGuid()] })))
                 .Should().ThrowAsync<ForbiddenException>();
             AskJoobyBenchmarkInstanceService.RequiresLandlord.Should().BeTrue();
         }
@@ -171,8 +176,8 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             instance.EndpointHost.Should().Be("models.invalid:8443");
             instance.EgressConfirmedUser.Should().Be(fx.Seed.LandlordUser);
             instance.EgressConfirmedDate.Should().NotBeNull();
-            instance.MaxAsks.Should().Be(Limits.MaxAsks);
-            instance.MaxTokens.Should().Be(Limits.MaxTokens);
+            instance.MaxAsks.Should().Be(defaultLimits.MaxAsks);
+            instance.MaxTokens.Should().Be(defaultLimits.MaxTokens);
         }
 
         [Fact]
@@ -189,7 +194,7 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             await ((Func<Task>)(() => service.StartAsync(badKind))).Should().ThrowAsync<DtoValidationException>();
 
             var tooMany = Request(AskJoobyBenchmarkKind.Benchmark);
-            tooMany.Repeats = Limits.MaxRepeats + 1;
+            tooMany.Repeats = defaultLimits.MaxRepeats + 1;
             await ((Func<Task>)(() => service.StartAsync(tooMany))).Should().ThrowAsync<DtoValidationException>();
 
             var unknownAsk = Request(AskJoobyBenchmarkKind.Benchmark);
@@ -211,7 +216,8 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             unknown.ProfileGuid = Guid.NewGuid();
             await ((Func<Task>)(() => service.StartAsync(unknown))).Should().ThrowAsync<NotFoundException>();
 
-            await dbContext.AskJoobyModelProfile.Where(w => w.Id == profileId).Set(s => s.Active, (short)0).UpdateAsync();
+            await dbContext.AskJoobyModelProfile.Where(w => w.Id == profileId).Set(s => s.Active, (short)0)
+                .UpdateAsync();
 
             await ((Func<Task>)(() => service.StartAsync(Request()))).Should().ThrowAsync<ConflictException>();
         }
@@ -241,7 +247,7 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
         public async Task TheQueueIsCappedAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser, Limits with { MaxPending = 0 });
+            var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser, defaultLimits with { MaxPending = 0 });
 
             await ((Func<Task>)(() => service.StartAsync(Request()))).Should().ThrowAsync<ConflictException>();
         }
@@ -318,12 +324,14 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
 
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var guid = await dbContext.AskJoobyBenchmarkInstance.Where(w => w.Id == id).Select(s => s.Guid).SingleAsync();
+            var guid = await dbContext.AskJoobyBenchmarkInstance.Where(w => w.Id == id).Select(s => s.Guid)
+                .SingleAsync();
 
             var probes = await service.ListProbeResultsAsync(guid);
 
             probes.Should().HaveCount(Enum.GetValues<AskJoobyCompatibilityProbe>().Length);
-            probes.Should().OnlyContain(o => !string.IsNullOrWhiteSpace(o.Title) && !string.IsNullOrWhiteSpace(o.Meaning));
+            probes.Should().OnlyContain(o =>
+                !string.IsNullOrWhiteSpace(o.Title) && !string.IsNullOrWhiteSpace(o.Meaning));
             probes.Single(s => s.ProbeId == (int)AskJoobyCompatibilityProbe.ToolCallValidJson).Hint
                 .Should().NotBeNullOrWhiteSpace();
             probes.Single(s => s.ProbeId == (int)AskJoobyCompatibilityProbe.Streaming).Hint.Should().BeEmpty();
@@ -342,7 +350,7 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto { Guids = [] })))
                 .Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto
-                { Guids = Enumerable.Range(0, 21).Select(_ => Guid.NewGuid()).ToList() })))
+                    { Guids = [.. Enumerable.Range(0, 21).Select(_ => Guid.NewGuid())] })))
                 .Should().ThrowAsync<DtoValidationException>();
 
             await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto

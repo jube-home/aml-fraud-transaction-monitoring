@@ -186,7 +186,7 @@ namespace Accord.Math
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Tolerance should be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Tolerance should be positive.");
                 }
 
                 tolerance = value;
@@ -205,7 +205,7 @@ namespace Accord.Math
             {
                 if (value < 0)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "The maximum number of iterations should be positive.");
                 }
 
@@ -274,7 +274,7 @@ namespace Accord.Math
             MaxIterations = iterations;
             this.tolerance = tolerance;
             maxChecks = checks;
-            this.StartValue = startValue;
+            StartValue = startValue;
 
             Clear();
         }
@@ -296,12 +296,7 @@ namespace Accord.Math
             }
 
             // Check if we have reached an invalid or perfectly separable answer
-            if (double.IsNaN(NewValue) || double.IsInfinity(NewValue))
-            {
-                return true;
-            }
-
-            return false;
+            return double.IsNaN(NewValue) || double.IsInfinity(NewValue);
         }
 
         /// <summary>
@@ -310,12 +305,9 @@ namespace Accord.Math
         /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public override string ToString()
         {
-            if (HasConverged)
-            {
-                return string.Format("Converged: {0} < {1}", RelativeDelta, tolerance);
-            }
-
-            return string.Format("Running: {0} > {1}", RelativeDelta, Tolerance);
+            return HasConverged
+                ? $"Converged: {RelativeDelta} < {tolerance}"
+                : $"Running: {RelativeDelta} > {Tolerance}";
         }
     }
 }

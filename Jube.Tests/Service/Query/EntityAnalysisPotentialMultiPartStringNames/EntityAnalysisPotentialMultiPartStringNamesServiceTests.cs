@@ -190,15 +190,15 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
             await AddInlineFunctionAsync(dbContext, model.Id, "Region", 1);
 
             await AddInlineScriptAsync(dbContext, model.Id, """
-                                                             public class Group
-                                                             {
-                                                                 [ReportTable]
-                                                                 public string CustomerGroupId { get; set; }
-                                                                 public string AccountId { get; set; }
-                                                                 public double? Score { get; set; }
-                                                                 private string Hidden { get; set; }
-                                                             }
-                                                             """);
+                                                            public class Group
+                                                            {
+                                                                [ReportTable]
+                                                                public string CustomerGroupId { get; set; }
+                                                                public string AccountId { get; set; }
+                                                                public double? Score { get; set; }
+                                                                private string Hidden { get; set; }
+                                                            }
+                                                            """);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -213,7 +213,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
             var model = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
 
             await AddXpathAsync(dbContext, model.Id, "AccountId", 1);
-            await AddInlineScriptAsync(dbContext, model.Id, "public class Group { public string CustomerGroupId { get; set; } }", 0);
+            await AddInlineScriptAsync(dbContext, model.Id,
+                "public class Group { public string CustomerGroupId { get; set; } }", 0);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -227,11 +228,11 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
             var model = await CreateModelAsync(dbContext, fx.Seed.UserWithPermission);
 
             await AddInlineScriptAsync(dbContext, model.Id, """
-                                                             Public Class Otp
-                                                                 Public Property OTP As String
-                                                                 Public Property Attempts As Integer
-                                                             End Class
-                                                             """, languageId: 1);
+                                                            Public Class Otp
+                                                                Public Property OTP As String
+                                                                Public Property Attempts As Integer
+                                                            End Class
+                                                            """, languageId: 1);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
@@ -402,14 +403,6 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
 
             (await service.GetByIdAsync(model.Id)).Should().Equal(expected);
 
-            async Task SetActiveAsync(DbContext context, byte active)
-            {
-                await context.EntityAnalysisModelRequestXpath.Where(w => createdXpathIds.Contains(w.Id))
-                    .Set(w => w.Active, active).UpdateAsync();
-                await context.EntityAnalysisModelInlineFunction.Where(w => createdInlineFunctionIds.Contains(w.Id))
-                    .Set(w => w.Active, active).UpdateAsync();
-            }
-
             await SetActiveAsync(dbContext, 0);
             (await service.GetByIdAsync(model.Id)).Should().BeEmpty();
             (await service.GetByGuidAsync(model.Guid)).Should().BeEmpty();
@@ -418,6 +411,16 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
             (await service.GetByIdAsync(model.Id)).Should().Equal(expected);
             (await service.GetByGuidAsync(model.Guid)).Should().Equal(expected);
             (await service.GetByIdAsync(other.Id)).Should().BeEmpty();
+
+            return;
+
+            async Task SetActiveAsync(DbContext context, byte active)
+            {
+                await context.EntityAnalysisModelRequestXpath.Where(w => createdXpathIds.Contains(w.Id))
+                    .Set(w => w.Active, active).UpdateAsync();
+                await context.EntityAnalysisModelInlineFunction.Where(w => createdInlineFunctionIds.Contains(w.Id))
+                    .Set(w => w.Active, active).UpdateAsync();
+            }
         }
 
         [Fact]
@@ -480,8 +483,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisPotentialMultiPartStringNames
             (await serviceB.GetByIdAsync(modelA.Id)).Should().BeEmpty();
             (await serviceB.GetByGuidAsync(modelA.Guid)).Should().BeEmpty();
 
-            (await serviceA.GetByIdAsync(modelA.Id)).Should().BeEquivalentTo([nameA, nameA + "f"]);
-            (await serviceB.GetByGuidAsync(modelB.Guid)).Should().BeEquivalentTo([nameB, nameB + "f"]);
+            (await serviceA.GetByIdAsync(modelA.Id)).Should().BeEquivalentTo(nameA, nameA + "f");
+            (await serviceB.GetByGuidAsync(modelB.Guid)).Should().BeEquivalentTo(nameB, nameB + "f");
         }
 
         [Fact]

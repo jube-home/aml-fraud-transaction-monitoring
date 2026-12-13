@@ -166,7 +166,7 @@ namespace Jube.Test.CaseRisk
             var workflows = new CaseWorkflowRepository(dbContext, fx.Seed.UserWithPermission);
             var existing = await dbContext.CaseWorkflow.FirstAsync(w => w.Guid == workflow.WorkflowGuid);
 
-            existing.Name = existing.Name + "x";
+            existing.Name += "x";
             await workflows.UpdateAsync(existing);
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).RiskCheckedDate.Should().NotBeNull();

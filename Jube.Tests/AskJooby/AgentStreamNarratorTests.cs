@@ -250,7 +250,7 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void AFanOutAttributesEachGistToTheJoobrikThatGaveIt()
         {
-            var joined =
+            const string joined =
                 "[advanced-analytics-instance-inspector #1] list the instances\n"
                 + "There are four instances, two of them allocated.\n\n"
                 + "[advanced-analytics-model-inspector #2] list the models\n"
@@ -309,7 +309,7 @@ namespace Jube.Test.AskJooby
 
             var withoutAPersona = AgentDefinitions.All
                 .Where(entry => entry.Key != "validator" && entry.Key != "general" && entry.Value.DisplayName is null)
-                .Select(entry => entry.Key).OrderBy(key => key).ToList();
+                .Select(entry => entry.Key).OrderBy(key => key, StringComparer.CurrentCulture).ToList();
 
             withoutAPersona.Should()
                 .BeEmpty("every agent except the validator and the general agent carries a persona");

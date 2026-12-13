@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 using Microsoft.Extensions.AI;
@@ -28,7 +27,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 
         protected override async Task<ProbeResult> ExecuteAsync(ProbeContext context, CancellationToken token)
         {
-            var (tool, _) = ProbeSupport.WithRequired(context.Toolbox, 1).First();
+            var (tool, _) = ProbeSupport.WithRequired(context.Toolbox, 1)[0];
             var arguments = ProbeSupport.SampleArguments(tool, out _);
             var options = ProbeSupport.Options(context, context.Toolbox, false);
             var messages = ProbeSupport.User(
@@ -59,12 +58,9 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
                 return Of(AskJoobyProbeOutcome.Passed);
             }
 
-            if (second.Text.Contains(DistinctiveValue))
-            {
-                return Of(AskJoobyProbeOutcome.Warning);
-            }
-
-            return Of(AskJoobyProbeOutcome.Failed);
+            return second.Text.Contains(DistinctiveValue)
+                ? Of(AskJoobyProbeOutcome.Warning)
+                : Of(AskJoobyProbeOutcome.Failed);
         }
     }
 }

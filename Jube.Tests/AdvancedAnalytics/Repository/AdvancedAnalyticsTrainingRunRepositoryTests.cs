@@ -267,6 +267,7 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             await ((Func<Task>)(() => Runs(TenantA).DeleteAsync(run.Id, token)))
                 .Should().ThrowAsync<OperationCanceledException>();
 
+            // ReSharper disable once MethodSupportsCancellation
             (await Runs(TenantA).GetByIdAsync(run.Id))!.StatusId.Should().Be(AdvancedAnalyticsStatus.Pending);
         }
     }

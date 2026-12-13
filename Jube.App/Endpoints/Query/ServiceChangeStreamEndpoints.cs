@@ -114,7 +114,9 @@ namespace Jube.App.Endpoints.Query
                     announcedBuildId = target;
 
                     await httpContext.Response.WriteAsync($"event: build\ndata: {target}\n\n",
+                        // ReSharper disable once AccessToDisposedClosure
                         cancellationTokenSource.Token);
+                    // ReSharper disable once AccessToDisposedClosure
                     await httpContext.Response.Body.FlushAsync(cancellationTokenSource.Token);
                 }
 

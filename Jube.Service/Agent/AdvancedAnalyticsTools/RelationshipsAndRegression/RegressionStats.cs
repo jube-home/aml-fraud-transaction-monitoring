@@ -82,12 +82,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         public static double NormalTwoSided(double z)
         {
-            if (double.IsNaN(z))
-            {
-                return double.NaN;
-            }
-
-            return Math.Min(1, 2 * NormalDistribution.Standard.ComplementaryDistributionFunction(Math.Abs(z)));
+            return double.IsNaN(z)
+                ? double.NaN
+                : Math.Min(1, 2 * NormalDistribution.Standard.ComplementaryDistributionFunction(Math.Abs(z)));
         }
 
         public static double NormalQuantile(double probability)
@@ -137,28 +134,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var magnitude = Math.Abs(coefficient);
             var direction = coefficient > 0 ? "positive" : coefficient < 0 ? "negative" : "no";
-            string size;
 
-            if (magnitude < 0.1)
+            var size = magnitude switch
             {
-                size = "negligible";
-            }
-            else if (magnitude < 0.3)
-            {
-                size = "weak";
-            }
-            else if (magnitude < 0.5)
-            {
-                size = "moderate";
-            }
-            else if (magnitude < 0.8)
-            {
-                size = "strong";
-            }
-            else
-            {
-                size = "very strong";
-            }
+                < 0.1 => "negligible",
+                < 0.3 => "weak",
+                < 0.5 => "moderate",
+                < 0.8 => "strong",
+                _ => "very strong"
+            };
 
             return magnitude < 0.1 ? "negligible relationship" : $"{size} {direction} relationship";
         }

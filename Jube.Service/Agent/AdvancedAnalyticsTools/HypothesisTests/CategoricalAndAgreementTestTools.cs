@@ -62,7 +62,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
             if (expectedProportions == null || expectedProportions.Length == 0)
             {
-                expected = observedCounts.Select(_ => total / observedCounts.Length).ToArray();
+                expected = [.. observedCounts.Select(_ => total / observedCounts.Length)];
             }
             else
             {
@@ -80,7 +80,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                 }
 
                 var scale = total / expectedProportions.Sum();
-                expected = expectedProportions.Select(p => p * scale).ToArray();
+                expected = [.. expectedProportions.Select(p => p * scale)];
             }
 
             if (estimatedParameters < 0 || estimatedParameters > observedCounts.Length - 2)
@@ -816,27 +816,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
 
         private static string KappaBand(double kappa)
         {
-            if (kappa < 0)
+            return kappa switch
             {
-                return "poor (worse than chance)";
-            }
-
-            if (kappa <= 0.2)
-            {
-                return "slight";
-            }
-
-            if (kappa <= 0.4)
-            {
-                return "fair";
-            }
-
-            if (kappa <= 0.6)
-            {
-                return "moderate";
-            }
-
-            return kappa <= 0.8 ? "substantial" : "almost perfect";
+                < 0 => "poor (worse than chance)",
+                <= 0.2 => "slight",
+                <= 0.4 => "fair",
+                <= 0.6 => "moderate",
+                <= 0.8 => "substantial",
+                _ => "almost perfect"
+            };
         }
     }
 }

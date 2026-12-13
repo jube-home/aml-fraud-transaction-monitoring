@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -77,11 +78,13 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Set(s => s.Content, Content).UpdateAsync();
 
             var version = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Select(s => s.Id).FirstAsync();
@@ -110,15 +113,16 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             return await (from u in dbContext.UserRegistry
-                          join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                          where u.Name == user
-                          select r.Name).FirstAsync();
+                join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                where u.Name == user
+                select r.Name).FirstAsync();
         }
 
-        private async Task AddTaskAsync(GovernedDecisionWorld world, string? assignee, DateTimeOffset created, string id = "t1")
+        private async Task AddTaskAsync(GovernedDecisionWorld world, string? assignee, DateTimeOffset created,
+            string id = "t1")
         {
             engine.Tasks.Add((new ProcessTask(id, "Review the request", assignee, "review", "engine-1",
-                new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, created),
+                    new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, created),
                 await RoleOfAsync(world.Approver)));
         }
 
@@ -130,7 +134,8 @@ namespace Jube.Test.Process
                 new ProcessTaskEmailOptions(enabled, baseUrl, Send, language)).SweepOnceAsync();
         }
 
-        private async Task SetTenantAsync(GovernedDecisionWorld world, ProcessTaskEmailMode mode, ProcessTaskEmailLanguage language)
+        private async Task SetTenantAsync(GovernedDecisionWorld world, ProcessTaskEmailMode mode,
+            ProcessTaskEmailLanguage language)
         {
             await using var dbContext = Fixture.GetDbContext();
 
@@ -174,7 +179,7 @@ namespace Jube.Test.Process
             email.Body.Should().Contain("You must now do this").And.Contain("Review the request")
                 .And.Contain("Check the payment &amp; call the customer.")
                 .And.Contain($"case {world.CaseId}")
-                .And.Contain(created.UtcDateTime.AddHours(2).ToString("yyyy-MM-dd HH:mm"))
+                .And.Contain(created.UtcDateTime.AddHours(2).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))
                 .And.Contain($"https://jube.example.invalid/cases/{world.CaseId}");
 
             var rows = await RowsAsync(world);
@@ -252,7 +257,8 @@ namespace Jube.Test.Process
             await SweepAsync();
 
             sent.Should().ContainSingle().Which.Subject.Should().Contain("overdue");
-            (await RowsAsync(world)).Should().ContainSingle().Which.KindId.Should().Be((short)ProcessTaskEmailKind.Overdue);
+            (await RowsAsync(world)).Should().ContainSingle().Which.KindId.Should()
+                .Be((short)ProcessTaskEmailKind.Overdue);
         }
 
         [Fact]
@@ -281,7 +287,8 @@ namespace Jube.Test.Process
             await SweepAsync();
 
             sent.Should().BeEmpty();
-            (await RowsAsync(world)).Should().ContainSingle().Which.StatusId.Should().Be((short)ProcessTaskEmailStatus.Failed);
+            (await RowsAsync(world)).Should().ContainSingle().Which.StatusId.Should()
+                .Be((short)ProcessTaskEmailStatus.Failed);
         }
 
         [Fact]
@@ -290,20 +297,23 @@ namespace Jube.Test.Process
             var world = await StartAsync();
 
             engine.Tasks.Add((new ProcessTask("t9", "<b>Hi</b>", null, "review", "engine-1",
-                new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow.AddMinutes(-5)),
+                    new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
+                    DateTimeOffset.UtcNow.AddMinutes(-5)),
                 await RoleOfAsync(world.Approver)));
 
             await SweepAsync();
 
             sent.Single().Body.Should().Contain("&lt;b&gt;Hi&lt;/b&gt;").And.NotContain("<b>Hi</b>");
         }
+
         [Fact]
         public async Task ATaskGivenDirectlyToAPersonWithNoRoleOfferedItIsEmailedToThatPersonAloneAsync()
         {
             var world = await StartAsync();
 
             engine.Tasks.Add((new ProcessTask("t-direct", "Call the customer", world.Approver, "review", "engine-1",
-                new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow.AddMinutes(-5)),
+                    new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null,
+                    DateTimeOffset.UtcNow.AddMinutes(-5)),
                 string.Empty));
 
             await SweepAsync();
@@ -372,7 +382,8 @@ namespace Jube.Test.Process
         {
             var world = await StartAsync();
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.UseInstallationDefault);
+            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault,
+                ProcessTaskEmailLanguage.UseInstallationDefault);
             await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
             await SweepAsync();
 

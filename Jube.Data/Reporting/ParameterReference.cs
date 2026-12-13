@@ -17,12 +17,14 @@ using Jube.Data.Naming;
 
 namespace Jube.Data.Reporting
 {
-    public static class ParameterReference
+    public static partial class ParameterReference
     {
         public const string Prefix = "@";
 
-        public static readonly Regex Pattern =
-            new(Prefix + "(?<name>" + TokenName.Grammar + ")", RegexOptions.Compiled);
+        public static readonly Regex Pattern = GeneratedPattern();
+
+        [GeneratedRegex(Prefix + "(?<name>" + TokenName.Grammar + ")")]
+        private static partial Regex GeneratedPattern();
 
         public static string Of(string name)
         {
@@ -41,7 +43,8 @@ namespace Jube.Data.Reporting
                 var sql = "SELECT " + Prefix + name;
                 var references = ParameterTokenRewriter.References(sql);
 
-                return Pattern.Count(sql) == 1 && references.Count == 1 && string.Equals(references[0], name, StringComparison.Ordinal);
+                return Pattern.Count(sql) == 1 && references.Count == 1 &&
+                       string.Equals(references[0], name, StringComparison.Ordinal);
             }
             catch (InvalidOperationException)
             {

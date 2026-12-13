@@ -136,11 +136,14 @@ namespace Jube.Test.Retention
             var sql = ChunkedPurge.FamilyChunkSql("Parent", "p.\"CreatedDate\" < @cutoff",
                 [new PurgeChild("ChildA", "ParentId"), new PurgeChild("ChildB", "OtherParentId")], 7);
 
-            sql.Should().StartWith("WITH doomed AS (SELECT p.\"Id\" AS id FROM \"Parent\" p WHERE p.\"CreatedDate\" < @cutoff ORDER BY p.\"Id\" LIMIT 7)");
+            sql.Should()
+                .StartWith(
+                    "WITH doomed AS (SELECT p.\"Id\" AS id FROM \"Parent\" p WHERE p.\"CreatedDate\" < @cutoff ORDER BY p.\"Id\" LIMIT 7)");
             sql.Should().Contain("c0 AS (DELETE FROM \"ChildA\" WHERE \"ParentId\" IN (SELECT id FROM doomed))");
             sql.Should().Contain("c1 AS (DELETE FROM \"ChildB\" WHERE \"OtherParentId\" IN (SELECT id FROM doomed))");
             sql.Should().EndWith("DELETE FROM \"Parent\" WHERE \"Id\" IN (SELECT id FROM doomed) RETURNING 1");
-            sql.IndexOf("c0 AS", StringComparison.Ordinal).Should().BeLessThan(sql.LastIndexOf("DELETE FROM \"Parent\"", StringComparison.Ordinal));
+            sql.IndexOf("c0 AS", StringComparison.Ordinal).Should()
+                .BeLessThan(sql.LastIndexOf("DELETE FROM \"Parent\"", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -151,9 +154,15 @@ namespace Jube.Test.Retention
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"CacheTtlCounterEntryRemovalBatchEntry\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" IN (SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g)", new DataParameter("g", counter));
-                await ExecAsync(db, "DELETE FROM \"CacheTtlCounterEntryRemovalBatchResponseTime\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" IN (SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g)", new DataParameter("g", counter));
-                await ExecAsync(db, "DELETE FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g", new DataParameter("g", counter));
+                await ExecAsync(db,
+                    "DELETE FROM \"CacheTtlCounterEntryRemovalBatchEntry\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" IN (SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g)",
+                    new DataParameter("g", counter));
+                await ExecAsync(db,
+                    "DELETE FROM \"CacheTtlCounterEntryRemovalBatchResponseTime\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" IN (SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g)",
+                    new DataParameter("g", counter));
+                await ExecAsync(db,
+                    "DELETE FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g",
+                    new DataParameter("g", counter));
             });
 
             var recentId = 0L;
@@ -164,8 +173,12 @@ namespace Jube.Test.Retention
                     "INSERT INTO \"CacheTtlCounterEntryRemovalBatch\" (\"EntityAnalysisModelTtlCounterGuid\", \"CreatedDate\", \"ExpiredHashSetCount\") VALUES (@g, @c, 1) RETURNING \"Id\"",
                     new DataParameter("g", counter), new DataParameter("c", created))).Single();
 
-                await ExecAsync(dbContext, "INSERT INTO \"CacheTtlCounterEntryRemovalBatchEntry\" (\"CacheTtlCounterEntryRemovalBatchId\") VALUES (@i), (@i)", new DataParameter("i", id));
-                await ExecAsync(dbContext, "INSERT INTO \"CacheTtlCounterEntryRemovalBatchResponseTime\" (\"CacheTtlCounterEntryRemovalBatchId\") VALUES (@i)", new DataParameter("i", id));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"CacheTtlCounterEntryRemovalBatchEntry\" (\"CacheTtlCounterEntryRemovalBatchId\") VALUES (@i), (@i)",
+                    new DataParameter("i", id));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"CacheTtlCounterEntryRemovalBatchResponseTime\" (\"CacheTtlCounterEntryRemovalBatchId\") VALUES (@i)",
+                    new DataParameter("i", id));
 
                 if (created == future)
                 {
@@ -177,50 +190,79 @@ namespace Jube.Test.Retention
 
             await RunPurgeAsync([]);
 
-            (await dbContext.QueryToListAsync<long>("SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g", new DataParameter("g", counter)))
+            (await dbContext.QueryToListAsync<long>(
+                    "SELECT \"Id\" FROM \"CacheTtlCounterEntryRemovalBatch\" WHERE \"EntityAnalysisModelTtlCounterGuid\" = @g",
+                    new DataParameter("g", counter)))
                 .Should().Equal(recentId);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CacheTtlCounterEntryRemovalBatchEntry\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" = @i", new DataParameter("i", recentId)))
+            (await CountAsync(dbContext,
+                    "SELECT count(*) FROM \"CacheTtlCounterEntryRemovalBatchEntry\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" = @i",
+                    new DataParameter("i", recentId)))
                 .Should().Be(2);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CacheTtlCounterEntryRemovalBatchResponseTime\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" = @i", new DataParameter("i", recentId)))
+            (await CountAsync(dbContext,
+                    "SELECT count(*) FROM \"CacheTtlCounterEntryRemovalBatchResponseTime\" WHERE \"CacheTtlCounterEntryRemovalBatchId\" = @i",
+                    new DataParameter("i", recentId)))
                 .Should().Be(1);
             Drain("CacheTtlCounterEntryRemovalBatch").Should().BeGreaterThanOrEqualTo(5,
                 "the Purge job records the parent rows deleted as its items");
         }
 
         [Fact]
-        public async Task OperationalLogsAndFinishedQueueHistoryAreRemovedWhenOldAndKeptWhenRecentAndTheJobRecordsTheRowsAsync()
+        public async Task
+            OperationalLogsAndFinishedQueueHistoryAreRemovedWhenOldAndKeptWhenRecentAndTheJobRecordsTheRowsAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var tenant = (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1")).Single();
+            var tenant =
+                (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1"))
+                .Single();
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"EntityAnalysisModelSynchronisationError\" WHERE \"ErrorMessage\" = @m", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"ProcessOutbox\" WHERE \"BusinessKey\" = @m", new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m",
+                    new DataParameter("m", marker));
+                await ExecAsync(db,
+                    "DELETE FROM \"EntityAnalysisModelSynchronisationError\" WHERE \"ErrorMessage\" = @m",
+                    new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"ProcessOutbox\" WHERE \"BusinessKey\" = @m",
+                    new DataParameter("m", marker));
             });
 
             foreach (var created in new[] { old, future })
             {
-                await ExecAsync(dbContext, "INSERT INTO \"DynamicSqlQueryLog\" (\"Sql\", \"Succeeded\", \"DurationMs\", \"CreatedDate\") VALUES (@m, true, 1, @c)", new DataParameter("m", marker), new DataParameter("c", created));
-                await ExecAsync(dbContext, "INSERT INTO \"EntityAnalysisModelSynchronisationError\" (\"SynchronisationStepId\", \"ErrorMessage\", \"CreatedDate\") VALUES (1, @m, @c)", new DataParameter("m", marker), new DataParameter("c", created));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"DynamicSqlQueryLog\" (\"Sql\", \"Succeeded\", \"DurationMs\", \"CreatedDate\") VALUES (@m, true, 1, @c)",
+                    new DataParameter("m", marker), new DataParameter("c", created));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"EntityAnalysisModelSynchronisationError\" (\"SynchronisationStepId\", \"ErrorMessage\", \"CreatedDate\") VALUES (1, @m, @c)",
+                    new DataParameter("m", marker), new DataParameter("c", created));
             }
 
-            foreach (var (status, created) in new (short, DateTime)[] { (3, old), (4, old), (1, old), (2, old), (3, future) })
+            foreach (var (status, created) in new (short, DateTime)[]
+                         { (3, old), (4, old), (1, old), (2, old), (3, future) })
             {
-                await ExecAsync(dbContext, "INSERT INTO \"ProcessOutbox\" (\"TenantRegistryId\", \"EventKindId\", \"BusinessKey\", \"CorrelationId\", \"CreatedDate\", \"StatusId\", \"Attempts\", \"NextAttemptDate\") VALUES (@t, 1, @m, @g, @c, @s, 0, @c)",
-                    new DataParameter("t", tenant), new DataParameter("m", marker), new DataParameter("g", Guid.NewGuid()), new DataParameter("c", created), new DataParameter("s", status));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"ProcessOutbox\" (\"TenantRegistryId\", \"EventKindId\", \"BusinessKey\", \"CorrelationId\", \"CreatedDate\", \"StatusId\", \"Attempts\", \"NextAttemptDate\") VALUES (@t, 1, @m, @g, @c, @s, 0, @c)",
+                    new DataParameter("t", tenant), new DataParameter("m", marker),
+                    new DataParameter("g", Guid.NewGuid()), new DataParameter("c", created),
+                    new DataParameter("s", status));
             }
 
             Reset("DynamicSqlQueryLog", "EntityAnalysisModelSynchronisationError", "ProcessOutbox");
 
             await RunPurgeAsync(new Dictionary<string, string> { ["OperationalLogRetentionDays"] = TenYears });
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m AND \"CreatedDate\" = @c", new DataParameter("m", marker), new DataParameter("c", old))).Should().Be(0);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m AND \"CreatedDate\" = @c", new DataParameter("m", marker), new DataParameter("c", future))).Should().Be(1);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"EntityAnalysisModelSynchronisationError\" WHERE \"ErrorMessage\" = @m", new DataParameter("m", marker))).Should().Be(1);
+            (await CountAsync(dbContext,
+                "SELECT count(*) FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m AND \"CreatedDate\" = @c",
+                new DataParameter("m", marker), new DataParameter("c", old))).Should().Be(0);
+            (await CountAsync(dbContext,
+                "SELECT count(*) FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m AND \"CreatedDate\" = @c",
+                new DataParameter("m", marker), new DataParameter("c", future))).Should().Be(1);
+            (await CountAsync(dbContext,
+                "SELECT count(*) FROM \"EntityAnalysisModelSynchronisationError\" WHERE \"ErrorMessage\" = @m",
+                new DataParameter("m", marker))).Should().Be(1);
 
-            (await dbContext.QueryToListAsync<short>("SELECT \"StatusId\" FROM \"ProcessOutbox\" WHERE \"BusinessKey\" = @m ORDER BY \"StatusId\", \"CreatedDate\"", new DataParameter("m", marker)))
+            (await dbContext.QueryToListAsync<short>(
+                    "SELECT \"StatusId\" FROM \"ProcessOutbox\" WHERE \"BusinessKey\" = @m ORDER BY \"StatusId\", \"CreatedDate\"",
+                    new DataParameter("m", marker)))
                 .Should().Equal([1, 2, 3, 4],
                     "only the finished (Done) row that is old goes; dead, pending and processing rows are never purged, and a recent Done row stays");
             Drain("DynamicSqlQueryLog").Should().BeGreaterThanOrEqualTo(1);
@@ -232,15 +274,19 @@ namespace Jube.Test.Retention
         {
             await using var dbContext = fx.GetDbContext();
 
-            cleanups.Add(db => ExecAsync(db, "DELETE FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m", new DataParameter("m", marker)));
+            cleanups.Add(db => ExecAsync(db, "DELETE FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m",
+                new DataParameter("m", marker)));
 
-            await ExecAsync(dbContext, "INSERT INTO \"DynamicSqlQueryLog\" (\"Sql\", \"Succeeded\", \"DurationMs\", \"CreatedDate\") VALUES (@m, true, 1, @c)", new DataParameter("m", marker), new DataParameter("c", old));
+            await ExecAsync(dbContext,
+                "INSERT INTO \"DynamicSqlQueryLog\" (\"Sql\", \"Succeeded\", \"DurationMs\", \"CreatedDate\") VALUES (@m, true, 1, @c)",
+                new DataParameter("m", marker), new DataParameter("c", old));
 
             Reset("DynamicSqlQueryLog");
 
             await RunPurgeAsync(new Dictionary<string, string> { ["OperationalLogRetentionDays"] = "0" });
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m", new DataParameter("m", marker))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"DynamicSqlQueryLog\" WHERE \"Sql\" = @m",
+                new DataParameter("m", marker))).Should().Be(1);
             RunsSince("DynamicSqlQueryLog").Should().Be(0, "no purge job is started for a group that is off");
         }
 
@@ -254,10 +300,14 @@ namespace Jube.Test.Retention
 
             await RunPurgeAsync([]);
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker))).Should().Be(1);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserNotification\" WHERE \"DedupeKey\" = @m", new DataParameter("m", marker))).Should().Be(3);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"ProcessEmission\" WHERE \"BusinessKey\" = @m", new DataParameter("m", marker))).Should().Be(1);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"ActivationWatcher\" WHERE \"Key\" = @m", new DataParameter("m", marker))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m",
+                new DataParameter("m", marker))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserNotification\" WHERE \"DedupeKey\" = @m",
+                new DataParameter("m", marker))).Should().Be(3);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"ProcessEmission\" WHERE \"BusinessKey\" = @m",
+                new DataParameter("m", marker))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"ActivationWatcher\" WHERE \"Key\" = @m",
+                new DataParameter("m", marker))).Should().Be(1);
 
             foreach (var table in classTwoTables)
             {
@@ -281,12 +331,18 @@ namespace Jube.Test.Retention
                 ["ActivationWatcherRetentionDays"] = TenYears
             });
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker))).Should().Be(0);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker + "future"))).Should().Be(1);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"ProcessEmission\" WHERE \"BusinessKey\" = @m", new DataParameter("m", marker))).Should().Be(0);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"ActivationWatcher\" WHERE \"Key\" = @m", new DataParameter("m", marker))).Should().Be(0);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m",
+                new DataParameter("m", marker))).Should().Be(0);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m",
+                new DataParameter("m", marker + "future"))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"ProcessEmission\" WHERE \"BusinessKey\" = @m",
+                new DataParameter("m", marker))).Should().Be(0);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"ActivationWatcher\" WHERE \"Key\" = @m",
+                new DataParameter("m", marker))).Should().Be(0);
 
-            (await dbContext.QueryToListAsync<string>("SELECT \"RecipientUser\" FROM \"UserNotification\" WHERE \"DedupeKey\" = @m ORDER BY \"RecipientUser\"", new DataParameter("m", marker)))
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"RecipientUser\" FROM \"UserNotification\" WHERE \"DedupeKey\" = @m ORDER BY \"RecipientUser\"",
+                    new DataParameter("m", marker)))
                 .Should().Equal(["open-old", "resolved-future"],
                     "an old notification that is neither resolved nor dismissed is never removed, and a recent resolved one is kept");
             Drain("UserLogin").Should().BeGreaterThanOrEqualTo(1);
@@ -303,7 +359,8 @@ namespace Jube.Test.Retention
 
             await RunPurgeAsync(new Dictionary<string, string> { ["SecurityEventRetentionDays"] = value });
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m",
+                new DataParameter("m", marker))).Should().Be(1);
         }
 
         [Fact]
@@ -314,9 +371,11 @@ namespace Jube.Test.Retention
 
             await RunPurgeAsync(new Dictionary<string, string> { ["SecurityEventRetentionDays"] = "" });
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker))).Should().Be(0,
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m",
+                new DataParameter("m", marker))).Should().Be(0,
                 "an empty value is the same as an absent one, so the six year default applies and a 1990 row goes");
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker + "future"))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"UserLogin\" WHERE \"CreatedUser\" = @m",
+                new DataParameter("m", marker + "future"))).Should().Be(1);
         }
 
         [Fact]
@@ -326,9 +385,14 @@ namespace Jube.Test.Retention
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" IN (SELECT \"Id\" FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m)", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"AskJoobyRun\" WHERE \"ParentAskJoobyRunId\" IS NOT NULL AND \"CreatedUser\" = @m", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m", new DataParameter("m", marker));
+                await ExecAsync(db,
+                    "DELETE FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" IN (SELECT \"Id\" FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m)",
+                    new DataParameter("m", marker));
+                await ExecAsync(db,
+                    "DELETE FROM \"AskJoobyRun\" WHERE \"ParentAskJoobyRunId\" IS NOT NULL AND \"CreatedUser\" = @m",
+                    new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m",
+                    new DataParameter("m", marker));
             });
 
             var plain = await RunAsync(old, null);
@@ -338,19 +402,31 @@ namespace Jube.Test.Retention
 
             await RunPurgeAsync(new Dictionary<string, string> { ["AskJoobyRunRetentionDays"] = TenYears });
 
-            (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m ORDER BY \"Id\"", new DataParameter("m", marker)))
+            (await dbContext.QueryToListAsync<int>(
+                    "SELECT \"Id\" FROM \"AskJoobyRun\" WHERE \"CreatedUser\" = @m ORDER BY \"Id\"",
+                    new DataParameter("m", marker)))
                 .Should().Equal([parent, liveChild, recent],
                     "the old run with no children goes with its tool call, the old parent of a live child run stays so no foreign key is violated, and recent runs stay");
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" = @i", new DataParameter("i", plain))).Should().Be(0);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" = @i", new DataParameter("i", parent))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" = @i",
+                new DataParameter("i", plain))).Should().Be(0);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"AskJoobyToolCall\" WHERE \"AskJoobyRunId\" = @i",
+                new DataParameter("i", parent))).Should().Be(1);
 
-            async Task<int> RunAsync(DateTime created, int? parent)
+            return;
+
+            async Task<int> RunAsync(DateTime created, int? parentId)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 var id = (await dbContext.QueryToListAsync<int>(
-                    "INSERT INTO \"AskJoobyRun\" (\"CreatedUser\", \"CreatedDate\", \"ParentAskJoobyRunId\") VALUES (@m, @c, @p) RETURNING \"Id\"",
-                    new DataParameter("m", marker), new DataParameter("c", created), new DataParameter("p", parent))).Single();
+                        "INSERT INTO \"AskJoobyRun\" (\"CreatedUser\", \"CreatedDate\", \"ParentAskJoobyRunId\") VALUES (@m, @c, @p) RETURNING \"Id\"",
+                        new DataParameter("m", marker), new DataParameter("c", created),
+                        new DataParameter("p", parentId)))
+                    .Single();
 
-                await ExecAsync(dbContext, "INSERT INTO \"AskJoobyToolCall\" (\"AskJoobyRunId\", \"CreatedDate\") VALUES (@i, @c)", new DataParameter("i", id), new DataParameter("c", created));
+                // ReSharper disable once AccessToDisposedClosure
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"AskJoobyToolCall\" (\"AskJoobyRunId\", \"CreatedDate\") VALUES (@i, @c)",
+                    new DataParameter("i", id), new DataParameter("c", created));
 
                 return id;
             }
@@ -364,8 +440,11 @@ namespace Jube.Test.Retention
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" IN (SELECT \"Id\" FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m)", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m", new DataParameter("m", marker));
+                await ExecAsync(db,
+                    "DELETE FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" IN (SELECT \"Id\" FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m)",
+                    new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m",
+                    new DataParameter("m", marker));
             });
 
             var oldJob = await JobAsync(old);
@@ -373,17 +452,29 @@ namespace Jube.Test.Retention
 
             await RunPurgeAsync(new Dictionary<string, string> { ["CaseKeyJournalJobRetentionDays"] = TenYears });
 
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i", new DataParameter("i", oldJob))).Should().Be(0);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i", new DataParameter("i", recentJob))).Should().Be(1);
-            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m", new DataParameter("m", marker))).Should().Be(2);
+            (await CountAsync(dbContext,
+                "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i",
+                new DataParameter("i", oldJob))).Should().Be(0);
+            (await CountAsync(dbContext,
+                "SELECT count(*) FROM \"CaseKeyJournalTagJobRow\" WHERE \"CaseKeyJournalTagJobId\" = @i",
+                new DataParameter("i", recentJob))).Should().Be(1);
+            (await CountAsync(dbContext, "SELECT count(*) FROM \"CaseKeyJournalTagJob\" WHERE \"RequestedUser\" = @m",
+                new DataParameter("m", marker))).Should().Be(2);
+
+            return;
 
             async Task<long> JobAsync(DateTime finished)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 var id = (await dbContext.QueryToListAsync<long>(
                     "INSERT INTO \"CaseKeyJournalTagJob\" (\"Guid\", \"CaseWorkflowGuid\", \"RequestedUser\", \"KindId\", \"StateId\", \"CaseKey\", \"KeyValue\", \"FromDate\", \"ToDate\", \"ActivationsOnly\", \"ResponseElevation\", \"Total\", \"Processed\", \"Changed\", \"Skipped\", \"Locked\", \"CancelRequested\", \"CreatedDate\", \"FinishedDate\") VALUES (@g, @w, @m, 1, 3, 'k', 'v', @f, @f, 0, 0, 1, 1, 1, 0, 0, 0, @f, @f) RETURNING \"Id\"",
-                    new DataParameter("g", Guid.NewGuid()), new DataParameter("w", workflow), new DataParameter("m", marker), new DataParameter("f", finished))).Single();
+                    new DataParameter("g", Guid.NewGuid()), new DataParameter("w", workflow),
+                    new DataParameter("m", marker), new DataParameter("f", finished))).Single();
 
-                await ExecAsync(dbContext, "INSERT INTO \"CaseKeyJournalTagJobRow\" (\"CaseKeyJournalTagJobId\", \"EntityAnalysisModelInstanceEntryGuid\", \"PreviousTagJson\") VALUES (@i, @g, '[]')", new DataParameter("i", id), new DataParameter("g", Guid.NewGuid()));
+                // ReSharper disable once AccessToDisposedClosure
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"CaseKeyJournalTagJobRow\" (\"CaseKeyJournalTagJobId\", \"EntityAnalysisModelInstanceEntryGuid\", \"PreviousTagJson\") VALUES (@i, @g, '[]')",
+                    new DataParameter("i", id), new DataParameter("g", Guid.NewGuid()));
 
                 return id;
             }
@@ -393,45 +484,65 @@ namespace Jube.Test.Retention
         public async Task TaskEmailAndTaskCompletionFollowTheProcessPeriodAndAnUnacknowledgedCompletionIsKeptAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var tenant = (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1")).Single();
+            var tenant =
+                (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1"))
+                .Single();
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"ProcessTaskEmail\" WHERE \"RecipientUser\" LIKE @m", new DataParameter("m", marker + "%"));
-                await ExecAsync(db, "DELETE FROM \"ProcessTaskCompletion\" WHERE \"CompletedUser\" LIKE @m", new DataParameter("m", marker + "%"));
+                await ExecAsync(db, "DELETE FROM \"ProcessTaskEmail\" WHERE \"RecipientUser\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
+                await ExecAsync(db, "DELETE FROM \"ProcessTaskCompletion\" WHERE \"CompletedUser\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
             });
 
             foreach (var (label, created) in new[] { ("old", old), ("future", future) })
             {
-                await ExecAsync(dbContext, "INSERT INTO \"ProcessTaskEmail\" (\"TenantRegistryId\", \"EngineTaskId\", \"RecipientUser\", \"KindId\", \"StatusId\", \"CreatedDate\") VALUES (@t, @e, @u, 1, 1, @c)",
-                    new DataParameter("t", tenant), new DataParameter("e", marker + label), new DataParameter("u", marker + label), new DataParameter("c", created));
-                await ExecAsync(dbContext, "INSERT INTO \"ProcessTaskCompletion\" (\"TenantRegistryId\", \"EngineTaskId\", \"ProcessInstanceId\", \"CompletedUser\", \"StartedDate\", \"AcknowledgedDate\") VALUES (@t, @e, 'engine', @u, @c, @c)",
-                    new DataParameter("t", tenant), new DataParameter("e", marker + label), new DataParameter("u", marker + label), new DataParameter("c", created));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"ProcessTaskEmail\" (\"TenantRegistryId\", \"EngineTaskId\", \"RecipientUser\", \"KindId\", \"StatusId\", \"CreatedDate\") VALUES (@t, @e, @u, 1, 1, @c)",
+                    new DataParameter("t", tenant), new DataParameter("e", marker + label),
+                    new DataParameter("u", marker + label), new DataParameter("c", created));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"ProcessTaskCompletion\" (\"TenantRegistryId\", \"EngineTaskId\", \"ProcessInstanceId\", \"CompletedUser\", \"StartedDate\", \"AcknowledgedDate\") VALUES (@t, @e, 'engine', @u, @c, @c)",
+                    new DataParameter("t", tenant), new DataParameter("e", marker + label),
+                    new DataParameter("u", marker + label), new DataParameter("c", created));
             }
 
-            await ExecAsync(dbContext, "INSERT INTO \"ProcessTaskCompletion\" (\"TenantRegistryId\", \"EngineTaskId\", \"ProcessInstanceId\", \"CompletedUser\", \"StartedDate\") VALUES (@t, @e, 'engine', @u, @c)",
-                new DataParameter("t", tenant), new DataParameter("e", marker + "open"), new DataParameter("u", marker + "open"), new DataParameter("c", old));
+            await ExecAsync(dbContext,
+                "INSERT INTO \"ProcessTaskCompletion\" (\"TenantRegistryId\", \"EngineTaskId\", \"ProcessInstanceId\", \"CompletedUser\", \"StartedDate\") VALUES (@t, @e, 'engine', @u, @c)",
+                new DataParameter("t", tenant), new DataParameter("e", marker + "open"),
+                new DataParameter("u", marker + "open"), new DataParameter("c", old));
 
             await RunPurgeAsync(new Dictionary<string, string> { ["ProcessRecordRetentionDays"] = TenYears });
 
-            (await dbContext.QueryToListAsync<string>("SELECT \"RecipientUser\" FROM \"ProcessTaskEmail\" WHERE \"RecipientUser\" LIKE @m", new DataParameter("m", marker + "%")))
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"RecipientUser\" FROM \"ProcessTaskEmail\" WHERE \"RecipientUser\" LIKE @m",
+                    new DataParameter("m", marker + "%")))
                 .Should().Equal(marker + "future");
-            (await dbContext.QueryToListAsync<string>("SELECT \"CompletedUser\" FROM \"ProcessTaskCompletion\" WHERE \"CompletedUser\" LIKE @m ORDER BY 1", new DataParameter("m", marker + "%")))
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"CompletedUser\" FROM \"ProcessTaskCompletion\" WHERE \"CompletedUser\" LIKE @m ORDER BY 1",
+                    new DataParameter("m", marker + "%")))
                 .Should().Equal(marker + "future", marker + "open");
         }
 
         [Fact]
-        public async Task RescreenHitsAndRunsAndDriftObservationsFollowTheOperationalPeriodAndKeepWhatTheNextPassNeedsAsync()
+        public async Task
+            RescreenHitsAndRunsAndDriftObservationsFollowTheOperationalPeriodAndKeepWhatTheNextPassNeedsAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var tenant = (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1")).Single();
+            var tenant =
+                (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1"))
+                .Single();
             const int upTo = 1_900_000_000;
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"SanctionRescreenHit\" WHERE \"ScreenedName\" LIKE @m", new DataParameter("m", marker + "%"));
-                await ExecAsync(db, "DELETE FROM \"SanctionRescreenRun\" WHERE \"UpToImportId\" BETWEEN @a AND @b", new DataParameter("a", upTo), new DataParameter("b", upTo + 10));
-                await ExecAsync(db, "DELETE FROM \"ModelDriftObservation\" WHERE \"ScoreName\" LIKE @m", new DataParameter("m", marker + "%"));
+                await ExecAsync(db, "DELETE FROM \"SanctionRescreenHit\" WHERE \"ScreenedName\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
+                await ExecAsync(db, "DELETE FROM \"SanctionRescreenRun\" WHERE \"UpToImportId\" BETWEEN @a AND @b",
+                    new DataParameter("a", upTo), new DataParameter("b", upTo + 10));
+                await ExecAsync(db, "DELETE FROM \"ModelDriftObservation\" WHERE \"ScoreName\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
             });
 
             var runs = new List<int>();
@@ -445,8 +556,10 @@ namespace Jube.Test.Retention
 
             foreach (var (label, created) in new[] { ("old", old), ("future", future) })
             {
-                await ExecAsync(dbContext, "INSERT INTO \"SanctionRescreenHit\" (\"RunId\", \"TenantRegistryId\", \"EntityAnalysisModelId\", \"ScreenedName\", \"NameKey\", \"SanctionEntryId\", \"SanctionEntrySourceId\", \"SanctionEntryReference\", \"ListedName\", \"Distance\", \"CreatedDate\") VALUES (@r, @t, 1, @n, @n, 1, 1, 'r', 'l', 0, @c)",
-                    new DataParameter("r", runs[0]), new DataParameter("t", tenant), new DataParameter("n", marker + label), new DataParameter("c", created));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"SanctionRescreenHit\" (\"RunId\", \"TenantRegistryId\", \"EntityAnalysisModelId\", \"ScreenedName\", \"NameKey\", \"SanctionEntryId\", \"SanctionEntrySourceId\", \"SanctionEntryReference\", \"ListedName\", \"Distance\", \"CreatedDate\") VALUES (@r, @t, 1, @n, @n, 1, 1, 'r', 'l', 0, @c)",
+                    new DataParameter("r", runs[0]), new DataParameter("t", tenant),
+                    new DataParameter("n", marker + label), new DataParameter("c", created));
             }
 
             foreach (var (name, observed) in new[]
@@ -454,17 +567,26 @@ namespace Jube.Test.Retention
                          ("series", old), ("series", old.AddDays(1)), ("recent", old), ("recent", future), ("lone", old)
                      })
             {
-                await ExecAsync(dbContext, "INSERT INTO \"ModelDriftObservation\" (\"TenantRegistryId\", \"EntityAnalysisModelId\", \"SourceId\", \"ScoreName\", \"ObservedDate\", \"BaselineCount\", \"CurrentCount\", \"Psi\", \"StatusId\") VALUES (@t, 1, 1, @n, @o, 1, 1, 0.1, 1)",
-                    new DataParameter("t", tenant), new DataParameter("n", marker + name), new DataParameter("o", observed));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"ModelDriftObservation\" (\"TenantRegistryId\", \"EntityAnalysisModelId\", \"SourceId\", \"ScoreName\", \"ObservedDate\", \"BaselineCount\", \"CurrentCount\", \"Psi\", \"StatusId\") VALUES (@t, 1, 1, @n, @o, 1, 1, 0.1, 1)",
+                    new DataParameter("t", tenant), new DataParameter("n", marker + name),
+                    new DataParameter("o", observed));
             }
 
             await RunPurgeAsync(new Dictionary<string, string> { ["OperationalLogRetentionDays"] = TenYears });
 
-            (await dbContext.QueryToListAsync<string>("SELECT \"ScreenedName\" FROM \"SanctionRescreenHit\" WHERE \"ScreenedName\" LIKE @m", new DataParameter("m", marker + "%")))
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"ScreenedName\" FROM \"SanctionRescreenHit\" WHERE \"ScreenedName\" LIKE @m",
+                    new DataParameter("m", marker + "%")))
                 .Should().Equal(marker + "future");
-            (await dbContext.QueryToListAsync<int>("SELECT \"UpToImportId\" FROM \"SanctionRescreenRun\" WHERE \"UpToImportId\" BETWEEN @a AND @b ORDER BY 1", new DataParameter("a", upTo), new DataParameter("b", upTo + 10)))
-                .Should().Equal([upTo + 2], "the run holding the highest watermark is never purged, whatever its age, since the next pass starts from it");
-            (await dbContext.QueryToListAsync<string>("SELECT \"ScoreName\" || ' ' || to_char(\"ObservedDate\", 'YYYY') FROM \"ModelDriftObservation\" WHERE \"ScoreName\" LIKE @m ORDER BY 1", new DataParameter("m", marker + "%")))
+            (await dbContext.QueryToListAsync<int>(
+                    "SELECT \"UpToImportId\" FROM \"SanctionRescreenRun\" WHERE \"UpToImportId\" BETWEEN @a AND @b ORDER BY 1",
+                    new DataParameter("a", upTo), new DataParameter("b", upTo + 10)))
+                .Should().Equal([upTo + 2],
+                    "the run holding the highest watermark is never purged, whatever its age, since the next pass starts from it");
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"ScoreName\" || ' ' || to_char(\"ObservedDate\", 'YYYY') FROM \"ModelDriftObservation\" WHERE \"ScoreName\" LIKE @m ORDER BY 1",
+                    new DataParameter("m", marker + "%")))
                 .Should().Equal([$"{marker}lone 1990", $"{marker}recent 2099", $"{marker}series 1990"],
                     "the newest observation of each score is kept however old, since the next pass compares against it, and every older one goes");
         }
@@ -477,13 +599,15 @@ namespace Jube.Test.Retention
             (string Table, string Column)[] expected =
             [
                 ("CachePayloadRemovalBatch", "CreatedDate"), ("CachePayloadLatestRemovalBatch", "CreatedDate"),
-                ("CacheTtlCounterEntryRemovalBatch", "CreatedDate"), ("HashCacheAssemblyInstanceJournal", "CreatedDate"),
+                ("CacheTtlCounterEntryRemovalBatch", "CreatedDate"),
+                ("HashCacheAssemblyInstanceJournal", "CreatedDate"),
                 ("LocalCacheInstanceKey", "CreatedDate"), ("LocalCacheInstanceLru", "CreatedDate"),
                 ("VisualisationRegistryDatasourceExecutionLog", "CreatedDate"),
                 ("EntityAnalysisModelSampleExecutionLog", "CreatedDate"),
                 ("EntityAnalysisModelSynchronisationError", "CreatedDate"), ("ProcessOutbox", "CreatedDate"),
                 ("ProcessEmission", "CreatedDate"), ("ProcessDecisionLog", "CreatedDate"), ("CaseEvent", "CreatedDate"),
-                ("ProcessInstance", "EndedDate"), ("ProcessStepLedger", "FinishedDate"), ("ProcessTaskEmail", "CreatedDate"),
+                ("ProcessInstance", "EndedDate"), ("ProcessStepLedger", "FinishedDate"),
+                ("ProcessTaskEmail", "CreatedDate"),
                 ("ProcessTaskCompletion", "AcknowledgedDate"), ("SanctionRescreenRun", "StartDate"),
                 ("SanctionRescreenHit", "CreatedDate"), ("ModelDriftObservation", "ObservedDate"),
                 ("CaseStatusTransition", "ExitedDate"), ("CaseChecklistEvent", "CreatedDate"),
@@ -496,7 +620,8 @@ namespace Jube.Test.Retention
                 ("GraphEdge", "FromNodeId"), ("GraphEdge", "ToNodeId"), ("ProcessInstance", "DefinitionVersionId"),
                 ("ArchiveKeyVersion", "ArchiveKeyId"), ("ArchiveTagVersion", "ArchiveTagId"),
                 ("ArchiveVersion", "EntityAnalysisModelId"), ("CaseFile", "CaseId"),
-                ("AskJoobyTurnCommand", "AskJoobyRunId"), ("ExhaustiveSearchInstanceTrialInstanceVariable", "ExhaustiveSearchInstanceTrialInstanceId"),
+                ("AskJoobyTurnCommand", "AskJoobyRunId"),
+                ("ExhaustiveSearchInstanceTrialInstanceVariable", "ExhaustiveSearchInstanceTrialInstanceId"),
                 ("ExhaustiveSearchInstanceVariableMultiCollinearity", "TestExhaustiveSearchInstanceVariableId"),
                 ("ExhaustiveSearchInstanceVariable", "ExhaustiveSearchInstanceId"), ("EntityAnalysisModel", "ImportId"),
                 ("RoleRegistryPermission", "ImportId"), ("VisualisationRegistryDatasource", "ImportId")
@@ -521,7 +646,9 @@ namespace Jube.Test.Retention
             var unindexed = await dbContext.QueryToListAsync<string>(
                 "SELECT c.conrelid::regclass::text || '.' || a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace AND array_length(c.conkey, 1) = 1 AND (c.conrelid::regclass::text IN ('\"GraphEdge\"', '\"ProcessInstance\"', '\"ArchiveKeyVersion\"', '\"ArchiveTagVersion\"', '\"ArchiveVersion\"', '\"CaseFile\"', '\"AskJoobyTurnCommand\"') OR c.conrelid::regclass::text LIKE '\"ExhaustiveSearch%' OR c.confrelid::regclass::text = '\"Import\"') AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indisvalid AND i.indpred IS NULL AND i.indkey[0] = c.conkey[1])");
 
-            unindexed.Should().BeEmpty("every foreign key the migration set out to index, including every ImportId and ExhaustiveSearch column, must lead a valid, non partial index");
+            unindexed.Should()
+                .BeEmpty(
+                    "every foreign key the migration set out to index, including every ImportId and ExhaustiveSearch column, must lead a valid, non partial index");
         }
 
         private static readonly string[] classTwoTables =
@@ -529,23 +656,33 @@ namespace Jube.Test.Retention
 
         private async Task SeedAuditRowsAsync(DbContext dbContext)
         {
-            var tenant = (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1")).Single();
+            var tenant =
+                (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1"))
+                .Single();
 
             cleanups.Add(async db =>
             {
-                await ExecAsync(db, "DELETE FROM \"UserLogin\" WHERE \"CreatedUser\" LIKE @m", new DataParameter("m", marker + "%"));
-                await ExecAsync(db, "DELETE FROM \"UserNotification\" WHERE \"DedupeKey\" = @m", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"ProcessEmission\" WHERE \"BusinessKey\" = @m", new DataParameter("m", marker));
-                await ExecAsync(db, "DELETE FROM \"ActivationWatcher\" WHERE \"Key\" = @m", new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"UserLogin\" WHERE \"CreatedUser\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
+                await ExecAsync(db, "DELETE FROM \"UserNotification\" WHERE \"DedupeKey\" = @m",
+                    new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"ProcessEmission\" WHERE \"BusinessKey\" = @m",
+                    new DataParameter("m", marker));
+                await ExecAsync(db, "DELETE FROM \"ActivationWatcher\" WHERE \"Key\" = @m",
+                    new DataParameter("m", marker));
             });
 
-            await ExecAsync(dbContext, "INSERT INTO \"UserLogin\" (\"CreatedUser\", \"CreatedDate\") VALUES (@m, @o), (@f, @fu)",
-                new DataParameter("m", marker), new DataParameter("o", old), new DataParameter("f", marker + "future"), new DataParameter("fu", future));
+            await ExecAsync(dbContext,
+                "INSERT INTO \"UserLogin\" (\"CreatedUser\", \"CreatedDate\") VALUES (@m, @o), (@f, @fu)",
+                new DataParameter("m", marker), new DataParameter("o", old), new DataParameter("f", marker + "future"),
+                new DataParameter("fu", future));
 
-            await ExecAsync(dbContext, "INSERT INTO \"ProcessEmission\" (\"EventKindId\", \"StatusId\", \"BusinessKey\", \"EventJson\", \"CreatedDate\") VALUES (1, 1, @m, '{}'::jsonb, @o)",
+            await ExecAsync(dbContext,
+                "INSERT INTO \"ProcessEmission\" (\"EventKindId\", \"StatusId\", \"BusinessKey\", \"EventJson\", \"CreatedDate\") VALUES (1, 1, @m, '{}'::jsonb, @o)",
                 new DataParameter("m", marker), new DataParameter("o", old));
 
-            await ExecAsync(dbContext, "INSERT INTO \"ActivationWatcher\" (\"Key\", \"KeyValue\", \"ActivationRuleSummary\", \"ResponseElevationContent\", \"BackColor\", \"ForeColor\", \"CreatedDate\") VALUES (@m, 'v', 's', 'c', 'b', 'f', @o)",
+            await ExecAsync(dbContext,
+                "INSERT INTO \"ActivationWatcher\" (\"Key\", \"KeyValue\", \"ActivationRuleSummary\", \"ResponseElevationContent\", \"BackColor\", \"ForeColor\", \"CreatedDate\") VALUES (@m, 'v', 's', 'c', 'b', 'f', @o)",
                 new DataParameter("m", marker), new DataParameter("o", old));
 
             foreach (var (user, created, resolved) in new[]
@@ -555,7 +692,8 @@ namespace Jube.Test.Retention
             {
                 await ExecAsync(dbContext,
                     "INSERT INTO \"UserNotification\" (\"Guid\", \"TenantRegistryId\", \"RecipientUser\", \"KindId\", \"PriorityId\", \"DedupeKey\", \"CreatedDate\", \"ResolvedDate\") VALUES (@g, @t, @u, 1, 1, @m, @c, @r)",
-                    new DataParameter("g", Guid.NewGuid()), new DataParameter("t", tenant), new DataParameter("u", user),
+                    new DataParameter("g", Guid.NewGuid()), new DataParameter("t", tenant),
+                    new DataParameter("u", user),
                     new DataParameter("m", marker), new DataParameter("c", created),
                     new DataParameter("r", resolved ? created : null, LinqToDB.DataType.DateTime2));
             }

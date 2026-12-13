@@ -26,20 +26,18 @@ namespace Jube.Analytics
 
             if (strategy == ImputationStrategy.Constant)
             {
-                if (!Numerics.IsFinite(constant))
-                {
-                    throw new ArgumentException("The constant must be finite.");
-                }
-
-                return new Imputer(strategy, constant, addMissingIndicator);
+                return Numerics.IsFinite(constant)
+                    ? new Imputer(strategy, constant, addMissingIndicator)
+                    : throw new ArgumentException("The constant must be finite.");
             }
 
             var finite = Preprocessing.FiniteOrThrow(values);
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             var fill = strategy switch
             {
                 ImputationStrategy.Mean => finite.Average(),
-                ImputationStrategy.Median => Numerics.Median(finite.OrderBy(v => v).ToArray()),
+                ImputationStrategy.Median => Numerics.Median([.. finite.OrderBy(v => v)]),
                 ImputationStrategy.Mode => finite.GroupBy(v => v).OrderByDescending(g => g.Count())
                     .ThenBy(g => g.Key).First().Key,
                 _ => throw new ArgumentOutOfRangeException(nameof(strategy))
@@ -62,14 +60,14 @@ namespace Jube.Analytics
         {
             ArgumentNullException.ThrowIfNull(values);
 
-            return values.Select(Transform).ToArray();
+            return [.. values.Select(Transform)];
         }
 
         public double[] MissingIndicator(double[] values)
         {
             ArgumentNullException.ThrowIfNull(values);
 
-            return values.Select(v => IsMissing(v) ? 1d : 0d).ToArray();
+            return [.. values.Select(v => IsMissing(v) ? 1d : 0d)];
         }
     }
 }

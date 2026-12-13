@@ -66,7 +66,8 @@ namespace Jube.Service.Process.Library
 
         public LibraryDiagram ProcessProperty(string name, string value)
         {
-            processProperties.Append($"<camunda:property name=\"{name}\" value=\"{System.Security.SecurityElement.Escape(value)}\"/>");
+            processProperties.Append(
+                $"<camunda:property name=\"{name}\" value=\"{System.Security.SecurityElement.Escape(value)}\"/>");
 
             return this;
         }
@@ -149,7 +150,8 @@ namespace Jube.Service.Process.Library
                     : string.Empty;
 
                 xml.Append($"<bpmndi:BPMNShape id=\"{node.Id}-shape\" bpmnElement=\"{node.Id}\"{marker}>");
-                xml.Append($"<dc:Bounds x=\"{s.X}\" y=\"{s.Y}\" width=\"{s.W}\" height=\"{s.H}\"/></bpmndi:BPMNShape>\n");
+                xml.Append(
+                    $"<dc:Bounds x=\"{s.X}\" y=\"{s.Y}\" width=\"{s.W}\" height=\"{s.H}\"/></bpmndi:BPMNShape>\n");
             }
 
             foreach (var flow in flows)
@@ -201,10 +203,12 @@ namespace Jube.Service.Process.Library
                 return node.ElementXml;
             }
 
-            var documentation = $"<bpmn:documentation>{System.Security.SecurityElement.Escape(note)}</bpmn:documentation>";
+            var documentation =
+                $"<bpmn:documentation>{System.Security.SecurityElement.Escape(note)}</bpmn:documentation>";
             var trimmed = node.ElementXml.TrimEnd();
 
-            if (trimmed.EndsWith("/>", StringComparison.Ordinal) && !trimmed.Contains("</bpmn:", StringComparison.Ordinal))
+            if (trimmed.EndsWith("/>", StringComparison.Ordinal) &&
+                !trimmed.Contains("</bpmn:", StringComparison.Ordinal))
             {
                 var open = trimmed[..^2];
                 var name = open[1..].Split(' ', 2)[0];
@@ -226,7 +230,8 @@ namespace Jube.Service.Process.Library
                 return authored;
             }
 
-            if (node.Kind == "boundaryEvent" && node.ElementXml.Contains("<bpmn:errorEventDefinition", StringComparison.Ordinal))
+            if (node.Kind == "boundaryEvent" &&
+                node.ElementXml.Contains("<bpmn:errorEventDefinition", StringComparison.Ordinal))
             {
                 return ProcessLibraryNotes.StepFailed;
             }
@@ -240,7 +245,7 @@ namespace Jube.Service.Process.Library
 
             var line = purpose.Split('\n').FirstOrDefault(l => l.StartsWith(label, StringComparison.Ordinal));
 
-            return line?[label.Length..].Trim();
+            return line?.Remove(0, label.Length).Trim();
         }
 
         private static string Point(int x, int y)

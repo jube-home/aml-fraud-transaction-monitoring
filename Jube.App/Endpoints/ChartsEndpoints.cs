@@ -86,7 +86,8 @@ namespace Jube.App.Endpoints
 
             group.MapGet("LearningCurve/{id:int}", LearningCurveAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveService.RequiredPermissions)
+                .RequirePermission(
+                    ExhaustiveSearchInstancePromotedTrialInstanceLearningCurveService.RequiredPermissions)
                 .WithName("ExhaustiveChartLearningCurveGet");
             group.MapGet("Roc/{id:int}", RocAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
@@ -94,15 +95,18 @@ namespace Jube.App.Endpoints
                 .WithName("ExhaustiveChartRocGet");
             group.MapGet("PredictedActual/{id:int}", PredictedActualAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChartPredictedActualGet");
             group.MapGet("CalibrationComparison/{id:int}", CalibrationComparisonAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChartCalibrationComparisonGet");
             group.MapGet("ErrorHistogram/{id:int}", ErrorHistogramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceErrorHistogramService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChartErrorHistogramGet");
             group.MapGet("Confusion/{id:int}", ConfusionAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
@@ -110,7 +114,8 @@ namespace Jube.App.Endpoints
                 .WithName("ExhaustiveChartConfusionGet");
             group.MapGet("Sensitivity/{id:int}", SensitivityAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChartSensitivityGet");
             group.MapGet("Topology/{id:int}", TopologyAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
@@ -131,12 +136,14 @@ namespace Jube.App.Endpoints
             group.MapGet("PrescriptionHistogram/{id:int}/{promotedTrialInstanceVariableId:int}",
                     PrescriptionHistogramAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChartPrescriptionHistogramGet");
             group.MapGet("PrescriptionSummary/{id:int}/{promotedTrialInstanceVariableId:int}",
                     PrescriptionSummaryAsync)
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChartPrescriptionSummaryGet");
 
             group.MapGet("Narrative/{id:int}", NarrativeAsync)
@@ -235,15 +242,17 @@ namespace Jube.App.Endpoints
 
         private static int[] PayloadStatisticsPermissions()
         {
-            return typeof(GridEndpointAttribute).Assembly.GetTypes()
-                .Select(type => type.GetCustomAttribute<GridEndpointAttribute>())
-                .OfType<GridEndpointAttribute>()
-                .Select(endpoint => GridModelAccess.Resolve(endpoint.Area))
-                .Where(access => !access.LandlordOnly)
-                .SelectMany(access => access.Permissions)
-                .Distinct()
-                .Order()
-                .ToArray();
+            return
+            [
+                .. typeof(GridEndpointAttribute).Assembly.GetTypes()
+                    .Select(type => type.GetCustomAttribute<GridEndpointAttribute>())
+                    .Where(endpoint => endpoint != null)
+                    .Select(endpoint => GridModelAccess.Resolve(endpoint.Area))
+                    .Where(access => !access.LandlordOnly)
+                    .SelectMany(access => access.Permissions)
+                    .Distinct()
+                    .Order()
+            ];
         }
 
         private static void MapBacktest(IEndpointRouteBuilder endpoints)
@@ -550,7 +559,8 @@ namespace Jube.App.Endpoints
                             variableId, variableName,
                             httpContext, log, dynamicEnvironment, stringLocalizerFactory, serviceChangeBus, token))
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
-                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService.RequiredPermissions)
+                .RequirePermission(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualService
+                    .RequiredPermissions)
                 .WithName("ExhaustiveChart" + name + "Get");
         }
 
@@ -595,9 +605,10 @@ namespace Jube.App.Endpoints
         {
             return RunStatisticsAsync("VariableClasses/" + id + "/" + variableId, httpContext, log,
                 dynamicEnvironment,
-                async dbContext => ChartResponse.Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
-                        httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
-                    .GetVariableClassesSvgAsync(id, variableId, counts == true, large == true, token)));
+                async dbContext => ChartResponse.Svg(httpContext,
+                    await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
+                            httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
+                        .GetVariableClassesSvgAsync(id, variableId, counts == true, large == true, token)));
         }
 
         private static Task<IResult> MonteCarloAsync(int id, int variableId, bool? counts, bool? large,
@@ -606,9 +617,10 @@ namespace Jube.App.Endpoints
             CancellationToken token)
         {
             return RunStatisticsAsync("MonteCarlo/" + id + "/" + variableId, httpContext, log, dynamicEnvironment,
-                async dbContext => ChartResponse.Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
-                        httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
-                    .GetMonteCarloSvgAsync(id, variableId, counts == true, large == true, token)));
+                async dbContext => ChartResponse.Svg(httpContext,
+                    await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
+                            httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
+                        .GetMonteCarloSvgAsync(id, variableId, counts == true, large == true, token)));
         }
 
         private static Task<IResult> MonteCarloSummaryAsync(int id, int variableId, bool? large,
@@ -618,9 +630,10 @@ namespace Jube.App.Endpoints
         {
             return RunStatisticsAsync("MonteCarloSummary/" + id + "/" + variableId, httpContext, log,
                 dynamicEnvironment,
-                async dbContext => ChartResponse.Svg(httpContext, await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
-                        httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
-                    .GetMonteCarloSummarySvgAsync(id, variableId, large == true, token)));
+                async dbContext => ChartResponse.Svg(httpContext,
+                    await (await ExhaustiveStatisticsChartService.CreateAsync(dbContext,
+                            httpContext.User.Identity?.Name, log, stringLocalizerFactory, serviceChangeBus, token))
+                        .GetMonteCarloSummarySvgAsync(id, variableId, large == true, token)));
         }
 
         private static Task<IResult> GridAsync(int id, string view, bool? counts, HttpContext httpContext,

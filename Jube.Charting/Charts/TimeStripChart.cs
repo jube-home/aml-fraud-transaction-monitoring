@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Globalization;
 using Jube.Charting.Charts.Models;
 using Jube.Charting.Core;
@@ -45,52 +46,48 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var bins = s.Bins;
-            ChartLimits.Points(bins.Count);
+            ChartLimits.Points(Spec.Bins.Count);
 
-            foreach (var bin in bins)
+            if (Spec.Bins.Any(b => b.To <= b.From || b.Count < 0))
             {
-                if (bin.To <= bin.From || bin.Count < 0)
-                {
-                    throw new ChartSpecificationException(
-                        "Time strip bins need an end after the start and a non-negative count.");
-                }
+                throw new ChartSpecificationException(
+                    "Time strip bins need an end after the start and a non-negative count.");
             }
 
-            var total = bins.Sum(b => (long)b.Count);
+            var total = Spec.Bins.Sum(b => (long)b.Count);
 
-            var summary = bins.Count == 0
+            var summary = Spec.Bins.Count == 0
                 ? "Time strip with no events."
-                : "Time strip of " + total.ToString(CultureInfo.InvariantCulture) + " " + s.Name.ToLowerInvariant() +
-                  " in " + bins.Count + " bins from " + Stamp(bins.Min(b => b.From)) + " to " +
-                  Stamp(bins.Max(b => b.To)) + ".";
+                : "Time strip of " + total.ToString(CultureInfo.InvariantCulture) + " " + Spec.Name.ToLowerInvariant() +
+                  " in " + Spec.Bins.Count + " bins from " + Stamp(Spec.Bins.Min(b => b.From)) + " to " +
+                  Stamp(Spec.Bins.Max(b => b.To)) + ".";
 
-            var options = s.Options with { Legend = LegendPosition.None };
+            var options = Spec.Options with { Legend = LegendPosition.None };
             var canvas = new ChartCanvas(options, id, summary, [], 1, []);
-            canvas.LimitInteractive(bins.Count);
+            canvas.LimitInteractive(Spec.Bins.Count);
             var top = canvas.Frame(0, 0).Top;
-            var plot = new Rect(ChartCanvas.Pad, top, canvas.Width - ChartCanvas.Pad, Math.Max(top + 8, canvas.Height - 20));
+            var plot = new Rect(ChartCanvas.Pad, top, canvas.Width - ChartCanvas.Pad,
+                Math.Max(top + 8, canvas.Height - 20));
             canvas.SetPlot(plot);
             canvas.Begin();
 
-            if (bins.Count == 0)
+            if (Spec.Bins.Count == 0)
             {
                 canvas.Baseline(plot.Bottom);
 
                 return canvas.End();
             }
 
-            var start = bins.Min(b => b.From);
-            var end = bins.Max(b => b.To);
+            var start = Spec.Bins.Min(b => b.From);
+            var end = Spec.Bins.Max(b => b.To);
             var span = end - start;
             var scale = new LinearScale(0, Math.Max(span.TotalSeconds, 1), plot.Left, plot.Right);
-            var max = Math.Max(bins.Max(b => b.Count), 1);
+            var max = Math.Max(Spec.Bins.Max(b => b.Count), 1);
             canvas.OpenSeries(0);
 
-            for (var i = 0; i < bins.Count; i++)
+            for (var i = 0; i < Spec.Bins.Count; i++)
             {
-                var bin = bins[i];
+                var bin = Spec.Bins[i];
                 var x0 = scale.Map((bin.From - start).TotalSeconds);
                 var x1 = scale.Map((bin.To - start).TotalSeconds);
                 var height = bin.Count == 0 ? 0 : Math.Max(1.5, plot.Height * bin.Count / max);
@@ -98,7 +95,7 @@ namespace Jube.Charting.Charts
                 var rows = new List<TipRow>
                 {
                     new(Stamp(bin.From) + " to " + Stamp(bin.To), true),
-                    new(s.Name + ": " + bin.Count.ToString(CultureInfo.InvariantCulture), false, 0)
+                    new(Spec.Name + ": " + bin.Count.ToString(CultureInfo.InvariantCulture), false, 0)
                 };
 
                 canvas.OpenMark(0, string.Join(", ", rows.Select(r => r.Text)), null, null,

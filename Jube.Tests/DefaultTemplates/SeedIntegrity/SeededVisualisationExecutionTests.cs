@@ -124,11 +124,9 @@ public sealed class SeededVisualisationExecutionTests(DatabaseFixture fx) : IAsy
             var labels = snapshot!.Series.Where(s => s.VisualisationRegistryDatasourceId == row.Id && s.DataTypeId == 1)
                 .Select(s => s.Name).ToList();
 
-            foreach (var label in labels.Where(l => rows.Any(r => r.TryGetValue(l, out var v) && v is null or DBNull &&
-                                                                  l.EndsWith("Key", StringComparison.Ordinal))))
-            {
-                offenders.Add(display + " / " + label);
-            }
+            offenders.AddRange(labels.Where(l => rows.Any(r => r.TryGetValue(l, out var v) && v is null or DBNull &&
+                                                               l.EndsWith("Key", StringComparison.Ordinal)))
+                .Select(label => display + " / " + label));
         }
 
         offenders.Should().BeEmpty();

@@ -122,10 +122,8 @@ namespace Jube.Service.AskJoobyCharting
                 {
                     var chart = Chart.Line().Categories(categories);
 
-                    foreach (var column in valueColumns)
-                    {
-                        chart = chart.Series(column, Numbers(table, column));
-                    }
+                    chart = valueColumns.Aggregate(chart,
+                        (current, column) => current.Series(column, Numbers(table, column)));
 
                     return Finish(chart.Size(Width, Height), specification, categoryColumn, valueColumns);
                 }
@@ -134,10 +132,8 @@ namespace Jube.Service.AskJoobyCharting
                 {
                     var chart = Chart.Area().Categories(categories);
 
-                    foreach (var column in valueColumns)
-                    {
-                        chart = chart.Series(column, Numbers(table, column));
-                    }
+                    chart = valueColumns.Aggregate(chart,
+                        (current, column) => current.Series(column, Numbers(table, column)));
 
                     return Finish(chart.Size(Width, Height), specification, categoryColumn, valueColumns);
                 }
@@ -148,10 +144,8 @@ namespace Jube.Service.AskJoobyCharting
                         ? Chart.Bar().Categories(categories)
                         : Chart.Column().Categories(categories);
 
-                    foreach (var column in valueColumns)
-                    {
-                        chart = chart.Series(column, Numbers(table, column));
-                    }
+                    chart = valueColumns.Aggregate(chart,
+                        (current, column) => current.Series(column, Numbers(table, column)));
 
                     return Finish(chart.Size(Width, Height), specification, categoryColumn, valueColumns);
                 }
@@ -178,10 +172,8 @@ namespace Jube.Service.AskJoobyCharting
             var xs = Numbers(table, xColumn);
             var chart = Chart.Scatter().Size(Width, Height);
 
-            foreach (var column in valueColumns)
-            {
-                chart = chart.Series(column, xs, Numbers(table, column));
-            }
+            chart = valueColumns.Aggregate(chart,
+                (current, column) => current.Series(column, xs, Numbers(table, column)));
 
             return Finish(chart, specification, xColumn, valueColumns);
         }
@@ -191,10 +183,8 @@ namespace Jube.Service.AskJoobyCharting
         {
             var chart = Chart.Histogram();
 
-            foreach (var column in valueColumns)
-            {
-                chart = chart.Values(column, Numbers(table, column));
-            }
+            chart = valueColumns.Aggregate(chart,
+                (current, column) => current.Values(column, Numbers(table, column)));
 
             if (specification.Bins is > 0)
             {
@@ -254,22 +244,23 @@ namespace Jube.Service.AskJoobyCharting
 
                 if (named.Count > 0)
                 {
-                    used = named.Distinct(StringComparer.Ordinal).ToList();
+                    used = [.. named.Distinct(StringComparer.Ordinal)];
                 }
             }
 
             var frame = new DatasourceFrame(
-                used.Select((name, i) => new DatasourceColumn(name, i + 1, TypeName(table, name),
-                    TypeOf(table, name))).ToList(),
-                table.Rows.Select(row => used.Select(name => row.TryGetValue(name, out var value) ? value : null)
-                    .ToArray()).ToList());
+                [
+                    .. used.Select((name, i) => new DatasourceColumn(name, i + 1, TypeName(table, name),
+                        TypeOf(table, name)))
+                ],
+                [.. table.Rows.Select(row => used.Select(name => row.GetValueOrDefault(name)).ToArray())]);
 
             return DatasourceChartRenderer.Render(kind, frame, overrides,
                 new DatasourceChartPresentation(ChartStyleMode.Inline, ThemeMode.Light, Width, Height,
                     specification.Title, null, false));
         }
 
-        private static IReadOnlyDictionary<DatasourceChartRole, IReadOnlyList<string>> ParseRoles(CachedTable table,
+        private static Dictionary<DatasourceChartRole, IReadOnlyList<string>> ParseRoles(CachedTable table,
             IReadOnlyDictionary<string, IReadOnlyList<string>> roles)
         {
             var parsed = new Dictionary<DatasourceChartRole, IReadOnlyList<string>>();
@@ -284,7 +275,7 @@ namespace Jube.Service.AskJoobyCharting
                         + string.Join(", ", Enum.GetNames<DatasourceChartRole>()) + ".");
                 }
 
-                parsed[role] = columns.Select(c => ResolveColumn(table, c, "roles")).ToList();
+                parsed[role] = [.. columns.Select(c => ResolveColumn(table, c, "roles"))];
             }
 
             return parsed;
@@ -337,7 +328,7 @@ namespace Jube.Service.AskJoobyCharting
             return match.Name;
         }
 
-        private static IReadOnlyList<double> Numbers(CachedTable table, string column)
+        private static List<double> Numbers(CachedTable table, string column)
         {
             var values = new List<double>(table.Rows.Count);
             var unusable = 0;
@@ -367,7 +358,7 @@ namespace Jube.Service.AskJoobyCharting
 
         private static object? Value(IReadOnlyDictionary<string, object?> row, string column)
         {
-            return row.TryGetValue(column, out var value) ? value : null;
+            return row.GetValueOrDefault(column);
         }
 
         private static bool TryToDouble(object? value, out double number)

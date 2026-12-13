@@ -150,12 +150,14 @@ namespace Jube.Test.UploadScan
             using var cancel = new CancellationTokenSource();
             var scanner = new StubUploadScanner(async token =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await cancel.CancelAsync();
                 token.ThrowIfCancellationRequested();
 
                 return new UploadScanVerdict(UploadScanOutcome.Clean);
             });
 
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(() => Gate(scanner).RefusalAsync([1], token: cancel.Token))
                 .Should().ThrowAsync<OperationCanceledException>();
 
@@ -234,10 +236,10 @@ namespace Jube.Test.UploadScan
             recorded.OutcomeId.Should().Be((short)UploadScanOutcome.Unavailable);
             recorded.SizeBytes.Should().BeNull();
 
-            UploadScanProbe Probe(StubUploadScanner scanner, UploadScanSettings settings)
-            {
-                return new UploadScanProbe(() => settings, _ => scanner, writer, log, audit);
-            }
+            return;
+
+            UploadScanProbe Probe(StubUploadScanner scanner, UploadScanSettings settings) =>
+                new(() => settings, _ => scanner, writer, log, audit);
         }
     }
 }

@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Engine.AdvancedAnalytics.Evidence;
@@ -89,7 +90,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsKernelRidgeRegressorTrainingExecutor(Db, TenantA, Permitted,
                 LogManager.GetLogger("Test"));
 
-            var executed = await executor.ExecuteAsync(pendingRun, arguments, default);
+            var executed = await executor.ExecuteAsync(pendingRun, arguments, CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Version.Should().NotBeNull();

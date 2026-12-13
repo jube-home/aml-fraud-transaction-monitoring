@@ -139,8 +139,8 @@ namespace Accord.Statistics.Models.Fields.Learning
         /// </summary>
         /// <value><c>true</c> if this instance has converged; otherwise, <c>false</c>.</value>
         public bool HasConverged =>
-            lbfgs.Status == BoundedBroydenFletcherGoldfarbShannoStatus.FunctionConvergence
-            || lbfgs.Status == BoundedBroydenFletcherGoldfarbShannoStatus.GradientConvergence;
+            lbfgs.Status is BoundedBroydenFletcherGoldfarbShannoStatus.FunctionConvergence
+                or BoundedBroydenFletcherGoldfarbShannoStatus.GradientConvergence;
 
         /// <summary>
         ///     Learns a model that can map the given inputs to the given outputs.
@@ -155,7 +155,7 @@ namespace Accord.Statistics.Models.Fields.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             if (Model == null)

@@ -42,7 +42,8 @@ namespace Jube.Test.Engine.Queues
             TimeSpan? deadLetterAfter = null, TagArchiveBacklog? backlog = null)
         {
             return new TagQueueWork(
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = connectionString }),
+                TestDynamicEnvironment.Create(
+                    new Dictionary<string, string> { ["ConnectionString"] = connectionString }),
                 queue, QueueProbe.DeadLetters(fx.ConnectionString),
                 backlog ?? QueueProbe.DrainedArchive(), TestLog.NoOp, deadLetterAfter,
                 TimeSpan.FromMilliseconds(50));
@@ -82,7 +83,8 @@ namespace Jube.Test.Engine.Queues
             await queue.EnqueueAsync(owner, NewTag(present, DateTime.UtcNow), CancellationToken.None);
 
             await QueueProbe.RunUntilAsync(queue, 1, Work(queue, fx.ConnectionString).ProcessAsync,
-                async () => await dbContext.ArchiveTag.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == present));
+                async () => await dbContext.ArchiveTag.AnyAsync(w =>
+                    w.EntityAnalysisModelInstanceEntryGuid == present));
 
             await QueueProbe.UntilAsync(async () => await queue.CountAsync(owner, CancellationToken.None) == 1);
             (await TestRespMessageQueues.TakeAllAsync(queue, owner)).Should().ContainSingle()
@@ -111,7 +113,7 @@ namespace Jube.Test.Engine.Queues
         {
             var owner = QueueProbe.NewOwner(true);
             var model = Guid.NewGuid();
-            var archiveOwner = new RespMessageQueueOwner(owner.TenantRegistryId, model);
+            var archiveOwner = owner with { EntityAnalysisModelGuid = model };
             var archive = TestRespMessageQueues.Archive(archiveOwner);
             var backlog = new TagArchiveBacklog(() => archive, () =>
             [

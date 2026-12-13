@@ -175,7 +175,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelIntegrity
             report.Checks.Single(c => c.Code == nameof(IntegrityCode.EngineCompileFailed)).EntityName.Should()
                 .Be("Broken");
 
-            report.Checks.Select(c => c.Severity == "Error" ? 0 : c.Severity == "Warning" ? 1 : 2).Should()
+            report.Checks.Select(c => c.Severity switch { "Error" => 0, "Warning" => 1, _ => 2 }).Should()
                 .BeInAscendingOrder();
 
             report.Errors.Should().Be(report.Checks.Count(c => c.Severity == "Error"));

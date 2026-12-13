@@ -68,7 +68,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 fps.Add(fp);
             }
 
-            return new ScoreSweep(thresholds.ToArray(), tps.ToArray(), fps.ToArray(), tp, fp);
+            return new ScoreSweep([.. thresholds], [.. tps], [.. fps], tp, fp);
         }
 
         public int FalseNegatives(int i)

@@ -28,14 +28,10 @@ namespace Jube.Data.Query.GetModelListsQuery
             var lists = new Dictionary<string, List<string>>();
             var valueRepository = new EntityAnalysisModelListValueRepository(dbContext, tenantRegistryId);
 
-            foreach (var list in await new EntityAnalysisModelListRepository(dbContext, tenantRegistryId)
+            foreach (var list in (await new EntityAnalysisModelListRepository(dbContext, tenantRegistryId)
                          .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                     .Where(list => list.Active == 1 && list.Name != null && !lists.ContainsKey(list.Name)))
             {
-                if (list.Active != 1 || list.Name == null || lists.ContainsKey(list.Name))
-                {
-                    continue;
-                }
-
                 var values = (await valueRepository
                         .GetByEntityAnalysisModelListIdOrderByIdAsync(list.Id, token: token).ConfigureAwait(false))
                     .Where(value => value.ListValue != null)

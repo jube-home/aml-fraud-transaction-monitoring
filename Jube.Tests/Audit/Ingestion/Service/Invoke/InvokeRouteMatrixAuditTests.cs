@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -120,7 +119,7 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
                 counters.HttpCounterExhaustive);
 
             var response = await fixture.Api.SendAsync(method, Route + string.Format(path, scaffold.ModelGuid),
-                scaffold.UserName, "{}"u8.ToArray(), "application/json");
+                scaffold.UserName, [.. "{}"u8], "application/json");
 
             response.Status.Should().Be(405);
             (counters.HttpCounterModel, counters.HttpCounterTag, counters.HttpCounterSanction,
@@ -143,7 +142,8 @@ namespace Jube.Test.Audit.Ingestion.Service.Invoke
             var counters = fixture.Engine.Engine.Context.Counters;
             var (model, modelAsync) = (counters.HttpCounterModel, counters.HttpCounterModelAsync);
 
-            var response = await fixture.Api.SendAsync("POST", $"{Route}EntityAnalysisModel/Callback/{scaffold.ModelGuid}",
+            var response = await fixture.Api.SendAsync("POST",
+                $"{Route}EntityAnalysisModel/Callback/{scaffold.ModelGuid}",
                 scaffold.UserName, Payloads.Example().ToBytes(), "application/json");
 
             response.Status.Should().Be(404);

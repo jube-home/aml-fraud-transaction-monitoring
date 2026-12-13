@@ -34,7 +34,6 @@ namespace Jube.Test.Schema.Recording
             new(20260921130000, RecordingStatus.Partial, RecordingLimitationKind.WithConnectionDelegate),
             new(20260928065900, RecordingStatus.None, RecordingLimitationKind.SchemaQuery),
             new(2026120212000000, RecordingStatus.Partial, RecordingLimitationKind.WithConnectionDelegate),
-            new(2026120212000050, RecordingStatus.None, RecordingLimitationKind.WithConnectionDelegate),
             new(2026120212000100, RecordingStatus.Partial, RecordingLimitationKind.WithConnectionDelegate),
             new(2026120212000200, RecordingStatus.Partial, RecordingLimitationKind.WithConnectionDelegate),
             new(2026120212000300, RecordingStatus.Partial, RecordingLimitationKind.WithConnectionDelegate)
@@ -52,11 +51,7 @@ namespace Jube.Test.Schema.Recording
             },
             {
                 2026120212000000,
-                "Names the model source of existing Case Workflow XPath rows from their free text path; data only."
-            },
-            {
-                2026120212000050,
-                "Stores the names that rule code and the response use as tokens, and the fields that name them, rewriting rows through TokenName.Escape and giving a name whose token another holds a duplicate suffix; renames the seeded gateway rule of the example model; data only, no schema change."
+                "Names the model source of existing Case Workflow XPath rows from their free text path; stores the names that rule code and the response use as tokens, and the fields that name them, rewriting rows through TokenName.Escape and giving a name whose token another holds a duplicate suffix; renames the seeded gateway rule of the example model; data only."
             },
             {
                 2026120212000100,
@@ -86,7 +81,8 @@ namespace Jube.Test.Schema.Recording
         [Fact]
         public void EveryMigrationThatRunsAConnectionDelegateIsDescribedWithItsSchemaEffect()
         {
-            var actual = fx.First.Where(m => m.Limitations.Any(l => l.Kind == RecordingLimitationKind.WithConnectionDelegate))
+            var actual = fx.First
+                .Where(m => m.Limitations.Any(l => l.Kind == RecordingLimitationKind.WithConnectionDelegate))
                 .Select(m => m.Version).ToList();
 
             actual.Should().BeEquivalentTo(connectionDelegateEffects.Keys);
@@ -130,7 +126,8 @@ namespace Jube.Test.Schema.Recording
         {
             var expected = fx.Assembly.GetTypes()
                 .Where(t => t.GetCustomAttributes(typeof(MigrationAttribute), false).Length > 0 &&
-                            t.GetConstructors().Any(c => c.GetParameters().Any(p => p.ParameterType.Name == "CacheService")))
+                            t.GetConstructors().Any(c =>
+                                c.GetParameters().Any(p => p.ParameterType.Name == "CacheService")))
                 .Select(t => ((MigrationAttribute)t.GetCustomAttributes(typeof(MigrationAttribute), false)[0]).Version)
                 .Where(v => !Jube.Schema.Recording.DataOnlyMigrations.Versions.Contains(v))
                 .OrderBy(v => v).ToList();

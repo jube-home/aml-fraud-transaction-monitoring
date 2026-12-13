@@ -30,7 +30,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelRole
             };
 
         public static List<EntityAnalysisModelRoleDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(EntityAnalysisModelRoleDto dto) => new()
         {

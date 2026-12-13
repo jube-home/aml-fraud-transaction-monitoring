@@ -86,7 +86,8 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
 
             var one = await service.GetAsync(builtIn);
             var two = await service.GetAsync(custom);
-            (one.StatusId, one.AgentDefinitionHash).Should().Be(((int)CaseAgentReplayStatus.Pending, CaseTriagePrompt.DefinitionHash(CaseTriagePrompt.Replay)));
+            (one.StatusId, one.AgentDefinitionHash).Should().Be(((int)CaseAgentReplayStatus.Pending,
+                CaseTriagePrompt.DefinitionHash(CaseTriagePrompt.Replay)));
             two.AgentDefinitionHash.Should().Be(CaseTriagePrompt.DefinitionHash("My prompt."));
             (await service.ListAsync()).Select(r => r.Guid).Should().Contain([builtIn, custom]);
         }
@@ -138,10 +139,14 @@ namespace Jube.Test.Service.Repository.CaseAgentReplay
 
             (comparison.CommonCases, comparison.SameRecommendation, comparison.FirstAgreed, comparison.SecondAgreed)
                 .Should().Be((2, 1, 1, 2));
-            (comparison.First!.MissedRisk, comparison.First.OverEscalation, comparison.First.Agreed).Should().Be((1, 1, 1));
+            (comparison.First!.MissedRisk, comparison.First.OverEscalation, comparison.First.Agreed).Should()
+                .Be((1, 1, 1));
+
+            return;
 
             async Task AddAsync(Guid replay, int caseId, short human, short? recommended)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await dbContext.InsertAsync(new CaseAgentReplayResult
                 {
                     ReplayGuid = replay, CaseId = caseId, HumanOutcomeId = human, RecommendedOutcomeId = recommended,

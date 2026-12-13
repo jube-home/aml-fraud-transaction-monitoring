@@ -54,6 +54,7 @@ namespace Jube.Test.Convention
 
         private static IEnumerable<string> Offenders(Regex pattern)
         {
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var path in SourceFiles())
             {
                 var text = File.ReadAllText(path);

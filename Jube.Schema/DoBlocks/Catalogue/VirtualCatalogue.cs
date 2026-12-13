@@ -93,12 +93,16 @@ namespace Jube.Schema.DoBlocks.Catalogue
                     [.. current.Descriptions.Select(d => new object?[] { d.Oid, PgClassOid, (long)d.SubId, d.Text })]),
                 ("information_schema", "tables") => new VirtualTable(name,
                     ["table_schema", "table_name", "table_type"],
-                    [.. current.Classes.Where(c => c.Kind is "r" or "p")
-                        .Select(c => new object?[] { c.Schema, c.Name, "BASE TABLE" })]),
+                    [
+                        .. current.Classes.Where(c => c.Kind is "r" or "p")
+                            .Select(c => new object?[] { c.Schema, c.Name, "BASE TABLE" })
+                    ]),
                 ("information_schema", "columns") => new VirtualTable(name,
                     ["table_schema", "table_name", "column_name", "ordinal_position", "is_nullable"],
-                    [.. current.Columns.Select(c => new object?[]
-                        { c.Schema, c.Table, c.Name, (long)c.Number, c.NotNull ? "NO" : "YES" })]),
+                    [
+                        .. current.Columns.Select(c => new object?[]
+                            { c.Schema, c.Table, c.Name, (long)c.Number, c.NotNull ? "NO" : "YES" })
+                    ]),
                 _ => throw new NotEvaluableException(
                     $"The catalogue relation {(schema == null ? string.Empty : schema + ".")}{name} is not part of the model")
             };
@@ -117,7 +121,13 @@ namespace Jube.Schema.DoBlocks.Catalogue
 
         private sealed record ConstraintRow(string Name, long RelationOid, string Type);
 
-        private sealed record IndexRow(long Oid, long RelationOid, string Schema, string Table, string Name, bool Unique,
+        private sealed record IndexRow(
+            long Oid,
+            long RelationOid,
+            string Schema,
+            string Table,
+            string Name,
+            bool Unique,
             string Definition);
 
         private sealed record DescriptionRow(long Oid, int SubId, string Text);
@@ -222,10 +232,8 @@ namespace Jube.Schema.DoBlocks.Catalogue
                         var expressions = 0;
                         var number = 1;
 
-                        foreach (var key in index.Keys)
+                        foreach (var name in index.Keys.Select(key => key.Column ?? ExpressionName(expressions++)))
                         {
-                            var name = key.Column ?? ExpressionName(expressions++);
-
                             model.Attributes.Add(new AttributeRow(currentIndexOid, name, number++));
                         }
 

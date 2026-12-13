@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using FluentValidation;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
@@ -35,7 +34,7 @@ namespace Jube.Service.Repository.EnvironmentSetting
         private readonly EnvironmentSettingRepository environmentSettings;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
-        private readonly IValidator<EnvironmentSettingOverrideRequestDto> requestValidator;
+        private readonly EnvironmentSettingOverrideRequestDtoValidator requestValidator;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;

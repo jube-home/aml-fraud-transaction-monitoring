@@ -109,8 +109,8 @@ namespace Jube.Test.ModelDiagrams
         [Fact]
         public void NormalEmissionsAreDescribedByTheirMeanAndDeviation()
         {
-            var json = "{\"transitions\":[[0.7,0.3],[0.4,0.6]],\"probabilities\":[0.6,0.4],\"emissions\":[" +
-                       "{\"mean\":0.0,\"standardDeviation\":1.0},{\"mean\":3.0,\"variance\":4.0}]}";
+            const string json = "{\"transitions\":[[0.7,0.3],[0.4,0.6]],\"probabilities\":[0.6,0.4],\"emissions\":[" +
+                                "{\"mean\":0.0,\"standardDeviation\":1.0},{\"mean\":3.0,\"variance\":4.0}]}";
 
             var spec = Graph(json);
 

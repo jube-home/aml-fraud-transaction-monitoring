@@ -31,7 +31,8 @@ namespace Jube.Service.Process.Tools
 
             var required = new HashSet<string>(StringComparer.Ordinal);
 
-            if (schema.TryGetProperty("required", out var requiredList) && requiredList.ValueKind == JsonValueKind.Array)
+            if (schema.TryGetProperty("required", out var requiredList) &&
+                requiredList.ValueKind == JsonValueKind.Array)
             {
                 foreach (var name in requiredList.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String))
                 {
@@ -70,16 +71,16 @@ namespace Jube.Service.Process.Tools
                 return type.GetString()!;
             }
 
-            if (type.ValueKind == JsonValueKind.Array)
+            if (type.ValueKind != JsonValueKind.Array)
             {
-                var named = type.EnumerateArray()
-                    .Where(e => e.ValueKind == JsonValueKind.String && e.GetString() != "null")
-                    .Select(e => e.GetString()!).FirstOrDefault();
-
-                return named ?? "object";
+                return "object";
             }
 
-            return "object";
+            var named = type.EnumerateArray()
+                .Where(e => e.ValueKind == JsonValueKind.String && e.GetString() != "null")
+                .Select(e => e.GetString()!).FirstOrDefault();
+
+            return named ?? "object";
         }
     }
 }

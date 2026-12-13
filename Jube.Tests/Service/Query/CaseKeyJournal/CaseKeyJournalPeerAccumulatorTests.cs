@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,9 +37,20 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var payload = new List<string>();
 
-            if (amount.HasValue) payload.Add($"\"Amount\":{amount.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
-            if (tier is not null) payload.Add($"\"Tier\":\"{tier}\"");
-            if (device is not null) payload.Add($"\"Device\":\"{device}\"");
+            if (amount.HasValue)
+            {
+                payload.Add($"\"Amount\":{amount.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+            }
+
+            if (tier is not null)
+            {
+                payload.Add($"\"Tier\":\"{tier}\"");
+            }
+
+            if (device is not null)
+            {
+                payload.Add($"\"Device\":\"{device}\"");
+            }
 
             var abstraction = volume.HasValue
                 ? $",\"abstraction\":{{\"Volume\":{volume.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}}}"

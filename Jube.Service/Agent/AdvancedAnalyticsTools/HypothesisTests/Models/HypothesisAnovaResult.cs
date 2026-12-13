@@ -28,10 +28,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models
         public double Alpha { get; set; }
         public bool RejectNull { get; set; }
         public double EtaSquared { get; set; }
-        public double[] GroupMeans { get; set; } = Array.Empty<double>();
-        public int[] GroupSizes { get; set; } = Array.Empty<int>();
-        public HypothesisAnovaRow[] Table { get; set; } = Array.Empty<HypothesisAnovaRow>();
-        public string[] Warnings { get; set; } = Array.Empty<string>();
+        public double[] GroupMeans { get; set; } = [];
+        public int[] GroupSizes { get; set; } = [];
+        public HypothesisAnovaRow[] Table { get; set; } = [];
+        public string[] Warnings { get; set; } = [];
         public string Interpretation { get; set; } = string.Empty;
     }
 }

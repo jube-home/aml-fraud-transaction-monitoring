@@ -24,7 +24,9 @@ namespace Jube.Test.Convention
     [Collection("SchemaRecording")]
     public sealed class MigrationSchemaNeutralityTests(SchemaRecordingFixture recording)
     {
-        private static readonly Regex schemaName = new(@"\bpublic\s*\.|'public'|""public""",
+        private static readonly Regex schemaName = new("""
+                                                       \bpublic\s*\.|'public'|"public"
+                                                       """,
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex extension = new(@"\bCREATE\s+EXTENSION\b[^;]*",

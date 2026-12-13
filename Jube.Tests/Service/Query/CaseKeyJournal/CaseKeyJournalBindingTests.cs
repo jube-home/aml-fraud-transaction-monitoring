@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -43,9 +42,11 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 return Results.Ok();
             }, new RequestDelegateFactoryOptions { ServiceProvider = services });
 
-            var context = new DefaultHttpContext { RequestServices = services };
-            context.Request.Method = "POST";
-            context.Request.ContentType = "application/json";
+            var context = new DefaultHttpContext
+            {
+                RequestServices = services,
+                Request = { Method = "POST", ContentType = "application/json" }
+            };
             var bytes = System.Text.Encoding.UTF8.GetBytes(json);
             context.Request.Body = new System.IO.MemoryStream(bytes);
             context.Request.ContentLength = bytes.Length;

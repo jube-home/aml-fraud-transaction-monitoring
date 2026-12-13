@@ -41,6 +41,7 @@ namespace Jube.CLI.RespMigration
         public async Task<byte[]?> DigestAsync(IDatabase database, RedisKey key, RedisType type,
             CancellationToken token)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             return type switch
             {
                 RedisType.String => await StringAsync(database, key, token).ConfigureAwait(false),

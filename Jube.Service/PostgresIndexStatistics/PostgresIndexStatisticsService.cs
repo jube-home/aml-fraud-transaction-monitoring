@@ -143,10 +143,10 @@ namespace Jube.Service.PostgresIndexStatistics
 
                 var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
                 {
-                    ["indexScans"] = dtos.Select(s => (double)s.IndexScans).ToArray(),
-                    ["indexTuplesRead"] = dtos.Select(s => (double)s.IndexTuplesRead).ToArray(),
-                    ["indexTuplesFetched"] = dtos.Select(s => (double)s.IndexTuplesFetched).ToArray(),
-                    ["indexSizeBytes"] = dtos.Select(s => (double)s.IndexSizeBytes).ToArray()
+                    ["indexScans"] = [.. dtos.Select(s => (double)s.IndexScans)],
+                    ["indexTuplesRead"] = [.. dtos.Select(s => (double)s.IndexTuplesRead)],
+                    ["indexTuplesFetched"] = [.. dtos.Select(s => (double)s.IndexTuplesFetched)],
+                    ["indexSizeBytes"] = [.. dtos.Select(s => (double)s.IndexSizeBytes)]
                 });
 
                 op.Rows(dtos.Count);
@@ -207,7 +207,7 @@ namespace Jube.Service.PostgresIndexStatistics
                 _ => dtos
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresIndexStatisticsDto> OrderBy<TKey>(

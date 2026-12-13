@@ -39,7 +39,7 @@ namespace Jube.Service.Charts
             var keys = graph.Nodes.Select(n => n.Key ?? string.Empty).Distinct().OrderBy(k => k, StringComparer.Ordinal)
                 .ToList();
             var seedKey = graph.Seed?.Key ?? keys.FirstOrDefault() ?? string.Empty;
-            builder.GroupOrder(keys.OrderBy(k => k == seedKey ? 0 : 1).ThenBy(k => k, StringComparer.Ordinal).ToArray());
+            builder.GroupOrder([.. keys.OrderBy(k => k == seedKey ? 0 : 1).ThenBy(k => k, StringComparer.Ordinal)]);
             var nodeIcons = NodeIcons(graph.Definitions);
             var edgeIcons = graph.Definitions.Where(d => GraphIcons.Exists(d.IconName))
                 .GroupBy(d => d.Guid).ToDictionary(g => g.Key, g => g.First().IconName);
@@ -57,7 +57,8 @@ namespace Jube.Service.Charts
 
                 if (node.Cases.Open > 0)
                 {
-                    badges.Add(new GraphBadge(GraphBadgeKind.OpenCase, node.Cases.Open.ToString(CultureInfo.InvariantCulture)));
+                    badges.Add(new GraphBadge(GraphBadgeKind.OpenCase,
+                        node.Cases.Open.ToString(CultureInfo.InvariantCulture)));
                 }
 
                 if (node.Hub)
@@ -88,8 +89,10 @@ namespace Jube.Service.Charts
                 }
 
                 var id = "c:" + combo.Id;
-                builder.Node(id, combo.Count.ToString(CultureInfo.InvariantCulture) + " " + combo.Key, GraphNodeShape.Stack,
-                    null, combo.Key, [new GraphBadge(GraphBadgeKind.Cluster, combo.Count.ToString(CultureInfo.InvariantCulture))],
+                builder.Node(id, combo.Count.ToString(CultureInfo.InvariantCulture) + " " + combo.Key,
+                    GraphNodeShape.Stack,
+                    null, combo.Key,
+                    [new GraphBadge(GraphBadgeKind.Cluster, combo.Count.ToString(CultureInfo.InvariantCulture))],
                     Text(strings, GraphResources.DetailCollapsed, "{0} nodes collapsed", combo.Count),
                     IconOf(combo.Key, nodeIcons));
                 builder.Edge(via, id, dashed: true);
@@ -113,7 +116,7 @@ namespace Jube.Service.Charts
                     Id = edge.Id.ToString(CultureInfo.InvariantCulture),
                     Weight = edge.Weight,
                     Label = edge.DefinitionName,
-                    Dashed = edge.KindId == 1 && edge.Specificity < 0.5,
+                    Dashed = edge is { KindId: 1, Specificity: < 0.5 },
                     First = edge.WindowFirst ?? edge.FirstSeen,
                     Last = edge.WindowLast ?? edge.LastSeen,
                     Directed = edge.KindId != 1,

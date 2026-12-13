@@ -19,6 +19,7 @@ using Jube.Data.Schema.Exceptions;
 using Jube.Data.Schema.Models;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.DataSchema
 {
     [Trait("Category", "Unit")]

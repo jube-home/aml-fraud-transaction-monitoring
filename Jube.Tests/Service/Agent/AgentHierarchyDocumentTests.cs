@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -45,7 +46,7 @@ namespace Jube.Test.Service.Agent
         public void EveryCataloguedToolIsOwnedByAnAgent()
         {
             var unowned = AgentDocuments.KnownTools.Select(t => t.Name)
-                .Except(AssignedTools().Select(t => t.Name)).OrderBy(n => n).ToList();
+                .Except(AssignedTools().Select(t => t.Name)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             unowned.Should().BeEmpty(
                 "every operation in ServiceToolCatalogue, plus the handful of known tool families "
@@ -57,7 +58,7 @@ namespace Jube.Test.Service.Agent
         public void NoAgentOwnsAToolThatTheCatalogueDoesNotCarry()
         {
             var phantom = AssignedTools().Select(t => t.Name)
-                .Except(AgentDocuments.KnownTools.Select(t => t.Name)).OrderBy(n => n).ToList();
+                .Except(AgentDocuments.KnownTools.Select(t => t.Name)).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             phantom.Should().BeEmpty(
                 "docs/AskJooby/AgentHierarchy/index.md grants tools that no longer exist in ServiceToolCatalogue "
@@ -73,7 +74,7 @@ namespace Jube.Test.Service.Agent
 
             var duplicated = AssignedTools().Where(t => mutating.Contains(t.Name))
                 .GroupBy(t => t.Name).Where(g => g.Count() > 1)
-                .Select(g => g.Key).OrderBy(n => n).ToList();
+                .Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             duplicated.Should().BeEmpty(
                 "a change with two owning agents makes routing ambiguous and splits the preservation "
@@ -87,7 +88,7 @@ namespace Jube.Test.Service.Agent
                 .Select(g => g.Key).Except(AgentDocuments.sharedAcrossAgentsByDesign).ToList();
 
             var wrong = shared.Where(name => AgentDocuments.KnownTools.Single(t => t.Name == name).Kind
-                                             != OperationKind.Read).OrderBy(n => n).ToList();
+                                             != OperationKind.Read).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             wrong.Should().BeEmpty(
                 "a read is shared because reading an object is how an agent learns what it is about to "
@@ -99,7 +100,7 @@ namespace Jube.Test.Service.Agent
         public void NoAgentHoldsMoreThanFifteenTools()
         {
             var oversized = AgentDocuments.Agents.Where(a => a.Tools.Count > MaximumToolsPerAgent)
-                .Select(a => $"{a.Slug} ({a.Tools.Count})").OrderBy(n => n).ToList();
+                .Select(a => $"{a.Slug} ({a.Tools.Count})").OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             oversized.Should().BeEmpty(
                 $"an agent over {MaximumToolsPerAgent} tools must be split: " + string.Join(", ", oversized));
@@ -109,7 +110,7 @@ namespace Jube.Test.Service.Agent
         public void EveryAgentSlugIsUniqueBecauseItIsTheAddress()
         {
             var duplicated = AgentDocuments.Agents.GroupBy(a => a.Slug).Where(g => g.Count() > 1)
-                .Select(g => g.Key).OrderBy(n => n).ToList();
+                .Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             duplicated.Should().BeEmpty("two agents cannot share one address: " + string.Join(", ", duplicated));
         }
@@ -123,8 +124,8 @@ namespace Jube.Test.Service.Agent
 
             var flagged = AssignedTools().Where(t => t.Flagged).Select(t => t.Name).ToHashSet();
 
-            var unflagged = mutating.Except(flagged).OrderBy(n => n).ToList();
-            var overflagged = flagged.Except(mutating).OrderBy(n => n).ToList();
+            var unflagged = mutating.Except(flagged).OrderBy(n => n, StringComparer.Ordinal).ToList();
+            var overflagged = flagged.Except(mutating).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             unflagged.Should().BeEmpty(
                 "a Write or Delete operation must carry the confirmation flag: " + string.Join(", ", unflagged));
@@ -138,7 +139,7 @@ namespace Jube.Test.Service.Agent
             var uncited = AgentDocuments.ToolBulletsWithFullText(File.ReadAllLines(AgentDocuments.HierarchyPath))
                 .Where(e => !e.FullText.Contains("permissions from `"))
                 .Select(e => e.Tool)
-                .OrderBy(n => n).ToList();
+                .OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             uncited.Should().BeEmpty(
                 "a permission that is retyped rather than sourced from the owning service will drift: "

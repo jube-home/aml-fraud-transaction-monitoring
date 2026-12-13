@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Engine.Exhaustive;
@@ -137,6 +138,7 @@ namespace Jube.Test.Exhaustive
 
             d1.Select(r => r[0]).Should().Equal(d2.Select(r => r[0]));
             o1.Should().Equal(o2);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             o1.Count(o => o == 1).Should().Be(12);
             o1.Count(o => o == 0).Should().Be(12);
             d1.Select(r => r[0]).Should().BeInAscendingOrder();
@@ -151,6 +153,7 @@ namespace Jube.Test.Exhaustive
             TrainSupport.NewTraining(2).DatasetSymmetry(data, outputs, out var d, out var o);
 
             o.Count(x => x == 0).Should().Be(10);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             o.Count(x => x == 1).Should().Be(10);
             d.Select(r => r[0]).Where(v => (int)v % 3 == 0).Should().HaveCount(10);
         }
@@ -204,6 +207,7 @@ namespace Jube.Test.Exhaustive
             TrainSupport.NewTraining(3).DatasetSymmetry(data, outputs, 30, out var d, out var o);
 
             o.Count(x => x == 0).Should().Be(30);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             o.Count(x => x == 1).Should().Be(30);
             d.Should().HaveCount(60);
         }
@@ -217,6 +221,7 @@ namespace Jube.Test.Exhaustive
             TrainSupport.NewTraining(3).DatasetSymmetry(data, outputs, 60, out var d, out var o);
 
             o.Count(x => x == 0).Should().Be(60);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             o.Count(x => x == 1).Should().Be(20);
             d.Should().HaveCount(80);
         }
@@ -229,6 +234,7 @@ namespace Jube.Test.Exhaustive
             TrainSupport.NewTraining(3).DatasetSymmetry(data, outputs, 1000, out var d, out var o);
 
             o.Count(x => x == 0).Should().Be(30);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             o.Count(x => x == 1).Should().Be(20);
             d.Should().HaveCount(50);
         }
@@ -292,7 +298,7 @@ namespace Jube.Test.Exhaustive
             var training = TrainSupport.NewTraining(1);
 
             await training.CalculateStatisticsAsync(1, variables, rows, StatisticsTarget.Population,
-                new TrainRecordingRepository(), new TrainRecordingRepository(), default);
+                new TrainRecordingRepository(), new TrainRecordingRepository(), CancellationToken.None);
 
             var trainOnly = rows.Take(80).Select(r => r[0]).ToArray();
 

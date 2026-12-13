@@ -92,21 +92,28 @@ namespace Jube.Service.Charts
                 thresholds.Add(p.Score);
             }
 
-            if (ordered[^1].Fpr < 1 || ordered[^1].Tpr < 1)
+            if (!(ordered[^1].Fpr < 1 || ordered[^1].Tpr < 1))
             {
-                fpr.Add(1);
-                tpr.Add(1);
-                thresholds.Add(double.NegativeInfinity);
+                return Render();
             }
 
-            return Chart.Roc()
-                .Title(title)
-                .XAxisTitle("False Positive Rate")
-                .YAxisTitle("True Positive Rate")
-                .Legend(LegendPosition.Bottom)
-                .Curve("Model", fpr, tpr, thresholds, CurveMath.Auc(fpr, tpr))
-                .StyleMode(styleMode).Id(id)
-                .Render();
+            fpr.Add(1);
+            tpr.Add(1);
+            thresholds.Add(double.NegativeInfinity);
+
+            return Render();
+
+            string Render()
+            {
+                return Chart.Roc()
+                    .Title(title)
+                    .XAxisTitle("False Positive Rate")
+                    .YAxisTitle("True Positive Rate")
+                    .Legend(LegendPosition.Bottom)
+                    .Curve("Model", fpr, tpr, thresholds, CurveMath.Auc(fpr, tpr))
+                    .StyleMode(styleMode).Id(id)
+                    .Render();
+            }
         }
 
         public static string PredictedActual(
@@ -350,7 +357,8 @@ namespace Jube.Service.Charts
         public static string Empty(string title, string xAxisTitle, string yAxisTitle, double width = 640,
             double height = 420, ChartStyleMode styleMode = ChartStyleMode.External, string? id = null)
         {
-            return ChartEmptyState.Render(title, DetailNotCarriedMessage, DetailNotCarriedMessage, xAxisTitle, yAxisTitle,
+            return ChartEmptyState.Render(title, DetailNotCarriedMessage, DetailNotCarriedMessage, xAxisTitle,
+                yAxisTitle,
                 width, height,
                 styleMode, id);
         }

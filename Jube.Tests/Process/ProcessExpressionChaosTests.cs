@@ -202,16 +202,18 @@ namespace Jube.Test.Process
                         Context(iteration, input));
                 }
 
-                if (position == 0)
+                if (position != 0)
                 {
-                    var condition = XDocument.Parse(Encoding.UTF8.GetString(submission.Content)).Descendants()
-                        .Single(e => e.Name.LocalName == "conditionExpression").Value;
-                    var tree = Parse(condition);
-
-                    tree.Should().NotBeNull(Context(iteration, input));
-                    ConditionOracle.Accepts(condition).Should().BeTrue(Context(iteration, input));
-                    tree!.Variables().Should().OnlyContain(v => declared.Contains(v), Context(iteration, input));
+                    continue;
                 }
+
+                var condition = XDocument.Parse(Encoding.UTF8.GetString(submission.Content)).Descendants()
+                    .Single(e => e.Name.LocalName == "conditionExpression").Value;
+                var tree = Parse(condition);
+
+                tree.Should().NotBeNull(Context(iteration, input));
+                ConditionOracle.Accepts(condition).Should().BeTrue(Context(iteration, input));
+                tree!.Variables().Should().OnlyContain(v => declared.Contains(v), Context(iteration, input));
             }
 
             accepted.Should().BeGreaterThan(100, "the mutators must still produce acceptable documents");

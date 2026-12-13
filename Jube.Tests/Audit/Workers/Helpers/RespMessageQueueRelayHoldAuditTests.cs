@@ -88,6 +88,7 @@ namespace Jube.Test.Audit.Workers.Helpers
             {
                 PlatformHoldGate.Set(false);
                 await stopping.CancelAsync();
+                // ReSharper disable once MethodSupportsCancellation
                 await relay.WaitAsync(TimeSpan.FromSeconds(60));
             }
 

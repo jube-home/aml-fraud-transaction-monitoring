@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using System.Text;
 using FluentAssertions;
 using Jube.AskJooby.Reasoning;
@@ -76,14 +77,7 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void TheTagsArriveOneCharacterAtATime()
         {
-            var chars = new System.Collections.Generic.List<string>();
-
-            foreach (var c in "<think>a b</think>done")
-            {
-                chars.Add(c.ToString());
-            }
-
-            var (content, reasoning) = Run(chars.ToArray());
+            var (content, reasoning) = Run([.. "<think>a b</think>done".Select(c => c.ToString())]);
 
             reasoning.Should().Be("a b");
             content.Should().Be("done");

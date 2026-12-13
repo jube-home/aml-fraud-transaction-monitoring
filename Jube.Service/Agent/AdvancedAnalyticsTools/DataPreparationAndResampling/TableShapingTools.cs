@@ -52,7 +52,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 }
             }
 
-            return new FeatureTableResult(names, keepRowIndices.Select(i => data[i]).ToArray());
+            return new FeatureTableResult(names, [.. keepRowIndices.Select(i => data[i])]);
         }
 
         [AdvancedAnalyticsTool("DistinctTableRows")]
@@ -127,7 +127,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     : ordered.ThenBy(i => data[i][column]);
             }
 
-            return FilterTableRows(data, names, ordered.ToArray());
+            return FilterTableRows(data, names, [.. ordered]);
         }
 
         [AdvancedAnalyticsTool("RelocateTableColumns")]
@@ -170,7 +170,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             if (after == null)
             {
-                order = columnsToMove.Concat(remaining).ToList();
+                order = [.. columnsToMove, .. remaining];
             }
             else
             {
@@ -182,10 +182,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 DataPreparationGuard.ColumnIndex(names, after, nameof(after));
                 var insertAt = remaining.IndexOf(after) + 1;
-                order = remaining.Take(insertAt).Concat(columnsToMove).Concat(remaining.Skip(insertAt)).ToList();
+                order = [.. remaining.Take(insertAt), .. columnsToMove, .. remaining.Skip(insertAt)];
             }
 
-            return DataPreparationGuard.SelectColumns(data, names, order.ToArray(), nameof(columnsToMove));
+            return DataPreparationGuard.SelectColumns(data, names, [.. order], nameof(columnsToMove));
         }
     }
 }

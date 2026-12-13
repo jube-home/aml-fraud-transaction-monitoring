@@ -32,27 +32,27 @@ namespace Jube.CaseRisk
                     inputs.NextDeadline.HasValue && inputs.Now > inputs.NextDeadline.Value);
             }
 
-            if (inputs.NextDeadline.HasValue)
+            if (!inputs.NextDeadline.HasValue)
             {
-                var deadline = inputs.NextDeadline.Value;
-                var label = string.IsNullOrWhiteSpace(inputs.NextDeadlineLabel) ? "A diary" : inputs.NextDeadlineLabel;
-
-                if (inputs.Now > deadline)
-                {
-                    return new LaneAssessment(CaseRiskLane.DeadlineNear, $"{label} is overdue.", deadline, true);
-                }
-
-                if (deadline - inputs.Now <= TimeSpan.FromDays(settings.DeadlineLaneDays))
-                {
-                    return new LaneAssessment(CaseRiskLane.DeadlineNear,
-                        $"{label} falls due within {settings.DeadlineLaneDays} days.", deadline, false);
-                }
-
-                return new LaneAssessment(CaseRiskLane.Standard,
-                    $"{label} is more than {settings.DeadlineLaneDays} days away.", deadline, false);
+                return new LaneAssessment(CaseRiskLane.Standard, "No deadline applies.", null, false);
             }
 
-            return new LaneAssessment(CaseRiskLane.Standard, "No deadline applies.", null, false);
+            var deadline = inputs.NextDeadline.Value;
+            var label = string.IsNullOrWhiteSpace(inputs.NextDeadlineLabel) ? "A diary" : inputs.NextDeadlineLabel;
+
+            if (inputs.Now > deadline)
+            {
+                return new LaneAssessment(CaseRiskLane.DeadlineNear, $"{label} is overdue.", deadline, true);
+            }
+
+            if (deadline - inputs.Now <= TimeSpan.FromDays(settings.DeadlineLaneDays))
+            {
+                return new LaneAssessment(CaseRiskLane.DeadlineNear,
+                    $"{label} falls due within {settings.DeadlineLaneDays} days.", deadline, false);
+            }
+
+            return new LaneAssessment(CaseRiskLane.Standard,
+                $"{label} is more than {settings.DeadlineLaneDays} days away.", deadline, false);
         }
     }
 }

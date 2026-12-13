@@ -88,7 +88,7 @@ namespace Jube.Test.Validations
         public void ANulOrOtherControlCharacterIsRefused()
         {
             FilterSqlText.IsAcceptable("x = 1\0").Should().BeFalse();
-            FilterSqlText.IsAcceptable("x = 1\u0007").Should().BeFalse();
+            FilterSqlText.IsAcceptable("x = 1\a").Should().BeFalse();
             FilterSqlText.IsAcceptable("x = 1\t and\r\n y = 2").Should().BeTrue();
         }
 

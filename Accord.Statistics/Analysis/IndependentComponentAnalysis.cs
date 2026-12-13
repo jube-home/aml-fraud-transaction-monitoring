@@ -228,10 +228,7 @@ namespace Accord.Statistics.Analysis
         public IndependentComponentAnalysis(double[,] data, AnalysisMethod method,
             IndependentComponentAlgorithm algorithm)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             sourceMatrix = data;
             this.algorithm = algorithm;
@@ -264,10 +261,7 @@ namespace Accord.Statistics.Analysis
         public IndependentComponentAnalysis(double[][] data, AnalysisMethod method = AnalysisMethod.Center,
             IndependentComponentAlgorithm algorithm = IndependentComponentAlgorithm.Parallel)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             sourceMatrix = data.ToMatrix();
             this.algorithm = algorithm;
@@ -451,7 +445,7 @@ namespace Accord.Statistics.Analysis
         {
             if (weights != null)
             {
-                throw new ArgumentException(Resources.NotSupportedWeights, "weights");
+                throw new ArgumentException(Resources.NotSupportedWeights, nameof(weights));
             }
 
             // Calculate common measures to speedup other calculations
@@ -699,7 +693,7 @@ namespace Accord.Statistics.Analysis
         public override double[] Transform(double[] input, double[] result)
         {
             // Data-adjust and separate the samples
-            var matrix = Adjust(new[] { input }, false)[0];
+            var matrix = Adjust([input], false)[0];
             return matrix.Dot(DemixingMatrix, result);
         }
 
@@ -1008,8 +1002,8 @@ namespace Accord.Statistics.Analysis
         /// <param name="index">The component index.</param>
         internal IndependentComponent(IndependentComponentAnalysis analysis, int index)
         {
-            this.Index = index;
-            this.Analysis = analysis;
+            Index = index;
+            Analysis = analysis;
         }
 
         /// <summary>

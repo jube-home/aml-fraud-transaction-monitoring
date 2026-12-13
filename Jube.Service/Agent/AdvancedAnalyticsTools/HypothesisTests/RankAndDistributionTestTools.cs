@@ -113,6 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             RequireFinite(hypothesizedMedian, nameof(hypothesizedMedian));
             RequireAlpha(alpha);
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (sample.All(v => v == hypothesizedMedian))
             {
                 throw new ArgumentException(
@@ -415,7 +416,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             RequireVariation(sample, nameof(sample));
             RequireAlpha(alpha);
 
-            if (iterations < 1000 || iterations > 200000)
+            if (iterations is < 1000 or > 200000)
             {
                 throw new ArgumentException("The iteration count must be between 1000 and 200000.", nameof(iterations));
             }
@@ -429,7 +430,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var result = Build("Lilliefors normality test", "D", test.Statistic, test.PValue, HypothesisTail.Greater,
                 alpha, "the sample comes from a normal distribution",
                 "the sample does not come from a normal distribution",
-                warnings: new[] { "The p-value is a Monte Carlo estimate and can vary slightly between calls." });
+                warnings: ["The p-value is a Monte Carlo estimate and can vary slightly between calls."]);
 
             result.SampleSize1 = sample.Length;
 
@@ -533,6 +534,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
             var all = groups.SelectMany(g => g).ToArray();
             var total = all.Length;
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (all.All(v => v == all[0]))
             {
                 throw new ArgumentException(
@@ -665,6 +667,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests
                     description = $"an exponential distribution (rate {Format(parameter1)})";
 
                     return new ExponentialDistribution(parameter1);
+                case HypothesisReferenceDistribution.LogNormal:
                 default:
                     RequirePositive(parameter2, nameof(parameter2));
 

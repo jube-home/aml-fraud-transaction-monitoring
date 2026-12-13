@@ -41,8 +41,7 @@ namespace Jube.Charting.More
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var dims = s.Dimensions;
+            var dims = Spec.Dimensions;
 
             if (dims.Count < 2)
             {
@@ -73,12 +72,12 @@ namespace Jube.Charting.More
             rows = Math.Max(rows, 0);
             ChartLimits.Points((long)rows * dims.Count);
 
-            if (s.Groups is not null && s.Groups.Count != rows)
+            if (Spec.Groups is not null && Spec.Groups.Count != rows)
             {
                 throw new ChartSpecificationException("Group labels must have one entry per row.");
             }
 
-            if (s.RowLabels is not null && s.RowLabels.Count != rows)
+            if (Spec.RowLabels is not null && Spec.RowLabels.Count != rows)
             {
                 throw new ChartSpecificationException("Row labels must have one entry per row.");
             }
@@ -86,13 +85,13 @@ namespace Jube.Charting.More
             var groupNames = new List<string>();
             var groupOf = new int[rows];
 
-            if (s.Groups is not null)
+            if (Spec.Groups is not null)
             {
                 var index = new Dictionary<string, int>();
 
                 for (var r = 0; r < rows; r++)
                 {
-                    var g = s.Groups[r];
+                    var g = Spec.Groups[r];
 
                     if (!index.TryGetValue(g, out var gi))
                     {
@@ -118,14 +117,14 @@ namespace Jube.Charting.More
             var summary = "Parallel coordinates chart of " + rows + " rows across " + dims.Count + " dimensions: " +
                           MoreKit.Names([.. dims.Select(d => d.Name)], 8) + ".";
 
-            var options = s.Options.LegendMaxRows > 0 ? s.Options : s.Options with { LegendMaxRows = 3 };
+            var options = Spec.Options.LegendMaxRows > 0 ? Spec.Options : Spec.Options with { LegendMaxRows = 3 };
             var canvas = new ChartCanvas(options, id, summary, legend, groupNames.Count, []);
             var interactive = rows <= HoverRowLimit;
             canvas.LimitInteractive(interactive ? rows : long.MaxValue);
             canvas.Family = StyleFamily.Parallel;
 
             const double headerHeight = 22.0;
-            var models = dims.Select(d => Model(d)).ToArray();
+            var models = dims.Select(Model).ToArray();
 
             var rightReserve =
                 Math.Min(Math.Max(models[^1].MaxLabelWidth + 10, TextMetrics.Width(models[^1].Name, 12, true) / 2),
@@ -140,14 +139,6 @@ namespace Jube.Charting.More
             var n = dims.Count;
             var xs = Enumerable.Range(0, n).Select(i => plot.Left + plot.Width * i / (n - 1)).ToArray();
             var spacing = plot.Width / (n - 1);
-
-            double Y(int dim, double t)
-            {
-                var d = dims[dim];
-                t = d.Inverted ? 1 - t : t;
-
-                return plot.Bottom - t * plot.Height;
-            }
 
             for (var i = 0; i < n; i++)
             {
@@ -205,7 +196,7 @@ namespace Jube.Charting.More
 
                 if (interactive)
                 {
-                    var label = s.RowLabels is null ? "Row " + (r + 1) : s.RowLabels[r];
+                    var label = Spec.RowLabels is null ? "Row " + (r + 1) : Spec.RowLabels[r];
                     var tip = new List<TipRow> { new(label, true, groupNames.Count > 1 ? groupOf[r] : null) };
 
                     if (groupNames.Count > 1)
@@ -259,6 +250,14 @@ namespace Jube.Charting.More
             }
 
             return canvas.End();
+
+            double Y(int dim, double t)
+            {
+                var d = dims[dim];
+                t = d.Inverted ? 1 - t : t;
+
+                return plot.Bottom - t * plot.Height;
+            }
         }
 
         private static AxisModel Model(ParallelDimension d)

@@ -44,7 +44,7 @@ namespace Jube.Service.Repository.RoleRegistryPermission
 
         public static List<RoleRegistryPermissionDto> ToDto(IEnumerable<RulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<RulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static RulePoco ToPoco(RoleRegistryPermissionDto dto)

@@ -24,11 +24,12 @@ using Microsoft.Extensions.AI;
 
 namespace Jube.AskJooby.Routing
 {
-    public static class AgentRouter
+    public static partial class AgentRouter
     {
         private const string DefaultAgentType = "general";
         private const int EmbeddingTimeoutSeconds = 5;
         private const int ReplyExcerptCharacters = 300;
+
         public static async Task<string> RouteAsync(string task, IChatClient chatClient,
             IEmbeddingGenerator<string, Embedding<float>>? embedder,
             IReadOnlyDictionary<string, AgentDefinition> availableAgents,
@@ -49,7 +50,7 @@ namespace Jube.AskJooby.Routing
 
             var direct = RoutingDirectRules.All.FirstOrDefault(rule =>
                 availableAgents.TryGetValue(rule.AgentType, out var definition) && !definition.IsInternal
-                                                                                && rule.Pattern.IsMatch(task));
+                && rule.Pattern.IsMatch(task));
 
             if (direct is not null)
             {
@@ -57,7 +58,11 @@ namespace Jube.AskJooby.Routing
             }
 
             var candidates = RoutingRules.All.Where(rule => availableAgents.ContainsKey(rule.AgentType)
-                                                            && !(conversation is { LastDeclined: true, LastAgentType: { } declinedAgent }
+                                                            && !(conversation is
+                                                                 {
+                                                                     LastDeclined: true,
+                                                                     LastAgentType: { } declinedAgent
+                                                                 }
                                                                  && string.Equals(rule.AgentType, declinedAgent,
                                                                      StringComparison.Ordinal))).ToList();
 
@@ -74,8 +79,9 @@ namespace Jube.AskJooby.Routing
             }
 
             if (continuity is not null && conversation is not { LastDeclined: true }
-                && await StickyAgentAsync(continuity, availableAgents, token).ConfigureAwait(false)
-                    is { } sticky)
+                                       && await StickyAgentAsync(continuity, availableAgents, token)
+                                               .ConfigureAwait(false)
+                                           is { } sticky)
             {
                 return await RecordAsync(AgentRoutingStage.Continuity, sticky).ConfigureAwait(false);
             }
@@ -308,7 +314,7 @@ namespace Jube.AskJooby.Routing
 
             if (!string.IsNullOrWhiteSpace(conversation.LastReply))
             {
-                var excerpt = Regex.Replace(conversation.LastReply.Trim(), @"\s+", " ");
+                var excerpt = Whitespace().Replace(conversation.LastReply.Trim(), " ");
 
                 if (excerpt.Length > ReplyExcerptCharacters)
                 {
@@ -324,9 +330,9 @@ namespace Jube.AskJooby.Routing
             return builder.ToString();
         }
 
-        private static double CosineSimilarity(IReadOnlyList<float> left, IReadOnlyList<float> right)
+        private static double CosineSimilarity(float[] left, float[] right)
         {
-            if (left.Count != right.Count)
+            if (left.Length != right.Length)
             {
                 return 0;
             }
@@ -335,7 +341,7 @@ namespace Jube.AskJooby.Routing
             double leftMagnitude = 0;
             double rightMagnitude = 0;
 
-            for (var i = 0; i < left.Count; i++)
+            for (var i = 0; i < left.Length; i++)
             {
                 dot += left[i] * right[i];
                 leftMagnitude += left[i] * left[i];
@@ -349,6 +355,9 @@ namespace Jube.AskJooby.Routing
 
             return dot / (Math.Sqrt(leftMagnitude) * Math.Sqrt(rightMagnitude));
         }
+
+        [GeneratedRegex(@"\s+")]
+        private static partial Regex Whitespace();
 
         private sealed class RoutingObservation
         {

@@ -67,9 +67,12 @@ namespace Jube.Preservation
                 return;
             }
 
-            foreach (var property in propertiesByType.GetOrAdd(node.GetType(), type => type
-                         .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                         .Where(w => w.CanRead && w.GetIndexParameters().Length == 0).ToArray()))
+            foreach (var property in propertiesByType.GetOrAdd(node.GetType(), type =>
+                     [
+                         .. type
+                             .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                             .Where(w => w.CanRead && w.GetIndexParameters().Length == 0)
+                     ]))
             {
                 var value = property.GetValue(node);
 

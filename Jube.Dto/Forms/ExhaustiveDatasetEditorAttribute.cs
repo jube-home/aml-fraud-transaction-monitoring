@@ -14,6 +14,7 @@ namespace Jube.Dto.Forms
 {
     using System;
 
+    // ReSharper disable once RedundantAttributeUsageProperty
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
     public sealed class ExhaustiveDatasetEditorAttribute : Attribute
     {

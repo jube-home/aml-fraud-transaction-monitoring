@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +40,6 @@ namespace Jube.Test.Service.Repository.DynamicSqlQueryLog
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdIds = [];
-        private readonly List<long> parentIds = [];
 
         public Task InitializeAsync()
         {
@@ -61,7 +58,8 @@ namespace Jube.Test.Service.Repository.DynamicSqlQueryLog
 
         private static Task<DynamicSqlQueryLogService> BuildServiceAsync(DbContext dbContext, string? userName)
         {
-            return DynamicSqlQueryLogService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return DynamicSqlQueryLogService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
@@ -83,7 +81,7 @@ namespace Jube.Test.Service.Repository.DynamicSqlQueryLog
             return id;
         }
 
-        private string Mine => $"{DatabaseFixture.Prefix}DynamicSqlQueryLog" + Guid.NewGuid().ToString("N")[..6];
+        private static string Mine => $"{DatabaseFixture.Prefix}DynamicSqlQueryLog" + Guid.NewGuid().ToString("N")[..6];
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -179,8 +177,17 @@ namespace Jube.Test.Service.Repository.DynamicSqlQueryLog
             var key = Mine;
 
             var ok = await CreateAsync(dbContext, key);
-            var failed = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.DynamicSqlQueryLog { CreatedUser = key, Sql = "select secret", Succeeded = false, ErrorMessage = "relation \"secret_table\" does not exist", CreatedDate = DateTime.UtcNow }).ConfigureAwait(false);
-            var timedOut = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.DynamicSqlQueryLog { CreatedUser = key, Sql = "select secret", Succeeded = false, ErrorMessage = "canceling statement due to statement timeout (statement timeout after 30 s)", CreatedDate = DateTime.UtcNow }).ConfigureAwait(false);
+            var failed = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.DynamicSqlQueryLog
+            {
+                CreatedUser = key, Sql = "select secret", Succeeded = false,
+                ErrorMessage = "relation \"secret_table\" does not exist", CreatedDate = DateTime.UtcNow
+            }).ConfigureAwait(false);
+            var timedOut = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.DynamicSqlQueryLog
+            {
+                CreatedUser = key, Sql = "select secret", Succeeded = false,
+                ErrorMessage = "canceling statement due to statement timeout (statement timeout after 30 s)",
+                CreatedDate = DateTime.UtcNow
+            }).ConfigureAwait(false);
             createdIds.Add(failed);
             createdIds.Add(timedOut);
 
@@ -195,7 +202,8 @@ namespace Jube.Test.Service.Repository.DynamicSqlQueryLog
         [Fact]
         public void TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement()
         {
-            var names = typeof(Jube.Dto.Repository.DynamicSqlQueryLog.DynamicSqlQueryLogDto).GetProperties().Select(p => p.Name).ToList();
+            var names = typeof(Jube.Dto.Repository.DynamicSqlQueryLog.DynamicSqlQueryLogDto).GetProperties()
+                .Select(p => p.Name).ToList();
 
             names.Should().NotContain(["Sql", "ErrorMessage", "Parameters", "Parameter", "AskJoobyConversationId"]);
         }
@@ -205,7 +213,8 @@ namespace Jube.Test.Service.Repository.DynamicSqlQueryLog
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

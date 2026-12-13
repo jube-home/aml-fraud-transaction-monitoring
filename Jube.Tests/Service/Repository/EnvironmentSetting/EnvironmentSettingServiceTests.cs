@@ -94,6 +94,7 @@ namespace Jube.Test.Service.Repository.EnvironmentSetting
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -104,6 +105,7 @@ namespace Jube.Test.Service.Repository.EnvironmentSetting
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, fx.Seed.UserNoTenant);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -136,7 +138,7 @@ namespace Jube.Test.Service.Repository.EnvironmentSetting
             var settings = await service.ListAsync(instanceA);
 
             instances.Should().Contain(i => i.Instance == instanceA && i.SettingCount == 2 && i.OverrideCount == 0);
-            settings.Select(s => s.Key).Should().BeEquivalentTo([Key, OtherKey]);
+            settings.Select(s => s.Key).Should().BeEquivalentTo(Key, OtherKey);
 
             await ((Func<Task>)(() => service.ListAsync("ZzNoSuchInstance"))).Should().ThrowAsync<NotFoundException>();
         }

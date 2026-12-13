@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using FluentValidation;
 using Jube.Dto.Repository.FirstResponderThreshold;
 using Jube.Resources;
@@ -34,12 +35,14 @@ namespace Jube.Validations.Repository.FirstResponderThreshold
 
             RuleFor(p => p.OverrideValue)
                 .Must(value => value is null || !double.IsFinite(value.Value) || value.Value >= Minimum)
-                .WithMessage(_ => string.Format(localiser[FirstResponderThresholdResources.ValueBelowMinimum], Minimum))
+                .WithMessage(_ => string.Format(CultureInfo.CurrentCulture,
+                    localiser[FirstResponderThresholdResources.ValueBelowMinimum], Minimum))
                 .WithErrorCode("ValueBelowMinimum");
 
             RuleFor(p => p.OverrideValue)
                 .Must(value => value is null || !double.IsFinite(value.Value) || value.Value <= maximum)
-                .WithMessage(_ => string.Format(localiser[FirstResponderThresholdResources.ValueAboveMaximum], maximum))
+                .WithMessage(_ => string.Format(CultureInfo.CurrentCulture,
+                    localiser[FirstResponderThresholdResources.ValueAboveMaximum], maximum))
                 .WithErrorCode("ValueAboveMaximum");
 
             RuleFor(p => p.OverrideValue)
@@ -54,7 +57,8 @@ namespace Jube.Validations.Repository.FirstResponderThreshold
 
             RuleFor(p => p.ChangeNote)
                 .Must(note => note is null || note.Trim().Length <= MaximumNoteCharacters)
-                .WithMessage(_ => string.Format(localiser[FirstResponderThresholdResources.ChangeNoteMaxLength],
+                .WithMessage(_ => string.Format(CultureInfo.CurrentCulture,
+                    localiser[FirstResponderThresholdResources.ChangeNoteMaxLength],
                     MaximumNoteCharacters))
                 .WithErrorCode("ChangeNoteMaximumLength");
         }

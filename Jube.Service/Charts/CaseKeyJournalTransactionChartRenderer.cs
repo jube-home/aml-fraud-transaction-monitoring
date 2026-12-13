@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Globalization;
 using Jube.Charting;
 using Jube.Charting.Core.Models;
@@ -54,13 +53,13 @@ namespace Jube.Service.Charts
 
         private static string BaseSubtitle(IStringLocalizer? strings, double baseValue, string? space) =>
             T(strings, CaseKeyJournalChartResources.BaseSubtitle, "From the base value of {0}", Number(baseValue)) +
-            (space is { } named ? T(strings, CaseKeyJournalChartResources.InSpace, " in {0}", named) : string.Empty);
+            (space is not null ? T(strings, CaseKeyJournalChartResources.InSpace, " in {0}", space) : string.Empty);
 
         private static string Contribution(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
         {
             var contribution = adaptation.Contribution;
             var items = (contribution?.Items ?? [])
-                .Where(item => !item.Hidden && item.Signed.HasValue && !string.IsNullOrEmpty(Label(item)))
+                .Where(item => item is { Hidden: false, Signed: not null } && !string.IsNullOrEmpty(Label(item)))
                 .OrderByDescending(item => Math.Abs(item.Signed!.Value)).Take(MaximumItems).ToList();
 
             if (contribution is null || items.Count == 0)
@@ -72,39 +71,40 @@ namespace Jube.Service.Charts
                 ? T(strings, CaseKeyJournalChartResources.HiddenInputs, "; {0} inputs hidden", contribution.HiddenItems)
                 : string.Empty;
 
-            if (contribution is { Exact: true, BaseValue: { } baseValue })
+            if (contribution is not { Exact: true, BaseValue: { } baseValue })
             {
-                var builder = Chart.Waterfall().ExternalStyles()
-                    .Title(T(strings, CaseKeyJournalChartResources.ContributionMoved, "{0}: what moved the score", adaptation.Name))
-                    .Subtitle(BaseSubtitle(strings, baseValue, contribution.Space) + hidden)
-                    .Size(560, 40 + 34 * (items.Count + 2))
+                return Chart.Bar().ExternalStyles()
+                    .Title(T(strings, CaseKeyJournalChartResources.ContributionPushed, "{0}: what pushed the score",
+                        adaptation.Name))
+                    .Subtitle(T(strings, CaseKeyJournalChartResources.RelativeContributions, "Relative contributions") +
+                              (contribution.Method is { } method
+                                  ? T(strings, CaseKeyJournalChartResources.ByMethod, " by {0}", method)
+                                  : string.Empty) +
+                              T(strings, CaseKeyJournalChartResources.NotAdditive, ", not additive") + hidden)
+                    .Size(720, 120 + items.Count * 36)
                     .Theme(theme)
-                    .ValueFormat(value => value.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture))
-                    .Step(T(strings, CaseKeyJournalChartResources.BaseValue, "Base value"), baseValue);
-
-                foreach (var item in items)
-                {
-                    builder = builder.Step(Label(item), item.Signed!.Value);
-                }
-
-                return builder.Total(contribution.HiddenItems > 0
-                    ? T(strings, CaseKeyJournalChartResources.VisibleInputs, "Visible inputs")
-                    : T(strings, CaseKeyJournalChartResources.Score, "Score")).Render();
+                    .Legend(LegendPosition.None)
+                    .Horizontal()
+                    .ValueFormat(value => value.ToString("0.###", CultureInfo.InvariantCulture))
+                    .Categories(items.Select(Label))
+                    .Series(T(strings, CaseKeyJournalChartResources.Contribution, "Contribution"),
+                        items.Select(item => item.Signed!.Value))
+                    .Render();
             }
 
-            return Chart.Bar().ExternalStyles()
-                .Title(T(strings, CaseKeyJournalChartResources.ContributionPushed, "{0}: what pushed the score", adaptation.Name))
-                .Subtitle(T(strings, CaseKeyJournalChartResources.RelativeContributions, "Relative contributions") +
-                          (contribution.Method is { } method ? T(strings, CaseKeyJournalChartResources.ByMethod, " by {0}", method) : string.Empty) +
-                          T(strings, CaseKeyJournalChartResources.NotAdditive, ", not additive") + hidden)
-                .Size(720, 120 + items.Count * 36)
+            var builder = Chart.Waterfall().ExternalStyles()
+                .Title(T(strings, CaseKeyJournalChartResources.ContributionMoved, "{0}: what moved the score",
+                    adaptation.Name))
+                .Subtitle(BaseSubtitle(strings, baseValue, contribution.Space) + hidden)
+                .Size(560, 40 + 34 * (items.Count + 2))
                 .Theme(theme)
-                .Legend(LegendPosition.None)
-                .Horizontal()
-                .ValueFormat(value => value.ToString("0.###", CultureInfo.InvariantCulture))
-                .Categories(items.Select(Label))
-                .Series(T(strings, CaseKeyJournalChartResources.Contribution, "Contribution"), items.Select(item => item.Signed!.Value))
-                .Render();
+                .ValueFormat(value => value.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture))
+                .Step(T(strings, CaseKeyJournalChartResources.BaseValue, "Base value"), baseValue);
+
+            return items.Aggregate(builder, (current, item) => current.Step(Label(item), item.Signed!.Value)).Total(
+                contribution.HiddenItems > 0
+                    ? T(strings, CaseKeyJournalChartResources.VisibleInputs, "Visible inputs")
+                    : T(strings, CaseKeyJournalChartResources.Score, "Score")).Render();
         }
 
         private static string Gauge(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
@@ -123,9 +123,11 @@ namespace Jube.Service.Charts
             return Chart.Bullet().ExternalStyles()
                 .Title(adaptation.HumanLabel ?? adaptation.Name)
                 .Subtitle(band is { } named
-                    ? T(strings, CaseKeyJournalChartResources.GaugeCalibrated, "Calibrated probability {0} · {1} · {2}", Number(value),
+                    ? T(strings, CaseKeyJournalChartResources.GaugeCalibrated, "Calibrated probability {0} · {1} · {2}",
+                        Number(value),
                         JournalScoreBands.Word(named), thresholdText)
-                    : T(strings, CaseKeyJournalChartResources.GaugeScore, "Score {0} (not a probability) · {1}", Number(value), thresholdText))
+                    : T(strings, CaseKeyJournalChartResources.GaugeScore, "Score {0} (not a probability) · {1}",
+                        Number(value), thresholdText))
                 .Size(520, 120)
                 .Theme(theme)
                 .Thick()
@@ -149,51 +151,60 @@ namespace Jube.Service.Charts
                 ? T(strings, CaseKeyJournalChartResources.HiddenInputs, "; {0} inputs hidden", contribution.HiddenItems)
                 : string.Empty;
 
-            if (contribution is { Exact: true, BaseValue: { } baseValue })
+            if (contribution is not { Exact: true, BaseValue: { } baseValue })
             {
-                var builder = Chart.Waterfall().ExternalStyles()
-                    .Title(T(strings, CaseKeyJournalChartResources.DriversMoved, "What moved {0}", adaptation.HumanLabel ?? adaptation.Name))
-                    .Subtitle(BaseSubtitle(strings, baseValue, contribution.Space) + hidden)
-                    .Size(520, 40 + 30 * (drivers.Count + 3))
+                return Chart.Bar().ExternalStyles()
+                    .Title(T(strings, CaseKeyJournalChartResources.DriversPushed, "What pushed {0}",
+                        adaptation.HumanLabel ?? adaptation.Name))
+                    .Subtitle(T(strings, CaseKeyJournalChartResources.RelativeNotAdditive,
+                        "Relative contributions, not additive") + hidden)
+                    .Size(520, 100 + drivers.Count * 34)
                     .Theme(theme)
-                    .ValueFormat(item => item.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture))
-                    .Step(T(strings, CaseKeyJournalChartResources.BaseValue, "Base value"), baseValue);
+                    .Legend(LegendPosition.None)
+                    .Horizontal()
+                    .ValueFormat(item => item.ToString("0.###", CultureInfo.InvariantCulture))
+                    .Categories(drivers.Select(driver => driver.Label))
+                    .Series(T(strings, CaseKeyJournalChartResources.Contribution, "Contribution"),
+                        drivers.Select(driver => driver.Signed))
+                    .Render();
+            }
 
-                foreach (var driver in drivers)
-                {
-                    builder = builder.Step(driver.Label, driver.Signed);
-                }
+            var builder = Chart.Waterfall().ExternalStyles()
+                .Title(T(strings, CaseKeyJournalChartResources.DriversMoved, "What moved {0}",
+                    adaptation.HumanLabel ?? adaptation.Name))
+                .Subtitle(BaseSubtitle(strings, baseValue, contribution.Space) + hidden)
+                .Size(520, 40 + 30 * (drivers.Count + 3))
+                .Theme(theme)
+                .ValueFormat(item => item.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture))
+                .Step(T(strings, CaseKeyJournalChartResources.BaseValue, "Base value"), baseValue);
 
-                if (other > 0)
-                {
-                    var rest = contribution.Items.Where(item => !item.Hidden && item.Signed.HasValue).Sum(item =>
-                        item.Signed!.Value) - drivers.Sum(driver => driver.Signed);
+            builder = drivers.Aggregate(builder, (current, driver) => current.Step(driver.Label, driver.Signed));
 
-                    builder = builder.Step(T(strings, CaseKeyJournalChartResources.OtherInputs, "{0} other inputs", other), rest);
-                }
+            if (other <= 0)
+            {
+                return Finish();
+            }
 
+            var rest = contribution.Items.Where(item => item is { Hidden: false, Signed: not null }).Sum(item =>
+                item.Signed!.Value) - drivers.Sum(driver => driver.Signed);
+
+            builder = builder.Step(T(strings, CaseKeyJournalChartResources.OtherInputs, "{0} other inputs", other),
+                rest);
+
+            return Finish();
+
+            string Finish()
+            {
                 return builder.Total(contribution.HiddenItems > 0
                     ? T(strings, CaseKeyJournalChartResources.VisibleInputs, "Visible inputs")
                     : T(strings, CaseKeyJournalChartResources.Score, "Score")).Render();
             }
-
-            return Chart.Bar().ExternalStyles()
-                .Title(T(strings, CaseKeyJournalChartResources.DriversPushed, "What pushed {0}", adaptation.HumanLabel ?? adaptation.Name))
-                .Subtitle(T(strings, CaseKeyJournalChartResources.RelativeNotAdditive, "Relative contributions, not additive") + hidden)
-                .Size(520, 100 + drivers.Count * 34)
-                .Theme(theme)
-                .Legend(LegendPosition.None)
-                .Horizontal()
-                .ValueFormat(item => item.ToString("0.###", CultureInfo.InvariantCulture))
-                .Categories(drivers.Select(driver => driver.Label))
-                .Series(T(strings, CaseKeyJournalChartResources.Contribution, "Contribution"), drivers.Select(driver => driver.Signed))
-                .Render();
         }
 
         private static string Calibration(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
         {
             var bands = (adaptation.Calibration?.Bands ?? [])
-                .Where(band => band.Expected.HasValue && band.Observed.HasValue).ToList();
+                .Where(band => band is { Expected: not null, Observed: not null }).ToList();
 
             if (bands.Count == 0)
             {
@@ -206,7 +217,8 @@ namespace Jube.Service.Charts
                 : null;
 
             return Chart.Calibration().ExternalStyles()
-                .Title(T(strings, CaseKeyJournalChartResources.CalibrationTitle, "{0}: did the score mean what it said", adaptation.Name))
+                .Title(T(strings, CaseKeyJournalChartResources.CalibrationTitle, "{0}: did the score mean what it said",
+                    adaptation.Name))
                 .Subtitle(adaptation.Calibration!.Sample is { } sample
                     ? T(strings, CaseKeyJournalChartResources.CalibrationValidated, "Validated on {0} cases", sample)
                     : T(strings, CaseKeyJournalChartResources.CalibrationExpected, "Expected against observed"))

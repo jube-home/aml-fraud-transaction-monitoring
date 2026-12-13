@@ -125,6 +125,7 @@ namespace Jube.Test.Schema.PocoSchema.Support
                 named.Add("InitiallyDeferred = true");
             }
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (constraint.Kind is ConstraintKind.ForeignKey or ConstraintKind.Check && !constraint.Validated)
             {
                 named.Add("NotValid = true");

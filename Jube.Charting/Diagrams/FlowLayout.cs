@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Globalization;
 using Jube.Charting.Diagrams.Exceptions;
 using Jube.Charting.Diagrams.Models;
@@ -106,7 +107,8 @@ namespace Jube.Charting.Diagrams
         {
             var node = spec.Nodes[i];
 
-            return spec.Lanes is { } lanes && lanes.TryGetValue(node.Id, out var lane) ? lane
+            return spec.Lanes is { } lanes && lanes.TryGetValue(node.Id, out var lane)
+                ? lane
                 : node.Group ?? node.Role.ToString();
         }
 
@@ -155,14 +157,16 @@ namespace Jube.Charting.Diagrams
                 }
             }
 
-            if (spec.Times is { } given)
+            if (spec.Times is not { } given)
             {
-                foreach (var pair in given)
+                return times;
+            }
+
+            foreach (var pair in given)
+            {
+                if (index.TryGetValue(pair.Key, out var i))
                 {
-                    if (index.TryGetValue(pair.Key, out var i))
-                    {
-                        times[i] = pair.Value;
-                    }
+                    times[i] = pair.Value;
                 }
             }
 

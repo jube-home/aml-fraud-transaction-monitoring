@@ -16,21 +16,28 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class AssistantRoutingRules
+    public static partial class AssistantRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("ask-jooby-observability", new Regex(
-                @"\b(find|show|list|remind me of)\b.{0,40}\bconversations?\b|\bconversations? (have|we had|where)\b|\bwhat conversations\b",
-                Options)),
-            new("ask-jooby-model-benchmark", new Regex(
-                @"\bmodel profiles?\b|\bbenchmark (runs?|results?)\b|\b(models?|candidates?)\b.{0,60}\brun ask jooby\b|\bmodel\b.{0,60}\b(8|16|24) ?gb\b|\bmodel compatibility\b",
-                Options)),
-            new("general", new Regex(
-                @"\b(drift mode|sticky routing|ask jooby settings?|jooby settings?|turn limits?|effort thresholds?)\b",
-                Options))
+            new("ask-jooby-observability", AskJoobyObservability()),
+            new("ask-jooby-model-benchmark", AskJoobyModelBenchmark()),
+            new("general", General())
         ];
+
+        [GeneratedRegex(
+            @"\b(find|show|list|remind me of)\b.{0,40}\bconversations?\b|\bconversations? (have|we had|where)\b|\bwhat conversations\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex AskJoobyObservability();
+
+        [GeneratedRegex(
+            @"\bmodel profiles?\b|\bbenchmark (runs?|results?)\b|\b(models?|candidates?)\b.{0,60}\brun ask jooby\b|\bmodel\b.{0,60}\b(8|16|24) ?gb\b|\bmodel compatibility\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex AskJoobyModelBenchmark();
+
+        [GeneratedRegex(
+            @"\b(drift mode|sticky routing|ask jooby settings?|jooby settings?|turn limits?|effort thresholds?)\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex General();
     }
 }

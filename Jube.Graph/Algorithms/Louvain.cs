@@ -24,7 +24,7 @@ namespace Jube.Graph.Algorithms
         {
             ArgumentNullException.ThrowIfNull(graph);
 
-            if (resolution <= 0)
+            if (resolution <= 0 && !double.IsNaN(resolution))
             {
                 throw new ArgumentOutOfRangeException(nameof(resolution));
             }
@@ -63,7 +63,7 @@ namespace Jube.Graph.Algorithms
                 }
 
                 level = Aggregate(level, relabelled, communityCount);
-                levelMembership = membership.ToArray();
+                levelMembership = [.. membership];
             }
 
             return (Relabel(membership, out _), Modularity(adjacency, membership, resolution, totalWeight));
@@ -174,21 +174,25 @@ namespace Jube.Graph.Algorithms
 
                         var gain = Gain(neighbourWeight[c], communityTotal[c], degree[u], resolution, twoM);
 
-                        if (gain > bestGain + MinimumGain)
+                        if (!(gain > bestGain + MinimumGain))
                         {
-                            bestGain = gain;
-                            bestCommunity = c;
+                            continue;
                         }
+
+                        bestGain = gain;
+                        bestCommunity = c;
                     }
 
                     communityTotal[bestCommunity] += degree[u];
                     community[u] = bestCommunity;
 
-                    if (bestCommunity != current)
+                    if (bestCommunity == current)
                     {
-                        movedThisPass = true;
-                        movedAny = true;
+                        continue;
                     }
+
+                    movedThisPass = true;
+                    movedAny = true;
                 }
 
                 if (!movedThisPass)
@@ -249,13 +253,15 @@ namespace Jube.Graph.Algorithms
                         continue;
                     }
 
-                    if (cu < cv)
+                    if (cu >= cv)
                     {
-                        var key = (cu, cv);
-                        between[key] = between.TryGetValue(key, out var existing)
-                            ? existing + adjacency.Weights[e]
-                            : adjacency.Weights[e];
+                        continue;
                     }
+
+                    var key = (cu, cv);
+                    between[key] = between.TryGetValue(key, out var existing)
+                        ? existing + adjacency.Weights[e]
+                        : adjacency.Weights[e];
                 }
             }
 

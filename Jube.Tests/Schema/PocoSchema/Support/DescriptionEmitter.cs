@@ -140,6 +140,7 @@ namespace Jube.Test.Schema.PocoSchema.Support
 
                 var include = backing?.Include.ToArray() ?? [];
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (constraint.Kind)
                 {
                     case ConstraintKind.PrimaryKey:

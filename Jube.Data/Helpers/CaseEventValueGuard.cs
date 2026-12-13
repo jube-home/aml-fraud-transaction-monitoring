@@ -15,6 +15,7 @@ namespace Jube.Data.Helpers
 {
     using System;
     using System.Globalization;
+    using System.Linq;
     using Poco;
     using Jube.Data.Helpers.Models;
 
@@ -45,10 +46,8 @@ namespace Jube.Data.Helpers
                 5 => (CaseEventValueKind.None, CaseEventValueKind.Date),
                 7 => (CaseEventValueKind.EnumerationId, CaseEventValueKind.EnumerationId),
                 9 => (CaseEventValueKind.Guid, CaseEventValueKind.Guid),
-                10 => (CaseEventValueKind.Date, CaseEventValueKind.Date),
+                10 or 12 or 13 => (CaseEventValueKind.Date, CaseEventValueKind.Date),
                 11 => (CaseEventValueKind.Number, CaseEventValueKind.Number),
-                12 => (CaseEventValueKind.Date, CaseEventValueKind.Date),
-                13 => (CaseEventValueKind.Date, CaseEventValueKind.Date),
                 15 => (CaseEventValueKind.EnumerationId, CaseEventValueKind.EnumerationId),
                 17 => (CaseEventValueKind.Guid, CaseEventValueKind.Guid),
                 19 => (CaseEventValueKind.EnumerationId, CaseEventValueKind.None),
@@ -75,7 +74,8 @@ namespace Jube.Data.Helpers
                 CaseEventValueKind.Date => IsIsoUtcDate(value),
                 CaseEventValueKind.EnumerationId => IsDigits(value),
                 CaseEventValueKind.Guid => Guid.TryParse(value, out _),
-                CaseEventValueKind.Number => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _),
+                CaseEventValueKind.Number => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out _),
                 _ => true
             };
 
@@ -86,15 +86,7 @@ namespace Jube.Data.Helpers
 
         private static bool IsDigits(string value)
         {
-            foreach (var c in value)
-            {
-                if (c is < '0' or > '9')
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return value.All(c => c is not (< '0' or > '9'));
         }
 
         private static bool IsIsoUtcDate(string value)

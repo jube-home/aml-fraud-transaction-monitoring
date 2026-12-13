@@ -32,14 +32,12 @@ namespace Jube.Test.RuleParser
     [Trait("Category", "Unit")]
     public sealed class BuilderOperatorCatalogueTests
     {
-        private static readonly IReadOnlyDictionary<string, BuilderField> fields = BuilderRuleTranslator.Fields([
+        internal static IReadOnlyDictionary<string, BuilderField> Fields { get; } = BuilderRuleTranslator.Fields([
             ("Payload.Amount", "double"), ("Payload.Limit", "double"), ("Payload.Count", "integer"),
             ("Payload.Other", "integer"), ("Payload.Country", "string"), ("Payload.Email", "string"),
             ("Payload.Opened", "datetime"), ("Payload.Closed", "datetime"), ("Payload.Flag", "boolean"),
             ("Payload.Shadow", "boolean"), ("List.HighRiskTerms", "list")
         ]);
-
-        internal static IReadOnlyDictionary<string, BuilderField> Fields => fields;
 
         private static readonly Dictionary<BuilderFieldType, (string Field, string Other)> subjects = new()
         {
@@ -81,7 +79,7 @@ namespace Jube.Test.RuleParser
             return environment;
         }
 
-        private static JToken Sample(BuilderArgument argument, BuilderFieldType type)
+        private static JValue Sample(BuilderArgument argument, BuilderFieldType type)
         {
             var kind = argument.Kind;
 
@@ -99,7 +97,7 @@ namespace Jube.Test.RuleParser
 
             var name = argument.Name.ToLowerInvariant();
 
-            string one = kind switch
+            var one = kind switch
             {
                 BuilderArgumentKind.Integer => name.Contains("hour") ? name.Contains("end") ? "17" : "9"
                     : name.Contains("to") || name.Contains("maximum") || name.Contains("upper") ? "12" : "3",
@@ -164,7 +162,7 @@ namespace Jube.Test.RuleParser
 
         private static string Translate(BuilderOperator definition, BuilderFieldType type)
         {
-            var parsed = BuilderProfile.Parse(Json(definition, type), fields, BuilderTarget.RuleText);
+            var parsed = BuilderProfile.Parse(Json(definition, type), Fields, BuilderTarget.RuleText);
             parsed.Errors.Should().BeEmpty(Json(definition, type));
 
             return BuilderRuleTranslator.Translate(parsed.Group);
@@ -275,7 +273,7 @@ namespace Jube.Test.RuleParser
 
             parsed.Compiled.Should().BeTrue(parsed.Message);
 
-            var filter = BuilderProfile.Parse(Json(definition, fieldType), fields);
+            var filter = BuilderProfile.Parse(Json(definition, fieldType), Fields);
             filter.Errors.Should().BeEmpty();
             var rule = (BuilderRule)filter.Group.Rules[0];
             var evaluate = BuilderFilter.CompileValues(filter.Group);

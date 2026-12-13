@@ -34,16 +34,14 @@ namespace Jube.Data.Reporting
 
         public static SqlValidationFailedException ToException(Exception e)
         {
-            if (e is SqlValidationFailedException { Code: not null } coded)
+            switch (e)
             {
-                return coded;
-            }
-
-            if (e is InvalidOperationException)
-            {
-                return e.Message.Contains("is not permitted in this query")
-                    ? new SqlValidationFailedException(e.Message, e)
-                    : SqlValidationFailedException.Coded(DatasourceMessages.SqlSelectOnly, e);
+                case SqlValidationFailedException { Code: not null } coded:
+                    return coded;
+                case InvalidOperationException:
+                    return e.Message.Contains("is not permitted in this query")
+                        ? new SqlValidationFailedException(e.Message, e)
+                        : SqlValidationFailedException.Coded(DatasourceMessages.SqlSelectOnly, e);
             }
 
             for (var inner = e; inner != null; inner = inner.InnerException)

@@ -49,7 +49,8 @@ namespace Jube.Service.Query.FirstResponder
 
             var instances = new FirstResponderInstanceRepository(dbContext);
 
-            await instances.UpdateStaleToFailedAsync(PlatformHoldStale.Cutoff(DateTime.UtcNow, StaleAfter), StaleError, token)
+            await instances
+                .UpdateStaleToFailedAsync(PlatformHoldStale.Cutoff(DateTime.UtcNow, StaleAfter), StaleError, token)
                 .ConfigureAwait(false);
 
             var claimed = await new GetNextFirstResponderInstanceQuery(dbContext, claimedBy).ExecuteAsync(token)
@@ -126,12 +127,14 @@ namespace Jube.Service.Query.FirstResponder
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"FirstResponderJob: instance {instance.Guid} evaluated {summary.ChecksEvaluated} check(s), {summary.AlertCount} alert(s) of which {summary.NewAlertCount} new, {summary.NoteCount} note(s), {summary.SourcesFailed} source(s) failed.");
+                    log.Info(
+                        $"FirstResponderJob: instance {instance.Guid} evaluated {summary.ChecksEvaluated} check(s), {summary.AlertCount} alert(s) of which {summary.NewAlertCount} new, {summary.NoteCount} note(s), {summary.SourcesFailed} source(s) failed.");
                 }
 
                 return summary;
             }
-            catch (OperationCanceledException) when (heartbeat is { CancelRequested: true } && !token.IsCancellationRequested)
+            catch (OperationCanceledException) when (heartbeat is { CancelRequested: true } &&
+                                                     !token.IsCancellationRequested)
             {
                 await instances.UpdateCompletedAsync(instance.Id, FirstResponderInstanceStatus.Cancelled, 0, 0, 0, 0, 0,
                     0, null, CancellationToken.None).ConfigureAwait(false);
@@ -147,7 +150,8 @@ namespace Jube.Service.Query.FirstResponder
             {
                 if (failWhenCancelled)
                 {
-                    await instances.UpdateCompletedAsync(instance.Id, FirstResponderInstanceStatus.Failed, 0, 0, 0, 0, 0,
+                    await instances.UpdateCompletedAsync(instance.Id, FirstResponderInstanceStatus.Failed, 0, 0, 0, 0,
+                        0,
                         0, CancelledError, CancellationToken.None).ConfigureAwait(false);
                 }
 
@@ -203,20 +207,17 @@ namespace Jube.Service.Query.FirstResponder
 
                 var matches = new List<FirstResponderResult>();
 
-                foreach (var evaluation in outcome.Evaluations)
+                foreach (var (check, observation, threshold, matched) in outcome.Evaluations)
                 {
                     evaluated++;
 
-                    if (!evaluation.Matched)
+                    if (!matched)
                     {
                         continue;
                     }
 
-                    var check = evaluation.Check;
-                    var observation = evaluation.Observation;
-                    var threshold = evaluation.Threshold;
-
-                    double? contrastValue = contrast.TryGetValue((observation.CheckKey, observation.Subject ?? string.Empty),
+                    double? contrastValue = contrast.TryGetValue(
+                        (observation.CheckKey, observation.Subject ?? string.Empty),
                         out var before)
                         ? before
                         : null;
@@ -308,7 +309,9 @@ namespace Jube.Service.Query.FirstResponder
             }
             catch (Exception ex)
             {
-                log.Error($"FirstResponderJob: the {source.Name} checks of instance {instance.Guid} could not be read for the contrast window, so its results carry no contrast.", ex);
+                log.Error(
+                    $"FirstResponderJob: the {source.Name} checks of instance {instance.Guid} could not be read for the contrast window, so its results carry no contrast.",
+                    ex);
             }
 
             return values;

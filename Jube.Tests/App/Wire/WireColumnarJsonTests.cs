@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -32,7 +33,8 @@ namespace Jube.Test.App.Wire
     {
         private static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
 
-        private static readonly List<WireRouteDto> plainRoutes = [new() { Method = "GET", Template = "a", Shape = "b" }];
+        private static readonly List<WireRouteDto> plainRoutes =
+            [new() { Method = "GET", Template = "a", Shape = "b" }];
 
         private static string Write(object value, Type type)
         {
@@ -47,7 +49,8 @@ namespace Jube.Test.App.Wire
             return registry;
         }
 
-        private static async Task<(object Result, DefaultHttpContext Context)> RespondAsync(WireMode mode, string accept,
+        private static async Task<(object Result, DefaultHttpContext Context)> RespondAsync(WireMode mode,
+            string accept,
             object endpointResult)
         {
             var context = new DefaultHttpContext();
@@ -90,7 +93,10 @@ namespace Jube.Test.App.Wire
             var moment = new DateTimeOffset(2026, 11, 5, 13, 30, 15, TimeSpan.Zero);
             var rows = new List<Dictionary<string, object>>
             {
-                new() { ["when"] = moment, ["nested"] = new Dictionary<string, object> { ["k"] = 1.5 }, ["flag"] = true }
+                new()
+                {
+                    ["when"] = moment, ["nested"] = new Dictionary<string, object> { ["k"] = 1.5 }, ["flag"] = true
+                }
             };
 
             var ordinary = JsonSerializer.Serialize(rows[0], web);
@@ -99,17 +105,7 @@ namespace Jube.Test.App.Wire
             foreach (var property in JsonDocument.Parse(ordinary).RootElement.EnumerateObject())
             {
                 var keys = columnar.GetProperty("keys").EnumerateArray();
-                var column = 0;
-
-                foreach (var key in keys)
-                {
-                    if (key.GetString() == property.Name)
-                    {
-                        break;
-                    }
-
-                    column++;
-                }
+                var column = keys.TakeWhile(key => key.GetString() != property.Name).Count();
 
                 columnar.GetProperty("columns")[column][0].GetRawText().Should().Be(property.Value.GetRawText());
             }
@@ -120,7 +116,11 @@ namespace Jube.Test.App.Wire
         {
             var dto = new CaseKeyJournalDto
             {
-                Rows = [new() { ["Id"] = 7 }, new() { ["Id"] = 8 }]
+                Rows =
+                [
+                    new Dictionary<string, object?> { ["Id"] = 7 },
+                    new Dictionary<string, object?> { ["Id"] = 8 }
+                ]
             };
 
             var document = JsonDocument.Parse(Write(dto, typeof(CaseKeyJournalDto))).RootElement;
@@ -133,7 +133,8 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task ARowGridIsAnsweredAsColumnarJsonWhenAskedForAndTheModeIsJsonAsync()
         {
-            var (result, context) = await RespondAsync(WireMode.Json, WireMediaType.ColumnarJson + ", application/json;q=0.9",
+            var (result, context) = await RespondAsync(WireMode.Json,
+                WireMediaType.ColumnarJson + ", application/json;q=0.9",
                 TypedResults.Ok(new CaseKeyJournalDto()));
 
             await ((IResult)result).ExecuteAsync(context);
@@ -168,7 +169,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task MessagePackIsPreferredWhenTheModeAllowsItAndBothAreAskedForAsync()
         {
-            var accept = WireMediaType.MessagePack + ", " + WireMediaType.ColumnarJson + ";q=0.95";
+            const string accept = WireMediaType.MessagePack + ", " + WireMediaType.ColumnarJson + ";q=0.95";
 
             var (result, context) = await RespondAsync(WireMode.MessagePack, accept,
                 TypedResults.Ok(new CaseKeyJournalDto()));
@@ -181,7 +182,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task JsonModeFallsBackToColumnarJsonWhereMessagePackIsAskedForButNotAllowedAsync()
         {
-            var accept = WireMediaType.MessagePack + ", " + WireMediaType.ColumnarJson + ";q=0.95";
+            const string accept = WireMediaType.MessagePack + ", " + WireMediaType.ColumnarJson + ";q=0.95";
 
             var (result, context) = await RespondAsync(WireMode.Json, accept, TypedResults.Ok(new CaseKeyJournalDto()));
 
@@ -193,7 +194,7 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task MixedModeAnswersAPlainResponseAsJsonAndARowGridAsMessagePackAsync()
         {
-            var accept = WireMediaType.MessagePack + ", " + WireMediaType.ColumnarJson + ";q=0.95";
+            const string accept = WireMediaType.MessagePack + ", " + WireMediaType.ColumnarJson + ";q=0.95";
             var plain = TypedResults.Ok(plainRoutes);
 
             var (plainResult, _) = await RespondAsync(WireMode.Mixed, accept, plain);

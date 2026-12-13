@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Tracing;
+using System.Globalization;
 
 namespace Jube.Data.Observability.NpgsqlEventCounterBridge
 {
@@ -51,11 +52,11 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
 
                 if (data.TryGetValue("Mean", out var mean))
                 {
-                    NpgsqlEventCounterBridge.Record(name, Convert.ToDouble(mean));
+                    NpgsqlEventCounterBridge.Record(name, Convert.ToDouble(mean, CultureInfo.InvariantCulture));
                 }
                 else if (data.TryGetValue("Increment", out var increment))
                 {
-                    NpgsqlEventCounterBridge.Record(name, Convert.ToDouble(increment));
+                    NpgsqlEventCounterBridge.Record(name, Convert.ToDouble(increment, CultureInfo.InvariantCulture));
                 }
             }
         }

@@ -16,18 +16,22 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class CaseWorkflowRoutingRules
+    public static partial class CaseWorkflowRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("case-workflow-action-author", new Regex(
-                @"\b(add|create|define)\s+(a\s+|an\s+)?(new\s+)?(case\s+)?(workflow\s+)?actions?\s+(called|named)\b|\b(add|create|define)\s+(a\s+|an\s+)?(new\s+)?workflow\s+actions?\b",
-                Options)),
-            new("case-workflow-inspector", new Regex(
-                @"\b(describe|show|explain|list)\s+(me\s+)?the\s+case\s+workflow\b|\bcase workflow\b.{0,80}\b(statuses|actions|forms|macros|filters)\b|\bversions?\s+of\s+(the\s+)?case\s+workflow\b|\bcase workflow\b.{0,60}\bversions?\b|\bwho\s+(changed|saved|edited)\s+(the\s+)?case\s+workflow\b",
-                Options))
+            new("case-workflow-action-author", CaseWorkflowActionAuthor()),
+            new("case-workflow-inspector", CaseWorkflowInspector())
         ];
+
+        [GeneratedRegex(
+            @"\b(add|create|define)\s+(a\s+|an\s+)?(new\s+)?(case\s+)?(workflow\s+)?actions?\s+(called|named)\b|\b(add|create|define)\s+(a\s+|an\s+)?(new\s+)?workflow\s+actions?\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex CaseWorkflowActionAuthor();
+
+        [GeneratedRegex(
+            @"\b(describe|show|explain|list)\s+(me\s+)?the\s+case\s+workflow\b|\bcase workflow\b.{0,80}\b(statuses|actions|forms|macros|filters)\b|\bversions?\s+of\s+(the\s+)?case\s+workflow\b|\bcase workflow\b.{0,60}\bversions?\b|\bwho\s+(changed|saved|edited)\s+(the\s+)?case\s+workflow\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex CaseWorkflowInspector();
     }
 }

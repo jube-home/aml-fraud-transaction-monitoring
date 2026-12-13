@@ -24,6 +24,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Test.Service.Query.Graph
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class GraphJobsSeed(DatabaseFixture fx)
     {
         private readonly List<Guid> archives = [];
@@ -284,3 +285,4 @@ namespace Jube.Test.Service.Query.Graph
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

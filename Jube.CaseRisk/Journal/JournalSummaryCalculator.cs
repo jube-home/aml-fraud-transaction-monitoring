@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -25,28 +24,18 @@ namespace Jube.CaseRisk.Journal
                 return new JournalSummary(0, null, null, 0, 0, 0, 0, []);
             }
 
-            var fields = new List<FieldSummary>();
-
-            foreach (var field in measures)
-            {
-                var present = events.Where(e => e.Measures.ContainsKey(field)).ToList();
-
-                if (present.Count == 0)
-                {
-                    continue;
-                }
-
-                var values = present.Select(e => e.Measures[field]).Where(double.IsFinite).ToArray();
-
-                if (values.Length == 0)
-                {
-                    continue;
-                }
-
-                fields.Add(new FieldSummary(field, values.Length, values.Sum(), values.Average(),
-                    RobustStatistics.Quantile(RobustStatistics.Sorted(values), 0.5), values.Max(),
-                    present.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First().Measures[field]));
-            }
+            var fields = measures
+                .Select(field => (Field: field, Present: events.Where(e => e.Measures.ContainsKey(field)).ToList()))
+                .Where(item => item.Present.Count > 0)
+                .Select(item => (item.Field, item.Present,
+                    Values: item.Present.Select(e => e.Measures[item.Field]).Where(double.IsFinite).ToArray()))
+                .Where(item => item.Values.Length > 0)
+                .Select(item => new FieldSummary(item.Field, item.Values.Length, item.Values.Sum(),
+                    item.Values.Average(), RobustStatistics.Quantile(RobustStatistics.Sorted(item.Values), 0.5),
+                    item.Values.Max(),
+                    item.Present.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First()
+                        .Measures[item.Field]))
+                .ToList();
 
             return new JournalSummary(events.Count, events.Min(e => e.At), events.Max(e => e.At),
                 events.Select(e => e.At.Date).Distinct().Count(), events.Sum(e => e.Activations),

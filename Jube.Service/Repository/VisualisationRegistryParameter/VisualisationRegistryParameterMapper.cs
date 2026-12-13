@@ -51,7 +51,7 @@ namespace Jube.Service.Repository.VisualisationRegistryParameter
         public static List<VisualisationRegistryParameterDto> ToDto(
             IEnumerable<VisualisationRegistryParameterPoco>? source)
         {
-            return (source ?? Enumerable.Empty<VisualisationRegistryParameterPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static VisualisationRegistryParameterPoco ToPoco(VisualisationRegistryParameterDto dto)

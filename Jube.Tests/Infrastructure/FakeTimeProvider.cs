@@ -20,10 +20,7 @@ namespace Jube.Test.Infrastructure
     {
         private long timestamp = 1_000_000;
 
-        public override long TimestampFrequency
-        {
-            get { return TimeSpan.TicksPerSecond; }
-        }
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
         public override long GetTimestamp()
         {

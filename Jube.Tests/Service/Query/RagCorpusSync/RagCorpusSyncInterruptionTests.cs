@@ -85,6 +85,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
                 var options = RagCorpusSyncScenario.Fast(batchSize: 2);
 
+                // ReSharper disable once AccessToDisposedClosure
                 var act = async () => await scenario.Job(corpus, options, progress: p =>
                 {
                     if (p.Phase == RagCorpusSyncPhase.Finished)
@@ -97,9 +98,11 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                     if (++batches == stopAfter)
                     {
 #pragma warning disable AsyncFixer02
+                        // ReSharper disable once AccessToDisposedClosure
                         stop.Cancel();
 #pragma warning restore AsyncFixer02
                     }
+                // ReSharper disable once AccessToDisposedClosure
                 }).RunAsync(stop.Token);
 
                 await act.Should().ThrowAsync<OperationCanceledException>();
@@ -123,6 +126,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
                 phases.Should().BeInAscendingOrder();
 
+                // ReSharper disable once MethodSupportsCancellation
                 var resumed = await scenario.Job(corpus, options).RunAsync();
 
                 resumed.Outcome.Should().Be(RagCorpusSyncOutcome.Applied);
@@ -137,6 +141,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                     .Should().BeLessThan(corpus.Chunks.Count - 6 + obsolete.Count,
                         "the resumed run has less to do than the first had");
 
+                // ReSharper disable once MethodSupportsCancellation
                 (await scenario.Job(corpus, options).RunAsync()).Outcome.Should().Be(RagCorpusSyncOutcome.InStep);
             }
         }
@@ -151,6 +156,9 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             var holding = new TaskCompletionSource();
             var release = new ManualResetEventSlim();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var first = Task.Run(() => scenario.Job(corpus, RagCorpusSyncScenario.Fast(batchSize: 2), "first",
                 p =>
                 {

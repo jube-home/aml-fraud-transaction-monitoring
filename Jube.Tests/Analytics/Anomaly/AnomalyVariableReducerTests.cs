@@ -80,7 +80,7 @@ namespace Jube.Test.Analytics.Anomaly
             var model = AnomalyVariableReducer.Fit(rows, ["a", "aCopy", "b", "bScaled", "c"], standard, 1);
             model.KeptIndices.Should().HaveCount(3);
 
-            model.Decisions.Single(d => d.Name == "aCopy" || (d.Name == "a" && !d.Kept)).Reason.Should()
+            model.Decisions.Single(d => d is { Name: "aCopy" } or { Name: "a", Kept: false }).Reason.Should()
                 .Be("Duplicate");
 
             model.Decisions.Count(d => d.Reason == "Correlated").Should().Be(1);
@@ -109,8 +109,7 @@ namespace Jube.Test.Analytics.Anomaly
 
             var rows = Enumerable.Range(0, 800).Select(_ =>
             {
-                var z = AnomalyFixtures.Gaussian(rng);
-                var a = z;
+                var a = AnomalyFixtures.Gaussian(rng);
                 var b = 0.97 * a + 0.24 * AnomalyFixtures.Gaussian(rng);
                 var c = 0.97 * b + 0.24 * AnomalyFixtures.Gaussian(rng);
                 var d = 0.97 * c + 0.24 * AnomalyFixtures.Gaussian(rng);

@@ -145,7 +145,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
         {
             if (names == null || names.Length == 0)
             {
-                return Enumerable.Range(0, count).Select(i => prefix + (i + 1)).ToArray();
+                return [.. Enumerable.Range(0, count).Select(i => prefix + (i + 1))];
             }
 
             if (names.Length != count)

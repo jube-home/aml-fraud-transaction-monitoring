@@ -32,7 +32,7 @@ namespace Jube.Data.Query.GetCaseSuppressionOriginsQuery
                 return [];
             }
 
-            var approved = (int)CaseSuppressionState.Approved;
+            const int approved = (int)CaseSuppressionState.Approved;
 
             var rows = await (from t in dbContext.CaseSuppressionTarget
                     join s in dbContext.CaseSuppression on t.CaseSuppressionId equals s.Id
@@ -41,9 +41,11 @@ namespace Jube.Data.Query.GetCaseSuppressionOriginsQuery
                     select new { OverrideId = t.AppliedOverrideId.Value, t.RuleName, s.CaseId })
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return rows
-                .Select(r => new CaseSuppressionOrigin(r.OverrideId, !string.IsNullOrEmpty(r.RuleName), r.CaseId))
-                .ToList();
+            return
+            [
+                .. rows
+                    .Select(r => new CaseSuppressionOrigin(r.OverrideId, !string.IsNullOrEmpty(r.RuleName), r.CaseId))
+            ];
         }
     }
 }

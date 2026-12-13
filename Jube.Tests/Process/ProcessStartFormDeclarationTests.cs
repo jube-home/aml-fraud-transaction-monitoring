@@ -30,18 +30,22 @@ namespace Jube.Test.Process
 
         private static string Document(string startForm, string? variables = null, string perTask = "")
         {
-            var properties = (startForm.Length == 0 ? string.Empty : $"<camunda:property name=\"jube.startForm\" value=\"{startForm}\"/>")
-                             + (variables is null ? string.Empty : $"<camunda:property name=\"jube.startFormVariables\" value=\"{variables}\"/>");
+            var properties = (startForm.Length == 0
+                                 ? string.Empty
+                                 : $"<camunda:property name=\"jube.startForm\" value=\"{startForm}\"/>")
+                             + (variables is null
+                                 ? string.Empty
+                                 : $"<camunda:property name=\"jube.startFormVariables\" value=\"{variables}\"/>");
 
             var extension = properties.Length == 0
                 ? string.Empty
                 : $"<bpmn:extensionElements><camunda:properties>{properties}</camunda:properties></bpmn:extensionElements>";
 
             return ProcessDocuments.Process(extension + "<bpmn:startEvent id=\"s\"/>"
-                + "<bpmn:userTask id=\"u\" camunda:candidateGroups=\"analysts\"><bpmn:documentation>Do it.</bpmn:documentation>"
-                + perTask + "</bpmn:userTask><bpmn:endEvent id=\"e\"/>"
-                + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"u\"/>"
-                + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"u\" targetRef=\"e\"/>");
+                                                      + "<bpmn:userTask id=\"u\" camunda:candidateGroups=\"analysts\"><bpmn:documentation>Do it.</bpmn:documentation>"
+                                                      + perTask + "</bpmn:userTask><bpmn:endEvent id=\"e\"/>"
+                                                      + "<bpmn:sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"u\"/>"
+                                                      + "<bpmn:sequenceFlow id=\"f2\" sourceRef=\"u\" targetRef=\"e\"/>");
         }
 
         [Fact]
@@ -60,8 +64,8 @@ namespace Jube.Test.Process
             ProcessStartForm.Parse(Document(string.Empty, "to=To")).Should().BeNull();
 
             var onTask = Document(string.Empty, null, "<bpmn:extensionElements><camunda:properties>"
-                                                       + $"<camunda:property name=\"jube.startForm\" value=\"{Guid1}\"/>"
-                                                       + "</camunda:properties></bpmn:extensionElements>");
+                                                      + $"<camunda:property name=\"jube.startForm\" value=\"{Guid1}\"/>"
+                                                      + "</camunda:properties></bpmn:extensionElements>");
 
             ProcessStartForm.Parse(onTask).Should().BeNull();
             ProcessStartForm.Parse("not xml").Should().BeNull();
@@ -112,9 +116,9 @@ namespace Jube.Test.Process
         [Fact]
         public void TheGuardRefusesAStartFormPropertyOnATaskBecauseItBelongsOnTheProcess()
         {
-            var onTask = "<bpmn:extensionElements><camunda:properties>"
-                         + $"<camunda:property name=\"jube.startForm\" value=\"{Guid1}\"/>"
-                         + "</camunda:properties></bpmn:extensionElements>";
+            const string onTask = "<bpmn:extensionElements><camunda:properties>"
+                                  + $"<camunda:property name=\"jube.startForm\" value=\"{Guid1}\"/>"
+                                  + "</camunda:properties></bpmn:extensionElements>";
 
             var result = guard.Inspect(ProcessDocuments.Bpmn(Document(string.Empty, null, onTask)));
 
@@ -141,13 +145,14 @@ namespace Jube.Test.Process
         {
             var mappings = ProcessFormVariables.Parse("to=to|count=Count|ratio=Ratio|ok=Ok");
 
-            var values = ProcessFormVariables.CollectValues(mappings, new System.Collections.Generic.Dictionary<string, object?>
-            {
-                ["to"] = "ops@example.invalid",
-                ["Count"] = 3,
-                ["Ratio"] = 0.5,
-                ["Ok"] = true
-            }, Jube.Test.Infrastructure.TestLog.NoOp);
+            var values = ProcessFormVariables.CollectValues(mappings,
+                new System.Collections.Generic.Dictionary<string, object?>
+                {
+                    ["to"] = "ops@example.invalid",
+                    ["Count"] = 3,
+                    ["Ratio"] = 0.5,
+                    ["Ok"] = true
+                }, Infrastructure.TestLog.NoOp);
 
             values["to"].Should().Be("ops@example.invalid");
             values["count"].Should().Be(3L);

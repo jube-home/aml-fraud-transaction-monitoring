@@ -394,6 +394,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(() => ServiceAsync(dbContext, string.Empty, new ManualUtcTimeProvider(start)))
                 .Should().ThrowAsync<NotAuthenticatedException>();
         }

@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity;
 
 [Trait("Category", "Unit")]
@@ -30,7 +31,8 @@ public sealed class SeededVisualisationParameterTests
     {
         var offenders = library.Registries.SelectMany(r =>
         {
-            var used = r.Datasources.SelectMany(d => SqlAnalysis.Parameters(d.Command)).ToHashSet(StringComparer.Ordinal);
+            var used = r.Datasources.SelectMany(d => SqlAnalysis.Parameters(d.Command))
+                .ToHashSet(StringComparer.Ordinal);
 
             return r.Parameters.Where(p => !used.Contains(p.Token)).Select(p => r.Name + " / " + p.Name);
         }).ToList();
@@ -56,11 +58,8 @@ public sealed class SeededVisualisationParameterTests
     [Fact]
     public void EveryParameterHasAKnownTypeAndADefaultThatParsesAsThatType()
     {
-        var offenders = new List<string>();
-
-        foreach (var p in library.Parameters)
-        {
-            var parses = p.DataTypeId switch
+        var offenders = library.Parameters
+            .Select(p => (Parameter: p, Parses: p.DataTypeId switch
             {
                 1 => !string.IsNullOrWhiteSpace(p.DefaultValue),
                 2 or 4 or 5 => int.TryParse(p.DefaultValue, System.Globalization.NumberStyles.Integer,
@@ -68,13 +67,10 @@ public sealed class SeededVisualisationParameterTests
                 3 => double.TryParse(p.DefaultValue, System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture, out _),
                 _ => false
-            };
-
-            if (!parses || p.Required is not (0 or 1))
-            {
-                offenders.Add(p.Name + " type " + p.DataTypeId + " default " + p.DefaultValue);
-            }
-        }
+            }))
+            .Where(w => !w.Parses || w.Parameter.Required is not (0 or 1))
+            .Select(w => w.Parameter.Name + " type " + w.Parameter.DataTypeId + " default " + w.Parameter.DefaultValue)
+            .ToList();
 
         offenders.Should().BeEmpty();
     }
@@ -84,9 +80,9 @@ public sealed class SeededVisualisationParameterTests
     {
         List<string> offenders =
         [
-            ..library.Registries.Where(r => Bad(r.Description)).Select(r => r.Key),
-            ..library.Datasources.Where(d => Bad(d.Description)).Select(d => d.Key),
-            ..library.Parameters.Where(p => Bad(p.Description)).Select(p => p.Key)
+            .. library.Registries.Where(r => Bad(r.Description)).Select(r => r.Key),
+            .. library.Datasources.Where(d => Bad(d.Description)).Select(d => d.Key),
+            .. library.Parameters.Where(p => Bad(p.Description)).Select(p => p.Key)
         ];
 
         offenders.Should().BeEmpty();
@@ -100,24 +96,15 @@ public sealed class SeededVisualisationParameterTests
     [Fact]
     public void EveryRegistryThatDeclaresAFromDeclaresAToAndTheWindowIsNotInverted()
     {
-        var offenders = new List<string>();
-
-        foreach (var r in library.Registries)
-        {
-            var from = r.Parameters.SingleOrDefault(p => p.Name == "From");
-            var to = r.Parameters.SingleOrDefault(p => p.Name == "To");
-
-            if (from is null && to is null)
-            {
-                continue;
-            }
-
-            if (from is null || to is null || from.DataTypeId != 4 || to.DataTypeId != 4 ||
-                !(int.Parse(from.DefaultValue!) > int.Parse(to.DefaultValue!) && int.Parse(to.DefaultValue!) >= 0))
-            {
-                offenders.Add(r.Name);
-            }
-        }
+        var offenders = library.Registries
+            .Select(r => (Registry: r, From: r.Parameters.SingleOrDefault(p => p.Name == "From"),
+                To: r.Parameters.SingleOrDefault(p => p.Name == "To")))
+            .Where(w => w.From is not null || w.To is not null)
+            .Where(w => w.From is null || w.To is null || w.From.DataTypeId != 4 || w.To.DataTypeId != 4 ||
+                        !(int.Parse(w.From.DefaultValue!) > int.Parse(w.To.DefaultValue!) &&
+                          int.Parse(w.To.DefaultValue!) >= 0))
+            .Select(w => w.Registry.Name)
+            .ToList();
 
         offenders.Should().BeEmpty();
     }

@@ -300,7 +300,7 @@ namespace Jube.Data.Repository
             return existing;
         }
 
-        private Task InsertVersionAsync(EntityAnalysisModelOverride existing, CancellationToken token)
+        private Task<int> InsertVersionAsync(EntityAnalysisModelOverride existing, CancellationToken token)
         {
             var audit = EntityAnalysisModelOverrideVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelOverrideId = existing.Id;

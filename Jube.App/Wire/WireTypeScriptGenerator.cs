@@ -30,7 +30,11 @@ namespace Jube.App.Wire
         private static readonly HashSet<string> primitives =
             ["string", "char", "int", "double", "bool", "guid", "date", "any", "bytes"];
 
-        private static readonly string licenceHeader = "/* Copyright (C) 2022-present Jube Holdings Limited.\n *\n * This file is part of Jube™ software.\n *\n * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License\n * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty\n * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.\n\n * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,\n * see <https://www.gnu.org/licenses/>.\n */";
+        private const string LicenceHeader =
+            "/* Copyright (C) 2022-present Jube Holdings Limited.\n *\n * This file is part of Jube™ software.\n *\n * Jube™ is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License\n * as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n * Jube™ is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty\n * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.\n\n * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,\n * see <https://www.gnu.org/licenses/>.\n */";
+
+        private static readonly JsonSerializerOptions typesJsonOptions =
+            new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
         public static IReadOnlyDictionary<string, string> Files(WireSchemaDto schema,
             IReadOnlySet<string> include = null)
@@ -49,16 +53,18 @@ namespace Jube.App.Wire
         public static IReadOnlyList<string> Stale(string directory, WireSchemaDto schema,
             IReadOnlySet<string> include = null)
         {
-            return Files(schema, include)
-                .Where(file =>
-                {
-                    var path = Path.Combine(directory, file.Key);
+            return
+            [
+                .. Files(schema, include)
+                    .Where(file =>
+                    {
+                        var path = Path.Combine(directory, file.Key);
 
-                    return !File.Exists(path)
-                           || File.ReadAllText(path).Replace("\r\n", "\n") != file.Value;
-                })
-                .Select(file => file.Key)
-                .ToList();
+                        return !File.Exists(path)
+                               || File.ReadAllText(path).Replace("\r\n", "\n") != file.Value;
+                    })
+                    .Select(file => file.Key)
+            ];
         }
 
         public static IReadOnlyList<string> Write(string directory, WireSchemaDto schema,
@@ -79,7 +85,7 @@ namespace Jube.App.Wire
         private static string TypesJson(string typesHash, SortedDictionary<string, WireTypeDto> types)
         {
             return JsonSerializer.Serialize(new { typesHash, types },
-                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }) + "\n";
+                typesJsonOptions) + "\n";
         }
 
         private static string Decoders(string typesHash, SortedDictionary<string, WireTypeDto> types)
@@ -87,7 +93,7 @@ namespace Jube.App.Wire
             var names = Names(types.Keys);
             var text = new StringBuilder();
 
-            text.Append(licenceHeader).Append("\n\n");
+            text.Append(LicenceHeader).Append("\n\n");
             text.Append("import { dict, many, rows } from '../api/wireRuntime'\n\n");
             text.Append("type Decoder = (value: unknown) => unknown\n\n");
             text.Append($"export const typesHash = '{typesHash}'\n");
@@ -154,14 +160,18 @@ namespace Jube.App.Wire
             {
                 var inner = ConvertFor(shape[..^2], names);
 
-                return inner == null ? null : new WireTypeScriptConversion($"(v) => many(v, {inner.Expression})", false);
+                return inner == null
+                    ? null
+                    : new WireTypeScriptConversion($"(v) => many(v, {inner.Expression})", false);
             }
 
             if (shape.EndsWith("{}", StringComparison.Ordinal))
             {
                 var inner = ConvertFor(shape[..^2], names);
 
-                return inner == null ? null : new WireTypeScriptConversion($"(v) => dict(v, {inner.Expression})", false);
+                return inner == null
+                    ? null
+                    : new WireTypeScriptConversion($"(v) => dict(v, {inner.Expression})", false);
             }
 
             var baseName = shape.EndsWith('?') ? shape[..^1] : shape;

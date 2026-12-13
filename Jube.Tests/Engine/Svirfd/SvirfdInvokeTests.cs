@@ -40,6 +40,7 @@ namespace Jube.Test.Engine.Svirfd
             await using var model = await fixture.CreateIsolatedAsync();
             await using var dbContext = database.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.EntityAnalysisModelSvirfd.Where(s => s.EntityAnalysisModelId == model.ModelId).DeleteAsync();
             await ModelSync.SyncAsync(fixture.Engine, model);
 
@@ -96,6 +97,7 @@ namespace Jube.Test.Engine.Svirfd
 
             var ids = await ConfigureAsync(dbContext, model, true, true);
 
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.TenantRegistry.Where(t => t.Id == model.TenantRegistryId)
                 .Set(t => t.SvirfdRemoteLookupsEnabled, (byte?)0).UpdateAsync();
 
@@ -112,6 +114,7 @@ namespace Jube.Test.Engine.Svirfd
             }
             finally
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await dbContext.TenantRegistry.Where(t => t.Id == model.TenantRegistryId)
                     .Set(t => t.SvirfdRemoteLookupsEnabled, (byte?)1).UpdateAsync();
 

@@ -26,7 +26,8 @@ using Jube.Svirfd;
 
 namespace Jube.Parser
 {
-    public class Parser
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
+    public partial class Parser
     {
         private readonly ILog log;
         private readonly List<string> ruleScriptTokens;
@@ -1062,8 +1063,11 @@ namespace Jube.Parser
 
         private static string MaskLiterals(string line)
         {
-            return Regex.Replace(line, "\"(?:[^\"]|\"\")*\"", match => new string(' ', match.Length));
+            return MaskLiteralsPattern().Replace(line, match => new string(' ', match.Length));
         }
+
+        [GeneratedRegex("\"(?:[^\"]|\"\")*\"")]
+        private static partial Regex MaskLiteralsPattern();
 
         public ParsedRule TranslateFromDotNotation(ParsedRule parsedRule, bool showOnlyCacheForPayload = false)
         {
@@ -1551,9 +1555,7 @@ namespace Jube.Parser
                                     var memberPath = string.Join(".", elements.Skip(k + 1));
                                     findString = findString + "." + memberPath;
 
-                                    var bare = SvirfdMembers.IsMethod(memberPath) ? memberPath : memberPath;
-
-                                    if (!SvirfdMembers.IsMember(bare))
+                                    if (!SvirfdMembers.IsMember(memberPath))
                                     {
                                         var errorSpan = new ErrorSpan
                                         {
@@ -1719,3 +1721,4 @@ namespace Jube.Parser
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

@@ -37,10 +37,13 @@ namespace Jube.AskJooby.Security
                 latest[ToolApprovalLedger.Hash(call.ToolName, json)] = (call, json);
             }
 
-            return latest.Values
-                .Where(entry => ToolApprovalMessages.IsAwaitingApproval(entry.Call.ResultStart))
-                .Select(entry => new RebuiltApproval(entry.Call.ToolName, entry.ArgumentsJson, entry.Call.CreatedUtc))
-                .ToList();
+            return
+            [
+                .. latest.Values
+                    .Where(entry => ToolApprovalMessages.IsAwaitingApproval(entry.Call.ResultStart))
+                    .Select(entry =>
+                        new RebuiltApproval(entry.Call.ToolName, entry.ArgumentsJson, entry.Call.CreatedUtc))
+            ];
         }
 
         private static IReadOnlyDictionary<string, object?>? ReviewedArguments(RecordedToolCall call)

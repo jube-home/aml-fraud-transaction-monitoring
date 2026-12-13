@@ -29,21 +29,24 @@ namespace Jube.Test.Infrastructure
         {
             var random = new Random(count + largeBytes + 17);
 
-            return Enumerable.Range(0, count).Select(index =>
-            {
-                var length = index switch
+            return
+            [
+                .. Enumerable.Range(0, count).Select(index =>
                 {
-                    0 when largeBytes > 0 => largeBytes,
-                    1 => 0,
-                    2 => 1,
-                    _ => random.Next(2, 600)
-                };
+                    var length = index switch
+                    {
+                        0 when largeBytes > 0 => largeBytes,
+                        1 => 0,
+                        2 => 1,
+                        _ => random.Next(2, 600)
+                    };
 
-                var bytes = new byte[length];
-                random.NextBytes(bytes);
+                    var bytes = new byte[length];
+                    random.NextBytes(bytes);
 
-                return new HashEntry(Guid.NewGuid().ToString("N"), bytes);
-            }).ToArray();
+                    return new HashEntry(Guid.NewGuid().ToString("N"), bytes);
+                })
+            ];
         }
 
         public static async Task<Dictionary<string, string>> SeedAsync(IDatabase database, RedisKey key,
@@ -70,7 +73,7 @@ namespace Jube.Test.Infrastructure
             foreach (var chunk in expected.Chunk(Chunk))
             {
                 var strings = await Task.WhenAll(chunk.Select(pair => database.StringGetAsync($"{key}:{pair.Key}")));
-                var fields = await database.HashGetAsync(key, chunk.Select(pair => (RedisValue)pair.Key).ToArray());
+                var fields = await database.HashGetAsync(key, [.. chunk.Select(pair => (RedisValue)pair.Key)]);
 
                 for (var i = 0; i < chunk.Length; i++)
                 {

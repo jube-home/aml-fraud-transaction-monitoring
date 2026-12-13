@@ -96,10 +96,10 @@ namespace Jube.Test.Engine.Sanctions
 
             set.Fingerprint(7).Should().Be("0");
 
-            set.Replace([Exemption(1)]);
+            set.Replace([Exemption()]);
             var one = set.Fingerprint(7);
 
-            set.Replace([Exemption(1), Exemption(2, reference: "R2")]);
+            set.Replace([Exemption(), Exemption(2, reference: "R2")]);
             var two = set.Fingerprint(7);
 
             one.Should().NotBe("0");
@@ -111,7 +111,7 @@ namespace Jube.Test.Engine.Sanctions
         public void OnlyExemptionsInForceAreLoadedSoTheFingerprintChangesOnceOneLapses()
         {
             var set = SanctionExemptionSet.Shared;
-            var lapsing = Exemption(1, expiry: now.AddHours(1));
+            var lapsing = Exemption(expiry: now.AddHours(1));
             var open = Exemption(2, reference: "R2");
 
             set.Replace(SanctionExemptionSet.InForce([lapsing, open], now));
@@ -119,7 +119,8 @@ namespace Jube.Test.Engine.Sanctions
 
             set.Replace(SanctionExemptionSet.InForce([lapsing, open], now.AddHours(2)));
 
-            set.Fingerprint(7).Should().NotBe(inForce, "a lapsed exemption leaves the set the fingerprint is taken from");
+            set.Fingerprint(7).Should()
+                .NotBe(inForce, "a lapsed exemption leaves the set the fingerprint is taken from");
             SanctionExemptionSet.InForce([lapsing, open], now.AddHours(2)).Should().ContainSingle()
                 .Which.Should().Be(open);
             SanctionExemptionSet.InForce([lapsing, open], now).Should().HaveCount(2);
@@ -130,9 +131,9 @@ namespace Jube.Test.Engine.Sanctions
         {
             var set = SanctionExemptionSet.Shared;
 
-            set.Replace([Exemption(1), Exemption(2, reference: "R2")]);
+            set.Replace([Exemption(), Exemption(2, reference: "R2")]);
             var forward = set.Fingerprint(7);
-            set.Replace([Exemption(2, reference: "R2"), Exemption(1)]);
+            set.Replace([Exemption(2, reference: "R2"), Exemption()]);
 
             set.Fingerprint(7).Should().Be(forward);
         }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Globalization;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
 using Jube.Dto.Options;
@@ -139,7 +138,8 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             var adaptations = new List<JournalAdaptationDto>();
 
-            Gather(adaptations, JournalAdaptationSource.Exhaustive, json["exhaustiveAdaptation"], json["exhaustiveAdaptationDetail"],
+            Gather(adaptations, JournalAdaptationSource.Exhaustive, json["exhaustiveAdaptation"],
+                json["exhaustiveAdaptationDetail"],
                 visibleNames);
             Gather(adaptations, JournalAdaptationSource.Advanced, json["advancedAnalyticsAdaptation"],
                 json["advancedAnalyticsAdaptationDetail"], visibleNames);
@@ -148,7 +148,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return adaptations;
         }
 
-        private static void Gather(List<JournalAdaptationDto> into, JournalAdaptationSource source, JToken? values, JToken? details,
+        private static void Gather(List<JournalAdaptationDto> into, JournalAdaptationSource source, JToken? values,
+            JToken? details,
             ISet<string> visibleNames)
         {
             var names = new List<string>();
@@ -163,7 +164,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 names.AddRange(detailObject.Properties().Select(property => property.Name));
             }
 
-            foreach (var name in names.Distinct(StringComparer.Ordinal))
+            into.AddRange(names.Distinct(StringComparer.Ordinal).Select(name =>
             {
                 var detail = (details as JObject)?.GetValue(name, StringComparison.Ordinal) as JObject;
                 var plain = (values as JObject)?.GetValue(name, StringComparison.Ordinal);
@@ -171,11 +172,12 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var value = Number(detail?.GetValue("value", StringComparison.OrdinalIgnoreCase))
                             ?? Number(plain);
 
-                into.Add(Build(source, name, value, detail, visibleNames));
-            }
+                return Build(source, name, value, detail, visibleNames);
+            }));
         }
 
-        public static JournalAdaptationDto Build(JournalAdaptationSource source, string name, double? value, JObject? detail,
+        public static JournalAdaptationDto Build(JournalAdaptationSource source, string name, double? value,
+            JObject? detail,
             ISet<string> visibleNames)
         {
             var adaptation = new JournalAdaptationDto { SourceId = (int)source, Name = name, Value = value };

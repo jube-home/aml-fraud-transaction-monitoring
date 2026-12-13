@@ -135,7 +135,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
             return workflowId;
         }
 
-        private async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
+        private static async Task GrantWorkflowRoleAsync(DbContext dbContext, int caseWorkflowId, string userName)
         {
             var caseWorkflowGuid = await dbContext.CaseWorkflow.Where(w => w.Id == caseWorkflowId)
                 .Select(w => w.Guid).FirstAsync();
@@ -153,7 +153,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowDisplay
             });
         }
 
-        private async Task GrantDisplayRoleAsync(DbContext dbContext, Guid caseWorkflowDisplayGuid, string userName)
+        private static async Task GrantDisplayRoleAsync(DbContext dbContext, Guid caseWorkflowDisplayGuid,
+            string userName)
         {
             var roleRegistryGuid = await dbContext.UserRegistry
                 .Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();

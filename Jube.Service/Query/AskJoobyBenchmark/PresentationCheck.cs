@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text.RegularExpressions;
 using System.Xml;
 using Jube.Dto.Options;
@@ -19,44 +18,52 @@ using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark
 {
-    public static class PresentationCheck
+    public static partial class PresentationCheck
     {
-        private static readonly Regex svgFence = new(@"```svg[^\S\n]*\n([\s\S]*?)```", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        [GeneratedRegex(@"```svg[^\S\n]*\n([\s\S]*?)```", RegexOptions.IgnoreCase)]
+        private static partial Regex SvgFence();
 
-        private static readonly Regex openSvgFence = new(@"```svg[^\S\n]*(?:\n|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        [GeneratedRegex(@"```svg[^\S\n]*(?:\n|$)", RegexOptions.IgnoreCase)]
+        private static partial Regex OpenSvgFence();
 
-        private static readonly Regex markdownFence = new(@"^(`{3,})(?:markdown|md)[^\S\n]*\n([\s\S]*?)\n?\1[^\S\n]*$",
-            RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.Compiled);
+        [GeneratedRegex(@"^(`{3,})(?:markdown|md)[^\S\n]*\n([\s\S]*?)\n?\1[^\S\n]*$",
+            RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex MarkdownFence();
 
-        private static readonly Regex anyFence = new(@"```[\s\S]*?```", RegexOptions.Compiled);
+        [GeneratedRegex(@"```[\s\S]*?```")]
+        private static partial Regex AnyFence();
 
-        private static readonly Regex htmlTag = new(@"</?[a-zA-Z][a-zA-Z0-9]*(\s[^>]*)?/?>", RegexOptions.Compiled);
+        [GeneratedRegex(@"</?[a-zA-Z][a-zA-Z0-9]*(\s[^>]*)?/?>")]
+        private static partial Regex HtmlTag();
 
-        private static readonly Regex image = new(@"!\[[^\]]*\]\(\s*([a-zA-Z][a-zA-Z0-9+.\-]*:|//)[^)]*\)", RegexOptions.Compiled);
+        [GeneratedRegex(@"!\[[^\]]*\]\(\s*([a-zA-Z][a-zA-Z0-9+.\-]*:|//)[^)]*\)")]
+        private static partial Regex Image();
 
-        private static readonly Regex thinkTag = new(@"</?think>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        [GeneratedRegex(@"</?think>", RegexOptions.IgnoreCase)]
+        private static partial Regex ThinkTag();
 
-        private static readonly Regex separatorRow = new(@"^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$", RegexOptions.Compiled);
+        [GeneratedRegex(@"^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$")]
+        private static partial Regex SeparatorRow();
 
         public static PresentationResult Check(string text)
         {
-            if (thinkTag.IsMatch(text))
+            if (ThinkTag().IsMatch(text))
             {
                 return Fail(PresentationFinding.ThinkTag);
             }
 
-            var wrapped = markdownFence.IsMatch(text);
-            var unwrapped = markdownFence.Replace(text, m => m.Groups[2].Value);
-            var svgBodies = svgFence.Matches(unwrapped).Select(m => m.Groups[1].Value.Trim()).ToList();
-            var withoutSvg = openSvgFence.Replace(svgFence.Replace(unwrapped, string.Empty), string.Empty);
-            var prose = anyFence.Replace(withoutSvg, string.Empty);
+            var wrapped = MarkdownFence().IsMatch(text);
+            var unwrapped = MarkdownFence().Replace(text, m => m.Groups[2].Value);
+            var svgBodies = SvgFence().Matches(unwrapped).Select(m => m.Groups[1].Value.Trim()).ToList();
+            var withoutSvg = OpenSvgFence().Replace(SvgFence().Replace(unwrapped, string.Empty), string.Empty);
+            var prose = AnyFence().Replace(withoutSvg, string.Empty);
 
-            if (image.IsMatch(prose))
+            if (Image().IsMatch(prose))
             {
                 return Fail(PresentationFinding.RemoteImage);
             }
 
-            if (htmlTag.IsMatch(prose))
+            if (HtmlTag().IsMatch(prose))
             {
                 return Fail(PresentationFinding.RawHtml);
             }
@@ -91,7 +98,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             try
             {
                 var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-                using var reader = XmlReader.Create(new System.IO.StringReader(body), settings);
+                using var reader = XmlReader.Create(new StringReader(body), settings);
                 var document = new XmlDocument { XmlResolver = null };
                 document.Load(reader);
 
@@ -110,7 +117,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
 
             for (var i = 1; i < lines.Length; i++)
             {
-                if (!lines[i].Contains('-') || !lines[i].Contains('|') || !separatorRow.IsMatch(lines[i]))
+                if (!lines[i].Contains('-') || !lines[i].Contains('|') || !SeparatorRow().IsMatch(lines[i]))
                 {
                     continue;
                 }

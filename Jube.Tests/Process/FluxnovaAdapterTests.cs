@@ -36,8 +36,9 @@ namespace Jube.Test.Process
     {
         private static readonly FluxnovaAdapterFakeClock clock = new();
 
-        private static (FluxnovaProcessEngine Engine, FluxnovaExternalTaskSource Tasks, FluxnovaAdapterStubHandler Handler) Create(
-            Func<HttpRequestMessage, HttpResponseMessage>? respond = null, TimeSpan? timeout = null)
+        private static (FluxnovaProcessEngine Engine, FluxnovaExternalTaskSource Tasks, FluxnovaAdapterStubHandler
+            Handler) Create(
+                Func<HttpRequestMessage, HttpResponseMessage>? respond = null, TimeSpan? timeout = null)
         {
             var handler = new FluxnovaAdapterStubHandler(respond ?? (_ => Json(HttpStatusCode.OK, "{}")));
 
@@ -85,7 +86,7 @@ namespace Jube.Test.Process
             health.Should().Be(new EngineHealth(true, true, "3.2.0-SNAPSHOT", null));
 
             handler.Requests.Single().Authorization.Should().Be(
-                "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("jubesvc:Secret1!x")));
+                "Basic " + Convert.ToBase64String("jubesvc:Secret1!x"u8));
 
             handler.Requests.Single().Uri.AbsolutePath.Should().Be("/engine-rest/version");
         }
@@ -118,7 +119,8 @@ namespace Jube.Test.Process
             };
 
             var engine = new FluxnovaProcessEngine(
-                new FluxnovaClient(new HttpClient(new FluxnovaAdapterHangingHandler()), options, clock), new ProcessTenantMapper());
+                new FluxnovaClient(new HttpClient(new FluxnovaAdapterHangingHandler()), options, clock),
+                new ProcessTenantMapper());
 
             var act = async () => await engine.ListDefinitionsAsync("jube-1", null);
 
@@ -267,7 +269,8 @@ namespace Jube.Test.Process
                 "/engine-rest/external-task/t-leak/unlock");
 
             handler.Requests.Select(r => r.Uri.AbsolutePath).Should().Contain(
-                "/engine-rest/external-task/t-ok/unlock", "a legitimate task locked in the same response is not held until its lock expires");
+                "/engine-rest/external-task/t-ok/unlock",
+                "a legitimate task locked in the same response is not held until its lock expires");
         }
 
         [Fact]
@@ -496,7 +499,9 @@ namespace Jube.Test.Process
             var item = history.Should().ContainSingle().Subject;
 
             item.Should().Match<DecisionEvaluation>(m => m.Id == "d1" && m.DefinitionVersion == 4
-                && m.ProcessInstanceId == "p1" && m.ActivityId == "route" && m.TenantId == "jube-7");
+                                                                      && m.ProcessInstanceId == "p1" &&
+                                                                      m.ActivityId == "route" &&
+                                                                      m.TenantId == "jube-7");
             item.Inputs.Should().ContainSingle().Which.Should().Be(new DecisionInput("Score", "Integer", "91"));
             item.Outputs.Should().ContainSingle().Which.Should().Be(new DecisionOutput("r1", "band", "String", "HIGH"));
 

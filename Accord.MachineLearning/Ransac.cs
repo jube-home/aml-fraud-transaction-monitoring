@@ -141,22 +141,22 @@ namespace Accord.MachineLearning
         {
             if (minSamples < 0)
             {
-                throw new ArgumentOutOfRangeException("minSamples");
+                throw new ArgumentOutOfRangeException(nameof(minSamples));
             }
 
             if (threshold < 0)
             {
-                throw new ArgumentOutOfRangeException("threshold");
+                throw new ArgumentOutOfRangeException(nameof(threshold));
             }
 
-            if (probability > 1.0 || probability < 0.0)
+            if (probability is > 1.0 or < 0.0)
             {
-                throw new ArgumentException("Probability should be a value between 0 and 1", "probability");
+                throw new ArgumentException("Probability should be a value between 0 and 1", nameof(probability));
             }
 
             Samples = minSamples;
             Threshold = threshold;
-            this.Probability = probability;
+            Probability = probability;
         }
 
         /// <summary>

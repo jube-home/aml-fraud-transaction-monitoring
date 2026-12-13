@@ -33,7 +33,6 @@ namespace Jube.App.Endpoints.Query
         private const int MaximumLimit = 1000;
         private const string Base = "/api/GetCaseJournalQuery";
 
-
         public static void MapCaseJournalEndpoints(this IEndpointRouteBuilder endpoints)
         {
             var group = endpoints.MapGroup(Base)
@@ -54,12 +53,7 @@ namespace Jube.App.Endpoints.Query
         {
             var user = httpContext.User.Identity?.Name;
 
-            if (string.IsNullOrEmpty(drillName) || drillValue == null)
-            {
-                return TypedResults.BadRequest();
-            }
-
-            if (limit < 0)
+            if (string.IsNullOrEmpty(drillName) || drillValue == null || limit < 0)
             {
                 return TypedResults.BadRequest();
             }

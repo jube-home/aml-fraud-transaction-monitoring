@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
 {
     using System;
@@ -53,7 +52,8 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
                 .ToListAsync(token).ConfigureAwait(false);
 
             var runs = await (from l in dbContext.GetTable<VisualisationRegistryDatasourceExecutionLog>()
-                    join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals d.Id
+                    join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals
+                        d.Id
                     where d.VisualisationRegistryId != null && ids.Contains(d.VisualisationRegistryId.Value)
                     group l by d.VisualisationRegistryId.Value
                     into g
@@ -72,7 +72,8 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
             foreach (var run in runs.Where(w => w.Last.HasValue))
             {
                 var user = await (from l in dbContext.GetTable<VisualisationRegistryDatasourceExecutionLog>()
-                        join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId equals d.Id
+                        join d in dbContext.VisualisationRegistryDatasource on l.VisualisationRegistryDatasourceId
+                            equals d.Id
                         where d.VisualisationRegistryId == run.RegistryId
                         orderby l.CreatedDate descending, l.Id descending
                         select l.CreatedUser)
@@ -84,25 +85,31 @@ namespace Jube.Data.Query.GetVisualisationRegistrySummaryQuery
                 }
             }
 
-            return ids.Select(id =>
-            {
-                var run = runs.FirstOrDefault(f => f.RegistryId == id);
-                var own = datasources.Where(w => w.RegistryId == id).ToList();
-
-                return new GetVisualisationRegistrySummaryQueryDto
+            return
+            [
+                .. ids.Select(id =>
                 {
-                    RegistryId = id,
-                    DatasourceCount = own.Count,
-                    ParameterCount = parameters.Count(c => c == id),
-                    DisplayKindIds = own.Where(w => w.DisplayKindId.HasValue)
-                        .Select(s => s.DisplayKindId.Value).Distinct().Order().ToArray(),
-                    Executions = run?.Executions ?? 0,
-                    Failures = run?.Failures ?? 0,
-                    AverageResponseMilliseconds = run?.Average,
-                    LastExecutionDate = run?.Last,
-                    LastExecutionUser = lastUsers.GetValueOrDefault(id)
-                };
-            }).ToList();
+                    var run = runs.FirstOrDefault(f => f.RegistryId == id);
+                    var own = datasources.Where(w => w.RegistryId == id).ToList();
+
+                    return new GetVisualisationRegistrySummaryQueryDto
+                    {
+                        RegistryId = id,
+                        DatasourceCount = own.Count,
+                        ParameterCount = parameters.Count(c => c == id),
+                        DisplayKindIds =
+                        [
+                            .. own.Where(w => w.DisplayKindId.HasValue)
+                                .Select(s => s.DisplayKindId.Value).Distinct().Order()
+                        ],
+                        Executions = run?.Executions ?? 0,
+                        Failures = run?.Failures ?? 0,
+                        AverageResponseMilliseconds = run?.Average,
+                        LastExecutionDate = run?.Last,
+                        LastExecutionUser = lastUsers.GetValueOrDefault(id)
+                    };
+                })
+            ];
         }
     }
 }

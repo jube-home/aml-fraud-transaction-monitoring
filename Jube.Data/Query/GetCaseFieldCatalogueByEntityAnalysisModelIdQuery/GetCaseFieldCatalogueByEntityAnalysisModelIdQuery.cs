@@ -60,9 +60,9 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery
             var listed = fields.Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
 
             foreach (var x in (await new EntityAnalysisModelActivationRuleRepository(dbContext, tenantRegistryId)
-                             .GetByEntityAnalysisModelIdOrderByNameDescAsync(entityAnalysisModelId, token)
-                             .ConfigureAwait(false))
-                         .Where(w => w.Name != null && !listed.Contains($"Activation.{w.Name}")))
+                         .GetByEntityAnalysisModelIdOrderByNameDescAsync(entityAnalysisModelId, token)
+                         .ConfigureAwait(false))
+                     .Where(w => w.Name != null && !listed.Contains($"Activation.{w.Name}")))
             {
                 AddArchiveKeyField(fields, ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelActivationRule,
                     x.Guid, x.Name, null, false, null));
@@ -101,9 +101,13 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery
                 .Select(s => s.ScoreName).Distinct()
                 .Select(scoreName => (ScoreName: scoreName, Suffix: $"thresholdBreach.{scoreName}"))
                 .Select(threshold => Value(CaseFieldSourceKind.ThresholdBreach,
-                    InlineScriptPropertyGuid.Of(model.Guid, threshold.Suffix), $"ThresholdBreach.{threshold.ScoreName}",
-                    "ThresholdBreach", threshold.ScoreName, BooleanType, "thresholdBreach",
-                    threshold.ScoreName) with { OwnerGuid = model.Guid, OwnerSuffix = threshold.Suffix }));
+                        InlineScriptPropertyGuid.Of(model.Guid, threshold.Suffix),
+                        $"ThresholdBreach.{threshold.ScoreName}",
+                        "ThresholdBreach", threshold.ScoreName, BooleanType, "thresholdBreach",
+                        threshold.ScoreName) with
+                    {
+                        OwnerGuid = model.Guid, OwnerSuffix = threshold.Suffix
+                    }));
 
             fields.AddRange((await new EntityAnalysisModelGraphRecallRepository(dbContext, tenantRegistryId)
                     .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
@@ -113,7 +117,10 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery
                         InlineScriptPropertyGuid.Of(entity.Guid, member.Name), $"Graph.{entity.Name}.{member.Name}",
                         "Graph", member.Name, member.DataTypeId,
                         ["graph", entity.Name, .. member.JsonPath.Split('.')])
-                    with { OwnerGuid = entity.Guid, OwnerSuffix = member.Name })));
+                    with
+                    {
+                        OwnerGuid = entity.Guid, OwnerSuffix = member.Name
+                    })));
 
             fields.AddRange((await new EntityAnalysisModelSvirfdRepository(dbContext, tenantRegistryId)
                     .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
@@ -122,7 +129,10 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery
                         CaseFieldSourceKind.EntityAnalysisModelSvirfd,
                         InlineScriptPropertyGuid.Of(entity.Guid, member.Name), $"Svirfd.{entity.Name}.{member.Name}",
                         "Svirfd", member.Name, member.DataTypeId, ["svirfd", entity.Name, .. member.JsonSegments])
-                    with { OwnerGuid = entity.Guid, OwnerSuffix = member.Name })));
+                    with
+                    {
+                        OwnerGuid = entity.Guid, OwnerSuffix = member.Name
+                    })));
 
             return fields;
         }
@@ -150,6 +160,7 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery
 
             fields.Add(primary);
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (field.Kind)
             {
                 case ArchiveKeySourceKind.EntityAnalysisModelActivationRule:
@@ -158,10 +169,10 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery
                     fields.Add(MemberOf(primary, ExtractionSourceMember.Forced, BooleanType,
                         ["activation", field.Name, "forced"]));
                     fields.Add(MemberOf(primary, ExtractionSourceMember.Shadow, BooleanType,
-                        ["shadowActivation", field.Name]) with
-                    {
-                        Id = $"ShadowActivation.{field.DisplayName}", Extraction = CaseFieldExtraction.Presence
-                    });
+                            ["shadowActivation", field.Name]) with
+                        {
+                            Id = $"ShadowActivation.{field.DisplayName}", Extraction = CaseFieldExtraction.Presence
+                        });
 
                     break;
                 case ArchiveKeySourceKind.EntityAnalysisModelHttpAdaptation:

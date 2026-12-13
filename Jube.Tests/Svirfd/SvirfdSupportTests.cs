@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,7 +48,7 @@ namespace Jube.Test.Svirfd
                 ["SvirfdStaleAfter"] = "60000"
             };
 
-            var settings = SvirfdSettings.From(key => values.GetValueOrDefault(key));
+            var settings = SvirfdSettings.From(values.GetValueOrDefault);
 
             settings.Enabled.Should().BeFalse();
             settings.ApiKey.Should().Be("key");
@@ -89,7 +90,8 @@ namespace Jube.Test.Svirfd
             var cache = new SvirfdRemoteCache(TimeSpan.FromMinutes(1), 4);
             var now = new DateTime(2026, 11, 6, 12, 0, 0, DateTimeKind.Utc);
             var record = SvirfdJson.Deserialize(
-                "{\"ip\":\"1.1.1.1\",\"location\":{\"cityConfidence\":\"none\",\"kind\":\"registryCountry\"},\"connection\":{},\"privacy\":{},\"lists\":[],\"asOf\":{}}")!;
+                    "{\"ip\":\"1.1.1.1\",\"location\":{\"cityConfidence\":\"none\",\"kind\":\"registryCountry\"},\"connection\":{},\"privacy\":{},\"lists\":[],\"asOf\":{}}")
+                !;
 
             for (var i = 0; i < 4; i++)
             {

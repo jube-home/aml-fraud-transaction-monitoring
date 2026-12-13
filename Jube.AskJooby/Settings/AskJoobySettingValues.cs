@@ -63,6 +63,7 @@ namespace Jube.AskJooby.Settings
                     normalised = flag ? "True" : "False";
 
                     return AskJoobySettingProblem.None;
+                case AskJoobySettingType.String:
                 default:
                     normalised = trimmed;
 

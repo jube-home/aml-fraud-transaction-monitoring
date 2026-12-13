@@ -23,6 +23,8 @@ using Jube.Cache;
 using Jube.Dictionary;
 using Jube.Engine.EntityAnalysisModelInvoke.Context.Extensions.ActivationRules;
 using Jube.Engine.EntityAnalysisModelInvoke.Models;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.CaseManagement;
+using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload.TasksPerformance;
 using Jube.Engine.Helpers;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
@@ -39,6 +41,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
     [Trait("Category", "Unit")]
     public sealed class ActivationRuleProcessExtensionsTests
     {
+        // ReSharper disable once CollectionNeverUpdated.Local
         private static readonly Dictionary<int, EntityAnalysisModel> noAvailableModels = new();
 
         private static Context NewContext(string enableProcess = "True", string idempotency = "False",
@@ -47,9 +50,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var model = new EntityAnalysisModel
             {
                 Instance = { TenantRegistryId = 7, Id = 41, Guid = Guid.NewGuid(), Name = "Payments" },
-                JsonSerializationHelper = new JsonSerializationHelper()
+                JsonSerializationHelper = new JsonSerializationHelper(),
+                Counters = { MaxResponseElevation = 100 }
             };
-            model.Counters.MaxResponseElevation = 100;
             model.ConcurrentQueues.PendingProcesses = TestRespMessageQueues.Queue<ActivationProcess>(
                 RespMessageQueueName.Process, new RespMessageQueueOwner(7, model.Instance.Guid));
 
@@ -157,7 +160,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 new Dictionary<string, EntityAnalysisModelOverride> { ["IR"] = binding });
         }
 
-        private static Task IterateAsync(Context context, CacheService? cacheService = null)
+        private static Task<(int, CreateCase, int?, Dictionary<string, ActivationRuleTiming>)> IterateAsync(
+            Context context,
+            CacheService? cacheService = null)
         {
             return context.IterateAndProcessAsync(cacheService ?? TestCacheService.Create(out _), noAvailableModels);
         }
@@ -299,8 +304,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var cacheService = TestCacheService.Create(out _);
 
             (await cacheService.CacheActivationNotificationIdempotencyRepository.CheckAndClaimIdempotencyAsync(7,
-                context.EntityAnalysisModel.Instance.Guid, rule.Guid,
-                context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)).Should()
+                    context.EntityAnalysisModel.Instance.Guid, rule.Guid,
+                    context.EntityAnalysisModelInstanceEntryPayload.EntityAnalysisModelInstanceEntryGuid)).Should()
                 .BeTrue();
 
             await IterateAsync(context, cacheService);
@@ -315,7 +320,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var rule = NewRule(responseElevation: 5);
             context.Snapshot.ModelActivationRules.Add(rule);
             var published = new List<(string Exchange, string RoutingKey, byte[] Body)>();
-            context.EntityAnalysisModel.Services.RabbitMqChannel = ActivationRuleProcessExtensionsChannelRecorder.Create(published);
+            context.EntityAnalysisModel.Services.RabbitMqChannel =
+                ActivationRuleProcessExtensionsChannelRecorder.Create(published);
 
             await IterateAsync(context);
 

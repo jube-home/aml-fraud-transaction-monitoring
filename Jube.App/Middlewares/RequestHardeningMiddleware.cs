@@ -43,7 +43,7 @@ namespace Jube.App.Middlewares
             {
                 if (!context.Response.Headers.ContainsKey("X-Content-Type-Options"))
                 {
-                    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                    context.Response.Headers.XContentTypeOptions = "nosniff";
                 }
 
                 if (api && !context.Response.Headers.ContainsKey(HeaderNames.CacheControl))
@@ -55,7 +55,8 @@ namespace Jube.App.Middlewares
             });
 
             if (ContainsNul(request.QueryString.Value) || ContainsNul(request.Path.Value)
-                || rewriteHeaders.Any(name => RedirectsToAnotherApiPath(request, name)))
+                                                       || rewriteHeaders.Any(name =>
+                                                           RedirectsToAnotherApiPath(request, name)))
             {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
@@ -288,7 +289,8 @@ namespace Jube.App.Middlewares
             var target = value.Split('?', 2)[0];
 
             return Code.ClientShellPath.NamesApi(target)
-                   && !string.Equals(target, request.PathBase.Add(request.Path).Value, StringComparison.OrdinalIgnoreCase);
+                   && !string.Equals(target, request.PathBase.Add(request.Path).Value,
+                       StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool ContainsNul(string value)

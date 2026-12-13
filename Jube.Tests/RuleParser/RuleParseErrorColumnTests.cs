@@ -13,6 +13,7 @@
 
 using FluentAssertions;
 using Jube.Parser;
+using Jube.Parser.Models;
 using Jube.Test.Infrastructure;
 using Xunit;
 
@@ -21,13 +22,13 @@ namespace Jube.Test.RuleParser
     [Trait("Category", "Unit")]
     public sealed class RuleParseErrorColumnTests
     {
-        private static Jube.Parser.Models.RuleParseResult Run(string text)
+        private static RuleParseResult Run(string text)
         {
             return RuleParse.Execute(text, RuleParse.GatewayRule, RuleParseTests.Environment(), TestLog.NoOp,
                 RuleParse.DefaultReferences());
         }
 
-        private static string Covered(string text, Jube.Parser.Models.ErrorSpan span)
+        private static string Covered(string text, ErrorSpan span)
         {
             var line = text.Split('\n')[span.Line];
 

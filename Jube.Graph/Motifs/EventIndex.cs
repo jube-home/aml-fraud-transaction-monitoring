@@ -40,12 +40,12 @@ namespace Jube.Graph.Motifs
 
         public IReadOnlyList<GraphEvent> Outbound(long node)
         {
-            return outbound.TryGetValue(node, out var list) ? list : none;
+            return outbound.GetValueOrDefault(node, none);
         }
 
         public IReadOnlyList<GraphEvent> Inbound(long node)
         {
-            return inbound.TryGetValue(node, out var list) ? list : none;
+            return inbound.GetValueOrDefault(node, none);
         }
 
         public int DistinctCounterparts(long node)

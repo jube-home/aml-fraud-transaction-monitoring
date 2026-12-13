@@ -82,7 +82,8 @@ namespace Jube.Test.Convention
             ["Jube.Service/Repository/AskJoobySetting/AskJoobySettingOverrideStore.cs"] =
                 (1, "the string overload wraps the value in a delegate and stores nothing"),
             ["Jube.Data/Reporting/Check/SqlSchemaSnapshotCache.cs"] =
-                (2, "per call parameters of static methods; the cache is keyed by a hash of the string so a new database gets its own entries")
+                (2,
+                    "per call parameters of static methods; the cache is keyed by a hash of the string so a new database gets its own entries")
         };
 
         private static readonly Dictionary<string, string> constructedWithAStringExemptions = new()
@@ -90,9 +91,12 @@ namespace Jube.Test.Convention
             ["Jube.App/Startup.cs"] =
                 "HttpHeadersFromDatabase reads its rows once in its constructor and keeps no connection string",
             ["Jube.Service/Query/Graph/GraphJobs.cs"] = "each job is constructed per run inside the run method",
-            ["Jube.Service/Query/CaseKeyJournal/CaseKeyJournalJobs.cs"] = "the peer job is constructed per run inside the run method",
-            ["Jube.Service/Query/ExhaustiveInstanceDatasetUpload/ExhaustiveInstanceDatasetUploadJobs.cs"] = "the job is constructed per run inside the run lambda",
-            ["Jube.Service/Query/PreservationOperation/PreservationOperationJobs.cs"] = "the job is constructed per run inside the run lambda"
+            ["Jube.Service/Query/CaseKeyJournal/CaseKeyJournalJobs.cs"] =
+                "the peer job is constructed per run inside the run method",
+            ["Jube.Service/Query/ExhaustiveInstanceDatasetUpload/ExhaustiveInstanceDatasetUploadJobs.cs"] =
+                "the job is constructed per run inside the run lambda",
+            ["Jube.Service/Query/PreservationOperation/PreservationOperationJobs.cs"] =
+                "the job is constructed per run inside the run lambda"
         };
 
         private static readonly Dictionary<string, string> localSnapshotExemptions = new()
@@ -182,32 +186,22 @@ namespace Jube.Test.Convention
         {
             var roots = new[] { "Jube.Engine", "Jube.App/Code" };
 
-            var offenders = new List<string>();
-
             var plainJobs = Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Service"), "*Jobs.cs",
                 SearchOption.AllDirectories);
 
-            foreach (var root in roots)
-            {
-                foreach (var path in Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, root), "*.cs",
-                             SearchOption.AllDirectories).Concat(plainJobs)
-                             .Where(w => !w.Contains("/obj/") && !w.Contains("/bin/")))
-                {
-                    var relative = Path.GetRelativePath(PenTestPaths.RepositoryRoot, path).Replace('\\', '/');
+            var offenders = roots
+                .SelectMany(root => Directory.GetFiles(Path.Combine(PenTestPaths.RepositoryRoot, root), "*.cs",
+                        SearchOption.AllDirectories).Concat(plainJobs)
+                    .Where(w => !w.Contains("/obj/") && !w.Contains("/bin/")))
+                .Select(path => (Path: path,
+                    Relative: Path.GetRelativePath(PenTestPaths.RepositoryRoot, path).Replace('\\', '/')))
+                .Where(w => !localSnapshotExemptions.ContainsKey(w.Relative)
+                            && localSnapshot.IsMatch(File.ReadAllText(w.Path)))
+                .Select(w => w.Relative)
+                .ToList();
 
-                    if (localSnapshotExemptions.ContainsKey(relative))
-                    {
-                        continue;
-                    }
-
-                    if (localSnapshot.IsMatch(File.ReadAllText(path)))
-                    {
-                        offenders.Add(relative);
-                    }
-                }
-            }
-
-            offenders.Should().BeEmpty("snapshot the value inside the method that uses it, or read it through a delegate");
+            offenders.Should()
+                .BeEmpty("snapshot the value inside the method that uses it, or read it through a delegate");
         }
     }
 }

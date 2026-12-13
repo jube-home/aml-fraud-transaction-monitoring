@@ -90,12 +90,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (power <= 0)
             {
-                throw new ArgumentOutOfRangeException("power", "Power must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(power), "Power must be positive.");
             }
 
             if (shape <= 0)
             {
-                throw new ArgumentOutOfRangeException("shape", "Shape must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(shape), "Shape must be positive.");
             }
 
             initialize(power, shape);
@@ -281,8 +281,8 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void initialize(double power, double sigma)
         {
-            this.Power = power;
-            this.Shape = sigma;
+            Power = power;
+            Shape = sigma;
         }
     }
 }

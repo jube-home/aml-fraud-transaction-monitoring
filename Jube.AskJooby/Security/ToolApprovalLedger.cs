@@ -18,13 +18,15 @@ using Jube.AskJooby.Security.Models;
 
 namespace Jube.AskJooby.Security
 {
-    public sealed class ToolApprovalLedger(TimeSpan? timeToLive = null, int capacity = 500, int pendingPerConversation = 20)
+    public sealed class ToolApprovalLedger(
+        TimeSpan? timeToLive = null,
+        int capacity = 500,
+        int pendingPerConversation = 20)
     {
         public static readonly ToolApprovalLedger Shared = new();
 
-        private readonly object gate = new();
+        private readonly Lock gate = new();
         private readonly List<ToolApprovalRequest> requests = [];
-        private readonly TimeSpan lifetime = timeToLive ?? TimeSpan.FromMinutes(30);
 
         public static string Canonicalise(IReadOnlyDictionary<string, object?> arguments)
         {
@@ -57,7 +59,7 @@ namespace Jube.AskJooby.Security
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..32].ToLowerInvariant();
         }
 
-        public TimeSpan Lifetime => lifetime;
+        public TimeSpan Lifetime { get; } = timeToLive ?? TimeSpan.FromMinutes(30);
 
         public bool Restore(string conversationKey, string userName, int tenantRegistryId, string toolName,
             string argumentsJson, DateTime createdUtc)
@@ -68,7 +70,7 @@ namespace Jube.AskJooby.Security
             {
                 Purge();
 
-                if (createdUtc < DateTime.UtcNow - lifetime
+                if (createdUtc < DateTime.UtcNow - Lifetime
                     || requests.Any(r => Matches(r, conversationKey, userName, tenantRegistryId)
                                          && r.ArgumentsHash == hash))
                 {
@@ -207,8 +209,11 @@ namespace Jube.AskJooby.Security
             {
                 Purge();
 
-                return requests.Where(r => r.State == ToolApprovalState.Pending
-                                           && Matches(r, conversationKey, userName, tenantRegistryId)).ToList();
+                return
+                [
+                    .. requests.Where(r => r.State == ToolApprovalState.Pending
+                                           && Matches(r, conversationKey, userName, tenantRegistryId))
+                ];
             }
         }
 
@@ -222,7 +227,7 @@ namespace Jube.AskJooby.Security
 
         private void Purge()
         {
-            var cutoff = DateTime.UtcNow - lifetime;
+            var cutoff = DateTime.UtcNow - Lifetime;
 
             requests.RemoveAll(r => r.CreatedUtc < cutoff);
         }

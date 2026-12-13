@@ -169,6 +169,10 @@ namespace Jube.Schema.Fold.Comparison
                 case ConstraintKind.Check:
                     text = $"Check {ExpressionNormaliser.Normalise(constraint.Expression)}";
                     break;
+                case ConstraintKind.PrimaryKey:
+                case ConstraintKind.Unique:
+                default:
+                    break;
             }
 
             return $"{text} deferrable={constraint.Deferrable}/{constraint.InitiallyDeferred} " +

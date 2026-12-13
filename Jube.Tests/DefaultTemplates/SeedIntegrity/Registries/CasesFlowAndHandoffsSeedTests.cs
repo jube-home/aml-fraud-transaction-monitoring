@@ -16,6 +16,7 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
@@ -23,20 +24,21 @@ public sealed class CasesFlowAndHandoffsSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
-
     [Fact]
     public void StatusTransitionsReadTheBeforeAndAfterOfTheStatusChangeEventsOnly()
     {
         var command = library.Datasource("Cases: Flow and Handoffs", "Status to status transitions").Command;
 
         command.Should().Contain("e.\"Before\"").And.Contain("e.\"After\"");
-        Regex.IsMatch(command, @"""CaseEventTypeId""\s+IN\s+\(9, 17\)").Should().BeTrue();
+        Regex.IsMatch(command, """
+                               "CaseEventTypeId"\s+IN\s+\(9, 17\)
+                               """).Should().BeTrue();
     }
 
     [Fact]
     public void CaseLifetimeIsOrdered()
     {
-        SqlAnalysis.Outer(library.Datasource("Cases: Flow and Handoffs", "Case lifetime").Command).HasOrderBy.Should().BeTrue();
+        SqlAnalysis.Outer(library.Datasource("Cases: Flow and Handoffs", "Case lifetime").Command).HasOrderBy.Should()
+            .BeTrue();
     }
-
 }

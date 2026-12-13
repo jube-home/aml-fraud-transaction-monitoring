@@ -151,11 +151,13 @@ namespace Jube.Test.Schema.PocoSchema.Mapping
                 }
 
 
+                // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                 foreach (var member in shared)
                 {
                     var was = Fields(columns[member]);
                     var nowFields = Fields(now[member]);
 
+                    // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                     foreach (var key in was.Keys)
                     {
                         if (was[key] == nowFields[key])

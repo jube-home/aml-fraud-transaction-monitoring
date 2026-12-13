@@ -33,7 +33,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 .WithErrorCode("InstanceIdInvalid");
 
             RuleFor(p => p.AskJoobyAnalyticsInstanceId)
-                .MustAsync((id, cancellation) => instanceVisible(id, cancellation))
+                .MustAsync(instanceVisible)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.InstanceNotFound])
                 .WithErrorCode("InstanceNotFound")
                 .When(p => p.AskJoobyAnalyticsInstanceId > 0);
@@ -96,7 +96,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
                 .WithErrorCode("RowLengthMismatch");
 
             RuleFor(p => p.VarianceThreshold)
-                .Must(v => double.IsFinite(v) && v > 0 && v <= 1)
+                .Must(v => double.IsFinite(v) && v is > 0 and <= 1)
                 .WithMessage(_ => localiser[AdvancedAnalyticsTrainingResources.VarianceThresholdInvalid])
                 .WithErrorCode("VarianceThresholdInvalid");
 
@@ -124,7 +124,7 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingRun
 
         private static bool Fraction(double value)
         {
-            return double.IsFinite(value) && value >= 0 && value < 1;
+            return double.IsFinite(value) && value is >= 0 and < 1;
         }
     }
 }

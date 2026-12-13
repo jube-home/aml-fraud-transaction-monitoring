@@ -63,6 +63,7 @@ namespace Jube.Process.Guard
                 text.Append('(');
             }
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (node.Kind)
             {
                 case ExpressionNodeKind.Not:

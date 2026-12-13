@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using FluentAssertions;
@@ -20,6 +19,7 @@ using Jube.BackgroundJobs.Models;
 using Jube.Test.Infrastructure;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.TaskCancellation
 {
     [Trait("Category", "Unit")]
@@ -60,14 +60,15 @@ namespace Jube.Test.TaskCancellation
         {
             var bad = Name();
             var good = Name();
-            var log = new TestLog(true);
+            var log = new TestLog();
             queues.Register(bad, () => throw new InvalidOperationException("sampler boom"));
             queues.Register(good, () => new BackgroundQueueSample(1));
 
             var results = queues.SampleAll(log);
 
             results.Select(r => r.Name).Should().Contain(good).And.NotContain(bad);
-            log.Entries.Should().Contain(e => e.Level == "WARN" && e.Message.Contains(bad) && e.Message.Contains("sampler boom"));
+            log.Entries.Should().Contain(e =>
+                e.Level == "WARN" && e.Message.Contains(bad) && e.Message.Contains("sampler boom"));
             queues.Unregister(bad);
             queues.Unregister(good);
         }

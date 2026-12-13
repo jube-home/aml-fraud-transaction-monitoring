@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -18,12 +19,14 @@ using Jube.Data.Poco;
 
 namespace Jube.Service.AskJoobyConversation
 {
-    internal static class AskJoobyChatAuditRagPerformance
+    internal static partial class AskJoobyChatAuditRagPerformance
     {
         private const string SearchRagToolName = "SearchRag";
         private const int LargestSearchesShown = 5;
 
-        private static readonly Regex hitCountPattern = new(@"^Found (\d+) Bite", RegexOptions.Multiline);
+        [GeneratedRegex(@"^Found (\d+) Bite", RegexOptions.Multiline)]
+        private static partial Regex HitCountPattern();
+
         private static readonly JsonSerializerOptions prettyJsonOptions = new() { WriteIndented = true };
 
         private sealed record SearchRow(
@@ -71,25 +74,29 @@ namespace Jube.Service.AskJoobyConversation
                 return sb.ToString();
             }
 
-            sb.AppendLine($"- **Searches**: {result.SearchCount} total, {result.EmptyCount} returned nothing.");
-            sb.AppendLine($"- **Bites per search**: {result.AverageHitCount:0.0} average.");
+            sb.AppendLine(CultureInfo.CurrentCulture,
+                $"- **Searches**: {result.SearchCount} total, {result.EmptyCount} returned nothing.");
+            sb.AppendLine(CultureInfo.CurrentCulture, $"- **Bites per search**: {result.AverageHitCount:0.0} average.");
 
-            sb.AppendLine($"- **Response size**: {result.AverageResponseCharacters:0} characters average, " +
-                          $"{result.MaxResponseCharacters} characters at the largest.");
-            sb.AppendLine($"- **Duration**: {result.AverageDurationMs:0} ms average, " +
-                          $"{result.MaxDurationMs} ms at the slowest.");
+            sb.AppendLine(CultureInfo.CurrentCulture,
+                $"- **Response size**: {result.AverageResponseCharacters:0} characters average, " +
+                $"{result.MaxResponseCharacters} characters at the largest.");
+            sb.AppendLine(CultureInfo.CurrentCulture, $"- **Duration**: {result.AverageDurationMs:0} ms average, " +
+                                                      $"{result.MaxDurationMs} ms at the slowest.");
 
             sb.AppendLine();
-            sb.AppendLine($"**Largest searches by response size** (top {LargestSearchesShown}):");
+            sb.AppendLine(CultureInfo.CurrentCulture,
+                $"**Largest searches by response size** (top {LargestSearchesShown}):");
             sb.AppendLine();
             sb.AppendLine("| When | Run | Query | Bites | Response chars | Duration |");
             sb.AppendLine("|---|---|---|---|---|---|");
 
             foreach (var row in result.Largest)
             {
-                sb.AppendLine($"| {FormatDate(row.CreatedDate)} | {row.RunId?.ToString() ?? "-"} | " +
-                              $"{row.Query ?? "-"} | {row.HitCount?.ToString() ?? "-"} | " +
-                              $"{row.ResponseCharacters} | {row.DurationMs?.ToString() ?? "-"} ms |");
+                sb.AppendLine(CultureInfo.CurrentCulture,
+                    $"| {FormatDate(row.CreatedDate)} | {row.RunId?.ToString() ?? "-"} | " +
+                    $"{row.Query ?? "-"} | {row.HitCount?.ToString() ?? "-"} | " +
+                    $"{row.ResponseCharacters} | {row.DurationMs?.ToString() ?? "-"} ms |");
             }
 
             sb.AppendLine();
@@ -153,7 +160,7 @@ namespace Jube.Service.AskJoobyConversation
                 return null;
             }
 
-            var match = hitCountPattern.Match(result);
+            var match = HitCountPattern().Match(result);
 
             return match.Success && int.TryParse(match.Groups[1].Value, out var count) ? count : null;
         }
@@ -161,7 +168,8 @@ namespace Jube.Service.AskJoobyConversation
         private static string FormatDate(DateTime? date)
         {
             return date.HasValue
-                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss") + " UTC"
+                ? DateTime.SpecifyKind(date.Value, DateTimeKind.Utc)
+                    .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC"
                 : "-";
         }
     }

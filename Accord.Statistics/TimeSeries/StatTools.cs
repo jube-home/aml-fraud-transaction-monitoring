@@ -60,7 +60,7 @@ namespace Accord.Statistics.TimeSeries
 
             if (nTime <= 1)
             {
-                return new double[] { };
+                return [];
             }
 
             // padding the length to be the power of 2 to facilitate FFT speed.

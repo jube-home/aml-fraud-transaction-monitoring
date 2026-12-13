@@ -31,6 +31,8 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "AskJooby")]
     public sealed class RenderChartToolTests
     {
+        private static readonly string[] countries = ["FRA", "DEU", "BRA", "USA", "IND", "CHN"];
+
         private static CachedTable BuildTable()
         {
             return new CachedTable(
@@ -247,8 +249,8 @@ namespace Jube.Test.AskJooby
 
         private static CachedTable BuildWideTable()
         {
-            var rows = Enumerable.Range(0, 6).Select(i =>
-                (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
+            var rows = Enumerable.Range(0, 6).Select<int, IReadOnlyDictionary<string, object?>>(i =>
+                new Dictionary<string, object?>
                 {
                     ["Day"] = "D" + i,
                     ["Alpha"] = 10.0 + i,
@@ -267,12 +269,12 @@ namespace Jube.Test.AskJooby
                     ["Angle"] = i * 40.0,
                     ["Lat"] = 10.0 + i * 8,
                     ["Lon"] = -60.0 + i * 25,
-                    ["Country"] = new[] { "FRA", "DEU", "BRA", "USA", "IND", "CHN" }[i],
+                    ["Country"] = countries[i],
                     ["Start"] = new DateTime(2026, 1, 1 + i * 3, 0, 0, 0, DateTimeKind.Utc),
                     ["End"] = new DateTime(2026, 1, 3 + i * 3, 0, 0, 0, DateTimeKind.Utc)
                 }).ToList();
 
-            return new CachedTable(rows[0].Keys.Select(k => new CachedColumn(k, "x")).ToList(), rows);
+            return new CachedTable([.. rows[0].Keys.Select(k => new CachedColumn(k, "x"))], rows);
         }
 
         public static IEnumerable<object?[]> KindsWithTheirArguments()

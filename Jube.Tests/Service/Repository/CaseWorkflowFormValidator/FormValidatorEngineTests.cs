@@ -33,7 +33,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
     [Trait("Category", "Unit")]
     public sealed class FormValidatorEngineTests
     {
-        private static FormValidatorRule Rule(CaseWorkflowFormValidatorKind kind, string field, string? argument1 = null,
+        private static FormValidatorRule Rule(CaseWorkflowFormValidatorKind kind, string field,
+            string? argument1 = null,
             string? argument2 = null, string? sql = null, string? message = null, int id = 1)
         {
             return new FormValidatorRule(id, field, kind, argument1, argument2, sql, message);
@@ -45,16 +46,19 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             return RunAsync(form, [rule], new FormValidatorEngineFakeSql(true), values);
         }
 
-        private static Task<List<FormFieldError>> RunAsync(string form, FormValidatorRule rule, FormValidatorEngineFakeSql sql,
+        private static Task<List<FormFieldError>> RunAsync(string form, FormValidatorRule rule,
+            FormValidatorEngineFakeSql sql,
             params (string Name, string Value)[] values)
         {
             return RunAsync(form, [rule], sql, values);
         }
 
-        private static Task<List<FormFieldError>> RunAsync(string form, FormValidatorRule[] rules, FormValidatorEngineFakeSql sql,
+        private static Task<List<FormFieldError>> RunAsync(string form, FormValidatorRule[] rules,
+            FormValidatorEngineFakeSql sql,
             params (string Name, string Value)[] values)
         {
             var submitted = values.ToDictionary(v => v.Name, v => (string?)v.Value);
+            // ReSharper disable once CollectionNeverUpdated.Local
             var roots = new Dictionary<string, object?>();
             var schema = DatasourceTemplate.CompileForm(form);
             var visible = DatasourceTemplate.RenderForm(form, roots, submitted, false).VisibleFields;
@@ -72,7 +76,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
                 "57014");
 
             var errors = await RunAsync("<input name=\"a\">",
-                Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select false", id: 77), new FormValidatorEngineFakeSql(timeout),
+                Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select false", id: 77),
+                new FormValidatorEngineFakeSql(timeout),
                 ("a", "secret-value-123"));
 
             errors.Should().ContainSingle().Which.Should().Be(new FormFieldError("a", FormValidatorEngine.SqlFailed));
@@ -89,7 +94,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             using var capture = new Log4NetCapture(typeof(FormValidatorEngine), Level.Warn);
 
-            await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select false", id: 5),
+            await RunAsync("<input name=\"a\">",
+                Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select false", id: 5),
                 new FormValidatorEngineFakeSql(new OperationCanceledException()), ("a", "x"));
 
             capture.At(Level.Warn).Should().ContainSingle()
@@ -103,7 +109,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var failure = new PostgresException("invalid input syntax for type integer: \"secret-value-123\"", "ERROR",
                 "ERROR", "22P02");
 
-            await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select false", id: 6),
+            await RunAsync("<input name=\"a\">",
+                Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select false", id: 6),
                 new FormValidatorEngineFakeSql(failure), ("a", "secret-value-123"));
 
             var warning = capture.At(Level.Warn).Should().ContainSingle().Subject.RenderedMessage;
@@ -115,11 +122,13 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         [Fact]
         public async Task RequiresAValueForARequiredRuleAsync()
         {
-            var errors = await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "a"), ("b", "x"));
+            var errors = await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "a"),
+                ("b", "x"));
 
             errors.Should().ContainSingle().Which.Should().Be(new FormFieldError("a", "required"));
 
-            (await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "a"), ("a", "x"))).Should().BeEmpty();
+            (await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "a"), ("a", "x")))
+                .Should().BeEmpty();
         }
 
         [Fact]
@@ -137,7 +146,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var rule = Rule(CaseWorkflowFormValidatorKind.RequiredWhen, "detail", "reason", "other");
             const string form = "<input name=\"reason\"><input name=\"detail\">";
 
-            (await RunAsync(form, rule, ("reason", "OTHER"))).Should().ContainSingle().Which.Code.Should().Be("required");
+            (await RunAsync(form, rule, ("reason", "OTHER"))).Should().ContainSingle().Which.Code.Should()
+                .Be("required");
             (await RunAsync(form, rule, ("reason", "fraud"))).Should().BeEmpty();
             (await RunAsync(form, rule, ("reason", "other"), ("detail", "x"))).Should().BeEmpty();
         }
@@ -147,11 +157,15 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             const string form = "<input type=\"number\" name=\"a\">";
 
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", "1", "10"), ("a", "11"))).Should().ContainSingle()
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", "1", "10"), ("a", "11"))).Should()
+                .ContainSingle()
                 .Which.Code.Should().Be("range");
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", "1", "10"), ("a", "10"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", "1", null), ("a", "1000000"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", null, "5"), ("a", "-4"))).Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", "1", "10"), ("a", "10"))).Should()
+                .BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", "1", null), ("a", "1000000"))).Should()
+                .BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Range, "a", null, "5"), ("a", "-4"))).Should()
+                .BeEmpty();
         }
 
         [Fact]
@@ -180,10 +194,13 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             const string form = "<input name=\"a\">";
 
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^[A-Z]{2}[0-9]{4}$"), ("a", "AB1234"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^[A-Z]{2}[0-9]{4}$"), ("a", "ab1234"))).Should().ContainSingle()
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^[A-Z]{2}[0-9]{4}$"),
+                ("a", "AB1234"))).Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^[A-Z]{2}[0-9]{4}$"),
+                    ("a", "ab1234"))).Should().ContainSingle()
                 .Which.Code.Should().Be("pattern");
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "(["), ("a", "x"))).Should().ContainSingle();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "(["), ("a", "x"))).Should()
+                .ContainSingle();
         }
 
         [Fact]
@@ -191,7 +208,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
 
-            var errors = await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^(a+)+$"),
+            var errors = await RunAsync("<input name=\"a\">",
+                Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^(a+)+$"),
                 ("a", new string('a', 40) + "!"));
 
             clock.ElapsedMilliseconds.Should().BeLessThan(2000);
@@ -203,21 +221,29 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             const string form = "<input type=\"number\" name=\"low\"><input type=\"number\" name=\"high\">";
 
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "lt", "high"), ("low", "9"), ("high", "10"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "lt", "high"), ("low", "10"), ("high", "10"))).Should().ContainSingle()
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "lt", "high"), ("low", "9"),
+                ("high", "10"))).Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "lt", "high"), ("low", "10"),
+                    ("high", "10"))).Should().ContainSingle()
                 .Which.Code.Should().Be("compare");
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "le", "high"), ("low", "10"), ("high", "10"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "ne", "high"), ("low", "10"), ("high", "10"))).Should().ContainSingle();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "lt", "high"), ("low", "5"))).Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "le", "high"), ("low", "10"),
+                ("high", "10"))).Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "ne", "high"), ("low", "10"),
+                ("high", "10"))).Should().ContainSingle();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Compare, "low", "lt", "high"), ("low", "5")))
+                .Should().BeEmpty();
         }
 
         [Fact]
         public async Task ComparesDatesAsDatesAndNumbersAsNumbersAsync()
         {
             (await RunAsync("<input type=\"date\" name=\"a\"><input type=\"date\" name=\"b\">",
-                Rule(CaseWorkflowFormValidatorKind.Compare, "a", "lt", "b"), ("a", "2026-02-01"), ("b", "2026-10-01"))).Should().BeEmpty();
+                    Rule(CaseWorkflowFormValidatorKind.Compare, "a", "lt", "b"), ("a", "2026-02-01"),
+                    ("b", "2026-10-01")))
+                .Should().BeEmpty();
             (await RunAsync("<input type=\"number\" name=\"a\"><input type=\"number\" name=\"b\">",
-                Rule(CaseWorkflowFormValidatorKind.Compare, "a", "lt", "b"), ("a", "9"), ("b", "10"))).Should().BeEmpty();
+                    Rule(CaseWorkflowFormValidatorKind.Compare, "a", "lt", "b"), ("a", "9"), ("b", "10"))).Should()
+                .BeEmpty();
         }
 
         [Fact]
@@ -225,11 +251,15 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             const string form = "<input name=\"a\">";
 
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InList, "a", "Countries"), ("a", "GB"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InList, "a", "Countries"), ("a", "ZZ"))).Should().ContainSingle()
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InList, "a", "Countries"), ("a", "GB"))).Should()
+                .BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InList, "a", "Countries"), ("a", "ZZ"))).Should()
+                .ContainSingle()
                 .Which.Code.Should().Be("list");
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InDictionary, "a", "Risk"), ("a", "high"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InDictionary, "a", "Risk"), ("a", "none"))).Should().ContainSingle()
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InDictionary, "a", "Risk"), ("a", "high")))
+                .Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.InDictionary, "a", "Risk"), ("a", "none")))
+                .Should().ContainSingle()
                 .Which.Code.Should().Be("dictionary");
         }
 
@@ -238,8 +268,10 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             var rule = Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select true");
 
-            (await RunAsync("<input name=\"a\">", rule, new FormValidatorEngineFakeSql(true), ("a", "x"))).Should().BeEmpty();
-            (await RunAsync("<input name=\"a\">", rule, new FormValidatorEngineFakeSql(false), ("a", "x"))).Should().ContainSingle()
+            (await RunAsync("<input name=\"a\">", rule, new FormValidatorEngineFakeSql(true), ("a", "x"))).Should()
+                .BeEmpty();
+            (await RunAsync("<input name=\"a\">", rule, new FormValidatorEngineFakeSql(false), ("a", "x"))).Should()
+                .ContainSingle()
                 .Which.Code.Should().Be("sql");
         }
 
@@ -248,9 +280,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             var rule = Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select true");
 
-            (await RunAsync("<input name=\"a\">", rule, new FormValidatorEngineFakeSql(new InvalidOperationException("boom")), ("a", "x")))
+            (await RunAsync("<input name=\"a\">", rule,
+                    new FormValidatorEngineFakeSql(new InvalidOperationException("boom")), ("a", "x")))
                 .Should().ContainSingle().Which.Code.Should().Be("sqlFailed");
-            (await RunAsync("<input name=\"a\">", rule, new FormValidatorEngineFakeSql(new OperationCanceledException()), ("a", "x")))
+            (await RunAsync("<input name=\"a\">", rule,
+                    new FormValidatorEngineFakeSql(new OperationCanceledException()), ("a", "x")))
                 .Should().ContainSingle().Which.Code.Should().Be("sqlFailed");
         }
 
@@ -259,7 +293,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             var sql = new FormValidatorEngineFakeSql(true);
 
-            await RunAsync("<input name=\"a\"><input name=\"other\">", Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select true"),
+            await RunAsync("<input name=\"a\"><input name=\"other\">",
+                Rule(CaseWorkflowFormValidatorKind.Sql, "a", sql: "select true"),
                 sql, ("a", "x"), ("other", "y"));
 
             sql.Parameters["value"].Should().Be("x");
@@ -271,18 +306,23 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         [Fact]
         public async Task SkipsAFieldTheTemplateDoesNotShowOrThatIsNotInTheFormAsync()
         {
-            const string form = "<select name=\"r\"><option value=\"other\">o</option><option value=\"x\">x</option></select><input v-if=\"Form.r == 'other'\" name=\"d\">";
+            const string form =
+                "<select name=\"r\"><option value=\"other\">o</option><option value=\"x\">x</option></select><input v-if=\"Form.r == 'other'\" name=\"d\">";
 
             (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Required, "d"), ("r", "x"))).Should().BeEmpty();
-            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Required, "d"), ("r", "other"))).Should().ContainSingle();
-            (await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "gone"))).Should().BeEmpty();
+            (await RunAsync(form, Rule(CaseWorkflowFormValidatorKind.Required, "d"), ("r", "other"))).Should()
+                .ContainSingle();
+            (await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "gone"))).Should()
+                .BeEmpty();
         }
 
         [Fact]
         public async Task ReportsOnlyTheFirstFailureOfAFieldAsync()
         {
-            var errors = await RunAsync("<input name=\"a\">", [Rule(CaseWorkflowFormValidatorKind.Length, "a", "5", null, id: 1),
-                Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^z+$", id: 2)], new FormValidatorEngineFakeSql(true), ("a", "x"));
+            var errors = await RunAsync("<input name=\"a\">", [
+                Rule(CaseWorkflowFormValidatorKind.Length, "a", "5", null, id: 1),
+                Rule(CaseWorkflowFormValidatorKind.Pattern, "a", "^z+$", id: 2)
+            ], new FormValidatorEngineFakeSql(true), ("a", "x"));
 
             errors.Should().ContainSingle().Which.Code.Should().Be("length");
         }
@@ -290,7 +330,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         [Fact]
         public async Task CarriesTheAuthoredMessageAsync()
         {
-            var errors = await RunAsync("<input name=\"a\">", Rule(CaseWorkflowFormValidatorKind.Required, "a", message: "Say why."));
+            var errors = await RunAsync("<input name=\"a\">",
+                Rule(CaseWorkflowFormValidatorKind.Required, "a", message: "Say why."));
 
             errors.Should().ContainSingle().Which.Message.Should().Be("Say why.");
         }
@@ -300,8 +341,10 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
         {
             var schema = DatasourceTemplate.CompileForm("<input name=\"a\">");
 
-            var outcome = await FormValidatorEngine.TestAsync(schema, Rule(CaseWorkflowFormValidatorKind.Length, "a", "3", null),
-                new Dictionary<string, string> { ["a"] = "xx" }, "K", 1, new FormValidatorEngineFakeLookups(), new FormValidatorEngineFakeSql(true), default);
+            var outcome = await FormValidatorEngine.TestAsync(schema,
+                Rule(CaseWorkflowFormValidatorKind.Length, "a", "3", null),
+                new Dictionary<string, string> { ["a"] = "xx" }, "K", 1, new FormValidatorEngineFakeLookups(),
+                new FormValidatorEngineFakeSql(true), CancellationToken.None);
 
             outcome.Passed.Should().BeFalse();
             outcome.Code.Should().Be("length");

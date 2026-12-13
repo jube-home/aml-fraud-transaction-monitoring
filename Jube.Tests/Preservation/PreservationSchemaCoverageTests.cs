@@ -30,16 +30,20 @@ namespace Jube.Test.Preservation
     public sealed class PreservationSchemaCoverageTests
     {
         private static readonly string[] treePrefixes =
-            ["EntityAnalysisModel", "CaseWorkflow", "VisualisationRegistry", "RoleRegistry", "ExhaustiveSearchInstance",
-                "ExhaustiveInstance", "AdvancedAnalytics", "AskJoobyAnalytics", "Process", "WorkingCalendar",
-                "CaseDecisionRequest", "EntityApproval"];
+        [
+            "EntityAnalysisModel", "CaseWorkflow", "VisualisationRegistry", "RoleRegistry", "ExhaustiveSearchInstance",
+            "ExhaustiveInstance", "AdvancedAnalytics", "AskJoobyAnalytics", "Process", "WorkingCalendar",
+            "CaseDecisionRequest", "EntityApproval"
+        ];
 
         private static List<Type> AllTables()
         {
-            return typeof(AskJoobyAnalyticsInstance).Assembly.GetTypes()
-                .Where(w => w.Namespace == "Jube.Data.Poco" && w.GetCustomAttribute<TableAttribute>() != null)
-                .OrderBy(o => o.Name, StringComparer.Ordinal)
-                .ToList();
+            return
+            [
+                .. typeof(AskJoobyAnalyticsInstance).Assembly.GetTypes()
+                    .Where(w => w.Namespace == "Jube.Data.Poco" && w.GetCustomAttribute<TableAttribute>() != null)
+                    .OrderBy(o => o.Name, StringComparer.Ordinal)
+            ];
         }
 
         private static HashSet<Type> Carried()

@@ -79,7 +79,7 @@ namespace Accord.MachineLearning.Bayes
             DiscreteBayesTools.CheckInput(input, NumberOfInputs);
             if (classIndex < 0 || classIndex >= NumberOfOutputs)
             {
-                throw new ArgumentOutOfRangeException("classIndex");
+                throw new ArgumentOutOfRangeException(nameof(classIndex));
             }
 
             return LogJoint(DiscreteBayesTools.States(input, BinEdges), classIndex);
@@ -109,9 +109,9 @@ namespace Accord.MachineLearning.Bayes
             {
                 var parentIndex = 0;
                 var parents = Parents[j];
-                for (var p = 0; p < parents.Length; p++)
+                foreach (var parent in parents)
                 {
-                    parentIndex = parentIndex * NumberOfStates[parents[p]] + states[parents[p]];
+                    parentIndex = parentIndex * NumberOfStates[parent] + states[parent];
                 }
 
                 var index = (c * parentCombinations[j] + parentIndex) * NumberOfStates[j] + states[j];

@@ -32,6 +32,6 @@ namespace Jube.Service.Query.CaseWorkflowFormEntryByCaseKeyValue
         public static List<CaseWorkflowFormEntryByCaseKeyValueDto> ToDto(
             IEnumerable<global::Jube.Data.Query.GetCaseWorkflowFormEntryByCaseKeyValueQuery.
                 GetCaseWorkflowFormEntryByCaseKeyValueQueryDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

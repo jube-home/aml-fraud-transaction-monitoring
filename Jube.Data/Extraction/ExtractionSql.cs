@@ -121,6 +121,7 @@ namespace Jube.Data.Extraction
                            "when f.t in ('object', 'array') then true " +
                            "when f.t = 'string' and lower(f.s) in ('true', '1') then true " +
                            "when f.t = 'string' and lower(f.s) in ('false', '0') then false end";
+                case ExtractionValueType.Text:
                 default:
                     return "case when f.t = 'string' then f.s " +
                            "when f.t = 'number' then (trim_scale(f.s::numeric))::text " +

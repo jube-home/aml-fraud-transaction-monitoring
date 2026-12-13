@@ -15,6 +15,7 @@ using System;
 
 namespace Jube.Data.Schema
 {
+    // ReSharper disable once RedundantAttributeUsageProperty
     [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true, Inherited = false)]
     public sealed class DatabaseSchemaAttribute : Attribute
     {

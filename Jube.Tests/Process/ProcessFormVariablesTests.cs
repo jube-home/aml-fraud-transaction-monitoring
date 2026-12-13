@@ -30,7 +30,8 @@ namespace Jube.Test.Process
         {
             var parsed = ProcessFormVariables.Parse(" risk = RiskScore | note=Note |x=Y");
 
-            parsed.Select(p => (p.Variable, p.Field)).Should().Equal(("risk", "RiskScore"), ("note", "Note"), ("x", "Y"));
+            parsed.Select(p => (p.Variable, p.Field)).Should()
+                .Equal(("risk", "RiskScore"), ("note", "Note"), ("x", "Y"));
         }
 
         [Fact]
@@ -64,7 +65,7 @@ namespace Jube.Test.Process
                 ["B"] = true,
                 ["J"] = new JValue(9L),
                 ["N"] = null
-            }, Jube.Test.Infrastructure.TestLog.NoOp);
+            }, Infrastructure.TestLog.NoOp);
 
             collected["t"].Should().Be(ProcessVariable.Text("text"));
             collected["i"].Should().Be(ProcessVariable.Integer(7));

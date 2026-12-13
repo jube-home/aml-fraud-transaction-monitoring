@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
+using System.Linq;
 using System.Security.Claims;
 
 namespace Jube.App.Code
@@ -36,17 +36,8 @@ namespace Jube.App.Code
                 return null;
             }
 
-            foreach (var claimType in claimTypes)
-            {
-                var value = principal.FindFirstValue(claimType);
-
-                if (!string.IsNullOrWhiteSpace(value))
-                {
-                    return value;
-                }
-            }
-
-            return null;
+            return claimTypes.Select(principal.FindFirstValue)
+                .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
         }
     }
 }

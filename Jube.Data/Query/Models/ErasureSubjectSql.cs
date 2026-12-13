@@ -16,37 +16,35 @@ namespace Jube.Data.Query.Models
     public static class ErasureSubjectSql
     {
         public const string SubjectEntries = """
-            SELECT DISTINCT a."EntityAnalysisModelInstanceEntryGuid" AS guid
-            FROM "ArchiveKey" k
-            JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
-            JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId"
-            WHERE k."Key" = @key
-              AND m."TenantRegistryId" = @tenant
-              AND (k."KeyValueString" = @value
-                   OR (@long IS NOT NULL AND (k."KeyValueLong" = @long OR k."KeyValueInteger" = @long)))
-            """;
+                                             SELECT DISTINCT a."EntityAnalysisModelInstanceEntryGuid" AS guid
+                                             FROM "ArchiveKey" k
+                                             JOIN "Archive" a ON a."EntityAnalysisModelInstanceEntryGuid" = k."EntityAnalysisModelInstanceEntryGuid"
+                                             JOIN "EntityAnalysisModel" m ON m."Id" = a."EntityAnalysisModelId"
+                                             WHERE k."Key" = @key
+                                               AND m."TenantRegistryId" = @tenant
+                                               AND (k."KeyValueString" = @value
+                                                    OR (@long IS NOT NULL AND (k."KeyValueLong" = @long OR k."KeyValueInteger" = @long)))
+                                             """;
 
         public const string SubjectCases = """
-            SELECT c."Id" AS id FROM "Case" c
-            WHERE c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
-               OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
-                   AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant))
-            """;
+                                           SELECT c."Id" AS id FROM "Case" c
+                                           WHERE c."EntityAnalysisModelInstanceEntryGuid" IN (SELECT guid FROM subject)
+                                              OR (c."CaseKey" = @key AND c."CaseKeyValue" = @value
+                                                  AND c."CaseWorkflowGuid" IN (SELECT "Guid" FROM "CaseWorkflow" WHERE "TenantRegistryId" = @tenant))
+                                           """;
 
         public static LinqToDB.Data.DataParameter[] Parameters(int tenantRegistryId, string keyName, string keyValue,
             params LinqToDB.Data.DataParameter[] extra)
         {
-            var list = new System.Collections.Generic.List<LinqToDB.Data.DataParameter>
-            {
-                new("tenant", tenantRegistryId),
-                new("key", keyName),
-                new("value", keyValue),
-                new("long", long.TryParse(keyValue, out var number) ? number : null, LinqToDB.DataType.Int64)
-            };
-
-            list.AddRange(extra);
-
-            return list.ToArray();
+            return
+            [
+                new LinqToDB.Data.DataParameter("tenant", tenantRegistryId),
+                new LinqToDB.Data.DataParameter("key", keyName),
+                new LinqToDB.Data.DataParameter("value", keyValue),
+                new LinqToDB.Data.DataParameter("long", long.TryParse(keyValue, out var number) ? number : null,
+                    LinqToDB.DataType.Int64),
+                .. extra
+            ];
         }
     }
 }

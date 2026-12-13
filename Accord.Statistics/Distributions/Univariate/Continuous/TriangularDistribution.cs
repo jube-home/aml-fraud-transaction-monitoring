@@ -107,13 +107,13 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (min >= max)
             {
-                throw new ArgumentOutOfRangeException("max",
+                throw new ArgumentOutOfRangeException(nameof(max),
                     "The maximum value 'max' must be greater than the minimum value 'min'.");
             }
 
             if (mode < min || mode > max)
             {
-                throw new ArgumentOutOfRangeException("mode",
+                throw new ArgumentOutOfRangeException(nameof(mode),
                     "The most common value 'mode' must be between 'min' and 'max'.");
             }
 
@@ -509,12 +509,9 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double GetMin(double[] observations, double[] weights, out int imin)
         {
             imin = 0;
-            if (weights == null)
-            {
-                return observations[imin];
-            }
-
-            return observations.WeightedMin(weights, out imin, true);
+            return weights == null
+                ? observations[imin]
+                : observations.WeightedMin(weights, out imin, true);
         }
 
         /// <summary>
@@ -523,12 +520,9 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double GetMax(double[] observations, double[] weights, out int imax)
         {
             imax = observations.Length - 1;
-            if (weights == null)
-            {
-                return observations[imax];
-            }
-
-            return observations.WeightedMax(weights, out imax, true);
+            return weights == null
+                ? observations[imax]
+                : observations.WeightedMax(weights, out imax, true);
         }
 
         /// <summary>
@@ -565,12 +559,9 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double GetMin(double[] observations, int[] weights, out int imin)
         {
             imin = 0;
-            if (weights == null)
-            {
-                return observations[imin];
-            }
-
-            return observations.WeightedMin(weights, out imin, true);
+            return weights == null
+                ? observations[imin]
+                : observations.WeightedMin(weights, out imin, true);
         }
 
         /// <summary>
@@ -579,12 +570,9 @@ namespace Accord.Statistics.Distributions.Univariate
         public static double GetMax(double[] observations, int[] weights, out int imax)
         {
             imax = observations.Length - 1;
-            if (weights == null)
-            {
-                return observations[imax];
-            }
-
-            return observations.WeightedMax(weights, out imax, true);
+            return weights == null
+                ? observations[imax]
+                : observations.WeightedMax(weights, out imax, true);
         }
 
         private static double GetMode(double[] observations, double[] weights, TriangularEstimationMethod method,

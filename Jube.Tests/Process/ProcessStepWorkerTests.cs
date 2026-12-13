@@ -17,7 +17,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
@@ -103,7 +102,8 @@ namespace Jube.Test.Process
             var mapper = new ProcessTenantMapper();
 
             topics.Single(t => t.TopicName == Topic).TenantIds.Should().Equal(mapper.ToEngineTenantId(tenant));
-            topics.Single(t => t.TopicName == "jube.step.other").TenantIds.Should().Equal(mapper.ToEngineTenantId(other));
+            topics.Single(t => t.TopicName == "jube.step.other").TenantIds.Should()
+                .Equal(mapper.ToEngineTenantId(other));
             topics.Select(t => t.TopicName).Should().NotContain(["jube.case.add-note", "jube.step.draft"],
                 "no executor handles the first and the second was never approved");
             topics.Should().OnlyContain(t => t.Variables == null, "every variable is fetched when none are named");
@@ -327,6 +327,7 @@ namespace Jube.Test.Process
                     peak = Math.Max(peak, now);
                 }
 
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(60);
                 Interlocked.Decrement(ref inFlight);
 
@@ -361,6 +362,7 @@ namespace Jube.Test.Process
             var source = new FakeExternalTaskSource { ExtendFailuresRemaining = 1 };
             var slow = Executor(async (_, _) =>
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(700);
 
                 return StepOutcome.Completed();
@@ -385,6 +387,7 @@ namespace Jube.Test.Process
             var renewing = new FakeExternalTaskSource();
             var slow = Executor(async (_, _) =>
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(500);
 
                 return StepOutcome.Completed();
@@ -474,7 +477,7 @@ namespace Jube.Test.Process
         private ProcessStepWorker Worker(
             FakeExternalTaskSource source, ScriptedStepExecutor executor, ProcessWorkerOptions? options = null)
         {
-            Func<DbContext> factory = () => fx.GetDbContext();
+            var factory = fx.GetDbContext;
 
             return new ProcessStepWorker(factory, source, new ProcessTenantMapper(),
                 new ProcessIdentityResolver(factory, TestLog.NoOp), [executor],

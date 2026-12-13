@@ -24,15 +24,15 @@ namespace Jube.Charting.Diagrams
         {
             var layers = spec.Layers;
 
-            if (layers.Count < 2)
+            switch (layers.Count)
             {
-                throw new ChartSpecificationException("A network diagram needs at least an input and an output layer.");
-            }
-
-            if (layers.Count > DiagramLimits.MaxNetworkLayers)
-            {
-                throw new DiagramTooLargeException("network layers", layers.Count, DiagramLimits.MaxNetworkLayers,
-                    "Draw a summary of the network or split it into stages.");
+                case < 2:
+                    throw new ChartSpecificationException(
+                        "A network diagram needs at least an input and an output layer.");
+                case > DiagramLimits.MaxNetworkLayers:
+                    throw new DiagramTooLargeException("network layers", layers.Count,
+                        DiagramLimits.MaxNetworkLayers,
+                        "Draw a summary of the network or split it into stages.");
             }
 
             long totalNodes = layers.Sum(l => l.Nodes.Count);
@@ -234,18 +234,13 @@ namespace Jube.Charting.Diagrams
                 total += own[i].Where(double.IsFinite).Sum(Math.Abs);
             }
 
-            if (l + 1 < layers.Count && layers[l + 1].Weights is { } next)
+            if (l + 1 >= layers.Count || layers[l + 1].Weights is not { } next)
             {
-                foreach (var row in next)
-                {
-                    if (i < row.Count && double.IsFinite(row[i]))
-                    {
-                        total += Math.Abs(row[i]);
-                    }
-                }
+                return total;
             }
 
-            return total;
+            return next.Where(row => i < row.Count && double.IsFinite(row[i]))
+                .Aggregate(total, (sum, row) => sum + Math.Abs(row[i]));
         }
 
         private static (double Weight, int Count) EdgeWeight(NetworkDiagramSpec spec, int l, int from, int to,
@@ -264,19 +259,12 @@ namespace Jube.Charting.Diagrams
             var sum = 0.0;
             var count = 0;
 
-            foreach (var t in toSet)
+            foreach (var row in toSet.Select(t => w[t]))
             {
-                var row = w[t];
-
-                foreach (var f in fromSet)
+                foreach (var v in fromSet.Select(f => row[f]).Where(double.IsFinite))
                 {
-                    var v = row[f];
-
-                    if (double.IsFinite(v))
-                    {
-                        sum += v;
-                        count++;
-                    }
+                    sum += v;
+                    count++;
                 }
             }
 

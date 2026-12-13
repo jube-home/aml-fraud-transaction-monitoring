@@ -28,7 +28,7 @@ namespace Jube.BackgroundJobs
 
         public IBackgroundQueueRegistry Queues { get; } = queues ?? new BackgroundQueueRegistry();
 
-        public IReadOnlyCollection<BackgroundJob> All => jobs.Values.ToList();
+        public IReadOnlyCollection<BackgroundJob> All => [.. jobs.Values];
 
         public BackgroundJob Register(string name, TimeSpan? runningWarnAfter = null, bool oneShot = false)
         {
@@ -37,7 +37,7 @@ namespace Jube.BackgroundJobs
 
         public BackgroundJob? Find(string name)
         {
-            return jobs.TryGetValue(name, out var job) ? job : null;
+            return jobs.GetValueOrDefault(name);
         }
 
         public void ReportInstrumentationFailure(string message, Exception exception)

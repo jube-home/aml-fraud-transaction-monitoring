@@ -69,6 +69,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                         : CategoricalLibrary.BetaQuantile(1d - alpha / 2d, events + 0.5, trials - events + 0.5);
 
                     break;
+                case ProportionIntervalMethod.Wilson:
                 default:
                 {
                     var denominator = 1d + z * z / trials;

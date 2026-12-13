@@ -148,7 +148,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (rate <= 0)
             {
-                throw new ArgumentOutOfRangeException("rate", "The rate must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(rate), "The rate must be positive.");
             }
 
             init(rate);

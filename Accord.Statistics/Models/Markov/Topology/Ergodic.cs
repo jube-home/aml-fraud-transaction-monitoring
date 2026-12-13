@@ -122,7 +122,7 @@ namespace Accord.Statistics.Models.Markov.Topology
             if (states <= 0)
             {
                 throw new ArgumentOutOfRangeException(
-                    "states", "Number of states should be higher than zero.");
+                    nameof(states), "Number of states should be higher than zero.");
             }
 
             this.states = states;

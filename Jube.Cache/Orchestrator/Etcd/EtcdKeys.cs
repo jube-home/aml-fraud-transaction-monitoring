@@ -15,13 +15,13 @@ using System.Text.RegularExpressions;
 
 namespace Jube.Cache.Orchestrator.Etcd
 {
-    public sealed class EtcdKeys
+    public sealed partial class EtcdKeys
     {
         private const string Root = "/jube/resp-orchestrator/";
 
         public EtcdKeys(string clusterName)
         {
-            if (clusterName == null || !Regex.IsMatch(clusterName, @"\A[A-Za-z0-9_-]{1,64}\z"))
+            if (clusterName == null || !ClusterNamePattern().IsMatch(clusterName))
             {
                 throw new ArgumentException("The cluster name is not valid.", nameof(clusterName));
             }
@@ -52,5 +52,8 @@ namespace Jube.Cache.Orchestrator.Etcd
 
             return DepartedPrefix + instance;
         }
+
+        [GeneratedRegex(@"\A[A-Za-z0-9_-]{1,64}\z")]
+        private static partial Regex ClusterNamePattern();
     }
 }

@@ -114,14 +114,18 @@ namespace Jube.Test.App.Code
 
             using var shutdown = new CancellationTokenSource();
 
+            // ReSharper disable once MethodSupportsCancellation
             var waiting = Task.Run(() => PlatformHoldBoot.WaitUntilReleased(connectionString, 50, TestLog.NoOp,
+                // ReSharper disable once AccessToDisposedClosure
                 shutdown.Token));
 
+            // ReSharper disable once MethodSupportsCancellation
             await Task.Delay(200);
             waiting.IsCompleted.Should().BeFalse();
 
             await shutdown.CancelAsync();
 
+            // ReSharper disable once MethodSupportsCancellation
             await waiting.WaitAsync(TimeSpan.FromSeconds(30));
 
             PlatformHoldBoot.ReadHeld(connectionString).Should().BeTrue();
@@ -149,8 +153,10 @@ namespace Jube.Test.App.Code
             var booting = Task.Run(() =>
             {
                 PlatformHoldBoot.WaitUnlessMigrating(environment, TestLog.NoOp);
+                // ReSharper disable once AccessToModifiedClosure
                 PlatformHoldBoot.MigrateThenWait(environment, () => Volatile.Write(ref migrated, true),
                     TestLog.NoOp);
+                // ReSharper disable once AccessToModifiedClosure
                 Volatile.Write(ref started, true);
             });
 

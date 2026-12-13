@@ -31,12 +31,9 @@ namespace Jube.Graph.Relevance
                 throw new ArgumentOutOfRangeException(nameof(seedIndex));
             }
 
-            if (hops < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(hops));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegative(hops);
 
-            if (distanceDecay <= 0 || distanceDecay > 1)
+            if (distanceDecay is <= 0 or > 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(distanceDecay));
             }
@@ -79,13 +76,15 @@ namespace Jube.Graph.Relevance
 
             var threshold = thresholdRelativeToSeed * interest[seedIndex];
 
-            return Enumerable.Range(0, n)
-                .Where(i => i == seedIndex || interest[i] >= threshold && interest[i] > 0)
-                .OrderByDescending(i => interest[i])
-                .ThenBy(i => egonet.Depth[i])
-                .ThenBy(i => i)
-                .Select(i => (i, interest[i]))
-                .ToArray();
+            return
+            [
+                .. Enumerable.Range(0, n)
+                    .Where(i => i == seedIndex || interest[i] >= threshold && interest[i] > 0)
+                    .OrderByDescending(i => interest[i])
+                    .ThenBy(i => egonet.Depth[i])
+                    .ThenBy(i => i)
+                    .Select(i => (i, interest[i]))
+            ];
         }
     }
 }

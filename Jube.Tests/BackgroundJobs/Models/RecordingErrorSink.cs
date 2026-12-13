@@ -16,6 +16,7 @@ using System.Collections.Concurrent;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Models;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.TaskCancellation.Models
 {
     internal sealed class RecordingErrorSink

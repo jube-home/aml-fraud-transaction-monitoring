@@ -27,13 +27,15 @@ using Jube.Migrations.Branches.VueVapor.Helpers;
 namespace Jube.Test.DefaultTemplates.SeedIntegrity;
 
 [Trait("Category", "Unit")]
-public sealed class SeededVisualisationShapeTests
+public sealed partial class SeededVisualisationShapeTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
-    private static readonly Regex prefix = new(
-        "^(Executive|Rules|Monitoring|Cases|Screening|Configuration|Models|Network|Platform|Case): ",
-        RegexOptions.Compiled);
+    [GeneratedRegex("^(Executive|Rules|Monitoring|Cases|Screening|Configuration|Models|Network|Platform|Case): ")]
+    private static partial Regex Prefix();
+
+    [GeneratedRegex("[A-Za-z0-9]+")]
+    private static partial Regex AlphanumericRun();
 
     [Fact]
     public void RegistryNamesAreUniqueNonEmptyShortAndCarryTheGroupingPrefix()
@@ -43,13 +45,14 @@ public sealed class SeededVisualisationShapeTests
         names.GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key)
             .Should().BeEmpty();
 
-        names.Where(n => string.IsNullOrWhiteSpace(n) || n.Length > 255 || !prefix.IsMatch(n)).Should().BeEmpty();
+        names.Where(n => string.IsNullOrWhiteSpace(n) || n.Length > 255 || !Prefix().IsMatch(n)).Should().BeEmpty();
     }
 
     [Fact]
     public void DatasourceNamesAreUniqueWithinTheirRegistryAndTrimmed()
     {
-        var offenders = library.Registries.SelectMany(r => r.Datasources.GroupBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+        var offenders = library.Registries.SelectMany(r => r.Datasources
+            .GroupBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
             .Where(g => g.Count() > 1).Select(g => r.Name + " / " + g.Key)).ToList();
 
         offenders.AddRange(library.Datasources.Where(d => d.Name.Length == 0 || d.Name != d.Name.Trim())
@@ -61,7 +64,8 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void ParameterNamesAreUniqueWithinTheirRegistryEvenAfterSpacesBecomeUnderscores()
     {
-        var offenders = library.Registries.SelectMany(r => r.Parameters.GroupBy(p => p.Token, StringComparer.OrdinalIgnoreCase)
+        var offenders = library.Registries.SelectMany(r => r.Parameters
+            .GroupBy(p => p.Token, StringComparer.OrdinalIgnoreCase)
             .Where(g => g.Count() > 1).Select(g => r.Name + " / " + g.Key)).ToList();
 
         offenders.Should().BeEmpty();
@@ -89,7 +93,8 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void NoTileIsWiderThanItsGridOrHasNoHeight()
     {
-        library.Registries.SelectMany(r => r.Datasources.Where(d => d.ColumnSpan < 1 || d.ColumnSpan > r.Columns || d.RowSpan < 1))
+        library.Registries.SelectMany(r =>
+                r.Datasources.Where(d => d.ColumnSpan < 1 || d.ColumnSpan > r.Columns || d.RowSpan < 1))
             .Select(d => d.Display).Should().BeEmpty();
     }
 
@@ -111,7 +116,7 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void TemplateTextExistsExactlyOnTemplateKindTiles()
     {
-        var template = (int)DatasourceDisplayKind.Template;
+        const int template = (int)DatasourceDisplayKind.Template;
 
         library.Datasources.Where(d => d.DisplayKindId == template != !string.IsNullOrWhiteSpace(d.TemplateText))
             .Select(d => d.Display).Should().BeEmpty();
@@ -120,22 +125,22 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void TemplateKeysAreUniqueAcrossTheLibraryFollowTheNamingRuleAndStartWithTheirParent()
     {
-        var offenders = new List<string>();
-
-        offenders.AddRange(library.Registries.Where(r => r.Key != RegistryKey(r.Name)).Select(r => "registry key " + r.Key));
-
-        offenders.AddRange(library.Registries.SelectMany(r => r.Datasources.Where(d => d.Key != r.Key + "." + Pascal(d.Name)))
-            .Select(d => "datasource key " + d.Key));
-
-        offenders.AddRange(library.Registries.SelectMany(r => r.Parameters.Where(p => p.Key != r.Key + "." + Pascal(p.Name)))
-            .Select(p => "parameter key " + p.Key));
+        List<string> offenders =
+        [
+            .. library.Registries.Where(r => r.Key != RegistryKey(r.Name)).Select(r => "registry key " + r.Key),
+            .. library.Registries.SelectMany(r => r.Datasources.Where(d => d.Key != r.Key + "." + Pascal(d.Name)))
+                .Select(d => "datasource key " + d.Key),
+            .. library.Registries.SelectMany(r => r.Parameters.Where(p => p.Key != r.Key + "." + Pascal(p.Name)))
+                .Select(p => "parameter key " + p.Key)
+        ];
 
         var all = library.Registries.Select(r => r.Key)
             .Concat(library.Datasources.Select(d => d.Key))
             .Concat(library.Parameters.Select(p => p.Key)).ToList();
 
-        offenders.AddRange(all.GroupBy(k => k, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => "repeated " + g.Key));
-        offenders.AddRange(all.Where(k => k.Length > 200 || k.Length == 0).Select(k => "length " + k));
+        offenders.AddRange(all.GroupBy(k => k, StringComparer.Ordinal).Where(g => g.Count() > 1)
+            .Select(g => "repeated " + g.Key));
+        offenders.AddRange(all.Where(k => k.Length is > 200 or 0).Select(k => "length " + k));
 
         offenders.Should().BeEmpty();
     }
@@ -143,16 +148,15 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void EveryTemplateGuidIsTheMd5OfItsTableAndKeyWrittenAsALiteral()
     {
-        var offenders = new List<string>();
-
-        offenders.AddRange(library.Registries.Where(r => r.Guid != TemplateGuid("DefaultVisualisationRegistry", r.Key))
-            .Select(r => "registry " + r.Key));
-
-        offenders.AddRange(library.Datasources.Where(d => d.Guid != TemplateGuid("DefaultVisualisationRegistryDatasource", d.Key))
-            .Select(d => "datasource " + d.Key));
-
-        offenders.AddRange(library.Parameters.Where(p => p.Guid != TemplateGuid("DefaultVisualisationRegistryParameter", p.Key))
-            .Select(p => "parameter " + p.Key));
+        List<string> offenders =
+        [
+            .. library.Registries.Where(r => r.Guid != TemplateGuid("DefaultVisualisationRegistry", r.Key))
+                .Select(r => "registry " + r.Key),
+            .. library.Datasources.Where(d => d.Guid != TemplateGuid("DefaultVisualisationRegistryDatasource", d.Key))
+                .Select(d => "datasource " + d.Key),
+            .. library.Parameters.Where(p => p.Guid != TemplateGuid("DefaultVisualisationRegistryParameter", p.Key))
+                .Select(p => "parameter " + p.Key)
+        ];
 
         offenders.Should().BeEmpty();
     }
@@ -160,7 +164,8 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void SeriesOrdinalsRunFromOneWithoutGapOrRepeat()
     {
-        library.Datasources.Where(d => !d.Series.Select(s => s.Ordinal).SequenceEqual(Enumerable.Range(1, d.Series.Count)))
+        library.Datasources.Where(d =>
+                !d.Series.Select(s => s.Ordinal).SequenceEqual(Enumerable.Range(1, d.Series.Count)))
             .Select(d => d.Display).Should().BeEmpty();
     }
 
@@ -171,8 +176,10 @@ public sealed class SeededVisualisationShapeTests
             (s.RoleId.HasValue && !Enum.IsDefined(typeof(DatasourceChartRole), s.RoleId.Value)) ||
             s.RoleId.HasValue != s.RoleOrder.HasValue).Select(s => d.Display + " / " + s.Name)).ToList();
 
-        offenders.AddRange(library.Datasources.SelectMany(d => d.Series.Where(s => s.RoleId.HasValue).GroupBy(s => s.RoleId)
-            .Where(g => !g.Select(s => s.RoleOrder!.Value).OrderBy(o => o).SequenceEqual(Enumerable.Range(1, g.Count())))
+        offenders.AddRange(library.Datasources.SelectMany(d => d.Series.Where(s => s.RoleId.HasValue)
+            .GroupBy(s => s.RoleId)
+            .Where(g => !g.Select(s => s.RoleOrder!.Value).OrderBy(o => o)
+                .SequenceEqual(Enumerable.Range(1, g.Count())))
             .Select(g => d.Display + " role " + g.Key)));
 
         offenders.Should().BeEmpty();
@@ -188,16 +195,15 @@ public sealed class SeededVisualisationShapeTests
     [Fact]
     public void EveryTemplateRowIsWrittenByAdministratorAndLive()
     {
-        var offenders = new List<string>();
-
-        offenders.AddRange(library.Registries.Where(r => r.CreatedUser != "Administrator" || r.Deleted != 0)
-            .Select(r => r.Name));
-
-        offenders.AddRange(library.Datasources.Where(d => d.CreatedUser != "Administrator" || d.Deleted != 0)
-            .Select(d => d.Display));
-
-        offenders.AddRange(library.Parameters.Where(p => p.CreatedUser != "Administrator" || p.Deleted != 0)
-            .Select(p => p.Name));
+        List<string> offenders =
+        [
+            .. library.Registries.Where(r => r.CreatedUser != "Administrator" || r.Deleted != 0)
+                .Select(r => r.Name),
+            .. library.Datasources.Where(d => d.CreatedUser != "Administrator" || d.Deleted != 0)
+                .Select(d => d.Display),
+            .. library.Parameters.Where(p => p.CreatedUser != "Administrator" || p.Deleted != 0)
+                .Select(p => p.Name)
+        ];
 
         offenders.Should().BeEmpty();
     }
@@ -212,12 +218,13 @@ public sealed class SeededVisualisationShapeTests
     public void TheProvisionSeedIsGuardedByItsOwnSeedKeyAndByTheLatchOfTheTenant()
     {
         var text = SeedScript.Read(SeededVisualisationSource.ProvisionSeed);
-        var key = "jube-seed:Seed:" + SeededVisualisationSource.ProvisionSeed;
+        const string key = "jube-seed:Seed:" + SeededVisualisationSource.ProvisionSeed;
 
         text.Should().Contain($"IF pg_temp.seed_skip('{key}') THEN");
         text.Should().Contain($"SELECT pg_temp.seed_done('{key}');");
         text.Should().Contain("l.\"DefaultAreaId\" = 1 AND l.\"Deleted\" = 0");
-        text.Should().Contain("pg_temp.default_visualisation_provision(v_tenant, 'Administrator', v_role, '{}'::jsonb, 0)");
+        text.Should()
+            .Contain("pg_temp.default_visualisation_provision(v_tenant, 'Administrator', v_role, '{}'::jsonb, 0)");
 
         SeededVisualisationSource.AllSeedNames()
             .Count(n => SeedScript.Read(n).Contains(key, StringComparison.Ordinal)).Should().Be(1);
@@ -225,7 +232,8 @@ public sealed class SeededVisualisationShapeTests
 
     private static string Pascal(string text)
     {
-        return string.Concat(Regex.Matches(text, "[A-Za-z0-9]+").Select(m => char.ToUpperInvariant(m.Value[0]) + m.Value[1..]));
+        return string.Concat(AlphanumericRun().Matches(text)
+            .Select(m => char.ToUpperInvariant(m.Value[0]) + m.Value[1..]));
     }
 
     private static string RegistryKey(string name)

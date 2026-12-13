@@ -47,7 +47,7 @@ namespace Jube.Data.Query.GetCaseKeyJournalMatchRowsQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return records.Select(GetCaseKeyJournalRowsQuery.Map).ToList();
+            return [.. records.Select(GetCaseKeyJournalRowsQuery.Map)];
         }
     }
 }

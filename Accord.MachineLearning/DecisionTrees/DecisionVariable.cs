@@ -167,7 +167,7 @@ namespace Accord.MachineLearning.DecisionTrees
         /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public override string ToString()
         {
-            return string.Format("{0} : {1} ({2})", Name, Nature, Range);
+            return $"{Name} : {Nature} ({Range})";
         }
 
         /// <summary>
@@ -219,9 +219,7 @@ namespace Accord.MachineLearning.DecisionTrees
             {
                 var name = columns[i];
 
-                Codification<string>.Options col;
-
-                if (codebook.Columns.TryGetValue(name, out col))
+                if (codebook.Columns.TryGetValue(name, out var col))
                 {
                     variables[i] = new DecisionVariable(name, col.NumberOfSymbols);
                 }
@@ -244,10 +242,7 @@ namespace Accord.MachineLearning.DecisionTrees
         /// </returns>
         public static DecisionVariable[] FromData(double[][] inputs)
         {
-            if (inputs == null)
-            {
-                throw new ArgumentNullException("inputs");
-            }
+            ArgumentNullException.ThrowIfNull(inputs);
 
             var cols = inputs.Columns();
             var variables = new DecisionVariable[cols];

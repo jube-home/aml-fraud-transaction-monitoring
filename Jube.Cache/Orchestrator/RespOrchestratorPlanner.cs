@@ -92,10 +92,10 @@ namespace Jube.Cache.Orchestrator
             if (target is { IsPrimary: true })
             {
                 return FromIntent(RespPlannedActionKind.CompletePromotion, intent,
-                    RespOrchestratorEventType.FailoverCompleted) with
-                {
-                    Generation = target.Generation
-                };
+                        RespOrchestratorEventType.FailoverCompleted) with
+                    {
+                        Generation = target.Generation
+                    };
             }
 
             if (age >= TimeSpan.FromSeconds(settings.FailoverTimeoutSeconds))
@@ -171,10 +171,10 @@ namespace Jube.Cache.Orchestrator
             return commandMayBeInFlight
                 ? Wait()
                 : FromIntent(RespPlannedActionKind.AbandonPromotion, intent,
-                    RespOrchestratorEventType.FailoverTimedOut) with
-                {
-                    ReasonId = reason
-                };
+                        RespOrchestratorEventType.FailoverTimedOut) with
+                    {
+                        ReasonId = reason
+                    };
         }
 
         private static TimeSpan ConfirmWindow(RespQuorumEvaluation quorum, RespOrchestratorSettings settings)
@@ -187,7 +187,7 @@ namespace Jube.Cache.Orchestrator
         private static RespPlannedAction FromIntent(RespPlannedActionKind kind, RespFailoverIntent intent,
             RespOrchestratorEventType? eventType)
         {
-            RespNodeEndpoint.TryParse(intent.TargetEndpoint, out var target);
+            _ = RespNodeEndpoint.TryParse(intent.TargetEndpoint, out var target);
 
             return new RespPlannedAction
             {
@@ -267,7 +267,7 @@ namespace Jube.Cache.Orchestrator
         }
 
         private static RespPlannedAction RedisWithoutState(RespTopologyObservation observation,
-            IReadOnlyList<RespNodeObservation> primaries, RespLocalWindows windows, bool isLeader,
+            List<RespNodeObservation> primaries, RespLocalWindows windows, bool isLeader,
             RespOrchestratorSettings settings)
         {
             var reachable = observation.Nodes.Where(node => node.Reachable).ToList();
@@ -502,7 +502,9 @@ namespace Jube.Cache.Orchestrator
             }
 
             var anotherOwnerListed = observation.Nodes.Any(node => node.Reachable
-                && node.KnownNodes.Any(known => known.OwnsData && known.NodeKey != state.PrimaryNodeKey));
+                                                                   && node.KnownNodes.Any(known =>
+                                                                       known.OwnsData && known.NodeKey !=
+                                                                       state.PrimaryNodeKey));
 
             return isLeader && !anotherOwnerListed
                 ? new RespPlannedAction
@@ -611,7 +613,7 @@ namespace Jube.Cache.Orchestrator
                 return Wait() with { FailoverConditionsMet = true };
             }
 
-            RespNodeEndpoint.TryParse(state.PrimaryEndpoint, out var primary);
+            _ = RespNodeEndpoint.TryParse(state.PrimaryEndpoint, out var primary);
 
             return new RespPlannedAction
             {

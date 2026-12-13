@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -99,7 +98,7 @@ namespace Jube.Test.AskJooby
             var (tenantId, conversationId) = await SeedConversationAsync(dbContext);
             var repository = new AskJoobyFileRepository(dbContext, tenantId, DatabaseFixture.Prefix);
             var client = new AskJoobyFileExportClient(repository, conversationId);
-            var content = Encoding.UTF8.GetBytes("Name,Count\r\nWidgets,4\r\n");
+            var content = "Name,Count\r\nWidgets,4\r\n"u8.ToArray();
 
             var fileId = await client.ExportAsync(content, "widgets.csv", "text/csv");
 

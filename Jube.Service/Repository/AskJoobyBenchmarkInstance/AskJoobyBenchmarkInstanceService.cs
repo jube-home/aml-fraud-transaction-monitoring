@@ -11,11 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
-using FluentValidation;
 using Jube.Data.Context;
 using Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery;
 using Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery.Models;
@@ -57,7 +55,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
-        private readonly IValidator<AskJoobyBenchmarkInstanceRequestDto> requestValidator;
+        private readonly AskJoobyBenchmarkInstanceRequestDtoValidator requestValidator;
 
         private AskJoobyBenchmarkInstanceService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
@@ -83,7 +81,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
 
         public static bool RequiresLandlord => true;
 
-        public static Task<AskJoobyBenchmarkInstanceService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        public static Task<AskJoobyBenchmarkInstanceService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CancellationToken token = default)
         {
@@ -118,15 +117,17 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 stringLocalizerFactory.Create(typeof(AskJoobyBenchmarkProbeResources)), limits);
         }
 
-        [Description("Queues a compatibility check or a benchmark of one model profile and returns the guid of the run " +
-                     "straight away. A compatibility check sends a set of probes to the endpoint to find whether the " +
-                     "model can run Ask Jooby. A benchmark runs the golden asks against the demonstration data and " +
-                     "needs a completed compatibility check of the profile first. The prompts of the run are sent to " +
-                     "the endpoint of the profile and tokens are spent, so ConfirmExternalEgress must be true. Read it " +
-                     "with AskJoobyBenchmarkInstanceGet.")]
+        [Description(
+            "Queues a compatibility check or a benchmark of one model profile and returns the guid of the run " +
+            "straight away. A compatibility check sends a set of probes to the endpoint to find whether the " +
+            "model can run Ask Jooby. A benchmark runs the golden asks against the demonstration data and " +
+            "needs a completed compatibility check of the profile first. The prompts of the run are sent to " +
+            "the endpoint of the profile and tokens are spent, so ConfirmExternalEgress must be true. Read it " +
+            "with AskJoobyBenchmarkInstanceGet.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceStart", OperationKind.Write)]
         public Task<Guid> StartAsync(
-            [Description("What to run: the profile guid, the kind (1 compatibility, 2 benchmark), for a benchmark the repeats, optionally the capability areas and ask ids, and ConfirmExternalEgress true.")]
+            [Description(
+                "What to run: the profile guid, the kind (1 compatibility, 2 benchmark), for a benchmark the repeats, optionally the capability areas and ask ids, and ConfirmExternalEgress true.")]
             AskJoobyBenchmarkInstanceRequestDto model,
             CancellationToken token = default)
         {
@@ -140,7 +141,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 }
 
                 var profile = await profiles.GetByGuidAsync(model.ProfileGuid, token).ConfigureAwait(false)
-                              ?? throw new NotFoundException(strings[AskJoobyBenchmarkInstanceResources.ProfileNotFound]);
+                              ?? throw new NotFoundException(
+                                  strings[AskJoobyBenchmarkInstanceResources.ProfileNotFound]);
 
                 if (profile.Active != 1)
                 {
@@ -187,8 +189,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             });
         }
 
-        [Description("Lists the compatibility checks and benchmark runs, newest first, each with its status, progress, " +
-                     "tokens spent and the counts of probes or asks passed.")]
+        [Description(
+            "Lists the compatibility checks and benchmark runs, newest first, each with its status, progress, " +
+            "tokens spent and the counts of probes or asks passed.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceList", OperationKind.Read, Idempotent = true)]
         public Task<List<AskJoobyBenchmarkInstanceDto>> ListAsync(
             [Description("Only the runs of this model profile guid. Omit for every profile.")]
@@ -204,7 +207,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 if (profileGuid is { } guid)
                 {
                     profileId = (await profiles.GetByGuidAsync(guid, token).ConfigureAwait(false))?.Id
-                                ?? throw new NotFoundException(strings[AskJoobyBenchmarkInstanceResources.ProfileNotFound]);
+                                ?? throw new NotFoundException(
+                                    strings[AskJoobyBenchmarkInstanceResources.ProfileNotFound]);
                 }
 
                 var rows = await instances.GetOrderByIdDescAsync(Math.Clamp(take, 1, MaxListTake), profileId, token)
@@ -228,8 +232,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                      "a wait of up to 30 seconds rather than in a tight loop.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceGet", OperationKind.Read, Idempotent = true)]
         public Task<AskJoobyBenchmarkInstanceDto> GetAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             [Description("Seconds to wait for the run to finish, from 0 to 30.")]
             int waitSeconds = 0,
             CancellationToken token = default)
@@ -240,7 +243,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
 
                 while (true)
                 {
-                    var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false) ?? throw NotFound();
+                    var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false) ??
+                                   throw NotFound();
 
                     if (instance.StatusId > (short)AskJoobyBenchmarkStatus.Running || DateTime.UtcNow >= until)
                     {
@@ -252,8 +256,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             });
         }
 
-        [Description("Lists the probes of a compatibility check: what each sent, whether it passed, warned or failed, " +
-                     "what was observed and what to change.")]
+        [Description(
+            "Lists the probes of a compatibility check: what each sent, whether it passed, warned or failed, " +
+            "what was observed and what to change.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceListProbeResults", OperationKind.Read, Idempotent = true)]
         public Task<List<AskJoobyBenchmarkProbeResultDto>> ListProbeResultsAsync(
             [Description("The guid of the compatibility run.")]
@@ -291,7 +296,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             {
                 var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false) ?? throw NotFound();
                 var rows = await new AskJoobyBenchmarkAskResultRepository(dbContext)
-                    .GetByInstanceAsync(instance.Id, (short?)areaId, passed, Math.Clamp(take, 1, MaxAskResultTake), token)
+                    .GetByInstanceAsync(instance.Id, (short?)areaId, passed, Math.Clamp(take, 1, MaxAskResultTake),
+                        token)
                     .ConfigureAwait(false);
 
                 op.Rows(rows.Count);
@@ -300,14 +306,14 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             });
         }
 
-        [Description("Summarises a benchmark run: pass rate overall and per capability area, tool recall, wasted calls, " +
-                     "unexpected write calls, tokens and time per ask, the asks lost to provider errors by kind, and " +
-                     "the cost where the profile has prices. For a compatibility run it returns which roles the model " +
-                     "can fill.")]
+        [Description(
+            "Summarises a benchmark run: pass rate overall and per capability area, tool recall, wasted calls, " +
+            "unexpected write calls, tokens and time per ask, the asks lost to provider errors by kind, and " +
+            "the cost where the profile has prices. For a compatibility run it returns which roles the model " +
+            "can fill.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceSummary", OperationKind.Read, Idempotent = true)]
         public Task<AskJoobyBenchmarkSummaryDto> SummaryAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
             return RunAsync("Summary", async _ =>
@@ -328,9 +334,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                     .ConfigureAwait(false);
 
                 summary.Overall = query.Overall is null ? null : AskJoobyBenchmarkInstanceMapper.ToDto(query.Overall);
-                summary.Areas = query.Areas.Select(AskJoobyBenchmarkInstanceMapper.ToDto).ToList();
-                summary.ErroredByKind = query.ErroredByKind
-                    .Select(s => AskJoobyBenchmarkInstanceMapper.ToDto(s, strings)).ToList();
+                summary.Areas = [.. query.Areas.Select(AskJoobyBenchmarkInstanceMapper.ToDto)];
+                summary.ErroredByKind =
+                    [.. query.ErroredByKind.Select(s => AskJoobyBenchmarkInstanceMapper.ToDto(s, strings))];
 
                 var profile = await profiles.GetByIdAsync(instance.AskJoobyModelProfileId, token).ConfigureAwait(false);
 
@@ -342,9 +348,10 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             });
         }
 
-        [Description("Compares benchmark runs of different model profiles side by side, with the compatibility result " +
-                     "of each, and recommends the smallest model that clears the bar for each role and memory tier. " +
-                     "A row is marked when its corpus or documentation build differs from the baseline run.")]
+        [Description(
+            "Compares benchmark runs of different model profiles side by side, with the compatibility result " +
+            "of each, and recommends the smallest model that clears the bar for each role and memory tier. " +
+            "A row is marked when its corpus or documentation build differs from the baseline run.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceCompare", OperationKind.Read, Idempotent = true)]
         public Task<AskJoobyBenchmarkComparisonDto> CompareAsync(
             [Description("The guids of the benchmark runs to compare, at most 20.")]
@@ -355,14 +362,14 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             {
                 var guids = model.Guids ?? [];
 
-                if (guids.Count == 0)
+                switch (guids.Count)
                 {
-                    throw new DtoValidationException(Failure("Guids", AskJoobyBenchmarkInstanceResources.NothingToCompare));
-                }
-
-                if (guids.Count > MaxCompare)
-                {
-                    throw new DtoValidationException(Failure("Guids", AskJoobyBenchmarkInstanceResources.TooManyToCompare));
+                    case 0:
+                        throw new DtoValidationException(Failure("Guids",
+                            AskJoobyBenchmarkInstanceResources.NothingToCompare));
+                    case > MaxCompare:
+                        throw new DtoValidationException(Failure("Guids",
+                            AskJoobyBenchmarkInstanceResources.TooManyToCompare));
                 }
 
                 var ids = new List<long>();
@@ -401,7 +408,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                         CorpusHash = row.CorpusHash,
                         RagBuild = row.RagBuild,
                         DiffersFromBaseline = baseline is not null && row.Baseline != 1 &&
-                                              (row.CorpusHash != baseline.CorpusHash || row.RagBuild != baseline.RagBuild),
+                                              (row.CorpusHash != baseline.CorpusHash ||
+                                               row.RagBuild != baseline.RagBuild),
                         Asks = row.Asks,
                         Passed = row.Passed,
                         PassRate = row.PassRate,
@@ -419,8 +427,11 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                         ProbesFailed = row.ProbesFailed,
                         BlockingFailures = row.BlockingFailures,
                         Verdict = verdict is null ? null : AskJoobyBenchmarkInstanceMapper.ToDto(verdict),
-                        Probes = probes.Select(s => new AskJoobyBenchmarkProbeOutcomeDto
-                            { ProbeId = s.ProbeId, OutcomeId = s.OutcomeId }).ToList(),
+                        Probes =
+                        [
+                            .. probes.Select(s => new AskJoobyBenchmarkProbeOutcomeDto
+                                { ProbeId = s.ProbeId, OutcomeId = s.OutcomeId })
+                        ],
                         Areas = []
                     });
 
@@ -445,19 +456,22 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 return new AskJoobyBenchmarkComparisonDto
                 {
                     Rows = rows,
-                    Recommendation = BenchmarkRecommendation.Recommend(candidates, limits.MainPassRateBar)
-                        .Select(AskJoobyBenchmarkInstanceMapper.ToDto).ToList(),
+                    Recommendation =
+                    [
+                        .. BenchmarkRecommendation.Recommend(candidates, limits.MainPassRateBar)
+                            .Select(AskJoobyBenchmarkInstanceMapper.ToDto)
+                    ],
                     PassRateBar = limits.MainPassRateBar
                 };
             });
         }
 
-        [Description("Stops a run. A pending run is cancelled at once; a running one stops within seconds, keeping the " +
-                     "partial result it has. Returns false when the run had already finished.")]
+        [Description(
+            "Stops a run. A pending run is cancelled at once; a running one stops within seconds, keeping the " +
+            "partial result it has. Returns false when the run had already finished.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceCancel", OperationKind.Write, Idempotent = true)]
         public Task<bool> CancelAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
             return RunAsync("Cancel", async op =>
@@ -477,8 +491,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
         [Description("Removes one finished run from the list. A run that is pending or running cannot be removed.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceDelete", OperationKind.Delete, Idempotent = true)]
         public Task<bool> DeleteAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
             return RunAsync("Delete", async op =>
@@ -574,7 +587,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             return AskJoobyBenchmarkInstanceMapper.ToDto(BenchmarkViabilityScore.Score(ownInput, baselineInput));
         }
 
-        private async Task<IReadOnlyCollection<string>?> CommonAskIdsAsync(IReadOnlyList<long> ids,
+        private async Task<IReadOnlyCollection<string>?> CommonAskIdsAsync(List<long> ids,
             CancellationToken token)
         {
             if (ids.Count < 2)
@@ -651,7 +664,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
 
         private async Task EnsureCompatibleAsync(int profileId, CancellationToken token)
         {
-            var latest = await instances.GetLatestSucceededForProfileAsync(profileId, AskJoobyBenchmarkKind.Compatibility,
+            var latest = await instances.GetLatestSucceededForProfileAsync(profileId,
+                AskJoobyBenchmarkKind.Compatibility,
                 token).ConfigureAwait(false);
 
             if (latest is null)
@@ -659,11 +673,12 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 throw new ConflictException(strings[AskJoobyBenchmarkInstanceResources.CompatibilityRequired]);
             }
 
-            var probes = await new AskJoobyBenchmarkProbeResultRepository(dbContext).GetByInstanceAsync(latest.Id, token)
+            var probes = await new AskJoobyBenchmarkProbeResultRepository(dbContext)
+                .GetByInstanceAsync(latest.Id, token)
                 .ConfigureAwait(false);
 
             if (probes.Any(a => a.Blocking == 1 && a.OutcomeId >= (short)AskJoobyProbeOutcome.Failed
-                                && a.OutcomeId != (short)AskJoobyProbeOutcome.Skipped))
+                                                && a.OutcomeId != (short)AskJoobyProbeOutcome.Skipped))
             {
                 throw new ConflictException(strings[AskJoobyBenchmarkInstanceResources.CompatibilityBlocked]);
             }

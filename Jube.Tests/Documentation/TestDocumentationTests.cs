@@ -65,7 +65,7 @@ namespace Jube.Test.Documentation
 
                         if (!sections.TryGetValue(klass.Groups["name"].Value, out var list))
                         {
-                            sections[klass.Groups["name"].Value] = list = new List<Section>();
+                            sections[klass.Groups["name"].Value] = list = [];
                         }
 
                         list.Add(current);
@@ -90,7 +90,7 @@ namespace Jube.Test.Documentation
             var live = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
             foreach (var type in typeof(TestDocumentationTests).Assembly.GetTypes()
-                         .Where(t => t.IsClass && !t.IsAbstract && (t.IsPublic || t.IsNestedPublic)))
+                         .Where(t => t is { IsClass: true, IsAbstract: false } && (t.IsPublic || t.IsNestedPublic)))
             {
                 var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
                     .Where(m => m.IsDefined(typeof(FactAttribute), true)).Select(m => m.Name)
@@ -141,15 +141,11 @@ namespace Jube.Test.Documentation
 
                 var rows = list[0].Methods;
 
-                foreach (var method in methods.Where(m => !rows.Contains(m)).OrderBy(m => m, StringComparer.Ordinal))
-                {
-                    differences.Add($"{name}.{method} has no row on {list[0].Page}");
-                }
+                differences.AddRange(methods.Where(m => !rows.Contains(m)).OrderBy(m => m, StringComparer.Ordinal)
+                    .Select(method => $"{name}.{method} has no row on {list[0].Page}"));
 
-                foreach (var row in rows.Where(r => !methods.Contains(r)).OrderBy(r => r, StringComparer.Ordinal))
-                {
-                    differences.Add($"{name}.{row} is documented on {list[0].Page} but no longer exists");
-                }
+                differences.AddRange(rows.Where(r => !methods.Contains(r)).OrderBy(r => r, StringComparer.Ordinal)
+                    .Select(row => $"{name}.{row} is documented on {list[0].Page} but no longer exists"));
             }
 
             differences.Should().BeEmpty(

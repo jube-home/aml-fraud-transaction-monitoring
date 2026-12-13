@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -54,7 +55,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
                 reply = Replies.Count > 0 ? Replies.Dequeue() : Reply;
             }
 
-            return Task.FromResult<CaseNarrativeAnswer?>(Silent ? null : new CaseNarrativeAnswer(reply, ConversationId, null, Incomplete));
+            return Task.FromResult(Silent ? null : new CaseNarrativeAnswer(reply, ConversationId, null, Incomplete));
         }
     }
 }

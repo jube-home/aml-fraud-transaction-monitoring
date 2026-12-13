@@ -18,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Jube.App.Wire
 {
-    public sealed class WireCatalogueServiceGuess : IServiceProviderIsService, IServiceProviderIsKeyedService
+    public sealed class WireCatalogueServiceGuess : IServiceProviderIsKeyedService
     {
         public bool IsService(Type serviceType)
         {

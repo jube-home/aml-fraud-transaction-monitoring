@@ -281,6 +281,7 @@ namespace Jube.Test.Service.Reprocessing
                 if (Interlocked.Increment(ref pages) == 1)
                 {
 #pragma warning disable AsyncFixer02
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
 #pragma warning restore AsyncFixer02
                 }
@@ -289,6 +290,7 @@ namespace Jube.Test.Service.Reprocessing
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 model.TryRunNextAsync(interrupted, cancellation.Token));
 
+            // ReSharper disable once MethodSupportsCancellation
             var result = await model.TryRunNextAsync();
 
             result!.Outcome.Should().Be(ReprocessingRunOutcome.Completed, result.Failure);
@@ -312,9 +314,14 @@ namespace Jube.Test.Service.Reprocessing
             using var entered = new ManualResetEventSlim();
             using var release = new ManualResetEventSlim();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var first = Task.Run(() => model.TryRunNextAsync(model.NewStarter(TimeSpan.Zero, _ =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 entered.Set();
+                // ReSharper disable once AccessToDisposedClosure
                 release.Wait(TimeSpan.FromSeconds(60));
             })));
 

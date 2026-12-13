@@ -76,6 +76,7 @@ namespace Jube.Test.Engine.Archiving
                 async () => await graph.CountAsync(run.Owner, CancellationToken.None) == 0,
                 "the graph job consumes the message");
             await stop.CancelAsync();
+            // ReSharper disable once MethodSupportsCancellation
             await Task.WhenAny(consuming, Task.Delay(TimeSpan.FromSeconds(10)));
             consuming.IsCompleted.Should().BeTrue();
             (await Probe.DeadLettersAsync(scaffold.ModelGuid)).Should().Be(0);

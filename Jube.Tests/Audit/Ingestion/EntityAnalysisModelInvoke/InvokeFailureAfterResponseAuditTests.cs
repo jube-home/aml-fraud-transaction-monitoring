@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,7 +50,8 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
             JObject.Parse(Encoding.UTF8.GetString(context.EntityAnalysisModelInstanceEntryPayload.ResponseJson))[
                 "EntityInstanceEntryId"]!.Value<string>().Should().Be("T-1");
             recorder.Calls.Count(c => c.Method == "Error" && c.Message.Contains("has created a general error as")
-                                      && c.Message.Contains("InvalidOperationException")).Should().Be(1);
+                                                          && c.Message.Contains("InvalidOperationException")).Should()
+                .Be(1);
             var archived = await TestRespMessageQueues.TakeAllAsync(model.ConcurrentQueues.PersistToDatabaseAsync,
                 IngestionModel.Owner(model));
             archived.Should().ContainSingle().Which.EntityAnalysisModelInstanceEntryGuid.Should()
@@ -69,15 +69,13 @@ namespace Jube.Test.Audit.Ingestion.EntityAnalysisModelInvoke
             var calls = 0;
             var model = IngestionModel.Create(Idempotent, gateway: new Jube.Engine.EntityAnalysisModelManager
                 .EntityAnalysisModel.Models.Models.EntityModelGatewayRule
-            {
-                EntityAnalysisModelGatewayRuleId = 1,
-                Name = "CancelsOnce",
-                GatewaySample = 1.1,
-                GatewayRuleCompileDelegate = (_, _, _, _, _) =>
                 {
-                    return calls++ == 0 ? throw new OperationCanceledException() : true;
-                }
-            });
+                    EntityAnalysisModelGatewayRuleId = 1,
+                    Name = "CancelsOnce",
+                    GatewaySample = 1.1,
+                    GatewayRuleCompileDelegate = (_, _, _, _, _) =>
+                        calls++ == 0 ? throw new OperationCanceledException() : true
+                });
 
             var first = () => Invoke.InvokeAsync(model, IngestionModel.Stream(), idempotencyKey: Key);
             await first.Should().ThrowAsync<OperationCanceledException>();

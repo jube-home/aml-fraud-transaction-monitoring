@@ -42,7 +42,8 @@ namespace Jube.Test.RuleParser
             ("Svirfd", "Svirfd", "Return Svirfd.Ip.Asn.Name = \"x\"")
         ];
 
-        private static readonly int[] types = [RuleParse.GatewayRule, RuleParse.AbstractionRule, RuleParse.ActivationRule];
+        private static readonly int[] types =
+            [RuleParse.GatewayRule, RuleParse.AbstractionRule, RuleParse.ActivationRule];
 
         public static IEnumerable<object[]> Matrix()
         {
@@ -81,11 +82,13 @@ namespace Jube.Test.RuleParser
 
             result.Compiled.Should().Be(inScope, $"{root} in type {type}: {result.Message}");
 
-            if (!inScope)
+            if (inScope)
             {
-                result.ErrorSpans.Should().NotBeEmpty();
-                result.ErrorSpans.Should().Contain(e => e.Line == 0 && e.Column != null, result.Message);
+                return;
             }
+
+            result.ErrorSpans.Should().NotBeEmpty();
+            result.ErrorSpans.Should().Contain(e => e.Line == 0 && e.Column != null, result.Message);
         }
     }
 }

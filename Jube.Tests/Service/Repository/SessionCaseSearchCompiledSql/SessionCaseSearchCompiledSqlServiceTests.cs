@@ -237,7 +237,7 @@ namespace Jube.Test.Service.Repository.SessionCaseSearchCompiledSql
             FilterJson = FilterJson(seeded.CaseKeyValue)
         };
 
-        private Task<int> InsertRowAsync(DbContext dbContext, Seeded seeded, string user, byte? rebuild,
+        private static Task<int> InsertRowAsync(DbContext dbContext, Seeded seeded, string user, byte? rebuild,
             DateTime? rebuildDate)
         {
             return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.SessionCaseSearchCompiledSql

@@ -37,7 +37,7 @@ namespace Jube.Test.AskJooby
         [Fact]
         public void EveryReasonTheGovernorCanRaiseFitsTheStoredByteColumn()
         {
-            Enum.GetValues<TurnStopReason>().Select(v => (int)v).All(v => v >= 1 && v <= 255).Should().BeTrue();
+            Enum.GetValues<TurnStopReason>().Select(v => (int)v).All(v => v is >= 1 and <= 255).Should().BeTrue();
         }
     }
 }

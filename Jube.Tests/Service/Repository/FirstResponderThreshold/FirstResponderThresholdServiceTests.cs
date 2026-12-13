@@ -13,6 +13,7 @@
 
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -83,6 +84,7 @@ namespace Jube.Test.Service.Repository.FirstResponderThreshold
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -350,7 +352,7 @@ namespace Jube.Test.Service.Repository.FirstResponderThreshold
 
             await service.SetAsync(CountKey, new FirstResponderThresholdChangeDto { OverrideValue = 9, Active = true });
 
-            var loaded = await FirstResponderThresholdLoader.LoadAsync(dbContext, TestLog.NoOp, default);
+            var loaded = await FirstResponderThresholdLoader.LoadAsync(dbContext, TestLog.NoOp, CancellationToken.None);
 
             FirstResponderCatalogue.TryGet(CountKey, out var check).Should().BeTrue();
 

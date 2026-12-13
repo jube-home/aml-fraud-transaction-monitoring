@@ -66,9 +66,11 @@ namespace Jube.Service.Process
             {
                 null => ProcessVariable.Empty,
                 bool flag => ProcessVariable.Boolean(flag),
-                int or long or short or byte => ProcessVariable.Integer(Convert.ToInt64(value, CultureInfo.InvariantCulture)),
-                float or double or decimal => ProcessVariable.Decimal(Convert.ToDouble(value, CultureInfo.InvariantCulture)),
-                string text when text.Length <= ProcessVariable.MaxTextCharacters => ProcessVariable.Text(text),
+                int or long or short or byte => ProcessVariable.Integer(Convert.ToInt64(value,
+                    CultureInfo.InvariantCulture)),
+                float or double or decimal => ProcessVariable.Decimal(Convert.ToDouble(value,
+                    CultureInfo.InvariantCulture)),
+                string { Length: <= ProcessVariable.MaxTextCharacters } text => ProcessVariable.Text(text),
                 string text => ProcessVariable.Json(JsonConvert.SerializeObject(text)),
                 _ => ProcessVariable.Json(JsonConvert.SerializeObject(value))
             };

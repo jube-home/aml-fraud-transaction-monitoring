@@ -60,12 +60,9 @@ namespace Jube.Test.Engine.InlineScriptEvents
 
             script.Name = className;
 
-            if (script.HookErrors.Count > 0)
-            {
-                throw new InvalidOperationException(string.Join(" ", script.HookErrors));
-            }
-
-            return script;
+            return script.HookErrors.Count > 0
+                ? throw new InvalidOperationException(string.Join(" ", script.HookErrors))
+                : script;
         }
 
         public static Context NewContext(IReadOnlyDictionary<string, string>? settings = null,

@@ -26,12 +26,7 @@ namespace Jube.Case.Outbound
                 return PolicyCode.NotAbsolute;
             }
 
-            if (uri.Scheme is not ("http" or "https"))
-            {
-                return PolicyCode.SchemeNotAllowed;
-            }
-
-            if (uri.Scheme == "http" && !allowInsecureTargets)
+            if (uri.Scheme is not ("http" or "https") || (uri.Scheme == "http" && !allowInsecureTargets))
             {
                 return PolicyCode.SchemeNotAllowed;
             }
@@ -41,12 +36,8 @@ namespace Jube.Case.Outbound
                 return PolicyCode.UserInfoNotAllowed;
             }
 
-            if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
-            {
-                return PolicyCode.NotAbsolute;
-            }
-
-            if (url.Any(c => char.IsControl(c) || c == '\\'))
+            if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) ||
+                url.Any(c => char.IsControl(c) || c == '\\'))
             {
                 return PolicyCode.NotAbsolute;
             }

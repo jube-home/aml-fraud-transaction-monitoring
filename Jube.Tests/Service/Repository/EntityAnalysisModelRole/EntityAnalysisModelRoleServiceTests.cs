@@ -503,11 +503,11 @@ namespace Jube.Test.Service.Repository.EntityAnalysisModelRole
             var names = tools.Where(t => t.Name.StartsWith("EntityAnalysisModelRole"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "EntityAnalysisModelRoleListByEntityAnalysisModelGuid",
                 "EntityAnalysisModelRoleCreate",
                 "EntityAnalysisModelRoleDelete"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

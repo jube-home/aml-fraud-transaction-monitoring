@@ -92,7 +92,9 @@ namespace Jube.Service.AskJoobyConversation
             foreach (var heading in Headings.Take(Headings.Count - 1))
             {
                 builder.Append("## ").AppendLine(heading);
-                builder.AppendLine(sections.TryGetValue(heading, out var body) && body.Length > 0 ? body : NoneRecorded);
+                builder.AppendLine(sections.TryGetValue(heading, out var body) && body.Length > 0
+                    ? body
+                    : NoneRecorded);
                 builder.AppendLine();
             }
 
@@ -107,16 +109,6 @@ namespace Jube.Service.AskJoobyConversation
             var sections = new Dictionary<string, string>(StringComparer.Ordinal);
             string? current = null;
             var body = new StringBuilder();
-
-            void Close()
-            {
-                if (current is not null)
-                {
-                    sections[current] = body.ToString().Trim();
-                }
-
-                body.Clear();
-            }
 
             foreach (var line in text.Split('\n'))
             {
@@ -142,6 +134,16 @@ namespace Jube.Service.AskJoobyConversation
             sections.Remove(Headings[^1]);
 
             return sections;
+
+            void Close()
+            {
+                if (current is not null)
+                {
+                    sections[current] = body.ToString().Trim();
+                }
+
+                body.Clear();
+            }
         }
 
         private static string? Match(string candidate)
@@ -150,7 +152,8 @@ namespace Jube.Service.AskJoobyConversation
 
             return Headings.FirstOrDefault(h => cleaned.StartsWith(h, StringComparison.OrdinalIgnoreCase)
                                                 || (h == Headings[^1]
-                                                    && cleaned.StartsWith("Last user ask", StringComparison.OrdinalIgnoreCase)));
+                                                    && cleaned.StartsWith("Last user ask",
+                                                        StringComparison.OrdinalIgnoreCase)));
         }
 
         [GeneratedRegex(@"^\s{0,3}#{1,4}\s*(?:\d+[.)]\s*)?(?<h>.+?)\s*$")]

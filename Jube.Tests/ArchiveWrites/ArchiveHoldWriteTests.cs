@@ -259,20 +259,6 @@ namespace Jube.Test.ArchiveWrites
             var guid = await ArchiveAsync(Held());
             var calls = 0;
 
-            async Task<ResponseHold> DecideAsync(ResponseHold hold)
-            {
-                if (hold.StateId != (int)ResponseHoldState.Held)
-                {
-                    throw new InvalidOperationException("not held");
-                }
-
-                calls++;
-                await Task.Delay(300);
-                hold.StateId = (int)ResponseHoldState.Released;
-
-                return hold;
-            }
-
             var results = await Task.WhenAll(
                 Task.Run(async () =>
                 {
@@ -304,6 +290,22 @@ namespace Jube.Test.ArchiveWrites
             results.Count(c => c).Should().Be(1);
             calls.Should().Be(1);
             (await ReadAsync(guid)).Version.Should().Be(2);
+
+            return;
+
+            async Task<ResponseHold> DecideAsync(ResponseHold hold)
+            {
+                if (hold.StateId != (int)ResponseHoldState.Held)
+                {
+                    throw new InvalidOperationException("not held");
+                }
+
+                calls++;
+                await Task.Delay(300);
+                hold.StateId = (int)ResponseHoldState.Released;
+
+                return hold;
+            }
         }
 
         [Fact]
@@ -397,6 +399,5 @@ namespace Jube.Test.ArchiveWrites
                 archive.ResponseElevationOutcomeId.Should().Be(2);
             }
         }
-
     }
 }

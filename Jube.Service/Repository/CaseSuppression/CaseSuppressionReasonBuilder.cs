@@ -23,9 +23,12 @@ namespace Jube.Service.Repository.CaseSuppression
 
         public static string Build(CaseSuppressionReasonFacts facts)
         {
-            var verb = facts is { AnyForce: true, AnySuppress: false } ? "Force"
-                : facts is { AnyForce: true, AnySuppress: true } ? "Suppress or force"
-                : "Suppress";
+            var verb = facts switch
+            {
+                { AnyForce: true, AnySuppress: false } => "Force",
+                { AnyForce: true, AnySuppress: true } => "Suppress or force",
+                _ => "Suppress"
+            };
 
             var targets = facts.Targets.Count <= MaximumNamedTargets
                 ? string.Join(", ", facts.Targets)
@@ -33,7 +36,7 @@ namespace Jube.Service.Repository.CaseSuppression
                   $" and {facts.Targets.Count - MaximumNamedTargets} more";
 
             var seen = facts.CountInCase == 1 ? "1 transaction" : $"{facts.CountInCase} transactions";
-            var range = facts.FirstSeen.HasValue && facts.LastSeen.HasValue
+            var range = facts is { FirstSeen: not null, LastSeen: not null }
                 ? facts.FirstSeen.Value.Date == facts.LastSeen.Value.Date
                     ? $", on {Format(facts.FirstSeen.Value)}"
                     : $", {Format(facts.FirstSeen.Value)} to {Format(facts.LastSeen.Value)}"

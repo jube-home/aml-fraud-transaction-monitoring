@@ -19,12 +19,12 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
 
     public class EnvelopeDictionaryNoBoxingResolver : IFormatterResolver
     {
-        public static readonly EnvelopeDictionaryNoBoxingResolver Instance = new EnvelopeDictionaryNoBoxingResolver();
+        public static readonly EnvelopeDictionaryNoBoxingResolver Instance = new();
 
-        private static readonly IMessagePackFormatter<EnvelopeDictionaryNoBoxing<int>> IntFormatter =
+        private static readonly IMessagePackFormatter<EnvelopeDictionaryNoBoxing<int>> intFormatter =
             new EnvelopeDictionaryNoBoxingIntMessagePackFormatter();
 
-        private static readonly IMessagePackFormatter<EnvelopeDictionaryNoBoxing<string>> StringFormatter =
+        private static readonly IMessagePackFormatter<EnvelopeDictionaryNoBoxing<string>> stringFormatter =
             new EnvelopeDictionaryNoBoxingStringMessagePackFormatter();
 
         private EnvelopeDictionaryNoBoxingResolver()
@@ -35,12 +35,12 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
         {
             if (typeof(T) == typeof(EnvelopeDictionaryNoBoxing<int>))
             {
-                return (IMessagePackFormatter<T>)IntFormatter;
+                return (IMessagePackFormatter<T>)intFormatter;
             }
 
             if (typeof(T) == typeof(EnvelopeDictionaryNoBoxing<string>))
             {
-                return (IMessagePackFormatter<T>)StringFormatter;
+                return (IMessagePackFormatter<T>)stringFormatter;
             }
 
             return FallbackFormatter<T>.NotSupportedFormatter;

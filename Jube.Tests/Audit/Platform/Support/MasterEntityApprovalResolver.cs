@@ -87,6 +87,7 @@ namespace Jube.Test.Audit.Platform.Support
 
             foreach (var approval in versionApprovals)
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (approval.State)
                 {
                     case EntityApprovalState.Rejected:

@@ -466,11 +466,11 @@ namespace Jube.LoadTest
                     return emptyContainerColumns;
                 }
 
-                return new[]
-                {
+                return
+                [
                     stat.CpuPercent.ToString("F2", CultureInfo.InvariantCulture),
                     stat.MemMiB.ToString("F1", CultureInfo.InvariantCulture)
-                };
+                ];
             }));
         }
 

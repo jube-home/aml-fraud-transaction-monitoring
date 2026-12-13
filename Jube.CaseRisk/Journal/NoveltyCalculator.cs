@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -65,11 +64,11 @@ namespace Jube.CaseRisk.Journal
                     .Where(value => !string.IsNullOrEmpty(value)).Distinct(StringComparer.Ordinal).Count();
 
                 fields.Add(new NoveltyField(field, distinct,
-                    recent.OrderByDescending(item => item.FirstSeen).Take(MaximumRecent).ToList()));
+                    [.. recent.OrderByDescending(item => item.FirstSeen).Take(MaximumRecent)]));
             }
 
             return new NoveltyReport(fields,
-                rows.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value));
+                rows.ToDictionary(pair => pair.Key, IReadOnlyList<string> (pair) => pair.Value));
         }
     }
 }

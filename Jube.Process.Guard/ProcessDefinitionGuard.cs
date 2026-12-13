@@ -76,7 +76,7 @@ namespace Jube.Process.Guard
                 .Where(t => !t.Documented)
                 .Select(t => new GuardFinding("UserTaskNeedsInstruction",
                     $"The user task '{t.Id}'" + (string.IsNullOrWhiteSpace(t.Name) ? string.Empty : $" ({t.Name})")
-                    + " does not say what the person must do. Add documentation to it, in plain words, as an order.",
+                                              + " does not say what the person must do. Add documentation to it, in plain words, as an order.",
                     t.Line, t.Column, true))
                 .ToList();
 
@@ -103,10 +103,11 @@ namespace Jube.Process.Guard
 
             return new GuardResult(
                 new GuardedDefinition(submission.TenantRegistryId, submission.Kind, submission.Name,
-                    state.DefinitionKey, submission.Content, engineContent, hash, CurrentVersion, state.HistoryTimeToLiveDays,
-                    [..state.Topics.Order(StringComparer.Ordinal)],
-                    [..state.CalledKeys.Order(StringComparer.Ordinal)],
-                    [..state.DecisionKeys.Order(StringComparer.Ordinal)]),
+                    state.DefinitionKey, submission.Content, engineContent, hash, CurrentVersion,
+                    state.HistoryTimeToLiveDays,
+                    [.. state.Topics.Order(StringComparer.Ordinal)],
+                    [.. state.CalledKeys.Order(StringComparer.Ordinal)],
+                    [.. state.DecisionKeys.Order(StringComparer.Ordinal)]),
                 findings);
         }
 
@@ -128,6 +129,7 @@ namespace Jube.Process.Guard
 
             while (reader.Read())
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (reader.NodeType)
                 {
                     case XmlNodeType.ProcessingInstruction:
@@ -150,28 +152,38 @@ namespace Jube.Process.Guard
                             state.Frames[^1].Text.Append(reader.Value);
                         }
 
-                        if (state is { CurrentUserTask: { } owner, Frames.Count: >= 2 }
-                            && state.Frames[^1] is { Namespace: GuardVocabulary.BpmnModel, Local: "documentation" }
-                            && state.Frames[^2].Local == "userTask"
+                        if (state is
+                            {
+                                CurrentUserTask: { } owner,
+                                Frames:
+                                [
+                                    .., { Local: "userTask" },
+                                    { Namespace: GuardVocabulary.BpmnModel, Local: "documentation" }
+                                ]
+                            }
                             && !string.IsNullOrWhiteSpace(reader.Value))
                         {
                             owner.Documented = true;
                         }
 
-                        if (state.Frames.Count >= 2
-                            && state.Frames[^1] is { Namespace: GuardVocabulary.BpmnModel, Local: "documentation" }
-                            && state.Frames[^2].Element is { } documented
+                        if (state.Frames is
+                            [
+                                .., { Element: { } documented },
+                                { Namespace: GuardVocabulary.BpmnModel, Local: "documentation" }
+                            ]
                             && !string.IsNullOrWhiteSpace(reader.Value))
                         {
                             documented.Documented = true;
                         }
 
-                        if (state.Frames.Count >= 4
-                            && state.Frames[^1] is
-                            {
-                                Local: "inputParameter", Namespace: GuardVocabulary.Camunda or GuardVocabulary.Fluxnova
-                            }
-                            && state.Frames[^4].Element?.Tool is { Inputs.Count: > 0 } toolStep)
+                        if (state.Frames is
+                            [
+                                .., { Element.Tool: { Inputs.Count: > 0 } toolStep }, _, _,
+                                {
+                                    Local: "inputParameter",
+                                    Namespace: GuardVocabulary.Camunda or GuardVocabulary.Fluxnova
+                                }
+                            ])
                         {
                             var last = toolStep.Inputs[^1];
 
@@ -276,7 +288,8 @@ namespace Jube.Process.Guard
             {
                 var namespaceAttribute = kind == ProcessDefinitionKind.Bpmn ? "targetNamespace" : "namespace";
 
-                if (!attributes.TryGetValue(namespaceAttribute, out var declared) || string.IsNullOrWhiteSpace(declared))
+                if (!attributes.TryGetValue(namespaceAttribute, out var declared) ||
+                    string.IsNullOrWhiteSpace(declared))
                 {
                     findings.Add(Finding("NamespaceAttributeRequired",
                         $"The definitions element must carry a {namespaceAttribute} attribute, which the engine " +
@@ -407,38 +420,33 @@ namespace Jube.Process.Guard
                     continue;
                 }
 
-                if (ns == GuardVocabulary.XmlSchemaInstance)
+                switch (ns)
                 {
-                    continue;
-                }
+                    case GuardVocabulary.XmlSchemaInstance:
+                        continue;
+                    case GuardVocabulary.Jube:
+                        if (local == GuardVocabulary.BoundVariable)
+                        {
+                            attributes["jube:" + local] = value;
+                        }
+                        else
+                        {
+                            findings.Add(Finding("BindingNotAllowed",
+                                "The only Jube attribute is variable, on an input or output parameter.", lineInfo));
+                        }
 
-                if (ns == GuardVocabulary.Jube)
-                {
-                    if (local == GuardVocabulary.BoundVariable)
-                    {
-                        attributes["jube:" + local] = value;
-                    }
-                    else
-                    {
-                        findings.Add(Finding("BindingNotAllowed",
-                            "The only Jube attribute is variable, on an input or output parameter.", lineInfo));
-                    }
+                        continue;
+                    case GuardVocabulary.Camunda or GuardVocabulary.Fluxnova or GuardVocabulary.CamundaDmn:
+                        if (!GuardVocabulary.ExtensionAttributes.Contains(local))
+                        {
+                            findings.Add(Finding("AttributeNotAllowed",
+                                $"The attribute '{Shown(local)}' is not permitted: classes, delegate expressions, " +
+                                "expressions, scripts and resources cannot be referenced.", lineInfo));
+                        }
 
-                    continue;
-                }
+                        attributes["ext:" + local] = value;
 
-                if (ns is GuardVocabulary.Camunda or GuardVocabulary.Fluxnova or GuardVocabulary.CamundaDmn)
-                {
-                    if (!GuardVocabulary.ExtensionAttributes.Contains(local))
-                    {
-                        findings.Add(Finding("AttributeNotAllowed",
-                            $"The attribute '{Shown(local)}' is not permitted: classes, delegate expressions, " +
-                            "expressions, scripts and resources cannot be referenced.", lineInfo));
-                    }
-
-                    attributes["ext:" + local] = value;
-
-                    continue;
+                        continue;
                 }
 
                 findings.Add(Finding("UnknownNamespace",
@@ -464,11 +472,11 @@ namespace Jube.Process.Guard
             var frames = state.Frames;
 
             var onUserTask = state.CurrentUserTask is not null
-                             && frames.Count >= 3
-                             && frames[^1].Local == "properties"
-                             && frames[^2].Local == "extensionElements"
-                             && frames[^3].Local == "userTask"
-                             && frames[^3].Namespace == GuardVocabulary.BpmnModel;
+                             && frames is
+                             [
+                                 .., { Local: "userTask", Namespace: GuardVocabulary.BpmnModel },
+                                 { Local: "extensionElements" }, { Local: "properties" }
+                             ];
 
             if (!onUserTask)
             {
@@ -495,7 +503,8 @@ namespace Jube.Process.Guard
                 var value = attributes.GetValueOrDefault("value") ?? string.Empty;
 
                 if (!TryDuration(value, out var span) || span <= TimeSpan.Zero
-                                                      || span > TimeSpan.FromDays(GuardVocabulary.MaximumDueBusinessDays))
+                                                      || span > TimeSpan.FromDays(
+                                                          GuardVocabulary.MaximumDueBusinessDays))
                 {
                     findings.Add(Finding("DueBusinessNotAllowed",
                         "The working hours due time must be a positive ISO 8601 duration such as PT8H, of at most " +
@@ -541,11 +550,11 @@ namespace Jube.Process.Guard
             var value = attributes.GetValueOrDefault("value") ?? string.Empty;
             var frames = state.Frames;
 
-            var atProcessLevel = frames.Count >= 3
-                                 && frames[^1].Local == "properties"
-                                 && frames[^2].Local == "extensionElements"
-                                 && frames[^3].Local == "process"
-                                 && frames[^3].Namespace == GuardVocabulary.BpmnModel;
+            var atProcessLevel = frames is
+            [
+                .., { Local: "process", Namespace: GuardVocabulary.BpmnModel },
+                { Local: "extensionElements" }, { Local: "properties" }
+            ];
 
             if (!atProcessLevel)
             {
@@ -609,50 +618,47 @@ namespace Jube.Process.Guard
             string local, Dictionary<string, string> attributes, List<GuardFinding> findings, IXmlLineInfo lineInfo,
             GuardWalkState state)
         {
-            if (local == "property")
+            switch (local)
             {
-                CheckDueProperty(attributes, findings, lineInfo, state);
-                CheckStartFormProperty(attributes, findings, lineInfo, state);
-                CheckVariableProperties(attributes, findings, lineInfo, state);
+                case "property":
+                    CheckDueProperty(attributes, findings, lineInfo, state);
+                    CheckStartFormProperty(attributes, findings, lineInfo, state);
+                    CheckVariableProperties(attributes, findings, lineInfo, state);
 
-                return;
-            }
-
-            if (local is "inputParameter" or "outputParameter")
-            {
-                var frames = state.Frames;
-
-                if (local == "outputParameter")
+                    return;
+                case "inputParameter" or "outputParameter":
                 {
-                    state.Declared.Add(attributes.GetValueOrDefault("name") ?? string.Empty);
-                }
+                    var frames = state.Frames;
 
-                var step = frames.Count >= 3 && frames[^3].Local == "serviceTask"
-                    ? frames[^3].Element?.Tool
-                    : null;
+                    if (local == "outputParameter")
+                    {
+                        state.Declared.Add(attributes.GetValueOrDefault("name") ?? string.Empty);
+                    }
 
-                if (step is null)
-                {
+                    var step = frames is [.., { Local: "serviceTask" } serviceTask, _, _]
+                        ? serviceTask.Element?.Tool
+                        : null;
+
+                    if (step is null)
+                    {
+                        return;
+                    }
+
+                    var parameterName = attributes.GetValueOrDefault("name") ?? string.Empty;
+
+                    if (local == "inputParameter")
+                    {
+                        step.Inputs.Add((parameterName, string.Empty));
+                    }
+                    else
+                    {
+                        step.Outputs.Add(parameterName);
+                    }
+
                     return;
                 }
-
-                var parameterName = attributes.GetValueOrDefault("name") ?? string.Empty;
-
-                if (local == "inputParameter")
-                {
-                    step.Inputs.Add((parameterName, string.Empty));
-                }
-                else
-                {
-                    step.Outputs.Add(parameterName);
-                }
-
-                return;
-            }
-
-            if (local is not ("in" or "out"))
-            {
-                return;
+                case not ("in" or "out"):
+                    return;
             }
 
             var all = attributes.GetValueOrDefault("variables");
@@ -665,16 +671,15 @@ namespace Jube.Process.Guard
                         && (target is null || GuardVocabulary.Identifier.IsMatch(target))
                         && (all == "all" || (source is not null && target is not null));
 
-            if (valid && target is not null)
-            {
-                state.Declared.Add(target);
-            }
-
             if (!valid)
             {
                 findings.Add(Finding("VariableMappingNotAllowed",
                     "A call activity mapping must be variables=\"all\" or a source and target that are plain " +
                     "variable names.", lineInfo));
+            }
+            else if (target is not null)
+            {
+                state.Declared.Add(target);
             }
         }
 
@@ -736,7 +741,8 @@ namespace Jube.Process.Guard
                     {
                         findings.Add(Finding("ServiceTaskNotAllowed",
                             "A service task must be an external task whose topic is in the jube namespace: " +
-                            "jube.agent, jube.step, jube.case, jube.notify, jube.decision, jube.approval or jube.tool followed by a name.", lineInfo));
+                            "jube.agent, jube.step, jube.case, jube.notify, jube.decision, jube.approval or jube.tool followed by a name.",
+                            lineInfo));
 
                         break;
                     }
@@ -897,13 +903,16 @@ namespace Jube.Process.Guard
 
             if (frame.Namespace == GuardVocabulary.BpmnModel)
             {
-                if (frame.Local == "conditionExpression")
+                switch (frame.Local)
                 {
-                    CheckCondition(frame, text, findings, state);
-                }
-                else if (frame.Local is "timeDuration" or "timeDate" or "timeCycle")
-                {
-                    CheckTimer(frame, text.Trim(), findings);
+                    case "conditionExpression":
+                        CheckCondition(frame, text, findings, state);
+
+                        break;
+                    case "timeDuration" or "timeDate" or "timeCycle":
+                        CheckTimer(frame, text.Trim(), findings);
+
+                        break;
                 }
 
                 return;
@@ -1090,11 +1099,11 @@ namespace Jube.Process.Guard
 
             var frames = state.Frames;
 
-            var atProcessLevel = frames.Count >= 3
-                                 && frames[^1].Local == "properties"
-                                 && frames[^2].Local == "extensionElements"
-                                 && frames[^3].Local == "process"
-                                 && frames[^3].Namespace == GuardVocabulary.BpmnModel;
+            var atProcessLevel = frames is
+            [
+                .., { Local: "process", Namespace: GuardVocabulary.BpmnModel },
+                { Local: "extensionElements" }, { Local: "properties" }
+            ];
 
             var names = value.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -1212,7 +1221,7 @@ namespace Jube.Process.Guard
 
                         break;
                     case "sequenceFlow" when element.SourceRef is not null && gateways.Contains(element.SourceRef)
-                                             && string.IsNullOrWhiteSpace(element.Name):
+                                                                           && string.IsNullOrWhiteSpace(element.Name):
                         yield return new GuardFinding("GatewayFlowNeedsName",
                             $"The arrow '{element.Id}' leaving a gateway does not have a name saying when it is followed.",
                             element.Line, element.Column, true);
@@ -1284,6 +1293,7 @@ namespace Jube.Process.Guard
                 return;
             }
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (submission.Kind == ProcessDefinitionKind.Bpmn && state.Processes != 1)
             {
                 findings.Add(new GuardFinding("OneProcessPerDefinition",

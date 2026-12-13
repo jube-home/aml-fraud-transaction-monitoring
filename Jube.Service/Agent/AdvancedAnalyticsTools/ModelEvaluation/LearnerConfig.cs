@@ -49,7 +49,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         public bool NeedsScaling => Family is EvaluationFamily.KNearestNeighbours
             or EvaluationFamily.LinearSupportVector
             or EvaluationFamily.KernelSupportVector or EvaluationFamily.NeuralNetwork or EvaluationFamily.NaiveBayes
-            or EvaluationFamily.TreeAugmentedNaiveBayes || Family == EvaluationFamily.LogisticRegression;
+            or EvaluationFamily.TreeAugmentedNaiveBayes or EvaluationFamily.LogisticRegression;
 
         public double ResolvedRegularisation(double fallback)
         {
@@ -141,23 +141,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                     break;
                 case EvaluationFamily.LogisticRegression:
+                default:
                     list.Add(new EvaluationSetting("Regularisation", Format(ResolvedRegularisation(0d))));
                     break;
             }
 
             list.Add(new EvaluationSetting("ClassImbalance", Imbalance.ToString()));
 
-            return list.ToArray();
+            return [.. list];
         }
 
         public string Label(IEnumerable<HyperParameter> parameters)
         {
-            var parts = new List<string>();
-
-            foreach (var parameter in parameters)
-            {
-                parts.Add($"{parameter}={Format(ValueOf(parameter))}");
-            }
+            var parts = parameters.Select(parameter => $"{parameter}={Format(ValueOf(parameter))}").ToList();
 
             return parts.Count == 0 ? Name : string.Join(", ", parts);
         }

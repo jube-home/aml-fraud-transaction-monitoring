@@ -55,11 +55,17 @@ namespace Jube.Test.App.Wire
         private static async Task<(DefaultHttpContext Context, bool Reached)> SendAsync(WireMode mode)
         {
             var body = MessagePackSerializer.Serialize(plain[0], WireSerializer.Options);
-            var context = new DefaultHttpContext();
-            context.Request.Method = "POST";
-            context.Request.Body = new MemoryStream(body);
-            context.Request.ContentLength = body.Length;
-            context.Request.ContentType = WireMediaType.MessagePack;
+            var context = new DefaultHttpContext
+            {
+                Request =
+                {
+                    Method = "POST",
+                    Body = new MemoryStream(body),
+                    ContentLength = body.Length,
+                    ContentType = WireMediaType.MessagePack
+                }
+            };
+
             context.SetEndpoint(new Endpoint(_ => Task.CompletedTask,
                 new EndpointMetadataCollection(new AcceptsMetadata(["application/json"], typeof(WireRouteDto))),
                 "test"));
@@ -99,7 +105,8 @@ namespace Jube.Test.App.Wire
         {
             (await RespondAsync(WireMode.MessagePack, TypedResults.Ok(new CaseKeyJournalDto())))
                 .Should().BeOfType<MessagePackHttpResult>();
-            (await RespondAsync(WireMode.MessagePack, TypedResults.Ok(plain))).Should().BeOfType<MessagePackHttpResult>();
+            (await RespondAsync(WireMode.MessagePack, TypedResults.Ok(plain))).Should()
+                .BeOfType<MessagePackHttpResult>();
         }
 
         [Theory]

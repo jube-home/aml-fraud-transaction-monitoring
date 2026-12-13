@@ -34,6 +34,7 @@ namespace Jube.CLI.RespOrchestrator
             using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
             {
                 context.Cancel = true;
+                // ReSharper disable once AccessToDisposedClosure
                 _ = cancellation.CancelAsync();
             });
             using var report = PosixSignalRegistration.Create(PosixSignal.SIGHUP, context =>
@@ -44,6 +45,7 @@ namespace Jube.CLI.RespOrchestrator
 
             try
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await Task.WhenAll(nodes.Select(node => node.RunAsync(cancellation.Token))).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)

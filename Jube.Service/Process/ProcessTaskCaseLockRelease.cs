@@ -33,7 +33,7 @@ namespace Jube.Service.Process
             await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(
                 dynamicEnvironment.AppSettings("ConnectionString"), log);
 
-            var pending = (short)CaseDecisionState.Pending;
+            const short pending = (short)CaseDecisionState.Pending;
 
             if (await new CaseDecisionRequestRepository(dbContext, user).ExistsByCaseIdStateIdAsync(caseId, pending)
                     .ConfigureAwait(false))

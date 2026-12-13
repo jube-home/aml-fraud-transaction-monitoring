@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -20,7 +19,7 @@ using Jube.Service.Charts.Datasource.Template.Models;
 
 namespace Jube.Service.Charts.Datasource.Template
 {
-    public sealed class TemplateParser
+    public sealed partial class TemplateParser
     {
         private readonly TemplateDialect dialect;
         private readonly string source;
@@ -74,7 +73,7 @@ namespace Jube.Service.Charts.Datasource.Template
             return (line, at - lineStart + 1);
         }
 
-        private IReadOnlyList<TemplateNode> Run()
+        private List<TemplateNode> Run()
         {
             var root = new TemplateFrame(null, [], TemplateVocabulary.RootsFor(dialect), 0);
 
@@ -107,16 +106,16 @@ namespace Jube.Service.Charts.Datasource.Template
                 }
             }
 
-            if (stack.Count > 1)
+            if (stack.Count <= 1)
             {
-                var open = stack.Peek();
-                var (line, column) = Where(open.Start);
-
-                throw new DatasourceChartException(DatasourceMessages.TemplateUnclosedTag, line, column,
-                    open.Tag ?? string.Empty);
+                return root.Children;
             }
 
-            return root.Children;
+            var open = stack.Peek();
+            var (line, column) = Where(open.Start);
+
+            throw new DatasourceChartException(DatasourceMessages.TemplateUnclosedTag, line, column,
+                open.Tag ?? string.Empty);
         }
 
         private bool Match(string text)
@@ -148,7 +147,7 @@ namespace Jube.Service.Charts.Datasource.Template
 
             var (line, column) = Where(start);
 
-            Append(new TemplateTextNode(WebUtility.HtmlDecode(Regex.Replace(raw, @"\s+", " ")), line, column));
+            Append(new TemplateTextNode(WebUtility.HtmlDecode(WhitespaceRun().Replace(raw, " ")), line, column));
         }
 
         private void Interpolate()
@@ -349,7 +348,8 @@ namespace Jube.Service.Charts.Datasource.Template
             return (name, source[valueStart..position], at);
         }
 
-        private TemplateFrame Build(TemplateFrame parent, string tag, List<(string Name, string? Value, int At)> raw, int start,
+        private TemplateFrame Build(TemplateFrame parent, string tag, List<(string Name, string? Value, int At)> raw,
+            int start,
             int line, int column)
         {
             TemplateLoop? loop = null;
@@ -372,7 +372,9 @@ namespace Jube.Service.Charts.Datasource.Template
                                 value ?? string.Empty);
                         }
 
-                        var item = match.Groups["item"].Success ? match.Groups["item"].Value : match.Groups["item2"].Value;
+                        var item = match.Groups["item"].Success
+                            ? match.Groups["item"].Value
+                            : match.Groups["item2"].Value;
                         var index = match.Groups["index"].Success ? match.Groups["index"].Value : null;
                         var sourceExpression = TemplateExpressionParser.Parse(match.Groups["source"].Value, line,
                             column, parent.Names);
@@ -421,13 +423,7 @@ namespace Jube.Service.Charts.Datasource.Template
                     continue;
                 }
 
-                if (tag == "template")
-                {
-                    throw new DatasourceChartException(DatasourceMessages.TemplateAttributeNotAllowed, line, column,
-                        name, tag);
-                }
-
-                if (!TemplateVocabulary.AttributeAllowed(dialect, tag, name))
+                if (tag == "template" || !TemplateVocabulary.AttributeAllowed(dialect, tag, name))
                 {
                     throw new DatasourceChartException(DatasourceMessages.TemplateAttributeNotAllowed, line, column,
                         name, tag);
@@ -436,7 +432,8 @@ namespace Jube.Service.Charts.Datasource.Template
                 attributes.Add(Attribute(name, value ?? string.Empty, line, column, names));
             }
 
-            return new TemplateFrame(tag, attributes, names, start) { Branch = branch, Condition = condition, Loop = loop };
+            return new TemplateFrame(tag, attributes, names, start)
+                { Branch = branch, Condition = condition, Loop = loop };
         }
 
         private static TemplateAttribute Attribute(string name, string value, int line, int column,
@@ -483,5 +480,8 @@ namespace Jube.Service.Charts.Datasource.Template
                 ? new TemplateAttribute(name, null, only.Expression)
                 : new TemplateAttribute(name, null, null, parts);
         }
+
+        [GeneratedRegex(@"\s+")]
+        private static partial Regex WhitespaceRun();
     }
 }

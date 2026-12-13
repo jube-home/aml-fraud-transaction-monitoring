@@ -42,9 +42,9 @@ namespace Accord.Statistics
         {
             var sum = 0.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum += values[i];
+                sum += value;
             }
 
             return sum / values.Length;
@@ -59,9 +59,9 @@ namespace Accord.Statistics
         {
             var sum = 0.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum += values[i];
+                sum += value;
             }
 
             return sum / values.Length;
@@ -76,9 +76,9 @@ namespace Accord.Statistics
         {
             var sum = 1.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum *= values[i];
+                sum *= value;
             }
 
             return System.Math.Pow(sum, 1.0 / values.Length);
@@ -93,9 +93,9 @@ namespace Accord.Statistics
         {
             double lnsum = 0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                lnsum += System.Math.Log(values[i]);
+                lnsum += System.Math.Log(value);
             }
 
             return lnsum / values.Length;
@@ -110,9 +110,9 @@ namespace Accord.Statistics
         {
             var sum = 1.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum *= values[i];
+                sum *= value;
             }
 
             return System.Math.Pow(sum, 1.0 / values.Length);
@@ -127,9 +127,9 @@ namespace Accord.Statistics
         {
             double lnsum = 0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                lnsum += System.Math.Log(values[i]);
+                lnsum += System.Math.Log(value);
             }
 
             return lnsum / values.Length;
@@ -164,9 +164,9 @@ namespace Accord.Statistics
         {
             var sum = 0.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum += values[i];
+                sum += value;
             }
 
             return sum / values.Length;
@@ -181,9 +181,9 @@ namespace Accord.Statistics
         {
             float sum = 0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum += values[i];
+                sum += value;
             }
 
             return sum / values.Length;
@@ -226,10 +226,10 @@ namespace Accord.Statistics
         public static double ContraHarmonicMean(double[] values, int order)
         {
             double r1 = 0, r2 = 0;
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                r1 += System.Math.Pow(values[i], order + 1);
-                r2 += System.Math.Pow(values[i], order);
+                r1 += System.Math.Pow(value, order + 1);
+                r2 += System.Math.Pow(value, order);
             }
 
             return r1 / r2;
@@ -243,10 +243,10 @@ namespace Accord.Statistics
         public static double ContraHarmonicMean(double[] values)
         {
             double r1 = 0, r2 = 0;
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                r1 += values[i] * values[i];
-                r2 += values[i];
+                r1 += value * value;
+                r2 += value;
             }
 
             return r1 / r2;
@@ -536,9 +536,9 @@ namespace Accord.Statistics
         {
             var variance = 0.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var cell in values)
             {
-                var x = values[i] - mean;
+                var x = cell - mean;
                 variance += x * x;
             }
 
@@ -589,9 +589,9 @@ namespace Accord.Statistics
         {
             var variance = 0.0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var term in values)
             {
-                var x = values[i] - mean;
+                var x = term - mean;
                 variance += x * x;
             }
 
@@ -615,9 +615,9 @@ namespace Accord.Statistics
         {
             float variance = 0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var current in values)
             {
-                var x = values[i] - mean;
+                var x = current - mean;
                 variance += x * x;
             }
 
@@ -680,28 +680,24 @@ namespace Accord.Statistics
         /// <param name="samples">The grouped samples.</param>
         public static double PooledVariance(bool unbiased, params double[][] samples)
         {
-            if (samples == null)
-            {
-                throw new ArgumentNullException("samples");
-            }
+            ArgumentNullException.ThrowIfNull(samples);
 
             double sum = 0;
             var length = 0;
 
-            for (var i = 0; i < samples.Length; i++)
+            foreach (var sample in samples)
             {
-                var values = samples[i];
-                var var = Variance(values);
+                var var = Variance(sample);
 
-                sum += (values.Length - 1) * var;
+                sum += (sample.Length - 1) * var;
 
                 if (unbiased)
                 {
-                    length += values.Length - 1;
+                    length += sample.Length - 1;
                 }
                 else
                 {
-                    length += values.Length;
+                    length += sample.Length;
                 }
             }
 
@@ -719,19 +715,13 @@ namespace Accord.Statistics
         /// </param>
         public static double PooledVariance(int[] sizes, double[] variances, bool unbiased = true)
         {
-            if (sizes == null)
-            {
-                throw new ArgumentNullException("sizes");
-            }
+            ArgumentNullException.ThrowIfNull(sizes);
 
-            if (variances == null)
-            {
-                throw new ArgumentNullException("variances");
-            }
+            ArgumentNullException.ThrowIfNull(variances);
 
             if (sizes.Length != variances.Length)
             {
-                throw new DimensionMismatchException("variances");
+                throw new DimensionMismatchException(nameof(variances));
             }
 
             double sum = 0;
@@ -803,15 +793,12 @@ namespace Accord.Statistics
         {
             if (values.Length == 0)
             {
-                throw new ArgumentException("The values vector cannot be empty.", "values");
+                throw new ArgumentException("The values vector cannot be empty.", nameof(values));
             }
 
-            if (values[0] is IComparable)
-            {
-                return mode_sort(values, inPlace, alreadySorted, out count);
-            }
-
-            return mode_bag(values, out count);
+            return values[0] is IComparable
+                ? mode_sort(values, inPlace, alreadySorted, out count)
+                : mode_bag(values, out count);
         }
 
         private static T mode_bag<T>(T[] values, out int bestCount)
@@ -823,14 +810,13 @@ namespace Accord.Statistics
 
             foreach (var v in values)
             {
-                int count;
-                if (!set.TryGetValue(v, out count))
+                if (!set.TryGetValue(v, out var count))
                 {
                     count = 1;
                 }
                 else
                 {
-                    count = count + 1;
+                    count += 1;
                 }
 
                 set[v] = count;
@@ -962,19 +948,13 @@ namespace Accord.Statistics
         public static double Covariance(this double[] vector1, double mean1, double[] vector2, double mean2,
             bool unbiased = true)
         {
-            if (vector1 == null)
-            {
-                throw new ArgumentNullException("vector1");
-            }
+            ArgumentNullException.ThrowIfNull(vector1);
 
-            if (vector2 == null)
-            {
-                throw new ArgumentNullException("vector2");
-            }
+            ArgumentNullException.ThrowIfNull(vector2);
 
             if (vector1.Length != vector2.Length)
             {
-                throw new DimensionMismatchException("vector2");
+                throw new DimensionMismatchException(nameof(vector2));
             }
 
             var covariance = 0.0;
@@ -1044,9 +1024,9 @@ namespace Accord.Statistics
             double s2 = 0;
             double s3 = 0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var entry in values)
             {
-                var dev = values[i] - mean;
+                var dev = entry - mean;
 
                 s2 += dev * dev;
                 s3 += dev * dev * dev;
@@ -1109,9 +1089,9 @@ namespace Accord.Statistics
             double s2 = 0;
             double s4 = 0;
 
-            for (var i = 0; i < values.Length; i++)
+            foreach (var element in values)
             {
-                var dev = values[i] - mean;
+                var dev = element - mean;
 
                 s2 += dev * dev;
                 s4 += dev * dev * dev * dev;
@@ -1164,9 +1144,9 @@ namespace Accord.Statistics
         public static double Entropy(this double[] values, Func<double, double> pdf)
         {
             double sum = 0;
-            for (var i = 0; i < values.Length; i++)
+            foreach (var item in values)
             {
-                var p = pdf(values[i]);
+                var p = pdf(item);
                 sum += p * System.Math.Log(p);
             }
 
@@ -1336,9 +1316,9 @@ namespace Accord.Statistics
                 var count = 0;
 
                 // Count the number of instances inside
-                for (var i = 0; i < values.Length; i++)
+                foreach (var value in values)
                 {
-                    if (values[i] == c)
+                    if (value == c)
                     {
                         count++;
                     }

@@ -172,6 +172,7 @@ namespace Jube.Test.DynamicEnvironment
 
             var reader = Task.Run(() =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 while (!Volatile.Read(ref done))
                 {
                     var report = environment.Report();

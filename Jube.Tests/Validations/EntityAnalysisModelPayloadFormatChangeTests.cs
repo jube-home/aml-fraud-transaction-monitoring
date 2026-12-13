@@ -40,8 +40,8 @@ namespace Jube.Test.Validations
     [Collection("Database")]
     public sealed class EntityAnalysisModelPayloadFormatChangeTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly IStringLocalizer localiser = localizers.Create(typeof(EntityAnalysisModelResources));
@@ -95,7 +95,8 @@ namespace Jube.Test.Validations
             return saved.Id;
         }
 
-        private Task AddFieldAsync(DbContext dbContext, int modelId, string name, string path, byte active = 1,
+        private Task<EntityAnalysisModelRequestXpath> AddFieldAsync(DbContext dbContext, int modelId, string name,
+            string path, byte active = 1,
             byte deleted = 0)
         {
             return new EntityAnalysisModelRequestXpathRepository(dbContext, fx.Seed.UserWithPermission).InsertAsync(
@@ -126,7 +127,7 @@ namespace Jube.Test.Validations
 
         private static string[] Codes(FluentValidation.Results.ValidationResult result)
         {
-            return result.Errors.Select(e => e.ErrorCode).Distinct().ToArray();
+            return [.. result.Errors.Select(e => e.ErrorCode).Distinct()];
         }
 
         [Fact]
@@ -233,7 +234,8 @@ namespace Jube.Test.Validations
             var message = (await ValidateAsync(dbContext, id, 2)).Errors.Single().ErrorMessage;
 
             message.Should().Contain("3").And.Contain("Alpha, Beta, Gamma");
-            message.IndexOf("Alpha", StringComparison.Ordinal).Should().BeLessThan(message.IndexOf("Beta", StringComparison.Ordinal));
+            message.IndexOf("Alpha", StringComparison.Ordinal).Should()
+                .BeLessThan(message.IndexOf("Beta", StringComparison.Ordinal));
         }
 
         [Fact]

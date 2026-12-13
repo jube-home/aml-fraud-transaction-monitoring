@@ -22,7 +22,7 @@ namespace Jube.Test.Rag
     [Trait("Category", "Unit")]
     public sealed class SourceLinksTests
     {
-        private static readonly SourceLinks Jube = new(
+        private static readonly SourceLinks jube = new(
             "https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master",
             "https://jube-home.github.io/aml-fraud-transaction-monitoring",
             "docs");
@@ -30,30 +30,31 @@ namespace Jube.Test.Rag
         [Fact]
         public void CodeFileLinksToItsGitHubBlobUrl()
         {
-            Jube.ForCode("Jube.Genetic/Population.cs").Should()
-                .Be("https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master/Jube.Genetic/Population.cs");
+            jube.ForCode("Jube.Genetic/Population.cs").Should()
+                .Be(
+                    "https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master/Jube.Genetic/Population.cs");
         }
 
         [Fact]
         public void CodeLinkNeverCarriesALineAnchor()
         {
-            Jube.ForCode("Jube.Engine/Program.cs").Should().NotContain("#");
+            jube.ForCode("Jube.Engine/Program.cs").Should().NotContain("#");
         }
 
         [Fact]
         public void DocPageUnderTheDocsRootLinksToThePublishedSite()
         {
-            Jube.ForDoc("docs/RuleTaxonomy/RuleTaxonomy.md", null).Should()
+            jube.ForDoc("docs/RuleTaxonomy/RuleTaxonomy.md", null).Should()
                 .Be("https://jube-home.github.io/aml-fraud-transaction-monitoring/RuleTaxonomy/RuleTaxonomy.html");
 
-            Jube.ForDoc("docs/Concepts/index.md", null).Should()
+            jube.ForDoc("docs/Concepts/index.md", null).Should()
                 .Be("https://jube-home.github.io/aml-fraud-transaction-monitoring/Concepts/index.html");
         }
 
         [Fact]
         public void HeadingScopedChunkGetsThatHeadingsAnchor()
         {
-            Jube.ForDoc("docs/RuleTaxonomy/RuleTaxonomy.md", "Rule Taxonomy").Should()
+            jube.ForDoc("docs/RuleTaxonomy/RuleTaxonomy.md", "Rule Taxonomy").Should()
                 .EndWith("/RuleTaxonomy/RuleTaxonomy.html#rule-taxonomy");
         }
 
@@ -67,7 +68,8 @@ namespace Jube.Test.Rag
             SourceLinks.Slug("Response Time Pipeline: a lighter always-on alternative").Should()
                 .Be("response-time-pipeline-a-lighter-always-on-alternative");
 
-            SourceLinks.Slug("B. wwwroot Client-Side Dependencies (`Jube.App/wwwroot`) — non-NuGet, vendored static assets")
+            SourceLinks.Slug(
+                    "B. wwwroot Client-Side Dependencies (`Jube.App/wwwroot`) — non-NuGet, vendored static assets")
                 .Should().Be("b-wwwroot-client-side-dependencies-jubeappwwwroot--non-nuget-vendored-static-assets");
         }
 
@@ -75,21 +77,22 @@ namespace Jube.Test.Rag
         public void HeadingThatSlugsToNothingYieldsNoDanglingHash()
         {
             SourceLinks.Slug("???").Should().BeNull();
-            Jube.ForDoc("docs/index.md", "???").Should().NotEndWith("#");
+            jube.ForDoc("docs/index.md", "???").Should().NotEndWith("#");
         }
 
         [Fact]
         public void MarkdownOutsideTheDocsRootLinksToGitHubNotAPageThatWouldFourOhFour()
         {
-            Jube.ForDoc("Jube.Engine/README.md", null).Should()
+            jube.ForDoc("Jube.Engine/README.md", null).Should()
                 .Be("https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master/Jube.Engine/README.md");
         }
 
         [Fact]
         public void PathSegmentsAreEscapedButSeparatorsSurvive()
         {
-            Jube.ForCode("Jube.App/wwwroot/my file.js").Should()
-                .Be("https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master/Jube.App/wwwroot/my%20file.js");
+            jube.ForCode("Jube.App/wwwroot/my file.js").Should()
+                .Be(
+                    "https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master/Jube.App/wwwroot/my%20file.js");
         }
 
         [Fact]
@@ -103,14 +106,14 @@ namespace Jube.Test.Rag
         public void RenderedChunksCarryTheLinkInTheirHashedContent()
         {
             var docs = MarkdownChunker.Chunk("docs/Concepts/index.md", """
-                                                                      ---
-                                                                      title: Concepts
-                                                                      ---
+                                                                       ---
+                                                                       title: Concepts
+                                                                       ---
 
-                                                                      # Velocity
+                                                                       # Velocity
 
-                                                                      Some prose about velocity.
-                                                                      """, Jube);
+                                                                       Some prose about velocity.
+                                                                       """, jube);
 
             var section = docs.First(c => c.Kind == "Section");
             section.Markdown.Should().Contain(

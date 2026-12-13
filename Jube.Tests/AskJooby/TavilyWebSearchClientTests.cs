@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -87,6 +88,8 @@ namespace Jube.Test.AskJooby
                 case WebSearchAnswerMode.Advanced:
                     includeAnswer.GetString().Should().Be("advanced");
                     break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(answerMode), answerMode, null);
             }
         }
 
@@ -116,6 +119,8 @@ namespace Jube.Test.AskJooby
                 case WebSearchRawContentMode.Markdown:
                     includeRawContent.GetString().Should().Be("markdown");
                     break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(rawContentMode), rawContentMode, null);
             }
         }
 

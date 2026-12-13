@@ -27,6 +27,7 @@ using Jube.Migrations.Branches.VueVapor.Helpers.TokenNames;
 using Jube.Migrations.Branches.VueVapor.Helpers.TokenNames.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.RuleParser;
+using Jube.Test.Security.PenTest;
 using LinqToDB;
 using LinqToDB.Async;
 using Newtonsoft.Json.Linq;
@@ -36,7 +37,7 @@ namespace Jube.Test.Migrations
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class EscapeStoredNamesAsTokensTests(DatabaseFixture fx)
+    public sealed class StoredTokenNameDataTests(DatabaseFixture fx)
     {
         private async Task<int> ModelAsync(Data.Context.DbContext db)
         {
@@ -267,7 +268,7 @@ namespace Jube.Test.Migrations
             again.Should().Equal(after);
 
             var plan = StoredNamePlanner.Plan(
-                after.Select((name, index) => new StoredNameRow(ids[index], model, name, true)).ToList(), false, null);
+                [.. after.Select((name, index) => new StoredNameRow(ids[index], model, name, true))], false, null);
 
             plan.Should().BeEmpty();
 
@@ -300,6 +301,7 @@ namespace Jube.Test.Migrations
             var raw = await ParameterAsync(db, registry, "From Date");
             var other = await ParameterAsync(db, registry, "To Date");
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => Apply(db);
 
             act.Should().NotThrow();
@@ -451,12 +453,14 @@ namespace Jube.Test.Migrations
         }
 
         [Fact]
-        public void TheMigrationRunsAfterTheSchemaIsBuiltAndBeforeTheSeedLooksTheGatewayRuleUp()
+        public void TheDatabaseMigrationThatStoresTheNamesRunsBeforeTheSeedLooksTheGatewayRuleUp()
         {
-            var version = typeof(EscapeStoredNamesAsTokens).GetCustomAttribute<MigrationAttribute>()!.Version;
+            var source = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.Migrations", "Branches",
+                "VueVapor", "DatabaseMigration.cs"));
 
-            version.Should().BeGreaterThan(typeof(DatabaseMigration).GetCustomAttribute<MigrationAttribute>()!.Version);
-            version.Should().BeLessThan(typeof(SeedDemonstration).GetCustomAttribute<MigrationAttribute>()!.Version);
+            source.Should().Contain("StoredTokenNameData.EscapeStoredNames(this);");
+            typeof(DatabaseMigration).GetCustomAttribute<MigrationAttribute>()!.Version.Should()
+                .BeLessThan(typeof(SeedDemonstration).GetCustomAttribute<MigrationAttribute>()!.Version);
         }
 
         [Fact]

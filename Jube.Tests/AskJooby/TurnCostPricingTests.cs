@@ -248,7 +248,7 @@ namespace Jube.Test.AskJooby
         {
             var fees = new Dictionary<byte, AskJoobyRerankFee>
             {
-                [BgeRerankerV2M3] = new AskJoobyRerankFee
+                [BgeRerankerV2M3] = new()
                 {
                     ModelTypeId = BgeRerankerV2M3, RatePerDocumentCompared = 1_000, RatePerMillionTokensCompared = 0.01
                 }
@@ -282,7 +282,7 @@ namespace Jube.Test.AskJooby
         {
             var fees = new Dictionary<byte, AskJoobyRerankFee>
             {
-                [BgeRerankerV2M3] = new AskJoobyRerankFee
+                [BgeRerankerV2M3] = new()
                 {
                     ModelTypeId = BgeRerankerV2M3, RatePerMillionTokensCompared = 0.01
                 }

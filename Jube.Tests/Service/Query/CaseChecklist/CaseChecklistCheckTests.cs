@@ -315,6 +315,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
         {
             await using var dbContext = Fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(() => ChecklistAsync(dbContext, string.Empty, new ManualUtcTimeProvider(Start)))
                 .Should().ThrowAsync<NotAuthenticatedException>();
         }

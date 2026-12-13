@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -116,7 +117,8 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsIsolationForestAnomalyTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var executed = await executor.ExecuteAsync(run, arguments, arguments.Inputs!, arguments.Labels, default);
+            var executed = await executor.ExecuteAsync(run, arguments, arguments.Inputs!, arguments.Labels,
+                CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Result.Should().NotBeNull();

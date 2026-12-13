@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using RabbitMQ.Client;
 
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Models
@@ -25,15 +26,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Models
         public static IModel Create(List<(string Exchange, string RoutingKey, byte[] Body)> published)
         {
             var proxy = Create<IModel, ActivationRuleProcessExtensionsChannelRecorder>();
-            ((ActivationRuleProcessExtensionsChannelRecorder)(object)proxy).published = published;
+            Unsafe.As<ActivationRuleProcessExtensionsChannelRecorder>(proxy).published = published;
 
             return proxy;
         }
 
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
-            if (targetMethod?.Name == "BasicPublish" && args is { Length: >= 5 } && args[0] is string exchange
-                && args[1] is string routingKey && args[4] is ReadOnlyMemory<byte> body)
+            if (targetMethod is { Name: "BasicPublish" }
+                && args is [string exchange, string routingKey, _, _, ReadOnlyMemory<byte> body, ..])
             {
                 published.Add((exchange, routingKey, body.ToArray()));
             }

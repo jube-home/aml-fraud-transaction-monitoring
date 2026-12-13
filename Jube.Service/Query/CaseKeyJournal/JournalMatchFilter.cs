@@ -27,7 +27,7 @@ namespace Jube.Service.Query.CaseKeyJournal
     {
         public Func<List<object>, string>? Predicate => Filter is null ? null : Filter.Apply;
 
-        public IReadOnlyList<JournalLane> Lanes => new List<JournalLane> { new(Key, Value) }.Concat(Merge).ToList();
+        public IReadOnlyList<JournalLane> Lanes => [new(Key, Value), .. Merge];
 
         public IReadOnlyList<ArchiveKeyPredicate> Predicates { get; init; } = [];
     }

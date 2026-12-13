@@ -46,11 +46,14 @@ namespace Jube.AskJooby.Governance
         private int offPlanSpawns;
         private TurnEventSink? sink;
         private readonly EvidenceNovelty novelty = new();
+
         private readonly DriftDetector? detector = options.Drift is { Mode: not DriftMode.Off } drift
             ? new DriftDetector(drift)
             : null;
+
         private readonly DriftDetector healthDetector =
             new((options.Drift ?? DriftOptions.Default) with { Mode = DriftMode.Observe });
+
         private readonly TurnHealthTracker health = new();
 
         public TurnGovernorOptions Options { get; } = options;
@@ -100,7 +103,7 @@ namespace Jube.AskJooby.Governance
 
         public void RecordToolSignature(string toolName, string argumentsSignature)
         {
-            signatures.AddOrUpdate(toolName + "\u0000" + argumentsSignature, 1, (_, count) => count + 1);
+            signatures.AddOrUpdate(toolName + "\0" + argumentsSignature, 1, (_, count) => count + 1);
         }
 
         public void ForceStop(TurnStopReason reason)
@@ -123,16 +126,16 @@ namespace Jube.AskJooby.Governance
                 return new TurnAssessment(TurnLevel.Hard, sticky);
             }
 
-            if (FindHard() is { } hard)
+            if (FindHard() is not { } hard)
             {
-                ForceStop(hard);
-
-                return new TurnAssessment(TurnLevel.Hard, HardReason);
+                return FindSoft() is { } soft
+                    ? new TurnAssessment(TurnLevel.Soft, soft)
+                    : TurnAssessment.Normal;
             }
 
-            return FindSoft() is { } soft
-                ? new TurnAssessment(TurnLevel.Soft, soft)
-                : TurnAssessment.Normal;
+            ForceStop(hard);
+
+            return new TurnAssessment(TurnLevel.Hard, HardReason);
         }
 
         public bool TryClaimSoftSteer(out string message)
@@ -182,6 +185,7 @@ namespace Jube.AskJooby.Governance
                 return;
             }
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (alignment)
             {
                 case SpawnAlignment.OnPlan:
@@ -303,6 +307,7 @@ namespace Jube.AskJooby.Governance
                 })).ConfigureAwait(false);
             }
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (verdict.Action == DriftAction.Steer)
             {
                 await EmitAsync(DriftEventKind.DriftSteer, JsonSerializer.Serialize(new
@@ -332,7 +337,7 @@ namespace Jube.AskJooby.Governance
                 snapshot is null
                     ? string.Empty
                     : string.Join(',', snapshot.Steps.Select(step => (int)step.Status)),
-                snapshot is { Reason: { Length: > 0 } },
+                snapshot is { Reason.Length: > 0 },
                 plan.Replans,
                 Volatile.Read(ref offPlanSpawns),
                 Volatile.Read(ref alignedSpawns),
@@ -420,15 +425,10 @@ namespace Jube.AskJooby.Governance
                 candidates.Add(TurnStopReason.LoopDetected);
             }
 
-            foreach (var candidate in candidates)
-            {
-                if (!softClaimed.ContainsKey(candidate))
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
+            return candidates
+                .Where(candidate => !softClaimed.ContainsKey(candidate))
+                .Select(candidate => (TurnStopReason?)candidate)
+                .FirstOrDefault();
         }
 
         private bool NearLimit(int used, int limit)
@@ -443,17 +443,7 @@ namespace Jube.AskJooby.Governance
 
         private int MostRepeated()
         {
-            var most = 0;
-
-            foreach (var count in signatures.Values)
-            {
-                if (count > most)
-                {
-                    most = count;
-                }
-            }
-
-            return most;
+            return signatures.Values.Aggregate(0, Math.Max);
         }
     }
 }

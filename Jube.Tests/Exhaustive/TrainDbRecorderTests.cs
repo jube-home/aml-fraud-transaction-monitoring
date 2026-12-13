@@ -272,7 +272,8 @@ namespace Jube.Test.Exhaustive
         }
 
         [Fact]
-        public async Task ReselectingTrialVariablesNeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync()
+        public async Task
+            ReselectingTrialVariablesNeverLeavesTheSoftDeletedRowsInThePromotedVariableListTheEngineLoadsAsync()
         {
             var (instanceId, _) = await NewInstanceAsync();
             await using var db = fx.GetDbContext();
@@ -303,7 +304,7 @@ namespace Jube.Test.Exhaustive
                 });
             }
 
-            var loaded = await new Jube.Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariableQuery
+            var loaded = await new Data.Query.GetExhaustiveSearchInstancePromotedTrialInstanceVariableQuery
                     .GetExhaustiveSearchInstancePromotedTrialInstanceVariableQuery(db)
                 .ExecuteByExhaustiveSearchInstanceTrialInstanceIdAsync(trial.Id);
 

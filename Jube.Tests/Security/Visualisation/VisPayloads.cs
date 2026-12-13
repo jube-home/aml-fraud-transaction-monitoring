@@ -40,7 +40,7 @@ internal static class VisPayloads
         "*)(uid=*))(|(uid=*", "' or ''='", "{\"$ne\":null}", "{\"$gt\":\"\"}", "//*", "' or 1=1 or ''='",
         "=1+1", "+1+1", "-1+1", "@SUM(1+1)", "\t=1+1", "=cmd|' /C calc'!A0", "%s%s%s%n", "{0}{1}", "%x%x%x",
         "\u202Etxt.exe", "\uFF1Cscript\uFF1E", "\uFB01", "\u0130", "\uFF21", "\u0085", "\u2028",
-        "\r\nX-Injected: 1", "\r\nSet-Cookie: a=b", "%00", "\u0000", "a\u0000b", "\u0007\u001b[31m"
+        "\r\nX-Injected: 1", "\r\nSet-Cookie: a=b", "%00", "\0", "a\0b", "\a\e[31m"
     ];
 
     private static IEnumerable<string> Mutate(string seed)
@@ -78,18 +78,8 @@ internal static class VisPayloads
 
     public static IReadOnlyList<string> Sql(int take = 240)
     {
-        var all = new List<string>();
-
-        foreach (var opener in openers)
-        {
-            foreach (var body in bodies)
-            {
-                foreach (var tail in tails)
-                {
-                    all.Add(opener + body + tail);
-                }
-            }
-        }
+        var all = openers.SelectMany(opener => bodies.SelectMany(body => tails.Select(tail => opener + body + tail)))
+            .ToList();
 
         var stride = Math.Max(1, all.Count / Math.Max(1, take / 4));
         var picked = new List<string>();
@@ -109,15 +99,14 @@ internal static class VisPayloads
 
     public static IReadOnlyList<string> RouteSegments()
     {
-        var list = new List<string>
-        {
+        List<string> list =
+        [
             "abc", "-1", "0", "1.5", "1e3", "0x10", "2147483648", "99999999999999999999", "-2147483649", "NaN",
             "true", "null", "undefined", "%00", "%0d%0a", "..", "%2e%2e", "..%2f..%2f", "%252e%252e%252f", "a b",
             "1%20OR%201=1", "1;select%201", "%27", "%22", "%3Cscript%3E", "{id}", "*", "%", "%zz", "\u00E9",
-            "%E2%80%AE", "%EF%BB%BF", new string('9', 400), new string('a', 4000)
-        };
-
-        list.AddRange(Sql(60).Select(Uri.EscapeDataString));
+            "%E2%80%AE", "%EF%BB%BF", new('9', 400), new('a', 4000),
+            .. Sql(60).Select(Uri.EscapeDataString)
+        ];
 
         return list;
     }

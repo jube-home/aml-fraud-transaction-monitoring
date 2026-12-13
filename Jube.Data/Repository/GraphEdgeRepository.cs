@@ -48,7 +48,7 @@ namespace Jube.Data.Repository
                 .Where(e => e.TenantRegistryId == tenantRegistryId && e.ToNodeId == nodeId && e.FromNodeId != nodeId)
                 .OrderByDescending(e => e.Weight).ThenBy(e => e.Id).Take(limit).ToListAsync(token);
 
-            return outbound.Concat(inbound).ToList();
+            return [.. outbound, .. inbound];
         }
 
         public Task<List<GraphEdge>> GetByNodeIdAsync(long nodeId,
@@ -56,7 +56,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.GraphEdge.Where(e => e.TenantRegistryId == tenantRegistryId && e.FromNodeId == nodeId)
                 .Concat(dbContext.GraphEdge.Where(e => e.TenantRegistryId == tenantRegistryId && e.ToNodeId == nodeId
-                                                        && e.FromNodeId != nodeId))
+                    && e.FromNodeId != nodeId))
                 .ToListAsync(token);
         }
 
@@ -74,7 +74,7 @@ namespace Jube.Data.Repository
             double decayedAmount, DateTime decayedAt, double kindPrior, CancellationToken token = default)
         {
             return dbContext.GraphEdge.Where(e => e.TenantRegistryId == tenantRegistryId
-                    && e.Id == edgeId)
+                                                  && e.Id == edgeId)
                 .Set(e => e.Count, count)
                 .Set(e => e.AmountSum, amountSum)
                 .Set(e => e.DecayedCount, decayedCount)

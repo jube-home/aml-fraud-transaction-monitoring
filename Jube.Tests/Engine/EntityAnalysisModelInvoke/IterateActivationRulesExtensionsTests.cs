@@ -36,6 +36,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
     [Trait("Category", "Unit")]
     public sealed class IterateActivationRulesExtensionsTests
     {
+        // ReSharper disable once CollectionNeverUpdated.Local
         private static readonly Dictionary<int, EntityAnalysisModel> noAvailableModels = new();
 
         private static Context NewContext(double randomDraw = 0.1)
@@ -482,12 +483,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             return context;
         }
 
-        private static ReplayArchivedTransaction Archived(double elevation, params (string Name, bool Visible)[] activations)
+        private static ReplayArchivedTransaction Archived(double elevation,
+            params (string Name, bool Visible)[] activations)
         {
             return new ReplayArchivedTransaction
             {
                 ArchivedDate = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc),
-                ResponseElevation = new ReplayArchivedElevation(elevation, "archived content", null, "#111111", "#eeeeee"),
+                ResponseElevation =
+                    new ReplayArchivedElevation(elevation, "archived content", null, "#111111", "#eeeeee"),
                 Activation = activations.ToDictionary(a => a.Name, a => new ReplayArchivedActivation(a.Visible, false))
             };
         }

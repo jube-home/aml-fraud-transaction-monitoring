@@ -338,6 +338,7 @@ namespace Jube.Test.Service.Query.FirstResponder
             summary!.SourcesFailed.Should().Be(1);
             var results = await ResultsAsync(instance.Id);
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             results.Should().ContainSingle(w => w.CheckKey == "Throwing.Failed" && w.Value == 1
                                                                                 && w.SeverityId == 1);
 
@@ -473,6 +474,9 @@ namespace Jube.Test.Service.Query.FirstResponder
             var instance = await PendingAsync();
             using var stopping = new CancellationTokenSource();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => Job([new CancellingCheckSource(stopping)]).RunNextAsync("test", stopping.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

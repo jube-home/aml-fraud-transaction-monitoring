@@ -245,33 +245,28 @@ namespace Jube.Test.AskJooby.Scenario
 
             int? resumeOffered = null;
 
-            await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null, resumeFromRunId, pinnedAgentType, CancellationToken.None))
+            await foreach (var item in service.SendMessageAsync(conversationId, ask, null, null, resumeFromRunId,
+                               pinnedAgentType, CancellationToken.None))
             {
                 kinds.Add(item.Kind);
 
-                if (item.Kind == "Resume")
+                switch (item)
                 {
-                    resumeOffered = item.ResumeFromRunId;
-                }
-
-                if (item is { Kind: "Health", Health: not null })
-                {
-                    health.Add(item.Health);
-                }
-
-                if (item.Kind == "Step")
-                {
-                    steps.Add(item.Text);
-                }
-
-                if (item.Kind == "Text" && !string.IsNullOrEmpty(item.Text))
-                {
-                    text.Add(item.Text);
-                }
-
-                if (item is { Kind: "Plan", Detail: not null })
-                {
-                    planDetails.Add(item.Detail);
+                    case { Kind: "Resume" }:
+                        resumeOffered = item.ResumeFromRunId;
+                        break;
+                    case { Kind: "Health", Health: not null }:
+                        health.Add(item.Health);
+                        break;
+                    case { Kind: "Step" }:
+                        steps.Add(item.Text);
+                        break;
+                    case { Kind: "Text" } when !string.IsNullOrEmpty(item.Text):
+                        text.Add(item.Text);
+                        break;
+                    case { Kind: "Plan", Detail: not null }:
+                        planDetails.Add(item.Detail);
+                        break;
                 }
             }
 

@@ -73,12 +73,12 @@ namespace Jube.Test.AskJooby.Drift
             return call.Messages.SelectMany(m => m.Contents.OfType<FunctionResultContent>()).Count();
         }
 
-        private static ScriptStep Repeated()
+        private static ScriptStep.ToolCall Repeated()
         {
             return ScriptedModelClient.Sql("SELECT \"NoSuchColumnWanders\" FROM \"Case\" WHERE {call} = {call}");
         }
 
-        private static ScriptStep Varied()
+        private static ScriptStep.ToolCall Varied()
         {
             return ScriptedModelClient.Sql("SELECT {call} AS \"V\"");
         }
@@ -110,7 +110,7 @@ namespace Jube.Test.AskJooby.Drift
             var rows = await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
                 .ToListAsync();
 
-            return rows.Select(r => (r.KindId, r.DetailJson)).ToList();
+            return [.. rows.Select(r => (r.KindId, r.DetailJson))];
         }
 
         private static IEnumerable<(short Kind, string Json)> Of(IEnumerable<(short Kind, string Json)> events,
@@ -186,7 +186,8 @@ namespace Jube.Test.AskJooby.Drift
             var events = await EventsAsync(turn.RootRunId!.Value);
 
             Of(events, AskJoobyTurnEventKind.DriftSteer).Should().ContainSingle();
-            Of(events, AskJoobyTurnEventKind.DriftDetected).Should().Contain(e => e.Json.Contains("\"action\":\"Stop\""));
+            Of(events, AskJoobyTurnEventKind.DriftDetected).Should()
+                .Contain(e => e.Json.Contains("\"action\":\"Stop\""));
         }
 
         [Fact]
@@ -276,12 +277,11 @@ namespace Jube.Test.AskJooby.Drift
         {
             var (tenant, user) = await UserAsync();
 
-            var steps = new List<ScriptStep>
-            {
-                PlanScripts.WritePlanMixed(("Look it up", "pending", null), ("Answer", "pending", null))
-            };
-
-            steps.AddRange(Enumerable.Range(0, calls).Select(_ => Varied()));
+            List<ScriptStep> steps =
+            [
+                PlanScripts.WritePlanMixed(("Look it up", "pending", null), ("Answer", "pending", null)),
+                .. Enumerable.Range(0, calls).Select(_ => Varied())
+            ];
 
             var client = Root([.. steps]);
 
@@ -307,15 +307,14 @@ namespace Jube.Test.AskJooby.Drift
         {
             var (tenant, user) = await UserAsync();
 
-            var steps = new List<ScriptStep>
-            {
+            List<ScriptStep> steps =
+            [
                 new ScriptStep.ToolCall("FindGraphWorkflow", new Dictionary<string, object?>
                 {
                     ["task"] = "count transactions over 243 in three days"
-                })
-            };
-
-            steps.AddRange(WanderSteps(30));
+                }),
+                .. WanderSteps(30)
+            ];
 
             var turn = await scenario.RunAsync(Root([.. steps]), Mode(3), PlanScripts.Ask, tenantId: tenant,
                 userName: user);
@@ -333,12 +332,11 @@ namespace Jube.Test.AskJooby.Drift
         {
             var (tenant, user) = await UserAsync();
 
-            var steps = new List<ScriptStep>
-            {
-                PlanScripts.Spawn("advanced-analytics-training-classifier-trees", "Train a classifier on the sample")
-            };
-
-            steps.AddRange(WanderSteps(30));
+            List<ScriptStep> steps =
+            [
+                PlanScripts.Spawn("advanced-analytics-training-classifier-trees", "Train a classifier on the sample"),
+                .. WanderSteps(30)
+            ];
 
             var turn = await scenario.RunAsync(Root([.. steps]), Mode(3), PlanScripts.Ask, tenantId: tenant,
                 userName: user);

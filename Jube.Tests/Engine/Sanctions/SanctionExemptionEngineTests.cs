@@ -61,10 +61,10 @@ namespace Jube.Test.Engine.Sanctions
             };
         }
 
-        private static Context NewContext(EntityAnalysisModelSanction check, params (int Id, string Reference)[] entries)
+        private static Context NewContext(EntityAnalysisModelSanction check,
+            params (int Id, string Reference)[] entries)
         {
-            var model = new EntityAnalysisModel();
-            model.Instance.TenantRegistryId = Tenant;
+            var model = new EntityAnalysisModel { Instance = { TenantRegistryId = Tenant } };
             model.Snapshot.EntityAnalysisModelSanctions.Add(check);
             model.Services.CacheService = TestCacheService.Create(out _);
 
@@ -144,7 +144,7 @@ namespace Jube.Test.Engine.Sanctions
         }
 
         [Fact]
-        public async Task ApprovingAnExemptionStopsAResultCachedBeforeItFromBeingServedAsync()
+        public Task ApprovingAnExemptionStopsAResultCachedBeforeItFromBeingServedAsync()
         {
             var check = Check();
             var before = NewContext(check, (1, "R1"), (2, "R2"));
@@ -154,6 +154,8 @@ namespace Jube.Test.Engine.Sanctions
             var variantAfter = SanctionsExtensions.BuildCacheVariant(before, check);
 
             variantAfter.Should().NotBe(variantBefore);
+
+            return Task.CompletedTask;
         }
     }
 }

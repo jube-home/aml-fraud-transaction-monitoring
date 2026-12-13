@@ -453,10 +453,7 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 observations = (double[])observations.Clone();
 
-                if (weights != null)
-                {
-                    weights = (double[])weights.Clone();
-                }
+                weights = (double[])weights?.Clone();
             }
 
             initialize(observations, weights, null, smoothing);
@@ -470,15 +467,15 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override object Clone()
         {
-            var clone = new EmpiricalDistribution();
-
-            clone.type = type;
-            clone.sumOfWeights = sumOfWeights;
-            clone.Length = Length;
-            clone.Smoothing = Smoothing;
-            clone.constant = constant;
-
-            clone.Samples = (double[])Samples.Clone();
+            var clone = new EmpiricalDistribution
+            {
+                type = type,
+                sumOfWeights = sumOfWeights,
+                Length = Length,
+                Smoothing = Smoothing,
+                constant = constant,
+                Samples = (double[])Samples.Clone()
+            };
 
             if (weights != null)
             {
@@ -509,7 +506,7 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 for (var i = 0; i < samples; i++)
                 {
-                    result[i] = this.Samples[source.Next(this.Samples.Length)];
+                    result[i] = Samples[source.Next(Samples.Length)];
                 }
 
                 return result;
@@ -527,7 +524,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
                     if (uniform < cumulativeSum)
                     {
-                        result[i] = this.Samples[j];
+                        result[i] = Samples[j];
                         break;
                     }
                 }
@@ -586,9 +583,9 @@ namespace Accord.Statistics.Distributions.Univariate
             if (type == WeightType.None)
             {
                 var sum = 0; // Normal sample, no weights
-                for (var i = 0; i < Samples.Length; i++)
+                foreach (var sample in Samples)
                 {
-                    if (Samples[i] <= x)
+                    if (sample <= x)
                     {
                         sum++;
                     }
@@ -654,9 +651,9 @@ namespace Accord.Statistics.Distributions.Univariate
             if (type == WeightType.None)
             {
                 // Normal samples, not using any weights
-                for (var i = 0; i < Samples.Length; i++)
+                foreach (var sample in Samples)
                 {
-                    var z = (x - Samples[i]) / Smoothing;
+                    var z = (x - sample) / Smoothing;
                     p += System.Math.Exp(-z * z * 0.5);
                 }
             }
@@ -730,10 +727,7 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 observations = (double[])observations.Clone();
 
-                if (weights != null)
-                {
-                    weights = (int[])weights.Clone();
-                }
+                weights = (int[])weights?.Clone();
             }
 
             initialize(observations, null, weights, smoothing);
@@ -741,15 +735,12 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void initialize(double[] observations, double[] weights, int[] repeats, double? smoothing)
         {
-            if (smoothing == null)
-            {
-                smoothing = SmoothingRule(observations, weights, repeats);
-            }
+            smoothing ??= SmoothingRule(observations, weights, repeats);
 
             Samples = observations;
             this.weights = weights;
             this.repeats = repeats;
-            this.Smoothing = smoothing.Value;
+            Smoothing = smoothing.Value;
 
 
             if (weights != null)
@@ -757,21 +748,21 @@ namespace Accord.Statistics.Distributions.Univariate
                 type = WeightType.Fraction;
                 Length = Samples.Length;
                 sumOfWeights = weights.Sum();
-                constant = 1.0 / (Constants.Sqrt2PI * this.Smoothing);
+                constant = 1.0 / (Constants.Sqrt2PI * Smoothing);
             }
             else if (repeats != null)
             {
                 type = WeightType.Repetition;
                 Length = repeats.Sum();
                 sumOfWeights = 1.0;
-                constant = 1.0 / (Constants.Sqrt2PI * this.Smoothing * Length);
+                constant = 1.0 / (Constants.Sqrt2PI * Smoothing * Length);
             }
             else
             {
                 type = WeightType.None;
                 Length = Samples.Length;
                 sumOfWeights = 1.0;
-                constant = 1.0 / (Constants.Sqrt2PI * this.Smoothing * Length);
+                constant = 1.0 / (Constants.Sqrt2PI * Smoothing * Length);
             }
 
 
@@ -854,22 +845,16 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (weights != null)
             {
-                if (repeats != null)
-                {
-                    throw new ArgumentException("Either weights or repeats can be different from null.");
-                }
-
-                return SmoothingRule(observations, weights);
+                return repeats != null
+                    ? throw new ArgumentException("Either weights or repeats can be different from null.")
+                    : SmoothingRule(observations, weights);
             }
 
             if (repeats != null)
             {
-                if (weights != null)
-                {
-                    throw new ArgumentException("Either weights or repeats can be different from null.");
-                }
-
-                return SmoothingRule(observations, repeats);
+                return weights != null
+                    ? throw new ArgumentException("Either weights or repeats can be different from null.")
+                    : SmoothingRule(observations, repeats);
             }
 
             return SmoothingRule(observations);

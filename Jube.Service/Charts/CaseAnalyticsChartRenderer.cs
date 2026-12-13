@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.CaseRisk.Analytics.Models;
 using Jube.CaseRisk.Models;
 using Jube.Charting;
@@ -50,10 +51,12 @@ namespace Jube.Service.Charts
             return kind switch
             {
                 CaseAnalyticsChart.Flow => Flow(report, theme, strings),
-                CaseAnalyticsChart.FirstView => Histogram(T(strings, CaseAnalyticsChartResources.FirstViewTitle, "Time to first look"),
+                CaseAnalyticsChart.FirstView => Histogram(
+                    T(strings, CaseAnalyticsChartResources.FirstViewTitle, "Time to first look"),
                     T(strings, CaseAnalyticsChartResources.FirstViewSubtitle, "Cases by how long they waited"),
                     report.CycleTimes.FirstViewHistogram, theme, strings),
-                CaseAnalyticsChart.Resolution => Histogram(T(strings, CaseAnalyticsChartResources.ResolutionTitle, "Time to resolution"),
+                CaseAnalyticsChart.Resolution => Histogram(
+                    T(strings, CaseAnalyticsChartResources.ResolutionTitle, "Time to resolution"),
                     T(strings, CaseAnalyticsChartResources.ResolutionSubtitle, "Closed cases by how long they took"),
                     report.CycleTimes.ResolutionHistogram, theme, strings),
                 CaseAnalyticsChart.Aging => Aging(report, theme, strings),
@@ -82,13 +85,18 @@ namespace Jube.Service.Charts
 
             string[] impacts =
             [
-                T(strings, CaseAnalyticsChartResources.ImpactMinimal, "Minimal"), T(strings, CaseAnalyticsChartResources.ImpactLow, "Low"), T(strings, CaseAnalyticsChartResources.ImpactModerate, "Moderate"),
-                T(strings, CaseAnalyticsChartResources.ImpactHigh, "High"), T(strings, CaseAnalyticsChartResources.ImpactSevere, "Severe")
+                T(strings, CaseAnalyticsChartResources.ImpactMinimal, "Minimal"),
+                T(strings, CaseAnalyticsChartResources.ImpactLow, "Low"),
+                T(strings, CaseAnalyticsChartResources.ImpactModerate, "Moderate"),
+                T(strings, CaseAnalyticsChartResources.ImpactHigh, "High"),
+                T(strings, CaseAnalyticsChartResources.ImpactSevere, "Severe")
             ];
             string[] likelihoods =
             [
-                T(strings, CaseAnalyticsChartResources.LikelihoodVeryLikely, "Very likely"), T(strings, CaseAnalyticsChartResources.LikelihoodLikely, "Likely"),
-                T(strings, CaseAnalyticsChartResources.LikelihoodPossible, "Possible"), T(strings, CaseAnalyticsChartResources.LikelihoodUnlikely, "Unlikely")
+                T(strings, CaseAnalyticsChartResources.LikelihoodVeryLikely, "Very likely"),
+                T(strings, CaseAnalyticsChartResources.LikelihoodLikely, "Likely"),
+                T(strings, CaseAnalyticsChartResources.LikelihoodPossible, "Possible"),
+                T(strings, CaseAnalyticsChartResources.LikelihoodUnlikely, "Unlikely")
             ];
 
             var values = new double[likelihoods.Length, impacts.Length];
@@ -103,7 +111,8 @@ namespace Jube.Service.Charts
             return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.RiskMatrixTitle, "Risk matrix"))
                 .Subtitle(unassessed > 0
-                    ? T(strings, CaseAnalyticsChartResources.RiskMatrixAssessed, "{0} assessed cases; {1} not yet assessed", matrix.Total - unassessed, unassessed)
+                    ? T(strings, CaseAnalyticsChartResources.RiskMatrixAssessed,
+                        "{0} assessed cases; {1} not yet assessed", matrix.Total - unassessed, unassessed)
                     : T(strings, CaseAnalyticsChartResources.RiskMatrixCases, "{0} cases", matrix.Total))
                 .XAxisTitle(T(strings, CaseAnalyticsChartResources.Impact, "Impact"))
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Likelihood, "Likelihood"))
@@ -133,13 +142,17 @@ namespace Jube.Service.Charts
 
             return Chart.Combo().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.FlowTitle, "Opened, closed and backlog"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.FlowSubtitle, "Cases opened and closed each day, and the cases still open at the end of it"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.FlowSubtitle,
+                    "Cases opened and closed each day, and the cases still open at the end of it"))
                 .Size(760, 340)
                 .Theme(theme)
-                .Categories(report.Flow.Select(d => d.Date.ToString("d MMM")))
-                .Columns(T(strings, CaseAnalyticsChartResources.Opened, "Opened"), report.Flow.Select(d => (double)d.Opened))
-                .Columns(T(strings, CaseAnalyticsChartResources.Closed, "Closed"), report.Flow.Select(d => (double)d.Closed))
-                .Line(T(strings, CaseAnalyticsChartResources.Backlog, "Backlog"), report.Flow.Select(d => (double)d.Backlog))
+                .Categories(report.Flow.Select(d => d.Date.ToString("d MMM", CultureInfo.CurrentCulture)))
+                .Columns(T(strings, CaseAnalyticsChartResources.Opened, "Opened"),
+                    report.Flow.Select(d => (double)d.Opened))
+                .Columns(T(strings, CaseAnalyticsChartResources.Closed, "Closed"),
+                    report.Flow.Select(d => (double)d.Closed))
+                .Line(T(strings, CaseAnalyticsChartResources.Backlog, "Backlog"),
+                    report.Flow.Select(d => (double)d.Backlog))
                 .Render();
         }
 
@@ -167,13 +180,16 @@ namespace Jube.Service.Charts
 
             string[] lanes =
             [
-                T(strings, CaseAnalyticsChartResources.LaneLiveMoney, "Live money"), T(strings, CaseAnalyticsChartResources.LaneMandatory, "Mandatory"),
-                T(strings, CaseAnalyticsChartResources.LaneDeadlineNear, "Deadline near"), T(strings, CaseAnalyticsChartResources.LaneStandard, "Standard")
+                T(strings, CaseAnalyticsChartResources.LaneLiveMoney, "Live money"),
+                T(strings, CaseAnalyticsChartResources.LaneMandatory, "Mandatory"),
+                T(strings, CaseAnalyticsChartResources.LaneDeadlineNear, "Deadline near"),
+                T(strings, CaseAnalyticsChartResources.LaneStandard, "Standard")
             ];
 
             var chart = Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.AgingTitle, "Open cases by age"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.AgingSubtitle, "How long the open cases have waited, by urgency lane"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.AgingSubtitle,
+                    "How long the open cases have waited, by urgency lane"))
                 .Size(720, 340)
                 .Theme(theme)
                 .Stacked()
@@ -196,20 +212,24 @@ namespace Jube.Service.Charts
             var rows = report.StatusDwell.Where(d => d.Completed.Count + d.Current.Count > 0).Take(15).ToList();
             Require(rows.Count > 0, strings);
 
-            string Name(Guid guid) => report.StatusNames.GetValueOrDefault(guid, T(strings, CaseAnalyticsChartResources.Unknown, "Unknown"));
-
             return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.StatusDwellTitle, "Time in each status"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.StatusDwellSubtitle, "Median and slowest tenth of completed stays, in hours"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.StatusDwellSubtitle,
+                    "Median and slowest tenth of completed stays, in hours"))
                 .Size(720, 120 + rows.Count * 36)
                 .Theme(theme)
                 .Horizontal()
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Hours, "Hours"))
-                .ValueFormat(v => v.ToString("0.#"))
+                .ValueFormat(v => v.ToString("0.#", CultureInfo.CurrentCulture))
                 .Categories(rows.Select(r => Name(r.CaseWorkflowStatusGuid)))
-                .Series(T(strings, CaseAnalyticsChartResources.Median, "Median"), rows.Select(r => r.Completed.P50 / 60))
-                .Series(T(strings, CaseAnalyticsChartResources.SlowestTenth, "Slowest tenth"), rows.Select(r => r.Completed.P90 / 60))
+                .Series(T(strings, CaseAnalyticsChartResources.Median, "Median"),
+                    rows.Select(r => r.Completed.P50 / 60))
+                .Series(T(strings, CaseAnalyticsChartResources.SlowestTenth, "Slowest tenth"),
+                    rows.Select(r => r.Completed.P90 / 60))
                 .Render();
+
+            string Name(Guid guid) =>
+                report.StatusNames.GetValueOrDefault(guid, T(strings, CaseAnalyticsChartResources.Unknown, "Unknown"));
         }
 
         private static string RuleEffort(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
@@ -219,13 +239,14 @@ namespace Jube.Service.Charts
 
             return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.RuleEffortTitle, "Analyst time lost to false positives"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.RuleEffortSubtitle, "Hours spent on cases the rule raised that turned out not to be real"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.RuleEffortSubtitle,
+                    "Hours spent on cases the rule raised that turned out not to be real"))
                 .Size(720, 120 + rows.Count * 36)
                 .Theme(theme)
                 .Legend(LegendPosition.None)
                 .Horizontal()
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Hours, "Hours"))
-                .ValueFormat(v => v.ToString("0.#"))
+                .ValueFormat(v => v.ToString("0.#", CultureInfo.CurrentCulture))
                 .Categories(rows.Select(r => r.Name))
                 .Series(T(strings, CaseAnalyticsChartResources.Hours, "Hours"), rows.Select(r => r.WastedMinutes / 60))
                 .Render();
@@ -238,48 +259,54 @@ namespace Jube.Service.Charts
 
             return Chart.Bar().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.RulePrecisionTitle, "Rule precision"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.RulePrecisionSubtitle, "Share of decided cases the rule raised that were confirmed"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.RulePrecisionSubtitle,
+                    "Share of decided cases the rule raised that were confirmed"))
                 .Size(720, 120 + rows.Count * 36)
                 .Theme(theme)
                 .Legend(LegendPosition.None)
                 .Horizontal()
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Percent, "Percent"))
-                .ValueFormat(v => v.ToString("0") + "%")
+                .ValueFormat(v => v.ToString("0", CultureInfo.CurrentCulture) + "%")
                 .Categories(rows.Select(r => r.Name))
-                .Series(T(strings, CaseAnalyticsChartResources.Precision, "Precision"), rows.Select(r => r.Precision!.Value * 100))
+                .Series(T(strings, CaseAnalyticsChartResources.Precision, "Precision"),
+                    rows.Select(r => r.Precision!.Value * 100))
                 .Render();
         }
 
         private static string Gains(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
         {
             var ranking = report.Ranking;
-            Require(ranking.Outcomes > 0 && ranking.PriorityGains.Count > 0, strings);
-
-            double[] Xs(List<GainsPoint> points) => points.Select(p => p.Worked * 100).ToArray();
-            double[] Ys(List<GainsPoint> points) => points.Select(p => p.Found * 100).ToArray();
+            Require(ranking is { Outcomes: > 0, PriorityGains.Count: > 0 }, strings);
 
             var chart = Chart.Line().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.GainsTitle, "Confirmed cases found as cases are worked"))
                 .Subtitle(ranking.Sufficient
                     ? T(strings, CaseAnalyticsChartResources.DecidedCases, "{0} decided cases", ranking.Outcomes)
-                    : T(strings, CaseAnalyticsChartResources.FewDecidedCases, "Only {0} decided cases, too few to rely on", ranking.Outcomes))
+                    : T(strings, CaseAnalyticsChartResources.FewDecidedCases,
+                        "Only {0} decided cases, too few to rely on", ranking.Outcomes))
                 .XAxisTitle(T(strings, CaseAnalyticsChartResources.CasesWorkedPercent, "Cases worked (%)"))
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.ConfirmedFoundPercent, "Confirmed found (%)"))
                 .Size(640, 400)
                 .Theme(theme)
                 .XDomain(0, 100)
                 .YDomain(0, 100)
-                .Series(T(strings, CaseAnalyticsChartResources.PriorityOrder, "Priority order"), Xs(ranking.PriorityGains), Ys(ranking.PriorityGains));
+                .Series(T(strings, CaseAnalyticsChartResources.PriorityOrder, "Priority order"),
+                    Xs(ranking.PriorityGains), Ys(ranking.PriorityGains));
 
             if (ranking.LikelihoodGains.Count > 0)
             {
-                chart.Series(T(strings, CaseAnalyticsChartResources.LikelihoodOrder, "Likelihood order"), Xs(ranking.LikelihoodGains), Ys(ranking.LikelihoodGains));
+                chart.Series(T(strings, CaseAnalyticsChartResources.LikelihoodOrder, "Likelihood order"),
+                    Xs(ranking.LikelihoodGains), Ys(ranking.LikelihoodGains));
             }
 
-            chart.Series(T(strings, CaseAnalyticsChartResources.OldestFirst, "Oldest first"), Xs(ranking.OldestFirstGains), Ys(ranking.OldestFirstGains));
+            chart.Series(T(strings, CaseAnalyticsChartResources.OldestFirst, "Oldest first"),
+                Xs(ranking.OldestFirstGains), Ys(ranking.OldestFirstGains));
             chart.Reference(0, 0, 100, 100, T(strings, CaseAnalyticsChartResources.Random, "Random"));
 
             return chart.Render();
+
+            double[] Xs(List<GainsPoint> points) => [.. points.Select(p => p.Worked * 100)];
+            double[] Ys(List<GainsPoint> points) => [.. points.Select(p => p.Found * 100)];
         }
 
         private static string Calibration(CaseAnalyticsDto report, ThemeMode theme, IStringLocalizer? strings)
@@ -288,13 +315,16 @@ namespace Jube.Service.Charts
             Require(bins.Count > 0, strings);
 
             return Chart.Calibration().ExternalStyles()
-                .Title(T(strings, CaseAnalyticsChartResources.CalibrationTitle, "Predicted likelihood against what happened"))
+                .Title(T(strings, CaseAnalyticsChartResources.CalibrationTitle,
+                    "Predicted likelihood against what happened"))
                 .Subtitle(report.Ranking.Sufficient
                     ? T(strings, CaseAnalyticsChartResources.DecidedCases, "{0} decided cases", report.Ranking.Outcomes)
-                    : T(strings, CaseAnalyticsChartResources.FewDecidedCases, "Only {0} decided cases, too few to rely on", report.Ranking.Outcomes))
+                    : T(strings, CaseAnalyticsChartResources.FewDecidedCases,
+                        "Only {0} decided cases, too few to rely on", report.Ranking.Outcomes))
                 .Size(560, 460)
                 .Theme(theme)
-                .Curve(T(strings, CaseAnalyticsChartResources.Likelihood, "Likelihood"), bins.Select(b => b.Predicted), bins.Select(b => b.Observed),
+                .Curve(T(strings, CaseAnalyticsChartResources.Likelihood, "Likelihood"), bins.Select(b => b.Predicted),
+                    bins.Select(b => b.Observed),
                     bins.Select(b => (double)b.Cases), null, report.Ranking.ExpectedCalibrationError)
                 .Render();
         }
@@ -305,7 +335,8 @@ namespace Jube.Service.Charts
 
             return Chart.Heatmap().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.ArrivalsTitle, "When cases arrive"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.ArrivalsSubtitle, "Cases created by weekday and hour (UTC)"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.ArrivalsSubtitle,
+                    "Cases created by weekday and hour (UTC)"))
                 .XAxisTitle(T(strings, CaseAnalyticsChartResources.Hour, "Hour"))
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Weekday, "Weekday"))
                 .Size(820, 320)
@@ -323,14 +354,17 @@ namespace Jube.Service.Charts
             Require(report.Rhythm.MedianFirstViewMinutesByHour.Any(m => m.HasValue), strings);
 
             return Chart.Column().ExternalStyles()
-                .Title(T(strings, CaseAnalyticsChartResources.FirstViewByHourTitle, "Median time to first look by hour of arrival"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.FirstViewByHourSubtitle, "Minutes a case waited before anyone looked at it, by the hour it arrived (UTC)"))
+                .Title(T(strings, CaseAnalyticsChartResources.FirstViewByHourTitle,
+                    "Median time to first look by hour of arrival"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.FirstViewByHourSubtitle,
+                    "Minutes a case waited before anyone looked at it, by the hour it arrived (UTC)"))
                 .Size(760, 320)
                 .Theme(theme)
                 .Legend(LegendPosition.None)
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Minutes, "Minutes"))
                 .Categories(Enumerable.Range(0, 24).Select(h => h.ToString("00")))
-                .Series(T(strings, CaseAnalyticsChartResources.MedianMinutes, "Median minutes"), report.Rhythm.MedianFirstViewMinutesByHour.Select(m => m ?? 0))
+                .Series(T(strings, CaseAnalyticsChartResources.MedianMinutes, "Median minutes"),
+                    report.Rhythm.MedianFirstViewMinutesByHour.Select(m => m ?? 0))
                 .Render();
         }
 
@@ -343,20 +377,24 @@ namespace Jube.Service.Charts
 
             var chart = Chart.Line().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.ServiceLevelTitle, "Service level attainment by week"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.ServiceLevelSubtitle, "Share of cases created that week which met each target"))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.ServiceLevelSubtitle,
+                    "Share of cases created that week which met each target"))
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.MetPercent, "Met (%)"))
                 .Size(720, 340)
                 .Theme(theme)
                 .YDomain(0, 100)
-                .Categories(starts.Select(s => s.ToString("d MMM")));
+                .Categories(starts.Select(s => s.ToString("d MMM", CultureInfo.CurrentCulture)));
 
             foreach (var dimension in weeks.Select(w => w.Dimension).Distinct().OrderBy(d => d))
             {
                 chart.Series(dimension switch
                 {
-                    ServiceLevelDimension.FirstView => T(strings, CaseAnalyticsChartResources.ServiceLevelFirstView, "First look"),
-                    ServiceLevelDimension.Ownership => T(strings, CaseAnalyticsChartResources.ServiceLevelOwnership, "Ownership"),
-                    ServiceLevelDimension.Resolution => T(strings, CaseAnalyticsChartResources.ServiceLevelResolution, "Resolution"),
+                    ServiceLevelDimension.FirstView => T(strings, CaseAnalyticsChartResources.ServiceLevelFirstView,
+                        "First look"),
+                    ServiceLevelDimension.Ownership => T(strings, CaseAnalyticsChartResources.ServiceLevelOwnership,
+                        "Ownership"),
+                    ServiceLevelDimension.Resolution => T(strings, CaseAnalyticsChartResources.ServiceLevelResolution,
+                        "Resolution"),
                     _ => T(strings, CaseAnalyticsChartResources.ServiceLevelTimeInStatus, "Time in status")
                 }, starts.Select(start =>
                 {
@@ -377,14 +415,16 @@ namespace Jube.Service.Charts
 
             return Chart.Column().ExternalStyles()
                 .Title(T(strings, CaseAnalyticsChartResources.HandoffsTitle, "How often cases change hands"))
-                .Subtitle(T(strings, CaseAnalyticsChartResources.HandoffsSubtitle, "{0} cases were reopened after closing", report.Handoffs.ReopenedCases))
+                .Subtitle(T(strings, CaseAnalyticsChartResources.HandoffsSubtitle,
+                    "{0} cases were reopened after closing", report.Handoffs.ReopenedCases))
                 .Size(560, 300)
                 .Theme(theme)
                 .Legend(LegendPosition.None)
                 .XAxisTitle(T(strings, CaseAnalyticsChartResources.ChangesOfOwner, "Changes of owner"))
                 .YAxisTitle(T(strings, CaseAnalyticsChartResources.Cases, "Cases"))
                 .Categories(report.Handoffs.Distribution.Select(d => d.Label))
-                .Series(T(strings, CaseAnalyticsChartResources.Cases, "Cases"), report.Handoffs.Distribution.Select(d => (double)d.Cases))
+                .Series(T(strings, CaseAnalyticsChartResources.Cases, "Cases"),
+                    report.Handoffs.Distribution.Select(d => (double)d.Cases))
                 .ShowValues()
                 .Render();
         }

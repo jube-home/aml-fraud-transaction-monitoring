@@ -17,6 +17,7 @@ using Jube.Data.Helpers;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.DataHelpers
 {
     [Trait("Category", "Unit")]

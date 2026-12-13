@@ -10,11 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseNote;
 using Jube.Service.Exceptions.Repository.CaseNote;
@@ -57,7 +59,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
         private CaseNarrativeJob Job(FakeCaseNarrativeAgent agent) =>
             new(fx.ConnectionString, Environment(), agent, TestLog.NoOp);
 
-        private Task<CaseNoteService> ServiceAsync(Jube.Data.Context.DbContext dbContext, string user)
+        private Task<CaseNoteService> ServiceAsync(DbContext dbContext, string user)
         {
             return CaseNoteService.CreateAsync(dbContext, user, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), Environment(), jsonSerializationHelper, TestLog.NoOp);
@@ -86,23 +88,27 @@ namespace Jube.Test.Service.Query.CaseNarrative
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var fixedNote = await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = true });
+            var fixedNote = await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto
+                { Id = first, Fixed = true });
 
             fixedNote.FixedUser.Should().Be(fx.Seed.UserWithPermission);
             fixedNote.FixedDate.Should().NotBeNull();
             (await dbContext.CaseNote.SingleAsync(w => w.Id == first)).FixedDate.Should().NotBeNull();
 
-            var unfixed = await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = false });
+            var unfixed = await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto
+                { Id = first, Fixed = false });
 
             unfixed.FixedUser.Should().BeNull();
             (await dbContext.CaseNote.SingleAsync(w => w.Id == first)).FixedDate.Should().BeNull();
 
+            // ReSharper disable once AccessToDisposedClosure
             var events = await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId)
                 .OrderBy(w => w.Id).Select(w => w.CaseEventTypeId).ToListAsync();
 
             events.Should().Equal(CaseEventRepository.NarrativeFixedEventTypeId,
                 CaseEventRepository.NarrativeUnfixedEventTypeId);
 
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).DeleteAsync();
         }
 
@@ -117,10 +123,12 @@ namespace Jube.Test.Service.Query.CaseNarrative
             await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = true });
             await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = second, Fixed = true });
 
+            // ReSharper disable once AccessToDisposedClosure
             var fixedIds = await dbContext.CaseNote.Where(w => w.CaseId == seed.CaseId && w.FixedDate != null)
                 .Select(w => w.Id).ToListAsync();
 
             fixedIds.Should().Equal(second);
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).DeleteAsync();
         }
 
@@ -146,6 +154,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
             await Job(agent).RunNarrativesAsync();
 
             (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId && w.KindId == 2)).Should().Be(3);
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).DeleteAsync();
         }
 
@@ -164,6 +173,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
 
             (await repository.GetNarrativeForReportByCaseIdAsync(seed.CaseId)).Id.Should().Be(first);
             (await repository.GetLastNarrativeByCaseIdAsync(seed.CaseId)).Id.Should().Be(second);
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).DeleteAsync();
         }
 
@@ -177,11 +187,13 @@ namespace Jube.Test.Service.Query.CaseNarrative
             await using var dbContext = fx.GetDbContext();
 
             var denied = await ServiceAsync(dbContext, nobody);
-            await ((Func<Task>)(() => denied.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = true })))
+            await ((Func<Task>)(() =>
+                    denied.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = true })))
                 .Should().ThrowAsync<ForbiddenException>();
 
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            await ((Func<Task>)(() => service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = plain, Fixed = true })))
+            await ((Func<Task>)(() =>
+                    service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = plain, Fixed = true })))
                 .Should().ThrowAsync<NotFoundException>();
 
             (await dbContext.CaseNote.CountAsync(w => w.CaseId == seed.CaseId && w.FixedDate != null)).Should().Be(0);
@@ -197,7 +209,8 @@ namespace Jube.Test.Service.Query.CaseNarrative
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            await ((Func<Task>)(() => service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = true })))
+            await ((Func<Task>)(() =>
+                    service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = first, Fixed = true })))
                 .Should().ThrowAsync<CaseLockedException>();
         }
 
@@ -214,6 +227,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
 
             outcome.Should().Be(CaseNarrativeRefreshOutcome.Written);
             await using var dbContext = fx.GetDbContext();
+            // ReSharper disable once AccessToDisposedClosure
             var notes = await dbContext.CaseNote.Where(w => w.CaseId == seed.CaseId && w.KindId == 2)
                 .OrderBy(w => w.Version).ToListAsync();
 
@@ -230,6 +244,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
             await job.RunNarrativesAsync();
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
+            // ReSharper disable once AccessToDisposedClosure
             var id = await dbContext.CaseNote.Where(w => w.CaseId == seed.CaseId).Select(w => w.Id).FirstAsync();
             await service.FixNarrativeAsync(new CaseNoteNarrativeFixRequestDto { Id = id, Fixed = true });
 
@@ -241,6 +256,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
             (await job.RefreshCaseAsync(fx.Seed.UserWithPermission, seed.CaseId)).Should()
                 .Be(CaseNarrativeRefreshOutcome.Unavailable);
 
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).DeleteAsync();
         }
 
@@ -256,9 +272,11 @@ namespace Jube.Test.Service.Query.CaseNarrative
 
             (await service.AuthoriseNarrativeRefreshAsync(seed.CaseId, true)).Should().BeEmpty();
 
+            // ReSharper disable once AccessToDisposedClosure
             (await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).Select(w => w.CaseEventTypeId).ToListAsync())
                 .Should().Equal(CaseEventRepository.NarrativeRefreshRequestedEventTypeId);
 
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.CaseEvent.Where(w => w.CaseId == seed.CaseId).DeleteAsync();
         }
     }

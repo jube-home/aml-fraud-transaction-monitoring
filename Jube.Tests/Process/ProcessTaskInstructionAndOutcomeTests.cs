@@ -72,6 +72,7 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Set(s => s.Content, Diagram).UpdateAsync();
@@ -172,6 +173,8 @@ namespace Jube.Test.Process
             sent.Variables!["review_outcome"].Raw.Should().Be("escalate");
             sent.Variables["review_reason"].Raw.Should().Be("Needs a supervisor");
 
+            return;
+
             Task CompleteAsync(string? outcome, string? reason) => service.CompleteAsync("t-review", null,
                 _ => throw new InvalidOperationException(), null, outcome, reason);
         }
@@ -222,6 +225,7 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var versionId = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Select(s => s.Id).FirstAsync();

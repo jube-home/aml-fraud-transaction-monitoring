@@ -39,6 +39,7 @@ namespace Jube.Service.Observability
                 return;
             }
 
+            // ReSharper disable AccessToDisposedClosure
             var run = job.Start();
 
             try
@@ -82,6 +83,7 @@ namespace Jube.Service.Observability
                     log.Warn($"{source}: a change-event publish failed", ex);
                 }
             }
+            // ReSharper restore AccessToDisposedClosure
         }
     }
 }

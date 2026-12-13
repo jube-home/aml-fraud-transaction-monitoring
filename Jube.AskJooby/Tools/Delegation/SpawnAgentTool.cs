@@ -262,17 +262,14 @@ namespace Jube.AskJooby.Tools.Delegation
 
             childContext.Governor?.RecordSpawn(agentType, decision.Alignment, decision.Admitted);
 
-            if (decision.Admitted)
-            {
-                childContext.Governor?.NoteDepth(depth + 1);
-            }
-
             if (!decision.Admitted)
             {
                 await RecordRefusalAsync(decision, agentType, token).ConfigureAwait(false);
 
                 return decision;
             }
+
+            childContext.Governor?.NoteDepth(depth + 1);
 
             await AdvanceAsync(decision.PlanStepNumber, PlanStepStatus.InProgress, token, PlanStepStatus.Pending)
                 .ConfigureAwait(false);
@@ -535,7 +532,7 @@ namespace Jube.AskJooby.Tools.Delegation
             }
 
             return
-                $"You are sending several Joobriks at once, so write a plan for your stable first: call WritePlan, " +
+                "You are sending several Joobriks at once, so write a plan for your stable first: call WritePlan, " +
                 "naming each step, the specialist it goes to, and how you will know it worked. Then send them.";
         }
 
@@ -557,8 +554,7 @@ namespace Jube.AskJooby.Tools.Delegation
         private string? RefuseUnplannedStable(string agentType)
         {
             if (depth != 0
-                || childContext.TurnActivity is not { } turn
-                || !turn.HasPlan
+                || childContext.TurnActivity is not { HasPlan: true } turn
                 || !AgentDefinitions.HierarchyDomainOf.TryGetValue(agentType, out var stable)
                 || turn.PlannedStables.Contains(stable))
             {

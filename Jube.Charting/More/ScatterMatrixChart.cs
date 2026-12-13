@@ -44,21 +44,18 @@ namespace Jube.Charting.More
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var vars = s.Variables;
+            var vars = Spec.Variables;
             var n = vars.Count;
 
-            if (n > MaxVariables)
+            switch (n)
             {
-                throw new ChartLimitException("scatter matrix variable count", n, MaxVariables);
+                case > MaxVariables:
+                    throw new ChartLimitException("scatter matrix variable count", n, MaxVariables);
+                case > 0 and < 2:
+                    throw new ChartSpecificationException("A scatterplot matrix needs at least two variables.");
             }
 
-            if (n is > 0 and < 2)
-            {
-                throw new ChartSpecificationException("A scatterplot matrix needs at least two variables.");
-            }
-
-            if (s.Bins is < 2 or > 60)
+            if (Spec.Bins is < 2 or > 60)
             {
                 throw new ChartSpecificationException("Histogram bins must be between 2 and 60.");
             }
@@ -70,24 +67,24 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("Every variable must have the same number of values.");
             }
 
-            if (s.Groups is not null && s.Groups.Count != rows)
+            if (Spec.Groups is not null && Spec.Groups.Count != rows)
             {
                 throw new ChartSpecificationException("Group labels must have one entry per row.");
             }
 
-            var scatterCells = s.Upper == MatrixUpper.Scatter ? n * (n - 1) : n * (n - 1) / 2;
+            var scatterCells = Spec.Upper == MatrixUpper.Scatter ? n * (n - 1) : n * (n - 1) / 2;
             ChartLimits.Points((long)rows * scatterCells);
             ChartLimits.Points((long)rows * n);
             var groupNames = new List<string>();
             var groupOf = new int[rows];
 
-            if (s.Groups is not null)
+            if (Spec.Groups is not null)
             {
                 var index = new Dictionary<string, int>();
 
                 for (var r = 0; r < rows; r++)
                 {
-                    var g = s.Groups[r];
+                    var g = Spec.Groups[r];
 
                     if (!index.TryGetValue(g, out var gi))
                     {
@@ -110,7 +107,7 @@ namespace Jube.Charting.More
             var summary = "Scatterplot matrix of " + n + " variables over " + rows + " rows: " +
                           MoreKit.Names([.. vars.Select(v => v.Name)], 8) + ".";
 
-            var options = s.Options.LegendMaxRows > 0 ? s.Options : s.Options with { LegendMaxRows = 2 };
+            var options = Spec.Options.LegendMaxRows > 0 ? Spec.Options : Spec.Options with { LegendMaxRows = 2 };
             var canvas = new ChartCanvas(options, id, summary, legend, groupNames.Count, [], true);
 
             var domains = new (double Min, double Max)[n];
@@ -159,7 +156,7 @@ namespace Jube.Charting.More
             var plot = canvas.Frame(labelWidth, 14);
             var cw = plot.Width / Math.Max(n, 1);
             var ch = plot.Height / Math.Max(n, 1);
-            var marks = (long)rows * scatterCells + n * s.Bins + (long)n * (n - 1) / 2;
+            var marks = (long)rows * scatterCells + n * Spec.Bins + (long)n * (n - 1) / 2;
             canvas.LimitInteractive(marks);
             canvas.Begin();
 
@@ -184,13 +181,13 @@ namespace Jube.Charting.More
 
                     if (i == j)
                     {
-                        Histogram(canvas, s, vars[i], domains[i], groupOf, groupNames.Count, x0, y0, cw, ch, pad);
+                        Histogram(canvas, Spec, vars[i], domains[i], groupOf, groupNames.Count, x0, y0, cw, ch, pad);
                     }
-                    else if (i > j || s.Upper == MatrixUpper.Scatter)
+                    else if (i > j || Spec.Upper == MatrixUpper.Scatter)
                     {
                         Scatter(canvas, vars, i, j, domains, groupOf, groupNames.Count, linked, x0, y0, cw, ch, pad);
                     }
-                    else if (s.Upper == MatrixUpper.Correlation)
+                    else if (Spec.Upper == MatrixUpper.Correlation)
                     {
                         Correlation(canvas, vars, i, j, x0, y0, cw, ch);
                     }

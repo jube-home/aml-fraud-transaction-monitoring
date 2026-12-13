@@ -89,7 +89,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (power <= 0)
             {
-                throw new ArgumentOutOfRangeException("power", "Power must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(power), "Power must be positive.");
             }
 
             initialize(power);
@@ -258,7 +258,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private void initialize(double power)
         {
-            this.Power = power;
+            Power = power;
         }
     }
 }

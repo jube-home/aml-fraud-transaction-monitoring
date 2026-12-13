@@ -31,7 +31,8 @@ namespace Jube.Test.Process
         private ProcessTaskCaseLockRelease Release()
         {
             return new ProcessTaskCaseLockRelease(
-                TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }),
+                TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    { ["ConnectionString"] = Fixture.ConnectionString }),
                 TestLog.NoOp, localizers, new NullServiceChangeBus());
         }
 
@@ -52,7 +53,7 @@ namespace Jube.Test.Process
             await Release().ReleaseAsync(world.Requester, world.CaseId);
 
             var read = await ReadCaseAsync(world);
-            read.Locked.Should().NotBe((byte)1);
+            read.Locked.Should().NotBe(1);
             read.LockedUser.Should().BeNull();
         }
 
@@ -65,7 +66,7 @@ namespace Jube.Test.Process
             await Release().ReleaseAsync(world.Requester, world.CaseId);
 
             var read = await ReadCaseAsync(world);
-            read.Locked.Should().Be((byte)1);
+            read.Locked.Should().Be(1);
             read.LockedUser.Should().Be(world.Approver);
         }
 
@@ -91,7 +92,7 @@ namespace Jube.Test.Process
             await Release().ReleaseAsync(world.Requester, world.CaseId);
 
             var read = await ReadCaseAsync(world);
-            read.Locked.Should().Be((byte)1);
+            read.Locked.Should().Be(1);
             read.LockedUser.Should().Be(world.Requester);
         }
     }

@@ -14,6 +14,7 @@
 using Jube.Data.Query.GetActiveAskJoobyAnalyticsTrainedModelVersionQuery;
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -112,7 +113,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsDecisionTreeRegressorTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var executed = await executor.ExecuteAsync(run, arguments, default);
+            var executed = await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Result.Should().NotBeNull();

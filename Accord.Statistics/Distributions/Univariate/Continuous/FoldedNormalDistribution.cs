@@ -147,7 +147,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (stdDev <= 0)
             {
-                throw new ArgumentOutOfRangeException("stdDev", "Standard deviation must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(stdDev), "Standard deviation must be positive.");
             }
 
             initialize(mean, stdDev, stdDev * stdDev);

@@ -53,6 +53,7 @@ namespace Jube.Test.Audit.Platform.Security
         {
             await using var db = fixture.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = async () => await TokenValidity.RevokeUserBeforeAsync(db, "", DateTimeOffset.UtcNow);
 
             await act.Should().NotThrowAsync();

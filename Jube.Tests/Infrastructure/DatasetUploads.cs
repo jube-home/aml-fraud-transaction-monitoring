@@ -35,42 +35,43 @@ namespace Jube.Test.Infrastructure
             ??
             "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;";
 
-        public static async Task<ExhaustiveInstanceDatasetUploadDto> ReadAsync(
-            this Task<ExhaustiveInstanceDatasetUploadDto> queued, ExhaustiveInstanceDatasetService service)
+        extension(Task<ExhaustiveInstanceDatasetUploadDto> queued)
         {
-#pragma warning disable VSTHRD003
-            var upload = await queued;
-#pragma warning restore VSTHRD003
-            int id;
-
-            await using (var db = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
-                             TestLog.NoOp))
+            public async Task<ExhaustiveInstanceDatasetUploadDto> ReadAsync(ExhaustiveInstanceDatasetService service)
             {
-                id = await db.ExhaustiveInstanceDatasetUpload.Where(w => w.Guid == upload.Guid).Select(s => s.Id)
-                    .FirstAsync();
+#pragma warning disable VSTHRD003
+                var upload = await queued;
+#pragma warning restore VSTHRD003
+                int id;
+
+                await using (var db = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString,
+                                 TestLog.NoOp))
+                {
+                    id = await db.ExhaustiveInstanceDatasetUpload.Where(w => w.Guid == upload.Guid).Select(s => s.Id)
+                        .FirstAsync();
+                }
+
+                await new ExhaustiveInstanceDatasetUploadJob(connectionString, TestLog.NoOp, service.Limits)
+                    .RunAsync(id, "test");
+
+                return (await service.GetUploadAsync(upload.Guid, WaitSeconds))!;
             }
 
-            await new ExhaustiveInstanceDatasetUploadJob(connectionString, TestLog.NoOp, service.Limits)
-                .RunAsync(id, "test");
-
-            return (await service.GetUploadAsync(upload.Guid, WaitSeconds))!;
-        }
-
-        public static async Task<ExhaustiveInstanceDatasetDto> StoredAsync(
-            this Task<ExhaustiveInstanceDatasetUploadDto> queued, ExhaustiveInstanceDatasetService service)
-        {
+            public async Task<ExhaustiveInstanceDatasetDto> StoredAsync(ExhaustiveInstanceDatasetService service)
+            {
 #pragma warning disable VSTHRD003
-            var upload = await queued.ReadAsync(service);
+                var upload = await queued.ReadAsync(service);
 #pragma warning restore VSTHRD003
 
-            await RemoveAsync(upload.Guid);
+                await RemoveAsync(upload.Guid);
 
-            if (upload.StatusId != (byte)ExhaustiveInstanceDatasetUploadStatus.Succeeded)
-            {
-                throw new DatasetUploadNotStoredException(upload);
+                if (upload.StatusId != (byte)ExhaustiveInstanceDatasetUploadStatus.Succeeded)
+                {
+                    throw new DatasetUploadNotStoredException(upload);
+                }
+
+                return (await service.GetByIdAsync(Enum.Parse<DatasetKind>(upload.Kind!), upload.DatasetId!.Value))!;
             }
-
-            return (await service.GetByIdAsync(Enum.Parse<DatasetKind>(upload.Kind!), upload.DatasetId!.Value))!;
         }
 
         public static async Task RemoveAsync(Guid guid)

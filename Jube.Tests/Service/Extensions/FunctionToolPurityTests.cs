@@ -140,7 +140,7 @@ namespace Jube.Test.Service.Extensions
             return PureTypes().Single(t => t.FullName == typeName);
         }
 
-        private static IEnumerable<string> Violations(Type type, string[] forbiddenMembers)
+        private static IEnumerable<string> Violations(Type type, string[] forbiddenEntries)
         {
             foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
                                                    BindingFlags.Instance |
@@ -158,13 +158,9 @@ namespace Jube.Test.Service.Extensions
                 var ownerName = owner?.FullName ?? "";
                 var memberName = ownerName + "." + reference.Name;
 
-                if (forbiddenNamespacePrefixes.Any(prefix => ownerName.StartsWith(prefix, StringComparison.Ordinal)) &&
-                    !allowedIoTypes.Contains(ownerName))
-                {
-                    yield return $"{type.FullName}.{caller.Name} references {memberName}.";
-                }
-
-                if (forbiddenMembers.Any(entry => entry.EndsWith('.')
+                if ((forbiddenNamespacePrefixes.Any(prefix => ownerName.StartsWith(prefix, StringComparison.Ordinal)) &&
+                     !allowedIoTypes.Contains(ownerName)) ||
+                    forbiddenEntries.Any(entry => entry.EndsWith('.')
                         ? memberName.StartsWith(entry, StringComparison.Ordinal)
                         : memberName == entry))
                 {

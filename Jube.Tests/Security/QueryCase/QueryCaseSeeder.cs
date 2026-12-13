@@ -25,6 +25,7 @@ using PocoCase = Jube.Data.Poco.Case;
 
 namespace Jube.Test.Security.QueryCase;
 
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
 public sealed class QueryCaseSeeder(DatabaseFixture fx)
 {
     private readonly List<int> actionIds = [];
@@ -453,3 +454,4 @@ public sealed class QueryCaseSeeder(DatabaseFixture fx)
         await dbContext.EntityAnalysisModel.Where(w => modelIds.Contains(w.Id)).DeleteAsync();
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

@@ -74,12 +74,8 @@ namespace Jube.Schema.DoBlocks.Functions
                 return true;
             }
 
-            if (identifier.Any(character => character is not (>= 'a' and <= 'z' or >= '0' and <= '9' or '_')))
-            {
-                return true;
-            }
-
-            return keywordCache.GetOrAdd(identifier, IsReservedLikeKeyword);
+            return identifier.Any(character => character is not (>= 'a' and <= 'z' or >= '0' and <= '9' or '_')) ||
+                   keywordCache.GetOrAdd(identifier, IsReservedLikeKeyword);
         }
 
         private static bool IsReservedLikeKeyword(string identifier)

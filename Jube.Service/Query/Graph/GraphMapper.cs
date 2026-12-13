@@ -114,7 +114,7 @@ namespace Jube.Service.Query.Graph
                 Weight = edge.Weight,
                 Specificity = edge.Specificity,
                 Restricted = edge.Restricted == 1,
-                ArchiveIds = ParseLongs(window?.ArchiveIds).ToList()
+                ArchiveIds = [.. ParseLongs(window?.ArchiveIds)]
             };
         }
 
@@ -125,7 +125,8 @@ namespace Jube.Service.Query.Graph
                 yield break;
             }
 
-            foreach (var part in list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var part in list.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 if (long.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
                 {

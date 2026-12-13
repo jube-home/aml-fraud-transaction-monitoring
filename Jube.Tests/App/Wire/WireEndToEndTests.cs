@@ -121,12 +121,14 @@ namespace Jube.Test.App.Wire
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(WireMediaType.MessagePack));
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json", 0.9));
 
-            if (body != null)
+            if (body == null)
             {
-                request.Content = new ByteArrayContent(
-                    MessagePackSerializer.Serialize(body.GetType(), body, WireSerializer.Options));
-                request.Content.Headers.ContentType = new MediaTypeHeaderValue(WireMediaType.MessagePack);
+                return request;
             }
+
+            request.Content = new ByteArrayContent(
+                MessagePackSerializer.Serialize(body.GetType(), body, WireSerializer.Options));
+            request.Content.Headers.ContentType = new MediaTypeHeaderValue(WireMediaType.MessagePack);
 
             return request;
         }
@@ -240,7 +242,7 @@ namespace Jube.Test.App.Wire
             schema.Hash.Should().Be(hash);
             schema.Types.Should().ContainKey(typeof(WireRouteDto).FullName!);
             schema.Routes.Should().Contain(r => r.Method == "POST" && r.Template == "api/Rows"
-                                                                  && r.Shape == typeof(WireRouteDto).FullName);
+                                                                   && r.Shape == typeof(WireRouteDto).FullName);
             schema.Routes.Should().Contain(r => r.Method == "PUT" && r.Template == "api/Rows/{id:int}");
         }
 

@@ -120,15 +120,7 @@ namespace Jube.OpenTelemetryListener
 
         private static bool IsMostlyPrintable(string text)
         {
-            var printable = 0;
-
-            foreach (var c in text)
-            {
-                if (!char.IsControl(c) || c is '\t' or '\n' or '\r')
-                {
-                    printable++;
-                }
-            }
+            var printable = text.Count(c => !char.IsControl(c) || c is '\t' or '\n' or '\r');
 
             return printable == text.Length;
         }

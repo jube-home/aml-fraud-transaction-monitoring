@@ -245,17 +245,17 @@ namespace Jube.Service.Query.Completions
                 throw new CaseWorkflowNotFoundException(strings[CompletionsResources.CaseWorkflowNotFound]);
             }
 
-            if (workflow.EntityAnalysisModelId is null)
+            if (workflow.EntityAnalysisModelId is not null)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"Completions: case workflow {workflow.Id} has no model user={userName}");
-                }
-
-                throw new NotFoundException(strings[CompletionsResources.NotFound]);
+                return CompletionsAsync(workflow.EntityAnalysisModelId.Value, WorkflowParseTypeId, true, token);
             }
 
-            return CompletionsAsync(workflow.EntityAnalysisModelId.Value, WorkflowParseTypeId, true, token);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"Completions: case workflow {workflow.Id} has no model user={userName}");
+            }
+
+            throw new NotFoundException(strings[CompletionsResources.NotFound]);
         }
 
         private async Task<List<CompletionDto>> CompletionsAsync(int entityAnalysisModelId, int parseTypeId,

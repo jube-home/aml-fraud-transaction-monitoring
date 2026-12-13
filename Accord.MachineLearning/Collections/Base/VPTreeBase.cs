@@ -113,7 +113,7 @@ namespace Accord.Collections
         /// <returns>A list of neighbor points, ordered by distance.</returns>
         public List<NodeDistance<TNode>> Nearest(TPoint position, int neighbors)
         {
-            return Nearest(position, neighbors, new List<NodeDistance<TNode>>());
+            return Nearest(position, neighbors, []);
         }
 
         /// <summary>
@@ -164,8 +164,10 @@ namespace Accord.Collections
             var rand = Generator.Random;
 
             // Lower index is center of current node
-            var node = new TNode();
-            node.Position = items[lower];
+            var node = new TNode
+            {
+                Position = items[lower]
+            };
 
             // if we did not arrive at leaf yet
             if (upper - lower > 1)

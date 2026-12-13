@@ -28,11 +28,12 @@ namespace Jube.Test.Infrastructure
             var server = source.GetServers().First(f => f is { IsConnected: true, IsReplica: false });
             var copied = 0;
 
-            await foreach (var key in server.KeysAsync(database, "*", 250))
+            await foreach (var key in server.KeysAsync(database, "*"))
             {
                 var type = await from.KeyTypeAsync(key);
                 var timeToLive = await from.KeyTimeToLiveAsync(key);
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (type)
                 {
                     case RedisType.String:

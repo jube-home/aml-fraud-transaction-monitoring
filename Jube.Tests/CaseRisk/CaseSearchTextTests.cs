@@ -94,7 +94,8 @@ namespace Jube.Test.CaseRisk
             foreach (var exact in new[] { false, true })
             {
                 var tokens = new List<object> { "scope" };
-                var sql = CaseSearchText.Condition(new CaseSearchTerm("x'; drop table \"Case\"", exact, "v'; --"), tokens);
+                var sql = CaseSearchText.Condition(new CaseSearchTerm("x'; drop table \"Case\"", exact, "v'; --"),
+                    tokens);
 
                 sql.Should().Contain("@2").And.Contain("@3").And.NotContain("drop").And.NotContain("x'")
                     .And.NotContain("v'");
@@ -147,7 +148,7 @@ namespace Jube.Test.CaseRisk
             var tokens = new List<object>();
 
             CaseSearchText.IsKnown(term, ["accountid"]).Should().BeTrue();
-            CaseSearchText.Condition(term, tokens, false).Should().Be(CaseSearchText.Condition(term, new List<object>()));
+            CaseSearchText.Condition(term, tokens, false).Should().Be(CaseSearchText.Condition(term, []));
             tokens.Should().NotContain(CaseSearchText.Contains("AccountId:ACC-1"));
         }
 

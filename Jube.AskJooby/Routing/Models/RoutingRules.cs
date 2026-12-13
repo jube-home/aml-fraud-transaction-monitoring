@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 
 namespace Jube.AskJooby.Routing.Models
 {
-    public static class RoutingRules
+    public static partial class RoutingRules
     {
         public const double EmbeddingConfidenceThreshold = 0.80;
 
@@ -258,11 +258,7 @@ namespace Jube.AskJooby.Routing.Models
 
             new(
                 "researcher",
-                [
-                    new Regex(
-                        @"\b(look up|research|find out|dig into)\b|what does (the )?(pasture|documentation|docs) say",
-                        RegexOptions.IgnoreCase | RegexOptions.Compiled)
-                ],
+                [Researcher()],
                 [
                     "Look up what the documentation says about abstraction rules",
                     "Research how TTL counters work in Jube",
@@ -274,5 +270,10 @@ namespace Jube.AskJooby.Routing.Models
                 "further context needed. A general question that can be answered directly, or one " +
                 "that is really about doing something (not finding something out), is NOT this.")
         ];
+
+        [GeneratedRegex(
+            @"\b(look up|research|find out|dig into)\b|what does (the )?(pasture|documentation|docs) say",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex Researcher();
     }
 }

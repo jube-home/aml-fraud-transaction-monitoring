@@ -291,12 +291,9 @@ namespace Accord.Math
         /// </summary>
         public static double Acosh(double x)
         {
-            if (x < 1.0)
-            {
-                throw new ArgumentOutOfRangeException("x");
-            }
-
-            return System.Math.Log(x + System.Math.Sqrt(x * x - 1));
+            return x < 1.0
+                ? throw new ArgumentOutOfRangeException(nameof(x))
+                : System.Math.Log(x + System.Math.Sqrt(x * x - 1));
         }
 
         /// <summary>
@@ -331,9 +328,9 @@ namespace Accord.Math
         /// </summary>
         public static double Atanh(double d)
         {
-            if (d > 1.0 || d < -1.0)
+            if (d is > 1.0 or < -1.0)
             {
-                throw new ArgumentOutOfRangeException("d");
+                throw new ArgumentOutOfRangeException(nameof(d));
             }
 
             return 0.5 * System.Math.Log((1.0 + d) / (1.0 - d));
@@ -374,7 +371,7 @@ namespace Accord.Math
             var i = BitConverter.SingleToInt32Bits(f);
             i = 0x5f375a86 - (i >> 1);
             f = BitConverter.Int32BitsToSingle(i);
-            f = f * (1.5f - xhalf * f * f);
+            f *= 1.5f - xhalf * f * f;
             return f;
         }
 
@@ -435,10 +432,9 @@ namespace Accord.Math
                     }
 
                     var start = i - 1;
-                    var next = i;
 
-                    var m = (value - x[start]) / (x[next] - x[start]);
-                    return y[start] + (y[next] - y[start]) * m;
+                    var m = (value - x[start]) / (x[i] - x[start]);
+                    return y[start] + (y[i] - y[start]) * m;
                 }
             }
 
@@ -459,20 +455,10 @@ namespace Accord.Math
         {
             if (a > b)
             {
-                if (c > a)
-                {
-                    return c;
-                }
-
-                return a;
+                return c > a ? c : a;
             }
 
-            if (c > b)
-            {
-                return c;
-            }
-
-            return b;
+            return c > b ? c : b;
         }
 
         /// <summary>
@@ -489,20 +475,10 @@ namespace Accord.Math
         {
             if (a < b)
             {
-                if (c < a)
-                {
-                    return c;
-                }
-
-                return a;
+                return c < a ? c : a;
             }
 
-            if (c < b)
-            {
-                return c;
-            }
-
-            return b;
+            return c < b ? c : b;
         }
 
         /// <summary>

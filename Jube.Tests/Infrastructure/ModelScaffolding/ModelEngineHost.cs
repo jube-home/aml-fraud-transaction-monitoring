@@ -32,8 +32,6 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         private readonly CancellationTokenProvider cancellation;
         private readonly Task startTask;
         private readonly TaskCoordinator taskCoordinator;
-        private readonly CacheService cacheService;
-        private SvirfdHost? svirfd;
         private RespMessageQueueConnection? respMessageQueueConnection;
 
         private ModelEngineHost(Jube.DynamicEnvironment.DynamicEnvironment environment, TestLog log,
@@ -45,15 +43,15 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             Engine = engine;
             this.cancellation = cancellation;
             this.taskCoordinator = taskCoordinator;
-            this.cacheService = cacheService;
+            CacheService = cacheService;
             this.startTask = startTask;
         }
 
         public Jube.DynamicEnvironment.DynamicEnvironment Environment { get; }
         public TestLog Log { get; }
         public Jube.Engine.Engine Engine { get; }
-        public CacheService CacheService => cacheService;
-        public SvirfdHost? Svirfd => svirfd;
+        public CacheService CacheService { get; }
+        public SvirfdHost? Svirfd { get; init; }
 
         public static string RespConnectionString { get; } =
             System.Environment.GetEnvironmentVariable("JubeTestResp")
@@ -64,9 +62,9 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         {
             cancellation.Cancel();
 
-            if (svirfd != null)
+            if (Svirfd != null)
             {
-                await svirfd.DisposeAsync().ConfigureAwait(false);
+                await Svirfd.DisposeAsync().ConfigureAwait(false);
             }
 
             try
@@ -88,7 +86,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
 
             respMessageQueueConnection?.Dispose();
-            await cacheService.DisposeAsync().ConfigureAwait(false);
+            await CacheService.DisposeAsync().ConfigureAwait(false);
         }
 
         private static Dictionary<string, string> DefaultSettings()
@@ -158,7 +156,8 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             var cancellation = new CancellationTokenProvider();
             var taskCoordinator = new TaskCoordinator(cancellation, log);
 
-            var cacheService = new CacheService(RespConnectionString, () => environment.AppSettings("ConnectionString"), callbacks,
+            var cacheService = new CacheService(RespConnectionString, () => environment.AppSettings("ConnectionString"),
+                callbacks,
                 int.Parse(environment.AppSettings("CallbackTimeout")), true, false, 50_000_000, false, false, false,
                 false, TimeSpan.FromDays(1), false, log);
 
@@ -181,12 +180,13 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 RespMessageQueueConnectionFactory.Create(cacheService, environment, log);
 
             var engine = new Jube.Engine.Engine(environment, log, rabbitMqConnection, cacheService,
-                respMessageQueueConnection, new JsonSerializationHelper(), taskCoordinator, new ImplicitAsyncInvocationTracker(log),
+                respMessageQueueConnection, new JsonSerializationHelper(), taskCoordinator,
+                new ImplicitAsyncInvocationTracker(log),
                 null, null, svirfdHost);
 
             var startTask = engine.StartAsync();
             var host = new ModelEngineHost(environment, log, engine, cancellation, taskCoordinator, cacheService,
-                startTask) { svirfd = svirfdHost, respMessageQueueConnection = respMessageQueueConnection };
+                startTask) { Svirfd = svirfdHost, respMessageQueueConnection = respMessageQueueConnection };
 
             var deadline = DateTime.UtcNow + (readyTimeout ?? TimeSpan.FromSeconds(120));
 

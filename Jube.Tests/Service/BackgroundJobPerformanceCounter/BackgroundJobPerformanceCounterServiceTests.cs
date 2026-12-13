@@ -56,13 +56,16 @@ namespace Jube.Test.Service.BackgroundJobPerformanceCounter
             }
         }
 
-        private static Task<BackgroundJobPerformanceCounterService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<BackgroundJobPerformanceCounterService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
-            return BackgroundJobPerformanceCounterService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return BackgroundJobPerformanceCounterService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
-        private async Task<int> CreateAsync(DbContext dbContext, string job, string instance, DateTime? createdDate = null,
+        private async Task<int> CreateAsync(DbContext dbContext, string job, string instance,
+            DateTime? createdDate = null,
             long first = 5)
         {
             var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.BackgroundJobPerformanceCounter
@@ -78,7 +81,8 @@ namespace Jube.Test.Service.BackgroundJobPerformanceCounter
             return id;
         }
 
-        private string Mine => $"{DatabaseFixture.Prefix}BackgroundJobPerformanceCounter" + Guid.NewGuid().ToString("N")[..6];
+        private static string Mine => $"{DatabaseFixture.Prefix}BackgroundJobPerformanceCounter" +
+                                      Guid.NewGuid().ToString("N")[..6];
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -173,7 +177,8 @@ namespace Jube.Test.Service.BackgroundJobPerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

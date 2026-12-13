@@ -27,12 +27,9 @@ namespace Jube.App.Wire
         {
             var value = reader.ReadDouble();
 
-            if (!double.IsFinite(value))
-            {
-                throw new MessagePackSerializationException("The value must be a finite number.");
-            }
-
-            return value;
+            return double.IsFinite(value)
+                ? value
+                : throw new MessagePackSerializationException("The value must be a finite number.");
         }
     }
 }

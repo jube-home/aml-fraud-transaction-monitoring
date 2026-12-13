@@ -27,22 +27,22 @@ namespace Jube.Test.Convention
     {
         private const string Types = "ConnectionMultiplexer|IConnectionMultiplexer|IDatabase|ISubscriber";
 
-        private static readonly Regex Field = new(
+        private static readonly Regex field = new(
             @"^ {8}(?:(?:private|internal|public|protected|static|readonly|volatile)\s+)*(?:" + Types +
             @")\??\s+\w+\s*(?:;|=(?!>))", RegexOptions.Compiled | RegexOptions.Multiline);
 
-        private static readonly Regex PrimaryConstructor = new(
+        private static readonly Regex primaryConstructor = new(
             @"(?:class|record)\s+\w+\s*\(([^)]*)\)", RegexOptions.Compiled);
 
-        private static readonly Regex Constructor = new(
+        private static readonly Regex constructor = new(
             @"(?:public|internal|private|protected)\s+(\w+)\s*\(([^)]*)\)", RegexOptions.Compiled);
 
-        private static readonly Regex TypeInList = new(@"(?:^|[\s,(])(?:" + Types + @")\??\s+\w+",
+        private static readonly Regex typeInList = new(@"(?:^|[\s,(])(?:" + Types + @")\??\s+\w+",
             RegexOptions.Compiled);
 
-        private static readonly Regex DeclaredType = new(@"\b(?:class|record|struct)\s+(\w+)", RegexOptions.Compiled);
+        private static readonly Regex declaredType = new(@"\b(?:class|record|struct)\s+(\w+)", RegexOptions.Compiled);
 
-        private static readonly Regex ConnectSite = new(
+        private static readonly Regex connectSite = new(
             @"ConnectionMultiplexer\.(?:Connect|ConnectAsync|SentinelConnect)\(", RegexOptions.Compiled);
 
         private static readonly HashSet<string> excludedDirectories = new(StringComparer.Ordinal)
@@ -141,20 +141,20 @@ namespace Jube.Test.Convention
 
         private static bool StoresTheConnection(string source)
         {
-            if (Field.IsMatch(source))
+            if (field.IsMatch(source))
             {
                 return true;
             }
 
-            if (PrimaryConstructor.Matches(source).Any(a => TypeInList.IsMatch(a.Groups[1].Value)))
+            if (primaryConstructor.Matches(source).Any(a => typeInList.IsMatch(a.Groups[1].Value)))
             {
                 return true;
             }
 
-            var declared = DeclaredType.Matches(source).Select(s => s.Groups[1].Value).ToHashSet();
+            var declared = declaredType.Matches(source).Select(s => s.Groups[1].Value).ToHashSet();
 
-            return Constructor.Matches(source)
-                .Any(a => declared.Contains(a.Groups[1].Value) && TypeInList.IsMatch(a.Groups[2].Value));
+            return constructor.Matches(source)
+                .Any(a => declared.Contains(a.Groups[1].Value) && typeInList.IsMatch(a.Groups[2].Value));
         }
 
         [Fact]
@@ -182,7 +182,7 @@ namespace Jube.Test.Convention
         public void EveryPlaceThatOpensAMultiplexerIsClassified()
         {
             var offenders = Sources()
-                .Where(w => ConnectSite.IsMatch(w.Value) && !connectSiteExemptions.ContainsKey(w.Key))
+                .Where(w => connectSite.IsMatch(w.Value) && !connectSiteExemptions.ContainsKey(w.Key))
                 .Select(s => s.Key).Order(StringComparer.Ordinal).ToList();
 
             offenders.Should().BeEmpty(
@@ -195,7 +195,7 @@ namespace Jube.Test.Convention
             var sources = Sources();
 
             connectSiteExemptions.Keys
-                .Where(w => !sources.TryGetValue(w, out var source) || !ConnectSite.IsMatch(source))
+                .Where(w => !sources.TryGetValue(w, out var source) || !connectSite.IsMatch(source))
                 .Should().BeEmpty();
         }
 
@@ -204,7 +204,9 @@ namespace Jube.Test.Convention
         {
             var sources = Sources();
 
-            sources.Where(w => w.Value.Contains(".SwapAsync(") && !w.Key.EndsWith("RespConnectionHolder.cs", StringComparison.Ordinal))
+            sources.Where(w =>
+                    w.Value.Contains(".SwapAsync(") &&
+                    !w.Key.EndsWith("RespConnectionHolder.cs", StringComparison.Ordinal))
                 .Select(s => s.Key).Should().BeEquivalentTo("Jube.Cache/CacheService.cs");
         }
     }

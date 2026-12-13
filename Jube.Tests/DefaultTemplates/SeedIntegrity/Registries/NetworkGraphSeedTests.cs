@@ -19,13 +19,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class NetworkGraphSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void PatternKindLiteralsAreDefinedMembersAndEveryTileIsOrdered()
@@ -36,9 +36,12 @@ public sealed class NetworkGraphSeedTests
 
         foreach (var d in registry.Datasources)
         {
-            foreach (Match m in Regex.Matches(d.Command, @"""KindId""\s*=\s*(\d+)"))
+            foreach (Match m in Regex.Matches(d.Command, """
+                                                         "KindId"\s*=\s*(\d+)
+                                                         """))
             {
-                if (!defined.Contains(int.Parse(m.Groups[1].Value)) && d.Name.Contains("Pattern", StringComparison.Ordinal))
+                if (!defined.Contains(int.Parse(m.Groups[1].Value)) &&
+                    d.Name.Contains("Pattern", StringComparison.Ordinal))
                 {
                     offenders.Add(d.Display + " kind " + m.Groups[1].Value);
                 }
@@ -53,5 +56,4 @@ public sealed class NetworkGraphSeedTests
         offenders.Should().BeEmpty();
         registry.Parameters.Should().BeEmpty();
     }
-
 }

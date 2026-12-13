@@ -20,7 +20,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
-using Jube.Data.Poco;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.CaseAgentRun;
 using Jube.Service.Reactivity;
@@ -55,7 +54,8 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
         {
             await using var dbContext = fx.GetDbContext();
             await dbContext.CaseAgentRun.Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.CaseEvent.Where(w => w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
+            await dbContext.CaseEvent.Where(w => w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -72,7 +72,10 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
 
             await dbContext.InsertAsync(new Data.Poco.CaseAgentRun
             {
-                Guid = run, TenantRegistryId = (await Jube.Data.Repository.UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, User))!.Value, CaseId = caseId, RecommendedOutcomeId = 1,
+                Guid = run,
+                TenantRegistryId =
+                    (await Data.Repository.UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, User))!.Value,
+                CaseId = caseId, RecommendedOutcomeId = 1,
                 Rationale = "Why.", Evidence = "[\"fact one\"]", FactsHash = new string('a', 64),
                 AgentDefinitionHash = new string('b', 64), StateId = (short)CaseAgentRunState.Pending,
                 CreatedDate = DateTime.UtcNow, ModelName = "model-x"
@@ -100,7 +103,7 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
         public async Task AcceptingRecordsTheAnalystAndCannotBeDoneTwiceAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var (caseId, run) = await CaseWithRunAsync(dbContext);
+            var (_, run) = await CaseWithRunAsync(dbContext);
             var service = await BuildAsync(dbContext, User);
 
             await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = true });
@@ -109,7 +112,8 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             (row.StateId, row.DecidedUser).Should().Be(((short)CaseAgentRunState.Accepted, User));
             row.DecidedDate.Should().NotBeNull();
 
-            await ((Func<Task>)(() => service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false, Reason = "x" })))
+            await ((Func<Task>)(() =>
+                    service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false, Reason = "x" })))
                 .Should().ThrowAsync<ConflictException>();
         }
 
@@ -126,7 +130,8 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
                     { Guid = run, Accept = false, Reason = new string('x', 501) })))
                 .Should().ThrowAsync<DtoValidationException>();
 
-            await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false, Reason = " Known customer. " });
+            await service.DecideAsync(new CaseAgentRunDecisionDto
+                { Guid = run, Accept = false, Reason = " Known customer. " });
 
             var row = await dbContext.CaseAgentRun.SingleAsync(w => w.Guid == run);
             (row.StateId, row.OverrideReason).Should().Be(((short)CaseAgentRunState.Overridden, "Known customer."));
@@ -137,11 +142,14 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
         {
             await using var dbContext = fx.GetDbContext();
             var (caseId, run) = await CaseWithRunAsync(dbContext);
-            var before = await dbContext.Case.Where(w => w.Id == caseId).Select(s => new { s.ClosedStatusId, s.CaseWorkflowStatusGuid }).SingleAsync();
+            var before = await dbContext.Case.Where(w => w.Id == caseId)
+                .Select(s => new { s.ClosedStatusId, s.CaseWorkflowStatusGuid }).SingleAsync();
 
-            await (await BuildAsync(dbContext, User)).DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = true });
+            await (await BuildAsync(dbContext, User)).DecideAsync(new CaseAgentRunDecisionDto
+                { Guid = run, Accept = true });
 
-            var after = await dbContext.Case.Where(w => w.Id == caseId).Select(s => new { s.ClosedStatusId, s.CaseWorkflowStatusGuid }).SingleAsync();
+            var after = await dbContext.Case.Where(w => w.Id == caseId)
+                .Select(s => new { s.ClosedStatusId, s.CaseWorkflowStatusGuid }).SingleAsync();
             after.Should().BeEquivalentTo(before);
         }
 
@@ -154,7 +162,8 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             var service = await BuildAsync(dbContext, User);
 
             await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = acceptedRun, Accept = true });
-            await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = overriddenRun, Accept = false, Reason = "Known customer." });
+            await service.DecideAsync(new CaseAgentRunDecisionDto
+                { Guid = overriddenRun, Accept = false, Reason = "Known customer." });
 
             var accept = await dbContext.CaseEvent.SingleAsync(w => w.CaseId == accepted && w.CaseEventTypeId == 30);
             accept.Before.Should().Be("1");
@@ -170,19 +179,24 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
         {
             await using var dbContext = fx.GetDbContext();
             var (overridden, overriddenRun) = await CaseWithRunAsync(dbContext);
-            await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid).Set(s => s.RiskQaSampleRate, 1d).UpdateAsync();
+            await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid).Set(s => s.RiskQaSampleRate, 1d)
+                .UpdateAsync();
             var (accepted, acceptedRun) = await CaseWithRunAsync(dbContext);
-            await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid).Set(s => s.RiskQaSampleRate, 1d).UpdateAsync();
+            await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid).Set(s => s.RiskQaSampleRate, 1d)
+                .UpdateAsync();
             var service = await BuildAsync(dbContext, User);
 
             await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = acceptedRun, Accept = true });
-            (await dbContext.Case.Where(w => w.Id == accepted).Select(s => s.QaSampleStatusId).SingleAsync()).Should().Be(0);
+            (await dbContext.Case.Where(w => w.Id == accepted).Select(s => s.QaSampleStatusId).SingleAsync()).Should()
+                .Be(0);
 
-            await service.DecideAsync(new CaseAgentRunDecisionDto { Guid = overriddenRun, Accept = false, Reason = "No." });
+            await service.DecideAsync(new CaseAgentRunDecisionDto
+                { Guid = overriddenRun, Accept = false, Reason = "No." });
             var row = await dbContext.Case.Where(w => w.Id == overridden).SingleAsync();
             row.QaSampleStatusId.Should().Be(2);
             row.QaSampleDate.Should().NotBeNull();
-            (await dbContext.CaseEvent.CountAsync(w => w.CaseId == overridden && w.CaseEventTypeId == 20)).Should().Be(1);
+            (await dbContext.CaseEvent.CountAsync(w => w.CaseId == overridden && w.CaseEventTypeId == 20)).Should()
+                .Be(1);
         }
 
         [Fact]
@@ -190,11 +204,14 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
         {
             await using var dbContext = fx.GetDbContext();
             var (caseId, run) = await CaseWithRunAsync(dbContext);
-            await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid).Set(s => s.RiskQaSampleRate, 0d).UpdateAsync();
+            await dbContext.CaseWorkflow.Where(w => w.Guid == workflowGuid).Set(s => s.RiskQaSampleRate, 0d)
+                .UpdateAsync();
 
-            await (await BuildAsync(dbContext, User)).DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = false, Reason = "No." });
+            await (await BuildAsync(dbContext, User)).DecideAsync(new CaseAgentRunDecisionDto
+                { Guid = run, Accept = false, Reason = "No." });
 
-            (await dbContext.Case.Where(w => w.Id == caseId).Select(s => s.QaSampleStatusId).SingleAsync()).Should().Be(0);
+            (await dbContext.Case.Where(w => w.Id == caseId).Select(s => s.QaSampleStatusId).SingleAsync()).Should()
+                .Be(0);
         }
 
         [Fact]
@@ -210,11 +227,13 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await ((Func<Task>)(() => otherTenant.ListAsync(caseId))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => otherTenant.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = true })))
+            await ((Func<Task>)(() =>
+                    otherTenant.DecideAsync(new CaseAgentRunDecisionDto { Guid = run, Accept = true })))
                 .Should().ThrowAsync<NotFoundException>();
 
             var service = await BuildAsync(dbContext, User);
-            await ((Func<Task>)(() => service.DecideAsync(new CaseAgentRunDecisionDto { Guid = Guid.NewGuid(), Accept = true })))
+            await ((Func<Task>)(() =>
+                    service.DecideAsync(new CaseAgentRunDecisionDto { Guid = Guid.NewGuid(), Accept = true })))
                 .Should().ThrowAsync<NotFoundException>();
         }
 
@@ -226,7 +245,8 @@ namespace Jube.Test.Service.Repository.CaseAgentRun
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.ListAsync(int.MaxValue, cancellation.Token));
         }
 
         [Fact]

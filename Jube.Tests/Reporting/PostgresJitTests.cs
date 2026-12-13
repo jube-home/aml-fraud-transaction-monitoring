@@ -42,7 +42,7 @@ namespace Jube.Test.Reporting
                 .GetField("connection", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(postgres)!;
             await using var command = new ResilientNpgsqlConnection.ResilientNpgsqlCommand(connection, "show jit");
 
-            return (string)(await command.ExecuteScalarAsync(default))!;
+            return (string)(await command.ExecuteScalarAsync(CancellationToken.None))!;
         }
 
         private static async Task<(string Inside, string After)> InsideAndAfterTheGuardAsync(Postgres postgres)

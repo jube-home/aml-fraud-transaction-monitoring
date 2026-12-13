@@ -105,12 +105,9 @@ namespace Accord.Statistics.Analysis
             "Please pass only the lengths and columnNames parameters and call the Learn() method passing the data to be analyzed.")]
         public CircularDescriptiveAnalysis(double[] data, double length, string columnName, bool inPlace = false)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            compute(data, null, null, new[] { length }, new[] { columnName }, inPlace);
+            compute(data, null, null, [length], [columnName], inPlace);
         }
 
         /// <summary>
@@ -126,12 +123,9 @@ namespace Accord.Statistics.Analysis
             "Please pass only the lengths and columnNames parameters and call the Learn() method passing the data to be analyzed.")]
         public CircularDescriptiveAnalysis(double[] data, double length, bool inPlace = false)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            compute(data, null, null, new[] { length }, null, inPlace);
+            compute(data, null, null, [length], null, inPlace);
         }
 
         /// <summary>
@@ -143,15 +137,9 @@ namespace Accord.Statistics.Analysis
             "Please pass only the lengths and columnNames parameters and call the Learn() method passing the data to be analyzed.")]
         public CircularDescriptiveAnalysis(double[,] data, double[] length)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (length == null)
-            {
-                throw new ArgumentNullException("length");
-            }
+            ArgumentNullException.ThrowIfNull(length);
 
             compute(null, data, null, length, null);
         }
@@ -166,20 +154,11 @@ namespace Accord.Statistics.Analysis
             "Please pass only the lengths and columnNames parameters and call the Learn() method passing the data to be analyzed.")]
         public CircularDescriptiveAnalysis(double[,] data, double[] length, string[] columnNames)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (length == null)
-            {
-                throw new ArgumentNullException("length");
-            }
+            ArgumentNullException.ThrowIfNull(length);
 
-            if (columnNames == null)
-            {
-                throw new ArgumentNullException("columnNames");
-            }
+            ArgumentNullException.ThrowIfNull(columnNames);
 
             compute(null, data, null, length, columnNames);
         }
@@ -194,15 +173,9 @@ namespace Accord.Statistics.Analysis
         public CircularDescriptiveAnalysis(double[][] data, double[] length)
         {
             // Initial argument checking
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (length == null)
-            {
-                throw new ArgumentNullException("length");
-            }
+            ArgumentNullException.ThrowIfNull(length);
 
             compute(null, null, data, length, null);
         }
@@ -218,20 +191,11 @@ namespace Accord.Statistics.Analysis
         public CircularDescriptiveAnalysis(double[][] data, double[] length, string[] columnNames)
         {
             // Initial argument checking
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (length == null)
-            {
-                throw new ArgumentNullException("length");
-            }
+            ArgumentNullException.ThrowIfNull(length);
 
-            if (columnNames == null)
-            {
-                throw new ArgumentNullException("columnNames");
-            }
+            ArgumentNullException.ThrowIfNull(columnNames);
 
             compute(null, null, data, length, columnNames);
         }
@@ -400,7 +364,7 @@ namespace Accord.Statistics.Analysis
                     }
                     else
                     {
-                        modes = new[] { sourceRow.Mode() };
+                        modes = [sourceRow.Mode()];
                     }
                 }
 
@@ -557,7 +521,7 @@ namespace Accord.Statistics.Analysis
                     }
                     else
                     {
-                        distinct = new[] { sourceRow.DistinctCount() };
+                        distinct = [sourceRow.DistinctCount()];
                     }
                 }
 
@@ -691,7 +655,7 @@ namespace Accord.Statistics.Analysis
                     }
                     else
                     {
-                        sums = new[] { sourceRow.Sum() };
+                        sums = [sourceRow.Sum()];
                     }
                 }
 
@@ -916,14 +880,11 @@ namespace Accord.Statistics.Analysis
             {
                 Samples = matrix.Rows();
                 Variables = matrix.Columns();
-                if (Lengths == null)
-                {
-                    Lengths = matrix.Max(0);
-                }
+                Lengths ??= matrix.Max(0);
 
                 if (Lengths.Length != Variables)
                 {
-                    throw new DimensionMismatchException("length");
+                    throw new DimensionMismatchException(nameof(length));
                 }
 
                 Lengths = length;
@@ -942,14 +903,11 @@ namespace Accord.Statistics.Analysis
                 Samples = array.Length;
                 Variables = array[0].Length;
                 angles = new double[Variables][];
-                if (Lengths == null)
-                {
-                    Lengths = array.Max(1);
-                }
+                Lengths ??= array.Max(1);
 
                 if (Lengths.Length != Variables)
                 {
-                    throw new DimensionMismatchException("length");
+                    throw new DimensionMismatchException(nameof(length));
                 }
 
                 Lengths = length;
@@ -967,14 +925,11 @@ namespace Accord.Statistics.Analysis
                 Samples = sourceRow.Length;
                 Variables = 1;
                 angles = new double[Variables][];
-                if (Lengths == null)
-                {
-                    Lengths = new[] { sourceRow.Max() };
-                }
+                Lengths ??= [sourceRow.Max()];
 
                 if (Lengths.Length != Variables)
                 {
-                    throw new DimensionMismatchException("length");
+                    throw new DimensionMismatchException(nameof(length));
                 }
 
                 Lengths = length;
@@ -1110,8 +1065,8 @@ namespace Accord.Statistics.Analysis
     {
         internal CircularDescriptiveMeasures(CircularDescriptiveAnalysis analysis, int index)
         {
-            this.Analysis = analysis;
-            this.Index = index;
+            Analysis = analysis;
+            Index = index;
         }
 
         /// <summary>

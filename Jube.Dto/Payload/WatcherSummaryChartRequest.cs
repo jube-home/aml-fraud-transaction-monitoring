@@ -39,5 +39,5 @@ namespace Jube.Dto.Payload
         [property: Key(2)] [property: Description("Colour of the line as a CSS colour. The default colour when omitted.")]
         string? LineColour,
         [property: Key(3)] [property: Description("The rules to draw, in the order given.")]
-        IReadOnlyList<WatcherSummaryRule> Rules);
+        IReadOnlyList<WatcherSummaryRule?>? Rules);
 }

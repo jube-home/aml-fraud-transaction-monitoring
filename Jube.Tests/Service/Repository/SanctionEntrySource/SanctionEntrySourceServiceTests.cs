@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.BackgroundJobs;
@@ -338,7 +339,8 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
             var sourceId = await CreateSourceAsync(dbContext);
             var otherSourceId = await CreateSourceAsync(dbContext);
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var woken = JobWakeSignal.WaitAsync(JobWakeNames.SanctionEntryImport, TimeSpan.FromSeconds(30), default);
+            var woken = JobWakeSignal.WaitAsync(JobWakeNames.SanctionEntryImport, TimeSpan.FromSeconds(30),
+                CancellationToken.None);
 
             await using (var first = BuildCsv("Name,Reference\r\nRobert Mugabe,REF001\r\n").Stream)
             {
@@ -361,9 +363,9 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
             }
 
             (await dbContext.SanctionEntryImportFile.CountAsync(w =>
-                dbContext.SanctionEntryImport.Any(i => i.Id == w.SanctionEntryImportId
-                                                       && (i.SanctionEntrySourceId == sourceId
-                                                           || i.SanctionEntrySourceId == otherSourceId))))
+                    dbContext.SanctionEntryImport.Any(i => i.Id == w.SanctionEntryImportId
+                                                           && (i.SanctionEntrySourceId == sourceId
+                                                               || i.SanctionEntrySourceId == otherSourceId))))
                 .Should().Be(2);
         }
 
@@ -434,7 +436,7 @@ namespace Jube.Test.Service.Repository.SanctionEntrySource
             }
 
             gate.Requests.Single().Subject.Source.Should().Be(UploadScanSource.SanctionUpload);
-            gate.Requests.Single().Content.Should().StartWith("Name,Reference"u8.ToArray());
+            gate.Requests.Single().Content.Should().StartWith([.. "Name,Reference"u8]);
         }
     }
 }

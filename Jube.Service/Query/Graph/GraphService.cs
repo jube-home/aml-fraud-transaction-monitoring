@@ -177,7 +177,7 @@ namespace Jube.Service.Query.Graph
                 var result = new GraphNeighbourhoodDto
                 {
                     From = GraphMapper.Offset(from), To = GraphMapper.Offset(to), Hops = hops,
-                    Definitions = registry.Definitions.Select(d => GraphMapper.ToDto(d, registry)).ToList(),
+                    Definitions = [.. registry.Definitions.Select(d => GraphMapper.ToDto(d, registry))],
                     NoDefinitions = registry.Definitions.Count == 0,
                     BuiltDate = await BuiltDateAsync(registry, token).ConfigureAwait(false)
                 };
@@ -200,7 +200,7 @@ namespace Jube.Service.Query.Graph
                 }
 
                 var rows = await new GetGraphNeighbourhoodQuery(dbContext).ExecuteAsync(tenantRegistryId,
-                        seeds.Distinct().ToArray(), selected, request.IncludeHubs == true, registry.Granted, from, to,
+                        [.. seeds.Distinct()], selected, request.IncludeHubs == true, registry.Granted, from, to,
                         request.MinimumAmount ?? 0, fanOut, hops, token)
                     .ConfigureAwait(false);
                 var reached = rows.GroupBy(r => r.NodeId)
@@ -209,16 +209,14 @@ namespace Jube.Service.Query.Graph
                     .ToList();
                 var seedRow = reached.FirstOrDefault(r => r.NodeId == seed.Id);
 
-                if (seedRow != null)
-                {
-                    seedRow.Depth = 0;
-                }
+                seedRow?.Depth = 0;
 
                 var interest = new Dictionary<long, double>();
 
                 if (request.Relevance == true)
                 {
-                    (reached, interest) = await RankByRelevanceAsync(seed.Id, rows, reached, token).ConfigureAwait(false);
+                    (reached, interest) =
+                        await RankByRelevanceAsync(seed.Id, rows, reached, token).ConfigureAwait(false);
                     result.Relevance = true;
                 }
 
@@ -226,16 +224,17 @@ namespace Jube.Service.Query.Graph
                 var overflow = reached.Skip(cap).ToList();
                 var keptIds = kept.Select(r => r.NodeId).ToHashSet();
                 var edgeIds = rows.Where(r => r.EdgeId.HasValue && keptIds.Contains(r.NodeId)
-                                              && r.ViaNodeId.HasValue && keptIds.Contains(r.ViaNodeId.Value))
+                                                                && r.ViaNodeId.HasValue &&
+                                                                keptIds.Contains(r.ViaNodeId.Value))
                     .Select(r => r.EdgeId!.Value).Distinct().ToArray();
                 var nodeRows = await nodes.GetByIdsAsync(tenantRegistryId, keptIds, token).ConfigureAwait(false);
                 var overflowRows = overflow.Count == 0
                     ? []
-                    : await nodes.GetByIdsAsync(tenantRegistryId, overflow.Select(r => r.NodeId).ToList(), token)
+                    : await nodes.GetByIdsAsync(tenantRegistryId, [.. overflow.Select(r => r.NodeId)], token)
                         .ConfigureAwait(false);
                 var visibleNodeIds = nodeRows.Select(n => n.Id).ToHashSet();
                 var visibleOverflowIds = overflowRows.Select(n => n.Id).ToHashSet();
-                overflow = overflow.Where(r => visibleOverflowIds.Contains(r.NodeId)).ToList();
+                overflow = [.. overflow.Where(r => visibleOverflowIds.Contains(r.NodeId))];
                 var cases = await CasesAsync(nodeRows, token).ConfigureAwait(false);
                 var byId = nodeRows.ToDictionary(n => n.Id);
                 var tags = await TagsAsync(keptIds, token).ConfigureAwait(false);
@@ -244,7 +243,8 @@ namespace Jube.Service.Query.Graph
                 {
                     if (byId.TryGetValue(row.NodeId, out var node))
                     {
-                        result.Nodes.Add(WithTags(GraphMapper.ToDto(node, row.Depth, row.ViaNodeId, node.Id == seed.Id, cases), tags));
+                        result.Nodes.Add(WithTags(
+                            GraphMapper.ToDto(node, row.Depth, row.ViaNodeId, node.Id == seed.Id, cases), tags));
                     }
                 }
 
@@ -254,8 +254,11 @@ namespace Jube.Service.Query.Graph
                 }
 
                 result.Seed = result.Nodes.FirstOrDefault(n => n.Seed);
-                result.Edges = (await EdgesAsync(edgeIds, registry, from, to, token).ConfigureAwait(false))
-                    .Where(e => visibleNodeIds.Contains(e.FromNodeId) && visibleNodeIds.Contains(e.ToNodeId)).ToList();
+                result.Edges =
+                [
+                    .. (await EdgesAsync(edgeIds, registry, from, to, token).ConfigureAwait(false))
+                    .Where(e => visibleNodeIds.Contains(e.FromNodeId) && visibleNodeIds.Contains(e.ToNodeId))
+                ];
                 result.OverCap = overflow.Count;
                 var overflowById = overflowRows.ToDictionary(n => n.Id);
 
@@ -268,13 +271,14 @@ namespace Jube.Service.Query.Graph
                         ViaNodeId = group.Key.Item1,
                         Key = group.Key.Key,
                         Count = group.Count(),
-                        NodeIds = group.Select(r => r.NodeId).ToList()
+                        NodeIds = [.. group.Select(r => r.NodeId)]
                     });
                 }
 
                 if (request.IncludeHubs != true)
                 {
-                    var touching = await new GraphEdgeRepository(dbContext, tenantRegistryId).GetByNodeIdAsync(seed.Id, token).ConfigureAwait(false);
+                    var touching = await new GraphEdgeRepository(dbContext, tenantRegistryId)
+                        .GetByNodeIdAsync(seed.Id, token).ConfigureAwait(false);
                     result.HiddenHubs = touching.Where(e => selected.Contains(e.GraphRegistryEdgeGuid))
                         .Select(e => e.FromNodeId == seed.Id ? (e.ToHub, e.ToNodeId) : (e.FromHub, e.FromNodeId))
                         .Where(x => x.Item1 == 1).Select(x => x.Item2).Distinct().Count();
@@ -345,22 +349,26 @@ namespace Jube.Service.Query.Graph
                            ?? throw new NotFoundException(strings[GraphResources.NodeNotFound]);
                 var to = await nodes.GetByIdAsync(tenantRegistryId, request.ToNodeId, token).ConfigureAwait(false)
                          ?? throw new NotFoundException(strings[GraphResources.NodeNotFound]);
-                var (windowFrom, windowTo) = Window(request.From, request.To, registry.Registry.DefaultWindowDays ?? 30);
+                var (windowFrom, windowTo) =
+                    Window(request.From, request.To, registry.Registry.DefaultWindowDays ?? 30);
                 var selected = SelectDefinitions(registry, request.Edges);
                 var forward = (maxHops + 1) / 2;
                 var rows = selected.Length == 0
                     ? []
                     : await new GetGraphPathsQuery(dbContext).ExecuteAsync(tenantRegistryId, from.Id, to.Id, selected,
-                        request.IncludeHubs == true, registry.Granted, forward, maxHops - forward, PathFanOut, k, token)
+                            request.IncludeHubs == true, registry.Granted, forward, maxHops - forward, PathFanOut, k,
+                            token)
                         .ConfigureAwait(false);
-                var nodeIds = rows.SelectMany(r => GraphMapper.ParseLongs(r.NodePath)).Append(from.Id).Append(to.Id).Distinct().ToList();
+                var nodeIds = rows.SelectMany(r => GraphMapper.ParseLongs(r.NodePath)).Append(from.Id).Append(to.Id)
+                    .Distinct().ToList();
                 var nodeRows = await nodes.GetByIdsAsync(tenantRegistryId, nodeIds, token).ConfigureAwait(false);
                 var visiblePathIds = nodeRows.Select(n => n.Id).ToHashSet();
-                rows = rows.Where(r => GraphMapper.ParseLongs(r.NodePath).All(visiblePathIds.Contains)).ToList();
+                rows = [.. rows.Where(r => GraphMapper.ParseLongs(r.NodePath).All(visiblePathIds.Contains))];
                 var edgeIds = rows.SelectMany(r => GraphMapper.ParseLongs(r.EdgePath)).Distinct().ToArray();
                 var cases = await CasesAsync(nodeRows, token).ConfigureAwait(false);
                 var depth = new Dictionary<long, int> { [from.Id] = 0 };
 
+                // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
                 foreach (var row in rows)
                 {
                     var path = GraphMapper.ParseLongs(row.NodePath).ToList();
@@ -376,21 +384,27 @@ namespace Jube.Service.Query.Graph
 
                 var result = new GraphPathsDto
                 {
-                    Nodes = nodeRows.OrderBy(n => depth.GetValueOrDefault(n.Id, maxHops)).ThenBy(n => n.Id)
-                        .Select(n => GraphMapper.ToDto(n, depth.GetValueOrDefault(n.Id, maxHops), null, n.Id == from.Id, cases)).ToList(),
+                    Nodes =
+                    [
+                        .. nodeRows.OrderBy(n => depth.GetValueOrDefault(n.Id, maxHops)).ThenBy(n => n.Id)
+                            .Select(n => GraphMapper.ToDto(n, depth.GetValueOrDefault(n.Id, maxHops), null,
+                                n.Id == from.Id, cases))
+                    ],
                     Edges = await EdgesAsync(edgeIds, registry, windowFrom, windowTo, token).ConfigureAwait(false)
                 };
                 result.From = result.Nodes.FirstOrDefault(n => n.Id == from.Id);
                 result.To = result.Nodes.FirstOrDefault(n => n.Id == to.Id);
 
+                // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
                 foreach (var row in rows)
                 {
                     var path = new GraphPathDto
                     {
-                        Hops = row.Hops, Weight = row.Weight, NodeIds = GraphMapper.ParseLongs(row.NodePath).ToList(),
-                        EdgeIds = GraphMapper.ParseLongs(row.EdgePath).ToList()
+                        Hops = row.Hops, Weight = row.Weight, NodeIds = [.. GraphMapper.ParseLongs(row.NodePath)],
+                        EdgeIds = [.. GraphMapper.ParseLongs(row.EdgePath)]
                     };
-                    path.Sentence = string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentencePath], path.Hops,
+                    path.Sentence = string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentencePath],
+                        path.Hops,
                         from.Key, from.Value, to.Key, to.Value, path.Weight);
                     result.Paths.Add(path);
                     result.Sentences.Add(path.Sentence);
@@ -457,9 +471,11 @@ namespace Jube.Service.Query.Graph
                 var nodes = new GraphViewerNodes(dbContext, tenantRegistryId, userName);
                 var seed = await nodes.GetByIdAsync(tenantRegistryId, request.NodeId, token).ConfigureAwait(false)
                            ?? throw new NotFoundException(strings[GraphResources.NodeNotFound]);
-                var (windowFrom, windowTo) = Window(request.From, request.To, registry.Registry.DefaultWindowDays ?? 30);
+                var (windowFrom, windowTo) =
+                    Window(request.From, request.To, registry.Registry.DefaultWindowDays ?? 30);
                 var forward = request.Forward ?? true;
-                var at = request.At.HasValue ? DateTime.SpecifyKind(request.At.Value, DateTimeKind.Utc) : forward ? windowFrom : windowTo;
+                var at = request.At.HasValue ? DateTime.SpecifyKind(request.At.Value, DateTimeKind.Utc) :
+                    forward ? windowFrom : windowTo;
                 var amount = request.Amount ?? 0;
                 var firstWindow = windowTo - windowFrom;
 
@@ -475,33 +491,39 @@ namespace Jube.Service.Query.Graph
                 }
 
                 var selected = SelectDefinitions(registry, request.Edges)
-                    .Where(g => registry.Definitions.Any(d => d.Guid == g && d.KindId == (int)GraphEdgeKind.MoneyFlow)).ToArray();
+                    .Where(g => registry.Definitions.Any(d => d.Guid == g && d.KindId == (int)GraphEdgeKind.MoneyFlow))
+                    .ToArray();
                 var rows = selected.Length == 0
                     ? []
-                    : await new GetGraphFlowQuery(dbContext).ExecuteAsync(tenantRegistryId, seed.Id, at, amount, forward, selected,
-                        registry.Granted, firstWindow, TimeSpan.FromHours(hours), tolerance, fanOut, depth, MaximumFlowRows,
-                        token)
+                    : await new GetGraphFlowQuery(dbContext).ExecuteAsync(tenantRegistryId, seed.Id, at, amount,
+                            forward, selected,
+                            registry.Granted, firstWindow, TimeSpan.FromHours(hours), tolerance, fanOut, depth,
+                            MaximumFlowRows,
+                            token)
                         .ConfigureAwait(false);
                 var flowIds = rows.SelectMany(r => GraphMapper.ParseLongs(r.NodePath)).Distinct().ToList();
 
                 if (flowIds.Count > 0)
                 {
-                    var visibleFlowIds = (await nodes.GetByIdsAsync(tenantRegistryId, flowIds, token).ConfigureAwait(false))
+                    var visibleFlowIds =
+                        (await nodes.GetByIdsAsync(tenantRegistryId, flowIds, token).ConfigureAwait(false))
                         .Select(n => n.Id).ToHashSet();
-                    rows = rows.Where(r => GraphMapper.ParseLongs(r.NodePath).All(visibleFlowIds.Contains)).ToList();
+                    rows = [.. rows.Where(r => GraphMapper.ParseLongs(r.NodePath).All(visibleFlowIds.Contains))];
                 }
 
                 var result = new GraphFlowDto { Forward = forward };
                 var depthOf = new Dictionary<long, int> { [seed.Id] = 0 };
                 var edgeIds = new HashSet<long>();
 
+                // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
                 foreach (var row in rows)
                 {
                     var tranche = new GraphFlowTrancheDto
                     {
                         Depth = row.Depth, At = GraphMapper.Offset(row.At), Amount = row.Tranche, NodeId = row.NodeId,
-                        NodeIds = GraphMapper.ParseLongs(row.NodePath).ToList(), EdgeIds = GraphMapper.ParseLongs(row.EdgePath).ToList(),
-                        ArchiveIds = GraphMapper.ParseLongs(row.ArchivePath).ToList()
+                        NodeIds = [.. GraphMapper.ParseLongs(row.NodePath)],
+                        EdgeIds = [.. GraphMapper.ParseLongs(row.EdgePath)],
+                        ArchiveIds = [.. GraphMapper.ParseLongs(row.ArchivePath)]
                     };
                     result.Tranches.Add(tranche);
                     edgeIds.UnionWith(tranche.EdgeIds);
@@ -516,23 +538,29 @@ namespace Jube.Service.Query.Graph
                 }
 
                 var terminal = result.Tranches.Select(t => t.NodeId).ToHashSet();
-                var intermediate = result.Tranches.SelectMany(t => t.NodeIds.Skip(1).Take(Math.Max(0, t.NodeIds.Count - 2))).ToHashSet();
-                result.PassThroughNodeIds = intermediate.Where(n => n != seed.Id).OrderBy(n => n).ToList();
-                var nodeRows = await nodes.GetByIdsAsync(tenantRegistryId, depthOf.Keys.ToList(), token).ConfigureAwait(false);
+                var intermediate = result.Tranches
+                    .SelectMany(t => t.NodeIds.Skip(1).Take(Math.Max(0, t.NodeIds.Count - 2))).ToHashSet();
+                result.PassThroughNodeIds = [.. intermediate.Where(n => n != seed.Id).OrderBy(n => n)];
+                var nodeRows = await nodes.GetByIdsAsync(tenantRegistryId, [.. depthOf.Keys], token)
+                    .ConfigureAwait(false);
                 var cases = await CasesAsync(nodeRows, token).ConfigureAwait(false);
                 result.Graph = new GraphNeighbourhoodDto
                 {
                     From = GraphMapper.Offset(windowFrom), To = GraphMapper.Offset(windowTo), Hops = depth,
-                    Definitions = registry.Definitions.Select(d => GraphMapper.ToDto(d, registry)).ToList(),
+                    Definitions = [.. registry.Definitions.Select(d => GraphMapper.ToDto(d, registry))],
                     NoDefinitions = selected.Length == 0,
                     BuiltDate = await BuiltDateAsync(registry, token).ConfigureAwait(false),
-                    Nodes = nodeRows.OrderBy(n => depthOf[n.Id]).ThenBy(n => n.Id)
-                        .Select(n => GraphMapper.ToDto(n, depthOf[n.Id], null, n.Id == seed.Id, cases)).ToList(),
-                    Edges = await EdgesAsync(edgeIds.ToArray(), registry, windowFrom, windowTo, token).ConfigureAwait(false)
+                    Nodes =
+                    [
+                        .. nodeRows.OrderBy(n => depthOf[n.Id]).ThenBy(n => n.Id)
+                            .Select(n => GraphMapper.ToDto(n, depthOf[n.Id], null, n.Id == seed.Id, cases))
+                    ],
+                    Edges = await EdgesAsync([.. edgeIds], registry, windowFrom, windowTo, token).ConfigureAwait(false)
                 };
                 result.Graph.Seed = result.Graph.Nodes.FirstOrDefault(n => n.Seed);
                 result.Sentences.Add(string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentenceFlow],
-                    result.Tranches.Count, terminal.Count, result.Tranches.Count == 0 ? 0 : result.Tranches.Max(t => t.Depth),
+                    result.Tranches.Count, terminal.Count,
+                    result.Tranches.Count == 0 ? 0 : result.Tranches.Max(t => t.Depth),
                     result.PassThroughNodeIds.Count));
                 op.Rows(result.Tranches.Count);
 
@@ -591,14 +619,15 @@ namespace Jube.Service.Query.Graph
                     ? []
                     : await new GetGraphExplodeQuery(dbContext).ExecuteAsync(tenantRegistryId, node.Id, selected,
                         registry.Granted, from, to, limit, token).ConfigureAwait(false);
-                var counterparts = await nodes.GetByIdsAsync(tenantRegistryId, lanes.Select(l => l.NodeId).ToList(),
+                var counterparts = await nodes.GetByIdsAsync(tenantRegistryId, [.. lanes.Select(l => l.NodeId)],
                     token).ConfigureAwait(false);
-                var cases = await CasesAsync(counterparts.Append(node).ToList(), token).ConfigureAwait(false);
+                var cases = await CasesAsync([.. counterparts.Append(node)], token).ConfigureAwait(false);
                 var byId = counterparts.ToDictionary(n => n.Id);
                 var names = registry.Definitions.ToDictionary(d => d.Guid, d => d.Name ?? string.Empty);
                 var result = new GraphExplodeDto
                 {
-                    Node = GraphMapper.ToDto(node, 0, null, true, cases), From = GraphMapper.Offset(from), To = GraphMapper.Offset(to)
+                    Node = GraphMapper.ToDto(node, 0, null, true, cases), From = GraphMapper.Offset(from),
+                    To = GraphMapper.Offset(to)
                 };
 
                 foreach (var lane in lanes)
@@ -615,8 +644,9 @@ namespace Jube.Service.Query.Graph
                         Total = lane.Total,
                         First = GraphMapper.Offset(lane.First),
                         Last = GraphMapper.Offset(lane.Last),
-                        Definitions = ParseGuids(lane.Definitions).Select(d => names.GetValueOrDefault(d, string.Empty)).ToList(),
-                        EdgeIds = GraphMapper.ParseLongs(lane.EdgeIds).ToList()
+                        Definitions =
+                            [.. ParseGuids(lane.Definitions).Select(d => names.GetValueOrDefault(d, string.Empty))],
+                        EdgeIds = [.. GraphMapper.ParseLongs(lane.EdgeIds)]
                     });
                 }
 
@@ -666,7 +696,8 @@ namespace Jube.Service.Query.Graph
             {
                 ArgumentNullException.ThrowIfNull(request);
                 EnsurePermitted();
-                var edge = await new GraphEdgeRepository(dbContext, tenantRegistryId).GetByIdAsync(request.EdgeId, token)
+                var edge = await new GraphEdgeRepository(dbContext, tenantRegistryId)
+                               .GetByIdAsync(request.EdgeId, token)
                                .ConfigureAwait(false)
                            ?? throw new NotFoundException(strings[GraphResources.EdgeNotFound]);
                 var definition = await new GraphRegistryEdgeRepository(dbContext, tenantRegistryId)
@@ -674,7 +705,8 @@ namespace Jube.Service.Query.Graph
                 var registryRepository = new GraphRegistryRepository(dbContext, tenantRegistryId);
                 var definitionRegistry = definition == null
                     ? null
-                    : await registryRepository.GetByIdAsync(definition.GraphRegistryId.GetValueOrDefault(), token).ConfigureAwait(false);
+                    : await registryRepository.GetByIdAsync(definition.GraphRegistryId.GetValueOrDefault(), token)
+                        .ConfigureAwait(false);
 
                 if (edge.Restricted == 1 && (definitionRegistry == null
                                              || !await new GraphRegistryRepository(dbContext, userName)
@@ -698,14 +730,17 @@ namespace Jube.Service.Query.Graph
                 var result = new GraphEdgeTransactionsDto
                 {
                     Edge = GraphMapper.ToDto(edge, definition?.Name, null),
-                    Transactions = events.Select(e => new GraphEdgeTransactionDto
-                    {
-                        ArchiveId = e.ArchiveId,
-                        EntityAnalysisModelInstanceEntryGuid = e.EntityAnalysisModelInstanceEntryGuid,
-                        OccurredDate = GraphMapper.Offset(e.OccurredDate),
-                        Amount = e.Amount
-                    }).ToList(),
-                    ArchiveIds = events.Select(e => e.ArchiveId).Distinct().ToList()
+                    Transactions =
+                    [
+                        .. events.Select(e => new GraphEdgeTransactionDto
+                        {
+                            ArchiveId = e.ArchiveId,
+                            EntityAnalysisModelInstanceEntryGuid = e.EntityAnalysisModelInstanceEntryGuid,
+                            OccurredDate = GraphMapper.Offset(e.OccurredDate),
+                            Amount = e.Amount
+                        })
+                    ],
+                    ArchiveIds = [.. events.Select(e => e.ArchiveId).Distinct()]
                 };
                 op.Rows(result.Transactions.Count);
 
@@ -758,7 +793,8 @@ namespace Jube.Service.Query.Graph
 
                 if (request.NodeId.HasValue)
                 {
-                    node = await nodes.GetByIdAsync(tenantRegistryId, request.NodeId.Value, token).ConfigureAwait(false);
+                    node = await nodes.GetByIdAsync(tenantRegistryId, request.NodeId.Value, token)
+                        .ConfigureAwait(false);
                 }
                 else
                 {
@@ -781,10 +817,13 @@ namespace Jube.Service.Query.Graph
                 if (caseCounterparts.Count > 0)
                 {
                     var visibleCounterparts = (await nodes.GetByIdsAsync(tenantRegistryId, caseCounterparts, token)
-                            .ConfigureAwait(false)).Select(n => n.Id).ToHashSet();
-                    touching = touching.Where(e => e.KindId != GraphCaseEdge.KindId
-                                                   || visibleCounterparts.Contains(
-                                                       e.FromNodeId == node.Id ? e.ToNodeId : e.FromNodeId)).ToList();
+                        .ConfigureAwait(false)).Select(n => n.Id).ToHashSet();
+                    touching =
+                    [
+                        .. touching.Where(e => e.KindId != GraphCaseEdge.KindId
+                                               || visibleCounterparts.Contains(
+                                                   e.FromNodeId == node.Id ? e.ToNodeId : e.FromNodeId))
+                    ];
                 }
 
                 var visibleDefinitions = new Dictionary<Guid, GraphRegistryEdge>();
@@ -809,19 +848,20 @@ namespace Jube.Service.Query.Graph
                     }
                 }
 
-                var definitions = visibleDefinitions;
                 var result = new GraphNodeFactsDto
                 {
-                    Node = WithTags(GraphMapper.ToDto(node, 0, null, false, cases), await TagsAsync([node.Id], token).ConfigureAwait(false))
+                    Node = WithTags(GraphMapper.ToDto(node, 0, null, false, cases),
+                        await TagsAsync([node.Id], token).ConfigureAwait(false))
                 };
 
-                foreach (var group in touching.Where(e => e.Restricted == 0 || definitions.ContainsKey(e.GraphRegistryEdgeGuid))
+                foreach (var group in touching.Where(e =>
+                                 e.Restricted == 0 || visibleDefinitions.ContainsKey(e.GraphRegistryEdgeGuid))
                              .GroupBy(e => e.GraphRegistryEdgeGuid))
                 {
                     result.Definitions.Add(new GraphNodeDefinitionCountDto
                     {
                         Guid = group.Key,
-                        Name = definitions.GetValueOrDefault(group.Key)?.Name,
+                        Name = visibleDefinitions.GetValueOrDefault(group.Key)?.Name,
                         Counterparts = group.Select(e => e.FromNodeId == node.Id ? e.ToNodeId : e.FromNodeId).Distinct()
                             .Count(),
                         Count = group.Sum(e => e.Count),
@@ -836,10 +876,14 @@ namespace Jube.Service.Query.Graph
                     result.Community = community == null ? null : GraphAnalyticsMapper.ToCommunity(community, strings);
                 }
 
-                var patterns = await new GetGraphPatternsByGraphNodeIdQuery(dbContext, tenantRegistryId).ExecuteAsync(node.Id, token)
+                var patterns = await new GetGraphPatternsByGraphNodeIdQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(node.Id, token)
                     .ConfigureAwait(false);
-                result.Patterns = patterns.Select(p => GraphAnalyticsMapper.ToPattern(p, p.AnchorNodeId == node.Id ? result.Node : null, strings))
-                    .ToList();
+                result.Patterns =
+                [
+                    .. patterns.Select(p =>
+                        GraphAnalyticsMapper.ToPattern(p, p.AnchorNodeId == node.Id ? result.Node : null, strings))
+                ];
                 result.Sentences = Sentences(result.Node);
 
                 if (result.Community != null)
@@ -849,13 +893,15 @@ namespace Jube.Service.Query.Graph
 
                 if (result.Patterns.Count > 0)
                 {
-                    result.Sentences.Add(string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentencePatternMember],
+                    result.Sentences.Add(string.Format(CultureInfo.InvariantCulture,
+                        strings[GraphResources.SentencePatternMember],
                         result.Patterns.Count, result.Patterns[0].Kind));
                 }
 
                 foreach (var tag in result.Node.Tags)
                 {
-                    result.Sentences.Add(string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentenceTag],
+                    result.Sentences.Add(string.Format(CultureInfo.InvariantCulture,
+                        strings[GraphResources.SentenceTag],
                         tag.Distance, tag.Tag, tag.Within3));
                 }
 
@@ -891,10 +937,11 @@ namespace Jube.Service.Query.Graph
             }
         }
 
-        [Description("Draws the network around a key value as an SVG with the requested layout (force, radial, flow or " +
-                     "hierarchy), node sizes by degree, amount or weight, and the positions of the previous render as " +
-                     "anchors so the picture only moves where it must. Returns the SVG with the positions and the " +
-                     "neighbourhood drawn. Read-only.")]
+        [Description(
+            "Draws the network around a key value as an SVG with the requested layout (force, radial, flow or " +
+            "hierarchy), node sizes by degree, amount or weight, and the positions of the previous render as " +
+            "anchors so the picture only moves where it must. Returns the SVG with the positions and the " +
+            "neighbourhood drawn. Read-only.")]
         [ServiceOperation("GraphRenderSvg", OperationKind.Read, Idempotent = true)]
         public async Task<GraphRenderResultDto> RenderAsync(GraphRenderRequestDto? request,
             CancellationToken token = default)
@@ -921,8 +968,9 @@ namespace Jube.Service.Query.Graph
                     };
                 }
 
-                var registry = await ResolveRegistryAsync(request.Flow?.RegistryGuid ?? request.Query.RegistryGuid, token)
-                    .ConfigureAwait(false);
+                var registry =
+                    await ResolveRegistryAsync(request.Flow?.RegistryGuid ?? request.Query.RegistryGuid, token)
+                        .ConfigureAwait(false);
                 var layoutId = request.LayoutId
                                ?? (request.Flow != null ? (int)GraphLayout.Flow : registry.Registry.DefaultLayoutId)
                                ?? (int)GraphLayout.Force;
@@ -951,7 +999,7 @@ namespace Jube.Service.Query.Graph
                     Svg = svg,
                     Graph = graph,
                     LayoutId = layoutId,
-                    Positions = positions.Select(p => new GraphAnchorDto { Id = p.Id, X = p.X, Y = p.Y }).ToList()
+                    Positions = [.. positions.Select(p => new GraphAnchorDto { Id = p.Id, X = p.X, Y = p.Y })]
                 };
             }
             catch (ForbiddenException)
@@ -982,9 +1030,10 @@ namespace Jube.Service.Query.Graph
             }
         }
 
-        [Description("Draws the time strip of a neighbourhood: a histogram of the transactions behind its edges within " +
-                     "the window, as an SVG whose bars carry their time range, for the brush and the playback cursor. " +
-                     "Read-only.")]
+        [Description(
+            "Draws the time strip of a neighbourhood: a histogram of the transactions behind its edges within " +
+            "the window, as an SVG whose bars carry their time range, for the brush and the playback cursor. " +
+            "Read-only.")]
         [ServiceOperation("GraphTimeStripSvg", OperationKind.Read, Idempotent = true)]
         public async Task<string> GetTimeStripSvgAsync(GraphNeighbourhoodRequestDto? request, int? bins, bool dark,
             CancellationToken token = default)
@@ -1000,7 +1049,7 @@ namespace Jube.Service.Query.Graph
                 var times = edgeIds.Length == 0
                     ? []
                     : (await new GetGraphEdgeEventTimesQuery(dbContext).ExecuteAsync(edgeIds, graph.From.UtcDateTime,
-                            graph.To.UtcDateTime, MaximumTimeStripEvents, token).ConfigureAwait(false))
+                        graph.To.UtcDateTime, MaximumTimeStripEvents, token).ConfigureAwait(false))
                     .Select(t => GraphMapper.Offset(t.OccurredDate)).ToList();
                 op.Rows(times.Count);
 
@@ -1034,10 +1083,11 @@ namespace Jube.Service.Query.Graph
             }
         }
 
-        [Description("Freezes the current network view into the case as evidence: the SVG and a JSON definition (query, " +
-                     "layout, positions and the archive ids behind every edge) are stored as two case files under one " +
-                     "Document note, the SVG hashed with SHA-256, so the picture can be reproduced and audited later. " +
-                     "The case must be open in the caller's tenant and not locked to another user.")]
+        [Description(
+            "Freezes the current network view into the case as evidence: the SVG and a JSON definition (query, " +
+            "layout, positions and the archive ids behind every edge) are stored as two case files under one " +
+            "Document note, the SVG hashed with SHA-256, so the picture can be reproduced and audited later. " +
+            "The case must be open in the caller's tenant and not locked to another user.")]
         [ServiceOperation("GraphCaptureCreate", OperationKind.Write, Idempotent = false)]
         public async Task<GraphCaptureResultDto> CaptureAsync(GraphCaptureRequestDto? request,
             CancellationToken token = default)
@@ -1055,11 +1105,13 @@ namespace Jube.Service.Query.Graph
                     throw new ForbiddenException(strings[GraphResources.PermissionDenied], capturePermissions);
                 }
 
-                var existingCase = await new CaseRepository(dbContext, userName).GetByIdActiveOnlyAsync(request.CaseId, token)
+                var existingCase = await new CaseRepository(dbContext, userName)
+                                       .GetByIdActiveOnlyAsync(request.CaseId, token)
                                        .ConfigureAwait(false)
                                    ?? throw new NotFoundException(strings[GraphResources.CaseNotFound]);
 
-                if (existingCase.Locked == 1 && !string.Equals(existingCase.LockedUser, userName, StringComparison.Ordinal))
+                if (existingCase.Locked == 1 &&
+                    !string.Equals(existingCase.LockedUser, userName, StringComparison.Ordinal))
                 {
                     throw Invalid("CaseId", GraphResources.CaseLocked);
                 }
@@ -1070,9 +1122,11 @@ namespace Jube.Service.Query.Graph
                 var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
                 var definition = JsonConvert.SerializeObject(new
                 {
-                    render.Graph.Seed, request.Render.Query, render.LayoutId, request.Render.MeasureId, render.Positions,
+                    render.Graph.Seed, request.Render.Query, render.LayoutId, request.Render.MeasureId,
+                    render.Positions,
                     Window = new { render.Graph.From, render.Graph.To },
-                    Edges = render.Graph.Edges.Select(e => new { e.Id, e.FromNodeId, e.ToNodeId, e.DefinitionName, e.ArchiveIds }),
+                    Edges = render.Graph.Edges.Select(e => new
+                        { e.Id, e.FromNodeId, e.ToNodeId, e.DefinitionName, e.ArchiveIds }),
                     Nodes = render.Graph.Nodes.Select(n => new { n.Id, n.Key, n.Value, n.Depth }),
                     Hash = hash,
                     CapturedBy = userName,
@@ -1083,7 +1137,8 @@ namespace Jube.Service.Query.Graph
                 {
                     Note = string.IsNullOrWhiteSpace(request.Note)
                         ? string.Format(CultureInfo.InvariantCulture, strings[GraphResources.CaptureNote],
-                            render.Graph.Nodes.Count, render.Graph.Edges.Count, render.Graph.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                            render.Graph.Nodes.Count, render.Graph.Edges.Count,
+                            render.Graph.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                             render.Graph.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
                         : request.Note,
                     CaseKey = existingCase.CaseKey,
@@ -1096,13 +1151,15 @@ namespace Jube.Service.Query.Graph
                 var files = new CaseFileRepository(dbContext, userName);
                 var svgFile = await files.InsertAsync(new CaseFile
                 {
-                    CaseNoteId = note.Id, Object = svgBytes, CaseKey = existingCase.CaseKey, CaseKeyValue = existingCase.CaseKeyValue,
+                    CaseNoteId = note.Id, Object = svgBytes, CaseKey = existingCase.CaseKey,
+                    CaseKeyValue = existingCase.CaseKeyValue,
                     CaseId = existingCase.Id, Extension = ".svg", Size = svgBytes.Length,
                     Name = $"network-capture-{request.CaseId}-{stamp}.svg", ContentType = "image/svg+xml", Hash = hash
                 }, token).ConfigureAwait(false);
                 var definitionFile = await files.InsertAsync(new CaseFile
                 {
-                    CaseNoteId = note.Id, Object = definitionBytes, CaseKey = existingCase.CaseKey, CaseKeyValue = existingCase.CaseKeyValue,
+                    CaseNoteId = note.Id, Object = definitionBytes, CaseKey = existingCase.CaseKey,
+                    CaseKeyValue = existingCase.CaseKeyValue,
                     CaseId = existingCase.Id, Extension = ".json", Size = definitionBytes.Length,
                     Name = $"network-capture-{request.CaseId}-{stamp}.json", ContentType = "application/json",
                     Hash = Convert.ToHexStringLower(SHA256.HashData(definitionBytes))
@@ -1112,7 +1169,8 @@ namespace Jube.Service.Query.Graph
 
                 return new GraphCaptureResultDto
                 {
-                    SvgCaseFileId = svgFile.Id, DefinitionCaseFileId = definitionFile.Id, CaseNoteId = note.Id, Hash = hash,
+                    SvgCaseFileId = svgFile.Id, DefinitionCaseFileId = definitionFile.Id, CaseNoteId = note.Id,
+                    Hash = hash,
                     Nodes = render.Graph.Nodes.Count, Edges = render.Graph.Edges.Count
                 };
             }
@@ -1144,8 +1202,9 @@ namespace Jube.Service.Query.Graph
             }
         }
 
-        [Description("Lists the caller's saved explorations on the Graph page, newest first. Explorations are private " +
-                     "to the user who saved them. Read-only.")]
+        [Description(
+            "Lists the caller's saved explorations on the Graph page, newest first. Explorations are private " +
+            "to the user who saved them. Read-only.")]
         [ServiceOperation("GraphExplorationList", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphExplorationDto>> GetExplorationsAsync(CancellationToken token = default)
         {
@@ -1158,7 +1217,7 @@ namespace Jube.Service.Query.Graph
                 var rows = await Explorations().GetAsync(token).ConfigureAwait(false);
                 op.Rows(rows.Count);
 
-                return rows.Select(s => GraphMapper.ToDto(s)).ToList();
+                return [.. rows.Select(GraphMapper.ToDto)];
             }
             catch (ForbiddenException)
             {
@@ -1212,7 +1271,8 @@ namespace Jube.Service.Query.Graph
                 var repository = Explorations();
                 var existing = request.Id > 0
                     ? await repository.GetByIdAsync(request.Id, token).ConfigureAwait(false)
-                    : await repository.GetByNameAsync(request.GraphRegistryGuid, request.Name.Trim(), token).ConfigureAwait(false);
+                    : await repository.GetByNameAsync(request.GraphRegistryGuid, request.Name.Trim(), token)
+                        .ConfigureAwait(false);
                 GraphExploration saved;
 
                 if (existing == null)
@@ -1224,7 +1284,8 @@ namespace Jube.Service.Query.Graph
 
                     saved = await repository.InsertAsync(new GraphExploration
                     {
-                        Name = request.Name.Trim(), GraphRegistryGuid = request.GraphRegistryGuid, Address = request.Address,
+                        Name = request.Name.Trim(), GraphRegistryGuid = request.GraphRegistryGuid,
+                        Address = request.Address,
                         Pinned = string.IsNullOrWhiteSpace(request.Pinned) ? null : request.Pinned
                     }, token).ConfigureAwait(false);
                     op.Created();
@@ -1350,7 +1411,8 @@ namespace Jube.Service.Query.Graph
 
             if (node.Cases.Confirmed > 0)
             {
-                sentences.Add(string.Format(CultureInfo.InvariantCulture, strings[GraphResources.SentenceConfirmedCases],
+                sentences.Add(string.Format(CultureInfo.InvariantCulture,
+                    strings[GraphResources.SentenceConfirmedCases],
                     node.Cases.Confirmed));
             }
 
@@ -1363,9 +1425,10 @@ namespace Jube.Service.Query.Graph
             return sentences;
         }
 
-        private async Task<(List<GetGraphNeighbourhoodQueryDto> Ordered, Dictionary<long, double> Interest)> RankByRelevanceAsync(
-            long seedId, List<GetGraphNeighbourhoodQueryDto> rows, List<GetGraphNeighbourhoodQueryDto> reached,
-            CancellationToken token)
+        private async Task<(List<GetGraphNeighbourhoodQueryDto> Ordered, Dictionary<long, double> Interest)>
+            RankByRelevanceAsync(
+                long seedId, List<GetGraphNeighbourhoodQueryDto> rows, List<GetGraphNeighbourhoodQueryDto> reached,
+                CancellationToken token)
         {
             var edgeIds = rows.Where(r => r.EdgeId.HasValue).Select(r => r.EdgeId!.Value).Distinct().ToArray();
 
@@ -1385,7 +1448,7 @@ namespace Jube.Service.Query.Graph
             }
 
             var nodes = new GraphNodeRepository(dbContext, tenantRegistryId);
-            var nodeRows = await nodes.GetByIdsAsync(reached.Select(r => r.NodeId).ToList(), token)
+            var nodeRows = await nodes.GetByIdsAsync([.. reached.Select(r => r.NodeId)], token)
                 .ConfigureAwait(false);
             var cases = await CasesAsync(nodeRows, token).ConfigureAwait(false);
             var boosts = new Dictionary<int, double>();
@@ -1421,7 +1484,8 @@ namespace Jube.Service.Query.Graph
                 }
             }
 
-            var ranked = InterestPropagation.Compute(Egonet.FromSeed(graph, seedIndex), seedIndex, boosts, MaximumHops + 2,
+            var ranked = InterestPropagation.Compute(Egonet.FromSeed(graph, seedIndex), seedIndex, boosts,
+                MaximumHops + 2,
                 0.7, 0.05);
             var interest = ranked.ToDictionary(r => graph.NodeIds[r.Index], r => r.Interest);
             var rank = ranked.Select((r, i) => (graph.NodeIds[r.Index], i)).ToDictionary(x => x.Item1, x => x.i);
@@ -1443,14 +1507,16 @@ namespace Jube.Service.Query.Graph
             }).ToList());
         }
 
-        private static GraphNodeDto WithTags(GraphNodeDto node, IReadOnlyDictionary<long, List<GraphNodeTagDto>> tags)
+        private static GraphNodeDto WithTags(GraphNodeDto node, Dictionary<long, List<GraphNodeTagDto>> tags)
         {
-            if (tags.TryGetValue(node.Id, out var list))
+            if (!tags.TryGetValue(node.Id, out var list))
             {
-                node.Tags = list;
-                node.NearestTag = list[0].Tag;
-                node.NearestTagDistance = list[0].Distance;
+                return node;
             }
+
+            node.Tags = list;
+            node.NearestTag = list[0].Tag;
+            node.NearestTagDistance = list[0].Distance;
 
             return node;
         }
@@ -1465,14 +1531,18 @@ namespace Jube.Service.Query.Graph
 
             var edges = await new GraphEdgeRepository(dbContext, tenantRegistryId).GetByIdsAsync(edgeIds, token)
                 .ConfigureAwait(false);
-            var windows = (await new GetGraphEdgeWindowQuery(dbContext).ExecuteAsync(edgeIds, from, to, ArchiveIdsPerEdge,
+            var windows = (await new GetGraphEdgeWindowQuery(dbContext).ExecuteAsync(edgeIds, from, to,
+                    ArchiveIdsPerEdge,
                     token).ConfigureAwait(false))
                 .ToDictionary(x => x.GraphEdgeId);
             var names = registry.Definitions.ToDictionary(d => d.Guid, d => d.Name);
 
-            return edges.OrderBy(e => e.Id)
-                .Select(e => GraphMapper.ToDto(e, names.GetValueOrDefault(e.GraphRegistryEdgeGuid), windows.GetValueOrDefault(e.Id)))
-                .ToList();
+            return
+            [
+                .. edges.OrderBy(e => e.Id)
+                    .Select(e => GraphMapper.ToDto(e, names.GetValueOrDefault(e.GraphRegistryEdgeGuid),
+                        windows.GetValueOrDefault(e.Id)))
+            ];
         }
 
         private Task<Dictionary<(string, string), GetGraphNodeCasesQueryDto>> CasesAsync(
@@ -1481,7 +1551,8 @@ namespace Jube.Service.Query.Graph
             return CasesAsync(dbContext, tenantRegistryId, userName, nodes, token);
         }
 
-        internal static async Task<Dictionary<(string, string), GetGraphNodeCasesQueryDto>> CasesAsync(DbContext dbContext,
+        internal static async Task<Dictionary<(string, string), GetGraphNodeCasesQueryDto>> CasesAsync(
+            DbContext dbContext,
             int tenantRegistryId, string userName, IReadOnlyList<GraphNode> nodes, CancellationToken token)
         {
             if (nodes.Count == 0)
@@ -1491,7 +1562,7 @@ namespace Jube.Service.Query.Graph
 
             var distinct = nodes.Select(n => (n.Key, n.Value)).Distinct().ToList();
             var rows = await new GetGraphNodeCasesQuery(dbContext).ExecuteAsync(tenantRegistryId, userName,
-                    distinct.Select(d => d.Key).ToArray(), distinct.Select(d => d.Value).ToArray(), token)
+                    [.. distinct.Select(d => d.Key)], [.. distinct.Select(d => d.Value)], token)
                 .ConfigureAwait(false);
 
             return rows.ToDictionary(r => (r.CaseKey, r.CaseKeyValue));
@@ -1513,7 +1584,7 @@ namespace Jube.Service.Query.Graph
             var repository = new GraphRegistryRepository(dbContext, userName);
             var registry = await repository.GetByGuidAsync(guid, token).ConfigureAwait(false);
 
-            if (registry == null || registry.Active != 1)
+            if (registry is not { Active: 1 })
             {
                 throw new NotFoundException(strings[GraphResources.RegistryNotFound]);
             }
@@ -1530,12 +1601,13 @@ namespace Jube.Service.Query.Graph
 
             if (string.IsNullOrWhiteSpace(edges))
             {
-                return visible.Select(d => d.Guid).ToArray();
+                return [.. visible.Select(d => d.Guid)];
             }
 
             var requested = new HashSet<Guid>();
 
-            foreach (var part in edges.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var part in edges.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 if (!Guid.TryParse(part, out var parsed))
                 {
@@ -1545,7 +1617,7 @@ namespace Jube.Service.Query.Graph
                 requested.Add(parsed);
             }
 
-            return visible.Where(d => requested.Contains(d.Guid)).Select(d => d.Guid).ToArray();
+            return [.. visible.Where(d => requested.Contains(d.Guid)).Select(d => d.Guid)];
         }
 
         private (DateTime From, DateTime To) Window(DateTime? from, DateTime? to, int defaultDays)
@@ -1554,14 +1626,11 @@ namespace Jube.Service.Query.Graph
             var days = Math.Max(1, defaultDays);
             var start = from.HasValue
                 ? DateTime.SpecifyKind(from.Value, DateTimeKind.Utc)
-                : end.Ticks / TimeSpan.TicksPerDay < days ? end : end.AddDays(-days);
+                : end.Ticks / TimeSpan.TicksPerDay < days
+                    ? end
+                    : end.AddDays(-days);
 
-            if (end <= start)
-            {
-                throw Invalid("From", GraphResources.WindowInvalid);
-            }
-
-            return (start, end);
+            return end <= start ? throw Invalid("From", GraphResources.WindowInvalid) : (start, end);
         }
 
         private (string Key, string Value) RequireKey(string? key, string? value)
@@ -1586,7 +1655,8 @@ namespace Jube.Service.Query.Graph
                 yield break;
             }
 
-            foreach (var part in list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var part in list.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 if (Guid.TryParse(part, out var guid))
                 {

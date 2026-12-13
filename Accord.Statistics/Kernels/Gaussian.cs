@@ -522,7 +522,7 @@ namespace Accord.Statistics.Kernels
         {
             if (samples > inputs.Length)
             {
-                throw new ArgumentOutOfRangeException("samples");
+                throw new ArgumentOutOfRangeException(nameof(samples));
             }
 
             var distances = Distances(inputs, samples, distance);
@@ -690,7 +690,7 @@ namespace Accord.Statistics.Kernels
         {
             if (samples > inputs.Length)
             {
-                throw new ArgumentOutOfRangeException("samples");
+                throw new ArgumentOutOfRangeException(nameof(samples));
             }
 
             var distances = kernel.Distances(inputs, samples);

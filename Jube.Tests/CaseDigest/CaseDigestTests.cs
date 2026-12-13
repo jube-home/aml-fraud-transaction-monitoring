@@ -26,7 +26,6 @@ using LinqToDB.Async;
 using Newtonsoft.Json.Linq;
 using Xunit;
 using Digest = Jube.Engine.CaseDigest.CaseDigest;
-using Jube.Test.CaseRisk.Models;
 
 namespace Jube.Test.CaseDigest
 {
@@ -51,7 +50,7 @@ namespace Jube.Test.CaseDigest
             await seeder.CleanAsync(dbContext);
         }
 
-        private async Task<CaseRiskSeeded> WorkflowWithFiguresAsync(DbContext dbContext)
+        private async Task WorkflowWithFiguresAsync(DbContext dbContext)
         {
             var workflow = await seeder.SeedWorkflowAsync(dbContext);
             await seeder.GrantAsync(dbContext, workflow, User);
@@ -62,11 +61,10 @@ namespace Jube.Test.CaseDigest
 
             var overdue = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
             await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
-            await dbContext.InsertAsync(new CaseServiceLevelBreach { CaseId = overdue, DimensionId = 3, BreachedDate = now });
+            await dbContext.InsertAsync(new CaseServiceLevelBreach
+                { CaseId = overdue, DimensionId = 3, BreachedDate = now });
             await seeder.SeedCaseAsync(dbContext, workflow, workflow.Confirmed, 3, closedDate: now.AddHours(-3));
             await seeder.SeedCaseAsync(dbContext, workflow, workflow.Confirmed, 3, closedDate: now.AddDays(-5));
-
-            return workflow;
         }
 
         private static (List<(string To, string Subject, string Body)> Sent, Func<string, string, string, bool> Send)
@@ -94,7 +92,7 @@ namespace Jube.Test.CaseDigest
             result.Notified.Should().BeGreaterThanOrEqualTo(1);
             var mine = await dbContext.UserNotification
                 .Where(w => w.RecipientUser == User && w.KindId == (short)NotificationKind.CaseDigest
-                            && w.DedupeKey.EndsWith(":" + now.ToString("yyyyMMdd")))
+                                                    && w.DedupeKey.EndsWith(":" + now.ToString("yyyyMMdd")))
                 .ToListAsync();
             var ours = mine.Select(m => JObject.Parse(m.ArgumentsJson))
                 .Single(a => a.Value<int>("open") == 3);
@@ -160,7 +158,8 @@ namespace Jube.Test.CaseDigest
                                                               && w.KindId == (short)NotificationKind.CaseDigest
                                                               && w.ArgumentsJson != null
                                                               && w.DedupeKey.EndsWith(":" + now.ToString("yyyyMMdd"))
-                                                              && w.DedupeKey.Contains(workflow.WorkflowGuid.ToString("N"))))
+                                                              && w.DedupeKey.Contains(
+                                                                  workflow.WorkflowGuid.ToString("N"))))
                 .Should().Be(0);
         }
 

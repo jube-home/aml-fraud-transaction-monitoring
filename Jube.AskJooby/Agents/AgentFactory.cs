@@ -85,8 +85,10 @@ namespace Jube.AskJooby.Agents
             loggedChatClient = new ProviderMarkupChatClient(loggedChatClient);
 
             var planning = context.Planning ?? PlanningOptions.Default;
-            var planOwner = depth == 0 ? null : AgentDefinitions.HierarchyDomainOf.GetValueOrDefault(agentType, agentType);
-            var hasPlanTool = context.AllowDelegation && context.TurnActivity is not null;
+            var planOwner = depth == 0
+                ? null
+                : AgentDefinitions.HierarchyDomainOf.GetValueOrDefault(agentType, agentType);
+            var hasPlanTool = context is { AllowDelegation: true, TurnActivity: not null };
             var canPlan = hasPlanTool && planning.Mode != PlanMode.Off;
 
             var resumeBrief = depth == 0 ? context.Resume : null;
@@ -189,14 +191,15 @@ namespace Jube.AskJooby.Agents
 
             if (context.AllowDelegation)
             {
-                if (depth == 0 && context.TurnActivity is { } turnActivity)
+                switch (depth)
                 {
-                    tools.Add(AIFunctionFactory.Create(new PlanTool(turnActivity, null, planning, context.Recorder,
-                        runId, context.DelegationChannel).WritePlan));
-                }
-                else if (depth >= 1 && context.TurnActivity is { } stableTurn)
-                {
-                    tools.Add(AIFunctionFactory.Create(new PlanTool(stableTurn, planOwner, planning).WritePlan));
+                    case 0 when context.TurnActivity is { } turnActivity:
+                        tools.Add(AIFunctionFactory.Create(new PlanTool(turnActivity, null, planning, context.Recorder,
+                            runId, context.DelegationChannel).WritePlan));
+                        break;
+                    case >= 1 when context.TurnActivity is { } stableTurn:
+                        tools.Add(AIFunctionFactory.Create(new PlanTool(stableTurn, planOwner, planning).WritePlan));
+                        break;
                 }
             }
 
@@ -225,43 +228,51 @@ namespace Jube.AskJooby.Agents
 
             if (context.Recorder is not null)
             {
-                tools = tools.Select(tool => (AIFunction)new PersistedAiFunction(tool, context.Recorder, runId))
-                    .ToList();
+                tools =
+                [
+                    .. tools.Select(tool => new PersistedAiFunction(tool, context.Recorder, runId))
+                ];
             }
 
             if (effectiveBudget is not null || context.Governor is not null)
             {
-                tools = tools.Select(tool =>
-                        (AIFunction)new BudgetedAiFunction(tool, effectiveBudget, context.TurnActivity,
+                tools =
+                [
+                    .. tools.Select(tool =>
+                        new BudgetedAiFunction(tool, effectiveBudget, context.TurnActivity,
                             context.Governor))
-                    .ToList();
+                ];
             }
 
             if (context.RepeatedTools is not null)
             {
-                tools = tools.Select(tool =>
-                        (AIFunction)new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
-                    .ToList();
+                tools =
+                [
+                    .. tools.Select(tool =>
+                        new RepeatSuppressingAiFunction(tool, context.RepeatedTools))
+                ];
             }
 
             if (planning.Mode == PlanMode.Required && depth == 0 && context.TurnActivity is { } requiredLedger
                 && hasPlanTool)
             {
-                tools = tools.Select(tool =>
-                        (AIFunction)new PlanRequiringAiFunction(tool, requiredLedger, context.Recorder, runId))
-                    .ToList();
+                tools =
+                [
+                    .. tools.Select(tool =>
+                        new PlanRequiringAiFunction(tool, requiredLedger, context.Recorder, runId))
+                ];
             }
 
             if (context.Governor is not null)
             {
                 var observed = context.Governor;
 
-                tools = tools.Select(tool => (AIFunction)new DriftObservingAiFunction(tool, observed)).ToList();
+                tools = [.. tools.Select(tool => new DriftObservingAiFunction(tool, observed))];
             }
 
-            tools = tools.Select(tool => (AIFunction)new SurfacedFailureAiFunction(tool)).ToList();
+            tools = [.. tools.Select(tool => new SurfacedFailureAiFunction(tool))];
 
-            tools = tools.Select(tool => (AIFunction)new ProviderMarkupAiFunction(tool)).ToList();
+            tools = [.. tools.Select(tool => new ProviderMarkupAiFunction(tool))];
 
             var specialistDescriptions = availableSpecialists.ToDictionary(
                 pair => pair.Key, pair => DescribeSpecialist(pair.Value));

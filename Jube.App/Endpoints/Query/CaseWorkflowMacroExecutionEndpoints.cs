@@ -100,11 +100,11 @@ namespace Jube.App.Endpoints.Query
             }
             catch (Jube.Service.Exceptions.Repository.Case.DecisionPendingException ex)
             {
-                return Jube.App.Code.DecisionResults.Pending(ex, $"POST {Base}", user, log);
+                return Code.DecisionResults.Pending(ex, $"POST {Base}", user, log);
             }
             catch (Jube.Service.Exceptions.Repository.Case.DecisionGateUnavailableException ex)
             {
-                return Jube.App.Code.DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
+                return Code.DecisionResults.Unavailable(ex, $"POST {Base}", user, log);
             }
             catch (Jube.Service.Exceptions.Repository.Case.ConflictException ex)
             {

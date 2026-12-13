@@ -25,7 +25,7 @@ namespace Jube.Charting.More
 
         public static double NormalQuantile(double p)
         {
-            if (!(p is > 0 and < 1))
+            if (p is not (> 0 and < 1))
             {
                 throw new ChartSpecificationException("A probability must be strictly between 0 and 1.");
             }
@@ -56,27 +56,33 @@ namespace Jube.Charting.More
             const double low = 0.02425;
             double x;
 
-            if (p < low)
+            switch (p)
             {
-                var q = Math.Sqrt(-2 * Math.Log(p));
+                case < low:
+                {
+                    var q = Math.Sqrt(-2 * Math.Log(p));
 
-                x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-                    ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-            }
-            else if (p > 1 - low)
-            {
-                var q = Math.Sqrt(-2 * Math.Log(1 - p));
+                    x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+                    break;
+                }
+                case > 1 - low:
+                {
+                    var q = Math.Sqrt(-2 * Math.Log(1 - p));
 
-                x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-                    ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-            }
-            else
-            {
-                var q = p - 0.5;
-                var r = q * q;
+                    x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+                    break;
+                }
+                default:
+                {
+                    var q = p - 0.5;
+                    var r = q * q;
 
-                x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
-                    (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+                    x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+                        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+                    break;
+                }
             }
 
             return x;
@@ -90,12 +96,14 @@ namespace Jube.Charting.More
 
             for (var i = 0; i < Math.Min(xs.Count, ys.Count); i++)
             {
-                if (double.IsFinite(xs[i]) && double.IsFinite(ys[i]))
+                if (!double.IsFinite(xs[i]) || !double.IsFinite(ys[i]))
                 {
-                    n++;
-                    mx += xs[i];
-                    my += ys[i];
+                    continue;
                 }
+
+                n++;
+                mx += xs[i];
+                my += ys[i];
             }
 
             count = n;
@@ -111,12 +119,14 @@ namespace Jube.Charting.More
 
             for (var i = 0; i < Math.Min(xs.Count, ys.Count); i++)
             {
-                if (double.IsFinite(xs[i]) && double.IsFinite(ys[i]))
+                if (!double.IsFinite(xs[i]) || !double.IsFinite(ys[i]))
                 {
-                    sxx += (xs[i] - mx) * (xs[i] - mx);
-                    syy += (ys[i] - my) * (ys[i] - my);
-                    sxy += (xs[i] - mx) * (ys[i] - my);
+                    continue;
                 }
+
+                sxx += (xs[i] - mx) * (xs[i] - mx);
+                syy += (ys[i] - my) * (ys[i] - my);
+                sxy += (xs[i] - mx) * (ys[i] - my);
             }
 
             return sxx > 0 && syy > 0 ? Math.Clamp(sxy / Math.Sqrt(sxx * syy), -1, 1) : double.NaN;
@@ -130,8 +140,10 @@ namespace Jube.Charting.More
             }
 
             x -= 1;
+
             var sum = 0.99999999999980993;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var i = 0; i < lanczosCoefficients.Length; i++)
             {
                 sum += lanczosCoefficients[i] / (x + i + 1);
@@ -220,14 +232,12 @@ namespace Jube.Charting.More
 
         public static double RegularizedBeta(double x, double a, double b)
         {
-            if (x <= 0)
+            switch (x)
             {
-                return 0;
-            }
-
-            if (x >= 1)
-            {
-                return 1;
+                case <= 0:
+                    return 0;
+                case >= 1:
+                    return 1;
             }
 
             var front = Math.Exp(LogGamma(a + b) - LogGamma(a) - LogGamma(b) + a * Math.Log(x) + b * Math.Log(1 - x));
@@ -312,7 +322,7 @@ namespace Jube.Charting.More
 
         public static double StudentTQuantile(double p, double degreesOfFreedom)
         {
-            if (!(p is > 0 and < 1) || !(degreesOfFreedom > 0))
+            if (p is not (> 0 and < 1) || !(degreesOfFreedom > 0))
             {
                 throw new ChartSpecificationException(
                     "Student t quantile needs a probability in (0,1) and positive degrees of freedom.");

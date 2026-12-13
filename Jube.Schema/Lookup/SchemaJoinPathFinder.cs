@@ -26,7 +26,8 @@ namespace Jube.Schema.Lookup
 
         public SchemaJoinPathFinder(IEnumerable<SchemaRelationship> relationships)
         {
-            var built = new Dictionary<string, SortedDictionary<string, List<SchemaRelationship>>>(StringComparer.Ordinal);
+            var built =
+                new Dictionary<string, SortedDictionary<string, List<SchemaRelationship>>>(StringComparer.Ordinal);
 
             foreach (var relationship in relationships)
             {
@@ -55,7 +56,8 @@ namespace Jube.Schema.Lookup
             return graph.TryGetValue(table, out var edges) ? [.. edges.Keys] : [];
         }
 
-        public (ImmutableArray<SchemaJoinStep> Steps, ImmutableArray<ImmutableArray<string>> Alternatives, int AlternativeCount)?
+        public (ImmutableArray<SchemaJoinStep> Steps, ImmutableArray<ImmutableArray<string>> Alternatives, int
+            AlternativeCount)?
             Find(string from, string to)
         {
             if (!graph.ContainsKey(from) || !graph.ContainsKey(to))
@@ -68,18 +70,10 @@ namespace Jube.Schema.Lookup
 
             while (layers[^1].Count > 0 && layers.Count <= MaximumSteps && !distance.ContainsKey(to))
             {
-                var next = new List<string>();
-
-                foreach (var table in layers[^1])
-                {
-                    foreach (var neighbour in graph[table].Keys)
-                    {
-                        if (distance.TryAdd(neighbour, layers.Count))
-                        {
-                            next.Add(neighbour);
-                        }
-                    }
-                }
+                List<string> next =
+                [
+                    .. layers[^1].SelectMany(table => graph[table].Keys.Where(n => distance.TryAdd(n, layers.Count)))
+                ];
 
                 next.Sort(StringComparer.Ordinal);
                 layers.Add(next);
@@ -132,7 +126,8 @@ namespace Jube.Schema.Lookup
 
             Enumerate(to, from, parents, [to], chain, alternatives);
 
-            return (steps.ToImmutable(), [.. alternatives], counted - 1 < 0 ? 0 : (int)Math.Min(counted - 1, int.MaxValue));
+            return (steps.ToImmutable(), [.. alternatives],
+                counted - 1 < 0 ? 0 : (int)Math.Min(counted - 1, int.MaxValue));
         }
 
         private static long Count(string from, string to, Dictionary<string, int> distance,

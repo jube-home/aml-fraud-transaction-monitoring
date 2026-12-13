@@ -27,8 +27,23 @@ using Xunit;
 namespace Jube.Test.Charting.External
 {
     [Trait("Category", "Unit")]
-    public class ChartStylesheetTests
+    public partial class ChartStylesheetTests
     {
+        [GeneratedRegex("\\.([A-Za-z][\\w-]*)")]
+        private static partial Regex SelectorClassToken();
+
+        [GeneratedRegex("\\s+")]
+        private static partial Regex Whitespace();
+
+        [GeneratedRegex("(--[a-z0-9-]+):")]
+        private static partial Regex CustomPropertyDeclaration();
+
+        [GeneratedRegex("var\\((--[a-z0-9-]+)\\)")]
+        private static partial Regex CustomPropertyUse();
+
+        [GeneratedRegex("([^{}@]+)\\{[^{}]*\\}")]
+        private static partial Regex RuleBlock();
+
         public const string GenerateEnvironmentVariable = "CHARTING_EXTERNAL_GOLDEN_GENERATE_DIR";
         private const string ResourcePrefix = "Jube.Test.Charting.External.Golden.";
 
@@ -83,7 +98,7 @@ namespace Jube.Test.Charting.External
                         current.Clear();
                         break;
                     default:
-                        if (depth == 0 || depth == 1)
+                        if (depth is 0 or 1)
                         {
                             current.Append(c);
                         }
@@ -94,7 +109,7 @@ namespace Jube.Test.Charting.External
 
             return
             [
-                .. Regex.Matches(string.Join(' ', selectors), "\\.([A-Za-z][\\w-]*)")
+                .. SelectorClassToken().Matches(string.Join(' ', selectors))
                     .Select(m => m.Groups[1].Value)
             ];
         }
@@ -146,17 +161,12 @@ namespace Jube.Test.Charting.External
         public void EveryClassUsedByEveryExternalSampleIsASelectorInTheStylesheet()
         {
             var known = SelectorClasses(ChartStylesheet.Css(true));
-            var missing = new List<string>();
-
-            foreach (var name in ExternalSamples.Names())
-            {
-                var document = XDocument.Parse(ExternalSamples.RenderExternal(name));
-
-                foreach (var token in ExternalStyleTests.ClassTokens(document).Where(t => !known.Contains(t)))
-                {
-                    missing.Add(name + ": " + token);
-                }
-            }
+            List<string> missing =
+            [
+                .. ExternalSamples.Names().SelectMany(name =>
+                    ExternalStyleTests.ClassTokens(XDocument.Parse(ExternalSamples.RenderExternal(name)))
+                        .Where(t => !known.Contains(t)).Select(token => name + ": " + token))
+            ];
 
             missing.Should().BeEmpty();
         }
@@ -193,7 +203,7 @@ namespace Jube.Test.Charting.External
             readable.Should().Contain("\n");
             compact.Count(c => c == '{').Should().Be(readable.Count(c => c == '{'));
             compact.Length.Should().BeLessThan(readable.Length);
-            Regex.Replace(readable, "\\s+", string.Empty).Should().Be(Regex.Replace(compact, "\\s+", string.Empty));
+            Whitespace().Replace(readable, string.Empty).Should().Be(Whitespace().Replace(compact, string.Empty));
         }
 
         [Fact]
@@ -219,8 +229,8 @@ namespace Jube.Test.Charting.External
         public void EveryCustomPropertyWithoutAFallbackIsDeclared()
         {
             var css = ChartStylesheet.Css(true);
-            var declared = Regex.Matches(css, "(--[a-z0-9-]+):").Select(m => m.Groups[1].Value).ToHashSet();
-            var used = Regex.Matches(css, "var\\((--[a-z0-9-]+)\\)").Select(m => m.Groups[1].Value).ToHashSet();
+            var declared = CustomPropertyDeclaration().Matches(css).Select(m => m.Groups[1].Value).ToHashSet();
+            var used = CustomPropertyUse().Matches(css).Select(m => m.Groups[1].Value).ToHashSet();
             used.Where(u => !declared.Contains(u) && u is not "--sc" and not "--dx" and not "--dy").Should().BeEmpty();
         }
 
@@ -257,7 +267,7 @@ namespace Jube.Test.Charting.External
         public void RulesNeverLeakBetweenChartsOnAPage()
         {
             var css = ChartStylesheet.Css(true);
-            var rules = Regex.Matches(css, "([^{}@]+)\\{[^{}]*\\}").Select(m => m.Groups[1].Value);
+            var rules = RuleBlock().Matches(css).Select(m => m.Groups[1].Value);
 
             foreach (var selectors in rules)
             {
@@ -275,13 +285,14 @@ namespace Jube.Test.Charting.External
 
             foreach (var c in selectors)
             {
-                if (c == '(')
+                switch (c)
                 {
-                    depth++;
-                }
-                else if (c == ')')
-                {
-                    depth--;
+                    case '(':
+                        depth++;
+                        break;
+                    case ')':
+                        depth--;
+                        break;
                 }
 
                 if (c == ',' && depth == 0)

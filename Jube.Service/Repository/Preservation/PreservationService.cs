@@ -56,7 +56,6 @@ namespace Jube.Service.Repository.Preservation
         private readonly PermissionValidation permissionValidation;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
-        private readonly int tenantRegistryId;
         private readonly string userName;
         private IUploadScanGate uploadScanGate = UploadScanGateProvider.Current;
 
@@ -70,7 +69,7 @@ namespace Jube.Service.Repository.Preservation
             this.serviceChangeBus = serviceChangeBus;
             this.strings = strings;
             this.userName = userName;
-            this.tenantRegistryId = tenantRegistryId;
+            TenantRegistryId = tenantRegistryId;
             this.permissionValidation = permissionValidation;
         }
 
@@ -155,7 +154,7 @@ namespace Jube.Service.Repository.Preservation
             CancellationToken token,
             CancellationToken followUpToken)
         {
-            using var op = OperationScope.Start("Preservation", "Import", userName, tenantRegistryId,
+            using var op = OperationScope.Start("Preservation", "Import", userName, TenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
             if (log.IsDebugEnabled)
@@ -189,7 +188,7 @@ namespace Jube.Service.Repository.Preservation
                 if (result.SkippedProcessDefinitions.Count > 0 && auditLog.IsInfoEnabled)
                 {
                     auditLog.Info(
-                        $"area=Preservation op=Import actor={userName} tenant={tenantRegistryId} " +
+                        $"area=Preservation op=Import actor={userName} tenant={TenantRegistryId} " +
                         "outcome=process-definitions-skipped definitions=" + string.Join("; ",
                             result.SkippedProcessDefinitions.Select(s =>
                                 $"{s.DefinitionKey} version={s.VersionNumber} codes={string.Join(",", s.Codes)}")));
@@ -232,7 +231,7 @@ namespace Jube.Service.Repository.Preservation
                 if (auditLog.IsWarnEnabled)
                 {
                     auditLog.Warn(
-                        $"area=Preservation op=Import actor={userName} tenant={tenantRegistryId} " +
+                        $"area=Preservation op=Import actor={userName} tenant={TenantRegistryId} " +
                         $"outcome=process-refused definition={ex.DefinitionKey} version={ex.VersionNumber} " +
                         $"codes={string.Join(",", ex.FindingCodes)}");
                 }
@@ -349,7 +348,7 @@ namespace Jube.Service.Repository.Preservation
             Func<CancellationToken, Task<byte[]>> read, string? password, byte[]? keyMaterial,
             bool skipInvalidProcessDefinitions, CancellationToken token)
         {
-            using var op = OperationScope.Start("Preservation", "ImportPreview", userName, tenantRegistryId,
+            using var op = OperationScope.Start("Preservation", "ImportPreview", userName, TenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
             try
@@ -426,7 +425,7 @@ namespace Jube.Service.Repository.Preservation
         [ServiceOperation("PreservationSummary", OperationKind.Read, Idempotent = true)]
         public async Task<PreservationSummaryDto> SummaryAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("Preservation", "Summary", userName, tenantRegistryId,
+            using var op = OperationScope.Start("Preservation", "Summary", userName, TenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
             try
@@ -486,7 +485,7 @@ namespace Jube.Service.Repository.Preservation
         private async Task<(PreservationExportDto Export, int ExportId)> RunExportAsync(ImportExportOptionsDto model,
             ExportOptions options, CancellationToken token)
         {
-            using var op = OperationScope.Start("Preservation", "Export", userName, tenantRegistryId,
+            using var op = OperationScope.Start("Preservation", "Export", userName, TenantRegistryId,
                 auditLog, log, serviceChangeBus);
 
             if (log.IsDebugEnabled)
@@ -534,7 +533,7 @@ namespace Jube.Service.Repository.Preservation
                 if (auditLog.IsWarnEnabled)
                 {
                     auditLog.Warn(
-                        $"area=Preservation op=Export actor={userName} tenant={tenantRegistryId} " +
+                        $"area=Preservation op=Export actor={userName} tenant={TenantRegistryId} " +
                         $"outcome=export-refused reason={ex.Reason} option={ex.OptionKey} " +
                         $"estimatedBytes={ex.EstimatedBytes} limitBytes={ex.LimitBytes}");
                 }
@@ -562,7 +561,7 @@ namespace Jube.Service.Repository.Preservation
 
         internal bool ActiveUser => permissionValidation.ActiveUser;
 
-        internal int TenantRegistryId => tenantRegistryId;
+        internal int TenantRegistryId { get; }
 
         internal PreservationService WithUploadScanGate(IUploadScanGate gate)
         {
@@ -601,7 +600,7 @@ namespace Jube.Service.Repository.Preservation
                 try
                 {
                     await uploadScanGate.EnsureCleanAsync(
-                        new UploadScanSubject(UploadScanSource.PreservationPackage, tenantRegistryId, userName),
+                        new UploadScanSubject(UploadScanSource.PreservationPackage, TenantRegistryId, userName),
                         content, token).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is not (OperationCanceledException or UploadScanRefusedException))
@@ -633,7 +632,7 @@ namespace Jube.Service.Repository.Preservation
             await ReconcileProcessDefinitionsAsync(token).ConfigureAwait(false);
             await PublishImportedAsync(token).ConfigureAwait(false);
 
-            await PreservationSnapshotRetention.RunAsync(dbContext, userName, tenantRegistryId, limits, log,
+            await PreservationSnapshotRetention.RunAsync(dbContext, userName, TenantRegistryId, limits, log,
                 auditLog, serviceChangeBus, token).ConfigureAwait(false);
         }
 
@@ -658,7 +657,7 @@ namespace Jube.Service.Repository.Preservation
 
         private PreservationComparer Comparer()
         {
-            return new PreservationComparer(dbContext, userName, tenantRegistryId, strings, log,
+            return new PreservationComparer(dbContext, userName, TenantRegistryId, strings, log,
                 limits);
         }
 
@@ -693,7 +692,7 @@ namespace Jube.Service.Repository.Preservation
             {
                 try
                 {
-                    await serviceChangeBus.PublishAsync(new ServiceChangeEvent(area, tenantRegistryId,
+                    await serviceChangeBus.PublishAsync(new ServiceChangeEvent(area, TenantRegistryId,
                         ServiceChangeKind.Updated, null, null, userName, DateTimeOffset.UtcNow,
                         Activity.Current?.TraceId.ToString() ?? "-"), token).ConfigureAwait(false);
                 }

@@ -55,11 +55,12 @@ namespace Jube.App.Endpoints.Query
         private static Task<IResult> GetSvgAsync(int entityAnalysisModelId, string focusKind, int? focusId,
             int? radius, bool? dark, string expanded, HttpContext httpContext, CancellationToken token)
         {
-            var kinds = expanded is null
-                ? null
-                : expanded == NoKinds
-                    ? []
-                    : expanded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var kinds = expanded switch
+            {
+                null => null,
+                NoKinds => [],
+                _ => expanded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            };
 
             return IntegrityEndpoints.ExecuteAsync(Base + "/Svg", httpContext,
                 (service, t) => service.GraphAsync(entityAnalysisModelId, focusKind, focusId, radius ?? 2,
@@ -74,7 +75,8 @@ namespace Jube.App.Endpoints.Query
             int? radius, HttpContext httpContext, CancellationToken token)
         {
             return IntegrityEndpoints.ExecuteAsync(Base, httpContext,
-                (service, t) => service.GraphAsync(entityAnalysisModelId, focusKind, focusId, radius ?? 2, token: t), token);
+                (service, t) => service.GraphAsync(entityAnalysisModelId, focusKind, focusId, radius ?? 2, token: t),
+                token);
         }
     }
 }

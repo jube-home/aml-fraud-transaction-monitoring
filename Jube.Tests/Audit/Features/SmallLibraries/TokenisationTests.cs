@@ -33,7 +33,7 @@ namespace Jube.Test.Audit.Features.SmallLibraries
         [MemberData(nameof(Messages))]
         public void TokensAreReturnedInOrderWithDuplicatesKept(string message, string[] expected)
         {
-            Jube.Tokenisation.Tokenisation.ReturnTokens(message).Should().Equal(expected);
+            Tokenisation.Tokenisation.ReturnTokens(message).Should().Equal(expected);
         }
     }
 }

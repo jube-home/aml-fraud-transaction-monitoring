@@ -66,7 +66,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 if (binary.Any(v => v == 1) && binary.Any(v => v == 0))
                 {
-                    auc = ModelMath.Finite(BinaryMetrics.RocAuc(probabilities.Select(p => p[c]).ToArray(), binary));
+                    var column = c;
+                    auc = ModelMath.Finite(BinaryMetrics.RocAuc([.. probabilities.Select(p => p[column])], binary));
                 }
 
                 perClass.Add(new ClassMetricsRow(classLabels[c], support, precision, recall, f1, auc));
@@ -139,7 +140,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 logLoss / y.Length,
                 brier / y.Length,
                 aucs.Count > 0 ? aucs.Average() : null,
-                perClass.ToArray(),
+                [.. perClass],
                 classLabels,
                 confusion);
         }

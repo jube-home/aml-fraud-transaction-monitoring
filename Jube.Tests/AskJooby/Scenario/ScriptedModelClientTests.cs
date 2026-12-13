@@ -111,6 +111,7 @@ namespace Jube.Test.AskJooby.Scenario
             var act = async () =>
             {
                 await foreach (var _ in hanger.GetStreamingResponseAsync(
+                                   // ReSharper disable once AccessToDisposedClosure
                                    [new ChatMessage(ChatRole.User, "x")], withTools, cancel.Token))
                 {
                 }

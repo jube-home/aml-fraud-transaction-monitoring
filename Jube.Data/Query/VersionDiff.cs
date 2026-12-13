@@ -17,10 +17,14 @@ namespace Jube.Data.Query
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Reflection;
 
     [MessagePackObject]
-    public record VersionFieldChange([property: Key(0)] string PropertyName, [property: Key(1)] object FromValue, [property: Key(2)] object ToValue);
+    public record VersionFieldChange(
+        [property: Key(0)] string PropertyName,
+        [property: Key(1)] object FromValue,
+        [property: Key(2)] object ToValue);
 
     public static class VersionDiff
     {
@@ -36,38 +40,24 @@ namespace Jube.Data.Query
         public static IReadOnlyList<VersionFieldChange> Compare(object from, object to,
             IReadOnlySet<string> ignoredFields)
         {
-            var changes = new List<VersionFieldChange>();
-
             if (from is null || to is null)
             {
-                return changes;
+                return new List<VersionFieldChange>();
             }
 
-            foreach (var property in from.GetType().GetProperties(PublicInstance))
-            {
-                if (!property.CanRead || !IsSimple(property.PropertyType)
-                                      || ignoredFields.Contains(property.Name))
-                {
-                    continue;
-                }
-
-                var target = to.GetType().GetProperty(property.Name, PublicInstance);
-
-                if (target is null || !target.CanRead || !IsSimple(target.PropertyType))
-                {
-                    continue;
-                }
-
-                var fromValue = property.GetValue(from);
-                var toValue = target.GetValue(to);
-
-                if (!VersionText.Matches(fromValue, toValue))
-                {
-                    changes.Add(new VersionFieldChange(property.Name, fromValue, toValue));
-                }
-            }
-
-            return changes;
+            return
+            [
+                .. from.GetType().GetProperties(PublicInstance)
+                .Where(property => property.CanRead && IsSimple(property.PropertyType)
+                                                    && !ignoredFields.Contains(property.Name))
+                .Select(property =>
+                    (Property: property, Target: to.GetType().GetProperty(property.Name, PublicInstance)))
+                .Where(pair => pair.Target is not null && pair.Target.CanRead && IsSimple(pair.Target.PropertyType))
+                .Select(pair => (pair.Property, FromValue: pair.Property.GetValue(from),
+                    ToValue: pair.Target?.GetValue(to)))
+                .Where(values => !VersionText.Matches(values.FromValue, values.ToValue))
+                .Select(values => new VersionFieldChange(values.Property.Name, values.FromValue, values.ToValue))
+            ];
         }
 
         private static bool IsSimple(Type type)

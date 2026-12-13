@@ -56,7 +56,7 @@ namespace Jube.App.Middlewares
                 && accepts.ContentTypes.Any(c => c.Contains("json", StringComparison.OrdinalIgnoreCase))
                 && (HttpMethods.IsPost(request.Method) || HttpMethods.IsPut(request.Method)
                                                        || HttpMethods.IsPatch(request.Method))
-                && (request.ContentLength is null || request.ContentLength > 0))
+                && request.ContentLength is null or > 0)
             {
                 if (request.ContentLength > inspectedLimit)
                 {
@@ -89,14 +89,8 @@ namespace Jube.App.Middlewares
                 request.Body.Position = 0;
                 var body = memory.GetBuffer().AsSpan(0, (int)memory.Length);
 
-                if (request.ContentLength is null && memory.Length == 0)
-                {
-                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
-
-                    return;
-                }
-
-                if (ContainsNul(body) || HasNonFiniteNumber(body))
+                if (request.ContentLength is null && memory.Length == 0 || ContainsNul(body) ||
+                    HasNonFiniteNumber(body))
                 {
                     context.Response.StatusCode = StatusCodes.Status400BadRequest;
 

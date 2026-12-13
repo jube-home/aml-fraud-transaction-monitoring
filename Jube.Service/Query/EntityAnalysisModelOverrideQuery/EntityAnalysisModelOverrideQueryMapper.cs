@@ -73,19 +73,19 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
         public static List<EntityAnalysisModelOverrideKeyQueryDto> ToDto(
             IEnumerable<global::Jube.Data.Query.Models.EntityAnalysisModelOverrideKeyQueryRow> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
 
         public static List<EntityAnalysisModelOverrideValueQueryDto> ToDto(
             IEnumerable<global::Jube.Data.Query.Models.EntityAnalysisModelOverrideValueQueryRow> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
 
         public static List<EntityAnalysisModelOverrideQueryDto> ToDto(
             IEnumerable<global::Jube.Data.Query.Models.EntityAnalysisModelOverrideQueryRow> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

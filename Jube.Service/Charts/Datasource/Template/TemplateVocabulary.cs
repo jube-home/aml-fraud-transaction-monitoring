@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Template.Models;
 
 namespace Jube.Service.Charts.Datasource.Template
@@ -57,8 +56,8 @@ namespace Jube.Service.Charts.Datasource.Template
             "text", "number", "date", "datetime-local", "email", "tel", "checkbox", "radio"
         };
 
-        private static readonly IReadOnlyDictionary<string, IReadOnlySet<string>> formAttributes =
-            new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal)
+        private static readonly Dictionary<string, IReadOnlySet<string>> formAttributes =
+            new(StringComparer.Ordinal)
             {
                 ["input"] = new HashSet<string>(StringComparer.Ordinal) { "name", "type", "placeholder", "value" },
                 ["select"] = new HashSet<string>(StringComparer.Ordinal) { "name" },

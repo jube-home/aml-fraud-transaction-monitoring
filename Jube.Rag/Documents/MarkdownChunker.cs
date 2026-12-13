@@ -19,18 +19,8 @@ using Jube.Rag.Links;
 
 namespace Jube.Rag.Documents
 {
-    internal static class MarkdownChunker
+    internal static partial class MarkdownChunker
     {
-        private static readonly Regex headingRegex = new(@"^(#{1,4})(?!#)\s+(.*?)\s*#*\s*$", RegexOptions.Compiled);
-
-        private static readonly Regex fenceRegex = new("^(```+|~~~+)", RegexOptions.Compiled);
-
-        private static readonly Regex tableSeparatorCell = new("^:?-{1,}:?$", RegexOptions.Compiled);
-
-        private static readonly Regex boldOnly = new(@"^\*\*(.+)\*\*$", RegexOptions.Compiled);
-
-        private static readonly Regex faqQuestionLine = new(@"^\*{0,2}Q:\s*(?<q>.*?)\*{0,2}\s*$", RegexOptions.Compiled);
-
         private const int MaxSectionChars = 1000;
 
         public static List<DocChunk> Chunk(string relativePath, string text, SourceLinks? links = null,
@@ -129,7 +119,8 @@ namespace Jube.Rag.Documents
                 }
 
                 var ownLines = lines[node.StartLine..ownEnd].ToList();
-                EmitSection(chunks, relativePath, node.ParentBreadcrumb, node.Text, ownLines, links, caveat, node.StartLine + 1,
+                EmitSection(chunks, relativePath, node.ParentBreadcrumb, node.Text, ownLines, links, caveat,
+                    node.StartLine + 1,
                     sectionParentHash, isFaqPage);
             }
 
@@ -168,7 +159,7 @@ namespace Jube.Rag.Documents
                     continue;
                 }
 
-                var fenceMatch = fenceRegex.Match(trimmed);
+                var fenceMatch = FenceRegex().Match(trimmed);
                 if (fenceMatch.Success)
                 {
                     inFence = true;
@@ -176,7 +167,7 @@ namespace Jube.Rag.Documents
                     continue;
                 }
 
-                var headingMatch = headingRegex.Match(line);
+                var headingMatch = HeadingRegex().Match(line);
                 if (!headingMatch.Success)
                 {
                     continue;
@@ -246,7 +237,7 @@ namespace Jube.Rag.Documents
                     continue;
                 }
 
-                var fenceMatch = fenceRegex.Match(trimmed);
+                var fenceMatch = FenceRegex().Match(trimmed);
                 if (fenceMatch.Success)
                 {
                     inFence = true;
@@ -290,7 +281,8 @@ namespace Jube.Rag.Documents
             {
                 foreach (var (header, rows) in pendingTables)
                 {
-                    EmitTableRows(chunks, relativePath, ownBreadcrumb, headingText, links, caveat, header, rows, parentHash);
+                    EmitTableRows(chunks, relativePath, ownBreadcrumb, headingText, links, caveat, header, rows,
+                        parentHash);
                 }
 
                 return;
@@ -315,7 +307,8 @@ namespace Jube.Rag.Documents
 
                 foreach (var (header, rows) in pendingTables)
                 {
-                    EmitTableRows(chunks, relativePath, ownBreadcrumb, headingText, links, caveat, header, rows, sectionHash);
+                    EmitTableRows(chunks, relativePath, ownBreadcrumb, headingText, links, caveat, header, rows,
+                        sectionHash);
                 }
 
                 return;
@@ -329,7 +322,8 @@ namespace Jube.Rag.Documents
 
                 foreach (var (header, rows) in pendingTables)
                 {
-                    EmitTableRows(chunks, relativePath, ownBreadcrumb, headingText, links, caveat, header, rows, sectionHash);
+                    EmitTableRows(chunks, relativePath, ownBreadcrumb, headingText, links, caveat, header, rows,
+                        sectionHash);
                 }
 
                 return;
@@ -362,7 +356,7 @@ namespace Jube.Rag.Documents
             var boundaries = new List<int>();
             for (var i = 0; i < proseOutput.Count; i++)
             {
-                if (faqQuestionLine.IsMatch(proseOutput[i].Trim()))
+                if (FaqQuestionLine().IsMatch(proseOutput[i].Trim()))
                 {
                     boundaries.Add(i);
                 }
@@ -386,7 +380,7 @@ namespace Jube.Rag.Documents
                 var to = i + 1 < boundaries.Count ? boundaries[i + 1] - 1 : proseOutput.Count - 1;
 
                 var entryText = string.Join("\n", proseOutput.GetRange(from, to - from + 1)).Trim('\n', ' ', '\t');
-                var question = faqQuestionLine.Match(proseOutput[from].Trim()).Groups["q"].Value.Trim();
+                var question = FaqQuestionLine().Match(proseOutput[from].Trim()).Groups["q"].Value.Trim();
                 var questionLabel = Truncate(StripInlineMarkdown(question), 60);
                 var partName = $"{headingText} (Q {i + 1} of {boundaries.Count}: {questionLabel})";
 
@@ -434,7 +428,7 @@ namespace Jube.Rag.Documents
                     continue;
                 }
 
-                var fenceMatch = fenceRegex.Match(trimmed);
+                var fenceMatch = FenceRegex().Match(trimmed);
                 if (fenceMatch.Success)
                 {
                     inFence = true;
@@ -546,7 +540,7 @@ namespace Jube.Rag.Documents
 
                 if (populated.Count == 1)
                 {
-                    var boldMatch = boldOnly.Match(populated[0].Value);
+                    var boldMatch = BoldOnly().Match(populated[0].Value);
                     if (boldMatch.Success)
                     {
                         groupLabel = boldMatch.Groups[1].Value.Trim();
@@ -593,7 +587,7 @@ namespace Jube.Rag.Documents
         private static bool IsTableSeparator(string line)
         {
             var cells = SplitRow(line);
-            return cells.Count > 0 && cells.All(c => tableSeparatorCell.IsMatch(c.Trim()));
+            return cells.Count > 0 && cells.All(c => TableSeparatorCell().IsMatch(c.Trim()));
         }
 
         private static List<string> SplitRow(string line)
@@ -609,7 +603,7 @@ namespace Jube.Rag.Documents
                 trimmed = trimmed[..^1];
             }
 
-            return [..Regex.Split(trimmed, @"(?<!\\)\|").Select(c => c.Replace("\\|", "|").Trim())];
+            return [.. CellSeparator().Split(trimmed).Select(c => c.Replace("\\|", "|").Trim())];
         }
 
         private static List<string> PadOrTruncate(List<string> cells, int count)
@@ -692,9 +686,30 @@ namespace Jube.Rag.Documents
         private static string Combine(string parent, string child) =>
             string.IsNullOrEmpty(parent) ? child : $"{parent} > {child}";
 
-        private static string StripInlineMarkdown(string text) => Regex.Replace(text, "[`*_]", "");
+        private static string StripInlineMarkdown(string text) => InlineMarkdownCharacters().Replace(text, "");
 
         private static string Truncate(string text, int max) =>
             text.Length <= max ? text : text[..max].TrimEnd() + "…";
+
+        [GeneratedRegex(@"^(#{1,4})(?!#)\s+(.*?)\s*#*\s*$")]
+        private static partial Regex HeadingRegex();
+
+        [GeneratedRegex("^(```+|~~~+)")]
+        private static partial Regex FenceRegex();
+
+        [GeneratedRegex("^:?-{1,}:?$")]
+        private static partial Regex TableSeparatorCell();
+
+        [GeneratedRegex(@"^\*\*(.+)\*\*$")]
+        private static partial Regex BoldOnly();
+
+        [GeneratedRegex(@"^\*{0,2}Q:\s*(?<q>.*?)\*{0,2}\s*$")]
+        private static partial Regex FaqQuestionLine();
+
+        [GeneratedRegex(@"(?<!\\)\|")]
+        private static partial Regex CellSeparator();
+
+        [GeneratedRegex("[`*_]")]
+        private static partial Regex InlineMarkdownCharacters();
     }
 }

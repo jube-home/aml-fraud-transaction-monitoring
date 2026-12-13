@@ -32,10 +32,14 @@ using SupervisionExceptions = Jube.Service.Exceptions.Query.CaseSupervision;
 
 namespace Jube.Service.Query.CaseBulk
 {
-    public sealed class CaseBulkService(CaseService caseService, CaseSupervisionService supervisionService, ILog log,
+    public sealed class CaseBulkService(
+        CaseService caseService,
+        CaseSupervisionService supervisionService,
+        ILog log,
         IStringLocalizerFactory stringLocalizerFactory)
     {
         public const int MaximumCases = CaseBulkLimits.MaximumCases;
+
         private static readonly int[] permissions =
             [.. CaseService.RequiredPermissions, .. CaseSupervisionService.RequiredPermissions];
 
@@ -59,7 +63,7 @@ namespace Jube.Service.Query.CaseBulk
 
         private static List<int> Distinct(List<int> ids)
         {
-            return ids.Where(i => i > 0).Distinct().ToList();
+            return [.. ids.Where(i => i > 0).Distinct()];
         }
 
         private void EnsureValid(string op, ValidationResult results)
@@ -104,7 +108,8 @@ namespace Jube.Service.Query.CaseBulk
                      "CaseUpdate to close a single case with its own note.")]
         [ServiceOperation("CaseBulkClose", OperationKind.Write, Idempotent = true)]
         public async Task<CaseBulkResultDto> CloseAsync(
-            [Description("The bulk close request: the list of numeric case ids (1 to 500), the numeric CaseCloseReason, and an optional note recorded on every case.")]
+            [Description(
+                "The bulk close request: the list of numeric case ids (1 to 500), the numeric CaseCloseReason, and an optional note recorded on every case.")]
             CaseBulkCloseDto? model,
             CancellationToken token = default)
         {
@@ -194,7 +199,8 @@ namespace Jube.Service.Query.CaseBulk
                      "more. Use CaseSupervisionReassign for a single case.")]
         [ServiceOperation("CaseBulkReassign", OperationKind.Write, Idempotent = true)]
         public async Task<CaseBulkResultDto> ReassignAsync(
-            [Description("The bulk reassignment request: the list of numeric case ids and the user name of the analyst who takes them.")]
+            [Description(
+                "The bulk reassignment request: the list of numeric case ids and the user name of the analyst who takes them.")]
             CaseBulkReassignDto? model,
             CancellationToken token = default)
         {

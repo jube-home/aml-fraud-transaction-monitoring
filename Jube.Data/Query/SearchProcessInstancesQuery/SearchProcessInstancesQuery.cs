@@ -57,21 +57,18 @@ namespace Jube.Data.Query.SearchProcessInstancesQuery
             {
                 More = rows.Count > filter.Limit,
                 Rows = [.. rows.Take(filter.Limit)],
-                Total = await filtered.CountAsync(token).ConfigureAwait(false)
+                Total = await filtered.CountAsync(token).ConfigureAwait(false),
+                ByState = await unstated.GroupBy(g => g.StateId)
+                    .Select(s => new SearchProcessInstancesQueryStateDto { StateId = s.Key, Count = s.Count() })
+                    .ToListAsync(token).ConfigureAwait(false),
+                ByDefinition = await filtered.GroupBy(g => g.DefinitionKey)
+                    .Select(s => new SearchProcessInstancesQueryFacetDto { Name = s.Key, Count = s.Count() })
+                    .ToListAsync(token).ConfigureAwait(false),
+                ByStep = await filtered.Where(w => w.CurrentStepName != null)
+                    .GroupBy(g => g.CurrentStepName)
+                    .Select(s => new SearchProcessInstancesQueryFacetDto { Name = s.Key, Count = s.Count() })
+                    .ToListAsync(token).ConfigureAwait(false)
             };
-
-            result.ByState = await unstated.GroupBy(g => g.StateId)
-                .Select(s => new SearchProcessInstancesQueryStateDto { StateId = s.Key, Count = s.Count() })
-                .ToListAsync(token).ConfigureAwait(false);
-
-            result.ByDefinition = await filtered.GroupBy(g => g.DefinitionKey)
-                .Select(s => new SearchProcessInstancesQueryFacetDto { Name = s.Key, Count = s.Count() })
-                .ToListAsync(token).ConfigureAwait(false);
-
-            result.ByStep = await filtered.Where(w => w.CurrentStepName != null)
-                .GroupBy(g => g.CurrentStepName)
-                .Select(s => new SearchProcessInstancesQueryFacetDto { Name = s.Key, Count = s.Count() })
-                .ToListAsync(token).ConfigureAwait(false);
 
             return result;
         }
@@ -84,14 +81,12 @@ namespace Jube.Data.Query.SearchProcessInstancesQuery
             var filtered = dbContext.ProcessInstance
                 .Where(w => w.TenantRegistryId == tenantRegistryId && visible.Contains(w.DefinitionVersionId));
 
-            if (running == true)
+            filtered = running switch
             {
-                filtered = filtered.Where(w => w.StateId == RunningState);
-            }
-            else if (running == false)
-            {
-                filtered = filtered.Where(w => w.StateId != RunningState);
-            }
+                true => filtered.Where(w => w.StateId == RunningState),
+                false => filtered.Where(w => w.StateId != RunningState),
+                _ => filtered
+            };
 
             var hidden = ProcessCaseScope.HiddenBusinessKeys(dbContext, tenantRegistryId, userName);
 
@@ -138,22 +133,22 @@ namespace Jube.Data.Query.SearchProcessInstancesQuery
                     var kind = filter.WaitingOn == SearchProcessInstancesWaitingOn.Role ? 1 : 2;
 
                     filtered = filtered.Where(w => w.StateId == RunningState && w.WaitingOnKindId == kind
-                                                                              && w.WaitingOnName == name);
+                                                                             && w.WaitingOnName == name);
 
                     break;
                 case SearchProcessInstancesWaitingOn.Me:
                     var me = userName;
 
                     var role = await (from u in dbContext.UserRegistry
-                                      join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                                      where u.Name == me && r.TenantRegistryId == tenantRegistryId
-                                                         && (r.Deleted == 0 || r.Deleted == null)
-                                      select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
+                        join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                        where u.Name == me && r.TenantRegistryId == tenantRegistryId
+                                           && (r.Deleted == 0 || r.Deleted == null)
+                        select r.Name).FirstOrDefaultAsync(token).ConfigureAwait(false);
 
                     filtered = filtered.Where(w => w.StateId == RunningState
                                                    && ((w.WaitingOnKindId == 2 && w.WaitingOnName == me)
                                                        || (w.WaitingOnKindId == 1 && role != null
-                                                                                   && w.WaitingOnName == role)));
+                                                           && w.WaitingOnName == role)));
 
                     break;
                 case SearchProcessInstancesWaitingOn.Any:
@@ -164,6 +159,9 @@ namespace Jube.Data.Query.SearchProcessInstancesQuery
                 case SearchProcessInstancesWaitingOn.None:
                     filtered = filtered.Where(w => w.WaitingOnKindId == null || w.WaitingOnKindId == 5);
 
+                    break;
+                case SearchProcessInstancesWaitingOn.Unfiltered:
+                default:
                     break;
             }
 

@@ -49,13 +49,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var observed = new List<double>(train.Length);
 
-                foreach (var row in train)
-                {
-                    if (double.IsFinite(row[j]))
-                    {
-                        observed.Add(row[j]);
-                    }
-                }
+                observed.AddRange(train.Select(row => row[j]).Where(double.IsFinite));
 
                 missing[j] = train.Length - observed.Count;
 
@@ -75,13 +69,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 deviations[j] = Math.Sqrt(variance);
 
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (observed[0] == observed[^1])
                 {
                     constants.Add(j);
                 }
             }
 
-            return new FeatureTransform(fill, means, deviations, standardise, missing, constants.ToArray());
+            return new FeatureTransform(fill, means, deviations, standardise, missing, [.. constants]);
         }
 
         public double[] ApplyRow(double[] row)

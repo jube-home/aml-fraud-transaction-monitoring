@@ -98,10 +98,12 @@ namespace Jube.Service.AskJoobyMemory
                     includeReflections, conversationId, token)
                 .ConfigureAwait(false);
 
-            return rows.Select(row =>
+            return
+            [
+                .. rows.Select(row =>
                     new MemoryEntry(row.Id, MapScope(row.ScopeId), row.CreatedUser, row.Content, row.Score,
                         row.StatusId, row.ExpiresAt, row.CreatedDate, MapKind(row.KindId)))
-                .ToList();
+            ];
         }
 
         private static byte MapScope(string scope)
@@ -115,7 +117,7 @@ namespace Jube.Service.AskJoobyMemory
         {
             return Enum.IsDefined(typeof(AskJoobyMemoryScope), scopeId)
                 ? ((AskJoobyMemoryScope)scopeId).ToString()
-                : AskJoobyMemoryScope.User.ToString();
+                : nameof(AskJoobyMemoryScope.User);
         }
 
         private static byte MapKind(string kind)
@@ -129,7 +131,7 @@ namespace Jube.Service.AskJoobyMemory
         {
             return Enum.IsDefined(typeof(AskJoobyMemoryKind), kindId)
                 ? ((AskJoobyMemoryKind)kindId).ToString()
-                : AskJoobyMemoryKind.Fact.ToString();
+                : nameof(AskJoobyMemoryKind.Fact);
         }
 
         private static AskJoobyGuardPhase? MapPhase(string? phase)

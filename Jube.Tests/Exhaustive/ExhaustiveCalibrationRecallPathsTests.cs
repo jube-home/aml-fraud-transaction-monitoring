@@ -95,9 +95,11 @@ namespace Jube.Test.Exhaustive
             entityModel.Snapshot.ExhaustiveModels.Add(model);
             manager.Context.EntityAnalysisModels.ActiveEntityAnalysisModels.TryAdd(1, entityModel);
 
-            var context = new BackgroundContext();
-            context.Services.Log = new TestLog();
-            context.Tasks.EntityAnalysisModelManager = manager;
+            var context = new BackgroundContext
+            {
+                Services = { Log = new TestLog() },
+                Tasks = { EntityAnalysisModelManager = manager }
+            };
 
             return context;
         }
@@ -180,7 +182,8 @@ namespace Jube.Test.Exhaustive
             BitConverter.DoubleToInt64Bits(RecallContext(model).RecallExhaustive(model.Guid, body)).Should()
                 .Be(BitConverter.DoubleToInt64Bits(raw));
 
-            BitConverter.DoubleToInt64Bits((await StageAsync(model, x))!.Value).Should().Be(BitConverter.DoubleToInt64Bits(raw));
+            BitConverter.DoubleToInt64Bits((await StageAsync(model, x))!.Value).Should()
+                .Be(BitConverter.DoubleToInt64Bits(raw));
 
             BitConverter.DoubleToInt64Bits(ExhaustiveExtensions.Score(model.TopologyNetwork,
                 model.NetworkVariablesInOrder, body)).Should().Be(BitConverter.DoubleToInt64Bits(raw));

@@ -25,7 +25,6 @@ namespace Jube.Test.Convention
     [Trait("Category", "Convention")]
     public sealed class PlatformHoldCoverageConventionTests
     {
-        private const string GateCall = "PlatformHoldGate.";
         private const string BackgroundJobLoopSource = "Jube.BackgroundJobs/BackgroundJobLoop.cs";
         private const string LoopCall = "BackgroundJobLoop.RunAsync(";
 
@@ -33,7 +32,9 @@ namespace Jube.Test.Convention
             @"[tT]askCoordinator\.RunAsync\(|[bB]ackgroundJobs\.Register\(|Task\.Run\(|Task\.Factory\.StartNew\(|new Timer\(|PeriodicTimer|\.ContinueWith\(|Received \+=",
             RegexOptions.Compiled);
 
-        private static readonly Regex gateWait = new(@"PlatformHoldGate\.Wait(?:Within)?(?:Run)?Async\(",
+        private static readonly Regex gateReference = new(@"PlatformHoldGate\s*\.", RegexOptions.Compiled);
+
+        private static readonly Regex gateWait = new(@"PlatformHoldGate\s*\.\s*Wait(?:Within)?(?:Run)?Async\(",
             RegexOptions.Compiled);
 
         private static readonly Regex noToken = new(@"^(?:CancellationToken\.None|default(?:\(CancellationToken\))?)$",
@@ -53,89 +54,131 @@ namespace Jube.Test.Convention
             new(StringComparer.Ordinal)
             {
                 ["Jube.RespMessageQueue/RespMessageQueueConnection.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The heartbeat must keep beating while held or a parked consumer's batch is taken from it; it writes only the process's own expiring key, and the sweep that moves ids is skipped while the host's SweepSuspended function says held."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The heartbeat must keep beating while held or a parked consumer's batch is taken from it; it writes only the process's own expiring key, and the sweep that moves ids is skipped while the host's SweepSuspended function says held."),
                 ["Jube.Service/AskJoobyRoutingWarmup/RoutingExemplarWarmupJobs.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A one-shot start-up job that warms an in-memory routing index and touches no store."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A one-shot start-up job that warms an in-memory routing index and touches no store."),
                 ["Jube.App/Code/ClientAssetCompressor.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A one-shot start-up job that compresses files already in memory and touches no store."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A one-shot start-up job that compresses files already in memory and touches no store."),
                 ["Jube.Service/EnvironmentSettingRefresh/DynamicEnvironmentRefreshService.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Must keep running while held: the migration sets the new connection string through it."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Must keep running while held: the migration sets the new connection string through it."),
                 ["Jube.App/Code/RespConnectionStringChangeReaction.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Must run while held: the migration sets the new RESP connection string mid-hold and the reconnect is what moves the platform to the new server."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Must run while held: the migration sets the new RESP connection string mid-hold and the reconnect is what moves the platform to the new server."),
                 ["Jube.App/Code/SvirfdStartup.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A one-shot start-up job that starts the IP intelligence index and touches no store."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A one-shot start-up job that starts the IP intelligence index and touches no store."),
                 ["Jube.App/Middlewares/HybridAuthorisationHandler.cs"] =
-                    new(PlatformHoldCoverageKind.RequestScoped, "A CPU offload awaited inside a request, which the platform hold middleware already turns away."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.RequestScoped,
+                        "A CPU offload awaited inside a request, which the platform hold middleware already turns away."),
                 ["Jube.Cache/CacheService.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Builds the repositories during boot, after the boot wait and before the monitor starts; the store work it starts in CachePayloadRepository waits. ReconnectAsync moves the connection while held on purpose and touches no application data."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Builds the repositories during boot, after the boot wait and before the monitor starts; the store work it starts in CachePayloadRepository waits. ReconnectAsync moves the connection while held on purpose and touches no application data."),
                 ["Jube.Cache/Orchestrator/RespOrchestrator.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The RESP high availability control loop must keep running while held because a primary that dies during a hold must still be replaced, and it touches no application data; the writer of its Postgres rows waits at the gate."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The RESP high availability control loop must keep running while held because a primary that dies during a hold must still be replaced, and it touches no application data; the writer of its Postgres rows waits at the gate."),
                 ["Jube.Cache/Orchestrator/Topology/RespAdminConnection.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The continuation only observes the fault of an abandoned command. The connection belongs to the RESP high availability control loop, which must keep running while held because a primary that dies during a hold must still be replaced, and it touches no application data."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The continuation only observes the fault of an abandoned command. The connection belongs to the RESP high availability control loop, which must keep running while held because a primary that dies during a hold must still be replaced, and it touches no application data."),
                 ["Jube.Cache/Resp/CacheActivationWatcherPublishSubscribe.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The activation watcher listener reads a RESP subscription and writes only to memory."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The activation watcher listener reads a RESP subscription and writes only to memory."),
                 ["Jube.Cache/Resp/CacheCallbackPublishSubscribe.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The callback publish and subscribe listeners and the timeout sweeper work in memory."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The callback publish and subscribe listeners and the timeout sweeper work in memory."),
                 ["Jube.CLI/RespOrchestrator/RespOrchestratorPublishLoop.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A separate command line failover harness outside the platform process; it publishes only to its own test channel and must keep measuring through whatever the server is doing."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A separate command line failover harness outside the platform process; it publishes only to its own test channel and must keep measuring through whatever the server is doing."),
                 ["Jube.CLI/RespOrchestrator/RespOrchestratorWriterLoop.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A separate command line failover harness outside the platform process; it writes only expiring test keys of its own and must keep measuring through whatever the server is doing."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A separate command line failover harness outside the platform process; it writes only expiring test keys of its own and must keep measuring through whatever the server is doing."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/AmqpTaskStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to AmqpInboundConsumer, which cancels its consumer on a hold and consumes again on release, and whose stop does not wait for handlers parked at the gate."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to AmqpInboundConsumer, which cancels its consumer on a hold and consumes again on release, and whose stop does not wait for handlers parked at the gate."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/AsyncHttpContextCorrelationStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/InboundQueueTaskStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to InboundQueueConsumer.RunAsync, which waits before every claim."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to InboundQueueConsumer.RunAsync, which waits before every claim."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/NotificationsViaConcurrentQueueStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/ProcessesViaConcurrentQueueStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/WebhooksViaConcurrentQueueStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/CaseCreationTaskStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/HoldLegStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/BackgroundTasks/TaskStarters/TaggingStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/EntityAnalysisModelManager/BackgroundTasks/TaskStarters/ArchiverTaskStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/EntityAnalysisModelManager/BackgroundTasks/TaskStarters/PersistToActivationWatcherPollingTaskStarter.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Delegates to RespMessageQueueRelay.RunAsync, which waits before every dequeue."),
                 ["Jube.Engine/Engine.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Only launches tasks; each starter it launches carries its own wait."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Only launches tasks; each starter it launches carries its own wait."),
                 ["Jube.Engine/Observability/RespHighAvailability/RespOrchestratorSettingsSource.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Reads settings held in memory and resolves etcd host names for the RESP high availability control loop, which must keep running while held; it touches no store."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Reads settings held in memory and resolves etcd host names for the RESP high availability control loop, which must keep running while held; it touches no store."),
                 ["Jube.Engine/EntityAnalysisModelInvoke/ImplicitAsync/ImplicitAsyncInvocationTracker.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Observes tasks already in flight and touches no store; the invocation it tracks waits at the gate itself."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Observes tasks already in flight and touches no store; the invocation it tracks waits at the gate itself."),
                 ["Jube.Engine/EntityAnalysisModelInvoke/Response/ResponseScriptRunner.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "Runs a user script off the caller thread inside an invocation that has already passed the gate."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "Runs a user script off the caller thread inside an invocation that has already passed the gate."),
                 ["Jube.Engine/EntityAnalysisModelInvoke/Simulation/InlineScriptRunner.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "Runs a user script off the caller thread inside an invocation that has already passed the gate."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "Runs a user script off the caller thread inside an invocation that has already passed the gate."),
                 ["Jube.Engine/EntityAnalysisModelManager/EntityAnalysisModelManager.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Only launches tasks; each starter it launches carries its own wait."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Only launches tasks; each starter it launches carries its own wait."),
                 ["Jube.Engine/Exhaustive/Stages/AnomalyDetectionStage.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "A CPU offload awaited inside a training run that waits at its own gate."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "A CPU offload awaited inside a training run that waits at its own gate."),
                 ["Jube.Monitoring/Program.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A separate process that cannot use the in-process gate; it reads the live PlatformHold row itself through PlatformHoldProbe at the top of every interval and skips its writes while held."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A separate process that cannot use the in-process gate; it reads the live PlatformHold row itself through PlatformHoldProbe at the top of every interval and skips its writes while held."),
                 ["Jube.Parser/Compiler/RuleSandbox.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "Compiles and runs a rule off the caller thread and touches no store."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "Compiles and runs a rule off the caller thread and touches no store."),
                 ["Jube.Rag/Embedding/RagEmbeddingClient.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "A client of the embedding engine with no store of its own; the RAG corpus sync that calls it waits at the gate before every slice it sends."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "A client of the embedding engine with no store of its own; the RAG corpus sync that calls it waits at the gate before every slice it sends."),
                 ["Jube.Rag/Embedding/RagEmbeddingDelayTimeProvider.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "The timer a test hands the embedding client so that its Polly waits run on an injected delay; it touches no store and is never created in production."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "The timer a test hands the embedding client so that its Polly waits run on an injected delay; it touches no store and is never created in production."),
                 ["Jube.Service/Query/RagCorpusSync/RagCorpusSyncRun.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "Reports the progress of the run that owns it, to the log and to its own RagHash row; the run itself waits at the gate before every batch of the sync."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "Reports the progress of the run that owns it, to the log and to its own RagHash row; the run itself waits at the gate before every batch of the sync."),
                 ["Jube.Service/Agent/AdvancedAnalyticsTools/DistributionsAndHistograms/FitScoring.cs"] =
-                    new(PlatformHoldCoverageKind.RequestScoped, "A CPU offload awaited inside an agent tool call, which the platform hold middleware already turns away."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.RequestScoped,
+                        "A CPU offload awaited inside an agent tool call, which the platform hold middleware already turns away."),
                 ["Jube.Service/AskJoobyConversation/Pdf/AskJoobyPdfExtractionGate.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "A bounded CPU offload that reads an attachment already in memory and touches no store."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "A bounded CPU offload that reads an attachment already in memory and touches no store."),
                 ["Jube.Svirfd/Library/SvirfdClient.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The vendored IP intelligence client keeps its in memory index and its own cache directory current from the feed; it touches neither Postgres nor RESP."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The vendored IP intelligence client keeps its in memory index and its own cache directory current from the feed; it touches neither Postgres nor RESP."),
                 ["Jube.TaskCancellation/TaskCoordinator.cs"] =
-                    new(PlatformHoldCoverageKind.Exempt, "The coordinator itself: it runs tasks that carry their own waits and must keep supervising them while held."),
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.Exempt,
+                        "The coordinator itself: it runs tasks that carry their own waits and must keep supervising them while held."),
                 ["Jube.TaskCancellation/TaskHelper/TaskHelper.cs"] =
-                    new(PlatformHoldCoverageKind.InMemoryOnly, "Measures a task the caller has already started; it starts no store work of its own.")
+                    new PlatformHoldCoverageEntry(PlatformHoldCoverageKind.InMemoryOnly,
+                        "Measures a task the caller has already started; it starts no store work of its own.")
             };
 
         private static string Root => PenTestPaths.RepositoryRoot;
@@ -225,15 +268,18 @@ namespace Jube.Test.Convention
         {
             var launched = LaunchedFiles(sources);
 
-            return [.. sources.Where(w => backgroundWork.IsMatch(w.Value) || launched.Contains(w.Key))
-                .Select(s => s.Key)
-                .Order(StringComparer.Ordinal)];
+            return
+            [
+                .. sources.Where(w => backgroundWork.IsMatch(w.Value) || launched.Contains(w.Key))
+                    .Select(s => s.Key)
+                    .Order(StringComparer.Ordinal)
+            ];
         }
 
         private static bool CoveredByTheJobLoop(IReadOnlyDictionary<string, string> sources, string path)
         {
             return sources[path].Contains(LoopCall, StringComparison.Ordinal)
-                   && sources[BackgroundJobLoopSource].Contains(GateCall, StringComparison.Ordinal);
+                   && gateReference.IsMatch(sources[BackgroundJobLoopSource]);
         }
 
         [Fact]
@@ -242,7 +288,7 @@ namespace Jube.Test.Convention
             var sources = Sources();
 
             var unclassified = BackgroundWorkFiles(sources)
-                .Where(path => !sources[path].Contains(GateCall, StringComparison.Ordinal))
+                .Where(path => !gateReference.IsMatch(sources[path]))
                 .Where(path => !CoveredByTheJobLoop(sources, path))
                 .Where(path => !classification.ContainsKey(path))
                 .ToList();
@@ -262,7 +308,7 @@ namespace Jube.Test.Convention
             var stale = classification.Keys
                 .Where(path => !sources.ContainsKey(path)
                                || !matching.Contains(path)
-                               || sources[path].Contains(GateCall, StringComparison.Ordinal)
+                               || gateReference.IsMatch(sources[path])
                                || CoveredByTheJobLoop(sources, path))
                 .ToList();
 
@@ -329,7 +375,8 @@ namespace Jube.Test.Convention
 
             Regex.Count(text, @"PlatformHoldStreamGuard\.EndsTheStream\(")
                 .Should().BeGreaterThanOrEqualTo(2);
-            text.IndexOf("PlatformHoldStreamGuard.EndsTheStream(", text.IndexOf("while (!cancellationTokenSource", StringComparison.Ordinal),
+            text.IndexOf("PlatformHoldStreamGuard.EndsTheStream(",
+                text.IndexOf("while (!cancellationTokenSource", StringComparison.Ordinal),
                 StringComparison.Ordinal).Should().BeGreaterThan(0);
         }
 
@@ -348,7 +395,8 @@ namespace Jube.Test.Convention
         [InlineData("PlatformHoldGate.WaitWithinRunAsync(\"x\", default(CancellationToken))", true)]
         [InlineData("var token = CancellationToken.None; await PlatformHoldGate.WaitAsync(\"x\", token)", true)]
         [InlineData("CancellationToken token = default; await PlatformHoldGate.WaitAsync(\"x\", token)", true)]
-        [InlineData("await PlatformHoldGate.WaitAsync(\"x\", context.Services.TaskCoordinator.CancellationToken)", false)]
+        [InlineData("await PlatformHoldGate.WaitAsync(\"x\", context.Services.TaskCoordinator.CancellationToken)",
+            false)]
         [InlineData("var token = stoppingToken; await PlatformHoldGate.WaitAsync(\"x\", token)", false)]
         [InlineData("await PlatformHoldGate.WaitAsync(Name(\"a\", 1), token)", false)]
         public void TheTokenCheckSeesThroughAnAliasOfNone(string text, bool expected)
@@ -453,7 +501,8 @@ namespace Jube.Test.Convention
         [InlineData("Jube.Engine/AdvancedAnalytics/Training/AdvancedAnalyticsTrainingWorker.cs")]
         [InlineData("Jube.Data/Repository/EntityAnalysisModelBacktestInstanceRepository.cs")]
         [InlineData("Jube.Data/Repository/CaseKeyJournalTagJobRepository.cs")]
-        [InlineData("Jube.Data/Query/GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery/GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery.cs")]
+        [InlineData(
+            "Jube.Data/Query/GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery/GetNextEntityAnalysisModelsReprocessingRuleInstanceQuery.cs")]
         public void EveryStaleSweepTreatsARowAsNotStaleUntilOneWindowAfterTheRelease(string path)
         {
             Sources()[path].Should().Contain("PlatformHoldStale.");

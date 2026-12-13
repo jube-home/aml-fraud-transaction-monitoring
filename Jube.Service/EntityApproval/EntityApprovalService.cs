@@ -690,7 +690,7 @@ namespace Jube.Service.EntityApproval
                     .ConfigureAwait(false);
 
                 pending.AddRange(group.Where(subject => EntityApprovalResolver.IsPending(
-                    rows.Where(r => r.EntityId == subject.EntityId).ToList(), subject.Version)));
+                    [.. rows.Where(r => r.EntityId == subject.EntityId)], subject.Version)));
             }
 
             return pending;
@@ -789,6 +789,7 @@ namespace Jube.Service.EntityApproval
 
         private static EntityApprovalKind ValueKindOf(EntityApprovalKind parentKind)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             return parentKind switch
             {
                 EntityApprovalKind.EntityAnalysisModelList => EntityApprovalKind.EntityAnalysisModelListValue,

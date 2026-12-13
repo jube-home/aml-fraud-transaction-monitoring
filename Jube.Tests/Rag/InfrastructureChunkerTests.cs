@@ -26,13 +26,13 @@ namespace Jube.Test.Rag
     [Trait("Category", "Unit")]
     public sealed class InfrastructureChunkerTests
     {
-        private static readonly SourceLinks Jube = new(
+        private static readonly SourceLinks jube = new(
             "https://github.com/jube-home/aml-fraud-transaction-monitoring/blob/master",
             "https://jube-home.github.io/aml-fraud-transaction-monitoring",
             "docs");
 
         private static List<RenderedChunk> Chunk(string path, string text, bool referenceCluster = true) =>
-            InfrastructureChunker.Chunk(path, text, Jube, referenceCluster);
+            InfrastructureChunker.Chunk(path, text, jube, referenceCluster);
 
         private static string BigCompose(int services)
         {

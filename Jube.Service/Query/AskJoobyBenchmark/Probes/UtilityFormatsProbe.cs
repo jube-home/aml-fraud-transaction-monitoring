@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Prompts;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
@@ -28,34 +27,34 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 
         protected override async Task<ProbeResult> ExecuteAsync(ProbeContext context, CancellationToken token)
         {
-            var title = await AskAsync(context, UtilityPrompts.Title("Why was the payment from account 4471 held overnight?"), token)
+            var title = await AskAsync(context,
+                    UtilityPrompts.Title("Why was the payment from account 4471 held overnight?"), token)
                 .ConfigureAwait(false);
 
-            var titleLine = (title ?? string.Empty).Trim();
+            var titleLine = title.Trim();
             var titleOk = titleLine.Length > 0 && !titleLine.Contains('\n') && titleLine.Split(' ',
                 StringSplitOptions.RemoveEmptyEntries).Length <= 6 && !titleLine.Contains('"');
 
             var suggestions = await AskAsync(context,
-                UtilityPrompts.Suggestions("The rule fired because the amount was above the daily limit. You can raise the limit in the rule settings."),
+                UtilityPrompts.Suggestions(
+                    "The rule fired because the amount was above the daily limit. You can raise the limit in the rule settings."),
                 token).ConfigureAwait(false);
 
-            var lines = (suggestions ?? string.Empty)
+            var lines = suggestions
                 .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(3).ToArray();
             var suggestionsOk = lines.All(a => !a.StartsWith('-') && !a.StartsWith('*') && !char.IsDigit(a[0]));
 
             var options = string.Join("\n", candidates.Select(s => $"- {s}: {Describe(s)}"));
             var router = await AskAsync(context,
-                UtilityPrompts.Router(options, string.Empty, string.Empty, "Open the case for the held payment"), token)
+                    UtilityPrompts.Router(options, string.Empty, string.Empty, "Open the case for the held payment"),
+                    token)
                 .ConfigureAwait(false);
 
             var routerOk = candidates.Contains(router.Trim().Trim('.', '"').ToLowerInvariant());
 
-            if (!routerOk)
-            {
-                return Of(AskJoobyProbeOutcome.Failed);
-            }
-
-            return Of(titleOk && suggestionsOk ? AskJoobyProbeOutcome.Passed : AskJoobyProbeOutcome.Warning);
+            return !routerOk
+                ? Of(AskJoobyProbeOutcome.Failed)
+                : Of(titleOk && suggestionsOk ? AskJoobyProbeOutcome.Passed : AskJoobyProbeOutcome.Warning);
         }
 
         private static string Describe(string name)

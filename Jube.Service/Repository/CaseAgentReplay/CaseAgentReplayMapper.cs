@@ -122,15 +122,18 @@ namespace Jube.Service.Repository.CaseAgentReplay
                 AwaitingAudit = awaitingAudit,
                 Recommendations = replay.StatusId != (short)CaseAgentReplayStatus.Completed
                     ? []
-                    : ReplayRecommendation.Compute(metrics, thresholds, awaitingAudit, disagreed.Count(r =>
-                            r.DispositionId == (short)CaseAgentReplayDisposition.AgentRight))
-                        .Select(r => new CaseAgentReplayRecommendationDto
-                        {
-                            RecommendationId = (int)r.Recommendation,
-                            Cases = r.Cases,
-                            Value = r.Value,
-                            Threshold = r.Threshold
-                        }).ToList()
+                    :
+                    [
+                        .. ReplayRecommendation.Compute(metrics, thresholds, awaitingAudit, disagreed.Count(r =>
+                                r.DispositionId == (short)CaseAgentReplayDisposition.AgentRight))
+                            .Select(r => new CaseAgentReplayRecommendationDto
+                            {
+                                RecommendationId = (int)r.Recommendation,
+                                Cases = r.Cases,
+                                Value = r.Value,
+                                Threshold = r.Threshold
+                            })
+                    ]
             };
         }
     }

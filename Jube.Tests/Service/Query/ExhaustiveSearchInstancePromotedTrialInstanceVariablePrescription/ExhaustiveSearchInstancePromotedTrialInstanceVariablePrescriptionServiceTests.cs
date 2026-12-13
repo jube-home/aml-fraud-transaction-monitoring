@@ -337,7 +337,7 @@ namespace Jube.Test.Service.Query.ExhaustiveSearchInstancePromotedTrialInstanceV
 
             var result = await service.GetAsync(promotedId);
 
-            result.Select(r => r.Name).Should().BeEquivalentTo([kept, nullRemoved]);
+            result.Select(r => r.Name).Should().BeEquivalentTo(kept, nullRemoved);
         }
 
         [Fact]

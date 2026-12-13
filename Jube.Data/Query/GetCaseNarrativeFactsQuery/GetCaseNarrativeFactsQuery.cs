@@ -71,7 +71,7 @@ namespace Jube.Data.Query.GetCaseNarrativeFactsQuery
                        """;
 
             var rows = await dbContext.QueryToListAsync<GetCaseNarrativeFactsQueryDto>(sql, token,
-                parameters.ToArray()).ConfigureAwait(false);
+                [.. parameters]).ConfigureAwait(false);
 
             return rows.First();
         }

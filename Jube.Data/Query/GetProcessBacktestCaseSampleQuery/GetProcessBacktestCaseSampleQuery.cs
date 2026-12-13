@@ -27,27 +27,29 @@ namespace Jube.Data.Query.GetProcessBacktestCaseSampleQuery
         public const int MaximumSample = 500;
 
         public async Task<List<ProcessBacktestCaseRow>> ExecuteAsync(Guid roleRegistryGuid, Guid? caseWorkflowGuid,
-            Guid? caseWorkflowStatusGuid, DateTime? fromDate, DateTime? toDate, int limit, CancellationToken token = default)
+            Guid? caseWorkflowStatusGuid, DateTime? fromDate, DateTime? toDate, int limit,
+            CancellationToken token = default)
         {
             var take = Math.Clamp(limit, 1, MaximumSample);
 
             var rows = await (from c in dbContext.Case
-                              join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                              from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                              where (w.Deleted == 0 || w.Deleted == null)
-                                    && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                    && (caseWorkflowGuid == null || c.CaseWorkflowGuid == caseWorkflowGuid)
-                                    && (caseWorkflowStatusGuid == null || c.CaseWorkflowStatusGuid == caseWorkflowStatusGuid)
-                                    && (fromDate == null || c.CreatedDate >= fromDate)
-                                    && (toDate == null || c.CreatedDate <= toDate)
-                                    && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
-                                                                           && r.RoleRegistryGuid == roleRegistryGuid
-                                                                           && (r.Deleted == 0 || r.Deleted == null))
-                                    && dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == c.CaseWorkflowStatusGuid
-                                                                                 && r.RoleRegistryGuid == roleRegistryGuid
-                                                                                 && (r.Deleted == 0 || r.Deleted == null))
-                              orderby c.CreatedDate descending, c.Id descending
-                              select new { c.Id, c.CaseKeyValue, WorkflowId = w.Id, c.CaseWorkflowStatusGuid, c.CreatedDate })
+                    join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
+                    where (w.Deleted == 0 || w.Deleted == null)
+                          && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                          && (caseWorkflowGuid == null || c.CaseWorkflowGuid == caseWorkflowGuid)
+                          && (caseWorkflowStatusGuid == null || c.CaseWorkflowStatusGuid == caseWorkflowStatusGuid)
+                          && (fromDate == null || c.CreatedDate >= fromDate)
+                          && (toDate == null || c.CreatedDate <= toDate)
+                          && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
+                                                                 && r.RoleRegistryGuid == roleRegistryGuid
+                                                                 && (r.Deleted == 0 || r.Deleted == null))
+                          && dbContext.CaseWorkflowStatusRole.Any(r =>
+                              r.CaseWorkflowStatusGuid == c.CaseWorkflowStatusGuid
+                              && r.RoleRegistryGuid == roleRegistryGuid
+                              && (r.Deleted == 0 || r.Deleted == null))
+                    orderby c.CreatedDate descending, c.Id descending
+                    select new { c.Id, c.CaseKeyValue, WorkflowId = w.Id, c.CaseWorkflowStatusGuid, c.CreatedDate })
                 .Take(take)
                 .ToListAsync(token)
                 .ConfigureAwait(false);
@@ -63,14 +65,16 @@ namespace Jube.Data.Query.GetProcessBacktestCaseSampleQuery
                 .GroupBy(s => s.Guid)
                 .ToDictionary(g => g.Key, g => g.Last());
 
-            return rows.Select(r =>
+            return
+            [
+                .. rows.Select(r =>
                 {
                     var status = statuses.GetValueOrDefault(r.CaseWorkflowStatusGuid);
 
                     return new ProcessBacktestCaseRow(r.Id, r.CaseKeyValue, r.WorkflowId, r.CaseWorkflowStatusGuid,
                         status?.Name ?? string.Empty, status?.Priority, r.CreatedDate);
                 })
-                .ToList();
+            ];
         }
     }
 }

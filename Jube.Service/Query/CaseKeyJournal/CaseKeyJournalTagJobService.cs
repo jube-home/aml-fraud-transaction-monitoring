@@ -105,7 +105,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             return new CaseKeyJournalTagJobService(dbContext, userName, resolvedTenantRegistryId.Value,
                 permissionValidation, log, auditLog, serviceChangeBus, strings, search,
-                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
+                dynamicEnvironment.AppSettings("ReportConnectionString") ?? dbContext.ConnectionString ??
+                dynamicEnvironment.AppSettings("ConnectionString")
                 ?? throw new InvalidOperationException("No report or primary connection string is available."));
         }
 
@@ -192,7 +193,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                         "TagChangeRequired");
                 }
 
-                if (add.Count > CaseKeyJournalTagService.MaximumTags || remove.Count > CaseKeyJournalTagService.MaximumTags)
+                if (add.Count > CaseKeyJournalTagService.MaximumTags ||
+                    remove.Count > CaseKeyJournalTagService.MaximumTags)
                 {
                     throw Invalid("Tag", CaseKeyJournalResources.TagLimitInvalid, "TagLimitInvalid");
                 }
@@ -262,7 +264,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                      "progress, not failed. Read-only.")]
         [ServiceOperation("CaseKeyJournalTagJobGet", OperationKind.Read, Idempotent = true)]
         public async Task<CaseKeyJournalTagJobDto> GetAsync(
-            [Description("Guid of the job, as returned when it was started.")] Guid guid,
+            [Description("Guid of the job, as returned when it was started.")]
+            Guid guid,
             [Description("How many seconds to wait for the job to finish before answering; 0, the default, answers " +
                          "at once. At most 150.")]
             int waitSeconds = 0,
@@ -306,7 +309,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                      "one in progress can be found again. Read-only.")]
         [ServiceOperation("CaseKeyJournalTagJobList", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseKeyJournalTagJobDto>> ListAsync(
-            [Description("Guid of the Case Workflow.")] Guid caseWorkflowGuid, CancellationToken token = default)
+            [Description("Guid of the Case Workflow.")]
+            Guid caseWorkflowGuid, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseKeyJournal", "TagJobList", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -318,7 +322,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 await ResolveModelAsync(caseWorkflowGuid, token).ConfigureAwait(false);
 
                 var repository = new CaseKeyJournalTagJobRepository(dbContext);
-                var jobs = await repository.GetByRequestedUserCaseWorkflowGuidOrderByIdDescAsync(userName, caseWorkflowGuid, ListLength, token)
+                var jobs = await repository
+                    .GetByRequestedUserCaseWorkflowGuidOrderByIdDescAsync(userName, caseWorkflowGuid, ListLength, token)
                     .ConfigureAwait(false);
                 var result = new List<CaseKeyJournalTagJobDto>();
 
@@ -396,7 +401,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                      "stored on those archived transactions.")]
         [ServiceOperation("CaseKeyJournalTagJobUndo", OperationKind.Write, Idempotent = false)]
         public async Task<CaseKeyJournalTagJobDto> UndoAsync(
-            [Description("Guid of the finished job to undo.")] Guid guid, CancellationToken token = default)
+            [Description("Guid of the finished job to undo.")]
+            Guid guid, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseKeyJournal", "TagJobUndo", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -505,7 +511,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 ResponseElevation = filter.ResponseElevation,
                 MergeJson = filter.Merge.Count == 0
                     ? null
-                    : JsonConvert.SerializeObject(filter.Merge.Select(lane => new { key = lane.Key, value = lane.Value })),
+                    : JsonConvert.SerializeObject(
+                        filter.Merge.Select(lane => new { key = lane.Key, value = lane.Value })),
                 FilterJson = filter.Filter?.Text,
                 CreatedDate = DateTime.UtcNow
             };
@@ -560,12 +567,9 @@ namespace Jube.Service.Query.CaseKeyJournal
         {
             var cleaned = (names ?? []).Select(name => name?.Trim() ?? string.Empty).ToList();
 
-            if (cleaned.Any(name => name.Length is 0 or > 256))
-            {
-                throw Invalid("Tag", CaseKeyJournalResources.TagNameInvalid, "TagNameInvalid");
-            }
-
-            return [.. cleaned.Distinct(StringComparer.Ordinal)];
+            return cleaned.Any(name => name.Length is 0 or > 256)
+                ? throw Invalid("Tag", CaseKeyJournalResources.TagNameInvalid, "TagNameInvalid")
+                : [.. cleaned.Distinct(StringComparer.Ordinal)];
         }
 
         private async Task<int> ResolveModelAsync(Guid caseWorkflowGuid, CancellationToken token)

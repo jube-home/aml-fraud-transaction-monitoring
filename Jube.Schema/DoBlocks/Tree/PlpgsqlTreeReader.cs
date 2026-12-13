@@ -189,6 +189,7 @@ namespace Jube.Schema.DoBlocks.Tree
 
             private static void Collect(JsonElement element, List<string> found)
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (element.ValueKind)
                 {
                     case JsonValueKind.Array:

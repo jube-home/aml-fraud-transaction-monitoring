@@ -198,10 +198,10 @@ namespace Jube.Test.AdvancedAnalytics.Repository
             var second = await NewVersionAsync(TenantA, model.Id, "{\"v\":2}");
 
             await Models(TenantA).SetActiveVersionAsync(model.Id, second.Id);
-            (await ActiveVersionAsync(TenantA, model.Id))!.ModelJson.Should().Be("{\"v\":2}");
+            (await ActiveVersionAsync(TenantA, model.Id)).ModelJson.Should().Be("{\"v\":2}");
 
             await Models(TenantA).SetActiveVersionAsync(model.Id, first.Id);
-            (await ActiveVersionAsync(TenantA, model.Id))!.ModelJson.Should().Be("{\"v\":1}");
+            (await ActiveVersionAsync(TenantA, model.Id)).ModelJson.Should().Be("{\"v\":1}");
             (await ActiveVersionAsync(TenantB, model.Id)).Should().BeNull();
         }
 

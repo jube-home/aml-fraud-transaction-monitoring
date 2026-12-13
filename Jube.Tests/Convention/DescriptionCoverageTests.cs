@@ -22,6 +22,7 @@ namespace Jube.Test.Convention
     [Trait("Category", "Unit")]
     public sealed class DescriptionCoverageTests
     {
+        // ReSharper disable once CollectionNeverUpdated.Local
         private static readonly HashSet<string> notYetCovered = new(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, string> notConfigurableEntries = new(StringComparer.Ordinal)

@@ -19,11 +19,12 @@ using System.Text.RegularExpressions;
 
 namespace Jube.Service.DynamicSql
 {
-    public static class SqlValidationLedger
+    public static partial class SqlValidationLedger
     {
         private static readonly TimeSpan lifetime = TimeSpan.FromHours(6);
-        private static readonly Regex whitespace = new(@"\s+", RegexOptions.Compiled);
-        private static readonly ConcurrentDictionary<string, SqlValidationLedgerEntry> scopes = new(StringComparer.Ordinal);
+
+        private static readonly ConcurrentDictionary<string, SqlValidationLedgerEntry> scopes =
+            new(StringComparer.Ordinal);
 
         public static void Record(string scope, string sql)
         {
@@ -55,7 +56,7 @@ namespace Jube.Service.DynamicSql
 
         public static string Fingerprint(string sql)
         {
-            var normalised = whitespace.Replace(sql.Trim().TrimEnd(';'), " ");
+            var normalised = Whitespace().Replace(sql.Trim().TrimEnd(';'), " ");
 
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalised)));
         }
@@ -69,5 +70,8 @@ namespace Jube.Service.DynamicSql
                 scopes.TryRemove(stale, out _);
             }
         }
+
+        [GeneratedRegex(@"\s+")]
+        private static partial Regex Whitespace();
     }
 }

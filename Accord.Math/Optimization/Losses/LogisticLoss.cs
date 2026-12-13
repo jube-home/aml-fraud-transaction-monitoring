@@ -172,12 +172,7 @@ namespace Accord.Math.Optimization.Losses
         /// </returns>
         public double Loss(bool expected, double actual)
         {
-            if (expected)
-            {
-                return Special.Log1p(System.Math.Exp(-actual));
-            }
-
-            return Special.Log1p(System.Math.Exp(actual));
+            return expected ? Special.Log1p(System.Math.Exp(-actual)) : Special.Log1p(System.Math.Exp(actual));
         }
 
         /// <summary>

@@ -27,7 +27,7 @@ using Xunit;
 namespace Jube.Test.Service.Query.FormModel
 {
     [Trait("Category", "Unit")]
-    public sealed class FormModelRelationTests
+    public sealed partial class FormModelRelationTests
     {
         private static readonly FormModelRegistry registry =
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
@@ -45,19 +45,19 @@ namespace Jube.Test.Service.Query.FormModel
 
         public static IEnumerable<object[]> Approved()
         {
-            return Models().Where(model => model.Approval != null).OrderBy(model => model.Area)
+            return Models().Where(model => model.Approval != null).OrderBy(model => model.Area, StringComparer.Ordinal)
                 .Select(model => new object[] { model.Area });
         }
 
         public static IEnumerable<object[]> WithRoles()
         {
-            return Models().Where(model => model.Roles != null).OrderBy(model => model.Area)
+            return Models().Where(model => model.Roles != null).OrderBy(model => model.Area, StringComparer.Ordinal)
                 .Select(model => new object[] { model.Area });
         }
 
         public static IEnumerable<object[]> WithValues()
         {
-            return Models().Where(model => model.Values != null).OrderBy(model => model.Area)
+            return Models().Where(model => model.Values != null).OrderBy(model => model.Area, StringComparer.Ordinal)
                 .Select(model => new object[] { model.Area });
         }
 
@@ -245,7 +245,7 @@ namespace Jube.Test.Service.Query.FormModel
         {
             var unmarked = EndpointCatalogue.Instance.Routes
                 .Where(route => route.Method == "GET")
-                .Select(route => Regex.Match(route.Pattern, @"^/api/(\w+)Role/By(\w+)Guid/\{guid:guid\}$"))
+                .Select(route => RoleRoute().Match(route.Pattern))
                 .Where(match => match.Success && match.Groups[1].Value == match.Groups[2].Value)
                 .Select(match => match.Groups[1].Value)
                 .Where(area => !registry.TryGet(area, out var model) || model?.Roles == null)
@@ -323,5 +323,8 @@ namespace Jube.Test.Service.Query.FormModel
             missing.Should().BeEmpty($"{area} values need these routes");
             values.Fields.Should().NotBeEmpty();
         }
+
+        [GeneratedRegex(@"^/api/(\w+)Role/By(\w+)Guid/\{guid:guid\}$")]
+        private static partial Regex RoleRoute();
     }
 }

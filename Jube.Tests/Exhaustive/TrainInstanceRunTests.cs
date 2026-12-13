@@ -216,6 +216,7 @@ namespace Jube.Test.Exhaustive
             var data = await db.GetTable<ExhaustiveSearchInstanceData>()
                 .Where(w => w.ExhaustiveSearchInstanceId == instance.Id).ToListAsync();
             data.Should().NotBeEmpty();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             data.Count(d => d.Dependent == 1).Should().Be(data.Count(d => d.Dependent == 0));
             data.Should().OnlyContain(d => d.Independent.Length == 26);
 
@@ -439,6 +440,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(50);
             }
 
@@ -478,6 +480,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(50);
             }
 
@@ -500,12 +503,9 @@ namespace Jube.Test.Exhaustive
             {
                 polls++;
 
-                if (polls == 1)
-                {
-                    throw new InvalidOperationException("boom");
-                }
-
-                return Task.FromResult<GetNextExhaustiveSearchInstanceQueryDto>(null!);
+                return polls == 1
+                    ? throw new InvalidOperationException("boom")
+                    : Task.FromResult<GetNextExhaustiveSearchInstanceQueryDto>(null!);
             };
 
             using var cts = new CancellationTokenSource();
@@ -515,6 +515,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(20);
             }
 
@@ -562,7 +563,8 @@ namespace Jube.Test.Exhaustive
             }
 
             completed.Should().BeFalse();
-            (await ReloadAsync(instance.Id)).StatusId.Should().Be(19, "a run over its time limit is recorded as stopped");
+            (await ReloadAsync(instance.Id)).StatusId.Should()
+                .Be(19, "a run over its time limit is recorded as stopped");
 
             var sample = job.Sample();
             sample.Failures.Should().Be(1);
@@ -580,10 +582,13 @@ namespace Jube.Test.Exhaustive
             await using var db = fx.GetDbContext();
 
             // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = async () => await training.RunOneInstanceWithinLimitAsync(instance, db, null!, cts.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
-            (await ReloadAsync(instance.Id)).StatusId.Should().Be(0, "a shutdown is not a time limit and leaves the status alone");
+            (await ReloadAsync(instance.Id)).StatusId.Should()
+                .Be(0, "a shutdown is not a time limit and leaves the status alone");
         }
 
         [Fact]
@@ -594,13 +599,23 @@ namespace Jube.Test.Exhaustive
             training.maxRunOverride = TimeSpan.Zero;
             await using var db = fx.GetDbContext();
 
-            (await training.RunOneInstanceWithinLimitAsync(instance, db, null!, CancellationToken.None)).Should().BeFalse();
+            (await training.RunOneInstanceWithinLimitAsync(instance, db, null!, CancellationToken.None)).Should()
+                .BeFalse();
             (await ReloadAsync(instance.Id)).StatusId.Should().Be(19);
         }
 
         [Fact]
         public void MaxRunDefaultsToSixHoursAndZeroDisablesTheLimit()
         {
+            For(null).Should().Be(TimeSpan.FromMinutes(360),
+                "six hours, the stuck threshold registered for the training job");
+            For("5").Should().Be(TimeSpan.FromMinutes(5));
+            For("0").Should().Be(TimeSpan.Zero, "0 disables the limit");
+            For("abc").Should().Be(TimeSpan.FromMinutes(360), "a bad value falls back to the default");
+            For("-3").Should().Be(TimeSpan.FromMinutes(360));
+
+            return;
+
             TimeSpan For(string? value)
             {
                 var values = new Dictionary<string, string> { ["ConnectionString"] = ConnectionString };
@@ -613,12 +628,6 @@ namespace Jube.Test.Exhaustive
                 return new Training(LogManager.GetLogger(typeof(TrainInstanceRunTests)),
                     TestDynamicEnvironment.Create(values), new JsonSerializationHelper()).MaxRun();
             }
-
-            For(null).Should().Be(TimeSpan.FromMinutes(360), "six hours, the stuck threshold registered for the training job");
-            For("5").Should().Be(TimeSpan.FromMinutes(5));
-            For("0").Should().Be(TimeSpan.Zero, "0 disables the limit");
-            For("abc").Should().Be(TimeSpan.FromMinutes(360), "a bad value falls back to the default");
-            For("-3").Should().Be(TimeSpan.FromMinutes(360));
         }
 
         [Fact]
@@ -642,6 +651,7 @@ namespace Jube.Test.Exhaustive
 
             while (polls < 3 && DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(50);
             }
 

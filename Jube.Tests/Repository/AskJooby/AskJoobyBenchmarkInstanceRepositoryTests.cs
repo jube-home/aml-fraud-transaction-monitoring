@@ -54,12 +54,15 @@ namespace Jube.Test.Repository.AskJooby
             await dbContext.AskJoobyModelProfile.Where(w => w.Id == profileId).DeleteAsync();
         }
 
-        private async Task ClearInstancesAsync(Jube.Data.Context.DbContext dbContext)
+        private async Task ClearInstancesAsync(Data.Context.DbContext dbContext)
         {
-            var ids = dbContext.AskJoobyBenchmarkInstance.Where(w => w.AskJoobyModelProfileId == profileId).Select(s => s.Id);
+            var ids = dbContext.AskJoobyBenchmarkInstance.Where(w => w.AskJoobyModelProfileId == profileId)
+                .Select(s => s.Id);
 
-            await dbContext.AskJoobyBenchmarkProbeResult.Where(w => ids.Contains(w.AskJoobyBenchmarkInstanceId)).DeleteAsync();
-            await dbContext.AskJoobyBenchmarkAskResult.Where(w => ids.Contains(w.AskJoobyBenchmarkInstanceId)).DeleteAsync();
+            await dbContext.AskJoobyBenchmarkProbeResult.Where(w => ids.Contains(w.AskJoobyBenchmarkInstanceId))
+                .DeleteAsync();
+            await dbContext.AskJoobyBenchmarkAskResult.Where(w => ids.Contains(w.AskJoobyBenchmarkInstanceId))
+                .DeleteAsync();
             await dbContext.AskJoobyBenchmarkInstance.Where(w => w.AskJoobyModelProfileId == profileId).DeleteAsync();
         }
 

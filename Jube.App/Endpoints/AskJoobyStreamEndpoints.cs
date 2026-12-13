@@ -270,7 +270,8 @@ namespace Jube.App.Endpoints
             var hasInferenceBackend = AskJoobyConversationServiceFactory.Flag(dynamicEnvironment, "EnableAskJooby");
 
             await WriteStreamAsync(httpContext, log, user,
-                stringLocalizerFactory.Create(typeof(AskJoobyConversationResources))[AskJoobyConversationResources.StreamFailed].Value,
+                stringLocalizerFactory.Create(typeof(AskJoobyConversationResources))[
+                    AskJoobyConversationResources.StreamFailed].Value,
                 service.StartConversationAsync(id, request.PageContext, hasInferenceBackend, token), token);
         }
 
@@ -310,7 +311,8 @@ namespace Jube.App.Endpoints
             }
 
             await WriteStreamAsync(httpContext, log, user,
-                stringLocalizerFactory.Create(typeof(AskJoobyConversationResources))[AskJoobyConversationResources.StreamFailed].Value,
+                stringLocalizerFactory.Create(typeof(AskJoobyConversationResources))[
+                    AskJoobyConversationResources.StreamFailed].Value,
                 service.SendMessageAsync(id, request.Text ?? string.Empty, request.PageContext,
                     [.. request.AttachmentFileIds ?? []], request.ResumeFromRunId, token: token), token);
         }
@@ -450,7 +452,8 @@ namespace Jube.App.Endpoints
             }
         }
 
-        private static async Task WriteStreamAsync(HttpContext httpContext, ILog log, string user, string failureMessage,
+        private static async Task WriteStreamAsync(HttpContext httpContext, ILog log, string user,
+            string failureMessage,
             IAsyncEnumerable<AskJoobyStreamItemDto> items, CancellationToken token)
         {
             await using var enumerator = items.GetAsyncEnumerator(token);
@@ -514,6 +517,7 @@ namespace Jube.App.Endpoints
                     JsonSerializer.Serialize(new
                     {
                         errors = invalid.Result.Errors.Select(error => new { errorMessage = error.ErrorMessage })
+                            .ToArray()
                     }, JsonSerializerOptions.Web), CancellationToken.None);
 
                 return;

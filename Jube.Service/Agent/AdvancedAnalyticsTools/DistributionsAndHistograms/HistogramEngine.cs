@@ -55,86 +55,94 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         public static double InterquartileRange(double[] values)
         {
-            var q = Quantiles(values, new[] { 0.25, 0.75 });
+            var q = Quantiles(values, [0.25, 0.75]);
 
             return q[1] - q[0];
         }
 
         public static int BinsForRule(double[] values, BinningRule rule, List<string> notes, out double width)
         {
-            var n = values.Length;
-            var min = values.Min();
-            var max = values.Max();
-            var range = max - min;
-            width = 0;
-
-            if (range <= 0 || n < 2)
+            while (true)
             {
-                width = 1;
+                var n = values.Length;
+                var min = values.Min();
+                var max = values.Max();
+                var range = max - min;
+                width = 0;
 
-                return 1;
+                if (range <= 0 || n < 2)
+                {
+                    width = 1;
+
+                    return 1;
+                }
+
+                double count;
+
+                switch (rule)
+                {
+                    case BinningRule.Sturges:
+                        count = Math.Ceiling(Math.Log2(n) + 1);
+                        break;
+                    case BinningRule.Rice:
+                        count = Math.Ceiling(2.0 * Math.Cbrt(n));
+                        break;
+                    case BinningRule.SquareRoot:
+                        count = Math.Ceiling(Math.Sqrt(n));
+                        break;
+                    case BinningRule.Doane:
+                        var skew = n > 2 ? values.Skewness(false) : 0.0;
+                        var sigma = Math.Sqrt(6.0 * (n - 2) / ((n + 1.0) * (n + 3.0)));
+
+                        count = n > 2 && sigma > 0
+                            ? Math.Ceiling(1 + Math.Log2(n) + Math.Log2(1 + Math.Abs(skew) / sigma))
+                            : Math.Ceiling(Math.Log2(n) + 1);
+
+                        break;
+                    case BinningRule.Scott:
+                        var sd = values.StandardDeviation();
+                        var scottWidth = 3.49 * sd / Math.Cbrt(n);
+
+                        if (scottWidth <= 0)
+                        {
+                            notes.Add("Scott rule needs a nonzero standard deviation; fell back to Sturges.");
+
+                            rule = BinningRule.Sturges;
+
+                            continue;
+                        }
+
+                        count = Math.Ceiling(range / scottWidth);
+                        break;
+                    case BinningRule.FreedmanDiaconis:
+                    default:
+                        var iqr = InterquartileRange(values);
+                        var fdWidth = 2.0 * iqr / Math.Cbrt(n);
+
+                        if (fdWidth <= 0)
+                        {
+                            notes.Add("Freedman-Diaconis needs a nonzero interquartile range; fell back to Sturges.");
+
+                            rule = BinningRule.Sturges;
+
+                            continue;
+                        }
+
+                        count = Math.Ceiling(range / fdWidth);
+                        break;
+                }
+
+                var bins = (int)Math.Min(Math.Max(count, 1), MaximumBins);
+
+                if (count > MaximumBins)
+                {
+                    notes.Add($"The rule asked for {count} bins; limited to {MaximumBins}.");
+                }
+
+                width = range / bins;
+
+                return bins;
             }
-
-            double count;
-
-            switch (rule)
-            {
-                case BinningRule.Sturges:
-                    count = Math.Ceiling(Math.Log2(n) + 1);
-                    break;
-                case BinningRule.Rice:
-                    count = Math.Ceiling(2.0 * Math.Cbrt(n));
-                    break;
-                case BinningRule.SquareRoot:
-                    count = Math.Ceiling(Math.Sqrt(n));
-                    break;
-                case BinningRule.Doane:
-                    var skew = n > 2 ? values.Skewness(false) : 0.0;
-                    var sigma = Math.Sqrt(6.0 * (n - 2) / ((n + 1.0) * (n + 3.0)));
-
-                    count = n > 2 && sigma > 0
-                        ? Math.Ceiling(1 + Math.Log2(n) + Math.Log2(1 + Math.Abs(skew) / sigma))
-                        : Math.Ceiling(Math.Log2(n) + 1);
-
-                    break;
-                case BinningRule.Scott:
-                    var sd = values.StandardDeviation();
-                    var scottWidth = 3.49 * sd / Math.Cbrt(n);
-
-                    if (scottWidth <= 0)
-                    {
-                        notes.Add("Scott rule needs a nonzero standard deviation; fell back to Sturges.");
-
-                        return BinsForRule(values, BinningRule.Sturges, notes, out width);
-                    }
-
-                    count = Math.Ceiling(range / scottWidth);
-                    break;
-                default:
-                    var iqr = InterquartileRange(values);
-                    var fdWidth = 2.0 * iqr / Math.Cbrt(n);
-
-                    if (fdWidth <= 0)
-                    {
-                        notes.Add("Freedman-Diaconis needs a nonzero interquartile range; fell back to Sturges.");
-
-                        return BinsForRule(values, BinningRule.Sturges, notes, out width);
-                    }
-
-                    count = Math.Ceiling(range / fdWidth);
-                    break;
-            }
-
-            var bins = (int)Math.Min(Math.Max(count, 1), MaximumBins);
-
-            if (count > MaximumBins)
-            {
-                notes.Add($"The rule asked for {count} bins; limited to {MaximumBins}.");
-            }
-
-            width = range / bins;
-
-            return bins;
         }
 
         public static HistogramResult FixedBins(double[] values, int binCount, HistogramScale scale, bool cumulative,
@@ -147,7 +155,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 notes.Add("Every value is identical, so a single bin of width 1 centred on the value was used.");
 
-                return Build(values, new[] { min - 0.5, min + 0.5 }, new[] { values.Length }, 0, scale, cumulative,
+                return Build(values, [min - 0.5, min + 0.5], [values.Length], 0, scale, cumulative,
                     method,
                     notes);
             }
@@ -171,7 +179,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 notes.Add(
                     "Every value is identical, so a single bin of the requested width centred on the value was used.");
 
-                return Build(values, new[] { min - binWidth / 2, min + binWidth / 2 }, new[] { values.Length }, 0,
+                return Build(values, [min - binWidth / 2, min + binWidth / 2], [values.Length], 0,
                     scale,
                     cumulative, method, notes);
             }
@@ -182,7 +190,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"binWidth {binWidth} would create {bins} bins over the range {min} to {max}; use a larger binWidth (at most {MaximumBins} bins).",
-                    "binWidth");
+                    nameof(binWidth));
             }
 
             var histogram = new Histogram();
@@ -257,35 +265,42 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 };
             }
 
-            if (cumulative)
+            if (!cumulative)
             {
-                var running = 0.0;
-
-                for (var i = 0; i < bins; i++)
-                {
-                    var step = scale == HistogramScale.Density ? density[i] * widths[i] : display[i];
-                    running += step;
-                    display[i] = running;
-                }
+                return Result();
             }
 
-            return new HistogramResult(
-                values.Length,
-                bins,
-                method,
-                scale.ToString(),
-                cumulative,
-                edges,
-                centers,
-                widths,
-                counts,
-                relative,
-                density,
-                display,
-                outside,
-                values.Min(),
-                values.Max(),
-                notes.ToArray());
+            var running = 0.0;
+
+            for (var i = 0; i < bins; i++)
+            {
+                var step = scale == HistogramScale.Density ? density[i] * widths[i] : display[i];
+                running += step;
+                display[i] = running;
+            }
+
+            return Result();
+
+            HistogramResult Result()
+            {
+                return new HistogramResult(
+                    values.Length,
+                    bins,
+                    method,
+                    scale.ToString(),
+                    cumulative,
+                    edges,
+                    centers,
+                    widths,
+                    counts,
+                    relative,
+                    density,
+                    display,
+                    outside,
+                    values.Min(),
+                    values.Max(),
+                    [.. notes]);
+            }
         }
     }
 }

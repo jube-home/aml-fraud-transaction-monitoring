@@ -23,10 +23,8 @@ using Microsoft.CodeAnalysis;
 
 namespace Jube.Rag.Code
 {
-    internal sealed class CodeChunkWalker(string relativePath, SourceLinks? links = null) : CSharpSyntaxWalker
+    internal sealed partial class CodeChunkWalker(string relativePath, SourceLinks? links = null) : CSharpSyntaxWalker
     {
-        private static readonly Regex whitespace = new(@"\s+", RegexOptions.Compiled);
-
         private readonly string? sourceUrl = (links ?? SourceLinks.None).ForCode(relativePath);
 
         private readonly List<string> namespaceParts = [];
@@ -145,7 +143,7 @@ namespace Jube.Rag.Code
 
             var lineSpan = node.GetLocation().GetLineSpan();
             CreateChunk(
-                string.Join(".", namespaceParts), [..typeStack], "Type", node.Identifier.ValueText, signature,
+                string.Join(".", namespaceParts), [.. typeStack], "Type", node.Identifier.ValueText, signature,
                 node.AttributeLists, node.Modifiers.ToString(), DocCommentFormatter.Extract(node.GetLeadingTrivia()),
                 body.ToString(), lineSpan.StartLinePosition.Line + 1, lineSpan.EndLinePosition.Line + 1, parentHash);
         }
@@ -290,7 +288,7 @@ namespace Jube.Rag.Code
             var parentHash = typeHashStack.Count > 0 ? typeHashStack[^1] : fileHash;
 
             var memberHash = CreateChunk(
-                string.Join(".", namespaceParts), [..typeStack], kind, name, signature,
+                string.Join(".", namespaceParts), [.. typeStack], kind, name, signature,
                 attributeLists, modifiers, DocCommentFormatter.Extract(node.GetLeadingTrivia()),
                 ExtractSource(node), lineSpan.StartLinePosition.Line + 1, lineSpan.EndLinePosition.Line + 1,
                 parentHash);
@@ -314,7 +312,7 @@ namespace Jube.Rag.Code
                 var name = $"{memberName} (block {ordinal} of {blocks.Count}: {block.Label})";
 
                 var hash = CreateChunk(
-                    string.Join(".", namespaceParts), [..typeStack], "MemberBlock", name, memberSignature,
+                    string.Join(".", namespaceParts), [.. typeStack], "MemberBlock", name, memberSignature,
                     attributeLists: [], memberModifiers, xmlDoc: null, ExtractSpan(block.First, block.Last),
                     block.First.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
                     block.Last.GetLocation().GetLineSpan().EndLinePosition.Line + 1,
@@ -483,7 +481,7 @@ namespace Jube.Rag.Code
         private static string ExplicitPrefix(ExplicitInterfaceSpecifierSyntax? specifier) =>
             specifier is null ? "" : specifier.Name + ".";
 
-        private static string Normalize(string text) => whitespace.Replace(text, " ").Trim();
+        private static string Normalize(string text) => Whitespace().Replace(text, " ").Trim();
 
         private static string ExtractSource(SyntaxNode node) => TrimBlankLines(node.ToFullString());
 
@@ -506,5 +504,8 @@ namespace Jube.Rag.Code
 
             return string.Join("\n", lines);
         }
+
+        [GeneratedRegex(@"\s+")]
+        private static partial Regex Whitespace();
     }
 }

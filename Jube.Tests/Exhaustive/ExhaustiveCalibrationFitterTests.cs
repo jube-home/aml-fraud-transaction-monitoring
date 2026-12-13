@@ -28,13 +28,6 @@ namespace Jube.Test.Exhaustive
         {
             var state = seed;
 
-            double Next()
-            {
-                state = unchecked(1664525u * state + 1013904223u);
-
-                return state / 4294967296.0;
-            }
-
             var scores = new double[n];
             var labels = new double[n];
 
@@ -49,6 +42,13 @@ namespace Jube.Test.Exhaustive
             }
 
             return (scores, labels);
+
+            double Next()
+            {
+                state = unchecked(1664525u * state + 1013904223u);
+
+                return state / 4294967296.0;
+            }
         }
 
         private static Outcome FitReference(IActivationFunction function,
@@ -398,6 +398,7 @@ namespace Jube.Test.Exhaustive
 
             for (var i = 0; i < vy.Length; i++)
             {
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (vy[i] == 1 && ++seen > 19)
                 {
                     vy[i] = 0;
@@ -421,6 +422,7 @@ namespace Jube.Test.Exhaustive
 
             for (var i = 0; i < vy.Length; i++)
             {
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (vy[i] == 1 && ++seen > 30)
                 {
                     vy[i] = 0;

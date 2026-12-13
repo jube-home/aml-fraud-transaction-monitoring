@@ -39,7 +39,7 @@ namespace Jube.ResilientHttp
         {
             var code = (int)status;
 
-            return code >= 500 || code is 408 or 429;
+            return code is >= 500 or 408 or 429;
         }
     }
 }

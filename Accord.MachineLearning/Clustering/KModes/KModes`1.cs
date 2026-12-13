@@ -86,13 +86,10 @@ namespace Accord.MachineLearning
         {
             if (k <= 0)
             {
-                throw new ArgumentOutOfRangeException("k");
+                throw new ArgumentOutOfRangeException(nameof(k));
             }
 
-            if (distance == null)
-            {
-                throw new ArgumentNullException("distance");
-            }
+            ArgumentNullException.ThrowIfNull(distance);
 
             // Create the object-oriented structure to hold
             //  information about the k-modes' clusters.
@@ -183,10 +180,7 @@ namespace Accord.MachineLearning
         public KModesClusterCollection<T> Learn(T[][] x, double[] weights = null)
         {
             // Initial argument checking
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length < K)
             {
@@ -226,7 +220,7 @@ namespace Accord.MachineLearning
                 //  cluster member counters'
                 for (var i = 0; i < k; i++)
                 {
-                    clusters[i] = new ConcurrentBag<T[]>();
+                    clusters[i] = [];
                 }
 
                 // First we will accumulate the data points

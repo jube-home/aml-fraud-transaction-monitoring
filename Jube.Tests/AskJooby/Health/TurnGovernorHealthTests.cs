@@ -250,7 +250,7 @@ namespace Jube.Test.AskJooby.Health
         public void ThePeakIsTheWorstGradeSeenEvenAfterTheTurnRecovers()
         {
             var ledger = new TurnActivityLedger();
-            var governor = Governor(new TurnGovernorOptions(Drift: new DriftOptions(DriftMode.Observe)), ledger);
+            var governor = Governor(new TurnGovernorOptions(Drift: new DriftOptions()), ledger);
 
             for (var i = 0; i < 4; i++)
             {

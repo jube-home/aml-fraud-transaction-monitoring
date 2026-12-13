@@ -78,11 +78,9 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 entries.Add(new CoefficientEntry(names[j], weights[j]) { StandardError = errors?[j] });
             }
 
-            for (var k = 0; k < indicators.Length; k++)
-            {
-                entries.Add(new CoefficientEntry(names[indicators[k]] + " is missing", weights[inputCount + k])
-                    { StandardError = errors?[inputCount + k] });
-            }
+            entries.AddRange(Enumerable.Range(0, indicators.Length).Select(k =>
+                new CoefficientEntry(names[indicators[k]] + " is missing", weights[inputCount + k])
+                    { StandardError = errors?[inputCount + k] }));
 
             if (entries.Count == 0)
             {

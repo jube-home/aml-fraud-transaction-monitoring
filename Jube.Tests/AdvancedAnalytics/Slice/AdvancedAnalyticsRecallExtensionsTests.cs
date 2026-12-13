@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Jube.Engine.AdvancedAnalytics.Extensions;
 using Jube.Engine.AdvancedAnalytics.Models;
@@ -24,16 +25,9 @@ namespace Jube.Test.AdvancedAnalytics.Slice
     [Trait("Category", "Unit")]
     public sealed class AdvancedAnalyticsRecallExtensionsTests
     {
-        private static IReadOnlyList<AdvancedAnalyticsModelVariable> Variables(params string[] names)
+        private static List<AdvancedAnalyticsModelVariable> Variables(params string[] names)
         {
-            var list = new List<AdvancedAnalyticsModelVariable>();
-
-            foreach (var name in names)
-            {
-                list.Add(new AdvancedAnalyticsModelVariable { Name = name, ProcessingTypeId = 1 });
-            }
-
-            return list;
+            return [.. names.Select(name => new AdvancedAnalyticsModelVariable { Name = name, ProcessingTypeId = 1 })];
         }
 
         private static AdvancedAnalyticsModel Model(params string[] names)

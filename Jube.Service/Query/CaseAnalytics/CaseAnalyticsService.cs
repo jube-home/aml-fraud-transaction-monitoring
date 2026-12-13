@@ -67,7 +67,8 @@ namespace Jube.Service.Query.CaseAnalytics
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
                                      ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
-                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
+                                     ?? throw new InvalidOperationException(
+                                         "No report or primary connection string is available.");
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -247,7 +248,7 @@ namespace Jube.Service.Query.CaseAnalytics
         }
 
         private static CaseAnalyticsHeadlineDto Headline(IReadOnlyCollection<CaseFact> facts,
-            IReadOnlyCollection<CaseFact> cohort, IReadOnlyCollection<CaseFact> closedInPeriod,
+            List<CaseFact> cohort, List<CaseFact> closedInPeriod,
             CycleTimeReport cycle, SlaReport sla)
         {
             var open = facts.Where(f => !f.Closed).ToList();

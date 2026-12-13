@@ -57,9 +57,10 @@ namespace Jube.Test.Process
                 .Contain([(int)ProcessMapKind.Model, (int)ProcessMapKind.Workflow, (int)ProcessMapKind.Process]);
             map.Nodes.Should().Contain(n => n.KindId == (int)ProcessMapKind.Process && n.Name == ProcessKey);
             map.Hosts.Should().Contain(h => h.HostKindId == (int)ProcessMapKind.Workflow && h.ProcessKey == ProcessKey
-                                            && h.Starts == "Decides closing the case" && h.Enabled);
+                && h.Starts == "Decides closing the case" && h.Enabled);
             map.Edges.Should().Contain(e => e.To == $"process:{ProcessKey}");
-            map.Nodes.Should().Contain(n => n.KindId == (int)ProcessMapKind.Status, "every status is shown whether or not it has a process");
+            map.Nodes.Should().Contain(n => n.KindId == (int)ProcessMapKind.Status,
+                "every status is shown whether or not it has a process");
         }
 
         [Fact]
@@ -80,6 +81,7 @@ namespace Jube.Test.Process
             await using (var dbContext = Fixture.GetDbContext())
             {
                 var version = await dbContext.ProcessDefinitionVersion
+                    // ReSharper disable once AccessToDisposedClosure
                     .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                      && d.TenantRegistryId == world.Tenant))
                     .Select(s => s.Id).FirstAsync();
@@ -103,8 +105,8 @@ namespace Jube.Test.Process
             var states = await service.CaseStatesAsync([world.CaseId, world.CaseId + 1000],
                 new HashSet<int> { world.CaseId + 1000 });
 
-            states.Single(s => s.CaseId == world.CaseId).Should().Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(
-                s => s.Running == 1 && !s.WaitingOnMe);
+            states.Single(s => s.CaseId == world.CaseId).Should()
+                .Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(s => s.Running == 1 && !s.WaitingOnMe);
             states.Single(s => s.CaseId == world.CaseId + 1000).Should()
                 .Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(s => s.Running == 0 && s.WaitingOnMe);
         }
@@ -115,7 +117,7 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Administrator)).CaseStatesAsync(
-                Enumerable.Range(1, 201).ToList(), new HashSet<int>()))).Should().BeOfType<DtoValidationException>();
+                [.. Enumerable.Range(1, 201)], new HashSet<int>()))).Should().BeOfType<DtoValidationException>();
 
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).GetAsync(null)))
                 .Should().BeOfType<ForbiddenException>();

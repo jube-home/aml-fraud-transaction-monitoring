@@ -240,7 +240,7 @@ namespace Jube.Test.ModelDiagrams
                     var group = i % 3 + 1;
 
                     return Enumerable.Range(0, names.Length)
-                        .Select(f => f == 2 ? group == 3 ? 2 : 1 : f == 3 ? 4 : group)
+                        .Select(f => f switch { 2 => group == 3 ? 2 : 1, 3 => 4, _ => group })
                         .Select(v => random.NextDouble() < 0.85 ? v : random.Next(1, 5)).Select(v => (double)v)
                         .ToArray();
                 })

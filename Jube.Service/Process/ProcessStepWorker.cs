@@ -59,7 +59,7 @@ namespace Jube.Service.Process
             }
 
             var tasks = await source.FetchAndLockAsync(
-                new ExternalTaskFetchRequest(options.WorkerId, options.BatchSize, options.LongPoll, topics), token)
+                    new ExternalTaskFetchRequest(options.WorkerId, options.BatchSize, options.LongPoll, topics), token)
                 .ConfigureAwait(false);
 
             await Task.WhenAll(tasks.Select(task => HandleBoundedAsync(task, token))).ConfigureAwait(false);
@@ -94,7 +94,10 @@ namespace Jube.Service.Process
                 }
             }
 
-            return [.. served.Select(pair => new ExternalTaskTopic(pair.Key, options.LockDuration, [.. pair.Value], null))];
+            return
+            [
+                .. served.Select(pair => new ExternalTaskTopic(pair.Key, options.LockDuration, [.. pair.Value], null))
+            ];
         }
 
         private async Task HandleBoundedAsync(ExternalTask task, CancellationToken token)
@@ -200,7 +203,7 @@ namespace Jube.Service.Process
                             token).ConfigureAwait(false);
 
                         await FailTerminallyAsync(task,
-                            "The outcome of an earlier attempt is unknown; a person must decide.", token)
+                                "The outcome of an earlier attempt is unknown; a person must decide.", token)
                             .ConfigureAwait(false);
 
                         await ledger.MarkAcknowledgedAsync(existing.Id, token).ConfigureAwait(false);
@@ -245,7 +248,8 @@ namespace Jube.Service.Process
             var runAs = Text(task, RunAsVariable);
 
             var identity = await identities.ResolveAsync(tenantRegistryId,
-                executor.IdentityModeFor(task.TopicName) == StepIdentityMode.Initiator ? initiator : runAs, token).ConfigureAwait(false);
+                    executor.IdentityModeFor(task.TopicName) == StepIdentityMode.Initiator ? initiator : runAs, token)
+                .ConfigureAwait(false);
 
             if (identity is null)
             {
@@ -256,6 +260,7 @@ namespace Jube.Service.Process
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
             var leaseLost = false;
 
+            // ReSharper disable AccessToDisposedClosure
             var extender = Task.Run(async () =>
             {
                 var wait = options.LockDuration / 2;
@@ -265,7 +270,8 @@ namespace Jube.Service.Process
                     while (!linked.IsCancellationRequested)
                     {
                         await Task.Delay(wait, linked.Token).ConfigureAwait(false);
-                        await PlatformHoldGate.WaitAsync("ProcessWorker:LockExtender", linked.Token).ConfigureAwait(false);
+                        await PlatformHoldGate.WaitAsync("ProcessWorker:LockExtender", linked.Token)
+                            .ConfigureAwait(false);
 
                         using var run = lockExtenderJob.Start();
 
@@ -300,11 +306,12 @@ namespace Jube.Service.Process
                 {
                 }
             }, CancellationToken.None);
+            // ReSharper restore AccessToDisposedClosure
 
             try
             {
                 return await executor.ExecuteAsync(
-                    new StepContext(tenantRegistryId, task, identity, initiator, runAs), linked.Token)
+                        new StepContext(tenantRegistryId, task, identity, initiator, runAs), linked.Token)
                     .ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -340,7 +347,7 @@ namespace Jube.Service.Process
                 ProcessStepStatus.Completed => await source.CompleteAsync(task.Id, options.WorkerId, variables, token)
                     .ConfigureAwait(false),
                 ProcessStepStatus.BpmnError => await source.RaiseErrorAsync(task.Id, options.WorkerId,
-                    row.ErrorCode ?? ProcessErrorCodes.StepRefused, row.Message, variables, token)
+                        row.ErrorCode ?? ProcessErrorCodes.StepRefused, row.Message, variables, token)
                     .ConfigureAwait(false),
                 _ => await source.FailAsync(task.Id, options.WorkerId, row.Message ?? "The step failed.", null,
                     Math.Max((task.Retries ?? options.DefaultRetries) - 1, 0),
@@ -366,7 +373,8 @@ namespace Jube.Service.Process
             }
         }
 
-        private Task FailTerminallyAsync(ExternalTask task, string message, CancellationToken token)
+        private Task<ExternalTaskCompletion> FailTerminallyAsync(ExternalTask task, string message,
+            CancellationToken token)
         {
             return source.FailAsync(task.Id, options.WorkerId, message, null, 0, TimeSpan.Zero, token);
         }

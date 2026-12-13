@@ -498,6 +498,7 @@ namespace Jube.Test.AskJooby.Settings
                 TenantRegistryId = tenant, Key = TopK, Value = "4", Version = 1, Deleted = 0
             });
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = async () => await dbContext.InsertAsync(new AskJoobySetting
             {
                 TenantRegistryId = tenant, Key = TopK, Value = "5", Version = 2, Deleted = 0

@@ -65,7 +65,7 @@ namespace Jube.Service.EntityAnalysisModelRequestXPath
 
         public static List<EntityAnalysisModelRequestXPathDto> ToDto(IEnumerable<RequestXPathPoco>? source)
         {
-            return (source ?? Enumerable.Empty<RequestXPathPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static RequestXPathPoco ToPoco(EntityAnalysisModelRequestXPathDto dto)

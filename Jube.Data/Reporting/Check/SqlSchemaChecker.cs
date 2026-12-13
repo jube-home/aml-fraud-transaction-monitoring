@@ -20,13 +20,14 @@ using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {
-    public static class SqlSchemaChecker
+    public static partial class SqlSchemaChecker
     {
-        private static readonly Regex positionalPattern = new(@"\$\d+", RegexOptions.Compiled);
+        [GeneratedRegex(@"\$\d+")]
+        private static partial Regex PositionalPattern();
 
         public static IReadOnlyList<SqlFinding> Check(string sql, SqlSchemaSnapshot snapshot, SqlCheckOptions options)
         {
-            if (string.IsNullOrWhiteSpace(sql) || snapshot == null || positionalPattern.IsMatch(sql))
+            if (string.IsNullOrWhiteSpace(sql) || snapshot == null || PositionalPattern().IsMatch(sql))
             {
                 return [];
             }
@@ -53,7 +54,8 @@ namespace Jube.Data.Reporting.Check
                 var cursor = Math.Max(0, parsed.Error.CursorPos - 1);
                 var atEnd = parsed.Error.Message.Contains("end of input", StringComparison.OrdinalIgnoreCase);
 
-                sink.Add(SqlCheckMessages.SyntaxError, cursor, atEnd ? "end of statement" : NearToken(substitution.Text, cursor));
+                sink.Add(SqlCheckMessages.SyntaxError, cursor,
+                    atEnd ? "end of statement" : NearToken(substitution.Text, cursor));
 
                 return sink.Findings;
             }

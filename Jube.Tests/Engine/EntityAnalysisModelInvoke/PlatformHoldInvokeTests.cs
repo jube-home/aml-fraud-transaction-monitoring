@@ -93,11 +93,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                     ReferenceDateXpath = "$.TxnDateTime",
                     ReferenceDateName = "TxnDateTime",
                     ReferenceDatePayloadLocationTypeId = (byte)(clockReferenceDate ? ReferenceDateFromClock : 0)
+                },
+                Flags =
+                {
+                    EnableImplicitAsync = implicitAsync,
+                    ImplicitAsyncTimeoutMilliseconds = ImplicitAsyncTimeoutMilliseconds
                 }
             };
-
-            model.Flags.EnableImplicitAsync = implicitAsync;
-            model.Flags.ImplicitAsyncTimeoutMilliseconds = ImplicitAsyncTimeoutMilliseconds;
 
             model.Snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
             {

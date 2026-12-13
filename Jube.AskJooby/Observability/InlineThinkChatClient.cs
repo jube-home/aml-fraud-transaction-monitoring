@@ -78,13 +78,8 @@ namespace Jube.AskJooby.Observability
 
                 foreach (var content in update.Contents)
                 {
-                    if (content is not TextContent text)
-                    {
-                        rebuilt.Add(content);
-                        continue;
-                    }
-
-                    if (splitter.Idle && !text.Text.Contains('<', StringComparison.Ordinal))
+                    if (content is not TextContent text
+                        || (splitter.Idle && !text.Text.Contains('<', StringComparison.Ordinal)))
                     {
                         rebuilt.Add(content);
                         continue;

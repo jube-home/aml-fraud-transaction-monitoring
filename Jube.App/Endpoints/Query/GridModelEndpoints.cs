@@ -26,6 +26,7 @@ using Jube.Service.Query.GridModel;
 using log4net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
 using Jube.App.Middlewares.Extensions;
@@ -78,7 +79,8 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> GetByAreaAsync(string area, GridModelRegistry registry, HttpContext httpContext,
+        private static async Task<IResult> GetByAreaAsync(string area, GridModelRegistry registry,
+            HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory localizers,
             CancellationToken token)
         {
@@ -116,7 +118,7 @@ namespace Jube.App.Endpoints.Query
                 : TypedResults.NotFound();
         }
 
-        private static IResult Refuse(string message)
+        private static ProblemHttpResult Refuse(string message)
         {
             return TypedResults.Problem(message, statusCode: StatusCodes.Status403Forbidden);
         }

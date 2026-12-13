@@ -238,10 +238,7 @@ namespace Accord.Math.Integration
         /// <param name="function">The function to be integrated.</param>
         public InfiniteAdaptiveGaussKronrod(int subintervals, Func<double, double> function)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             init(subintervals, function, double.MinValue, double.MaxValue);
         }
@@ -259,10 +256,7 @@ namespace Accord.Math.Integration
         public InfiniteAdaptiveGaussKronrod(int subintervals,
             Func<double, double> function, double a, double b)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             init(subintervals, function, a, b);
         }
@@ -298,7 +292,7 @@ namespace Accord.Math.Integration
 
                 if (value <= limit)
                 {
-                    throw new ArgumentOutOfRangeException("value",
+                    throw new ArgumentOutOfRangeException(nameof(value),
                         "Tolerance must be higher than machine precision"
                         + "(must be greater than " + limit + ")");
                 }
@@ -413,15 +407,16 @@ namespace Accord.Math.Integration
         /// </returns>
         public object Clone()
         {
-            var clone = new InfiniteAdaptiveGaussKronrod();
-
-            clone.evaluations = evaluations;
-            clone.iwork = (int[])iwork.Clone();
-            clone.work = (double[])work.Clone();
-            clone.error = error;
-            clone.result = result;
-            clone.ToleranceAbsolute = ToleranceAbsolute;
-            clone.ToleranceRelative = ToleranceRelative;
+            var clone = new InfiniteAdaptiveGaussKronrod
+            {
+                evaluations = evaluations,
+                iwork = (int[])iwork.Clone(),
+                work = (double[])work.Clone(),
+                error = error,
+                result = result,
+                ToleranceAbsolute = ToleranceAbsolute,
+                ToleranceRelative = ToleranceRelative
+            };
 
             return clone;
         }
@@ -430,7 +425,7 @@ namespace Accord.Math.Integration
         {
             if (subintervals <= 0)
             {
-                throw new ArgumentOutOfRangeException("subintervals",
+                throw new ArgumentOutOfRangeException(nameof(subintervals),
                     "Number of subintervals must be higher than zero.");
             }
 
@@ -576,7 +571,7 @@ namespace Accord.Math.Integration
             double ertest = 0;
             /* Parameter adjustments */
             /* Function Body */
-            var epmach = Constants.DoubleEpsilon;
+            const double epmach = Constants.DoubleEpsilon;
             /*           test on validity o parameters */
             /*           ----------------------------- */
             /* ***first executable statement  qagie */
@@ -643,8 +638,8 @@ namespace Accord.Math.Integration
 
             /*           initialization */
             /*           -------------- */
-            var uflow = 2.2250738585072014E-308;
-            var oflow = double.MaxValue;
+            const double uflow = 2.2250738585072014E-308;
+            const double oflow = double.MaxValue;
             rlist2[0] = result;
             var errmax = abserr;
             var maxerr = 1;
@@ -676,14 +671,13 @@ namespace Accord.Math.Integration
                 /*           error estimate. */
                 var a1 = alist__[maxerr];
                 var b1 = (alist__[maxerr] + blist[maxerr]) * .5;
-                var a2 = b1;
                 var b2 = blist[maxerr];
                 var erlast = errmax;
 
                 qk15i_(f, ref boun, ref inf, a1, b1, out area1,
                     out error1, out resabs, out defab1);
 
-                qk15i_(f, ref boun, ref inf, a2, b2, out area2,
+                qk15i_(f, ref boun, ref inf, b1, b2, out area2,
                     out error2, out resabs, out defab2);
 
                 /*           improve previous approximations to integral */
@@ -748,7 +742,7 @@ namespace Accord.Math.Integration
                 /*           at some points o the integration range. */
 
                 var alpha = System.Math.Max(System.Math.Abs(a1), System.Math.Abs(b2));
-                var beta = (epmach * 100.0 + 1.0) * (System.Math.Abs(a2) + uflow * 1e3);
+                var beta = (epmach * 100.0 + 1.0) * (System.Math.Abs(b1) + uflow * 1e3);
                 if (alpha <= beta)
                 {
                     ier = 4;
@@ -761,14 +755,14 @@ namespace Accord.Math.Integration
                     goto L20;
                 }
 
-                alist__[last] = a2;
+                alist__[last] = b1;
                 blist[maxerr] = b1;
                 blist[last] = b2;
                 elist[maxerr] = error1;
                 elist[last] = error2;
                 goto L30;
                 L20:
-                alist__[maxerr] = a2;
+                alist__[maxerr] = b1;
                 alist__[last] = a1;
                 blist[last] = b1;
                 rlist[maxerr] = area2;
@@ -1017,12 +1011,12 @@ namespace Accord.Math.Integration
             /* ***first executable statement  qelg */
             /* Parameter adjustments */
             /* Function Body */
-            var epmach = Constants.DoubleEpsilon;
-            var oflow = double.MaxValue;
+            const double epmach = Constants.DoubleEpsilon;
+            const double oflow = double.MaxValue;
             ++nres;
             abserr = oflow;
 
-            Debug.Assert(n > 0 && n < 52);
+            Debug.Assert(n is > 0 and < 52);
 
             result = epstab[n - 1];
             if (n < 3)
@@ -1030,9 +1024,9 @@ namespace Accord.Math.Integration
                 goto L100;
             }
 
-            var limexp = 50;
+            const int limexp = 50;
 
-            Debug.Assert(n > 0 && n < 52);
+            Debug.Assert(n is > 0 and < 52);
             Debug.Assert(n + 2 > 0 && n + 2 < 52);
 
             epstab[n + 2 - 1] = epstab[n - 1];
@@ -1046,8 +1040,8 @@ namespace Accord.Math.Integration
                 var k3 = k1 - 2;
                 var res = epstab[k1 + 2 - 1];
 
-                Debug.Assert(k3 > 0 && k3 < 52);
-                Debug.Assert(k2 > 0 && k2 < 52);
+                Debug.Assert(k3 is > 0 and < 52);
+                Debug.Assert(k2 is > 0 and < 52);
 
                 var e0 = epstab[k3 - 1];
                 var e1 = epstab[k2 - 1];
@@ -1075,7 +1069,7 @@ namespace Accord.Math.Integration
                 goto L100;
                 L10:
 
-                Debug.Assert(k1 > 0 && k1 < 52);
+                Debug.Assert(k1 is > 0 and < 52);
 
                 var e3 = epstab[k1 - 1];
                 epstab[k1 - 1] = e1;
@@ -1112,7 +1106,7 @@ namespace Accord.Math.Integration
                 L30:
                 res = e1 + 1.0 / ss;
 
-                Debug.Assert(k1 > 0 && k1 < 52);
+                Debug.Assert(k1 is > 0 and < 52);
 
                 epstab[k1 - 1] = res;
                 k1 += -2;
@@ -1142,13 +1136,12 @@ namespace Accord.Math.Integration
             }
 
             var ie = newelm + 1;
-            var i__1 = ie;
-            for (i__ = 1; i__ <= i__1; ++i__)
+            for (i__ = 1; i__ <= ie; ++i__)
             {
                 var ib2 = ib + 2;
 
-                Debug.Assert(ib > 0 && ib < 52);
-                Debug.Assert(ib2 > 0 && ib2 < 52);
+                Debug.Assert(ib is > 0 and < 52);
+                Debug.Assert(ib2 is > 0 and < 52);
 
                 epstab[ib - 1] = epstab[ib2 - 1];
                 ib = ib2;
@@ -1163,8 +1156,8 @@ namespace Accord.Math.Integration
             var indx = num - n + 1;
             for (i__ = 1; i__ <= n; ++i__)
             {
-                Debug.Assert(i__ > 0 && i__ < 52);
-                Debug.Assert(indx > 0 && indx < 52);
+                Debug.Assert(i__ is > 0 and < 52);
+                Debug.Assert(indx is > 0 and < 52);
 
                 epstab[i__ - 1] = epstab[indx - 1];
                 ++indx;
@@ -1177,7 +1170,7 @@ namespace Accord.Math.Integration
                 goto L90;
             }
 
-            Debug.Assert(nres > 0 && nres < 4);
+            Debug.Assert(nres is > 0 and < 4);
 
             res3la[nres - 1] = result;
             abserr = oflow;
@@ -1202,25 +1195,25 @@ namespace Accord.Math.Integration
             /* Initialized data */
 
             double[] xgk =
-            {
+            [
                 0.9914553711208126, 0.9491079123427585,
                 0.8648644233597691, 0.7415311855993944, 0.5860872354676911,
                 0.4058451513773972, 0.2077849550078985, 0.0
-            };
+            ];
 
             double[] wgk =
-            {
+            [
                 0.02293532201052922, 0.06309209262997855,
                 0.1047900103222502, 0.1406532597155259, 0.1690047266392679,
                 0.1903505780647854, 0.2044329400752989, 0.2094821410847278
-            };
+            ];
 
             double[] wg =
-            {
+            [
                 0.0000000000000000, 0.1294849661688697, 0.0000000000000000,
                 0.2797053914892767, 0.0000000000000000, 0.3818300505051189,
                 0.0000000000000000, 0.4179591836734694
-            };
+            ];
 
             /* Local variables */
             int j;
@@ -1228,10 +1221,10 @@ namespace Accord.Math.Integration
             var fv2 = new double[7 + 1];
 
 
-            var epmach =
+            const double epmach =
                 /* ***first executable statement  qk15i */
                 Constants.DoubleEpsilon;
-            var uflow = 2.2250738585072014E-308;
+            const double uflow = 2.2250738585072014E-308;
             double din = System.Math.Min(1, inf);
 
             var centr = (a + b) * .5;

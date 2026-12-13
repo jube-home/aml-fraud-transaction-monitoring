@@ -157,7 +157,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         private async Task<Guid> CreateArchiveAsync(DbContext dbContext, int modelId, params string[] tags)
         {
             var guid = Guid.NewGuid();
-            var json = new JObject { ["payload"] = new JObject(), ["tag"] = new JArray(tags) };
+            var json = new JObject { ["payload"] = new JObject(), ["tag"] = new JArray((IEnumerable<string>)tags) };
 
             await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
             {

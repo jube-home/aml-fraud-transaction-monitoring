@@ -60,7 +60,8 @@ namespace Jube.App.Endpoints.Query
         {
             return GuardAsync("GET", $"{Base}/Lookup", httpContext, log, dynamicEnvironment, async dbContext =>
             {
-                var service = await SvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log, Lookup(httpContext),
+                var service = await SvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log,
+                    Lookup(httpContext),
                     stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(await service.LookupAsync(ip, token));
@@ -73,7 +74,8 @@ namespace Jube.App.Endpoints.Query
         {
             return GuardAsync("GET", $"{Base}/Status", httpContext, log, dynamicEnvironment, async dbContext =>
             {
-                var service = await SvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log, Lookup(httpContext),
+                var service = await SvirfdService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log,
+                    Lookup(httpContext),
                     stringLocalizerFactory, serviceChangeBus, token);
 
                 return TypedResults.Ok(service.Status());
@@ -82,7 +84,7 @@ namespace Jube.App.Endpoints.Query
 
         private static ISvirfdLookup Lookup(HttpContext httpContext)
         {
-            return httpContext.RequestServices.GetService<ISvirfdLookup>() ?? new Jube.Svirfd.SvirfdNullLookup();
+            return httpContext.RequestServices.GetService<ISvirfdLookup>() ?? new Svirfd.SvirfdNullLookup();
         }
 
         private static async Task<IResult> GuardAsync(string method, string route, HttpContext httpContext, ILog log,
@@ -112,7 +114,8 @@ namespace Jube.App.Endpoints.Query
             }
             catch (IndexLoadingException ex)
             {
-                return TypedResults.Json(new { error = ex.Message }, statusCode: (int)HttpStatusCode.ServiceUnavailable);
+                return TypedResults.Json(new { error = ex.Message },
+                    statusCode: (int)HttpStatusCode.ServiceUnavailable);
             }
             catch (NotFoundException ex)
             {

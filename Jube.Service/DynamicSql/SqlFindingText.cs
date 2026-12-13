@@ -22,7 +22,7 @@ namespace Jube.Service.DynamicSql
     {
         private static readonly ResourceManager manager = new(typeof(SqlCheckResources));
 
-        public static string Render(string code, IReadOnlyList<object> arguments, CultureInfo? culture = null)
+        public static string Render(string code, IReadOnlyList<object?> arguments, CultureInfo? culture = null)
         {
             var template = manager.GetString(code, culture ?? CultureInfo.CurrentUICulture);
 

@@ -54,9 +54,11 @@ namespace Jube.Service.AskJoobyConversation
                     thisConversationOnly ? conversationId : 0, topK, token)
                 .ConfigureAwait(false);
 
-            return rows.Select(row => new CompactedEntry(row.Id, row.ConversationId, row.Title, row.Before,
+            return
+            [
+                .. rows.Select(row => new CompactedEntry(row.Id, row.ConversationId, row.Title, row.Before,
                     row.Score, row.CreatedDate))
-                .ToList();
+            ];
         }
     }
 }

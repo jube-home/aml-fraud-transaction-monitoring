@@ -51,34 +51,39 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         public static IReadOnlyList<AdvancedAnalyticsToolDescriptor> Descriptors => catalogue.Value;
 
         public static IReadOnlyList<string> Groups =>
-            catalogue.Value.Select(descriptor => descriptor.GroupName)
+        [
+            .. catalogue.Value.Select(descriptor => descriptor.GroupName)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         public static IReadOnlyList<string> ComputationGroups =>
-            catalogue.Value.Where(descriptor => IsPureComputation(descriptor.GroupType))
+        [
+            .. catalogue.Value.Where(descriptor => IsPureComputation(descriptor.GroupType))
                 .Select(descriptor => descriptor.GroupName)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         public static IReadOnlyList<string> ServiceConstructedGroups =>
-            catalogue.Value.Where(descriptor => !IsPureComputation(descriptor.GroupType))
+        [
+            .. catalogue.Value.Where(descriptor => !IsPureComputation(descriptor.GroupType))
                 .Select(descriptor => descriptor.GroupName)
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(name => name, StringComparer.Ordinal)
-                .ToList();
+        ];
 
         public static IReadOnlyList<int> PermissionIdsFor(IReadOnlyList<string> permissionNames)
         {
-            return permissionNames
-                .Select(name => permissionIds.TryGetValue(name, out var id) ? id : (int?)null)
-                .Where(id => id.HasValue)
-                .Select(id => id!.Value)
-                .Distinct()
-                .OrderBy(id => id)
-                .ToList();
+            return
+            [
+                .. permissionNames
+                    .Select(name => permissionIds.TryGetValue(name, out var id) ? id : (int?)null)
+                    .Where(id => id.HasValue)
+                    .Select(id => id!.Value)
+                    .Distinct()
+                    .OrderBy(id => id)
+            ];
         }
 
         public static bool IsPureComputation(Type groupType)
@@ -110,7 +115,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
                 resultCache, maxToolResultCharacters, pointerReader, pointerWriter);
         }
 
-        private static IReadOnlyList<AgentToolDefinition> BindDescriptors(
+        private static List<AgentToolDefinition> BindDescriptors(
             IEnumerable<AdvancedAnalyticsToolDescriptor> descriptors,
             IToolResultCache? resultCache, int maxToolResultCharacters,
             IAdvancedAnalyticsTrainingDataPointerReader? pointerReader = null,

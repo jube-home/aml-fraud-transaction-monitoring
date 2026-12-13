@@ -64,14 +64,22 @@ namespace Jube.Service.AskJoobyConversation
                     await AppendTextAsync(text, file.Name, Encoding.UTF8.GetString(file.Object),
                         $"[Content of {file.Name}]", false, token).ConfigureAwait(false);
                 }
-                else if (uploaded && extension == ".pdf")
+                else
                 {
-                    await AppendPdfAsync(text, images, file, children, token).ConfigureAwait(false);
-                }
-                else if (uploaded && AskJoobyAttachmentTypePolicy.ForExtension(file.Name)?.Kind
-                         == AskJoobyContentKind.Image)
-                {
-                    AppendImage(text, images, $"Image {file.Name}", file.Object);
+                    switch (extension)
+                    {
+                        case ".pdf" when uploaded:
+                            await AppendPdfAsync(text, images, file, children, token).ConfigureAwait(false);
+                            break;
+                        default:
+                            if (uploaded && AskJoobyAttachmentTypePolicy.ForExtension(file.Name)?.Kind
+                                == AskJoobyContentKind.Image)
+                            {
+                                AppendImage(text, images, $"Image {file.Name}", file.Object);
+                            }
+
+                            break;
+                    }
                 }
             }
 

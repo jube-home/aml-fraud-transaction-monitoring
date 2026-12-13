@@ -39,7 +39,8 @@ namespace Jube.App.Wire
             }
             catch (Exception ex)
             {
-                log.Error("WireEndpointCatalogue: the endpoint payload types could not be read, so none is registered.", ex);
+                log.Error("WireEndpointCatalogue: the endpoint payload types could not be read, so none is registered.",
+                    ex);
 
                 return [];
             }
@@ -51,7 +52,8 @@ namespace Jube.App.Wire
         {
             return type == typeof(string) || type == typeof(byte[]) || type == typeof(Stream) || type == typeof(object)
                    || type == typeof(ProblemDetails) || type == typeof(ValidationProblemDetails)
-                   || typeof(IResult).IsAssignableFrom(type) || typeof(IActionResult).IsAssignableFrom(type) || type == typeof(IFormFile)
+                   || typeof(IResult).IsAssignableFrom(type) || typeof(IActionResult).IsAssignableFrom(type) ||
+                   type == typeof(IFormFile)
                    || type == typeof(IFormFileCollection) || type == typeof(HttpRequest)
                    || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Nullable<>));
         }
@@ -64,7 +66,7 @@ namespace Jube.App.Wire
             var app = builder.Build();
 
             var mappers = typeof(WireEndpointCatalogue).Assembly.GetTypes()
-                .Where(type => type is { IsAbstract: true, IsSealed: true } && type.Namespace != null
+                .Where(type => type is { IsAbstract: true, IsSealed: true, Namespace: not null }
                                && type.Namespace.StartsWith("Jube.App.Endpoints", StringComparison.Ordinal))
                 .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static))
                 .Where(method => method.Name.StartsWith("Map", StringComparison.Ordinal)
@@ -83,7 +85,8 @@ namespace Jube.App.Wire
                 }
                 catch (Exception exception)
                 {
-                    couldNotMap.Add($"{mapper.DeclaringType!.Name}.{mapper.Name}: {exception.GetBaseException().Message}");
+                    couldNotMap.Add(
+                        $"{mapper.DeclaringType!.Name}.{mapper.Name}: {exception.GetBaseException().Message}");
                 }
             }
 
@@ -92,8 +95,11 @@ namespace Jube.App.Wire
 
         public static IReadOnlyList<RouteEndpoint> EndpointsOf(WebApplication app)
         {
-            return ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints)
-                .OfType<RouteEndpoint>().ToList();
+            return
+            [
+                .. ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints)
+                .OfType<RouteEndpoint>()
+            ];
         }
 
         public static IReadOnlyList<WireDeclaredPayload> DeclaredPayloads(WebApplication app)
@@ -102,17 +108,15 @@ namespace Jube.App.Wire
 
             foreach (var endpoint in EndpointsOf(app))
             {
-                var route = $"{string.Join("/", endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])} " +
-                            endpoint.RoutePattern.RawText;
+                var route =
+                    $"{string.Join("/", endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])} " +
+                    endpoint.RoutePattern.RawText;
 
-                foreach (var produces in endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>())
-                {
-                    if (produces.StatusCode is >= 200 and < 300 && produces.Type != null
-                        && produces.Type != typeof(void) && !IsNotAPayload(produces.Type))
-                    {
-                        found.Add(new WireDeclaredPayload(route, produces.Type, false));
-                    }
-                }
+                found.AddRange(endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
+                    .Where(produces => produces.StatusCode is >= 200 and < 300 && produces.Type != null
+                                                                               && produces.Type != typeof(void) &&
+                                                                               !IsNotAPayload(produces.Type))
+                    .Select(produces => new WireDeclaredPayload(route, produces.Type, false)));
 
                 var accepts = endpoint.Metadata.GetMetadata<IAcceptsMetadata>();
 
@@ -129,8 +133,11 @@ namespace Jube.App.Wire
 
         public static IReadOnlyList<Type> PayloadTypesOf(WebApplication app)
         {
-            return DeclaredPayloads(app).Select(payload => payload.Type).Distinct()
-                .OrderBy(type => type.FullName, StringComparer.Ordinal).ToList();
+            return
+            [
+                .. DeclaredPayloads(app).Select(payload => payload.Type).Distinct()
+                    .OrderBy(type => type.FullName, StringComparer.Ordinal)
+            ];
         }
     }
 }

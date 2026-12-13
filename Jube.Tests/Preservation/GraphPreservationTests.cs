@@ -50,6 +50,7 @@ namespace Jube.Test.Preservation
                 .Select(s => s.Guid).ToListAsync();
 
             var edgeGuids = await dbContext.GraphRegistryEdge
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.GraphRegistry.Any(a => a.Id == w.GraphRegistryId
                                                              && tenantIds.Contains(a.TenantRegistryId ?? 0)))
                 .Select(s => s.Guid).ToListAsync();

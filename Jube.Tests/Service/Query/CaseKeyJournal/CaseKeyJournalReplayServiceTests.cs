@@ -287,7 +287,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 Locked = 0, Deleted = 0, Version = 1, CreatedUser = Me, CreatedDate = DateTime.UtcNow
             });
             var service = await BuildServiceAsync(dbContext, Me);
-            var filter = """{"condition":"AND","rules":[{"id":"Payload.Channel","operator":"equal","value":"CP"}]}""";
+            const string filter =
+                """{"condition":"AND","rules":[{"id":"Payload.Channel","operator":"equal","value":"CP"}]}""";
 
             var first = await service.SaveAsync(Request(caseId, "  First  ", 7));
             var second = await service.SaveAsync(Request(caseId, "Second", 90,
@@ -333,13 +334,6 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (_, _, caseId) = await SetupAsync(dbContext);
             var service = await BuildServiceAsync(dbContext, Me);
 
-            async Task<string[]> CodesAsync(CaseKeyJournalReplayRequestDto request)
-            {
-                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SaveAsync(request));
-
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToArray();
-            }
-
             (await CodesAsync(Request(caseId, " "))).Should().Contain("ReplayNameInvalid");
             (await CodesAsync(Request(caseId, new string('x', 101)))).Should().Contain("ReplayNameInvalid");
             (await CodesAsync(Request(caseId, "x", 31))).Should().Contain("ReplayWindowInvalid");
@@ -362,6 +356,15 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             await service.DeleteAsync(first.Guid);
 
             (await service.SaveAsync(Request(caseId, "Room again"))).Name.Should().Be("Room again");
+
+            return;
+
+            async Task<string[]> CodesAsync(CaseKeyJournalReplayRequestDto request)
+            {
+                var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.SaveAsync(request));
+
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
+            }
         }
 
         [Fact]
@@ -396,7 +399,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             await CreateArchiveAsync(dbContext, model, "someone-else", 0.5, 0.5, now.AddDays(-3));
             var service = await BuildServiceAsync(dbContext, Me);
             var recent = await service.SaveAsync(Request(caseId, "Recent", 7));
-            var long_ = await service.SaveAsync(Request(caseId, "Long", 90));
+            var longReplay = await service.SaveAsync(Request(caseId, "Long", 90));
 
             var week = await service.SummaryAsync(recent.Guid);
 
@@ -406,7 +409,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             week.Summary.Impossible.Should().Be(1);
             week.Summary.Worst.Single().Kilometres.Should().BeGreaterThan(16000);
 
-            var quarter = await service.SummaryAsync(long_.Guid);
+            var quarter = await service.SummaryAsync(longReplay.Guid);
 
             quarter.Meta.Matched.Should().Be(3);
             quarter.Summary.Legs.Should().Be(2);

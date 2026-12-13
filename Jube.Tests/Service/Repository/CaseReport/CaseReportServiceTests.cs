@@ -47,25 +47,25 @@ namespace Jube.Test.Service.Repository.CaseReport
                 NullLoggerFactory.Instance);
 
         private const string Schema = """
-            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:report"
-                       xmlns="urn:example:report" elementFormDefault="qualified">
-              <xs:element name="report">
-                <xs:complexType><xs:sequence>
-                  <xs:element name="caseKey" type="xs:string"/>
-                  <xs:element name="reason" type="xs:string"/>
-                  <xs:element name="amount" type="xs:decimal" minOccurs="0"/>
-                </xs:sequence></xs:complexType>
-              </xs:element>
-            </xs:schema>
-            """;
+                                      <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:report"
+                                                 xmlns="urn:example:report" elementFormDefault="qualified">
+                                        <xs:element name="report">
+                                          <xs:complexType><xs:sequence>
+                                            <xs:element name="caseKey" type="xs:string"/>
+                                            <xs:element name="reason" type="xs:string"/>
+                                            <xs:element name="amount" type="xs:decimal" minOccurs="0"/>
+                                          </xs:sequence></xs:complexType>
+                                        </xs:element>
+                                      </xs:schema>
+                                      """;
 
         private const string Template = """
-            <report xmlns="urn:example:report" xmlns:jr="urn:jube:regulatory-report:template:1">
-              <caseKey jr:value="case.keyValue" jr:required="true"/>
-              <reason jr:value="fields.reason" jr:required="true"/>
-              <amount jr:value="fields.amount|number:0.00"/>
-            </report>
-            """;
+                                        <report xmlns="urn:example:report" xmlns:jr="urn:jube:regulatory-report:template:1">
+                                          <caseKey jr:value="case.keyValue" jr:required="true"/>
+                                          <reason jr:value="fields.reason" jr:required="true"/>
+                                          <amount jr:value="fields.amount|number:0.00"/>
+                                        </report>
+                                        """;
 
         private readonly CaseRiskSeeder seeder = new(fx);
         private readonly string profileName = "ErProfile" + Guid.NewGuid().ToString("N")[..8];
@@ -86,7 +86,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             await dbContext.CaseReport.Where(w => ids.Contains(w.Id)).DeleteAsync();
             await dbContext.CaseReportProfile.Where(w => w.Name == profileName).DeleteAsync();
             await dbContext.UserNotification.Where(w => w.DedupeKey.StartsWith("case-report-")
-                                                        && w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value)).DeleteAsync();
+                                                        && w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -109,7 +110,7 @@ namespace Jube.Test.Service.Repository.CaseReport
             var result = await profiles.ImportAsync(new CaseReportProfileDto
             {
                 Name = profileName, Description = "Example", TemplateXml = Template,
-                SchemaDocuments = new Dictionary<string, string> { ["example.xsd"] = Schema }
+                SchemaDocuments = new Dictionary<string, string?> { ["example.xsd"] = Schema }
             });
 
             result.Valid.Should().BeTrue(string.Join("; ", result.Issues.Select(i => i.Message)));
@@ -136,7 +137,8 @@ namespace Jube.Test.Service.Repository.CaseReport
         private async Task<CaseReportDto> ValidatedAsync(CaseReportService filer, int caseId)
         {
             var report = await StartAsync(filer, caseId);
-            await filer.SaveAsync(new CaseReportSaveDto { Guid = report.Guid, FieldsJson = "{\"reason\":\"Structuring\",\"amount\":\"1250.5\"}" });
+            await filer.SaveAsync(new CaseReportSaveDto
+                { Guid = report.Guid, FieldsJson = "{\"reason\":\"Structuring\",\"amount\":\"1250.5\"}" });
 
             return await filer.ValidateAsync(report.Guid);
         }
@@ -159,7 +161,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             var xml = row.Xml!;
             xml.Should().Contain("<caseKey>AccountR</caseKey>").And.Contain("<reason>Structuring</reason>")
                 .And.Contain("<amount>1250.50</amount>");
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(xml))).ToLowerInvariant().Should().Be(version.PayloadSha256);
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(xml))).ToLowerInvariant().Should()
+                .Be(version.PayloadSha256);
         }
 
         [Fact]
@@ -183,7 +186,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             var (filer, _, caseId) = await ArrangeAsync(dbContext);
             var validated = await ValidatedAsync(filer, caseId);
 
-            var edited = await filer.SaveAsync(new CaseReportSaveDto { Guid = validated.Guid, FieldsJson = "{\"reason\":\"Changed\"}" });
+            var edited = await filer.SaveAsync(new CaseReportSaveDto
+                { Guid = validated.Guid, FieldsJson = "{\"reason\":\"Changed\"}" });
 
             edited.StateId.Should().Be((int)CaseReportState.Draft);
             edited.CurrentVersion.Should().Be(2);
@@ -241,7 +245,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             await ((Func<Task>)(() => selfApprover.ApproveAsync(new CaseReportDecisionDto { Guid = own.Guid })))
                 .Should().ThrowAsync<ConflictException>();
 
-            var approved = await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid, Note = "Fine." });
+            var approved = await approver.ApproveAsync(new CaseReportDecisionDto
+                { Guid = validated.Guid, Note = "Fine." });
             approved.StateId.Should().Be((int)CaseReportState.Approved);
             approved.Approvals.Should().ContainSingle().Which.CreatedUser.Should().Be(Approver);
         }
@@ -257,7 +262,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             await ((Func<Task>)(() => approver.RejectAsync(new CaseReportDecisionDto { Guid = validated.Guid })))
                 .Should().ThrowAsync<DtoValidationException>();
 
-            var rejected = await approver.RejectAsync(new CaseReportDecisionDto { Guid = validated.Guid, Note = "Wrong amount." });
+            var rejected = await approver.RejectAsync(new CaseReportDecisionDto
+                { Guid = validated.Guid, Note = "Wrong amount." });
             rejected.StateId.Should().Be((int)CaseReportState.Draft);
             rejected.Approvals.Single().DecisionId.Should().Be((int)CaseReportDecision.Rejected);
         }
@@ -281,7 +287,8 @@ namespace Jube.Test.Service.Repository.CaseReport
 
             var row = await dbContext.CaseReportVersion.SingleAsync(w => w.PayloadSha256 == sha);
             await dbContext.CaseReportVersion.Where(w => w.Id == row.Id).Set(s => s.Xml, "<tampered/>").UpdateAsync();
-            await ((Func<Task>)(() => filer.DownloadAsync(validated.Guid))).Should().ThrowAsync<InvalidOperationException>();
+            await ((Func<Task>)(() => filer.DownloadAsync(validated.Guid))).Should()
+                .ThrowAsync<InvalidOperationException>();
         }
 
         [Fact]
@@ -293,7 +300,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             await filer.RequestApprovalAsync(validated.Guid);
             await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid });
 
-            await ((Func<Task>)(() => filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid })))
+            await ((Func<Task>)(() =>
+                    filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid })))
                 .Should().ThrowAsync<DtoValidationException>();
 
             var submitted = await filer.RecordSubmissionAsync(new CaseReportSubmissionDto
@@ -304,7 +312,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             var theCase = await dbContext.Case.SingleAsync(w => w.Id == caseId);
             (theCase.LegalHold, theCase.LegalHoldReason).Should().Be(((byte?)1, CaseReportService.HoldReason));
 
-            await ((Func<Task>)(() => filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "again" })))
+            await ((Func<Task>)(() => filer.RecordSubmissionAsync(new CaseReportSubmissionDto
+                    { Guid = validated.Guid, FiuReference = "again" })))
                 .Should().ThrowAsync<ConflictException>();
         }
 
@@ -316,7 +325,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             var validated = await ValidatedAsync(filer, caseId);
             await filer.RequestApprovalAsync(validated.Guid);
             await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid });
-            await filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "R1" });
+            await filer.RecordSubmissionAsync(
+                new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "R1" });
 
             var rejected = await filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto
                 { Guid = validated.Guid, KindId = 2, Message = "Bad country.", FieldPath = "/report/country" });
@@ -336,17 +346,21 @@ namespace Jube.Test.Service.Repository.CaseReport
             var (filer, approver, caseId) = await ArrangeAsync(dbContext);
             var validated = await ValidatedAsync(filer, caseId);
 
-            await ((Func<Task>)(() => filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 1 })))
+            await ((Func<Task>)(() =>
+                    filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 1 })))
                 .Should().ThrowAsync<ConflictException>();
 
             await filer.RequestApprovalAsync(validated.Guid);
             await approver.ApproveAsync(new CaseReportDecisionDto { Guid = validated.Guid });
-            await filer.RecordSubmissionAsync(new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "R2" });
+            await filer.RecordSubmissionAsync(
+                new CaseReportSubmissionDto { Guid = validated.Guid, FiuReference = "R2" });
 
-            await ((Func<Task>)(() => filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 9 })))
+            await ((Func<Task>)(() =>
+                    filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 9 })))
                 .Should().ThrowAsync<DtoValidationException>();
 
-            var acknowledged = await filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto { Guid = validated.Guid, KindId = 1 });
+            var acknowledged = await filer.RecordFeedbackAsync(new CaseReportFeedbackRequestDto
+                { Guid = validated.Guid, KindId = 1 });
             acknowledged.StateId.Should().Be((int)CaseReportState.Acknowledged);
         }
 
@@ -373,7 +387,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
             await ((Func<Task>)(() => without.ListAsync(caseId))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => without.GetAsync(report.Guid))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => without.StartAsync(new CaseReportStartDto { CaseId = caseId, ProfileName = profileName, ReportCode = "X" })))
+            await ((Func<Task>)(() => without.StartAsync(new CaseReportStartDto
+                    { CaseId = caseId, ProfileName = profileName, ReportCode = "X" })))
                 .Should().ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
@@ -382,7 +397,8 @@ namespace Jube.Test.Service.Repository.CaseReport
 
             var viewOnly = await BuildAsync(dbContext, Approver);
             (await viewOnly.ListAsync(caseId)).Should().ContainSingle(r => r.Guid == report.Guid);
-            (await CaseReportService.HoldsAnyAsync(dbContext, fx.Seed.UserWithoutPermission, TestLog.NoOp)).Should().BeFalse();
+            (await CaseReportService.HoldsAnyAsync(dbContext, fx.Seed.UserWithoutPermission, TestLog.NoOp)).Should()
+                .BeFalse();
         }
 
         [Fact]
@@ -409,10 +425,12 @@ namespace Jube.Test.Service.Repository.CaseReport
             var rows = await dbContext.UserNotification.Where(w => w.CaseId == caseId).ToListAsync();
             rows.Where(r => r.KindId == (short)NotificationKind.CaseReportAwaitingApproval)
                 .Select(r => r.RecipientUser).Should().NotContain(Filer);
-            rows.Should().Contain(r => r.KindId == (short)NotificationKind.CaseReportDecided && r.RecipientUser == Filer);
+            rows.Should()
+                .Contain(r => r.KindId == (short)NotificationKind.CaseReportDecided && r.RecipientUser == Filer);
 
             using var arguments = System.Text.Json.JsonDocument.Parse(rows
-                .Single(r => r.KindId == (short)NotificationKind.CaseReportDecided && r.RecipientUser == Filer).ArgumentsJson);
+                .Single(r => r.KindId == (short)NotificationKind.CaseReportDecided && r.RecipientUser == Filer)
+                .ArgumentsJson);
             arguments.RootElement.GetProperty("detailId").GetInt32().Should().Be(1);
             arguments.RootElement.TryGetProperty("detail", out _).Should().BeFalse();
         }
@@ -422,14 +440,21 @@ namespace Jube.Test.Service.Repository.CaseReport
         {
             await using var dbContext = fx.GetDbContext();
             await ImportProfileAsync(dbContext);
-            var profiles = await CaseReportProfileService.CreateAsync(dbContext, Approver, TestLog.NoOp, localizers, new NullServiceChangeBus());
+            var profiles = await CaseReportProfileService.CreateAsync(dbContext, Approver, TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
 
             var second = await profiles.ImportAsync(new CaseReportProfileDto
-                { Name = profileName, TemplateXml = Template, SchemaDocuments = new Dictionary<string, string> { ["example.xsd"] = Schema } });
+            {
+                Name = profileName, TemplateXml = Template,
+                SchemaDocuments = new Dictionary<string, string?> { ["example.xsd"] = Schema }
+            });
             second.Version.Should().Be(2);
 
             var bad = await profiles.ImportAsync(new CaseReportProfileDto
-                { Name = profileName, TemplateXml = "<report", SchemaDocuments = new Dictionary<string, string> { ["x.xsd"] = "<xs:schema" } });
+            {
+                Name = profileName, TemplateXml = "<report",
+                SchemaDocuments = new Dictionary<string, string?> { ["x.xsd"] = "<xs:schema" }
+            });
             bad.Valid.Should().BeFalse();
             bad.Issues.Select(i => i.Code).Should().Contain(["TemplateInvalid", "SchemaInvalid"]);
 
@@ -443,13 +468,15 @@ namespace Jube.Test.Service.Repository.CaseReport
             await using var dbContext = fx.GetDbContext();
             await ImportProfileAsync(dbContext);
 
-            var filerProfiles = await CaseReportProfileService.CreateAsync(dbContext, Filer, TestLog.NoOp, localizers, new NullServiceChangeBus());
+            var filerProfiles = await CaseReportProfileService.CreateAsync(dbContext, Filer, TestLog.NoOp, localizers,
+                new NullServiceChangeBus());
             await ((Func<Task>)(() => filerProfiles.ImportAsync(new CaseReportProfileDto { Name = "x" }))).Should()
                 .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => filerProfiles.GetAsync(profileName))).Should().ThrowAsync<ForbiddenException>();
             (await filerProfiles.ListAsync()).Should().Contain(p => p.Name == profileName);
 
-            var other = await CaseReportProfileService.CreateAsync(dbContext, fx.Seed.UserTenantB, TestLog.NoOp, localizers, new NullServiceChangeBus());
+            var other = await CaseReportProfileService.CreateAsync(dbContext, fx.Seed.UserTenantB, TestLog.NoOp,
+                localizers, new NullServiceChangeBus());
             (await other.ListAsync()).Should().NotContain(p => p.Name == profileName);
             await ((Func<Task>)(() => other.GetAsync(profileName))).Should().ThrowAsync<NotFoundException>();
         }
@@ -465,18 +492,21 @@ namespace Jube.Test.Service.Repository.CaseReport
                      {
                          new CaseReportStartDto { CaseId = 0, ProfileName = profileName, ReportCode = "A" },
                          new CaseReportStartDto { CaseId = caseId, ProfileName = "", ReportCode = "A" },
-                         new CaseReportStartDto { CaseId = caseId, ProfileName = profileName, ReportCode = new string('x', 51) }
+                         new CaseReportStartDto
+                             { CaseId = caseId, ProfileName = profileName, ReportCode = new string('x', 51) }
                      })
             {
                 await ((Func<Task>)(() => filer.StartAsync(bad))).Should().ThrowAsync<DtoValidationException>();
             }
 
-            await ((Func<Task>)(() => filer.StartAsync(new CaseReportStartDto { CaseId = caseId, ProfileName = "nope", ReportCode = "A" })))
+            await ((Func<Task>)(() => filer.StartAsync(new CaseReportStartDto
+                    { CaseId = caseId, ProfileName = "nope", ReportCode = "A" })))
                 .Should().ThrowAsync<NotFoundException>();
 
             foreach (var fields in new[] { "[1]", "not json", "{\"a\":", new string('x', 200_001) })
             {
-                await ((Func<Task>)(() => filer.SaveAsync(new CaseReportSaveDto { Guid = report.Guid, FieldsJson = fields })))
+                await ((Func<Task>)(() =>
+                        filer.SaveAsync(new CaseReportSaveDto { Guid = report.Guid, FieldsJson = fields })))
                     .Should().ThrowAsync<DtoValidationException>();
             }
         }
@@ -489,7 +519,8 @@ namespace Jube.Test.Service.Repository.CaseReport
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAwaitingApprovalAsync(cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.ListAwaitingApprovalAsync(cancellation.Token));
         }
 
         [Fact]

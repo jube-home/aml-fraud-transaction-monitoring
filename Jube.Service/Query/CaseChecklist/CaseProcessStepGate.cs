@@ -69,13 +69,15 @@ namespace Jube.Service.Query.CaseChecklist
                     .GroupBy(g => g.DefinitionKey, StringComparer.Ordinal)
                     .ToDictionary(k => k.Key, v => v.First().Name, StringComparer.Ordinal);
 
-                return new ProcessStepGateResult(foreign.Select(task =>
-                {
-                    var key = running.GetValueOrDefault(task.ProcessInstanceId);
-                    var process = key is null ? UnnamedProcess : names.GetValueOrDefault(key, key);
+                return new ProcessStepGateResult([
+                    .. foreign.Select(task =>
+                    {
+                        var key = running.GetValueOrDefault(task.ProcessInstanceId);
+                        var process = key is null ? UnnamedProcess : names.GetValueOrDefault(key, key);
 
-                    return new OpenProcessStep(task.Id, task.Name, process, task.Assignee);
-                }).ToList(), false);
+                        return new OpenProcessStep(task.Id, task.Name, process, task.Assignee);
+                    })
+                ], false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

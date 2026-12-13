@@ -17,7 +17,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
-using Jube.Dto.Options;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Service.Repository.CaseNote;
 using LinqToDB;
@@ -125,7 +124,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 xpathIds.Add(await db.InsertWithInt32IdentityAsync(new EntityAnalysisModelRequestXpath
                 {
                     EntityAnalysisModelId = Case.ModelId, Name = name, XPath = $"$.{name}", DataTypeId = 1, Active = 1,
-                    Locked = 0, Deleted = 0, EnableOverride = (byte)(enabled ? 1 : 0), ReportTable = 1, Guid = Guid.NewGuid(),
+                    Locked = 0, Deleted = 0, EnableOverride = (byte)(enabled ? 1 : 0), ReportTable = 1,
+                    Guid = Guid.NewGuid(),
                     CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix, Version = 1
                 }).ConfigureAwait(false));
             }
@@ -152,7 +152,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 .ConfigureAwait(false);
         }
 
-        public async Task<long> ArchiveAsync(Jube.Data.Context.DbContext db, string account, string ip, int minutes)
+        public async Task<long> ArchiveAsync(Data.Context.DbContext db, string account, string ip, int minutes)
         {
             var when = DateTime.UtcNow.AddMinutes(-minutes - 10);
 
@@ -177,8 +177,16 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             await db.BulkCopyAsync(new List<ArchiveKey>
             {
-                new() { ProcessingTypeId = 1, Key = Case.CaseKey, KeyValueString = account, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 },
-                new() { ProcessingTypeId = 1, Key = IpKey, KeyValueString = ip, EntityAnalysisModelInstanceEntryGuid = guid, Version = 1 }
+                new()
+                {
+                    ProcessingTypeId = 1, Key = Case.CaseKey, KeyValueString = account,
+                    EntityAnalysisModelInstanceEntryGuid = guid, Version = 1
+                },
+                new()
+                {
+                    ProcessingTypeId = 1, Key = IpKey, KeyValueString = ip, EntityAnalysisModelInstanceEntryGuid = guid,
+                    Version = 1
+                }
             }).ConfigureAwait(false);
 
             return id;

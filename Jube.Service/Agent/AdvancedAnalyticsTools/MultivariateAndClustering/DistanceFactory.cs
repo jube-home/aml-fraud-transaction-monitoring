@@ -63,7 +63,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     {
                         throw new ArgumentException(
                             $"minkowskiOrder must be a finite number of at least 1 (1 is Manhattan, 2 is Euclidean) but was {minkowskiOrder}.",
-                            "minkowskiOrder");
+                            nameof(minkowskiOrder));
                     }
 
                     return (x, y) => Distance.Minkowski(x, y, minkowskiOrder);
@@ -108,7 +108,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
                     return (x, y) => Distance.WeightedSquareEuclidean(x, y, weights!);
                 default:
-                    throw new ArgumentException($"Distance metric {metric} is not supported.", "metric");
+                    throw new ArgumentException($"Distance metric {metric} is not supported.", nameof(metric));
             }
         }
 
@@ -118,12 +118,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             {
                 throw new ArgumentException(
                     $"weights is required for the {metric} metric: give one non negative weight per dimension.",
-                    "weights");
+                    nameof(weights));
             }
 
             if (weights.Any(w => double.IsNaN(w) || double.IsInfinity(w) || w < 0))
             {
-                throw new ArgumentException("weights must be finite and non negative.", "weights");
+                throw new ArgumentException("weights must be finite and non negative.", nameof(weights));
             }
         }
     }

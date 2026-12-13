@@ -114,9 +114,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 return cached;
             }
 
-            var permissions = new List<int> { CompletePermission };
-
-            permissions.AddRange(ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson));
+            List<int> permissions =
+                [CompletePermission, .. ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)];
 
             var names = await new GetCaseDecisionApproversQuery(dbContext, tenantRegistryId)
                 .ExecuteAsync(roleName, permissions, token).ConfigureAwait(false);

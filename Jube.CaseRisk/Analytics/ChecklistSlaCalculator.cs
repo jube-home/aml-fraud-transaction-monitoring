@@ -19,7 +19,7 @@ namespace Jube.CaseRisk.Analytics
     {
         public static ChecklistSlaReport Compute(IReadOnlyCollection<ChecklistItemFact> facts, DateTime now)
         {
-            var items = facts.GroupBy(f => f.ItemGuid).Select(g => Item(g.ToList(), now))
+            var items = facts.GroupBy(f => f.ItemGuid).Select(g => Item([.. g], now))
                 .OrderByDescending(i => i.Breached).ThenByDescending(i => i.CompletedLate)
                 .ThenBy(i => i.ChecklistName, StringComparer.Ordinal).ThenBy(i => i.ItemName, StringComparer.Ordinal)
                 .ToList();
@@ -35,7 +35,7 @@ namespace Jube.CaseRisk.Analytics
         {
             var latest = group.OrderByDescending(o => o.FirstShownDate).First();
 
-            var completed = group.Where(f => f.Done && f.CompletedDate.HasValue).ToList();
+            var completed = group.Where(f => f is { Done: true, CompletedDate: not null }).ToList();
             var timed = completed.Where(f => f.DueDate.HasValue).ToList();
             var within = timed.Count(f => f.CompletedDate!.Value <= f.DueDate!.Value);
             var late = timed.Count - within;
@@ -44,7 +44,7 @@ namespace Jube.CaseRisk.Analytics
                 .ToList();
             var distribution = DistributionStats.Of(minutes);
 
-            var open = group.Where(f => !f.Done && !f.Hidden).ToList();
+            var open = group.Where(f => f is { Done: false, Hidden: false }).ToList();
 
             var breached = open.Count(f => f.SlaBreachedDate.HasValue || (f.DueDate.HasValue && now > f.DueDate.Value));
 

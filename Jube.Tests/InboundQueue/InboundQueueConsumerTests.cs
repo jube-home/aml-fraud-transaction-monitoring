@@ -79,7 +79,8 @@ namespace Jube.Test.InboundQueue
             await using var dbContext = fx.GetDbContext();
 
             return await dbContext.TransactionInboundQueue
-                .Where(w => w.EntityAnalysisModelGuid == model && w.StatusId < (short)TransactionInboundQueueStatus.Completed)
+                .Where(w => w.EntityAnalysisModelGuid == model &&
+                            w.StatusId < (short)TransactionInboundQueueStatus.Completed)
                 .OrderBy(o => o.Id).ToListAsync();
         }
 
@@ -88,7 +89,8 @@ namespace Jube.Test.InboundQueue
             await using var dbContext = fx.GetDbContext();
 
             return await dbContext.TransactionInboundQueue
-                .Where(w => w.EntityAnalysisModelGuid == model && w.StatusId == (short)TransactionInboundQueueStatus.Completed)
+                .Where(w => w.EntityAnalysisModelGuid == model &&
+                            w.StatusId == (short)TransactionInboundQueueStatus.Completed)
                 .OrderBy(o => o.Id).ToListAsync();
         }
 
@@ -108,7 +110,8 @@ namespace Jube.Test.InboundQueue
             count.Should().Be(5);
             seen.Should().BeEquivalentTo(Enumerable.Range(0, 5).Select(i => $"{{\"n\":\"m{i}\"}}"));
             (await RowsAsync()).Should().BeEmpty();
-            (await CompletedAsync()).Should().HaveCount(5).And.OnlyContain(r => r.Payload.Length == 0 && r.LockedBy == null);
+            (await CompletedAsync()).Should().HaveCount(5).And
+                .OnlyContain(r => r.Payload.Length == 0 && r.LockedBy == null);
         }
 
         [Fact]
@@ -116,13 +119,6 @@ namespace Jube.Test.InboundQueue
         {
             await EnqueueAsync(60);
             var seen = new ConcurrentBag<string>();
-
-            Task<bool> HandleAsync(Guid _, byte[] bytes, CancellationToken __)
-            {
-                seen.Add(Encoding.UTF8.GetString(bytes));
-
-                return Task.FromResult(true);
-            }
 
             var a = Consumer(HandleAsync, batch: 10, node: "a");
             var b = Consumer(HandleAsync, batch: 10, node: "b");
@@ -135,6 +131,15 @@ namespace Jube.Test.InboundQueue
             seen.Should().HaveCount(60);
             seen.Distinct().Should().HaveCount(60);
             (await RowsAsync()).Should().BeEmpty();
+
+            return;
+
+            Task<bool> HandleAsync(Guid _, byte[] bytes, CancellationToken __)
+            {
+                seen.Add(Encoding.UTF8.GetString(bytes));
+
+                return Task.FromResult(true);
+            }
         }
 
         [Fact]
@@ -185,7 +190,8 @@ namespace Jube.Test.InboundQueue
                 .RunOnceAsync(CancellationToken.None);
 
             var row = (await RowsAsync()).Single();
-            (row.StatusId, row.LastError).Should().Be(((short)TransactionInboundQueueStatus.Pending, "ModelNotStarted"));
+            (row.StatusId, row.LastError).Should()
+                .Be(((short)TransactionInboundQueueStatus.Pending, "ModelNotStarted"));
 
             await using var dbContext = fx.GetDbContext();
             await dbContext.TransactionInboundQueue.Where(w => w.Id == row.Id)
@@ -293,6 +299,7 @@ namespace Jube.Test.InboundQueue
 
             var consumer = Consumer(async (_, _, token) =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await source.CancelAsync();
                 await Task.Delay(Timeout.Infinite, token);
 
@@ -303,7 +310,7 @@ namespace Jube.Test.InboundQueue
 
             var rows = await RowsAsync();
             rows.Should().HaveCount(4).And.OnlyContain(r => r.StatusId == (short)TransactionInboundQueueStatus.Pending
-                                                          && r.LockedBy == null && r.LastError == "Cancelled");
+                                                            && r.LockedBy == null && r.LastError == "Cancelled");
         }
 
         [Fact]

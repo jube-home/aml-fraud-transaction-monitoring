@@ -191,21 +191,19 @@ namespace Jube.Test.Preservation
 
             foreach (var kind in Enum.GetValues<EntityApprovalKind>())
             {
-                if (kind is EntityApprovalKind.EntityAnalysisModelOverride
-                    or EntityApprovalKind.EntityAnalysisModelActivationRuleOverride)
+                switch (kind)
                 {
-                    excluded.Should().ContainKey(kind.ToString(),
-                        "Force override approvals are operational like the overrides themselves, so neither travels");
+                    case EntityApprovalKind.EntityAnalysisModelOverride
+                        or EntityApprovalKind.EntityAnalysisModelActivationRuleOverride:
+                        excluded.Should().ContainKey(kind.ToString(),
+                            "Force override approvals are operational like the overrides themselves, so neither travels");
 
-                    continue;
-                }
+                        continue;
+                    case EntityApprovalKind.EntityAnalysisModelHoldDecision:
+                        excluded.Should().ContainKey(kind.ToString(),
+                            "a held payment request is runtime data of one environment, so neither it nor its approval travels");
 
-                if (kind == EntityApprovalKind.EntityAnalysisModelHoldDecision)
-                {
-                    excluded.Should().ContainKey(kind.ToString(),
-                        "a held payment request is runtime data of one environment, so neither it nor its approval travels");
-
-                    continue;
+                        continue;
                 }
 
                 var table = kind == EntityApprovalKind.EntityAnalysisModelRequestXPath

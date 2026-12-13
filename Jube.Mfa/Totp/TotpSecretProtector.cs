@@ -20,7 +20,7 @@ namespace Jube.Mfa.Totp
     {
         private const int NonceBytes = 12;
         private const int TagBytes = 16;
-        private static readonly byte[] info = "jube-totp-secret-v1"u8.ToArray();
+        private static readonly byte[] info = [.. "jube-totp-secret-v1"u8];
 
         public static string Protect(byte[] secret, string key)
         {
@@ -56,12 +56,9 @@ namespace Jube.Mfa.Totp
 
         private static byte[] DeriveKey(string key)
         {
-            if (string.IsNullOrWhiteSpace(key))
-            {
-                throw new InvalidOperationException("MfaSecretEncryptionKey is not set.");
-            }
-
-            return HKDF.DeriveKey(HashAlgorithmName.SHA256, Encoding.UTF8.GetBytes(key), 32, null, info);
+            return string.IsNullOrWhiteSpace(key)
+                ? throw new InvalidOperationException("MfaSecretEncryptionKey is not set.")
+                : HKDF.DeriveKey(HashAlgorithmName.SHA256, Encoding.UTF8.GetBytes(key), 32, null, info);
         }
     }
 }

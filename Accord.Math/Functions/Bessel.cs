@@ -239,9 +239,9 @@ namespace Accord.Math
             int j;
             double bj, bjm, bjp, sum, tox, ans;
 
-            var ACC = 40.0;
-            var BIGNO = 1.0e+10;
-            var BIGNI = 1.0e-10;
+            const double ACC = 40.0;
+            const double BIGNO = 1.0e+10;
+            const double BIGNI = 1.0e-10;
 
             if (n == 0)
             {
@@ -428,7 +428,7 @@ namespace Accord.Math
             if (ax < 3.75)
             {
                 var y = x / 3.75;
-                y = y * y;
+                y *= y;
                 ans = 1.0 + y * (3.5156229 + y * (3.0899424 + y * (1.2067492
                                                                    + y * (0.2659732 +
                                                                           y * (0.360768e-1 + y * 0.45813e-2)))));
@@ -462,7 +462,7 @@ namespace Accord.Math
             if (ax < 3.75)
             {
                 var y = x / 3.75;
-                y = y * y;
+                y *= y;
                 ans = ax * (0.5 + y * (0.87890594 + y * (0.51498869 + y * (0.15084934
                                                                            + y * (0.2658733e-1 +
                                                                                y * (0.301532e-2 + y * 0.32411e-3))))));
@@ -489,7 +489,7 @@ namespace Accord.Math
         {
             if (n < 0)
             {
-                throw new ArgumentOutOfRangeException("n");
+                throw new ArgumentOutOfRangeException(nameof(n));
             }
 
             if (n == 0)
@@ -507,9 +507,9 @@ namespace Accord.Math
                 return 0.0;
             }
 
-            var ACC = 40.0;
-            var BIGNO = 1.0e+10;
-            var BIGNI = 1.0e-10;
+            const double ACC = 40.0;
+            const double BIGNO = 1.0e+10;
+            const double BIGNI = 1.0e-10;
 
             var tox = 2.0 / System.Math.Abs(x);
             double bip = 0, ans = 0.0;

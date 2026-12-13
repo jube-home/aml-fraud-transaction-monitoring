@@ -25,12 +25,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             var n = x.Length;
 
-            if (bins != 0 && (bins < 2 || bins > 200))
+            if (bins != 0 && bins is < 2 or > 200)
             {
                 throw new ArgumentException("bins must be 0 (automatic) or between 2 and 200.", nameof(bins));
             }
 
-            if (!Enum.IsDefined(typeof(MutualInformationBinning), binning))
+            if (!Enum.IsDefined(binning))
             {
                 throw new ArgumentException("Unknown binning. Use EqualWidth or EqualFrequency.", nameof(binning));
             }

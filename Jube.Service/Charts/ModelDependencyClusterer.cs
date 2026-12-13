@@ -20,7 +20,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Charts
 {
-    internal static class ModelDependencyClusterer
+    internal static partial class ModelDependencyClusterer
     {
         public const string ClusterPrefix = "Cluster:";
 
@@ -30,7 +30,7 @@ namespace Jube.Service.Charts
             var known = graph.Nodes.Select(node => node.Id).ToHashSet(StringComparer.Ordinal);
 
             var arcs = graph.Edges.Where(edge => known.Contains(edge.From) && known.Contains(edge.To)
-                                                 && edge.From != edge.To).ToList();
+                                                                           && edge.From != edge.To).ToList();
 
             var connected = arcs.SelectMany(edge => new[] { edge.From, edge.To }).ToHashSet(StringComparer.Ordinal);
             var nodes = graph.Nodes.Where(node => connected.Contains(node.Id)).ToList();
@@ -63,8 +63,9 @@ namespace Jube.Service.Charts
 
             while (true)
             {
-                var flagged = nodes.Where(node => Flagged(node) && node.Kind != ModelDependencyChartRenderer.MissingGroup
-                                                                && !demoted.Contains(node.Id))
+                var flagged = nodes.Where(node =>
+                        Flagged(node) && node.Kind != ModelDependencyChartRenderer.MissingGroup
+                                      && !demoted.Contains(node.Id))
                     .OrderBy(node => node.Errors * 1000 + node.Warnings).ThenBy(node => node.Id, StringComparer.Ordinal)
                     .ToList();
 
@@ -94,9 +95,12 @@ namespace Jube.Service.Charts
             return ClusterPrefix + kind;
         }
 
+        [GeneratedRegex("(?<=[a-z])(?=[A-Z])")]
+        private static partial Regex KindBoundary();
+
         public static string KindName(string kind)
         {
-            var spaced = Regex.Replace(kind, "(?<=[a-z])(?=[A-Z])", " ");
+            var spaced = KindBoundary().Replace(kind, " ");
 
             return spaced.Length == 0
                 ? spaced
@@ -139,7 +143,8 @@ namespace Jube.Service.Charts
                     drawn.Add(new ModelDependencyDrawnNode(node.Id, node.Label, node.Kind, detail,
                         ModelDependencyChartRenderer.GroupOf(node.Kind),
                         !node.Active && node.Kind != ModelDependencyChartRenderer.MissingGroup,
-                        node.Errors > 0 ? GraphEmphasis.Error : node.Warnings > 0 ? GraphEmphasis.Warning : GraphEmphasis.None));
+                        node.Errors > 0 ? GraphEmphasis.Error :
+                        node.Warnings > 0 ? GraphEmphasis.Warning : GraphEmphasis.None));
                 }
                 else
                 {
@@ -158,29 +163,28 @@ namespace Jube.Service.Charts
                     ModelDependencyChartRenderer.GroupOf(kind), false, GraphEmphasis.None));
             }
 
-            var edges = new List<ModelDependencyDrawnEdge>();
+            List<ModelDependencyDrawnEdge> edges =
+            [
+                .. arcs.GroupBy(edge => (From: map[edge.From], To: map[edge.To]))
+                    .Where(pair => pair.Key.From != pair.Key.To)
+                    .Select(pair =>
+                    {
+                        var items = pair.ToList();
 
-            foreach (var pair in arcs.GroupBy(edge => (From: map[edge.From], To: map[edge.To])))
-            {
-                if (pair.Key.From == pair.Key.To)
-                {
-                    continue;
-                }
+                        var aggregated = pair.Key.From.StartsWith(ClusterPrefix, StringComparison.Ordinal)
+                                         || pair.Key.To.StartsWith(ClusterPrefix, StringComparison.Ordinal);
 
-                var items = pair.ToList();
+                        var labels = items.Select(edge => edge.Label).Where(label => !string.IsNullOrWhiteSpace(label))
+                            .Distinct(StringComparer.Ordinal).ToList();
 
-                var aggregated = pair.Key.From.StartsWith(ClusterPrefix, StringComparison.Ordinal)
-                                 || pair.Key.To.StartsWith(ClusterPrefix, StringComparison.Ordinal);
+                        var label = aggregated
+                            ? ChartText.Of(strings, ModelDependencyChartResources.Uses, "{0} uses", items.Count)
+                            : string.Join(", ", labels);
 
-                var labels = items.Select(edge => edge.Label).Where(label => !string.IsNullOrWhiteSpace(label))
-                    .Distinct(StringComparer.Ordinal).ToList();
-
-                var label = aggregated
-                    ? ChartText.Of(strings, ModelDependencyChartResources.Uses, "{0} uses", items.Count)
-                    : string.Join(", ", labels);
-
-                edges.Add(new ModelDependencyDrawnEdge(pair.Key.From, pair.Key.To, label, items.All(edge => edge.Dashed)));
-            }
+                        return new ModelDependencyDrawnEdge(pair.Key.From, pair.Key.To, label,
+                            items.All(edge => edge.Dashed));
+                    })
+            ];
 
             return new ModelDependencyDrawing(drawn, edges);
         }

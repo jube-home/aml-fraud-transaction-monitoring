@@ -67,7 +67,7 @@ namespace Accord.Neuro.Layers
             Neurons = new StochasticNeuron[neuronsCount];
             for (var i = 0; i < Neurons.Length; i++)
             {
-                base.neurons[i] = Neurons[i] =
+                neurons[i] = Neurons[i] =
                     new StochasticNeuron(inputsCount, function);
             }
         }
@@ -122,7 +122,7 @@ namespace Accord.Neuro.Layers
                 sample[i] = Neurons[i].Generate(output[i]);
             }
 
-            this.Sample = sample;
+            Sample = sample;
             this.output = output;
 
             return sample;

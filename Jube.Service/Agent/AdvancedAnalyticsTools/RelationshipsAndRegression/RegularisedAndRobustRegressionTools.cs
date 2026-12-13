@@ -56,7 +56,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             }
             catch (ArgumentException)
             {
-                ols = Enumerable.Repeat(double.NaN, data.P).ToArray();
+                ols = [.. Enumerable.Repeat(double.NaN, data.P)];
             }
 
             var warnings = new List<string>();
@@ -75,14 +75,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             return new RidgeRegressionResult
             {
                 Lambda = lambda,
-                Coefficients = data.Names.Select((n, j) => new RidgeCoefficientRow
-                {
-                    Term = n,
-                    Estimate = solution.Coefficients[j],
-                    StandardisedEstimate = solution.Standardised[j],
-                    ApproximateStandardError = solution.StandardErrors[j],
-                    OrdinaryLeastSquaresEstimate = ols[j]
-                }).ToArray(),
+                Coefficients =
+                [
+                    .. data.Names.Select((n, j) => new RidgeCoefficientRow
+                    {
+                        Term = n,
+                        Estimate = solution.Coefficients[j],
+                        StandardisedEstimate = solution.Standardised[j],
+                        ApproximateStandardError = solution.StandardErrors[j],
+                        OrdinaryLeastSquaresEstimate = ols[j]
+                    })
+                ],
                 Intercept = solution.Intercept,
                 EffectiveDegreesOfFreedom = solution.EffectiveDegreesOfFreedom,
                 RSquared = solution.RSquared,
@@ -91,7 +94,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 Observations = data.N,
                 RowsDropped = data.Dropped,
                 FittedValues = includeFittedValues ? solution.Fitted : null,
-                Warnings = warnings.ToArray()
+                Warnings = [.. warnings]
             };
         }
 
@@ -114,7 +117,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var data = RegressionInput.Prepare(inputs, outputs, variableNames, null, dropIncompleteRows, 3);
             RequireRidgeSize(data);
 
-            if (pathLength < 3 || pathLength > 200)
+            if (pathLength is < 3 or > 200)
             {
                 throw new ArgumentException("pathLength must be between 3 and 200.", nameof(pathLength));
             }
@@ -126,8 +129,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 var top = 1e2 * (data.N - 1d);
                 var bottom = 1e-4 * (data.N - 1d);
 
-                grid = new[] { 0d }.Concat(Enumerable.Range(0, pathLength - 1)
-                    .Select(i => bottom * Math.Pow(top / bottom, i / (pathLength - 2d)))).ToArray();
+                grid =
+                [
+                    0d,
+                    .. Enumerable.Range(0, pathLength - 1)
+                        .Select(i => bottom * Math.Pow(top / bottom, i / (pathLength - 2d)))
+                ];
             }
             else
             {
@@ -185,7 +192,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             return new RidgePathResult
             {
                 Variables = data.Names,
-                Path = path.ToArray(),
+                Path = [.. path],
                 BestLambdaByGcv = path[best].Lambda,
                 BestIndex = best,
                 Observations = data.N
@@ -219,7 +226,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             {
                 Variables = data.Names,
                 Coefficients = coefficients,
-                ActiveVariables = data.Names.Where((_, j) => coefficients[j] > 0).ToArray(),
+                ActiveVariables = [.. data.Names.Where((_, j) => coefficients[j] > 0)],
                 ResidualSumOfSquares = rss,
                 UncentredRSquared = total > 0 ? 1 - rss / total : double.NaN,
                 RootMeanSquaredError = Math.Sqrt(rss / data.N),
@@ -253,12 +260,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireLevel(confidenceLevel, nameof(confidenceLevel));
 
-            if (maximumTrials < 10 || maximumTrials > 100000)
+            if (maximumTrials is < 10 or > 100000)
             {
                 throw new ArgumentException("maximumTrials must be between 10 and 100000.", nameof(maximumTrials));
             }
 
-            if (!(successProbability >= 0.5 && successProbability <= 0.9999))
+            if (successProbability is not (>= 0.5 and <= 0.9999))
             {
                 throw new ArgumentException("successProbability must be between 0.5 and 0.9999.",
                     nameof(successProbability));
@@ -295,8 +302,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                     MaxSamplings = 200,
                     Fitting = sample => FitSubset(data, sample),
                     Degenerate = sample => IsDegenerate(data, sample),
-                    Distances = (model, t) => Enumerable.Range(0, data.N)
-                        .Where(i => Math.Abs(data.Y[i] - Evaluate(model, data.X[i])) < t).ToArray()
+                    Distances = (model, t) =>
+                    [
+                        .. Enumerable.Range(0, data.N).Where(i => Math.Abs(data.Y[i] - Evaluate(model, data.X[i])) < t)
+                    ]
                 };
 
                 ransac.Compute(data.N, out inliers);
@@ -322,20 +331,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var order = inliers.OrderBy(i => i).ToArray();
 
-            var inlierFit = LinearFit.Fit(order.Select(i => data.X[i]).ToArray(),
-                order.Select(i => data.Y[i]).ToArray(),
+            var inlierFit = LinearFit.Fit([.. order.Select(i => data.X[i])],
+                [.. order.Select(i => data.Y[i])],
                 null, data.Names, true);
 
             var outliers = Enumerable.Range(0, data.N).Except(order).ToArray();
 
             return new RansacRegressionResult
             {
-                InlierModel = LinearReporting.Summarise(inlierFit, data.Names, order.Select(i => data.X[i]).ToArray(),
+                InlierModel = LinearReporting.Summarise(inlierFit, data.Names, [.. order.Select(i => data.X[i])],
                     confidenceLevel, false, data.Dropped),
                 OrdinaryModel = LinearReporting.Summarise(ordinary, data.Names, data.X, confidenceLevel, false,
                     data.Dropped),
-                InlierRows = order.Select(i => data.KeptRows[i]).ToArray(),
-                OutlierRows = outliers.Select(i => data.KeptRows[i]).ToArray(),
+                InlierRows = [.. order.Select(i => data.KeptRows[i])],
+                OutlierRows = [.. outliers.Select(i => data.KeptRows[i])],
                 InlierFraction = order.Length / (double)data.N,
                 Threshold = threshold,
                 TrialsPerformed = trials,
@@ -380,7 +389,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var analysis = new PartialLeastSquaresAnalysis(AnalysisMethod.Standardize,
                 PartialLeastSquaresAlgorithm.SIMPLS) { NumberOfLatentFactors = components };
 
-            var regression = analysis.Learn(data.X, data.Y.Select(v => new[] { v }).ToArray());
+            var regression = analysis.Learn(data.X, [.. data.Y.Select(v => new[] { v })]);
             var coefficients = regression.Weights.Select(r => r[0]).ToArray();
             var intercept = regression.Intercepts[0];
             var fitted = data.X.Select(r => intercept + r.Zip(coefficients, (v, c) => v * c).Sum()).ToArray();
@@ -415,7 +424,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 Intercept = intercept,
                 RSquared = tss > 0 ? 1 - rss / tss : double.NaN,
                 ResidualStandardError = dof > 0 ? Math.Sqrt(rss / dof) : double.NaN,
-                ComponentSummaries = summaries.ToArray(),
+                ComponentSummaries = [.. summaries],
                 VariableImportance = importance,
                 Observations = data.N,
                 RowsDropped = data.Dropped
@@ -466,7 +475,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         nameof(folds));
                 }
 
-                var fit = LinearFit.Fit(train.Select(i => data.X[i]).ToArray(), train.Select(i => data.Y[i]).ToArray(),
+                var fit = LinearFit.Fit([.. train.Select(i => data.X[i])], [.. train.Select(i => data.Y[i])],
                     null, data.Names, includeIntercept);
 
                 var sse = 0d;
@@ -508,7 +517,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new LinearCrossValidationResult
             {
-                Folds = rows.ToArray(),
+                Folds = [.. rows],
                 CrossValidatedRmse = Math.Sqrt(pooledSse / data.N),
                 CrossValidatedMae = pooledSae / data.N,
                 CrossValidatedRSquared = pooledSst > 0 ? 1 - pooledSse / pooledSst : double.NaN,
@@ -566,18 +575,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         private static double[] FitSubset(PreparedRegressionData data, int[] sample)
         {
             var fit = new OrdinaryLeastSquares { UseIntercept = true }.Learn(
-                sample.Select(i => (double[])data.X[i].Clone()).ToArray(), sample.Select(i => data.Y[i]).ToArray());
+                [.. sample.Select(i => (double[])data.X[i].Clone())], [.. sample.Select(i => data.Y[i])]);
 
-            return new[] { fit.Intercept }.Concat(fit.Weights).ToArray();
+            return [fit.Intercept, .. fit.Weights];
         }
 
         private static bool IsDegenerate(PreparedRegressionData data, int[] sample)
         {
-            var terms = new[] { "(Intercept)" }.Concat(data.Names).ToArray();
+            string[] terms = ["(Intercept)", .. data.Names];
 
             try
             {
-                LinearFit.EnsureFullRank(sample.Select(i => new[] { 1d }.Concat(data.X[i]).ToArray()).ToArray(), terms);
+                LinearFit.EnsureFullRank([.. sample.Select(i => data.X[i].Prepend(1d).ToArray())], terms);
 
                 return false;
             }
@@ -589,14 +598,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
         private static double Evaluate(double[] model, double[] x)
         {
-            var sum = model[0];
-
-            for (var j = 0; j < x.Length; j++)
-            {
-                sum += model[j + 1] * x[j];
-            }
-
-            return sum;
+            return Enumerable.Range(0, x.Length).Aggregate(model[0], (sum, j) => sum + model[j + 1] * x[j]);
         }
     }
 }

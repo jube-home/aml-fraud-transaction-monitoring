@@ -57,12 +57,14 @@ namespace Jube.Analytics.Anomaly
 
                 variance[j] = Math.Max(ss / n, 1e-12);
 
-                if (counts.Count <= DiscreteLimit)
+                if (counts.Count > DiscreteLimit)
                 {
-                    var categories = counts.Count + 1;
-                    categorical[j] = counts.ToDictionary(p => p.Key, p => (p.Value + 1d) / (n + categories));
-                    unseen[j] = 1d / (n + categories);
+                    continue;
                 }
+
+                var categories = counts.Count + 1;
+                categorical[j] = counts.ToDictionary(p => p.Key, p => (p.Value + 1d) / (n + categories));
+                unseen[j] = 1d / (n + categories);
             }
         }
 

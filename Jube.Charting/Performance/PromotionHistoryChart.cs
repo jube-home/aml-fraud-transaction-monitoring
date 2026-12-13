@@ -34,15 +34,14 @@ namespace Jube.Charting.Performance
 
         public string Render()
         {
-            var s = Spec;
-            ChartLimits.Points(s.Promotions.Count * 3L);
-            var ordered = s.Promotions.Where(p => double.IsFinite(p.Score)).OrderBy(p => p.Date).ToList();
+            ChartLimits.Points(Spec.Promotions.Count * 3L);
+            var ordered = Spec.Promotions.Where(p => double.IsFinite(p.Score)).OrderBy(p => p.Date).ToList();
             var score = new List<DataPoint>();
             var best = new List<DataPoint>();
             var complexity = new List<DataPoint>();
             var highlights = new List<PointHighlight>();
             var bestSoFar = double.NegativeInfinity;
-            var hasComplexity = s.ShowComplexity && ordered.Any(p => double.IsFinite(p.Complexity));
+            var hasComplexity = Spec.ShowComplexity && ordered.Any(p => double.IsFinite(p.Complexity));
 
             for (var i = 0; i < ordered.Count; i++)
             {
@@ -66,28 +65,30 @@ namespace Jube.Charting.Performance
                         "Promotion " + (i + 1).ToString(CultureInfo.InvariantCulture)));
                 }
 
-                if (p.Active)
+                if (!p.Active)
                 {
-                    var rows = label + "\nScore " + NumberFormat.Value(Math.Round(p.Score, 3));
-
-                    if (double.IsFinite(p.Complexity))
-                    {
-                        rows += "\nTopology complexity " + NumberFormat.Value(p.Complexity);
-                    }
-
-                    if (double.IsFinite(p.TrialsToDate))
-                    {
-                        rows += "\nTrials to date " + NumberFormat.Value(p.TrialsToDate);
-                    }
-
-                    highlights.Add(new PointHighlight(0, x, p.Score, rows));
+                    continue;
                 }
+
+                var rows = label + "\nScore " + NumberFormat.Value(Math.Round(p.Score, 3));
+
+                if (double.IsFinite(p.Complexity))
+                {
+                    rows += "\nTopology complexity " + NumberFormat.Value(p.Complexity);
+                }
+
+                if (double.IsFinite(p.TrialsToDate))
+                {
+                    rows += "\nTrials to date " + NumberFormat.Value(p.TrialsToDate);
+                }
+
+                highlights.Add(new PointHighlight(0, x, p.Score, rows));
             }
 
             var series = new List<PointSeries> { new("Score at promotion", score) };
             var tipNames = new List<string?> { "Score" };
 
-            if (s.ShowBestSoFar)
+            if (Spec.ShowBestSoFar)
             {
                 series.Add(new PointSeries("Best score so far", best));
                 tipNames.Add("Best score");
@@ -103,18 +104,18 @@ namespace Jube.Charting.Performance
                 .DefaultIfEmpty(0)
                 .Max();
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
-                XAxisTitle = s.Options.XAxisTitle ?? "Promotion date (UTC)",
-                YAxisTitle = s.Options.YAxisTitle ?? "Score",
-                SecondaryYAxisTitle = hasComplexity ? s.Options.SecondaryYAxisTitle ?? "Topology complexity" : null,
-                Subtitle = s.Options.Subtitle ?? (ordered.Count == 0
+                XAxisTitle = Spec.Options.XAxisTitle ?? "Promotion date (UTC)",
+                YAxisTitle = Spec.Options.YAxisTitle ?? "Score",
+                SecondaryYAxisTitle = hasComplexity ? Spec.Options.SecondaryYAxisTitle ?? "Topology complexity" : null,
+                Subtitle = Spec.Options.Subtitle ?? (ordered.Count == 0
                     ? null
                     : ordered.Count.ToString(CultureInfo.InvariantCulture) +
                       (ordered.Count == 1 ? " promotion" : " promotions") +
                       ", best score " + NumberFormat.Value(Math.Round(bestSoFar, 3)) +
                       (trials > 0 ? ", " + NumberFormat.Value(trials) + " trials explored" : string.Empty)),
-                Legend = s.Options.Legend == LegendPosition.Auto ? LegendPosition.Bottom : s.Options.Legend
+                Legend = Spec.Options.Legend == LegendPosition.Auto ? LegendPosition.Bottom : Spec.Options.Legend
             };
 
             return ChartRun.Execute(options, id => XyRenderer.Render(new XyModel
@@ -129,8 +130,8 @@ namespace Jube.Charting.Performance
                 Highlights = highlights,
                 TipYNames = tipNames,
                 SummaryDetail = ordered.Count == 0 ? string.Empty : options.Subtitle + ".",
-                YFormat = v => NumberFormat.Value(v),
-                Y2Format = v => NumberFormat.Value(v)
+                YFormat = NumberFormat.Value,
+                Y2Format = NumberFormat.Value
             }, id));
         }
     }

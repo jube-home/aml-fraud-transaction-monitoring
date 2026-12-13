@@ -59,7 +59,7 @@ namespace Jube.Test.Service.Query.Completions
         [Fact]
         public void AnUnescapedHostileNameBreaksOutOfTheLiteral()
         {
-            var sql = $"select (\"Json\"-> 'payload' ->> '{HostileName}') from \"Archive\"";
+            const string sql = $"select (\"Json\"-> 'payload' ->> '{HostileName}') from \"Archive\"";
 
             var act = () => PostgresSqlValidator.AssertSelectOnly(sql);
 

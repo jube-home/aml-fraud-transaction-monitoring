@@ -165,9 +165,9 @@ namespace Accord.Statistics.Models.Fields
             Forward(function, observations, output, coefficients, fwd);
 
             logLikelihood = 0;
-            for (var i = 0; i < coefficients.Length; i++)
+            foreach (var coefficient in coefficients)
             {
-                logLikelihood += System.Math.Log(coefficients[i]);
+                logLikelihood += System.Math.Log(coefficient);
             }
 
             return fwd;
@@ -199,9 +199,9 @@ namespace Accord.Statistics.Models.Fields
             Forward(function, observations, output, scaling, fwd);
 
             logLikelihood = 0;
-            for (var i = 0; i < scaling.Length; i++)
+            foreach (var t in scaling)
             {
-                logLikelihood += System.Math.Log(scaling[i]);
+                logLikelihood += System.Math.Log(t);
             }
 
             return fwd;

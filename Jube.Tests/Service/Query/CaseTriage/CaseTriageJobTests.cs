@@ -90,12 +90,18 @@ namespace Jube.Test.Service.Query.CaseTriage
                 run.Evidence.Should().Contain("Three new payees");
                 run.AskJoobyConversationId.Should().Be(77);
                 run.FactsHash.Should().HaveLength(64);
-                run.AgentDefinitionHash.Should().Be(CaseTriagePrompt.DefinitionHash(CaseTriagePrompt.ForCase(seed.CaseKey, seed.CaseKeyValue, seed.CaseId)));
-                agent.Calls.Should().ContainSingle(c => c.Prompt == CaseTriagePrompt.ForCase(seed.CaseKey, seed.CaseKeyValue, seed.CaseId)
-                                                        && c.PageContext.Contains("triage"));
+                run.AgentDefinitionHash.Should()
+                    .Be(CaseTriagePrompt.DefinitionHash(CaseTriagePrompt.ForCase(seed.CaseKey, seed.CaseKeyValue,
+                        seed.CaseId)));
+                // ReSharper disable once AccessToDisposedClosure
+                agent.Calls.Should().ContainSingle(c =>
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
+                    c.Prompt == CaseTriagePrompt.ForCase(seed.CaseKey, seed.CaseKeyValue, seed.CaseId)
+                    && c.PageContext.Contains("triage"));
 
                 var recommended = await dbContext.CaseEvent.SingleAsync(w => w.CaseId == seed.CaseId
-                                                                           && w.CaseEventTypeId == 29);
+                                                                             && w.CaseEventTypeId == 29);
                 (recommended.After, recommended.CreatedUser).Should().Be(("1", fx.Seed.UserWithPermission));
             }
             finally
@@ -113,6 +119,7 @@ namespace Jube.Test.Service.Query.CaseTriage
             await Job(agent, Guid.NewGuid()).RunAsync();
             await Job(agent).RunAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             agent.Calls.Should().NotContain(c => c.PageContext.Contains(seed.CaseKeyValue));
             await using var dbContext = fx.GetDbContext();
             (await dbContext.CaseAgentRun.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
@@ -125,6 +132,7 @@ namespace Jube.Test.Service.Query.CaseTriage
 
             await using (var db = fx.GetDbContext())
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await db.CaseWorkflowStatusRole.Where(w => w.CaseWorkflowStatusGuid == seed.CaseWorkflowStatusGuid)
                     .DeleteAsync();
             }
@@ -134,6 +142,7 @@ namespace Jube.Test.Service.Query.CaseTriage
             var written = await Job(agent, seed.CaseWorkflowGuid).RunAsync();
 
             written.Should().Be(0);
+            // ReSharper disable once AccessToDisposedClosure
             agent.Calls.Should().NotContain(c => c.PageContext.Contains(seed.CaseKeyValue));
             await using var dbContext = fx.GetDbContext();
             (await dbContext.CaseAgentRun.CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
@@ -174,11 +183,12 @@ namespace Jube.Test.Service.Query.CaseTriage
                 await job.RunAsync();
 
                 await using var dbContext = fx.GetDbContext();
+                // ReSharper disable once AccessToDisposedClosure
                 var runs = await dbContext.CaseAgentRun.Where(w => w.CaseId == seed.CaseId).OrderBy(w => w.Id)
                     .ToListAsync();
 
                 runs.Select(r => (r.StateId, r.RecommendedOutcomeId)).Should().Equal(
-                    ((short)CaseAgentRunState.Superseded, (short)1), ((short)CaseAgentRunState.Pending, (short)2));
+                    ((short)CaseAgentRunState.Superseded, 1), ((short)CaseAgentRunState.Pending, 2));
             }
             finally
             {
@@ -203,13 +213,15 @@ namespace Jube.Test.Service.Query.CaseTriage
         {
             await using var cancelled = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             await using var answered = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
-            var agent = new FakeCaseNarrativeAgent { Reply = Reply, CancelWhenContextContains = cancelled.CaseKeyValue };
+            var agent = new FakeCaseNarrativeAgent
+                { Reply = Reply, CancelWhenContextContains = cancelled.CaseKeyValue };
 
             try
             {
                 var written = await Job(agent, cancelled.CaseWorkflowGuid, answered.CaseWorkflowGuid).RunAsync();
 
                 written.Should().Be(1);
+                // ReSharper disable once AccessToDisposedClosure
                 agent.Calls.Should().Contain(c => c.PageContext.Contains(cancelled.CaseKeyValue));
 
                 await using var dbContext = fx.GetDbContext();
@@ -237,6 +249,7 @@ namespace Jube.Test.Service.Query.CaseTriage
                 var written = await Job(agent, seed.CaseWorkflowGuid).RunAsync();
 
                 written.Should().Be(0);
+                // ReSharper disable once AccessToDisposedClosure
                 agent.Calls.Should().ContainSingle(c => c.PageContext.Contains(seed.CaseKeyValue));
 
                 await using (var dbContext = fx.GetDbContext())
@@ -249,7 +262,8 @@ namespace Jube.Test.Service.Query.CaseTriage
                 agent.Reply = Reply;
                 agent.Incomplete = false;
 
-                (await Job(agent, seed.CaseWorkflowGuid).RunAsync()).Should().Be(1, "the case is tried again next cycle");
+                (await Job(agent, seed.CaseWorkflowGuid).RunAsync()).Should()
+                    .Be(1, "the case is tried again next cycle");
             }
             finally
             {
@@ -263,11 +277,13 @@ namespace Jube.Test.Service.Query.CaseTriage
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var agent = new FakeCaseNarrativeAgent { Silent = true };
             var clock = DateTime.UtcNow;
+            // ReSharper disable once AccessToModifiedClosure
             var job = JobWith(agent, "1", new AttemptBackoff(clock: () => clock), seed.CaseWorkflowGuid);
 
             try
             {
                 await job.RunAsync();
+                // ReSharper disable once AccessToDisposedClosure
                 agent.Calls.Should().ContainSingle(c => c.PageContext.Contains(seed.CaseKeyValue));
 
                 var asked = agent.Calls.Count;
@@ -292,12 +308,15 @@ namespace Jube.Test.Service.Query.CaseTriage
             using var stopping = new CancellationTokenSource();
             await stopping.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             var run = async () => await Job(new FakeCaseNarrativeAgent { Reply = Reply }, seed.CaseWorkflowGuid)
+                // ReSharper disable once AccessToDisposedClosure
                 .RunAsync(stopping.Token);
 
             await run.Should().ThrowAsync<OperationCanceledException>();
 
             await using var dbContext = fx.GetDbContext();
+            // ReSharper disable once MethodSupportsCancellation
             (await dbContext.CaseAgentRun.AnyAsync(w => w.CaseId == seed.CaseId)).Should().BeFalse();
         }
     }

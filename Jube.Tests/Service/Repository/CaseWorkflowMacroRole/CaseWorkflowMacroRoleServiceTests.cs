@@ -568,11 +568,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowMacroRole
             var names = tools.Where(t => t.Name.StartsWith("CaseWorkflowMacroRole"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "CaseWorkflowMacroRoleListByCaseWorkflowMacroGuid",
                 "CaseWorkflowMacroRoleCreate",
                 "CaseWorkflowMacroRoleDelete"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

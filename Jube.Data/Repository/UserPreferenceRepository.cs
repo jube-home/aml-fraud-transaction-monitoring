@@ -35,26 +35,28 @@ namespace Jube.Data.Repository
 
         public async Task<UserPreference> UpsertAsync(string key, string json, CancellationToken token = default)
         {
-            if (!await TryUpdateAsync(key, json, token).ConfigureAwait(false))
+            if (await TryUpdateAsync(key, json, token).ConfigureAwait(false))
             {
-                var now = DateTime.UtcNow;
+                return await GetByKeyAsync(key, token).ConfigureAwait(false);
+            }
 
-                try
+            var now = DateTime.UtcNow;
+
+            try
+            {
+                await dbContext.InsertWithInt32IdentityAsync(new UserPreference
                 {
-                    await dbContext.InsertWithInt32IdentityAsync(new UserPreference
-                    {
-                        TenantRegistryId = tenantRegistryId,
-                        UserName = userName,
-                        Key = key,
-                        Json = json,
-                        CreatedDate = now,
-                        UpdatedDate = now
-                    }, token: token).ConfigureAwait(false);
-                }
-                catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
-                {
-                    await TryUpdateAsync(key, json, token).ConfigureAwait(false);
-                }
+                    TenantRegistryId = tenantRegistryId,
+                    UserName = userName,
+                    Key = key,
+                    Json = json,
+                    CreatedDate = now,
+                    UpdatedDate = now
+                }, token: token).ConfigureAwait(false);
+            }
+            catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                await TryUpdateAsync(key, json, token).ConfigureAwait(false);
             }
 
             return await GetByKeyAsync(key, token).ConfigureAwait(false);

@@ -26,8 +26,8 @@ namespace Jube.Test.Graph
         {
             var graph = CompressedGraphBuilder.FromEdges(
             [
-                (1L, 3L, 1f, (byte)0), (1L, 4L, 1f, (byte)0), (1L, 5L, 1f, (byte)0),
-                (2L, 3L, 1f, (byte)0), (2L, 4L, 1f, (byte)0)
+                (1L, 3L, 1f, 0), (1L, 4L, 1f, 0), (1L, 5L, 1f, 0),
+                (2L, 3L, 1f, 0), (2L, 4L, 1f, 0)
             ], false);
 
             var (hub, authority) = Hits.Compute(graph);

@@ -38,12 +38,9 @@ namespace Jube.Monitoring
             var excludeRows = await excludeRepository.GetAllActiveAsync(token).ConfigureAwait(false);
             var refreshedExcludes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var row in excludeRows)
+            foreach (var row in excludeRows.Where(r => !string.IsNullOrEmpty(r.Name)))
             {
-                if (!string.IsNullOrEmpty(row.Name))
-                {
-                    refreshedExcludes.Add(row.Name);
-                }
+                refreshedExcludes.Add(row.Name);
             }
 
             excludedNames = refreshedExcludes;

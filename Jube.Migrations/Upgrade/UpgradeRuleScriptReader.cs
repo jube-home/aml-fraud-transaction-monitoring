@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.Data.Helpers;
@@ -127,50 +128,40 @@ namespace Jube.Migrations.Upgrade
         private async Task AddNamesAsync(string table, List<string> tokens,
             Func<RuleParseEnvironmentDto, List<string>> list, CancellationToken token)
         {
-            foreach (var row in await RowsAsync(table, NamesSql(table), token).ConfigureAwait(false))
+            foreach (var row in (await RowsAsync(table, NamesSql(table), token).ConfigureAwait(false))
+                     .Where(w => w.Name != null))
             {
-                if (row.Name != null)
-                {
-                    list(Environment(row.Model, tokens)).Add(row.Name);
-                }
+                list(Environment(row.Model, tokens)).Add(row.Name);
             }
         }
 
         private async Task<List<string>> TokensAsync(CancellationToken token)
         {
-            var tokens = new List<string>();
-
-            foreach (var row in await RowsAsync("RuleScriptToken",
-                             "select 0, \"Token\", null, null, null from \"RuleScriptToken\" where \"Token\" is not null",
-                             token)
-                         .ConfigureAwait(false))
-            {
-                tokens.Add(row.Name);
-            }
-
-            return tokens;
+            return
+            [
+                .. (await RowsAsync("RuleScriptToken",
+                    "select 0, \"Token\", null, null, null from \"RuleScriptToken\" where \"Token\" is not null",
+                    token).ConfigureAwait(false)).Select(s => s.Name)
+            ];
         }
 
         private async Task ReadEnvironmentsAsync(CancellationToken token)
         {
             var tokens = await TokensAsync(token).ConfigureAwait(false);
 
-            foreach (var row in await RowsAsync("EntityAnalysisModelRequestXpath", $"""
+            foreach (var row in (await RowsAsync("EntityAnalysisModelRequestXpath", $"""
                           select {Model}, to_jsonb(t) ->> 'Name',
                                  to_jsonb(t) ->> 'DataTypeId', to_jsonb(t) ->> 'DefaultValue', to_jsonb(t) ->> 'Cache'
                           from "EntityAnalysisModelRequestXpath" t where {Live}
-                          """, token).ConfigureAwait(false))
+                          """, token).ConfigureAwait(false)).Where(w => w.Name != null))
             {
-                if (row.Name != null)
-                {
-                    Environment(row.Model, tokens).RequestXPaths.TryAdd(row.Name,
-                        new RuleParseEnvironmentRequestXPathDto
-                        {
-                            DataTypeId = int.TryParse(row.Value, out var dataType) ? dataType : 1,
-                            DefaultValue = row.Extra,
-                            Cache = row.Third == "1"
-                        });
-                }
+                Environment(row.Model, tokens).RequestXPaths.TryAdd(row.Name,
+                    new RuleParseEnvironmentRequestXPathDto
+                    {
+                        DataTypeId = int.TryParse(row.Value, out var dataType) ? dataType : 1,
+                        DefaultValue = row.Extra,
+                        Cache = row.Third == "1"
+                    });
             }
 
             foreach (var row in await RowsAsync("EntityAnalysisModelInlineFunction", $"""
@@ -250,10 +241,8 @@ namespace Jube.Migrations.Upgrade
                              and nullif(trim(to_jsonb(t) ->> '{column}'), '') is not null{(typed ? $" and {Coder}" : string.Empty)}
                            """;
 
-                foreach (var row in await RowsAsync(table, sql, token).ConfigureAwait(false))
-                {
-                    scripts.Add(new UpgradeRuleScript(row.Model, table, row.Name, parseType, reprocessing, row.Value));
-                }
+                scripts.AddRange((await RowsAsync(table, sql, token).ConfigureAwait(false)).Select(row =>
+                    new UpgradeRuleScript(row.Model, table, row.Name, parseType, reprocessing, row.Value)));
             }
 
             return (scripts, environments);

@@ -108,7 +108,7 @@ namespace Jube.App.Endpoints.Repository
                         DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
                         CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b,
-                        async s => (IResult)TypedResults.File(
+                        async s => TypedResults.File(
                             System.Text.Encoding.UTF8.GetBytes(await s.ExportCsvAsync(model, t)), "text/csv",
                             "model-benchmark.csv"), t))
                 .ValidateAntiforgeryForCookieSessions()
@@ -125,7 +125,7 @@ namespace Jube.App.Endpoints.Repository
                     {
                         var guid = await s.StartAsync(model, t);
 
-                        return (IResult)TypedResults.Ok(await s.GetAsync(guid, 0, t));
+                        return TypedResults.Ok(await s.GetAsync(guid, 0, t));
                     }, t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
@@ -143,7 +143,7 @@ namespace Jube.App.Endpoints.Repository
                     {
                         await s.CancelAsync(guid, t);
 
-                        return (IResult)TypedResults.Ok(await s.GetAsync(guid, 0, t));
+                        return TypedResults.Ok(await s.GetAsync(guid, 0, t));
                     }, t))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces<AskJoobyBenchmarkInstanceDto>()
@@ -158,7 +158,7 @@ namespace Jube.App.Endpoints.Repository
                     {
                         await s.DeleteAsync(guid, t);
 
-                        return (IResult)TypedResults.NoContent();
+                        return TypedResults.NoContent();
                     }, t))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)

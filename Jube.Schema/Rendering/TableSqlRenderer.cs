@@ -97,15 +97,14 @@ namespace Jube.Schema.Rendering
         private static string SingleStatement(RelationDescription relation)
         {
             var builder = new StringBuilder();
-            var elements = new List<(string Text, string? Comment)>();
-
-            elements.AddRange(relation.Columns.Select(column =>
-                (ColumnSqlRenderer.Definition(relation, column), column.Comment)));
-
             var unvalidated = relation.Constraints.Where(c => !c.Validated).ToList();
 
-            elements.AddRange(relation.Constraints.Where(c => c.Validated)
-                .Select(constraint => (ConstraintSqlRenderer.Definition(relation, constraint), (string?)null)));
+            List<(string Text, string? Comment)> elements =
+            [
+                .. relation.Columns.Select(column => (ColumnSqlRenderer.Definition(relation, column), column.Comment)),
+                .. relation.Constraints.Where(c => c.Validated)
+                    .Select(constraint => (ConstraintSqlRenderer.Definition(relation, constraint), (string?)null))
+            ];
 
             builder.Append("CREATE TABLE ").Append(SqlSyntax.Relation(relation.Schema, relation.Name)).Append(" (\n");
 
@@ -122,7 +121,8 @@ namespace Jube.Schema.Rendering
             foreach (var constraint in unvalidated)
             {
                 builder.Append("ALTER TABLE ").Append(SqlSyntax.Relation(relation.Schema, relation.Name))
-                    .Append(" ADD ").Append(ConstraintSqlRenderer.Definition(relation, constraint)).Append(" NOT VALID;\n");
+                    .Append(" ADD ").Append(ConstraintSqlRenderer.Definition(relation, constraint))
+                    .Append(" NOT VALID;\n");
             }
 
             return builder.ToString().TrimEnd('\n');

@@ -29,7 +29,7 @@ namespace Jube.Dictionary.Fuzzy
         private sealed class Snapshot(int count, int fingerprint, Entry[] items)
         {
             public int Count { get; } = count;
-            public int Fingerprint { get; } = fingerprint;
+            public int ContentFingerprint { get; } = fingerprint;
             public Entry[] Items { get; } = items;
         }
 
@@ -147,6 +147,7 @@ namespace Jube.Dictionary.Fuzzy
                     return Threshold(FuzzyScorers.Soundex(a, b), 1d);
                 case FuzzyAlgorithm.Initials:
                     return Threshold(FuzzyScorers.Initials(a, b), 1d);
+                case FuzzyAlgorithm.Exact:
                 default:
                     return Threshold(FuzzyScorers.Exact(a, b), 1d);
             }
@@ -200,7 +201,7 @@ namespace Jube.Dictionary.Fuzzy
             return (bestPassed, bestScore);
         }
 
-        private static IEnumerable<Entry> Entries(IEnumerable<string> list, FuzzyNormalisation normalisation)
+        private static Entry[] Entries(IEnumerable<string> list, FuzzyNormalisation normalisation)
         {
             if (list is not IList<string> indexed)
             {
@@ -213,7 +214,7 @@ namespace Jube.Dictionary.Fuzzy
             var fingerprint = Fingerprint(indexed);
 
             if (perList.TryGetValue(signature, out var snapshot) &&
-                snapshot.Count == count && snapshot.Fingerprint == fingerprint)
+                snapshot.Count == count && snapshot.ContentFingerprint == fingerprint)
             {
                 return snapshot.Items;
             }
@@ -226,25 +227,20 @@ namespace Jube.Dictionary.Fuzzy
 
         private static int Fingerprint(IList<string> list)
         {
-            if (list.Count == 0)
-            {
-                return 0;
-            }
-
-            return HashCode.Combine(list[0], list[list.Count / 2], list[^1], list.Count);
+            return list.Count == 0 ? 0 : HashCode.Combine(list[0], list[list.Count / 2], list[^1], list.Count);
         }
 
         private static Entry[] Build(IEnumerable<string> list, FuzzyNormalisation normalisation)
         {
-            var items = new List<Entry>();
+            return
+            [
+                .. list.Select(original =>
+                {
+                    var normalised = FuzzyNormaliser.Normalise(original, normalisation);
 
-            foreach (var original in list)
-            {
-                var normalised = FuzzyNormaliser.Normalise(original, normalisation);
-                items.Add(new Entry(original, normalised, FuzzyNormaliser.Tokens(normalised)));
-            }
-
-            return items.ToArray();
+                    return new Entry(original, normalised, FuzzyNormaliser.Tokens(normalised));
+                })
+            ];
         }
     }
 }

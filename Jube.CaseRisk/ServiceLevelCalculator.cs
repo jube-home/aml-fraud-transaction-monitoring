@@ -31,7 +31,7 @@ namespace Jube.CaseRisk
             Add(measures, ServiceLevelDimension.Resolution, inputs.CreatedDate, inputs.ClosedDate, null,
                 inputs.ResolutionTargetMinutes, inputs.Now);
 
-            if (inputs.StayEnteredDate.HasValue && !inputs.ClosedDate.HasValue)
+            if (inputs is { StayEnteredDate: not null, ClosedDate: null })
             {
                 Add(measures, ServiceLevelDimension.StatusDwell, inputs.StayEnteredDate.Value, null, null,
                     inputs.MaxDwellMinutes, inputs.Now);

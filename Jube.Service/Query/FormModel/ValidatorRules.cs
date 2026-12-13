@@ -98,6 +98,7 @@ namespace Jube.Service.Query.FormModel
                     case IComparisonValidator { MemberToCompare: null } comparison:
                         var value = Number(comparison.ValueToCompare);
 
+                        // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                         switch (comparison.Comparison)
                         {
                             case Comparison.GreaterThan:
@@ -145,6 +146,7 @@ namespace Jube.Service.Query.FormModel
                 return (left, leftExclusive);
             }
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (left == right)
             {
                 return (left, leftExclusive || rightExclusive);

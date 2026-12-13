@@ -40,8 +40,10 @@ namespace Jube.Test.Middlewares
 
         private static DefaultHttpContext Context(string remoteIp)
         {
-            var context = new DefaultHttpContext();
-            context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse(remoteIp);
+            var context = new DefaultHttpContext
+            {
+                Connection = { RemoteIpAddress = System.Net.IPAddress.Parse(remoteIp) }
+            };
 
             return context;
         }

@@ -68,9 +68,9 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         /// <param name="value">The value to be compared against.</param>
         public Antecedent(int index, ComparisonKind comparison, double value)
         {
-            this.Index = index;
-            this.Comparison = comparison;
-            this.Value = value;
+            Index = index;
+            Comparison = comparison;
+            Value = value;
         }
 
         /// <summary>
@@ -137,12 +137,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
                 return false;
             }
 
-            if (Value != other.Value)
-            {
-                return false;
-            }
-
-            return true;
+            return Value == other.Value;
         }
 
         /// <summary>
@@ -156,12 +151,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         /// </returns>
         public override bool Equals(object obj)
         {
-            if (!(obj is Antecedent))
-            {
-                return false;
-            }
-
-            return Equals((Antecedent)obj);
+            return obj is Antecedent antecedent && Equals(antecedent);
         }
 
         /// <summary>
@@ -187,7 +177,7 @@ namespace Accord.MachineLearning.DecisionTrees.Rules
         public override string ToString()
         {
             var op = ComparisonExtensions.ToString(Comparison);
-            return string.Format("x[{0}] {1} {2}", Index, op, Value);
+            return $"x[{Index}] {op} {Value}";
         }
 
         /// <summary>

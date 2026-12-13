@@ -63,6 +63,7 @@ namespace Jube.Schema.Fold.Handlers
 
             foreach (var element in create.TableElts)
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (element.NodeCase)
                 {
                     case Node.NodeOneofCase.ColumnDef:

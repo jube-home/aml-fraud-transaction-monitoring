@@ -121,6 +121,8 @@ namespace Jube.App.Wire
 
                         return map;
                     }
+                    case MessagePackType.Unknown:
+                    case MessagePackType.Binary:
                     default:
                         throw new MessagePackSerializationException("Unsupported MessagePack value.");
                 }

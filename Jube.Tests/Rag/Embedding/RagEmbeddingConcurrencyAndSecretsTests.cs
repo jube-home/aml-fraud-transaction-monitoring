@@ -105,6 +105,8 @@ namespace Jube.Test.Rag.Embedding
 
             outcomes.Distinct().Should().HaveCount(1);
 
+            return;
+
             static FakeEmbeddingEngine Engine()
             {
                 return new FakeEmbeddingEngine

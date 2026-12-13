@@ -126,9 +126,9 @@ namespace Accord.Statistics.Distributions.Univariate
         /// <param name="mean">The probability of an observation being equal to 1. Default is 0.5</param>
         public BernoulliDistribution([Unit] double mean)
         {
-            if (mean < 0 || mean > 1)
+            if (mean is < 0 or > 1)
             {
-                throw new ArgumentOutOfRangeException("mean",
+                throw new ArgumentOutOfRangeException(nameof(mean),
                     "Mean should be between zero and one.");
             }
 
@@ -201,12 +201,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 return 0.5;
             }
 
-            if (p > complement)
-            {
-                return 1.0;
-            }
-
-            return 0.0;
+            return p > complement ? 1.0 : 0.0;
         }
 
         /// <summary>
@@ -264,12 +259,7 @@ namespace Accord.Statistics.Distributions.Univariate
                     return 0;
                 }
 
-                if (complement < probability)
-                {
-                    return 1;
-                }
-
-                return 0; // TODO: should return both 0 and 1
+                return complement < probability ? 1 : 0; // TODO: should return both 0 and 1
             }
             set => throw new NotImplementedException();
         }
@@ -290,11 +280,8 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             get
             {
-                if (!entropy.HasValue)
-                {
-                    entropy = -probability * System.Math.Log(probability) -
-                              complement * System.Math.Log(complement);
-                }
+                entropy ??= -probability * System.Math.Log(probability) -
+                            complement * System.Math.Log(complement);
 
                 return entropy.Value;
             }
@@ -308,12 +295,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 return 0.5;
             }
 
-            if (p > complement)
-            {
-                return 1.0;
-            }
-
-            return 0.0;
+            return p > complement ? 1.0 : 0.0;
         }
 
         private void initialize(double mean)
@@ -350,12 +332,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         protected override int InnerInverseDistributionFunction(double p)
         {
-            if (p > complement)
-            {
-                return 1;
-            }
-
-            return 0;
+            return p > complement ? 1 : 0;
         }
 
         /// <summary>
@@ -389,12 +366,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         protected internal override double InnerProbabilityMassFunction(int k)
         {
-            if (k == 1)
-            {
-                return probability;
-            }
-
-            return complement;
+            return k == 1 ? probability : complement;
         }
 
         /// <summary>
@@ -412,12 +384,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </remarks>
         protected internal override double InnerLogProbabilityMassFunction(int k)
         {
-            if (k == 1)
-            {
-                return System.Math.Log(probability);
-            }
-
-            return System.Math.Log(complement);
+            return k == 1 ? System.Math.Log(probability) : System.Math.Log(complement);
         }
 
         /// <summary>

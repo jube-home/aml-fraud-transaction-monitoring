@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,7 +41,6 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdIds = [];
-        private readonly List<long> parentIds = [];
 
         public Task InitializeAsync()
         {
@@ -60,29 +57,33 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
             }
         }
 
-        private static Task<VisualisationRegistryDatasourceExecutionLogService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<VisualisationRegistryDatasourceExecutionLogService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
-            return VisualisationRegistryDatasourceExecutionLogService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return VisualisationRegistryDatasourceExecutionLogService.CreateAsync(dbContext, userName, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
         private async Task<int> CreateAsync(DbContext dbContext, string key, DateTime? createdDate = null,
             long first = 5)
         {
-            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryDatasourceExecutionLog
-            {
-                CreatedUser = key,
-                CreatedDate = createdDate ?? DateTime.UtcNow,
-                Records = (int)first,
-                ResponseTime = 12
-            }).ConfigureAwait(false);
+            var id = await dbContext.InsertWithInt32IdentityAsync(
+                new Data.Poco.VisualisationRegistryDatasourceExecutionLog
+                {
+                    CreatedUser = key,
+                    CreatedDate = createdDate ?? DateTime.UtcNow,
+                    Records = (int)first,
+                    ResponseTime = 12
+                }).ConfigureAwait(false);
 
             createdIds.Add(id);
 
             return id;
         }
 
-        private string Mine => $"{DatabaseFixture.Prefix}VisualisationRegistryDatasourceExecutionLog" + Guid.NewGuid().ToString("N")[..6];
+        private static string Mine => $"{DatabaseFixture.Prefix}VisualisationRegistryDatasourceExecutionLog" +
+                                      Guid.NewGuid().ToString("N")[..6];
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -178,8 +179,15 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
             var key = Mine;
 
             var ok = await CreateAsync(dbContext, key);
-            var failed = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryDatasourceExecutionLog { CreatedUser = key, CreatedDate = DateTime.UtcNow, Error = "boom" }).ConfigureAwait(false);
-            var timedOut = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryDatasourceExecutionLog { CreatedUser = key, CreatedDate = DateTime.UtcNow, Error = "canceling statement due to statement timeout (statement timeout after 30 s)" }).ConfigureAwait(false);
+            var failed = await dbContext
+                .InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryDatasourceExecutionLog
+                    { CreatedUser = key, CreatedDate = DateTime.UtcNow, Error = "boom" }).ConfigureAwait(false);
+            var timedOut = await dbContext.InsertWithInt32IdentityAsync(
+                new Data.Poco.VisualisationRegistryDatasourceExecutionLog
+                {
+                    CreatedUser = key, CreatedDate = DateTime.UtcNow,
+                    Error = "canceling statement due to statement timeout (statement timeout after 30 s)"
+                }).ConfigureAwait(false);
             createdIds.Add(failed);
             createdIds.Add(timedOut);
 
@@ -201,10 +209,12 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
 
             async Task<int> InsertAsync(string error)
             {
-                var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.VisualisationRegistryDatasourceExecutionLog
-                {
-                    CreatedUser = key, CreatedDate = DateTime.UtcNow, Error = error
-                }).ConfigureAwait(false);
+                // ReSharper disable once AccessToDisposedClosure
+                var id = await dbContext.InsertWithInt32IdentityAsync(
+                    new Data.Poco.VisualisationRegistryDatasourceExecutionLog
+                    {
+                        CreatedUser = key, CreatedDate = DateTime.UtcNow, Error = error
+                    }).ConfigureAwait(false);
                 createdIds.Add(id);
 
                 return id;
@@ -213,8 +223,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
             var hostile = await InsertAsync(
                 "Npgsql.PostgresException (0x80004005): 42P01: relation \"User\" does not exist; Host=db;Password=hunter22; " +
                 "SELECT * FROM \"User\" at /home/x/y.cs:line 3");
-            var timedOut = await InsertAsync("canceling statement due to statement timeout (statement timeout after 30 s)");
-            var rowLimit = await InsertAsync("The result is larger than the limit of 33554432 bytes. Aggregate or filter it in SQL.");
+            var timedOut =
+                await InsertAsync("canceling statement due to statement timeout (statement timeout after 30 s)");
+            var rowLimit =
+                await InsertAsync(
+                    "The result is larger than the limit of 33554432 bytes. Aggregate or filter it in SQL.");
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
             var rows = (await service.ListAsync(search: key)).Rows.ToDictionary(r => r.Id, r => r.Error);
@@ -232,7 +245,9 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
         [Fact]
         public void TheDtoCarriesNeitherTheSqlNorTheParametersNorTheErrorMessageOfTheStatement()
         {
-            var names = typeof(Jube.Dto.Repository.VisualisationRegistryDatasourceExecutionLog.VisualisationRegistryDatasourceExecutionLogDto).GetProperties().Select(p => p.Name).ToList();
+            var names =
+                typeof(Jube.Dto.Repository.VisualisationRegistryDatasourceExecutionLog.
+                    VisualisationRegistryDatasourceExecutionLogDto).GetProperties().Select(p => p.Name).ToList();
 
             names.Should().NotContain(["Sql", "ErrorMessage", "Parameters", "Parameter", "AskJoobyConversationId"]);
         }
@@ -242,7 +257,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceExecutionL
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

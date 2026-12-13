@@ -29,13 +29,16 @@ namespace Jube.Schema.Fold.Handlers
 
             if (description == null)
             {
-                return (relation, state.Unhandled(context, UnhandledKind.UnsupportedConstruct, unsupported ?? string.Empty));
+                return (relation,
+                    state.Unhandled(context, UnhandledKind.UnsupportedConstruct, unsupported ?? string.Empty));
             }
 
-            if (relation.Constraints.Any(c => c.Name == description.Name) ||
+            var descriptionName = description.Name;
+
+            if (relation.Constraints.Any(c => c.Name == descriptionName) ||
                 (description.Kind is ConstraintKind.PrimaryKey or ConstraintKind.Unique &&
-                 (state.IndexNameInUse(relation.Schema, description.Name) ||
-                  relation.Indexes.Any(i => i.Name == description.Name))))
+                 (state.IndexNameInUse(relation.Schema, descriptionName) ||
+                  relation.Indexes.Any(i => i.Name == descriptionName))))
             {
                 return (relation, state.Unhandled(context, UnhandledKind.ObjectAlreadyExists,
                     $"constraint {description.Name} on {relation.Name}"));

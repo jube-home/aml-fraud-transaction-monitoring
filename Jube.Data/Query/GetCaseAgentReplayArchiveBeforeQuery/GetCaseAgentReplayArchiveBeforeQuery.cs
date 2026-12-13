@@ -33,14 +33,14 @@ namespace Jube.Data.Query.GetCaseAgentReplayArchiveBeforeQuery
             };
 
             var sql = ArchiveKeyLookupSql.Select + ArchiveKeyLookupSql.From(key, v =>
-            {
-                parameters.Add(new DataParameter($"p{parameters.Count}", v));
+                      {
+                          parameters.Add(new DataParameter($"p{parameters.Count}", v));
 
-                return $"@p{parameters.Count - 1}";
-            }) + " and a.\"EntityAnalysisModelId\" = @model and a.\"ReferenceDate\" <= @asof" +
+                          return $"@p{parameters.Count - 1}";
+                      }) + " and a.\"EntityAnalysisModelId\" = @model and a.\"ReferenceDate\" <= @asof" +
                       " order by a.\"ReferenceDate\" desc, a.\"Id\" desc limit @take";
 
-            return dbContext.QueryToListAsync<ReplayArchiveRow>(sql, token, parameters.ToArray());
+            return dbContext.QueryToListAsync<ReplayArchiveRow>(sql, token, [.. parameters]);
         }
     }
 }

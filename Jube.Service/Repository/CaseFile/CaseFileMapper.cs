@@ -43,7 +43,7 @@ namespace Jube.Service.Repository.CaseFile
             };
 
         public static List<CaseFileDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(caseFile => ToDto(caseFile)).ToList();
+            [.. source.Select(caseFile => ToDto(caseFile))];
 
         private static DateTimeOffset? ToOffset(DateTime? value) =>
             value.HasValue

@@ -52,29 +52,65 @@ namespace Jube.Test.Service.EntityApproval
         private static readonly IReadOnlyDictionary<EntityApprovalKind, (Type Dto, Type Version, string[] Unexposed)>
             reviewed = new Dictionary<EntityApprovalKind, (Type Dto, Type Version, string[] Unexposed)>
             {
-                [EntityApprovalKind.EntityAnalysisModelReleaseHook] = (typeof(EntityAnalysisModelReleaseHookDto), typeof(EntityAnalysisModelReleaseHookVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelAbstractionCalculation] = (typeof(EntityAnalysisModelAbstractionCalculationDto), typeof(EntityAnalysisModelAbstractionCalculationVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelAbstractionRule] = (typeof(EntityAnalysisModelAbstractionRuleDto), typeof(EntityAnalysisModelAbstractionRuleVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelActivationRuleOverride] = (typeof(EntityAnalysisModelActivationRuleOverrideDto), typeof(EntityAnalysisModelActivationRuleOverrideVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelActivationRule] = (typeof(EntityAnalysisModelActivationRuleDto), typeof(EntityAnalysisModelActivationRuleVersion), ["EnableNotification", "NotificationBody", "NotificationCarriedToRangeGuid", "NotificationDestination", "NotificationSubject", "NotificationTypeId"]),
-                [EntityApprovalKind.EntityAnalysisModelDictionaryKvp] = (typeof(EntityAnalysisModelDictionaryKvpDto), typeof(EntityAnalysisModelDictionaryKvpVersion), ["Active", "Locked"]),
-                [EntityApprovalKind.EntityAnalysisModelDictionary] = (typeof(EntityAnalysisModelDictionaryDto), typeof(EntityAnalysisModelDictionaryVersion), ["EntityAnalysisModelId"]),
-                [EntityApprovalKind.EntityAnalysisModelGatewayRule] = (typeof(EntityAnalysisModelGatewayRuleDto), typeof(EntityAnalysisModelGatewayRuleVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelHttpAdaptation] = (typeof(EntityAnalysisModelHttpAdaptationDto), typeof(EntityAnalysisModelHttpAdaptationVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelGraphRecall] = (typeof(EntityAnalysisModelGraphRecallDto), typeof(EntityAnalysisModelGraphRecallVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelSvirfd] = (typeof(EntityAnalysisModelSvirfdDto), typeof(EntityAnalysisModelSvirfdVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelInlineFunction] = (typeof(EntityAnalysisModelInlineFunctionDto), typeof(EntityAnalysisModelInlineFunctionVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelInlineScript] = (typeof(EntityAnalysisModelInlineScriptDto), typeof(EntityAnalysisModelInlineScriptVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelListValue] = (typeof(EntityAnalysisModelListValueDto), typeof(EntityAnalysisModelListValueVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelList] = (typeof(EntityAnalysisModelListDto), typeof(EntityAnalysisModelListVersion), ["EntityAnalysisModelId"]),
-                [EntityApprovalKind.EntityAnalysisModelOverride] = (typeof(EntityAnalysisModelOverrideDto), typeof(EntityAnalysisModelOverrideVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelRequestXPath] = (typeof(EntityAnalysisModelRequestXPathDto), typeof(EntityAnalysisModelRequestXpathVersion), ["CacheIndexId", "PayloadLocationTypeId"]),
-                [EntityApprovalKind.EntityAnalysisModelSanction] = (typeof(EntityAnalysisModelSanctionDto), typeof(EntityAnalysisModelSanctionVersion), []),
-                [EntityApprovalKind.EntityAnalysisModelResponseElevationRange] = (typeof(EntityAnalysisModelResponseElevationRangeDto), typeof(EntityAnalysisModelResponseElevationRangeVersion), ["HoldPeriodHours"]),
-                [EntityApprovalKind.EntityAnalysisModelTag] = (typeof(EntityAnalysisModelTagDto), typeof(EntityAnalysisModelTagVersion), ["ReportTable", "ResponsePayload"]),
-                [EntityApprovalKind.EntityAnalysisModelTtlCounter] = (typeof(EntityAnalysisModelTtlCounterDto), typeof(EntityAnalysisModelTtlCounterVersion), []),
-                [EntityApprovalKind.EntityAnalysisModel] = (typeof(EntityAnalysisModelDto), typeof(EntityAnalysisModelVersion), ["EnableActivationArchive", "EnablePayloadJObject", "PromoteActivationArchive", "TenantRegistryId"]),
-                [EntityApprovalKind.ExhaustiveSearchInstance] = (typeof(ExhaustiveSearchInstanceDto), typeof(ExhaustiveSearchInstanceVersion), ["BootstrapMethod", "BootstrapRowsAdded", "CalibrationMethodId"])
+                [EntityApprovalKind.EntityAnalysisModelReleaseHook] = (typeof(EntityAnalysisModelReleaseHookDto),
+                    typeof(EntityAnalysisModelReleaseHookVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelAbstractionCalculation] = (
+                    typeof(EntityAnalysisModelAbstractionCalculationDto),
+                    typeof(EntityAnalysisModelAbstractionCalculationVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelAbstractionRule] = (
+                    typeof(EntityAnalysisModelAbstractionRuleDto), typeof(EntityAnalysisModelAbstractionRuleVersion),
+                    []),
+                [EntityApprovalKind.EntityAnalysisModelActivationRuleOverride] = (
+                    typeof(EntityAnalysisModelActivationRuleOverrideDto),
+                    typeof(EntityAnalysisModelActivationRuleOverrideVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelActivationRule] = (typeof(EntityAnalysisModelActivationRuleDto),
+                    typeof(EntityAnalysisModelActivationRuleVersion),
+                    [
+                        "EnableNotification", "NotificationBody", "NotificationCarriedToRangeGuid",
+                        "NotificationDestination", "NotificationSubject", "NotificationTypeId"
+                    ]),
+                [EntityApprovalKind.EntityAnalysisModelDictionaryKvp] = (typeof(EntityAnalysisModelDictionaryKvpDto),
+                    typeof(EntityAnalysisModelDictionaryKvpVersion), ["Active", "Locked"]),
+                [EntityApprovalKind.EntityAnalysisModelDictionary] = (typeof(EntityAnalysisModelDictionaryDto),
+                    typeof(EntityAnalysisModelDictionaryVersion), ["EntityAnalysisModelId"]),
+                [EntityApprovalKind.EntityAnalysisModelGatewayRule] = (typeof(EntityAnalysisModelGatewayRuleDto),
+                    typeof(EntityAnalysisModelGatewayRuleVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelHttpAdaptation] = (typeof(EntityAnalysisModelHttpAdaptationDto),
+                    typeof(EntityAnalysisModelHttpAdaptationVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelGraphRecall] = (typeof(EntityAnalysisModelGraphRecallDto),
+                    typeof(EntityAnalysisModelGraphRecallVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelSvirfd] = (typeof(EntityAnalysisModelSvirfdDto),
+                    typeof(EntityAnalysisModelSvirfdVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelInlineFunction] = (typeof(EntityAnalysisModelInlineFunctionDto),
+                    typeof(EntityAnalysisModelInlineFunctionVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelInlineScript] = (typeof(EntityAnalysisModelInlineScriptDto),
+                    typeof(EntityAnalysisModelInlineScriptVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelListValue] = (typeof(EntityAnalysisModelListValueDto),
+                    typeof(EntityAnalysisModelListValueVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelList] = (typeof(EntityAnalysisModelListDto),
+                    typeof(EntityAnalysisModelListVersion), ["EntityAnalysisModelId"]),
+                [EntityApprovalKind.EntityAnalysisModelOverride] = (typeof(EntityAnalysisModelOverrideDto),
+                    typeof(EntityAnalysisModelOverrideVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelRequestXPath] = (typeof(EntityAnalysisModelRequestXPathDto),
+                    typeof(EntityAnalysisModelRequestXpathVersion), ["CacheIndexId", "PayloadLocationTypeId"]),
+                [EntityApprovalKind.EntityAnalysisModelSanction] = (typeof(EntityAnalysisModelSanctionDto),
+                    typeof(EntityAnalysisModelSanctionVersion), []),
+                [EntityApprovalKind.EntityAnalysisModelResponseElevationRange] = (
+                    typeof(EntityAnalysisModelResponseElevationRangeDto),
+                    typeof(EntityAnalysisModelResponseElevationRangeVersion), ["HoldPeriodHours"]),
+                [EntityApprovalKind.EntityAnalysisModelTag] = (typeof(EntityAnalysisModelTagDto),
+                    typeof(EntityAnalysisModelTagVersion), ["ReportTable", "ResponsePayload"]),
+                [EntityApprovalKind.EntityAnalysisModelTtlCounter] = (typeof(EntityAnalysisModelTtlCounterDto),
+                    typeof(EntityAnalysisModelTtlCounterVersion), []),
+                [EntityApprovalKind.EntityAnalysisModel] = (typeof(EntityAnalysisModelDto),
+                    typeof(EntityAnalysisModelVersion),
+                    [
+                        "EnableActivationArchive", "EnablePayloadJObject", "PromoteActivationArchive",
+                        "TenantRegistryId"
+                    ]),
+                [EntityApprovalKind.ExhaustiveSearchInstance] = (typeof(ExhaustiveSearchInstanceDto),
+                    typeof(ExhaustiveSearchInstanceVersion),
+                    ["BootstrapMethod", "BootstrapRowsAdded", "CalibrationMethodId"])
             };
 
         public static IEnumerable<object[]> Kinds()
@@ -97,7 +133,7 @@ namespace Jube.Test.Service.EntityApproval
                 .Order(StringComparer.Ordinal)
                 .ToArray();
 
-            Assert.Equal(expected.Order(StringComparer.Ordinal).ToArray(), shownBeyondThePage);
+            Assert.Equal([.. expected.Order(StringComparer.Ordinal)], shownBeyondThePage);
         }
 
         [Fact]

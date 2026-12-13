@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Charting.Diagrams.Models;
 
 namespace Jube.Charting.Diagrams
@@ -54,33 +55,8 @@ namespace Jube.Charting.Diagrams
                 }
             }
 
-            int Rank(int i)
-            {
-                return groupRank.TryGetValue(spec.Nodes[i].Group ?? string.Empty, out var r) ? r : int.MaxValue;
-            }
-
-            List<int> Ordered(IEnumerable<int> items)
-            {
-                return [.. items.OrderBy(Rank).ThenBy(i => spec.Nodes[i].Label, StringComparer.Ordinal).ThenBy(i => i)];
-            }
-
             var angle = new double[n];
             angle[seed] = -Math.PI / 2;
-
-            void Spread(IEnumerable<int> items, double from, double total)
-            {
-                var list = Ordered(items);
-                var weight = list.Sum(i => (double)subtree[i]);
-                var cursor = from;
-
-                foreach (var i in list)
-                {
-                    var share = total * subtree[i] / Math.Max(weight, 1);
-                    angle[i] = cursor + share / 2;
-                    cursor += share;
-                    Spread(children[i], angle[i] - share / 2, share);
-                }
-            }
 
             var rootWeight = roots.Sum(i => (double)subtree[i]);
             var topWeight = children[seed].Sum(i => (double)subtree[i]);
@@ -119,6 +95,31 @@ namespace Jube.Charting.Diagrams
             var links = NetworkGeometry.Links(nodes, edges);
 
             return new GraphLayoutResult(nodes, links, width, height, GraphLayoutKind.Radial, depth.Max() + 1, 0);
+
+            int Rank(int i)
+            {
+                return groupRank.GetValueOrDefault(spec.Nodes[i].Group ?? string.Empty, int.MaxValue);
+            }
+
+            List<int> Ordered(IEnumerable<int> items)
+            {
+                return [.. items.OrderBy(Rank).ThenBy(i => spec.Nodes[i].Label, StringComparer.Ordinal).ThenBy(i => i)];
+            }
+
+            void Spread(IEnumerable<int> items, double from, double total)
+            {
+                var list = Ordered(items);
+                var weight = list.Sum(i => (double)subtree[i]);
+                var cursor = from;
+
+                foreach (var i in list)
+                {
+                    var share = total * subtree[i] / Math.Max(weight, 1);
+                    angle[i] = cursor + share / 2;
+                    cursor += share;
+                    Spread(children[i], angle[i] - share / 2, share);
+                }
+            }
         }
 
         private static int[] Depths(GraphDiagramSpec spec, Dictionary<string, int> index, List<int>[] adjacency,

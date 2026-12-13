@@ -177,6 +177,7 @@ namespace Jube.Data.Repository
                 .Set(s => s.Deleted, (byte)1)
                 .Set(s => s.DeletedDate, DateTime.UtcNow)
                 .Set(s => s.DeletedUser, userName)
+                // ReSharper disable once UseCollectionExpression
                 .Set(s => s.Data, Array.Empty<byte>())
                 .UpdateAsync(token).ConfigureAwait(false);
 

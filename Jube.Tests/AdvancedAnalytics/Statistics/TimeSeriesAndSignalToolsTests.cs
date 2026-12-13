@@ -434,7 +434,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var result = dependence.LjungBoxAutocorrelationTest(oneToFive, 2);
 
-            var expected = 5.0 * 7.0 * (0.16 / 4.0 + 0.01 / 3.0);
+            const double expected = 5.0 * 7.0 * (0.16 / 4.0 + 0.01 / 3.0);
             result.Statistic.Should().BeApproximately(expected, 1e-9);
             result.DegreesOfFreedom.Should().Be(2);
             result.PValue.Should().BeApproximately(Math.Exp(-expected / 2), 1e-9);
@@ -2236,7 +2236,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var result = spectral.FourierTransformOfSeries(oneToFive, 60);
 
             result.Real[0].Should().BeApproximately(15, 1e-9);
-            var omega = 2 * Math.PI / 5;
+            const double omega = 2 * Math.PI / 5;
             var denominatorReal = Math.Cos(omega) - 1;
             var denominatorImaginary = -Math.Sin(omega);
             var norm = denominatorReal * denominatorReal + denominatorImaginary * denominatorImaginary;
@@ -2479,7 +2479,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             for (var i = 0; i < 24; i++)
             {
-                if (i < 14 || i >= 19)
+                if (i is < 14 or >= 19)
                 {
                     signal[i] += i >= 19 ? 3 : 0;
                 }
@@ -3166,7 +3166,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             negative.Should().Throw<ArgumentException>().WithParameterName("counts");
         }
 
-        private static readonly double naN = double.NaN;
+        private const double NotANumber = double.NaN;
         private readonly SeriesTransformTools transform = new();
 
         [Fact]
@@ -3175,17 +3175,17 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var squares = new[] { 1.0, 4, 9, 16, 25 };
 
-            transform.DifferenceSeries(squares).Should().Equal(naN, 3, 5, 7, 9);
-            transform.DifferenceSeries(squares, 2).Should().Equal(naN, naN, 2, 2, 2);
-            transform.DifferenceSeries(squares, 1, 2).Should().Equal(naN, naN, 8, 12, 16);
+            transform.DifferenceSeries(squares).Should().Equal(NotANumber, 3, 5, 7, 9);
+            transform.DifferenceSeries(squares, 2).Should().Equal(NotANumber, NotANumber, 2, 2, 2);
+            transform.DifferenceSeries(squares, 1, 2).Should().Equal(NotANumber, NotANumber, 8, 12, 16);
         }
 
         [Fact]
         [Trait("Covers", "DifferenceSeries")]
         public void DifferencingPropagatesNaNAndRejectsBadArguments()
         {
-            transform.DifferenceSeries([1.0, naN, 4, 7]).Should().Equal(naN, naN, naN, 3);
-            transform.DifferenceSeries([5.0]).Should().Equal(naN);
+            transform.DifferenceSeries([1.0, NotANumber, 4, 7]).Should().Equal(NotANumber, NotANumber, NotANumber, 3);
+            transform.DifferenceSeries([5.0]).Should().Equal(NotANumber);
             Action badOrder = () => transform.DifferenceSeries(oneToFive, 0);
             badOrder.Should().Throw<ArgumentException>().WithParameterName("order");
             Action empty = () => transform.DifferenceSeries([]);
@@ -3198,8 +3198,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var x = new[] { 1.0, 2, 3, 4 };
 
-            transform.LagSeries(x, 2).Should().Equal(naN, naN, 1, 2);
-            transform.LagSeries(x, -1).Should().Equal(2, 3, 4, naN);
+            transform.LagSeries(x, 2).Should().Equal(NotANumber, NotANumber, 1, 2);
+            transform.LagSeries(x, -1).Should().Equal(2, 3, 4, NotANumber);
             transform.LagSeries(x, 0).Should().Equal(x);
             transform.LagSeries(x, 10).Should().OnlyContain(v => double.IsNaN(v));
         }
@@ -3249,10 +3249,10 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "CumulativeSeries")]
         public void CumulativeSumPropagatesNaNWhileMaximumIgnoresIt()
         {
-            transform.CumulativeSeries([1.0, naN, 3]).Should().Equal(1, naN, naN);
+            transform.CumulativeSeries([1.0, NotANumber, 3]).Should().Equal(1, NotANumber, NotANumber);
 
-            transform.CumulativeSeries([naN, 2.0, naN, 1], CumulativeOperation.Maximum).Should()
-                .Equal(naN, 2, 2, 2);
+            transform.CumulativeSeries([NotANumber, 2.0, NotANumber, 1], CumulativeOperation.Maximum).Should()
+                .Equal(NotANumber, 2, 2, 2);
 
             transform.CumulativeSeries([1e15, 1.0, 1, 1, 1]).Last().Should().BeApproximately(1e15 + 4, 0.5);
         }
@@ -3263,10 +3263,10 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var result = transform.PercentChangeSeries([100.0, 110, 99]);
 
-            result[0].Should().Be(naN);
+            result[0].Should().Be(NotANumber);
             result[1].Should().BeApproximately(0.10, 1e-12);
             result[2].Should().BeApproximately(-0.10, 1e-12);
-            transform.PercentChangeSeries([0.0, 5]).Should().Equal(naN, naN);
+            transform.PercentChangeSeries([0.0, 5]).Should().Equal(NotANumber, NotANumber);
             transform.PercentChangeSeries([1.0, 2, 4, 8], 2)[2].Should().BeApproximately(3.0, 1e-12);
         }
 
@@ -3274,14 +3274,14 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "LogReturnSeries")]
         public void LogReturnOfExponentialGrowthIsConstantOne()
         {
-            var e = Math.E;
+            const double e = Math.E;
 
             var result = transform.LogReturnSeries([1.0, e, e * e]);
 
-            result[0].Should().Be(naN);
+            result[0].Should().Be(NotANumber);
             result[1].Should().BeApproximately(1.0, 1e-12);
             result[2].Should().BeApproximately(1.0, 1e-12);
-            transform.LogReturnSeries([1.0, -2, 3]).Should().Equal(naN, naN, naN);
+            transform.LogReturnSeries([1.0, -2, 3]).Should().Equal(NotANumber, NotANumber, NotANumber);
         }
 
         [Fact]
@@ -3290,18 +3290,20 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var x = new[] { 1.0, 2, 3, 4, 5 };
 
-            transform.SimpleMovingAverageSeries(x, 3).Should().Equal(naN, naN, 2, 3, 4);
-            transform.SimpleMovingAverageSeries(x, 3, WindowAlignment.Centered).Should().Equal(naN, 2, 3, 4, naN);
+            transform.SimpleMovingAverageSeries(x, 3).Should().Equal(NotANumber, NotANumber, 2, 3, 4);
+            transform.SimpleMovingAverageSeries(x, 3, WindowAlignment.Centered).Should()
+                .Equal(NotANumber, 2, 3, 4, NotANumber);
             transform.SimpleMovingAverageSeries(x, 3, WindowAlignment.Trailing, 1).Should().Equal(1, 1.5, 2, 3, 4);
-            transform.SimpleMovingAverageSeries(x, 2, WindowAlignment.Leading).Should().Equal(1.5, 2.5, 3.5, 4.5, naN);
+            transform.SimpleMovingAverageSeries(x, 2, WindowAlignment.Leading).Should()
+                .Equal(1.5, 2.5, 3.5, 4.5, NotANumber);
         }
 
         [Fact]
         [Trait("Covers", "SimpleMovingAverageSeries")]
         public void SimpleMovingAverageSkipsMissingAndRejectsBadWindow()
         {
-            transform.SimpleMovingAverageSeries([1.0, naN, 3, 5], 3, WindowAlignment.Trailing, 2)
-                .Should().Equal(naN, naN, 2, 4);
+            transform.SimpleMovingAverageSeries([1.0, NotANumber, 3, 5], 3, WindowAlignment.Trailing, 2)
+                .Should().Equal(NotANumber, NotANumber, 2, 4);
 
             Action bad = () => transform.SimpleMovingAverageSeries(oneToFive, 0);
             bad.Should().Throw<ArgumentException>().WithParameterName("window");
@@ -3313,8 +3315,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var result = transform.WeightedMovingAverageSeries([1.0, 2, 3, 4], [1.0, 2, 3]);
 
-            result[0].Should().Be(naN);
-            result[1].Should().Be(naN);
+            result[0].Should().Be(NotANumber);
+            result[1].Should().Be(NotANumber);
             result[2].Should().BeApproximately(14.0 / 6.0, 1e-12);
             result[3].Should().BeApproximately(20.0 / 6.0, 1e-12);
             Action zero = () => transform.WeightedMovingAverageSeries(oneToFive, [1.0, -1]);
@@ -3328,10 +3330,10 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var x = new[] { 1.0, 2, 3 };
 
             transform.ExponentiallyWeightedSmoothingSeries(x, 0.5).Should().Equal(1, 1.5, 2.25);
-            var adjusted = transform.ExponentiallyWeightedSmoothingSeries(x, 0.5, naN, true);
+            var adjusted = transform.ExponentiallyWeightedSmoothingSeries(x, 0.5, NotANumber, true);
             adjusted[1].Should().BeApproximately(5.0 / 3.0, 1e-12);
             adjusted[2].Should().BeApproximately(4.25 / 1.75, 1e-12);
-            transform.ExponentiallyWeightedSmoothingSeries(x, naN, 3).Should().Equal(1, 1.5, 2.25);
+            transform.ExponentiallyWeightedSmoothingSeries(x, NotANumber, 3).Should().Equal(1, 1.5, 2.25);
         }
 
         [Fact]
@@ -3364,7 +3366,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "ExponentialMovingStatisticsSeries")]
         public void ExponentialMovingStatisticsOfConstantHasZeroSpread()
         {
-            var result = transform.ExponentialMovingStatisticsSeries([4.0, 4, 4, 4], naN, 5);
+            var result = transform.ExponentialMovingStatisticsSeries([4.0, 4, 4, 4], NotANumber, 5);
 
             result.StandardDeviations.Should().OnlyContain(v => v == 0);
             result.Alpha.Should().BeApproximately(1.0 / 3.0, 1e-12);
@@ -3400,16 +3402,16 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "RollingStatisticSeries")]
         public void RollingStatisticsIgnoreMissingAndCountFiniteValues()
         {
-            var x = new[] { 1.0, naN, 3 };
+            var x = new[] { 1.0, NotANumber, 3 };
 
             transform.RollingStatisticSeries(x, 3, WindowStatistic.Mean, WindowAlignment.Trailing, 2)[2].Should()
                 .Be(2);
 
-            transform.RollingStatisticSeries(x, 3)[2].Should().Be(naN);
+            transform.RollingStatisticSeries(x, 3)[2].Should().Be(NotANumber);
             transform.RollingStatisticSeries(x, 3, WindowStatistic.Count)[2].Should().Be(2);
 
             transform.RollingStatisticSeries([5.0, 6], 2, WindowStatistic.StandardDeviation,
-                WindowAlignment.Trailing, 1)[0].Should().Be(naN);
+                WindowAlignment.Trailing, 1)[0].Should().Be(NotANumber);
 
             Action badQuantile = () =>
                 transform.RollingStatisticSeries(x, 2, WindowStatistic.Quantile, WindowAlignment.Trailing, 0, 1.5);
@@ -3427,7 +3429,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             transform.ExpandingStatisticSeries(x, WindowStatistic.Maximum).Should().Equal(1, 2, 3, 4);
             transform.ExpandingStatisticSeries(x, WindowStatistic.Median).Should().Equal(1, 1.5, 2, 2.5);
             var std = transform.ExpandingStatisticSeries(x, WindowStatistic.StandardDeviation);
-            std[0].Should().Be(naN);
+            std[0].Should().Be(NotANumber);
             std[1].Should().BeApproximately(Math.Sqrt(0.5), 1e-12);
             std[3].Should().BeApproximately(Math.Sqrt(5.0 / 3.0), 1e-12);
             transform.ExpandingStatisticSeries(x, WindowStatistic.Sum).Should().Equal(1, 3, 6, 10);
@@ -3437,11 +3439,12 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "ExpandingStatisticSeries")]
         public void ExpandingStatisticsHandleMissingAndMinPeriods()
         {
-            var x = new[] { naN, 2.0, naN, 4 };
+            var x = new[] { NotANumber, 2.0, NotANumber, 4 };
 
-            transform.ExpandingStatisticSeries(x).Should().Equal(naN, 2, 2, 3);
+            transform.ExpandingStatisticSeries(x).Should().Equal(NotANumber, 2, 2, 3);
             transform.ExpandingStatisticSeries(x, WindowStatistic.Count).Should().Equal(0, 1, 1, 2);
-            transform.ExpandingStatisticSeries(x, WindowStatistic.Mean, 2).Should().Equal(naN, naN, naN, 3);
+            transform.ExpandingStatisticSeries(x, WindowStatistic.Mean, 2).Should()
+                .Equal(NotANumber, NotANumber, NotANumber, 3);
             Action tooLong = () => transform.ExpandingStatisticSeries(new double[20001], WindowStatistic.Median);
             tooLong.Should().Throw<ArgumentException>().WithParameterName("values");
         }
@@ -3468,7 +3471,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var result = transform.RollingCorrelationSeries([1.0, 1, 1, 2], [1.0, 2, 3, 4], 3);
 
-            result[2].Should().Be(naN);
+            result[2].Should().Be(NotANumber);
             Action mismatch = () => transform.RollingCorrelationSeries(oneToFive, [1.0, 2, 3], 3);
             mismatch.Should().Throw<ArgumentException>().WithParameterName("y");
             Action smallWindow = () => transform.RollingCorrelationSeries(oneToFive, oneToFive, 2);
@@ -3489,7 +3492,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "RollingZScoreSeries")]
         public void RollingZScoreConstantBaselineIsNaNAndIncludeCurrentChangesResult()
         {
-            transform.RollingZScoreSeries([5.0, 5, 5, 5, 9], 4)[4].Should().Be(naN);
+            transform.RollingZScoreSeries([5.0, 5, 5, 5, 9], 4)[4].Should().Be(NotANumber);
             var included = transform.RollingZScoreSeries([1.0, 2, 3], 3, true);
             included[2].Should().BeApproximately(1.0, 1e-12);
             Action bad = () => transform.RollingZScoreSeries(oneToFive, 1);
@@ -3519,7 +3522,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             var squares = Enumerable.Range(0, 12).Select(t => 1.0 + 0.5 * t * t).ToArray();
             var polynomial = transform.DetrendSeries(squares, DetrendMethod.Polynomial);
             polynomial.Detrended.Should().OnlyContain(v => Math.Abs(v) < 1e-7);
-            polynomial.Intercept.Should().Be(naN);
+            polynomial.Intercept.Should().Be(NotANumber);
 
             Action badDegree = () => transform.DetrendSeries(squares, DetrendMethod.Polynomial, 9);
             badDegree.Should().Throw<ArgumentException>().WithParameterName("degree");
@@ -3531,7 +3534,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "FillMissingValuesInSeries")]
         public void FillLinearInterpolationForwardBackwardNearestAndConstant()
         {
-            var gap = new[] { 1.0, naN, naN, 4 };
+            var gap = new[] { 1.0, NotANumber, NotANumber, 4 };
 
             var linear = transform.FillMissingValuesInSeries(gap);
             linear.Filled.Should().Equal(1, 2, 3, 4);
@@ -3552,15 +3555,16 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "FillMissingValuesInSeries")]
         public void FillEdgeGapsAndAllMissing()
         {
-            var edges = transform.FillMissingValuesInSeries([naN, 2.0, naN]);
+            var edges = transform.FillMissingValuesInSeries([NotANumber, 2.0, NotANumber]);
 
             edges.Filled.Should().Equal(2, 2, 2);
-            var forward = transform.FillMissingValuesInSeries([naN, 2.0, naN], MissingFillMethod.ForwardFill);
-            forward.Filled.Should().Equal(naN, 2, 2);
+            var forward =
+                transform.FillMissingValuesInSeries([NotANumber, 2.0, NotANumber], MissingFillMethod.ForwardFill);
+            forward.Filled.Should().Equal(NotANumber, 2, 2);
             forward.RemainingMissing.Should().Be(1);
-            transform.FillMissingValuesInSeries([naN, naN]).RemainingMissing.Should().Be(2);
+            transform.FillMissingValuesInSeries([NotANumber, NotANumber]).RemainingMissing.Should().Be(2);
 
-            transform.FillMissingValuesInSeries([naN, double.PositiveInfinity, 3]).Filled.Should()
+            transform.FillMissingValuesInSeries([NotANumber, double.PositiveInfinity, 3]).Filled.Should()
                 .Equal(3, 3, 3);
         }
 
@@ -3717,7 +3721,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "SeriesProfile")]
         public void SeriesProfileSummarisesMissingRunsAndMonotonicity()
         {
-            var result = transform.SeriesProfile([1.0, 2, naN, 4, 4, 4]);
+            var result = transform.SeriesProfile([1.0, 2, NotANumber, 4, 4, 4]);
 
             result.Length.Should().Be(6);
             result.MissingCount.Should().Be(1);
@@ -3738,11 +3742,11 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         {
             var constant = transform.SeriesProfile([3.0, 3, 3, 3]);
             constant.IsConstant.Should().BeTrue();
-            constant.Lag1Autocorrelation.Should().Be(naN);
+            constant.Lag1Autocorrelation.Should().Be(NotANumber);
 
-            var empty = transform.SeriesProfile([naN, naN]);
+            var empty = transform.SeriesProfile([NotANumber, NotANumber]);
             empty.MissingCount.Should().Be(2);
-            empty.Mean.Should().Be(naN);
+            empty.Mean.Should().Be(NotANumber);
 
             var seasonal =
                 transform.SeriesProfile([.. Enumerable.Range(0, 60).Select(t => Math.Sin(2 * Math.PI * t / 6))]);

@@ -29,12 +29,14 @@ namespace Jube.Test.Volume
 
             try
             {
-                if (world is null)
+                if (world is not null)
                 {
-                    var created = new CasePagesQueryPlanWorld(fx);
-                    world = created;
-                    await created.InitializeAsync();
+                    return world;
                 }
+
+                var created = new CasePagesQueryPlanWorld(fx);
+                world = created;
+                await created.InitializeAsync();
 
                 return world;
             }

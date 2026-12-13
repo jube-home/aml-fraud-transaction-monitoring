@@ -151,7 +151,8 @@ namespace Jube.Service.Query.PaymentHold
         public async Task<PaymentHoldPageDto> ListAsync(
             [Description("Server-assigned identifier of the model.")]
             int entityAnalysisModelId,
-            [Description("Only holds in this state: 1 Held, 2 Declined, 3 Released, 4 Refused. All states when omitted.")]
+            [Description(
+                "Only holds in this state: 1 Held, 2 Declined, 3 Released, 4 Refused. All states when omitted.")]
             int? stateId = null,
             [Description("Only transactions that took place at or after this time.")]
             DateTime? from = null,
@@ -163,7 +164,8 @@ namespace Jube.Service.Query.PaymentHold
             string? entryKeyValue = null,
             [Description("1 only holds past their due date, 2 only holds that are not.")]
             int? dueId = null,
-            [Description("1 only holds with an open request, 2 only those awaiting the caller's approval, 3 only those with no request.")]
+            [Description(
+                "1 only holds with an open request, 2 only those awaiting the caller's approval, 3 only those with no request.")]
             int? requestFilterId = null,
             [Description("Only holds of this response elevation range.")]
             int? rangeId = null,
@@ -199,19 +201,19 @@ namespace Jube.Service.Query.PaymentHold
                 var rows = awaiting && !permissionValidation.Validate(approvePermissions)
                     ? []
                     : await new GetModelHoldTransactionsQuery(dbContext).ExecuteAsync(entityAnalysisModelId,
-                    tenantRegistryId, stateId, from?.ToUniversalTime(), to?.ToUniversalTime(), cursor,
-                    overdue: dueId == null ? null : dueId == (int)HoldDueFilter.Overdue,
-                    entryKeyValue: string.IsNullOrWhiteSpace(entryKeyValue) ? null : entryKeyValue.Trim(),
-                    rangeId: rangeId,
-                    requested: requestFilterId switch
-                    {
-                        (int)HoldRequestFilter.Requested => true,
-                        (int)HoldRequestFilter.NotRequested => false,
-                        _ => null
-                    },
-                    awaitingApprovalBy: awaiting ? userName : null,
-                    mayApproveOwn: permissionValidation.Landlord, approvalsRequired: required,
-                    limit: size, token: token).ConfigureAwait(false);
+                        tenantRegistryId, stateId, from?.ToUniversalTime(), to?.ToUniversalTime(), cursor,
+                        overdue: dueId == null ? null : dueId == (int)HoldDueFilter.Overdue,
+                        entryKeyValue: string.IsNullOrWhiteSpace(entryKeyValue) ? null : entryKeyValue.Trim(),
+                        rangeId: rangeId,
+                        requested: requestFilterId switch
+                        {
+                            (int)HoldRequestFilter.Requested => true,
+                            (int)HoldRequestFilter.NotRequested => false,
+                            _ => null
+                        },
+                        awaitingApprovalBy: awaiting ? userName : null,
+                        mayApproveOwn: permissionValidation.Landlord, approvalsRequired: required,
+                        limit: size, token: token).ConfigureAwait(false);
 
                 var hooks = await core.HooksAsync(entityAnalysisModelId, token).ConfigureAwait(false);
                 var requests = await requestRepository.GetByEntryGuidsAsync(entityAnalysisModelId,
@@ -220,6 +222,7 @@ namespace Jube.Service.Query.PaymentHold
 
                 var holds = new List<PaymentHoldDto>();
 
+                // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                 foreach (var row in rows)
                 {
                     var hold = ResponseHoldJson.Read(row.Json);
@@ -252,7 +255,7 @@ namespace Jube.Service.Query.PaymentHold
                         RefuseCallsHook = !string.IsNullOrWhiteSpace(hook?.RefuseUrl),
                         Request = request == null
                             ? null
-                            : RequestDto(request, hold, [..approvals.Where(w => w.EntityId == request.Id)],
+                            : RequestDto(request, hold, [.. approvals.Where(w => w.EntityId == request.Id)],
                                 required)
                     });
                 }
@@ -267,8 +270,8 @@ namespace Jube.Service.Query.PaymentHold
                     Ranges =
                     [
                         .. (await new EntityAnalysisModelResponseElevationRangeRepository(dbContext, tenantRegistryId)
-                                .GetNamedByEntityAnalysisModelIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
-                            .Select(range => new PaymentHoldRangeDto { Id = range.Id, Name = range.Name })
+                            .GetNamedByEntityAnalysisModelIdAsync(entityAnalysisModelId, token).ConfigureAwait(false))
+                        .Select(range => new PaymentHoldRangeDto { Id = range.Id, Name = range.Name })
                     ]
                 };
             }
@@ -279,9 +282,10 @@ namespace Jube.Service.Query.PaymentHold
             }
         }
 
-        [Description("Asks for a held payment to be released or refused outside a case. Nothing is called and nothing " +
-                     "moves: another user approves the request first. One request can be open for a payment, only " +
-                     "a Held payment can be requested, and a release needs a release hook that handles it.")]
+        [Description(
+            "Asks for a held payment to be released or refused outside a case. Nothing is called and nothing " +
+            "moves: another user approves the request first. One request can be open for a payment, only " +
+            "a Held payment can be requested, and a release needs a release hook that handles it.")]
         [ServiceOperation("PaymentHoldRequest", OperationKind.Write, Idempotent = false)]
         public async Task<PaymentHoldResultDto> RequestAsync(
             [Description("The model, the held transaction, the action and the reason.")]
@@ -705,11 +709,14 @@ namespace Jube.Service.Query.PaymentHold
         private static List<string> ApproversOf(EntityAnalysisModelHoldDecision request,
             IEnumerable<EntityApprovalRow> approvals)
         {
-            return [.. approvals
-                .Where(w => w.EntityId == request.Id && w.EntityVersion == request.Version.GetValueOrDefault(1)
-                                                     && w.State == EntityApprovalState.Approved)
-                .Select(s => s.CreatedUser)
-                .Distinct(StringComparer.OrdinalIgnoreCase)];
+            return
+            [
+                .. approvals
+                    .Where(w => w.EntityId == request.Id && w.EntityVersion == request.Version.GetValueOrDefault(1)
+                                                         && w.State == EntityApprovalState.Approved)
+                    .Select(s => s.CreatedUser)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+            ];
         }
 
         private PaymentHoldRequestDto RequestDto(EntityAnalysisModelHoldDecision request, ResponseHold hold,

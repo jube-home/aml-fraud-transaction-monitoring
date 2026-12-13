@@ -29,6 +29,6 @@ namespace Jube.Service.Repository.UserInTenant
             };
 
         public static List<UserInTenantDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(userInTenant => ToDto(userInTenant)).ToList();
+            [.. source.Select(userInTenant => ToDto(userInTenant))];
     }
 }

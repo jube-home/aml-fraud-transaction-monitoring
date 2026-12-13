@@ -66,16 +66,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 data[0].Length,
                 distinct.Length,
                 distinct,
-                analysis.Classes.Select(c => c.Count).ToArray(),
-                analysis.Classes.Select(c => c.Prevalence).ToArray(),
-                analysis.Classes.Select(c => c.Mean).ToArray(),
-                analysis.Eigenvalues.Take(k).ToArray(),
-                analysis.DiscriminantProportions.Take(k).ToArray(),
-                analysis.CumulativeProportions.Take(k).ToArray(),
+                [.. analysis.Classes.Select(c => c.Count)],
+                [.. analysis.Classes.Select(c => c.Prevalence)],
+                [.. analysis.Classes.Select(c => c.Mean)],
+                [.. analysis.Eigenvalues.Take(k)],
+                [.. analysis.DiscriminantProportions.Take(k)],
+                [.. analysis.CumulativeProportions.Take(k)],
                 vectors,
                 projected,
-                returnScores ? scores : Array.Empty<double[]>(),
-                predicted.Select(p => distinct[p]).ToArray(),
+                returnScores ? scores : [],
+                [.. predicted.Select(p => distinct[p])],
                 correct / (double)data.Length);
         }
 
@@ -141,7 +141,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             RequireFinite(analysis.Eigenvalues, nameof(data));
             var scores = Slice(analysis.Transform(data), k);
             var projected = analysis.Classes.Select(c => c.ProjectionMean.Take(k).ToArray()).ToArray();
-            NormaliseDiscriminantSigns(Array.Empty<double[]>(), scores, projected);
+            NormaliseDiscriminantSigns([], scores, projected);
 
             var predicted = pipeline.Decide(data);
             var correct = predicted.Where((p, i) => p == mapped[i]).Count();
@@ -151,16 +151,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 data[0].Length,
                 distinct.Length,
                 distinct,
-                analysis.Classes.Select(c => c.Count).ToArray(),
-                analysis.Classes.Select(c => c.Prevalence).ToArray(),
-                Array.Empty<double[]>(),
-                analysis.Eigenvalues.Take(k).ToArray(),
-                analysis.DiscriminantProportions.Take(k).ToArray(),
-                analysis.CumulativeProportions.Take(k).ToArray(),
-                Array.Empty<double[]>(),
+                [.. analysis.Classes.Select(c => c.Count)],
+                [.. analysis.Classes.Select(c => c.Prevalence)],
+                [],
+                [.. analysis.Eigenvalues.Take(k)],
+                [.. analysis.DiscriminantProportions.Take(k)],
+                [.. analysis.CumulativeProportions.Take(k)],
+                [],
                 projected,
-                returnScores ? scores : Array.Empty<double[]>(),
-                predicted.Select(p => distinct[p]).ToArray(),
+                returnScores ? scores : [],
+                [.. predicted.Select(p => distinct[p])],
                 correct / (double)data.Length);
         }
 
@@ -193,7 +193,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             RequireFinite(analysis.Eigenvalues, nameof(trainingData));
 
             return new DiscriminantClassificationResult(newData.Length, distinct,
-                pipeline.Decide(newData).Select(p => distinct[p]).ToArray(), pipeline.Scores(newData));
+                [.. pipeline.Decide(newData).Select(p => distinct[p])], pipeline.Scores(newData));
         }
 
         [AdvancedAnalyticsTool("DetectMultivariateOutliersMahalanobis")]
@@ -211,7 +211,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             MultivariateGuard.Matrix(data, nameof(data), 3, MultivariateLimits.MaximumProjectionRows);
             MultivariateGuard.BoundedDouble(significance, nameof(significance), 1e-7, 0.5);
 
-            return MahalanobisAgainst(data, data, significance);
+            return MahalanobisAgainst(data, data, significance, nameof(data));
         }
 
         [AdvancedAnalyticsTool("ScoreMahalanobisDistanceAgainstReference")]
@@ -231,7 +231,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             ProjectionTools.RequireSameColumns(referenceData, newData, nameof(newData));
             MultivariateGuard.BoundedDouble(significance, nameof(significance), 1e-7, 0.5);
 
-            return MahalanobisAgainst(referenceData, newData, significance);
+            return MahalanobisAgainst(referenceData, newData, significance, "data");
         }
 
         [AdvancedAnalyticsTool("EmbedWithTsne")]
@@ -278,7 +278,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
         }
 
         private static MahalanobisOutlierResult MahalanobisAgainst(double[][] reference, double[][] rows,
-            double significance)
+            double significance, string name)
         {
             var centre = reference.Mean(0);
             var covariance = reference.Covariance(centre);
@@ -289,7 +289,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             {
                 throw new ArgumentException(
                     "The reference rows have no variation in any column, so distances are undefined.",
-                    "data");
+                    name);
             }
 
             var precision = svd.Inverse();
@@ -308,12 +308,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
                 for (var a = 0; a < delta.Length; a++)
                 {
-                    var inner = 0.0;
-
-                    for (var b = 0; b < delta.Length; b++)
-                    {
-                        inner += precision[a][b] * delta[b];
-                    }
+                    var inner = Enumerable.Range(0, delta.Length)
+                        .Aggregate(0.0, (current, b) => current + precision[a][b] * delta[b]);
 
                     sum += delta[a] * inner;
                 }
@@ -330,13 +326,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 centre.Length,
                 rank,
                 centre,
-                d2.Select(Math.Sqrt).ToArray(),
+                [.. d2.Select(Math.Sqrt)],
                 d2,
-                d2.Select(v => distribution.ComplementaryDistributionFunction(v)).ToArray(),
+                [.. d2.Select(distribution.ComplementaryDistributionFunction)],
                 Math.Sqrt(squaredCutoff),
                 squaredCutoff,
                 flags,
-                Enumerable.Range(0, flags.Length).Where(i => flags[i]).ToArray(),
+                [.. Enumerable.Range(0, flags.Length).Where(i => flags[i])],
                 flags.Count(f => f));
         }
 
@@ -363,17 +359,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 }
             }
 
-            if (labels.Length <= distinct.Length)
-            {
-                throw new ArgumentException($"{name} needs more rows than classes.", name);
-            }
-
-            return (labels.Select(v => index[v]).ToArray(), distinct);
+            return labels.Length <= distinct.Length
+                ? throw new ArgumentException($"{name} needs more rows than classes.", name)
+                : ([.. labels.Select(v => index[v])], distinct);
         }
 
         private static double[][] Slice(double[][] matrix, int columns)
         {
-            return matrix.Select(row => row.Take(columns).ToArray()).ToArray();
+            return [.. matrix.Select(row => row.Take(columns).ToArray())];
         }
 
         private static void RequireFinite(double[] values, string name)

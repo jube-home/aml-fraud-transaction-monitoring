@@ -32,7 +32,8 @@ namespace Jube.Data.Reporting.Check
         {
             var primaryKeys = rows.PrimaryKeys
                 .GroupBy(r => r.RelationName, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => (IReadOnlySet<string>)g.Select(r => r.ColumnName).ToHashSet(StringComparer.Ordinal),
+                .ToDictionary(g => g.Key,
+                    IReadOnlySet<string> (g) => g.Select(r => r.ColumnName).ToHashSet(StringComparer.Ordinal),
                     StringComparer.Ordinal);
 
             foreach (var relation in rows.Columns.GroupBy(c => (c.SchemaName, c.RelationName)))
@@ -57,10 +58,12 @@ namespace Jube.Data.Reporting.Check
             foreach (var group in rows.Functions.GroupBy(f => f.Name, StringComparer.Ordinal))
             {
                 functions[group.Key] = new SqlFunctionInfo(group.Key,
-                    group.Select(f => new SqlFunctionOverload(
+                [
+                    .. group.Select(f => new SqlFunctionOverload(
                         f.Variadic ? Math.Max(0, f.ArgumentCount - 1) : f.ArgumentCount - f.DefaultCount,
                         f.Variadic ? -1 : f.ArgumentCount,
-                        f.Kind.Length > 0 ? f.Kind[0] : 'f')).ToList());
+                        f.Kind.Length > 0 ? f.Kind[0] : 'f'))
+                ]);
             }
 
             typeNames = rows.TypeNames.ToHashSet(StringComparer.Ordinal);

@@ -112,7 +112,7 @@ namespace Jube.Service.Process
             if (existing is null || !CaseDecisionFingerprint.Matches(existing, row.FingerprintJson))
             {
                 await requests.TransitionAsync(row.Id, CaseDecisionState.Failed, row.Requester,
-                    "The case changed after the request was made.", ProcessErrorCodes.DecisionStale, token)
+                        "The case changed after the request was made.", ProcessErrorCodes.DecisionStale, token)
                     .ConfigureAwait(false);
                 await CaseDecisionNotice.SendAsync(dbContext, row, CaseDecisionState.Failed,
                     "The case changed after the request was made.", token).ConfigureAwait(false);
@@ -186,95 +186,96 @@ namespace Jube.Service.Process
                 case CaseDecisionKind.Close:
                 case CaseDecisionKind.StatusMove:
                 case CaseDecisionKind.Reopen:
+                {
+                    var model = JsonConvert.DeserializeObject<CaseDto>(row.PayloadJson);
+
+                    if (model is null)
                     {
-                        var model = JsonConvert.DeserializeObject<CaseDto>(row.PayloadJson);
-
-                        if (model is null)
-                        {
-                            return false;
-                        }
-
-                        model.Id = row.CaseId;
-
-                        await (await CaseService.CreateAsync(dbContext, row.Requester, log, localizers, bus, environment,
-                            json, token).ConfigureAwait(false)).ApplyDecidedAsync(model, token).ConfigureAwait(false);
-
-                        return true;
+                        return false;
                     }
+
+                    model.Id = row.CaseId;
+
+                    await (await CaseService.CreateAsync(dbContext, row.Requester, log, localizers, bus, environment,
+                        json, token).ConfigureAwait(false)).ApplyDecidedAsync(model, token).ConfigureAwait(false);
+
+                    return true;
+                }
                 case CaseDecisionKind.HoldRelease:
                 case CaseDecisionKind.HoldRefuse:
+                {
+                    var model = JsonConvert.DeserializeObject<CaseHoldDecisionDto>(row.PayloadJson);
+
+                    if (model is null)
                     {
-                        var model = JsonConvert.DeserializeObject<CaseHoldDecisionDto>(row.PayloadJson);
-
-                        if (model is null)
-                        {
-                            return false;
-                        }
-
-                        model.CaseId = row.CaseId;
-
-                        await (await CaseHoldService.CreateAsync(dbContext, row.Requester, log, localizers, bus,
-                                environment, token).ConfigureAwait(false))
-                            .ApplyDecidedAsync(row.KindId == (short)CaseDecisionKind.HoldRelease, model, token)
-                            .ConfigureAwait(false);
-
-                        return true;
+                        return false;
                     }
+
+                    model.CaseId = row.CaseId;
+
+                    await (await CaseHoldService.CreateAsync(dbContext, row.Requester, log, localizers, bus,
+                            environment, token).ConfigureAwait(false))
+                        .ApplyDecidedAsync(row.KindId == (short)CaseDecisionKind.HoldRelease, model, token)
+                        .ConfigureAwait(false);
+
+                    return true;
+                }
                 case CaseDecisionKind.Form:
+                {
+                    var model = JsonConvert.DeserializeObject<CaseWorkflowFormEntryDto>(row.PayloadJson);
+
+                    if (model is null)
                     {
-                        var model = JsonConvert.DeserializeObject<CaseWorkflowFormEntryDto>(row.PayloadJson);
-
-                        if (model is null)
-                        {
-                            return false;
-                        }
-
-                        model.CaseId = row.CaseId;
-
-                        await (await CaseWorkflowFormEntryService.CreateAsync(dbContext, row.Requester, log, localizers,
-                                bus, environment, json, token).ConfigureAwait(false))
-                            .ApplyDecidedAsync(model, token).ConfigureAwait(false);
-
-                        return true;
+                        return false;
                     }
+
+                    model.CaseId = row.CaseId;
+
+                    await (await CaseWorkflowFormEntryService.CreateAsync(dbContext, row.Requester, log, localizers,
+                            bus, environment, json, token).ConfigureAwait(false))
+                        .ApplyDecidedAsync(model, token).ConfigureAwait(false);
+
+                    return true;
+                }
                 case CaseDecisionKind.Note:
+                {
+                    var model = JsonConvert.DeserializeObject<CaseNoteDto>(row.PayloadJson);
+
+                    if (model is null)
                     {
-                        var model = JsonConvert.DeserializeObject<CaseNoteDto>(row.PayloadJson);
-
-                        if (model is null)
-                        {
-                            return false;
-                        }
-
-                        model.CaseId = row.CaseId;
-
-                        await (await CaseNoteService.CreateAsync(dbContext, row.Requester, log, localizers, bus,
-                                environment, json, token).ConfigureAwait(false))
-                            .ApplyDecidedAsync(model, token).ConfigureAwait(false);
-
-                        return true;
+                        return false;
                     }
+
+                    model.CaseId = row.CaseId;
+
+                    await (await CaseNoteService.CreateAsync(dbContext, row.Requester, log, localizers, bus,
+                            environment, json, token).ConfigureAwait(false))
+                        .ApplyDecidedAsync(model, token).ConfigureAwait(false);
+
+                    return true;
+                }
+                case CaseDecisionKind.Macro:
                 default:
+                {
+                    var model = JsonConvert.DeserializeObject<CaseWorkflowMacroExecutionDto>(row.PayloadJson);
+
+                    if (model is null)
                     {
-                        var model = JsonConvert.DeserializeObject<CaseWorkflowMacroExecutionDto>(row.PayloadJson);
-
-                        if (model is null)
-                        {
-                            return false;
-                        }
-
-                        model.CaseId = row.CaseId;
-
-                        await (await CaseWorkflowMacroExecutionService.CreateAsync(dbContext, row.Requester, log,
-                                localizers, bus, environment, json, token).ConfigureAwait(false))
-                            .ApplyDecidedAsync(model, token).ConfigureAwait(false);
-
-                        return true;
+                        return false;
                     }
+
+                    model.CaseId = row.CaseId;
+
+                    await (await CaseWorkflowMacroExecutionService.CreateAsync(dbContext, row.Requester, log,
+                            localizers, bus, environment, json, token).ConfigureAwait(false))
+                        .ApplyDecidedAsync(model, token).ConfigureAwait(false);
+
+                    return true;
+                }
             }
         }
 
-        private async Task<StepOutcome> SettleAsync(
+        private static async Task<StepOutcome> SettleAsync(
             DbContext dbContext, CaseDecisionRequestRepository requests, RequestRow row, StepContext context,
             CaseDecisionState to, string defaultReason, CancellationToken token)
         {
@@ -301,7 +302,8 @@ namespace Jube.Service.Process
             var decider = (await ReviewersAsync(dbContext, context, token).ConfigureAwait(false)).LastOrDefault()
                           ?? "process";
 
-            if (await requests.TransitionAsync(row.Id, to, decider, reason, to == CaseDecisionState.Expired ? "expired" : null,
+            if (await requests.TransitionAsync(row.Id, to, decider, reason,
+                    to == CaseDecisionState.Expired ? "expired" : null,
                     token).ConfigureAwait(false))
             {
                 await CaseDecisionNotice.SendAsync(dbContext, row, to, reason, token).ConfigureAwait(false);
@@ -349,7 +351,7 @@ namespace Jube.Service.Process
             var completions = await new ProcessTaskCompletionRepository(dbContext, context.TenantRegistryId)
                 .GetByProcessInstanceIdOrderByIdAsync(context.Task.ProcessInstanceId, token).ConfigureAwait(false);
 
-            return completions.Select(s => s.CompletedUser).ToList();
+            return [.. completions.Select(s => s.CompletedUser)];
         }
 
         private async Task<List<string>> ApproversAsync(

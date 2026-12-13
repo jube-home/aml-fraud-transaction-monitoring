@@ -72,7 +72,7 @@ namespace Jube.Data.Repository
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var lowerSearch = search.ToLower();
+                var lowerSearch = search.ToLowerInvariant();
 
                 query = query.Where(w =>
                     (w.Channel != null && w.Channel.ToLower().Contains(lowerSearch)) ||

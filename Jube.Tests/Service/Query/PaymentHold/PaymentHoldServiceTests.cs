@@ -707,11 +707,12 @@ namespace Jube.Test.Service.Query.PaymentHold
             var request = await RequestAsync(maker, modelId, entry, HoldDecisionAction.Refuse);
             var tenant = await TenantOfAsync(dbContext, checker);
             var approvals = new EntityApprovalService(dbContext, checker, tenant,
-                await PermissionValidation.CreateAsync(dbContext, checker, TestLog.NoOp), TestLog.NoOp, ApprovalRequirements.Defaults,
+                await PermissionValidation.CreateAsync(dbContext, checker, TestLog.NoOp), TestLog.NoOp,
+                ApprovalRequirements.Defaults,
                 new NullServiceChangeBus());
 
             await Assert.ThrowsAsync<ApprovalRefusedException>(() => approvals.ApproveAsync(
-                EntityApprovalKind.EntityAnalysisModelHoldDecision, request.Id, request.Version, null));
+                EntityApprovalKind.EntityAnalysisModelHoldDecision, request.Id, request.Version));
             await Assert.ThrowsAsync<ApprovalRefusedException>(() => approvals.RejectAsync(
                 EntityApprovalKind.EntityAnalysisModelHoldDecision, request.Id, request.Version));
             (await StoredHoldAsync(entry)).StateId.Should().Be((int)ResponseHoldState.Held);

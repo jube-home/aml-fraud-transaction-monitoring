@@ -59,9 +59,12 @@ namespace Jube.Test.Service.Repository.SanctionExemption
 
         private async Task<List<Jube.Data.Poco.UserNotification>> MarkedNotificationsAsync(DbContext dbContext)
         {
-            return (await dbContext.UserNotification
+            return
+            [
+                .. (await dbContext.UserNotification
                     .Where(w => w.KindId == (short)NotificationKind.SanctionExemptionAwaitingApproval).ToListAsync())
-                .Where(r => r.ArgumentsJson.Contains(marker)).ToList();
+                .Where(r => r.ArgumentsJson.Contains(marker))
+            ];
         }
 
         private static Task<SanctionExemptionService> BuildAsync(DbContext dbContext, string user) =>
@@ -70,7 +73,7 @@ namespace Jube.Test.Service.Repository.SanctionExemption
         private static async Task<int> SourceAsync(DbContext dbContext) =>
             (await dbContext.SanctionEntrySource.OrderBy(o => o.Id).FirstAsync()).Id;
 
-        private async Task<int> TenantAsync(DbContext dbContext, string user) =>
+        private static async Task<int> TenantAsync(DbContext dbContext, string user) =>
             (await UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, user)).Required();
 
         private async Task<SanctionExemptionRequestDto> RequestDtoAsync(DbContext dbContext, string suffix = "a",
@@ -169,6 +172,7 @@ namespace Jube.Test.Service.Repository.SanctionExemption
             await using var dbContext = fx.GetDbContext();
             var service = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(async () => await service.RequestAsync(await RequestDtoAsync(dbContext)))).Should()
                 .ThrowAsync<ForbiddenException>();
         }
@@ -181,6 +185,7 @@ namespace Jube.Test.Service.Repository.SanctionExemption
 
             async Task<SanctionExemptionRequestDto> DtoAsync(Action<SanctionExemptionRequestDto> change)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 var dto = await RequestDtoAsync(dbContext);
                 change(dto);
 
@@ -308,7 +313,7 @@ namespace Jube.Test.Service.Repository.SanctionExemption
             await service.RetractAsync(theirs);
 
             (await dbContext.SanctionExemption.Where(w => w.Id == mine.Id || w.Id == theirs)
-                .Select(s => s.StateId).ToListAsync())
+                    .Select(s => s.StateId).ToListAsync())
                 .Should().OnlyContain(s => s == SanctionExemptionRepository.Retracted);
             await ((Func<Task>)(() => service.RetractAsync(mine.Id))).Should().ThrowAsync<ConflictException>();
         }

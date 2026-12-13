@@ -137,7 +137,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
             if (Model == null)
@@ -152,19 +152,16 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
 
         private void init(DecisionTree tree)
         {
-            if (tree == null)
-            {
-                throw new ArgumentNullException("tree");
-            }
+            ArgumentNullException.ThrowIfNull(tree);
 
             Model = tree;
             inputRanges = new IntRange[tree.NumberOfInputs];
             AttributeUsageCount = new int[tree.NumberOfInputs];
             Attributes = tree.Attributes;
 
-            for (var i = 0; i < tree.Attributes.Count; i++)
+            foreach (var attribute in tree.Attributes)
             {
-                if (tree.Attributes[i].Nature != DecisionVariableKind.Discrete)
+                if (attribute.Nature != DecisionVariableKind.Discrete)
                 {
                     throw new ArgumentException("The ID3 learning algorithm can only handle discrete inputs.");
                 }
@@ -293,8 +290,7 @@ namespace Accord.MachineLearning.DecisionTrees.Learning
             }
 
             // Select the attribute with maximum gain ratio
-            int maxGainIndex;
-            scores.Max(out maxGainIndex);
+            scores.Max(out var maxGainIndex);
             var maxGainPartition = partitions[maxGainIndex];
             var maxGainOutputs = outputSubs[maxGainIndex];
             var maxGainAttribute = candidates[maxGainIndex];

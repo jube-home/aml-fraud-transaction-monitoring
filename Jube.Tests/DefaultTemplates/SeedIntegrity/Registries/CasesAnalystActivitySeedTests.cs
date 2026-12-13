@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
@@ -26,22 +27,26 @@ public sealed class CasesAnalystActivitySeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
-
     [Fact]
     public void EveryCaseEventTypeLiteralIsWithinTheDefinedRangeAndDecodesToOneLabelEverywhere()
     {
         var labels = new Dictionary<int, HashSet<string>>();
         var offenders = new List<string>();
 
-        foreach (var d in library.Datasources.Where(d => d.Command.Contains("CaseEventTypeId", StringComparison.Ordinal)))
+        foreach (var d in library.Datasources.Where(d =>
+                     d.Command.Contains("CaseEventTypeId", StringComparison.Ordinal)))
         {
-            foreach (Match m in Regex.Matches(d.Command, @"""CaseEventTypeId""\s*(?:=|IN)\s*\(?([0-9, ]+)\)?"))
+            foreach (Match m in Regex.Matches(d.Command, """
+                                                         "CaseEventTypeId"\s*(?:=|IN)\s*\(?([0-9, ]+)\)?
+                                                         """))
             {
-                offenders.AddRange(m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                offenders.AddRange(m.Groups[1].Value
+                    .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                     .Select(int.Parse).Where(i => i is < 1 or > 35).Select(i => d.Display + " id " + i));
             }
 
-            foreach (Match m in Regex.Matches(d.Command, """CASE [a-z]\."CaseEventTypeId"((?:\s+WHEN \d+ THEN '[^']*'){3,})"""))
+            foreach (Match m in Regex.Matches(d.Command,
+                         """CASE [a-z]\."CaseEventTypeId"((?:\s+WHEN \d+ THEN '[^']*'){3,})"""))
             {
                 foreach (Match w in Regex.Matches(m.Groups[1].Value, @"WHEN (\d+) THEN '([^']*)'"))
                 {
@@ -57,7 +62,8 @@ public sealed class CasesAnalystActivitySeedTests
             }
         }
 
-        offenders.AddRange(labels.Where(l => l.Value.Count > 1).Select(l => "id " + l.Key + " decodes as " + string.Join(" / ", l.Value)));
+        offenders.AddRange(labels.Where(l => l.Value.Count > 1)
+            .Select(l => "id " + l.Key + " decodes as " + string.Join(" / ", l.Value)));
 
         offenders.Should().BeEmpty();
     }
@@ -70,5 +76,4 @@ public sealed class CasesAnalystActivitySeedTests
             SqlAnalysis.Parameters(library.Datasource("Cases: Analyst Activity", name).Command).Should().BeEmpty(name);
         }
     }
-
 }

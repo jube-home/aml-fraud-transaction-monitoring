@@ -50,8 +50,7 @@ namespace Accord.MachineLearning.Bayes
 
         public HiddenNaiveBayes Learn(double[][] x, int[] y, double[] weights = null)
         {
-            int inputs, classes;
-            DiscreteBayesTools.CheckArguments(x, y, weights, out inputs, out classes);
+            DiscreteBayesTools.CheckArguments(x, y, weights, out var inputs, out var classes);
             DiscreteBayesTools.Validate(Bins, Smoothing);
 
             var options = ParallelOptions;

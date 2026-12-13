@@ -64,6 +64,7 @@ namespace Jube.Test.DynamicSqlCounters
             var consumer = Consumer();
             using var postgres = new Postgres(fx.ConnectionString, TestLog.NoOp, consumer: consumer);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => postgres.ExecuteByNamedParametersAsync("select 1 / 0",
                 new Dictionary<string, object>());
 
@@ -86,6 +87,7 @@ namespace Jube.Test.DynamicSqlCounters
 
             const string slow = "select count(*) from generate_series(1, 100000) a cross join generate_series(1, 100000) b";
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => postgres.ExecuteByNamedParametersAsync(slow, new Dictionary<string, object>());
 
             await act.Should().ThrowAsync<PostgresException>();
@@ -106,8 +108,10 @@ namespace Jube.Test.DynamicSqlCounters
             using var postgres = new Postgres(fx.ConnectionString, TestLog.NoOp, consumer: consumer);
             using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => postgres.ExecuteByNamedParametersAsync(
                 "select count(*) from generate_series(1, 100000) a cross join generate_series(1, 100000) b",
+                // ReSharper disable once AccessToDisposedClosure
                 new Dictionary<string, object>(), cancel.Token);
 
             await act.Should().ThrowAsync<Exception>();

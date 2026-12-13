@@ -105,6 +105,7 @@ namespace Jube.App.Code
 
             void Cancel(object sender, EventArgs e)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 shutdown.Cancel();
             }
         }
@@ -146,6 +147,7 @@ namespace Jube.App.Code
 
             void Cancel(object sender, EventArgs e)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 shutdown.Cancel();
             }
         }

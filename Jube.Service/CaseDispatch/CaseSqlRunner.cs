@@ -22,10 +22,14 @@ using log4net;
 
 namespace Jube.Service.CaseDispatch
 {
-    public sealed class CaseSqlRunner(string connectionString, Func<IReadOnlyDictionary<string, string>> tables, ILog log,
+    public sealed class CaseSqlRunner(
+        string connectionString,
+        Func<IReadOnlyDictionary<string, string>> tables,
+        ILog log,
         string consumer = "CaseDisplay")
     {
-        public CaseSqlRunner(string connectionString, string userName, ILog log, string consumer = "CaseDisplay") : this(
+        public CaseSqlRunner(string connectionString, string userName, ILog log,
+            string consumer = "CaseDisplay") : this(
             connectionString, () => DynamicSqlTableAccess.BuildVisualisationAllowedTables(userName, _ => true), log,
             consumer)
         {
@@ -74,7 +78,7 @@ namespace Jube.Service.CaseDispatch
 
                 var names = result.Columns.Select(c => c.Name).ToList();
 
-                var rows = result.Rows.Select(row =>
+                var rows = result.Rows.Select(IReadOnlyDictionary<string, object?> (row) =>
                 {
                     var map = new Dictionary<string, object?>(names.Count, StringComparer.OrdinalIgnoreCase);
 
@@ -83,7 +87,7 @@ namespace Jube.Service.CaseDispatch
                         map[names[i]] = DatasourceCardValue.Normalise(row[i]);
                     }
 
-                    return (IReadOnlyDictionary<string, object?>)map;
+                    return map;
                 }).ToList();
 
                 return new CaseRows([.. result.Columns.Select(c => (c.Name, c.DataTypeName))], rows,

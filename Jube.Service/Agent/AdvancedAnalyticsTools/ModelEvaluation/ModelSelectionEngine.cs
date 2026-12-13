@@ -32,20 +32,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             for (var p = 0; p < parameters.Length; p++)
             {
                 used.Add(parameters[p]);
-                var next = new List<LearnerConfig>();
-
-                foreach (var config in configs)
-                {
-                    foreach (var value in values[p])
-                    {
-                        next.Add(config.With(parameters[p], value, "values"));
-                    }
-                }
+                var next = configs.SelectMany(config =>
+                        values[p].Select(value => config.With(parameters[p], value, "values")))
+                    .ToList();
 
                 configs = next;
             }
 
-            return new CandidateSet(configs.ToArray(), configs.Select(c => c.Label(used)).ToArray(), used.ToArray());
+            return new CandidateSet([.. configs], [.. configs.Select(c => c.Label(used))], [.. used]);
         }
 
         public static CandidateSet Random(LearnerConfig baseConfig, HyperParameter[] parameters, double[] lower,
@@ -90,7 +84,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
             }
 
-            return new CandidateSet(configs.ToArray(), configs.Select(c => c.Label(parameters)).ToArray(), parameters);
+            return new CandidateSet([.. configs], [.. configs.Select(c => c.Label(parameters))], parameters);
         }
 
         public static bool IsWhole(HyperParameter parameter)
@@ -119,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 train.Add(ClassificationMetricsBuilder.Score(run.TrainMetrics, metric));
             }
 
-            return new TrialScore(train.ToArray(), held.ToArray(), runs);
+            return new TrialScore([.. train], [.. held], runs);
         }
 
         public static double Utility(double score, bool higherIsBetter)
@@ -153,7 +147,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 scores[k] = CrossValidate(configs[k], x, y, names, options, metric, token);
             }
 
-            var means = scores.Select(s => ModelMath.Mean(s.Held.Where(double.IsFinite).ToList())).ToArray();
+            var means = scores.Select(s => ModelMath.Mean([.. s.Held.Where(double.IsFinite)])).ToArray();
 
             var order = Enumerable.Range(0, configs.Length)
                 .OrderByDescending(k => double.IsFinite(means[k]) ? Utility(means[k], higher) : double.NegativeInfinity)
@@ -172,25 +166,26 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 k + 1,
                 set.Parameters.Length == 0
                     ? [new EvaluationSetting("Family", configs[k].Name)]
-                    : set.Parameters.Select(p =>
-                        new EvaluationSetting(p.ToString(), LearnerConfig.Format(configs[k].ValueOf(p)))).ToArray(),
-                ModelMath.Finite(ModelMath.Mean(scores[k].Train.Where(double.IsFinite).ToList())),
+                    :
+                    [
+                        .. set.Parameters.Select(p =>
+                            new EvaluationSetting(p.ToString(), LearnerConfig.Format(configs[k].ValueOf(p))))
+                    ],
+                ModelMath.Finite(ModelMath.Mean([.. scores[k].Train.Where(double.IsFinite)])),
                 ModelMath.Finite(means[k]),
-                ModelMath.Finite(ModelMath.StandardDeviation(scores[k].Held.Where(double.IsFinite).ToList())),
+                ModelMath.Finite(ModelMath.StandardDeviation([.. scores[k].Held.Where(double.IsFinite)])),
                 rank[k],
                 k == best)).ToArray();
 
-            foreach (var p in set.Parameters)
-            {
-                var distinct = configs.Select(c => c.ValueOf(p)).Distinct().OrderBy(v => v).ToArray();
-
-                if (distinct.Length >= 3 &&
-                    (configs[best].ValueOf(p) == distinct[0] || configs[best].ValueOf(p) == distinct[^1]))
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.EdgeOfGrid,
-                        $"The best {p} ({LearnerConfig.Format(configs[best].ValueOf(p))}) is at the edge of the searched range; extend the range in that direction before trusting it."));
-                }
-            }
+            warnings.AddRange(set.Parameters
+                .Select(p => (p, distinct: configs.Select(c => c.ValueOf(p)).Distinct().OrderBy(v => v).ToArray()))
+                .Where(t => t.distinct.Length >= 3 &&
+                            // ReSharper disable once CompareOfFloatsByEqualityOperator
+                            (configs[best].ValueOf(t.p) == t.distinct[0] ||
+                             // ReSharper disable once CompareOfFloatsByEqualityOperator
+                             configs[best].ValueOf(t.p) == t.distinct[^1]))
+                .Select(t => new EvaluationWarning(EvaluationWarningCodes.EdgeOfGrid,
+                    $"The best {t.p} ({LearnerConfig.Format(configs[best].ValueOf(t.p))}) is at the edge of the searched range; extend the range in that direction before trusting it.")));
 
             var nestedFolds = new List<NestedFold>();
             double? nestedScore = null;
@@ -199,7 +194,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             if (nested)
             {
                 var outerOptions = options with { Folds = outerFolds };
-                var outerPlan = KFoldSplit.Stratified(y.Select(v => (double)v).ToArray(), outerFolds, options.Seed);
+                var outerPlan = KFoldSplit.Stratified([.. y.Select(v => (double)v)], outerFolds, options.Seed);
                 var outer = new List<double>();
                 var inner = new List<double>();
 
@@ -211,16 +206,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     var subY = DataSplit.Take(y, trainIndex);
 
                     var innerScores = configs.Select(c =>
-                        ModelMath.Mean(CrossValidate(c, subX, subY, names,
-                            options with { Seed = SeededLibrary.Derive(options.Seed, 700 + f) },
-                            metric, token).Held.Where(double.IsFinite).ToList())).ToArray();
+                        ModelMath.Mean([
+                            .. CrossValidate(c, subX, subY, names,
+                                options with { Seed = SeededLibrary.Derive(options.Seed, 700 + f) },
+                                metric, token).Held.Where(double.IsFinite)
+                        ])).ToArray();
 
                     var innerBest = Enumerable.Range(0, configs.Length)
                         .OrderByDescending(k =>
                             double.IsFinite(innerScores[k]) ? Utility(innerScores[k], higher) : double.NegativeInfinity)
                         .ThenBy(k => k).First();
 
-                    var carve = DataSplit.Split(subY.Select(v => (double)v).ToArray(), 1d - options.ValidationFraction,
+                    var carve = DataSplit.Split([.. subY.Select(v => (double)v)], 1d - options.ValidationFraction,
                         options.ValidationFraction, 0d, SeededLibrary.Derive(options.Seed, 900 + f));
 
                     var assigned = new bool[trainIndex.Length];
@@ -232,8 +229,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                     var leftovers = Enumerable.Range(0, trainIndex.Length).Where(i => !assigned[i]);
 
-                    var split = new DataSplitIndices(carve.Train.Concat(leftovers).Select(i => trainIndex[i]).ToArray(),
-                        carve.Validation.Select(i => trainIndex[i]).ToArray(), outerPlan[f].Test);
+                    var split = new DataSplitIndices([.. carve.Train.Concat(leftovers).Select(i => trainIndex[i])],
+                        [.. carve.Validation.Select(i => trainIndex[i])], outerPlan[f].Test);
 
                     var run = BinaryEvaluationEngine.RunOne([configs[innerBest]], [configs[innerBest].Name], x, y,
                         names,
@@ -291,14 +288,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Seed = options.Seed,
                 Method = method,
                 Folds = options.Folds,
-                Trials = trials.OrderBy(t => t.Rank).ToArray(),
+                Trials = [.. trials.OrderBy(t => t.Rank)],
                 BestParameters = trials[best].Parameters,
                 BestScore = bestMean,
-                Nested = nestedFolds.ToArray(),
+                Nested = [.. nestedFolds],
                 NestedScore = nestedScore,
                 SelectionOptimism = optimism,
                 BestConfigurationEvaluation = evaluation,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = text
             };
         }

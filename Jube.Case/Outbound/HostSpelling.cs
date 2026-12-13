@@ -41,12 +41,7 @@ namespace Jube.Case.Outbound
                 text = text[..percent];
             }
 
-            if (text.Contains(':'))
-            {
-                return IPAddress.TryParse(text, out address!);
-            }
-
-            return TryParseLegacyIPv4(text, out address);
+            return text.Contains(':') ? IPAddress.TryParse(text, out address!) : TryParseLegacyIPv4(text, out address);
         }
 
         private static bool TryParseLegacyIPv4(string text, out IPAddress address)
@@ -67,6 +62,7 @@ namespace Jube.Case.Outbound
 
             var values = new ulong[parts.Length];
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var i = 0; i < parts.Length; i++)
             {
                 if (!TryParsePart(parts[i], out values[i]))
@@ -107,24 +103,15 @@ namespace Jube.Case.Outbound
         {
             value = 0;
 
-            if (part.Length == 0)
+            return part.Length switch
             {
-                return false;
-            }
-
-            if (part.Length > 2 && part[0] == '0' && (part[1] == 'x' || part[1] == 'X'))
-            {
-                return ulong.TryParse(part[2..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture,
-                    out value);
-            }
-
-            if (part.Length > 1 && part[0] == '0')
-            {
-                return TryParseOctal(part[1..], out value);
-            }
-
-            return part.All(char.IsAsciiDigit) &&
-                   ulong.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+                0 => false,
+                > 2 when part[0] == '0' && part[1] is 'x' or 'X' => ulong.TryParse(part[2..],
+                    NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out value),
+                > 1 when part[0] == '0' => TryParseOctal(part[1..], out value),
+                _ => part.All(char.IsAsciiDigit) &&
+                     ulong.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out value)
+            };
         }
 
         private static bool TryParseOctal(string digits, out ulong value)

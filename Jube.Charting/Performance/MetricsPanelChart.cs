@@ -38,15 +38,14 @@ namespace Jube.Charting.Performance
 
         public string Render()
         {
-            var s = Spec;
-            var columns = Math.Clamp(s.Columns, 1, 6);
-            var tiles = s.Groups.Sum(g => g.Tiles.Count);
+            var columns = Math.Clamp(Spec.Columns, 1, 6);
+            var tiles = Spec.Groups.Sum(g => g.Tiles.Count);
             ChartLimits.Categories(tiles);
 
-            var contentHeight = s.Groups.Sum(g =>
+            var contentHeight = Spec.Groups.Sum(g =>
                 GroupHeader + Math.Ceiling(g.Tiles.Count / (double)columns) * (TileHeight + TileGap) + GroupGap);
 
-            var options = s.Options with
+            var options = Spec.Options with
             {
                 Legend = LegendPosition.None,
                 Height = Math.Clamp(HeaderReserve + contentHeight + ChartCanvas.Pad, 60, 4000)
@@ -57,12 +56,11 @@ namespace Jube.Charting.Performance
 
         private string Draw(ChartOptions options, string id, int columns)
         {
-            var s = Spec;
-            var count = s.Groups.Sum(g => g.Tiles.Count);
+            var count = Spec.Groups.Sum(g => g.Tiles.Count);
 
             var summary = "Model performance measures panel with " + count + " measures: " + string.Join("; ",
-                s.Groups.SelectMany(g => g.Tiles).Take(20).Select(t => TextMetrics.Truncate(t.Name, 60, 12) + " " +
-                                                                       Display(t)));
+                Spec.Groups.SelectMany(g => g.Tiles).Take(20).Select(t => TextMetrics.Truncate(t.Name, 60, 12) + " " +
+                                                                          Display(t)));
 
             var canvas = new ChartCanvas(options, id, summary, [], 0, [], true);
             canvas.LimitInteractive(count);
@@ -80,7 +78,7 @@ namespace Jube.Charting.Performance
             var tileWidth = (plot.Width - TileGap * (columns - 1)) / columns;
             var y = plot.Top;
 
-            foreach (var group in s.Groups)
+            foreach (var group in Spec.Groups)
             {
                 canvas.Text(plot.Left, y + 12, TextMetrics.Truncate(group.Title, plot.Width, 12), "at");
                 y += GroupHeader;

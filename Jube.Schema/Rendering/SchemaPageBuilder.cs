@@ -43,7 +43,8 @@ namespace Jube.Schema.Rendering
             var graph = RelationshipGraph.From(tables, [.. relationships]);
 
             var byArea = tables.GroupBy(t => SchemaAreas.For(t.Relation.Name))
-                .ToDictionary(g => g.Key, g => (IReadOnlyList<JoinedRelation>)[.. g.OrderBy(t => t.Relation.Name, StringComparer.Ordinal)]);
+                .ToDictionary(g => g.Key,
+                    g => (IReadOnlyList<JoinedRelation>)[.. g.OrderBy(t => t.Relation.Name, StringComparer.Ordinal)]);
 
             var pages = new List<GeneratedPage>();
 
@@ -64,18 +65,18 @@ namespace Jube.Schema.Rendering
             var areas = SchemaAreas.WithOther.Where(byArea.ContainsKey)
                 .Select(a => (a, byArea[a])).ToList();
 
-            pages.Add(OverviewPageRenderer.Render(areas, relationships, joined.Description.Schemas, joined.Description.Extensions,
+            pages.Add(OverviewPageRenderer.Render(areas, relationships, joined.Description.Schemas,
+                joined.Description.Extensions,
                 tables.Sum(t => t.Relation.Columns.Length)));
 
             var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var page in pages)
+            var duplicate = pages.FirstOrDefault(page => !seen.TryAdd(page.Path, page.Path));
+
+            if (duplicate != null)
             {
-                if (!seen.TryAdd(page.Path, page.Path))
-                {
-                    throw new UnrenderableSchemaException(
-                        $"Two pages would share the path {page.Path} once case is ignored, which a case-insensitive file system cannot hold.");
-                }
+                throw new UnrenderableSchemaException(
+                    $"Two pages would share the path {duplicate.Path} once case is ignored, which a case-insensitive file system cannot hold.");
             }
 
             return [.. pages.OrderBy(p => p.Path, StringComparer.Ordinal)];

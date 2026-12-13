@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections;
 using Jube.Service.Charts.Datasource.Template.Models;
 
@@ -21,51 +20,36 @@ namespace Jube.Service.Charts.Datasource.Template
     {
         public static object? Evaluate(TemplateExpression expression, TemplateScope scope)
         {
-            switch (expression)
+            return expression switch
             {
-                case TemplateLiteral literal:
-                    return literal.Value;
-                case TemplateName name:
-                    return scope.Lookup(name.Name);
-                case TemplateMember member:
-                    return Member(Evaluate(member.Target, scope), Evaluate(member.Key, scope));
-                case TemplateUnary unary:
-                    return Unary(unary, scope);
-                case TemplateConditional conditional:
-                    return TemplateValues.Truthy(Evaluate(conditional.Test, scope))
-                        ? Evaluate(conditional.WhenTrue, scope)
-                        : Evaluate(conditional.WhenFalse, scope);
-                case TemplateBinary binary:
-                    return Binary(binary, scope);
-                case TemplateFilterCall call:
-                    return TemplateFilters.Apply(call.Name, Evaluate(call.Input, scope),
-                        call.Arguments.Select(a => Evaluate(a, scope)).ToList());
-                default:
-                    return null;
-            }
+                TemplateLiteral literal => literal.Value,
+                TemplateName name => scope.Lookup(name.Name),
+                TemplateMember member => Member(Evaluate(member.Target, scope), Evaluate(member.Key, scope)),
+                TemplateUnary unary => Unary(unary, scope),
+                TemplateConditional conditional => TemplateValues.Truthy(Evaluate(conditional.Test, scope))
+                    ? Evaluate(conditional.WhenTrue, scope)
+                    : Evaluate(conditional.WhenFalse, scope),
+                TemplateBinary binary => Binary(binary, scope),
+                TemplateFilterCall call => TemplateFilters.Apply(call.Name, Evaluate(call.Input, scope),
+                    [.. call.Arguments.Select(a => Evaluate(a, scope))]),
+                _ => null
+            };
         }
 
         private static object? Member(object? target, object? key)
         {
-            switch (target)
+            return target switch
             {
-                case IDictionary<string, object?> map:
-                    return key is string text ? Lookup(map, text) : null;
-                case string value when IsLength(key):
-                    return value.Length;
-                case IList list:
-                    if (IsLength(key))
-                    {
-                        return list.Count;
-                    }
-
-                    return TemplateValues.AsNumber(key) is { } number && number == decimal.Truncate(number) &&
-                           number >= 0 && number < list.Count
+                IDictionary<string, object?> map => key is string text ? Lookup(map, text) : null,
+                string value when IsLength(key) => value.Length,
+                IList list => IsLength(key)
+                    ? list.Count
+                    : TemplateValues.AsNumber(key) is { } number && number == decimal.Truncate(number) &&
+                      number >= 0 && number < list.Count
                         ? list[(int)number]
-                        : null;
-                default:
-                    return null;
-            }
+                        : null,
+                _ => null
+            };
         }
 
         private static bool IsLength(object? key)
@@ -80,15 +64,8 @@ namespace Jube.Service.Charts.Datasource.Template
                 return found;
             }
 
-            foreach (var pair in map)
-            {
-                if (string.Equals(pair.Key, text, StringComparison.OrdinalIgnoreCase))
-                {
-                    return pair.Value;
-                }
-            }
-
-            return null;
+            return map.Where(pair => string.Equals(pair.Key, text, StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Value).FirstOrDefault();
         }
 
         private static object? Unary(TemplateUnary unary, TemplateScope scope)
@@ -104,46 +81,40 @@ namespace Jube.Service.Charts.Datasource.Template
 
         private static object? Binary(TemplateBinary binary, TemplateScope scope)
         {
-            if (binary.Operator == "&&")
+            switch (binary.Operator)
             {
-                var left = Evaluate(binary.Left, scope);
+                case "&&":
+                {
+                    var left = Evaluate(binary.Left, scope);
 
-                return TemplateValues.Truthy(left) ? Evaluate(binary.Right, scope) : left;
-            }
+                    return TemplateValues.Truthy(left) ? Evaluate(binary.Right, scope) : left;
+                }
+                case "||":
+                {
+                    var left = Evaluate(binary.Left, scope);
 
-            if (binary.Operator == "||")
-            {
-                var left = Evaluate(binary.Left, scope);
-
-                return TemplateValues.Truthy(left) ? left : Evaluate(binary.Right, scope);
+                    return TemplateValues.Truthy(left) ? left : Evaluate(binary.Right, scope);
+                }
             }
 
             var a = Evaluate(binary.Left, scope);
             var b = Evaluate(binary.Right, scope);
 
-            switch (binary.Operator)
+            return binary.Operator switch
             {
-                case "==":
-                    return TemplateValues.Equal(a, b);
-                case "!=":
-                    return !TemplateValues.Equal(a, b);
-                case "<":
-                    return TemplateValues.Compare(a, b) is < 0;
-                case "<=":
-                    return TemplateValues.Compare(a, b) is <= 0;
-                case ">":
-                    return TemplateValues.Compare(a, b) is > 0;
-                case ">=":
-                    return TemplateValues.Compare(a, b) is >= 0;
-                case "+":
-                    return TemplateValues.AsNumber(a) is { } x && TemplateValues.AsNumber(b) is { } y
-                        ? Arithmetic("+", x, y)
-                        : TemplateValues.Display(a) + TemplateValues.Display(b);
-                default:
-                    return TemplateValues.AsNumber(a) is { } p && TemplateValues.AsNumber(b) is { } q
-                        ? Arithmetic(binary.Operator, p, q)
-                        : null;
-            }
+                "==" => TemplateValues.Equal(a, b),
+                "!=" => !TemplateValues.Equal(a, b),
+                "<" => TemplateValues.Compare(a, b) is < 0,
+                "<=" => TemplateValues.Compare(a, b) is <= 0,
+                ">" => TemplateValues.Compare(a, b) is > 0,
+                ">=" => TemplateValues.Compare(a, b) is >= 0,
+                "+" => TemplateValues.AsNumber(a) is { } x && TemplateValues.AsNumber(b) is { } y
+                    ? Arithmetic("+", x, y)
+                    : TemplateValues.Display(a) + TemplateValues.Display(b),
+                _ => TemplateValues.AsNumber(a) is { } p && TemplateValues.AsNumber(b) is { } q
+                    ? Arithmetic(binary.Operator, p, q)
+                    : null
+            };
         }
 
         private static object? Arithmetic(string op, decimal x, decimal y)

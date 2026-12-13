@@ -13,7 +13,6 @@
 
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Context.Extensions;
@@ -44,7 +43,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.SynchronisationScope
         {
             var context = ContextWith(1, 2, 3);
 
-            context.ModelsInScope().Select(s => s.Key).Should().BeEquivalentTo(new[] { 1, 2, 3 });
+            context.ModelsInScope().Select(s => s.Key).Should().BeEquivalentTo([1, 2, 3]);
             context.IsInScope(2).Should().BeTrue();
             context.IsInScope(99).Should().BeTrue("with no scope nothing is excluded");
         }
@@ -53,7 +52,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.SynchronisationScope
         public void AScopeKeepsOnlyTheModelsItNames()
         {
             var context = ContextWith(1, 2, 3);
-            context.EntityAnalysisModels.SynchronisationScope = new HashSet<int> { 2 };
+            context.EntityAnalysisModels.SynchronisationScope = [2];
 
             context.ModelsInScope().Select(s => s.Key).Should().Equal(2);
             context.IsInScope(2).Should().BeTrue();
@@ -64,17 +63,18 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.SynchronisationScope
         public void AScopeNamingAModelThatIsNotLoadedYetStillAdmitsItsRecord()
         {
             var context = ContextWith(1);
-            context.EntityAnalysisModels.SynchronisationScope = new HashSet<int> { 7 };
+            context.EntityAnalysisModels.SynchronisationScope = [7];
 
             context.ModelsInScope().Should().BeEmpty("only loaded models are iterated");
-            context.IsInScope(7).Should().BeTrue("a model that is not loaded yet must still be created from its record");
+            context.IsInScope(7).Should()
+                .BeTrue("a model that is not loaded yet must still be created from its record");
         }
 
         [Fact]
         public void AnEmptyScopeSelectsNothing()
         {
             var context = ContextWith(1, 2);
-            context.EntityAnalysisModels.SynchronisationScope = new HashSet<int>();
+            context.EntityAnalysisModels.SynchronisationScope = [];
 
             context.ModelsInScope().Should().BeEmpty();
             context.IsInScope(1).Should().BeFalse();

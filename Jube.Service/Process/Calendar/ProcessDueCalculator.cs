@@ -34,14 +34,14 @@ namespace Jube.Service.Process.Calendar
 
             var created = DateTime.SpecifyKind(createdUtc.Value, DateTimeKind.Utc);
 
-            if (policy.DueBusiness is { } working)
+            if (policy.DueBusiness is not { } working)
             {
-                calendar ??= await load().ConfigureAwait(false);
-
-                return calendar.AddWorkingTime(created, working);
+                return policy.Due is { } period ? created + period : null;
             }
 
-            return policy.Due is { } period ? created + period : null;
+            calendar ??= await load().ConfigureAwait(false);
+
+            return calendar.AddWorkingTime(created, working);
         }
     }
 }

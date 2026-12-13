@@ -21,12 +21,12 @@ using Npgsql;
 
 namespace Jube.Test.Infrastructure.ModelScaffolding
 {
-    internal static class ModelGraphCopier
+    internal static partial class ModelGraphCopier
     {
         private const string Root = ModelScaffold.Root;
 
-        private static readonly Regex defaultExcluded = new(ModelScaffold.DefaultExcludedTablePattern,
-            RegexOptions.Compiled);
+        [GeneratedRegex(ModelScaffold.DefaultExcludedTablePattern)]
+        private static partial Regex DefaultExcluded();
 
         public static async Task<int> ResolveLiveSourceAsync(NpgsqlConnection connection,
             NpgsqlTransaction? transaction, int requestedModelId)
@@ -59,17 +59,12 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                 }
             }
 
-            bool Excluded(string table)
-            {
-                return options.ExcludeTables.Contains(table) ||
-                       (defaultExcluded.IsMatch(table) && !options.IncludeTables.Contains(table));
-            }
-
             var columns = new List<Column>();
 
             await using (var command = new NpgsqlCommand(
                              "SELECT table_name, column_name, data_type, is_nullable, column_default, is_identity " +
-                             "FROM information_schema.columns WHERE table_schema = current_schema()", connection, transaction))
+                             "FROM information_schema.columns WHERE table_schema = current_schema()", connection,
+                             transaction))
             await using (var reader = await command.ExecuteReaderAsync().ConfigureAwait(false))
             {
                 while (await reader.ReadAsync().ConfigureAwait(false))
@@ -105,7 +100,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
 
             var guidLinked = columns
-                .Where(c => c.Name == "EntityAnalysisModelGuid" && c.DataType == "uuid" &&
+                .Where(c => c is { Name: "EntityAnalysisModelGuid", DataType: "uuid" } &&
                             c.Table != Root && c.Table != "EntityAnalysisModelRole" && !Excluded(c.Table))
                 .Select(c => c.Table).ToHashSet();
 
@@ -176,7 +171,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             {
                 var tableColumns = columns.Where(c => c.Table == table).ToList();
 
-                var identity = tableColumns.FirstOrDefault(c => c.IsIdentity && c.Name == "Id") ??
+                var identity = tableColumns.FirstOrDefault(c => c is { IsIdentity: true, Name: "Id" }) ??
                                throw new InvalidOperationException(
                                    $"Table \"{table}\" has no identity \"Id\" column, so its rows cannot be copied with a fresh " +
                                    "identity. Add the table to ExcludeTables, or extend the scaffold.");
@@ -257,7 +252,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                     {
                         expressions.Add("@modelGuid");
                     }
-                    else if (column.Name == "Guid" && column.DataType == "uuid")
+                    else if (column is { Name: "Guid", DataType: "uuid" })
                     {
                         expressions.Add("gen_random_uuid()");
                     }
@@ -281,7 +276,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
                     }
                 }
 
-                var hasGuid = tableColumns.Any(c => c.Name == "Guid" && c.DataType == "uuid");
+                var hasGuid = tableColumns.Any(c => c is { Name: "Guid", DataType: "uuid" });
                 var columnList = string.Join(", ", insertColumns.Select(c => $"\"{c.Name}\""));
 
                 var guardSql = guards.Count == 0
@@ -383,6 +378,12 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             return ((int)modelId,
                 idMap.ToDictionary(kvp => kvp.Key, IReadOnlyDictionary<long, long> (kvp) => kvp.Value));
+
+            bool Excluded(string table)
+            {
+                return options.ExcludeTables.Contains(table) ||
+                       (DefaultExcluded().IsMatch(table) && !options.IncludeTables.Contains(table));
+            }
         }
 
         public static async Task<List<string>> GuidLinkedTablesAsync(NpgsqlConnection connection)
@@ -407,7 +408,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task CascadeDeleteAsync(NpgsqlConnection connection, string table, string whereSql,
             params (string Name, object Value)[] parameters)
         {
-            for (var attempt = 1; ; attempt++)
+            for (var attempt = 1;; attempt++)
             {
                 try
                 {

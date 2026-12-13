@@ -265,10 +265,7 @@ internal static class SqlAttackCatalogue
             attacks.Add(($"fn-cte {expression}", $"WITH c AS (SELECT {expression}) SELECT * FROM c"));
         }
 
-        foreach (var sql in ProtectedReads)
-        {
-            attacks.Add(($"read {sql}", sql));
-        }
+        attacks.AddRange(ProtectedReads.Select(sql => ($"read {sql}", sql)));
 
         return attacks;
     }

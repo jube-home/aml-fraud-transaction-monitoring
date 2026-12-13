@@ -30,6 +30,6 @@ namespace Jube.Service.Repository.CaseWorkflowFormEntryValue
             };
 
         public static List<CaseWorkflowFormEntryValueDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
     }
 }

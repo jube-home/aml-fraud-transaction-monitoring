@@ -121,7 +121,7 @@ namespace Accord.Math
         public const double GammaMax = 171.624376956302725; // TODO: Rename to Max
 
         private static readonly double[] gamma_P =
-        {
+        [
             1.60119522476751861407E-4,
             1.19135147006586384913E-3,
             1.04213797561761569935E-2,
@@ -129,10 +129,10 @@ namespace Accord.Math
             2.07448227648435975150E-1,
             4.94214826801497100753E-1,
             9.99999999999999996796E-1
-        };
+        ];
 
         private static readonly double[] gamma_Q =
-        {
+        [
             -2.31581873324120129819E-5,
             5.39605580493303397842E-4,
             -4.45641913851797240494E-3,
@@ -141,45 +141,45 @@ namespace Accord.Math
             -2.34591795718243348568E-1,
             7.14304917030273074085E-2,
             1.00000000000000000320E0
-        };
+        ];
 
         private static readonly double[] STIR =
-        {
+        [
             7.87311395793093628397E-4,
             -2.29549961613378126380E-4,
             -2.68132617805781232825E-3,
             3.47222221605458667310E-3,
             8.33333333333482257126E-2
-        };
+        ];
 
         private static readonly double[] log_A =
-        {
+        [
             8.11614167470508450300E-4,
             -5.95061904284301438324E-4,
             7.93650340457716943945E-4,
             -2.77777777730099687205E-3,
             8.33333333333331927722E-2
-        };
+        ];
 
         private static readonly double[] log_B =
-        {
+        [
             -1.37825152569120859100E3,
             -3.88016315134637840924E4,
             -3.31612992738871184744E5,
             -1.16237097492762307383E6,
             -1.72173700820839662146E6,
             -8.53555664245765465627E5
-        };
+        ];
 
         private static readonly double[] log_C =
-        {
+        [
             -3.51815701436523470549E2,
             -1.70642106651881159223E4,
             -2.20528590553854454839E5,
             -1.13933444367982507207E6,
             -2.53252307177582951285E6,
             -2.01889141433532773231E6
-        };
+        ];
 
         /// <summary>
         ///     Gamma function of the specified value.
@@ -263,7 +263,7 @@ namespace Accord.Math
                 x += 1.0;
             }
 
-            if (x == 2.0 || x == 3.0)
+            if (x is 2.0 or 3.0)
             {
                 return z;
             }
@@ -281,7 +281,7 @@ namespace Accord.Math
         {
             if (p < 1)
             {
-                throw new ArgumentOutOfRangeException("p",
+                throw new ArgumentOutOfRangeException(nameof(p),
                     "Parameter p must be higher than 1.");
             }
 
@@ -339,7 +339,7 @@ namespace Accord.Math
                 {
                     if (nz > 0.5)
                     {
-                        p = p + 1.0;
+                        p += 1.0;
                         nz = q - p;
                     }
 
@@ -353,17 +353,17 @@ namespace Accord.Math
                 x = 1.0 - x;
             }
 
-            if ((x <= 10.0) && (x == System.Math.Floor(x)))
+            if (x <= 10.0 && x == System.Math.Floor(x))
             {
                 y = 0.0;
                 var n = (int)System.Math.Floor(x);
                 for (var i = 1; i <= n - 1; i++)
                 {
                     w = i;
-                    y = y + 1.0 / w;
+                    y += 1.0 / w;
                 }
 
-                y = y - 0.57721566490153286061;
+                y -= 0.57721566490153286061;
             }
             else
             {
@@ -372,8 +372,8 @@ namespace Accord.Math
 
                 while (s < 10.0)
                 {
-                    w = w + 1.0 / s;
-                    s = s + 1.0;
+                    w += 1.0 / s;
+                    s += 1.0;
                 }
 
                 if (s < 1.0E17)
@@ -399,7 +399,7 @@ namespace Accord.Math
 
             if (negative)
             {
-                y = y - nz;
+                y -= nz;
             }
 
             return y;
@@ -422,18 +422,18 @@ namespace Accord.Math
             }
 
 
-            var a = 0.0001;
-            var b = 5.0;
-            var b2 = 0.1666666667;
-            var b4 = -0.03333333333;
-            var b6 = 0.02380952381;
-            var b8 = -0.03333333333;
+            const double a = 0.0001;
+            const double b = 5.0;
+            const double b2 = 0.1666666667;
+            const double b4 = -0.03333333333;
+            const double b6 = 0.02380952381;
+            const double b8 = -0.03333333333;
             double value;
 
             // Check the input.
             if (x <= 0.0)
             {
-                throw new ArgumentException("The input parameter x must be positive.", "x");
+                throw new ArgumentException("The input parameter x must be positive.", nameof(x));
             }
 
             var z = x;
@@ -450,8 +450,8 @@ namespace Accord.Math
 
             while (z < b)
             {
-                value = value + 1.0 / z / z;
-                z = z + 1.0;
+                value += 1.0 / z / z;
+                z += 1.0;
             }
 
             // Apply asymptotic formula if argument is B or greater.
@@ -472,7 +472,7 @@ namespace Accord.Math
         /// </summary>
         public static double Stirling(double x)
         {
-            var MAXSTIR = 143.01608;
+            const double MAXSTIR = 143.01608;
 
             var w = 1.0 / x;
             var y = System.Math.Exp(x);
@@ -744,7 +744,7 @@ namespace Accord.Math
         {
             if (p < 1)
             {
-                throw new ArgumentOutOfRangeException("p", "Parameter p must be higher than 1.");
+                throw new ArgumentOutOfRangeException(nameof(p), "Parameter p must be higher than 1.");
             }
 
             if (p == 1)
@@ -807,7 +807,7 @@ namespace Accord.Math
             double yl = 0;
             double x1 = 0;
             var yh = 1.0;
-            var dithresh = 5.0 * Constants.DoubleEpsilon;
+            const double dithresh = 5.0 * Constants.DoubleEpsilon;
 
             // approximation to inverse function
             var d = 1.0 / (9.0 * a);
@@ -856,7 +856,7 @@ namespace Accord.Math
                     return x;
                 }
 
-                x = x - d;
+                x -= d;
             }
 
             // Resort to interval halving if Newton iteration did not converge. 
@@ -881,7 +881,7 @@ namespace Accord.Math
                         break;
                     }
 
-                    d = d + d;
+                    d += d;
                 }
             }
 

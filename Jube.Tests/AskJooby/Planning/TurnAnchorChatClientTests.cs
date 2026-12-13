@@ -45,7 +45,8 @@ namespace Jube.Test.AskJooby.Planning
 
         private static ChatMessage ToolBatch(string tool)
         {
-            return new ChatMessage(ChatRole.Assistant, [new FunctionCallContent("c1", tool, new Dictionary<string, object?>())]);
+            return new ChatMessage(ChatRole.Assistant,
+                [new FunctionCallContent("c1", tool, new Dictionary<string, object?>())]);
         }
 
         private static ChatMessage ToolResult()
@@ -55,14 +56,15 @@ namespace Jube.Test.AskJooby.Planning
 
         private static bool Anchored(List<ChatMessage> messages)
         {
-            return messages.Any(m => (m.Text ?? string.Empty).StartsWith(TurnAnchorChatClient.Marker));
+            return messages.Any(m => m.Text.StartsWith(TurnAnchorChatClient.Marker));
         }
 
         [Fact]
         public async Task NothingIsAddedWhenThereIsNoPlanAsync()
         {
             var inner = new TurnAnchorChatClientCapturingClient();
-            var client = new TurnAnchorChatClient(inner, new TurnActivityLedger(), PlanningOptions.Default, null, true, Ask);
+            var client = new TurnAnchorChatClient(inner, new TurnActivityLedger(), PlanningOptions.Default, null, true,
+                Ask);
 
             await client.GetResponseAsync(History());
             await client.GetResponseAsync(History(ToolBatch("SearchRag"), ToolResult()));
@@ -112,7 +114,8 @@ namespace Jube.Test.AskJooby.Planning
             var inner = new TurnAnchorChatClientCapturingClient();
             var client = new TurnAnchorChatClient(inner, ledger, PlanningOptions.Default, null, true, Ask);
 
-            var steer = new ChatMessage(ChatRole.User, GuidanceInjectingChatClient.Preamble + ", and it takes precedence:\n\nuse March");
+            var steer = new ChatMessage(ChatRole.User,
+                GuidanceInjectingChatClient.Preamble + ", and it takes precedence:\n\nuse March");
 
             await client.GetResponseAsync(History());
             await client.GetResponseAsync(History(ToolBatch("SearchRag"), ToolResult()));
@@ -136,7 +139,8 @@ namespace Jube.Test.AskJooby.Planning
 
             await client.GetResponseAsync(History());
             await client.GetResponseAsync(History(ToolBatch("SearchRag"), ToolResult()));
-            await client.GetResponseAsync(History(ToolBatch("SearchRag"), ToolResult(), ToolBatch("SearchRag"), ToolResult()));
+            await client.GetResponseAsync(History(ToolBatch("SearchRag"), ToolResult(), ToolBatch("SearchRag"),
+                ToolResult()));
             await client.GetResponseAsync(History(ToolBatch("SpawnAgent"), ToolResult()));
 
             Anchored(inner.Seen[1]).Should().BeTrue("the first batch is anchored");
@@ -183,7 +187,8 @@ namespace Jube.Test.AskJooby.Planning
             var ledger = new TurnActivityLedger();
             await PlanAsync(ledger);
             var inner = new TurnAnchorChatClientCapturingClient();
-            var client = new TurnAnchorChatClient(inner, ledger, new PlanningOptions(Anchor: AnchorMode.Off), null, true, Ask);
+            var client = new TurnAnchorChatClient(inner, ledger, new PlanningOptions(Anchor: AnchorMode.Off), null,
+                true, Ask);
 
             await client.GetResponseAsync(History());
             await client.GetResponseAsync(History(ToolBatch("SearchRag"), ToolResult()));

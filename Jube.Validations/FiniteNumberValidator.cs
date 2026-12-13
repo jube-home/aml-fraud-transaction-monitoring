@@ -18,12 +18,14 @@ namespace Jube.Validations
 {
     public sealed class FiniteNumberValidator<T> : AbstractValidator<T>
     {
-        private static readonly PropertyInfo[] floatingPointProperties = typeof(T).GetProperties()
-            .Where(p => p.CanRead && p.GetIndexParameters().Length == 0
-                                  && (p.PropertyType == typeof(double) || p.PropertyType == typeof(double?)
-                                                                       || p.PropertyType == typeof(float)
-                                                                       || p.PropertyType == typeof(float?)))
-            .ToArray();
+        private static readonly PropertyInfo[] floatingPointProperties =
+        [
+            .. typeof(T).GetProperties()
+                .Where(p => p.CanRead && p.GetIndexParameters().Length == 0
+                                      && (p.PropertyType == typeof(double) || p.PropertyType == typeof(double?)
+                                                                           || p.PropertyType == typeof(float)
+                                                                           || p.PropertyType == typeof(float?)))
+        ];
 
         public FiniteNumberValidator()
         {

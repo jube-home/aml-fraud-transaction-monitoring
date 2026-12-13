@@ -208,7 +208,7 @@ namespace Jube.Test.Service.Repository.CaseFile
 
             var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseFile
             {
-                Object = content ?? "ZzTest file content"u8.ToArray(),
+                Object = content ?? [.. "ZzTest file content"u8],
                 CaseNoteId = noteId,
                 CaseId = caseId,
                 CaseKey = caseKey,
@@ -314,7 +314,7 @@ namespace Jube.Test.Service.Repository.CaseFile
             result.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
 
             var saved = await dbContext.GetTable<Data.Poco.CaseFile>().FirstAsync(w => w.Id == result.Id);
-            saved.Object.Should().Equal("%PDF-1.4 test"u8.ToArray());
+            saved.Object.Should().Equal([.. "%PDF-1.4 test"u8]);
 
             bus.Published.Should().ContainSingle(e => e.EntityId == result.Id && e.Kind == ServiceChangeKind.Created);
         }
@@ -409,7 +409,8 @@ namespace Jube.Test.Service.Repository.CaseFile
             createdCaseFileIds.Add((await svgService.UploadAsync([NonEmptyFile("logo.svg", svg)], "account", "value",
                 caseId)).Required().Id);
 
-            await ((Func<Task>)(() => svgService.UploadAsync([NonEmptyFile("tool.exe", "x")], "account", "value", caseId)))
+            await ((Func<Task>)(() =>
+                    svgService.UploadAsync([NonEmptyFile("tool.exe", "x")], "account", "value", caseId)))
                 .Should().ThrowAsync<DtoValidationException>();
 
             createdCaseFileIds.Add((await anyService.UploadAsync([NonEmptyFile("tool.exe", "MZ")], "account", "value",
@@ -437,7 +438,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 var refusing = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, uploadScanGate: gate);
 
                 (await ((Func<Task>)(() => refusing.UploadAsync([NonEmptyFile()], "account", "value", caseId)))
-                    .Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Single().ErrorCode
+                        .Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors.Single().ErrorCode
                     .Should().Be(code);
             }
 
@@ -453,7 +454,7 @@ namespace Jube.Test.Service.Repository.CaseFile
             seen.Subject.Source.Should().Be(UploadScanSource.CaseFile);
             seen.Subject.Extension.Should().Be(".pdf");
             seen.Subject.UserName.Should().Be(fx.Seed.UserWithPermission);
-            seen.Content.Should().Equal("%PDF-1.4"u8.ToArray());
+            seen.Content.Should().Equal([.. "%PDF-1.4"u8]);
         }
 
         [Fact]

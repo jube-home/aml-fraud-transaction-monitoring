@@ -102,12 +102,9 @@ namespace Jube.Test.Repository
                 return Convert.ChangeType(1 + seed % 100, underlying);
             }
 
-            if (underlying.IsInterface && underlying.IsGenericType)
-            {
-                return Activator.CreateInstance(typeof(List<>).MakeGenericType(underlying.GetGenericArguments()[0]))!;
-            }
-
-            return Activator.CreateInstance(underlying)!;
+            return underlying is { IsInterface: true, IsGenericType: true }
+                ? Activator.CreateInstance(typeof(List<>).MakeGenericType(underlying.GetGenericArguments()[0]))!
+                : Activator.CreateInstance(underlying)!;
         }
 
         private static string Comparable(object value)
@@ -132,14 +129,14 @@ namespace Jube.Test.Repository
             var source = Activator.CreateInstance(sourceType)!;
             var seed = 0;
 
-            foreach (var property in sourceType.GetProperties().Where(p => p.CanRead && p.CanWrite))
+            foreach (var property in sourceType.GetProperties().Where(p => p is { CanRead: true, CanWrite: true }))
             {
                 property.SetValue(source, Sample(property.PropertyType, ++seed));
             }
 
             var destination = mapper.Invoke(null, [source])!;
 
-            foreach (var target in mapper.ReturnType.GetProperties().Where(p => p.CanRead && p.CanWrite))
+            foreach (var target in mapper.ReturnType.GetProperties().Where(p => p is { CanRead: true, CanWrite: true }))
             {
                 var origin = sourceType.GetProperty(target.Name);
 

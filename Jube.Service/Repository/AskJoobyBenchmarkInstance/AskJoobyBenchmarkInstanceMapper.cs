@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Data.Poco;
 using Jube.Data.Query.GetAskJoobyBenchmarkSummaryQuery.Models;
 using Jube.Dto.Repository.AskJoobyBenchmarkInstance;
@@ -80,7 +79,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkProbeResultDto ToDto(AskJoobyBenchmarkProbeResult model, IStringLocalizer probes)
+        internal static AskJoobyBenchmarkProbeResultDto ToDto(AskJoobyBenchmarkProbeResult model,
+            IStringLocalizer probes)
         {
             return new AskJoobyBenchmarkProbeResultDto
             {
@@ -134,8 +134,11 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 RoutedAgentType = model.RoutedAgentType,
                 ExpectedRoute = ask?.ExpectedRoute,
                 RouteMatched = model.RouteMatched is null ? null : model.RouteMatched == 1,
-                Failures = [.. Split(model.FailureIds).Select(s => AskJoobyBenchmarkText.Failure(strings,
-                    (GoldenFailure)int.Parse(s)))],
+                Failures =
+                [
+                    .. Split(model.FailureIds).Select(s => AskJoobyBenchmarkText.Failure(strings,
+                        (GoldenFailure)int.Parse(s)))
+                ],
                 AnswerExcerpt = model.AnswerExcerpt,
                 ConversationId = model.AskJoobyConversationId
             };
@@ -181,9 +184,12 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 High = result.High,
                 NoBaseline = result.NoBaseline,
                 TooFewAsks = result.TooFewAsks,
-                GateFailures = result.GateFailures.ToList(),
-                Components = result.Components.Select(s => new AskJoobyBenchmarkViabilityComponentDto
-                    { Name = s.Name, Weight = s.Weight, Value = s.Value }).ToList(),
+                GateFailures = [.. result.GateFailures],
+                Components =
+                [
+                    .. result.Components.Select(s => new AskJoobyBenchmarkViabilityComponentDto
+                        { Name = s.Name, Weight = s.Weight, Value = s.Value })
+                ],
                 Version = result.Version,
                 BaselineWeak = result.BaselineWeak,
                 Partial = result.Partial

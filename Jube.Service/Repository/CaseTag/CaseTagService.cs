@@ -108,8 +108,7 @@ namespace Jube.Service.Repository.CaseTag
                      "proximity-to-tag distances alongside transaction tags. Read-only.")]
         [ServiceOperation("CaseTagListByCaseId", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseTagDto>> GetByCaseIdAsync(
-            [Description("The case id.")]
-            int caseId,
+            [Description("The case id.")] int caseId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseTag", "ListByCaseId", userName, tenantRegistryId, auditLog, log,
@@ -151,8 +150,7 @@ namespace Jube.Service.Repository.CaseTag
                      "the same vocabulary transactions are tagged with. Read-only.")]
         [ServiceOperation("CaseTagChoices", OperationKind.Read, Idempotent = true)]
         public async Task<List<string>> GetChoicesAsync(
-            [Description("The case id.")]
-            int caseId,
+            [Description("The case id.")] int caseId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseTag", "Choices", userName, tenantRegistryId, auditLog, log,
@@ -194,7 +192,8 @@ namespace Jube.Service.Repository.CaseTag
                      "are removed, every name must be in the model's tag vocabulary. The next graph distance cycle " +
                      "seeds proximity-to-tag from the case key.")]
         [ServiceOperation("CaseTagMerge", OperationKind.Write, Idempotent = true)]
-        public async Task<List<CaseTagDto>> MergeAsync(CaseTagMergeRequestDto? request, CancellationToken token = default)
+        public async Task<List<CaseTagDto>> MergeAsync(CaseTagMergeRequestDto? request,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseTag", "Merge", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -211,7 +210,8 @@ namespace Jube.Service.Repository.CaseTag
                         CaseTagResources.TagNotInVocabulary, "TagsNotInVocabulary", string.Empty);
                 }
 
-                var tags = request.Tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
+                var tags = request.Tags.OfType<string>().Select(t => t.Trim()).Where(t => t.Length > 0)
+                    .Distinct(StringComparer.Ordinal).ToArray();
 
                 if (tags.Length > MaximumTags)
                 {
@@ -219,7 +219,8 @@ namespace Jube.Service.Repository.CaseTag
                         "TagsMaximumCount");
                 }
 
-                var choices = (await ChoicesAsync(existing, token).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
+                var choices =
+                    (await ChoicesAsync(existing, token).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
                 var unknown = tags.FirstOrDefault(t => !choices.Contains(t));
 
                 if (unknown != null)
@@ -289,10 +290,10 @@ namespace Jube.Service.Repository.CaseTag
             return
             [
                 .. (await new EntityAnalysisModelTagRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByNameAsync(modelId.Value, token).ConfigureAwait(false))
-                    .Where(t => t.Active == 1 && !string.IsNullOrWhiteSpace(t.Name))
-                    .Select(t => t.Name!)
-                    .Distinct(StringComparer.Ordinal)
+                    .GetByEntityAnalysisModelIdOrderByNameAsync(modelId.Value, token).ConfigureAwait(false))
+                .Where(t => t.Active == 1 && !string.IsNullOrWhiteSpace(t.Name))
+                .Select(t => t.Name!)
+                .Distinct(StringComparer.Ordinal)
             ];
         }
 

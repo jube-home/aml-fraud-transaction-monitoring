@@ -13,7 +13,5 @@
 
 namespace Jube.Resources
 {
-    public sealed class FormModelResources
-    {
-    }
+    public sealed class FormModelResources;
 }

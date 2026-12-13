@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using Jube.Data.Helpers;
@@ -27,10 +26,12 @@ namespace Jube.Data.Naming
                 return [];
             }
 
-            return SyntaxTreeHelpers.GetPublicProperties(code, cSharp).Keys
-                .Where(name => !TokenName.IsToken(name))
-                .OrderBy(name => name, System.StringComparer.Ordinal)
-                .ToList();
+            return
+            [
+                .. SyntaxTreeHelpers.GetPublicProperties(code, cSharp).Keys
+                    .Where(name => !TokenName.IsToken(name))
+                    .OrderBy(name => name, System.StringComparer.Ordinal)
+            ];
         }
     }
 }

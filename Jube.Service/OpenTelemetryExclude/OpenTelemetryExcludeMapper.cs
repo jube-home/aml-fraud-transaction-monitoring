@@ -44,7 +44,7 @@ namespace Jube.Service.OpenTelemetryExclude
 
         public static List<OpenTelemetryExcludeDto> ToDto(IEnumerable<ExcludePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ExcludePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ExcludePoco ToPoco(OpenTelemetryExcludeDto dto)

@@ -85,7 +85,9 @@ namespace Jube.Test.Service.Query.FirstResponder
         {
             using var stopping = new CancellationTokenSource();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => evaluator.EvaluateAsync(new CancellingCheckSource(stopping), null!, window,
+                // ReSharper disable once AccessToDisposedClosure
                 FirstResponderThresholdSet.Empty, TimeSpan.FromSeconds(5), "a test", stopping.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

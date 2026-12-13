@@ -37,7 +37,8 @@ namespace Jube.Test.Engine
         private static string SettingGating(string method)
         {
             var match = Regex.Match(EngineSource(),
-                @"private void " + method + @"\(\)\s*\{\s*if \(!Context\.Services\.DynamicEnvironment\.AppSettings\(""(?<setting>\w+)""\)");
+                @"private void " + method +
+                """\(\)\s*\{\s*if \(!Context\.Services\.DynamicEnvironment\.AppSettings\("(?<setting>\w+)"\)""");
 
             match.Success.Should().BeTrue();
 
@@ -48,7 +49,8 @@ namespace Jube.Test.Engine
         [InlineData("StartNotificationsViaAmqp", "EnableNotification")]
         [InlineData("StartWebhooksViaAmqp", "EnableNotification")]
         [InlineData("StartProcessesViaAmqp", "EnableProcess")]
-        public void EachAmqpConsumerIsGatedOnTheSettingThatNamesItAndNotOnTheCallbackSetting(string method, string setting)
+        public void EachAmqpConsumerIsGatedOnTheSettingThatNamesItAndNotOnTheCallbackSetting(string method,
+            string setting)
         {
             SettingGating(method).Should().Be(setting);
         }

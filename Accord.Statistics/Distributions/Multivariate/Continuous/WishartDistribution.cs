@@ -158,7 +158,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (scale.GetLength(0) != scale.GetLength(1))
             {
-                throw new DimensionMismatchException("scale", "Matrix must be square.");
+                throw new DimensionMismatchException(nameof(scale), "Matrix must be square.");
             }
 
             scaleMatrix = scale;
@@ -167,8 +167,8 @@ namespace Accord.Statistics.Distributions.Multivariate
 
             if (degreesOfFreedom <= size - 1)
             {
-                throw new ArgumentOutOfRangeException("degreesOfFreedom", "Degrees of freedom must be greater "
-                                                                          + "than or equal to the number of rows in the scale matrix.");
+                throw new ArgumentOutOfRangeException(nameof(degreesOfFreedom), "Degrees of freedom must be greater "
+                    + "than or equal to the number of rows in the scale matrix.");
             }
 
             chol = new CholeskyDecomposition(scale);
@@ -203,10 +203,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             get
             {
-                if (mean == null)
-                {
-                    mean = n.Multiply(scaleMatrix);
-                }
+                mean ??= n.Multiply(scaleMatrix);
 
                 return mean;
             }
@@ -611,12 +608,12 @@ namespace Accord.Statistics.Distributions.Multivariate
                 rnorm(seed, out var u1, out var u2);
 
                 sb[k] = u1;
-                k = k + 1;
+                k += 1;
 
                 if (k < nnp)
                 {
                     sb[k] = u2;
-                    k = k + 1;
+                    k += 1;
                 }
             }
 
@@ -628,7 +625,7 @@ namespace Accord.Statistics.Distributions.Multivariate
             for (var i = 1; i <= np; i++)
             {
                 double df = n - i + 1;
-                ns = ns + i;
+                ns += i;
                 sb[ns - 1] = System.Math.Sqrt(2.0 *
                                               GammaDistribution.Random(df / 2.0,
                                                   1.0, seed));
@@ -647,8 +644,8 @@ namespace Accord.Statistics.Distributions.Multivariate
                     for (k = i; k <= j; k++)
                     {
                         ip = ip + k - 1;
-                        nq = nq + 1;
-                        c = c + sb[ip - 1] * d[nq - 1];
+                        nq += 1;
+                        c += sb[ip - 1] * d[nq - 1];
                     }
 
                     sa[ip - 1] = c;
@@ -665,9 +662,9 @@ namespace Accord.Statistics.Distributions.Multivariate
                     var c = 0.0;
                     for (k = i; k <= np; k++)
                     {
-                        ip = ip + 1;
-                        nq = nq + 1;
-                        c = c + sa[ip - 1] * sa[nq - 1];
+                        ip += 1;
+                        nq += 1;
+                        c += sa[ip - 1] * sa[nq - 1];
                     }
 
                     sa[nq - 1] = c;

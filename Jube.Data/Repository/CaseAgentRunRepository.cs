@@ -26,7 +26,8 @@ namespace Jube.Data.Repository
 
     public class CaseAgentRunRepository(DbContext dbContext)
     {
-        public Task<List<CaseAgentRun>> GetByCaseIdOrderByIdDescAsync(int caseId, int take, CancellationToken token = default)
+        public Task<List<CaseAgentRun>> GetByCaseIdOrderByIdDescAsync(int caseId, int take,
+            CancellationToken token = default)
         {
             return dbContext.CaseAgentRun.Where(w => w.CaseId == caseId)
                 .OrderByDescending(o => o.Id).Take(take).ToListAsync(token);
@@ -45,8 +46,8 @@ namespace Jube.Data.Repository
 
         public async Task InsertSupersedingAsync(CaseAgentRun run, CancellationToken token = default)
         {
-            var pending = (short)CaseAgentRunState.Pending;
-            var superseded = (short)CaseAgentRunState.Superseded;
+            const short pending = (short)CaseAgentRunState.Pending;
+            const short superseded = (short)CaseAgentRunState.Superseded;
 
             await dbContext.CaseAgentRun.Where(w => w.CaseId == run.CaseId && w.StateId == pending)
                 .Set(s => s.StateId, superseded).UpdateAsync(token).ConfigureAwait(false);
@@ -57,7 +58,7 @@ namespace Jube.Data.Repository
         public Task<int> DecideAsync(Guid guid, short state, string reason, string user,
             CancellationToken token = default)
         {
-            var pending = (short)CaseAgentRunState.Pending;
+            const short pending = (short)CaseAgentRunState.Pending;
 
             return dbContext.CaseAgentRun.Where(w => w.Guid == guid && w.StateId == pending)
                 .Set(s => s.StateId, state).Set(s => s.OverrideReason, reason).Set(s => s.DecidedUser, user)

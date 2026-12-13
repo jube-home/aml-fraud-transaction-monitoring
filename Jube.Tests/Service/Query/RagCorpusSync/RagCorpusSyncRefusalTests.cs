@@ -138,6 +138,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             var original = corpus.Chunks[1];
             var other = corpus.Chunks.First(c => c.Source != original.Source);
 
+            // ReSharper disable once AccessToDisposedClosure
             corpus.Rewrite(other.Source, f => f.Rows.Add(corpus.Row(original)));
 
             await AssertRefusedAsync(scenario, corpus, RagCorpusSyncFailure.DuplicateHash);
@@ -166,7 +167,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             missing.Failure.Should().Be(RagCorpusSyncFailure.CorpusMissing);
             empty.Failure.Should().Be(RagCorpusSyncFailure.CorpusMissing);
-            (await scenario.RunsAsync()).Should().OnlyContain(r => r.FailureId == (short)RagCorpusSyncFailure.CorpusMissing);
+            (await scenario.RunsAsync()).Should()
+                .OnlyContain(r => r.FailureId == (short)RagCorpusSyncFailure.CorpusMissing);
         }
 
         [Fact]
@@ -229,7 +231,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             corpus.Write();
             await using var scenario = await RagCorpusSyncScenario.CreateAsync(fx);
 
-            var last = corpus.Chunks.Where(c => c.Source == corpus.Chunks.Max(m => m.Source)).Last();
+            var last = corpus.Chunks.Last(c => c.Source == corpus.Chunks.Max(m => m.Source));
 
             corpus.Rewrite(last.Source, f => f.Rows.Single(r => r.Hash == last.Hash).Content = "tampered");
 
@@ -249,11 +251,11 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             await using var scenario = await RagCorpusSyncScenario.CreateAsync(fx);
 
             await scenario.NonQueryAsync($"""
-                CREATE FUNCTION "{scenario.Schema}".refuse_insert() RETURNS trigger LANGUAGE plpgsql
-                AS $function$ BEGIN RAISE EXCEPTION '{marker}'; END $function$;
-                CREATE TRIGGER refuse_insert BEFORE INSERT ON "{scenario.Schema}"."AskJoobyRagChunk"
-                FOR EACH ROW EXECUTE FUNCTION "{scenario.Schema}".refuse_insert();
-                """);
+                                          CREATE FUNCTION "{scenario.Schema}".refuse_insert() RETURNS trigger LANGUAGE plpgsql
+                                          AS $function$ BEGIN RAISE EXCEPTION '{marker}'; END $function$;
+                                          CREATE TRIGGER refuse_insert BEFORE INSERT ON "{scenario.Schema}"."AskJoobyRagChunk"
+                                          FOR EACH ROW EXECUTE FUNCTION "{scenario.Schema}".refuse_insert();
+                                          """);
 
             var result = await scenario.Job(corpus).RunAsync();
 

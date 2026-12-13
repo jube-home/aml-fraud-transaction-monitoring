@@ -49,10 +49,12 @@ namespace Jube.Service.Query.CaseChecklist
             var rows = await new CaseChecklistItemRepository(dbContext, tenantRegistryId.Value)
                 .GetByCaseIdOrderByPriorityAsync(caseId, token).ConfigureAwait(false);
 
-            return rows.Where(w => w.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid
+            return
+            [
+                .. rows.Where(w => w.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid
                                    && w.StateId == (byte)CaseChecklistItemState.Shown)
-                .Select(s => new OpenChecklistItem(s.Id, s.CaseWorkflowChecklistItemGuid, s.ItemName ?? string.Empty))
-                .ToList();
+                    .Select(s => new OpenChecklistItem(s.Id, s.CaseWorkflowChecklistItemGuid, s.ItemName ?? string.Empty))
+            ];
         }
 
         public async Task<CaseChecklistOverride?> FindLiveOverrideAsync(int caseId, Guid statusGuid, string mover,

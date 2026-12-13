@@ -19,15 +19,13 @@ namespace Jube.CaseRisk.Analytics
     {
         public static CycleTimeReport Compute(IReadOnlyCollection<CaseFact> facts, DateTime now)
         {
-            static double Minutes(DateTime from, DateTime to) => Math.Max(0, (to - from).TotalMinutes);
-
             var firstView = facts.Where(f => f.FirstViewedDate.HasValue)
                 .Select(f => Minutes(f.CreatedDate, f.FirstViewedDate!.Value)).ToList();
             var ownership = facts.Where(f => f.FirstOwnedDate.HasValue)
                 .Select(f => Minutes(f.CreatedDate, f.FirstOwnedDate!.Value)).ToList();
             var resolution = facts.Where(f => f is { Closed: true, ClosedDate: not null })
                 .Select(f => Minutes(f.CreatedDate, f.ClosedDate!.Value)).ToList();
-            var waiting = facts.Where(f => !f.Closed && !f.FirstViewedDate.HasValue)
+            var waiting = facts.Where(f => f is { Closed: false, FirstViewedDate: null })
                 .Select(f => Minutes(f.CreatedDate, now)).ToList();
 
             return new CycleTimeReport(facts.Count, DistributionStats.Of(firstView), DistributionStats.Of(ownership),
@@ -35,6 +33,8 @@ namespace Jube.CaseRisk.Analytics
                 facts.Count(f => !f.FirstViewedDate.HasValue), facts.Count(f => !f.FirstOwnedDate.HasValue),
                 Histograms.Build(firstView, Histograms.MinuteEdges, Histograms.Minutes),
                 Histograms.Build(resolution, Histograms.MinuteEdges, Histograms.Minutes));
+
+            static double Minutes(DateTime from, DateTime to) => Math.Max(0, (to - from).TotalMinutes);
         }
     }
 }

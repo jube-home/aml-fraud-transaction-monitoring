@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text.RegularExpressions;
 using Jube.AskJooby.Validation;
 using Jube.Dto.Options;
@@ -19,13 +18,13 @@ using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 {
-    public sealed class ValidatorFormatProbe : CompatibilityProbe
+    public sealed partial class ValidatorFormatProbe : CompatibilityProbe
     {
         private const string Question = "What is the capital of France?";
         private const string Docs = "[Document/Geography] The capital of France is Paris.";
 
-        private static readonly Regex status = new(@"^\s*STATUS:\s*(PASSED|FAILED)",
-            RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s*STATUS:\s*(PASSED|FAILED)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex Status();
 
         public override AskJoobyCompatibilityProbe Id => AskJoobyCompatibilityProbe.ValidatorFormat;
 
@@ -48,12 +47,14 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
         {
             var options = ProbeSupport.Options(context, thinking: false, maxOutputTokens: 512, temperature: 0f);
             var response = await ProbeSupport.SendAsync(context,
-                ProbeSupport.User(ResponseValidator.BuildTask(Question, Docs, reply)), options, token)
+                    ProbeSupport.User(ResponseValidator.BuildTask(Question, Docs, reply)), options, token)
                 .ConfigureAwait(false);
 
-            var match = status.Match(response.Text);
+            var match = Status().Match(response.Text);
 
-            return match.Success ? match.Groups[1].Value.ToUpperInvariant() == "PASSED" : null;
+            return match.Success
+                ? string.Equals(match.Groups[1].Value, "PASSED", StringComparison.OrdinalIgnoreCase)
+                : null;
         }
     }
 }

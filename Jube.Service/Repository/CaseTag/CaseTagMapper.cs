@@ -19,9 +19,10 @@ namespace Jube.Service.Repository.CaseTag
     {
         public static CaseTagDto ToDto(Data.Poco.CaseTag tag) => new()
         {
-            Id = tag.Id, CaseId = tag.CaseId, Name = tag.Name, CreatedUser = tag.CreatedUser, CreatedDate = tag.CreatedDate
+            Id = tag.Id, CaseId = tag.CaseId, Name = tag.Name, CreatedUser = tag.CreatedUser,
+            CreatedDate = tag.CreatedDate
         };
 
-        public static List<CaseTagDto> ToDto(IEnumerable<Data.Poco.CaseTag> tags) => tags.Select(ToDto).ToList();
+        public static List<CaseTagDto> ToDto(IEnumerable<Data.Poco.CaseTag> tags) => [.. tags.Select(ToDto)];
     }
 }

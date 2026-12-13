@@ -67,20 +67,12 @@ namespace Accord.Statistics.Testing
         /// </summary>
         public static double HanleyMcNealVariance(double area, int positiveCount, int negativeCount)
         {
-            var A = area;
+            var Q1 = area / (2.0 - area);
+            var Q2 = 2 * area * area / (1.0 + area);
 
-            // real positive cases
-            var Na = positiveCount;
-
-            // real negative cases
-            var Nn = negativeCount;
-
-            var Q1 = A / (2.0 - A);
-            var Q2 = 2 * A * A / (1.0 + A);
-
-            return (A * (1.0 - A) +
-                    (Na - 1.0) * (Q1 - A * A) +
-                    (Nn - 1.0) * (Q2 - A * A)) / (Na * Nn);
+            return (area * (1.0 - area) +
+                    (positiveCount - 1.0) * (Q1 - area * area) +
+                    (negativeCount - 1.0) * (Q2 - area * area)) / (positiveCount * negativeCount);
         }
 
         /// <summary>
@@ -89,13 +81,10 @@ namespace Accord.Statistics.Testing
         /// </summary>
         public static double DeLongVariance(double[] positiveAccuracies, double[] negativeAccuracies)
         {
-            var Vx = positiveAccuracies;
-            var Vy = negativeAccuracies;
+            var varVx = positiveAccuracies.Variance();
+            var varVy = negativeAccuracies.Variance();
 
-            var varVx = Vx.Variance();
-            var varVy = Vy.Variance();
-
-            return varVx / Vx.Length + varVy / Vy.Length;
+            return varVx / positiveAccuracies.Length + varVy / negativeAccuracies.Length;
         }
     }
 }

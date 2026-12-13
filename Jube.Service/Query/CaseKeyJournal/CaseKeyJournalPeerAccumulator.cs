@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.CaseRisk.Journal;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery;
@@ -29,7 +28,9 @@ namespace Jube.Service.Query.CaseKeyJournal
 
         private readonly JournalColumnSet columns = new();
         private readonly Dictionary<string, CaseKeyJournalPeerKeyValues> keys = new(StringComparer.Ordinal);
-        private readonly GetCaseWorkflowXPathByCaseWorkflowIdQueryDto? segmentPath = xPaths.FirstOrDefault(x => x.Segment);
+
+        private readonly GetCaseWorkflowXPathByCaseWorkflowIdQueryDto? segmentPath =
+            xPaths.FirstOrDefault(x => x.Segment);
 
         public int Rows { get; private set; }
 
@@ -108,22 +109,17 @@ namespace Jube.Service.Query.CaseKeyJournal
                     distributions.Add(overall);
                 }
 
-                foreach (var segment in segments)
-                {
-                    var inSegment = all.Where(entry => entry.Segment == segment).ToList();
-                    var built = PeerDistributionCalculator.Build(field, segment, Lists(inSegment, field));
-
-                    if (built is not null)
-                    {
-                        distributions.Add(built);
-                    }
-                }
+                distributions.AddRange(segments
+                    .Select(segment => PeerDistributionCalculator.Build(field, segment,
+                        Lists([.. all.Where(entry => entry.Segment == segment)], field)))
+                    .OfType<PeerDistribution>());
             }
 
             return distributions;
         }
 
-        private static IReadOnlyList<IReadOnlyList<double>> Lists(List<CaseKeyJournalPeerKeyValues> entries, string field)
+        private static IReadOnlyList<IReadOnlyList<double>> Lists(List<CaseKeyJournalPeerKeyValues> entries,
+            string field)
         {
             return [.. entries.Select(entry => entry.Values[field])];
         }

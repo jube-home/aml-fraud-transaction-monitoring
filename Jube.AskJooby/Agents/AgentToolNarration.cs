@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 
 namespace Jube.AskJooby.Agents
 {
-    public static class AgentToolNarration
+    public static partial class AgentToolNarration
     {
         public static string? DescribeStarting(string toolName)
         {
@@ -29,8 +29,8 @@ namespace Jube.AskJooby.Agents
 
         private const string AnLetters = "AEFHILMNORSX";
 
-        private static readonly Regex tokenPattern =
-            new("[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+", RegexOptions.Compiled);
+        [GeneratedRegex("[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+")]
+        private static partial Regex TokenPattern();
 
         private static readonly Dictionary<string, (string Gerund, string Past, bool TakesArticle)> operations =
             new(StringComparer.Ordinal)
@@ -202,7 +202,7 @@ namespace Jube.AskJooby.Agents
         {
             var raw = new List<string>();
 
-            foreach (Match match in tokenPattern.Matches(toolName))
+            foreach (Match match in TokenPattern().Matches(toolName))
             {
                 raw.Add(match.Value);
             }
@@ -290,7 +290,7 @@ namespace Jube.AskJooby.Agents
             var first = words[0];
 
             if (first.Length > 1 && string.Equals(first, first.ToUpperInvariant(), StringComparison.Ordinal)
-                                  && char.IsLetter(first[0]))
+                                 && char.IsLetter(first[0]))
             {
                 return AnLetters.Contains(first[0]) ? "an" : "a";
             }

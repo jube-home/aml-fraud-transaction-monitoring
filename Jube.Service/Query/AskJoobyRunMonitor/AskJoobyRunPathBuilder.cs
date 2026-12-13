@@ -34,7 +34,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         private static readonly string[] spawnTools = ["SpawnAgent", "SpawnAgents"];
 
         public static AskJoobyRunPathResult Build(GetAskJoobyRunMonitorTurnFactsQueryRunDto root,
-            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs, IReadOnlyList<AskJoobyRunMonitorTurnToolCallDto> toolCalls,
+            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs,
+            IReadOnlyList<AskJoobyRunMonitorTurnToolCallDto> toolCalls,
             string outcome, IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryEventDto>? events = null)
         {
             var rootCalls = toolCalls.Where(w => w.RunId == root.Id).OrderBy(o => o.CreatedDate ?? DateTime.MinValue)
@@ -161,7 +162,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                         CreatedDate = planEvent.CreatedDate,
                         Accepted = steps.Count > 0,
                         Reason = Text(root, "reason"),
-                        Replan = root.TryGetProperty("replan", out var replan) && replan.ValueKind == JsonValueKind.True,
+                        Replan =
+                            root.TryGetProperty("replan", out var replan) && replan.ValueKind == JsonValueKind.True,
                         Steps = steps
                     });
                 }
@@ -255,6 +257,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
 
         private static string? Text(JsonElement element, string name)
         {
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var property in element.EnumerateObject())
             {
                 if (!string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)
@@ -359,7 +362,8 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
         }
 
         private static List<AskJoobyRunMonitorPathStepDto> StepsWithStatus(AskJoobyRunMonitorPathRevisionDto? plan,
-            IReadOnlyList<AskJoobyRunPathDelegation> delegations, IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs, int rootId,
+            IReadOnlyList<AskJoobyRunPathDelegation> delegations,
+            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs, int rootId,
             bool fromEvents)
         {
             if (plan is null)
@@ -367,37 +371,43 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 return [];
             }
 
-            return [.. plan.Steps.Select(s =>
-            {
-                var count = delegations.Count(c => c.Step == s.Number && c.Alignment is AlignmentOnPlan
-                                or AlignmentRepeat)
-                            + (s.Specialist is null
-                                ? 0
-                                : runs.Count(c => c.ParentRunId != rootId && c.ParentRunId != null
-                                                  && string.Equals(c.AgentType, s.Specialist,
-                                                      StringComparison.OrdinalIgnoreCase)));
-
-                return new AskJoobyRunMonitorPathStepDto
+            return
+            [
+                .. plan.Steps.Select(s =>
                 {
-                    Number = s.Number,
-                    Step = s.Step,
-                    Specialist = s.Specialist,
-                    Stable = s.Stable,
-                    Check = s.Check,
-                    Delegations = count,
-                    StatusId = fromEvents
-                        ? s.StatusId
-                        : (int)(count > 0
-                            ? AskJoobyRunMonitorPathStepStatus.Delegated
-                            : AskJoobyRunMonitorPathStepStatus.NoEvidence)
-                };
-            })];
+                    var count = delegations.Count(c => c.Step == s.Number && c.Alignment is AlignmentOnPlan
+                                    or AlignmentRepeat)
+                                + (s.Specialist is null
+                                    ? 0
+                                    : runs.Count(c => c.ParentRunId != rootId && c.ParentRunId != null
+                                                                              && string.Equals(c.AgentType,
+                                                                                  s.Specialist,
+                                                                                  StringComparison.OrdinalIgnoreCase)));
+
+                    return new AskJoobyRunMonitorPathStepDto
+                    {
+                        Number = s.Number,
+                        Step = s.Step,
+                        Specialist = s.Specialist,
+                        Stable = s.Stable,
+                        Check = s.Check,
+                        Delegations = count,
+                        StatusId = fromEvents
+                            ? s.StatusId
+                            : (int)(count > 0
+                                ? AskJoobyRunMonitorPathStepStatus.Delegated
+                                : AskJoobyRunMonitorPathStepStatus.NoEvidence)
+                    };
+                })
+            ];
         }
 
         private static List<AskJoobyRunMonitorPathItemDto> Items(
             IReadOnlyList<AskJoobyRunMonitorTurnToolCallDto> rootCalls,
-            IReadOnlyList<AskJoobyRunMonitorPathRevisionDto> revisions, IReadOnlyList<AskJoobyRunPathDelegation> delegations,
-            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs, IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryEventDto> events)
+            IReadOnlyList<AskJoobyRunMonitorPathRevisionDto> revisions,
+            IReadOnlyList<AskJoobyRunPathDelegation> delegations,
+            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs,
+            IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryEventDto> events)
         {
             var items = new List<(DateTime When, int Order, int Id, AskJoobyRunMonitorPathItemDto Item)>();
 

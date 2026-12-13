@@ -159,6 +159,7 @@ namespace Jube.Test.RuleParser
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             await sandbox.Awaiting(s => s.RunAsync(() => true, cancellation.Token))
                 .Should().ThrowAsync<OperationCanceledException>("H-64");
         }

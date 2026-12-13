@@ -142,9 +142,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     var newton_iter = 0;
                     double Gmax = 0;
 
-                    for (var s = 0; s < index.Length; s++)
+                    foreach (var s in index)
                     {
-                        UpdateCoordinate(index[s], ref Gmax, ref newton_iter);
+                        UpdateCoordinate(s, ref Gmax, ref newton_iter);
                     }
 
                     iter++;
@@ -192,15 +192,12 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 var xisq = xTx[i];
                 var ywTx = y[i] * (kernel.Function(w, inputs[i]) + w[biasIndex]);
 
-                var a = xisq;
-                var b = ywTx;
-
                 // Decide to minimize g_1(z) or g_2(z)
                 var ind1 = 2 * i;
                 var ind2 = 2 * i + 1;
                 var sign = 1;
 
-                if (0.5 * a * (alpha[ind2] - alpha[ind1]) + b < 0)
+                if (0.5 * xisq * (alpha[ind2] - alpha[ind1]) + ywTx < 0)
                 {
                     ind1 = 2 * i + 1;
                     ind2 = 2 * i;
@@ -216,10 +213,10 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     z = 0.1 * z;
                 }
 
-                var gp = a * (z - alpha_old) + sign * b + System.Math.Log(z / (C - z));
+                var gp = xisq * (z - alpha_old) + sign * ywTx + System.Math.Log(z / (C - z));
                 Gmax = System.Math.Max(Gmax, System.Math.Abs(gp));
 
-                var inner_iter = SolveSubproblem(a, b, C, sign, alpha_old, ref z, gp, ref newton_iter);
+                var inner_iter = SolveSubproblem(xisq, ywTx, C, sign, alpha_old, ref z, gp, ref newton_iter);
 
                 if (inner_iter > 0) // update w
                 {
@@ -270,9 +267,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 // calculate objective value
 
                 double v = 0;
-                for (var i = 0; i < w.Length; i++)
+                foreach (var t in w)
                 {
-                    v += w[i] * w[i];
+                    v += t * t;
                 }
 
                 v *= 0.5;

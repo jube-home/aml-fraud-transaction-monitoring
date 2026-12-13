@@ -35,17 +35,17 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
     {
         protected const int DatasourcePermissionSpec = 33;
 
-        protected static readonly IStringLocalizerFactory localizers =
+        protected static readonly IStringLocalizerFactory Localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        protected readonly List<int> createdDatasourceIds = [];
-        protected readonly List<DbContext> openContexts = [];
-        protected readonly List<int> createdParameterIds = [];
-        protected readonly List<int> createdRoleIds = [];
-        protected readonly List<int> createdTenantIds = [];
-        protected readonly List<string> createdUserNames = [];
-        protected readonly List<int> createdVisualisationRegistryIds = [];
+        protected readonly List<int> CreatedDatasourceIds = [];
+        protected readonly List<DbContext> OpenContexts = [];
+        protected readonly List<int> CreatedParameterIds = [];
+        protected readonly List<int> CreatedRoleIds = [];
+        protected readonly List<int> CreatedTenantIds = [];
+        protected readonly List<string> CreatedUserNames = [];
+        protected readonly List<int> CreatedVisualisationRegistryIds = [];
 
         public Task InitializeAsync()
         {
@@ -57,37 +57,37 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             await using var dbContext = fx.GetDbContext();
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
-                .Where(w => createdDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
+                .Where(w => CreatedDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceVersion>()
-                .Where(w => createdDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
+                .Where(w => CreatedDatasourceIds.Contains(w.VisualisationRegistryDatasourceId ?? 0)).DeleteAsync();
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasource>()
-                .Where(w => createdDatasourceIds.Contains(w.Id)).DeleteAsync();
+                .Where(w => CreatedDatasourceIds.Contains(w.Id)).DeleteAsync();
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryParameter>()
-                .Where(w => createdParameterIds.Contains(w.Id)).DeleteAsync();
+                .Where(w => CreatedParameterIds.Contains(w.Id)).DeleteAsync();
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistryVersion>()
-                .Where(w => createdVisualisationRegistryIds.Contains(w.VisualisationRegistryId)).DeleteAsync();
+                .Where(w => CreatedVisualisationRegistryIds.Contains(w.VisualisationRegistryId)).DeleteAsync();
 
             await dbContext.GetTable<Data.Poco.VisualisationRegistry>()
-                .Where(w => createdVisualisationRegistryIds.Contains(w.Id)).DeleteAsync();
+                .Where(w => CreatedVisualisationRegistryIds.Contains(w.Id)).DeleteAsync();
 
-            foreach (var userName in createdUserNames)
+            foreach (var userName in CreatedUserNames)
             {
                 await dbContext.GetTable<Data.Poco.UserInTenant>().Where(w => w.User == userName).DeleteAsync();
                 await dbContext.GetTable<Data.Poco.UserRegistry>().Where(w => w.Name == userName).DeleteAsync();
             }
 
             await dbContext.GetTable<Data.Poco.RoleRegistryPermission>()
-                .Where(w => createdRoleIds.Contains(w.RoleRegistryId ?? 0)).DeleteAsync();
+                .Where(w => CreatedRoleIds.Contains(w.RoleRegistryId ?? 0)).DeleteAsync();
 
-            await dbContext.GetTable<Data.Poco.RoleRegistry>().Where(w => createdRoleIds.Contains(w.Id)).DeleteAsync();
-            await dbContext.GetTable<Data.Poco.TenantRegistry>().Where(w => createdTenantIds.Contains(w.Id))
+            await dbContext.GetTable<Data.Poco.RoleRegistry>().Where(w => CreatedRoleIds.Contains(w.Id)).DeleteAsync();
+            await dbContext.GetTable<Data.Poco.TenantRegistry>().Where(w => CreatedTenantIds.Contains(w.Id))
                 .DeleteAsync();
 
-            foreach (var openContext in openContexts)
+            foreach (var openContext in OpenContexts)
             {
                 await openContext.DisposeAsync();
             }
@@ -105,7 +105,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 ["ReportConnectionString"] = realConnectionString
             });
 
-            return VisualisationRegistryDatasourceService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+            return VisualisationRegistryDatasourceService.CreateAsync(dbContext, userName, TestLog.NoOp, Localizers,
                 serviceChangeBus ?? new NullServiceChangeBus(), dynamicEnvironment, TestLog.NoOp);
         }
 
@@ -125,7 +125,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             });
-            createdTenantIds.Add(tenantId);
+            CreatedTenantIds.Add(tenantId);
 
             var roleGuid = Guid.NewGuid();
 
@@ -141,7 +141,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 CreatedDate = DateTime.UtcNow,
                 CreatedUser = DatabaseFixture.Prefix
             });
-            createdRoleIds.Add(roleId);
+            CreatedRoleIds.Add(roleId);
 
             foreach (var spec in specs)
             {
@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 CreatedUser = DatabaseFixture.Prefix
             });
 
-            createdUserNames.Add(userName);
+            CreatedUserNames.Add(userName);
 
             await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = userName, TenantRegistryId = tenantId });
 
@@ -198,7 +198,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 CreatedDate = DateTime.UtcNow
             });
 
-            createdVisualisationRegistryIds.Add(id);
+            CreatedVisualisationRegistryIds.Add(id);
 
             return id;
         }
@@ -222,13 +222,13 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 CreatedDate = DateTime.UtcNow
             });
 
-            createdParameterIds.Add(id);
+            CreatedParameterIds.Add(id);
         }
 
         protected DbContext OpenContext()
         {
             var dbContext = fx.GetDbContext();
-            openContexts.Add(dbContext);
+            OpenContexts.Add(dbContext);
 
             return dbContext;
         }

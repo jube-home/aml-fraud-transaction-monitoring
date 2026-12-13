@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text;
 using Jube.Preservation.Models;
 using Newtonsoft.Json;
@@ -27,7 +26,8 @@ namespace Jube.Preservation.Diff
             var lists = Nested(models, "EntityAnalysisModelList");
             var dictionaries = Nested(models, "EntityAnalysisModelDictionary");
             var exhaustiveInstances = Nested(models, "ExhaustiveSearchInstance");
-            var exhaustiveDatasets = Array(payload, "ExhaustiveInstanceCsv").Concat(Array(payload, "ExhaustiveInstanceJson"))
+            var exhaustiveDatasets = Array(payload, "ExhaustiveInstanceCsv")
+                .Concat(Array(payload, "ExhaustiveInstanceJson"))
                 .ToList();
 
             var process = payload["Process"] as JObject;
@@ -36,7 +36,7 @@ namespace Jube.Preservation.Diff
             return
             [
                 new SummarySection("models", models.Count, Objects(models) - models.Count - Objects(lists) -
-                                                              Objects(dictionaries) - Objects(exhaustiveInstances),
+                                                           Objects(dictionaries) - Objects(exhaustiveInstances),
                     Math.Max(modelBytes, 0)),
                 new SummarySection("visualisations", Array(payload, "VisualisationRegistry").Count,
                     Objects(Array(payload, "VisualisationRegistry")) - Array(payload, "VisualisationRegistry").Count,
@@ -81,14 +81,8 @@ namespace Jube.Preservation.Diff
 
         private static int Count(JToken token)
         {
-            var total = token is JObject ? 1 : 0;
-
-            foreach (var child in token.Children())
-            {
-                total += Count(child is JProperty property ? property.Value : child);
-            }
-
-            return total;
+            return token.Children().Aggregate(token is JObject ? 1 : 0,
+                (total, child) => total + Count(child is JProperty property ? property.Value : child));
         }
 
         private static long Bytes(IEnumerable<JToken> tokens)

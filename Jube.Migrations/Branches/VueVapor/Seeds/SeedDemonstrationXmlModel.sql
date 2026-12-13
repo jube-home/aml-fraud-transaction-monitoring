@@ -20,7 +20,7 @@ BEGIN
     FROM information_schema.columns c
     WHERE c.table_schema = current_schema() AND c.table_name = tbl AND c.column_name <> 'Id';
 
-    EXECUTE format('INSERT INTO %I (%s) SELECT %s FROM %I WHERE (%s) AND pg_temp.seed_is_as_seeded(%L, %I."Guid")', tbl, cols, sel, tbl, filter, tbl, tbl);
+    EXECUTE format('INSERT INTO %I (%s) SELECT %s FROM %I WHERE (%s) AND pg_temp.seed_is_as_seeded(%L, %I."Guid") ORDER BY %I."Id"', tbl, cols, sel, tbl, filter, tbl, tbl, tbl);
 END
 $f$ LANGUAGE plpgsql;
 

@@ -18,15 +18,13 @@ using Newtonsoft.Json.Linq;
 
 namespace Jube.Process.Fluxnova
 {
-    internal static class FluxnovaJson
+    internal static partial class FluxnovaJson
     {
         private static readonly JsonSerializerSettings parseSettings = new()
         {
             DateParseHandling = DateParseHandling.None,
             FloatParseHandling = FloatParseHandling.Double
         };
-
-        private static readonly Regex offsetWithoutColon = new(@"([+-]\d{2})(\d{2})$", RegexOptions.Compiled);
 
         public static JToken? Parse(string text)
         {
@@ -70,7 +68,7 @@ namespace Jube.Process.Fluxnova
                 return null;
             }
 
-            var normalised = offsetWithoutColon.Replace(text, "$1:$2");
+            var normalised = OffsetWithoutColon().Replace(text, "$1:$2");
 
             return DateTimeOffset.TryParse(normalised, CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal, out var parsed)
@@ -92,5 +90,8 @@ namespace Jube.Process.Fluxnova
         {
             return (long)span.TotalMilliseconds;
         }
+
+        [GeneratedRegex(@"([+-]\d{2})(\d{2})$")]
+        private static partial Regex OffsetWithoutColon();
     }
 }

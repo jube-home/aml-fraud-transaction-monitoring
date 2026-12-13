@@ -29,9 +29,8 @@ namespace Jube.Test.Schema.Lookup
 
             tables.Should().HaveCount(414);
 
-            foreach (var joined in tables)
+            foreach (var (relation, poco, _, deniedToDynamicSql) in tables)
             {
-                var relation = joined.Relation;
                 var text = SchemaLookupRealSchema.Index.Table(relation.Name);
                 var lines = text.Split('\n').ToList();
 
@@ -45,7 +44,8 @@ namespace Jube.Test.Schema.Lookup
                     position++;
 
                     var expected = $"  {position}. {ColumnSqlRenderer.Definition(relation, column)}" +
-                                   (column.Comment == null ? string.Empty
+                                   (column.Comment == null
+                                       ? string.Empty
                                        : " -- " + column.Comment.Replace("\r\n", " ", StringComparison.Ordinal)
                                            .Replace('\n', ' ').Replace('\r', ' '));
 
@@ -54,7 +54,8 @@ namespace Jube.Test.Schema.Lookup
 
                 foreach (var constraint in relation.Constraints)
                 {
-                    lines.Should().Contain("  " + ConstraintSqlRenderer.Definition(relation, constraint), relation.Name);
+                    lines.Should().Contain("  " + ConstraintSqlRenderer.Definition(relation, constraint),
+                        relation.Name);
                 }
 
                 foreach (var index in relation.Indexes.Where(i => i.BackingConstraint == null))
@@ -62,14 +63,16 @@ namespace Jube.Test.Schema.Lookup
                     lines.Should().Contain("  " + IndexSqlRenderer.Statement(relation, index), relation.Name);
                 }
 
-                text.Should().Contain(joined.DeniedToDynamicSql ? "DENIED to dynamic SQL" : "dynamic SQL: not on the protected list",
+                text.Should().Contain(
+                    deniedToDynamicSql ? "DENIED to dynamic SQL" : "dynamic SQL: not on the protected list",
                     relation.Name);
 
                 text.Should().Contain($"area: {SchemaAreas.For(relation.Name).Title}", relation.Name);
-                text.Should().Contain("page: " + PagePath.Table(SchemaAreas.For(relation.Name).Directory, relation.Name),
+                text.Should().Contain(
+                    "page: " + PagePath.Table(SchemaAreas.For(relation.Name).Directory, relation.Name),
                     relation.Name);
 
-                text.Should().Contain(joined.Poco == null ? "class: none" : $"class: {joined.Poco.Namespace}.{joined.Poco.TypeName}",
+                text.Should().Contain(poco == null ? "class: none" : $"class: {poco.Namespace}.{poco.TypeName}",
                     relation.Name);
 
                 if (relation.Comment != null)
@@ -142,7 +145,8 @@ namespace Jube.Test.Schema.Lookup
             foreach (var joined in SchemaLookupRealSchema.Index.Tables)
             {
                 SchemaLookupRealSchema.Index.Denied.Contains(joined.Relation.Name).Should()
-                    .Be(Data.Reporting.PostgresSqlValidator.IsDeniedRelation(joined.Relation.Name), joined.Relation.Name);
+                    .Be(Data.Reporting.PostgresSqlValidator.IsDeniedRelation(joined.Relation.Name),
+                        joined.Relation.Name);
             }
 
             SchemaLookupRealSchema.Index.Denied.Should().HaveCount(218);

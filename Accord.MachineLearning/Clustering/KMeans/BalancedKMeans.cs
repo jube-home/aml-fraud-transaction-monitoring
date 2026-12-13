@@ -139,10 +139,7 @@ namespace Accord.MachineLearning
                     "MaxIterations must be higher than zero. The Balanced K-Means algorithm has a high chance of oscillating between possible answers without converging.");
             }
 
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
             if (x.Length < K)
             {
@@ -207,9 +204,9 @@ namespace Accord.MachineLearning
             while (!shouldStop) // Main loop
             {
                 Array.Clear(count, 0, count.Length);
-                for (var i = 0; i < newCentroids.Length; i++)
+                foreach (var newCentroid in newCentroids)
                 {
-                    Array.Clear(newCentroids[i], 0, newCentroids[i].Length);
+                    Array.Clear(newCentroid, 0, newCentroid.Length);
                 }
 
                 // Set the cost matrix for Munkres algorithm

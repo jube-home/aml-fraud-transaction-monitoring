@@ -40,13 +40,18 @@ namespace Jube.Test.Engine.Helpers
 
         private static Context NewContext()
         {
-            var context = new Context();
-            context.Services.Log = new TestLog();
-            context.Services.DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+            var context = new Context
             {
-                ["ClickatellAPIKey"] = "key"
-            });
-            context.Services.TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider());
+                Services =
+                {
+                    Log = new TestLog(),
+                    DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                    {
+                        ["ClickatellAPIKey"] = "key"
+                    }),
+                    TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider())
+                }
+            };
 
             return context;
         }
@@ -86,6 +91,7 @@ namespace Jube.Test.Engine.Helpers
             var failures = new List<Exception>();
 
             var act = () => DispatchNotificationHelpers.DispatchNotificationAsync(NewContext(), Sms(),
+                // ReSharper disable once AccessToDisposedClosure
                 failures.Add, token: stop.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

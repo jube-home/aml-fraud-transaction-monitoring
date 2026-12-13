@@ -73,12 +73,14 @@ namespace Jube.Test.AskJooby
             var function = new PersistedAiFunction(
                 AIFunctionFactory.Create(async (CancellationToken token) =>
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     await cancellation.CancelAsync();
                     token.ThrowIfCancellationRequested();
 
                     return "never";
                 }, "Hangs"), recorder, "7");
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = async () => await function.InvokeAsync(new AIFunctionArguments(), cancellation.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

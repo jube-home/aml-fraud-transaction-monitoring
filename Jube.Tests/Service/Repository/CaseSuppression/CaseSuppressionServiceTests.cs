@@ -50,8 +50,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
     [Collection("Database")]
     public sealed class CaseSuppressionServiceTests(DatabaseFixture fx)
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private JubeDynamicEnvironment Environment(int approvals = 1) => TestDynamicEnvironment.Create(
@@ -145,7 +145,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var approvals = await Jube.Service.EntityApproval.EntityApprovalService.CreateAsync(db, checker,
                 TestLog.NoOp, Data.Query.ApprovalRequirements.Defaults, new NullServiceChangeBus());
 
-            var kind = Data.Repository.Models.EntityApprovalKind.EntityAnalysisModelActivationRuleOverride;
+            const Data.Repository.Models.EntityApprovalKind kind = Data.Repository.Models.EntityApprovalKind
+                .EntityAnalysisModelActivationRuleOverride;
             var version = (await db.EntityAnalysisModelActivationRuleOverride.FirstAsync(w => w.Id == overrideId))
                 .Version ?? 1;
 
@@ -205,6 +206,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var raw = Transaction(seed);
             raw.OverrideKey = $"{seed.IpKey} b";
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => AppliedRequestAsync(seed, maker, raw))).Should()
                 .ThrowAsync<RefusedException>("the key is escaped to a token no request field of the model carries");
         }
@@ -253,7 +255,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         {
             await using var db = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(db, null))).Should().ThrowAsync<NotAuthenticatedException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(db, fx.Seed.UnknownUser))).Should()
                 .ThrowAsync<NotAuthenticatedException>();
         }
@@ -267,7 +271,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var db = fx.GetDbContext();
 
             var asCases = await ServiceAsync(db, onlyCases);
-            await ((Func<Task>)(() => asCases.RequestAsync(Transaction(seed)))).Should().ThrowAsync<ForbiddenException>();
+            // ReSharper disable once AccessToDisposedClosure
+            await ((Func<Task>)(() => asCases.RequestAsync(Transaction(seed)))).Should()
+                .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => asCases.ApproveAsync(new CaseSuppressionDecisionDto { Id = 1 }))).Should()
                 .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => asCases.RejectAsync(new CaseSuppressionDecisionDto { Id = 1 }))).Should()
@@ -275,11 +281,13 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await ((Func<Task>)(() => asCases.ListAwaitingAsync(10))).Should().ThrowAsync<ForbiddenException>();
 
             var asNothing = await ServiceAsync(db, nothing);
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => asNothing.ListByCaseAsync(seed.Case.CaseId))).Should()
                 .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => asNothing.GetByIdAsync(1))).Should().ThrowAsync<ForbiddenException>();
 
             var candidates = await CandidatesAsync(db, nothing);
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => candidates.KeysAsync(seed.Case.CaseId))).Should()
                 .ThrowAsync<ForbiddenException>();
 
@@ -304,7 +312,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             stored.CreatedUser.Should().Be(maker);
             stored.SourceId.Should().Be((int)CaseSuppressionSource.User);
             stored.CountInCase.Should().Be(4);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
             saved.StandingId.Should().Be((int)CaseSuppressionStanding.Pending);
             saved.ApprovalsRequired.Should().Be(1);
@@ -348,12 +357,14 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 var request = Transaction(seed);
                 request.ArchiveIds = ids;
 
+                // ReSharper disable once AccessToDisposedClosure
                 await ((Func<Task>)(() => RequestAsync(seed, maker, request))).Should().ThrowAsync<RefusedException>();
             }
 
             var none = Transaction(seed);
             none.ArchiveIds = [];
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, none))).Should().ThrowAsync<RefusedException>();
 
             await using var db = fx.GetDbContext();
@@ -368,6 +379,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var request = Transaction(seed);
             request.OverrideKeyValue = "203.0.113.200";
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, request))).Should().ThrowAsync<RefusedException>();
         }
 
@@ -379,6 +391,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var request = Transaction(seed);
             request.Merge = "[{\"key\":\"NoSuchField\",\"value\":\"1\"}]";
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, request)))
                 .Should().ThrowAsync<DtoValidationException>();
 
@@ -391,10 +404,14 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         {
             await using var ipOff = await CaseSuppressionSeed.CreateAsync(fx, ipEnabled: false);
             var (makerA, _) = await UsersAsync(ipOff);
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(ipOff, makerA))).Should().ThrowAsync<RefusedException>();
 
             await using var caseKeyOff = await CaseSuppressionSeed.CreateAsync(fx, caseKeyEnabled: false);
             var (makerB, _) = await UsersAsync(caseKeyOff);
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(caseKeyOff, makerB, CaseKey(caseKeyOff)))).Should()
                 .ThrowAsync<RefusedException>();
 
@@ -402,8 +419,10 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var notArchived = await db.InsertWithInt32IdentityAsync(new Data.Poco.EntityAnalysisModelRequestXpath
             {
-                EntityAnalysisModelId = caseKeyOff.Case.ModelId, Name = $"na{Guid.NewGuid():N}"[..14], XPath = "$.NotArchived",
-                DataTypeId = 1, Active = 1, Locked = 0, Deleted = 0, EnableOverride = 1, ReportTable = 0, Guid = Guid.NewGuid(),
+                EntityAnalysisModelId = caseKeyOff.Case.ModelId, Name = $"na{Guid.NewGuid():N}"[..14],
+                XPath = "$.NotArchived",
+                DataTypeId = 1, Active = 1, Locked = 0, Deleted = 0, EnableOverride = 1, ReportTable = 0,
+                Guid = Guid.NewGuid(),
                 CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix, Version = 1
             });
 
@@ -418,7 +437,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             }
             finally
             {
-                await db.GetTable<Data.Poco.EntityAnalysisModelRequestXpath>().Where(w => w.Id == notArchived).DeleteAsync();
+                await db.GetTable<Data.Poco.EntityAnalysisModelRequestXpath>().Where(w => w.Id == notArchived)
+                    .DeleteAsync();
             }
         }
 
@@ -430,10 +450,12 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var forged = CaseKey(seed);
             forged.OverrideKeyValue = "someone-else";
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, forged))).Should().ThrowAsync<RefusedException>();
 
             var wrongKey = CaseKey(seed);
             wrongKey.OverrideKey = seed.IpKey;
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, wrongKey))).Should().ThrowAsync<RefusedException>();
 
             var matching = CaseKey(seed);
@@ -485,6 +507,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             foreach (var request in bad)
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await ((Func<Task>)(() => RequestAsync(seed, maker, request))).Should()
                     .ThrowAsync<DtoValidationException>();
             }
@@ -501,6 +524,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var withForce = await seed.UserAsync(1, 2, 62);
             var approver = await seed.UserAsync(1, 70);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, withoutForce, Transaction(seed, 1)))).Should()
                 .ThrowAsync<RefusedException>();
 
@@ -514,7 +540,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 .And.Contain("permission 62");
 
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
         }
 
@@ -524,6 +551,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var seed = await CaseSuppressionSeed.CreateAsync(fx, ruleEnableOverride: false);
             var (maker, _) = await UsersAsync(seed);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker))).Should().ThrowAsync<RefusedException>();
 
             await using var db = fx.GetDbContext();
@@ -551,6 +579,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 using var scope = agent ? AgentInvocationScope.Enter() : null;
                 await Task.Delay(Random.Shared.Next(1, 20));
 
+                // ReSharper disable once AccessToDisposedClosure
                 return (await service.RequestAsync(Transaction(seed, reason: $"concurrent {index}"))).SourceId;
             }
         }
@@ -592,7 +621,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var db = fx.GetDbContext();
             var rule = await db.EntityAnalysisModelActivationRuleOverride
                 .SingleAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid);
-            var model = await db.EntityAnalysisModelOverride.SingleAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid);
+            var model = await db.EntityAnalysisModelOverride.SingleAsync(w =>
+                w.EntityAnalysisModelGuid == seed.ModelGuid);
 
             rule.OverrideKey.Should().Be(seed.IpKey);
             rule.OverrideKeyValue.Should().Be(seed.Ip);
@@ -622,7 +652,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
             (await db.EntityAnalysisModelOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
             (await db.CaseSuppressionTarget.Where(w => w.CaseSuppressionId == saved.Id).ToListAsync())
                 .Should().OnlyContain(t => t.AppliedOverrideId == null);
@@ -672,6 +703,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             await using var db = fx.GetDbContext();
             await db.GetTable<Data.Poco.EntityAnalysisModelRequestXpath>()
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => w.EntityAnalysisModelId == seed.Case.ModelId && w.Name == seed.IpKey)
                 .Set(s => s.EnableOverride, (byte)0).UpdateAsync();
 
@@ -680,7 +714,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             (await db.CaseSuppression.FirstAsync(w => w.Id == saved.Id)).StateId.Should()
                 .Be((int)CaseSuppressionState.Pending);
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
 
             var detail = await (await ServiceAsync(db, approver)).GetByIdAsync(saved.Id);
@@ -727,9 +762,12 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                     (int)CaseSuppressionState.Pending);
             versions.Select(v => v.Version).Should().Equal(1, 1, 2);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(async () => await (await ServiceAsync(db, nothing)).GetVersionsAsync(saved.Id)))
                 .Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(async () => await (await ServiceAsync(db, fx.Seed.UserTenantB)).GetVersionsAsync(saved.Id)))
+            // ReSharper disable once AccessToDisposedClosure
+            await ((Func<Task>)(async () =>
+                    await (await ServiceAsync(db, fx.Seed.UserTenantB)).GetVersionsAsync(saved.Id)))
                 .Should().ThrowAsync<NotFoundException>();
         }
 
@@ -742,6 +780,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var tooFar = Transaction(seed);
             tooFar.ExpiryDate = DateTimeOffset.UtcNow.AddDays(400);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, tooFar))).Should().ThrowAsync<DtoValidationException>();
 
             var atLimit = Transaction(seed);
@@ -754,13 +793,15 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>();
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
 
             await DecideAsync(approver, saved.Id, (s, d) => s.RejectAsync(d));
 
             await ((Func<Task>)(async () =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 var service = await ServiceAsync(db, maker);
                 await service.ResubmitAsync(new CaseSuppressionDecisionDto
                 {
@@ -785,6 +826,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var service = await CaseSuppressionService.CreateAsync(db, maker, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), environment);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.RequestAsync(Transaction(seed)))).Should()
                 .ThrowAsync<DtoValidationException>();
 
@@ -816,7 +858,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>();
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().Be(0);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
 
             await DecideAsync(maker, saved.Id, (s, d) => s.RetractAsync(d));
@@ -827,7 +870,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 "the override the resubmitted request created is awaiting approval on its model");
             (await (await ServiceAsync(db, approver)).ListAwaitingAsync(200)).Should()
                 .NotContain(s => s.Id == saved.Id);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(1);
         }
 
@@ -850,19 +894,25 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var approved = await ApproveAsync(approver, same.Id);
 
             approved.Targets.Single().AppliedOverrideId.Should().Be(existing);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(1);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => AppliedRequestAsync(seed, maker, Transaction(seed, 1)))).Should()
                 .ThrowAsync<RefusedException>();
 
+            // ReSharper disable once AccessToDisposedClosure
             var refused = await db.CaseSuppression.Where(w => w.CaseId == seed.Case.CaseId)
                 .OrderByDescending(o => o.Id).FirstAsync();
 
             refused.Id.Should().NotBe(same.Id);
             refused.StateId.Should().Be((int)CaseSuppressionState.Retracted,
                 "a request whose overrides cannot be created is kept so that it can be resubmitted");
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(1);
         }
 
@@ -873,7 +923,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var (maker, approver) = await UsersAsync(seed);
             var saved = await RequestAsync(seed, maker);
 
-            var rejected = await DecideAsync(approver, saved.Id, (s, d) => s.RejectAsync(d), note: "needs more evidence");
+            var rejected = await DecideAsync(approver, saved.Id, (s, d) => s.RejectAsync(d),
+                note: "needs more evidence");
 
             rejected.StateId.Should().Be((int)CaseSuppressionState.Rejected);
             await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>();
@@ -891,7 +942,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<RefusedException>();
 
             await using var db = fx.GetDbContext();
-            (await db.CaseSuppressionVersion.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should().BeGreaterThan(1);
+            (await db.CaseSuppressionVersion.CountAsync(w => w.CaseSuppressionId == saved.Id)).Should()
+                .BeGreaterThan(1);
         }
 
         [Fact]
@@ -942,7 +994,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             outcomes.Count(o => o).Should().Be(1);
 
             await using var db = fx.GetDbContext();
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(1);
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == saved.Id
                                                               && w.DecisionId == (int)CaseSuppressionDecision.Approved))
@@ -1014,12 +1067,14 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             (await service.ListByCaseAsync(seed.Case.CaseId)).Single().StandingId.Should()
                 .Be((int)CaseSuppressionStanding.Approved);
 
+            // ReSharper disable once AccessToDisposedClosure
             await db.EntityAnalysisModelActivationRuleOverride.Where(w => w.EntityAnalysisModelGuid == seed.ModelGuid)
                 .Set(s => s.DeleteExpiryDate, DateTime.UtcNow.AddMinutes(-1)).UpdateAsync();
 
             (await service.ListByCaseAsync(seed.Case.CaseId)).Single().StandingId.Should()
                 .Be((int)CaseSuppressionStanding.Expired);
 
+            // ReSharper disable once AccessToDisposedClosure
             await db.EntityAnalysisModelActivationRuleOverride.Where(w => w.EntityAnalysisModelGuid == seed.ModelGuid)
                 .Set(s => s.DeleteExpiryDate, DateTime.UtcNow.AddDays(10)).Set(s => s.Deleted, (byte)1).UpdateAsync();
 
@@ -1058,7 +1113,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var plain = await service.ValuesAsync(seed.Case.CaseId, seed.IpKey, null);
 
-            plain.Select(v => v.Value).Should().BeEquivalentTo([seed.Ip, "192.0.2.99"]);
+            plain.Select(v => v.Value).Should().BeEquivalentTo(seed.Ip, "192.0.2.99");
             var own = plain.Single(v => v.Value == seed.Ip);
             own.Count.Should().Be(3);
             own.WiderCountStateId.Should().Be((int)CaseSuppressionWiderCount.Counted);
@@ -1083,12 +1138,20 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var db = fx.GetDbContext();
             var service = await CandidatesAsync(db, maker);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(seed.Case.CaseId, seed.IpKey, null))).Should()
                 .ThrowAsync<RefusedException>();
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(seed.Case.CaseId, seed.Case.CaseKey, "not json"))).Should()
                 .ThrowAsync<DtoValidationException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(seed.Case.CaseId, "bad key'--", null))).Should()
                 .ThrowAsync<RefusedException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(2147480001, seed.Case.CaseKey, null))).Should()
                 .ThrowAsync<NotFoundException>();
         }
@@ -1104,6 +1167,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var rows = await service.TransactionsAsync(seed.Case.CaseId, seed.IpKey, seed.Ip, null);
 
             rows.Select(r => r.ArchiveId).Should().BeEquivalentTo(seed.IpArchiveIds);
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             rows.Should().NotContain(r => r.ArchiveId == seed.ForeignArchiveId || r.ArchiveId == seed.OtherIpArchiveId);
 
             var caseKey = await service.TransactionsAsync(seed.Case.CaseId, seed.Case.CaseKey, null, null);
@@ -1130,6 +1196,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var rows = await (await CandidatesAsync(db, maker)).InForceAsync(seed.Case.CaseId, null);
 
             rows.Should().Contain(r => r.OverrideKeyValue == "192.0.2.99" && r.OriginCaseId == null && !r.IsRule);
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             rows.Should().Contain(r => r.OverrideKeyValue == seed.Ip && r.IsRule && r.OriginCaseId == seed.Case.CaseId);
         }
 
@@ -1159,8 +1228,11 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var missing = Transaction(seed);
             missing.CaseId = 2147480001;
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, maker, missing))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => foreign.RequestAsync(Transaction(seed)))).Should().ThrowAsync<NotFoundException>();
+            // ReSharper disable once AccessToDisposedClosure
+            await ((Func<Task>)(() => foreign.RequestAsync(Transaction(seed)))).Should()
+                .ThrowAsync<NotFoundException>();
         }
 
         [Fact]
@@ -1177,14 +1249,18 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             services.AddSingleton(Environment());
             services.AddSingleton(new EngineJsonSerializationHelper());
 
-            var context = new ServiceAgentBindingContext(db, maker, services.BuildServiceProvider(), false, CancellationToken.None, fx.ConnectionString);
+            var context = new ServiceAgentBindingContext(db, maker, services.BuildServiceProvider(), false,
+                CancellationToken.None, fx.ConnectionString);
 
             var tools = PageAgentToolBinder.Bind(context,
-                ["CaseSuppressionRequest", "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues",
-                    "CaseSuppressionCandidatesListTransactions"], TestLog.NoOp).ToList();
+            [
+                "CaseSuppressionRequest", "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues",
+                "CaseSuppressionCandidatesListTransactions"
+            ], TestLog.NoOp).ToList();
 
             tools.Select(t => t.Function.Name).Should().BeEquivalentTo("CaseSuppressionRequest",
-                "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues", "CaseSuppressionCandidatesListTransactions");
+                "CaseSuppressionListByCase", "CaseSuppressionCandidatesListValues",
+                "CaseSuppressionCandidatesListTransactions");
 
             var json = JsonSerializer.Serialize(Transaction(seed));
 
@@ -1227,10 +1303,13 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 .BeEquivalentTo("CaseSuppressionRetract", "CaseSuppressionResubmit");
 
             var approverTools = PageAgentToolBinder.Bind(
-                new ServiceAgentBindingContext(db, approver, provider, false, CancellationToken.None, fx.ConnectionString),
+                new ServiceAgentBindingContext(db, approver, provider, false, CancellationToken.None,
+                    fx.ConnectionString),
                 ["CaseSuppressionRetract"], TestLog.NoOp).ToList();
 
-            var decision = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(new { id = saved.Id, note = "withdrawn" }));
+            var decision =
+                JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(new
+                    { id = saved.Id, note = "withdrawn" }));
 
             var refused = async () => await approverTools.Single().Function.InvokeAsync(
                 new AIFunctionArguments { ["model"] = decision }, CancellationToken.None);
@@ -1280,7 +1359,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             (await db.CaseSuppressionApproval.CountAsync(w => w.CaseSuppressionId == id)).Should().Be(0);
             (await db.EntityAnalysisModelOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
-            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w => w.EntityAnalysisModelGuid == seed.ModelGuid))
+            (await db.EntityAnalysisModelActivationRuleOverride.CountAsync(w =>
+                    w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(0);
             (await db.CaseSuppressionTarget.Where(w => w.CaseSuppressionId == id).ToListAsync())
                 .Should().OnlyContain(t => t.AppliedOverrideId == null);
@@ -1347,7 +1427,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var refused = (await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should()
                 .ThrowAsync<RefusedException>()).Which;
 
-            refused.Message.Should().Be(string.Format(Text("MakerLacksPermission"), maker, "Read Write Suppression", 2));
+            refused.Message.Should()
+                .Be(string.Format(Text("MakerLacksPermission"), maker, "Read Write Suppression", 2));
             refused.Message.Should().Contain("Read Write Suppression (permission 2)")
                 .And.Contain("Restore the permission and approve again, or reject it");
             await NothingWasRecordedAsync(seed, saved.Id);
@@ -1448,7 +1529,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         {
             await using var seed = await CaseSuppressionSeed.CreateAsync(fx);
             var maker = await seed.UserAsync(1, 2, 70);
-            var approver = await seed.UserAsync(1, 70);
+            await seed.UserAsync(1, 70);
             var saved = await RequestAsync(seed, maker, approvals: 2);
             await SetPermissionAsync(maker, 2, false);
 
@@ -1567,7 +1648,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                 .Which.Message.Should().Be(string.Format(Text("MakerInAnotherTenant"), maker));
 
             (await ((Func<Task>)(() => ApproveAsync(approver, fromLandlord.Id))).Should()
-                .ThrowAsync<RefusedException>()).Which.Message.Should()
+                    .ThrowAsync<RefusedException>()).Which.Message.Should()
                 .Be(string.Format(Text("MakerInAnotherTenant"), landlordMaker))
                 .And.Contain("working in another tenant");
 
@@ -1603,13 +1684,16 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await direct.InsertAsync(dto);
             await direct.UpdateDeleteExpiryDateAsync(dto);
 
+            // ReSharper disable once AccessToDisposedClosure
             var rows = await db.EntityAnalysisModelOverride.Where(w => w.EntityAnalysisModelGuid == seed.ModelGuid)
                 .ToListAsync();
             var requested = rows.Single(r => r.OverrideKeyValue == seed.Ip);
             var viaPage = rows.Single(r => r.OverrideKeyValue == "direct-value");
 
-            var ignored = new HashSet<string>(["Id", "Guid", "OverrideKey", "OverrideKeyValue", "CreatedDate",
-                "UpdatedDate", "DeleteExpiryDate"]);
+            var ignored = new HashSet<string>([
+                "Id", "Guid", "OverrideKey", "OverrideKeyValue", "CreatedDate",
+                "UpdatedDate", "DeleteExpiryDate"
+            ]);
 
             foreach (var property in typeof(Jube.Data.Poco.EntityAnalysisModelOverride).GetProperties()
                          .Where(p => !ignored.Contains(p.Name)))
@@ -1654,7 +1738,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             services.AddSingleton<Jube.Service.Reactivity.Interfaces.IServiceChangeBus>(new NullServiceChangeBus());
             services.AddSingleton(Environment());
 
-            var context = new ServiceAgentBindingContext(db, approver, services.BuildServiceProvider(), false, CancellationToken.None, fx.ConnectionString);
+            var context = new ServiceAgentBindingContext(db, approver, services.BuildServiceProvider(), false,
+                CancellationToken.None, fx.ConnectionString);
 
             foreach (var name in new[] { "CaseSuppressionApprove", "CaseSuppressionReject" })
             {

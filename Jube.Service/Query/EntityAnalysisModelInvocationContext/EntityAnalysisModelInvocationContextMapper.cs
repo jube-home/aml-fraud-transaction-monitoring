@@ -28,21 +28,27 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                 ReferenceDate = context.ReferenceDate,
                 EntryId = context.EntryId,
                 EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryGuid,
-                Values = context.Values.Values.Select(v => new InvocationContextValueDto
-                {
-                    Name = v.Field.Name,
-                    Group = v.Field.Group,
-                    DataType = v.Field.DataType,
-                    Value = InvocationContextBuilder.FormatValue(v.Value),
-                    Origin = v.Origin.ToString(),
-                    Note = v.Note
-                }).ToList(),
-                Stages = context.Stages.Select(s => new InvocationContextStageDto
-                {
-                    Stage = s.Stage,
-                    Status = s.Status.ToString(),
-                    Note = s.Note
-                }).ToList(),
+                Values =
+                [
+                    .. context.Values.Values.Select(v => new InvocationContextValueDto
+                    {
+                        Name = v.Field.Name,
+                        Group = v.Field.Group,
+                        DataType = v.Field.DataType,
+                        Value = InvocationContextBuilder.FormatValue(v.Value),
+                        Origin = v.Origin.ToString(),
+                        Note = v.Note
+                    })
+                ],
+                Stages =
+                [
+                    .. context.Stages.Select(s => new InvocationContextStageDto
+                    {
+                        Stage = s.Stage,
+                        Status = s.Status.ToString(),
+                        Note = s.Note
+                    })
+                ],
                 Errors = errors?.ToList() ?? []
             };
         }

@@ -73,9 +73,9 @@ namespace Accord.Statistics.Kernels
         public double Function(double[] x, double[] y)
         {
             var product = 1.0;
-            for (var i = 0; i < kernels.Length; i++)
+            foreach (var kernel in kernels)
             {
-                product *= kernels[i].Function(x, y);
+                product *= kernel.Function(x, y);
             }
 
             return product;

@@ -35,6 +35,6 @@ namespace Jube.Dto.Repository.Erasure
 
         [Description("Why the erasure is requested, for example the data subject request reference.")]
         [Key(2)]
-        public string Reason { get; set; } = string.Empty;
+        public string? Reason { get; set; } = string.Empty;
     }
 }

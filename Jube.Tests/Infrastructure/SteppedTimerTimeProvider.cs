@@ -20,8 +20,8 @@ namespace Jube.Test.Infrastructure
 {
     public sealed class SteppedTimerTimeProvider : TimeProvider
     {
-        private readonly object gate = new();
-        private readonly List<SteppedTimer> timers = new();
+        private readonly Lock gate = new();
+        private readonly List<SteppedTimer> timers = [];
         private long ticks;
 
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
@@ -66,7 +66,7 @@ namespace Jube.Test.Infrastructure
             lock (gate)
             {
                 ticks += by.Ticks;
-                due = timers.Where(t => t.IsDue(ticks)).ToList();
+                due = [.. timers.Where(t => t.IsDue(ticks))];
             }
 
             foreach (var timer in due)

@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +40,6 @@ namespace Jube.Test.Service.BackgroundQueuePerformanceCounter
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdIds = [];
-        private readonly List<long> parentIds = [];
 
         public Task InitializeAsync()
         {
@@ -59,9 +56,11 @@ namespace Jube.Test.Service.BackgroundQueuePerformanceCounter
             }
         }
 
-        private static Task<BackgroundQueuePerformanceCounterService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<BackgroundQueuePerformanceCounterService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
-            return BackgroundQueuePerformanceCounterService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return BackgroundQueuePerformanceCounterService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
@@ -81,7 +80,8 @@ namespace Jube.Test.Service.BackgroundQueuePerformanceCounter
             return id;
         }
 
-        private string Mine => $"{DatabaseFixture.Prefix}BackgroundQueuePerformanceCounter" + Guid.NewGuid().ToString("N")[..6];
+        private static string Mine => $"{DatabaseFixture.Prefix}BackgroundQueuePerformanceCounter" +
+                                      Guid.NewGuid().ToString("N")[..6];
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -175,7 +175,8 @@ namespace Jube.Test.Service.BackgroundQueuePerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

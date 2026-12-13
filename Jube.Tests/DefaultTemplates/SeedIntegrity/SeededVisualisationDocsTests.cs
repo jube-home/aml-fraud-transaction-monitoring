@@ -12,7 +12,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
@@ -25,9 +24,18 @@ using Jube.Test.Security.PenTest;
 namespace Jube.Test.DefaultTemplates.SeedIntegrity;
 
 [Trait("Category", "Unit")]
-public sealed class SeededVisualisationDocsTests
+public sealed partial class SeededVisualisationDocsTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
+
+    private static readonly string[] quotedNames =
+    [
+        "| Value Field", "| Country Field", "AmountEUR", "BillingCountry", "ACC-S0042", "StructuringTuned",
+        "RapidVelocity"
+    ];
+
+    [GeneratedRegex(@"^(Case|Archive|Entity|Sanction|Exhaustive|Graph|Visualisation|Advanced|Export|Preservation)")]
+    private static partial Regex LibraryArea();
 
     private static readonly string[] userPages =
     [
@@ -58,22 +66,16 @@ public sealed class SeededVisualisationDocsTests
     public void EveryDatasourceNameInTheUserDocsTablesExistsInTheSeedSource()
     {
         var known = library.Datasources.Select(d => d.Name).ToHashSet(StringComparer.Ordinal);
-        var offenders = new List<string>();
 
-        foreach (var page in userPages)
-        {
-            foreach (var line in File.ReadAllLines(Docs(page.Split('/'))).Where(l => l.StartsWith("| ", StringComparison.Ordinal)))
-            {
-                var cells = line.Split('|', StringSplitOptions.TrimEntries);
-
-                if (cells.Length > 4 && !cells[1].StartsWith('-') && cells[3].Length > 0 &&
-                    Regex.IsMatch(cells[3], @"^(Case|Archive|Entity|Sanction|Exhaustive|Graph|Visualisation|Advanced|Export|Preservation)") &&
-                    !known.Contains(cells[1]) && !known.Contains(cells[1].Replace("''", "'")))
-                {
-                    offenders.Add(page + ": " + cells[1]);
-                }
-            }
-        }
+        var offenders = userPages
+            .SelectMany(page => File.ReadAllLines(Docs(page.Split('/')))
+                .Where(l => l.StartsWith("| ", StringComparison.Ordinal))
+                .Select(line => (Page: page, Cells: line.Split('|', StringSplitOptions.TrimEntries)))
+                .Where(w => w.Cells.Length > 4 && !w.Cells[1].StartsWith('-') && w.Cells[3].Length > 0 &&
+                            LibraryArea().IsMatch(w.Cells[3]) &&
+                            !known.Contains(w.Cells[1]) && !known.Contains(w.Cells[1].Replace("''", "'")))
+                .Select(w => w.Page + ": " + w.Cells[1]))
+            .ToList();
 
         offenders.Should().BeEmpty();
     }
@@ -83,7 +85,8 @@ public sealed class SeededVisualisationDocsTests
     {
         var text = AllUserText();
 
-        library.Registries.Where(r => !text.Contains(r.Name, StringComparison.Ordinal)).Select(r => r.Name).Should().BeEmpty();
+        library.Registries.Where(r => !text.Contains(r.Name, StringComparison.Ordinal)).Select(r => r.Name).Should()
+            .BeEmpty();
     }
 
     [Fact]
@@ -99,7 +102,7 @@ public sealed class SeededVisualisationDocsTests
     {
         var text = AllUserText();
 
-        new[] { "| Value Field", "| Country Field", "AmountEUR", "BillingCountry", "ACC-S0042", "StructuringTuned", "RapidVelocity" }
+        quotedNames
             .Where(n => text.Contains(n, StringComparison.Ordinal)).Should().BeEmpty();
     }
 

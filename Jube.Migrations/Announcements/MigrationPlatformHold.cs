@@ -36,7 +36,7 @@ namespace Jube.Migrations.Announcements
         private readonly TimeSpan drain = drainWait ?? TimeSpan.FromMinutes(2);
         private readonly TimeSpan poll = pollInterval ?? TimeSpan.FromSeconds(1);
 
-        public void Run(string reason, Func<bool> outstanding, Action migrate, Func<bool> carriedOn = null)
+        public void Run(string reason, Func<bool> outstanding, Action migrate)
         {
 #pragma warning disable VSTHRD002
             using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
@@ -57,7 +57,7 @@ namespace Jube.Migrations.Announcements
                 {
                     throw new MigrationPlatformHoldException("Verification failed: there is still data to move.");
                 }
-            }, carriedOn);
+            });
 #pragma warning restore VSTHRD002
         }
 
@@ -70,7 +70,7 @@ namespace Jube.Migrations.Announcements
         }
 
         private void UnderHold(DbContext dbContext, PlatformHoldRepository holds, Data.Poco.PlatformHold hold,
-            string reason, Action work, Func<bool> carriedOn = null)
+            string reason, Action work)
         {
 #pragma warning disable VSTHRD002
             var ours = hold.Held && hold.Reason == reason;
@@ -106,14 +106,8 @@ namespace Jube.Migrations.Announcements
 
             if (!ours)
             {
-                announce("finished. The platform hold was engaged by someone else and is left held for them to release.");
-
-                return;
-            }
-
-            if (carriedOn?.Invoke() == true)
-            {
-                announce("finished. The platform hold is left held for the migration that follows to release.");
+                announce(
+                    "finished. The platform hold was engaged by someone else and is left held for them to release.");
 
                 return;
             }

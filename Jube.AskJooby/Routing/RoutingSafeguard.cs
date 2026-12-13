@@ -17,20 +17,21 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing
 {
-    public static class RoutingSafeguard
+    public static partial class RoutingSafeguard
     {
         public const double CrossCheckEmbeddingFloor = 0.70;
         public const double CrossCheckMargin = 0.10;
         public const double AmbiguityMargin = 0.03;
         public const double StickyMargin = 0.10;
 
-        private static readonly Regex declined = new(
+        [GeneratedRegex(
             @"\b(outside (of )?(my|this) (scope|remit|area)|out of (my )?scope|not (something|a thing) (i|this specialist) can|(i|we) (do not|don't|cannot|can't|am not able to|am unable to|have no way to) (have|find|see|reach|access|do|help|answer|run)\b.{0,60}\b(tool|access|permission|that here|with that|this here)|no tool (for|to|that)|(another|a different|the right) specialist\b)",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            RegexOptions.IgnoreCase)]
+        private static partial Regex Declined();
 
         public static bool IsDecline(string? reply)
         {
-            return !string.IsNullOrWhiteSpace(reply) && reply.Length < 1200 && declined.IsMatch(reply);
+            return !string.IsNullOrWhiteSpace(reply) && reply.Length < 1200 && Declined().IsMatch(reply);
         }
 
         public static bool IsTrusted(AgentRoutingStage? stage)
@@ -54,14 +55,14 @@ namespace Jube.AskJooby.Routing
 
         public static string? ReviewModelPick(string modelPick, EmbeddingScores? scores)
         {
-            if (scores is null || scores.Best() is not ({ } best, var bestScore)
+            if (scores?.Best() is not ({ } best, var bestScore)
                 || string.Equals(best, modelPick, StringComparison.Ordinal)
                 || bestScore < CrossCheckEmbeddingFloor)
             {
                 return null;
             }
 
-            var pickScore = scores.ByAgent.TryGetValue(modelPick, out var found) ? found : 0;
+            var pickScore = scores.ByAgent.GetValueOrDefault(modelPick);
 
             return bestScore - pickScore >= CrossCheckMargin ? best : null;
         }

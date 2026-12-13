@@ -192,7 +192,8 @@ public sealed class ReprocessingInstancePermissionSplitTests(DatabaseFixture fx)
         var before = await LiveInstanceCountAsync(ruleId);
 
         await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(NewDto(ruleId)));
-        await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertByExistingUpdateUncompletedAsync(NewDto(ruleId)));
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            service.InsertByExistingUpdateUncompletedAsync(NewDto(ruleId)));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.ValidateAsync(NewDto(ruleId)));
 
         (await LiveInstanceCountAsync(ruleId)).Should().Be(before);
@@ -233,7 +234,8 @@ public sealed class ReprocessingInstancePermissionSplitTests(DatabaseFixture fx)
         await using var dbContext = fx.GetDbContext();
         var service = await BuildServiceAsync(dbContext, stopper);
 
-        await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertByExistingUpdateUncompletedAsync(NewDto(ruleId)));
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            service.InsertByExistingUpdateUncompletedAsync(NewDto(ruleId)));
 
         (await LiveInstanceCountAsync(ruleId)).Should().Be(1);
         seeded.Id.Should().BeGreaterThan(0);
@@ -273,6 +275,6 @@ public sealed class ReprocessingInstancePermissionSplitTests(DatabaseFixture fx)
         EntityAnalysisModelReprocessingRuleInstanceService.TriggerPermissions.Should().Equal(TriggerRun);
         EntityAnalysisModelReprocessingRuleInstanceService.StopPermissions.Should().Equal(StopRun);
         EntityAnalysisModelReprocessingRuleInstanceService.RequiredPermissions.Should()
-            .BeEquivalentTo(new[] { EditRule, TriggerRun, StopRun });
+            .BeEquivalentTo([EditRule, TriggerRun, StopRun]);
     }
 }

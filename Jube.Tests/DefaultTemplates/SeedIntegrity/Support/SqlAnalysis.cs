@@ -19,9 +19,25 @@ using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 
-internal static class SqlAnalysis
+internal static partial class SqlAnalysis
 {
-    private static readonly Regex aliasPattern = new("(?:\\bAS\\s+)?\"([^\"]+)\"\\s*$", RegexOptions.Compiled);
+    [GeneratedRegex("""(?:\bAS\s+)?"([^"]+)"\s*$""")]
+    private static partial Regex AliasPattern();
+
+    [GeneratedRegex(@"'(?:[^']|'')*'|@([A-Za-z_]\w*)")]
+    private static partial Regex LiteralOrParameter();
+
+    [GeneratedRegex(@"(?<![@:\w])@([A-Za-z_]\w*)")]
+    private static partial Regex NamedParameter();
+
+    [GeneratedRegex(@"(^|\.)\*$")]
+    private static partial Regex StarItem();
+
+    [GeneratedRegex(@"/\s*([A-Za-z_][\w.]*)\b(?!\s*\()")]
+    private static partial Regex Denominator();
+
+    [GeneratedRegex(@"[A-Za-z][A-Za-z']*")]
+    private static partial Regex WordRun();
 
     public static string StripLiterals(string sql)
     {
@@ -65,7 +81,7 @@ internal static class SqlAnalysis
     {
         var names = new List<string>();
 
-        return Regex.Replace(sql, @"'(?:[^']|'')*'|@([A-Za-z_]\w*)", m =>
+        return LiteralOrParameter().Replace(sql, m =>
         {
             if (!m.Groups[1].Success)
             {
@@ -85,7 +101,7 @@ internal static class SqlAnalysis
     {
         return
         [
-            .. Regex.Matches(StripLiterals(sql), @"(?<![@:\w])@([A-Za-z_]\w*)").Select(m => m.Groups[1].Value)
+            .. NamedParameter().Matches(StripLiterals(sql)).Select(m => m.Groups[1].Value)
                 .Distinct()
         ];
     }
@@ -105,51 +121,51 @@ internal static class SqlAnalysis
         {
             var c = s[index];
 
-            if (c == '"')
+            switch (c)
             {
-                index = s.IndexOf('"', index + 1) + 1;
-                continue;
-            }
+                case '"':
+                    index = s.IndexOf('"', index + 1) + 1;
+                    continue;
+                case '(':
+                    depth++;
+                    break;
+                case ')':
+                    depth--;
+                    break;
+                default:
+                    if (depth == 0 && IsWordStart(s, index))
+                    {
+                        var end = index;
 
-            if (c == '(')
-            {
-                depth++;
-            }
-            else if (c == ')')
-            {
-                depth--;
-            }
-            else if (depth == 0 && IsWordStart(s, index))
-            {
-                var end = index;
+                        while (end < s.Length && (char.IsLetterOrDigit(s[end]) || s[end] == '_'))
+                        {
+                            end++;
+                        }
 
-                while (end < s.Length && (char.IsLetterOrDigit(s[end]) || s[end] == '_'))
-                {
-                    end++;
-                }
+                        var word = s[index..end].ToUpperInvariant();
 
-                var word = s[index..end].ToUpperInvariant();
+                        switch (word)
+                        {
+                            case "SELECT" when selectStart < 0:
+                                selectStart = end;
+                                break;
+                            case "FROM" when selectStart >= 0 && listEnd < 0 && previous != "DISTINCT":
+                                listEnd = index;
+                                break;
+                            case "ORDER" when selectStart >= 0:
+                                order = true;
+                                break;
+                            case "LIMIT" when selectStart >= 0:
+                                limit = true;
+                                break;
+                        }
 
-                if (word == "SELECT" && selectStart < 0)
-                {
-                    selectStart = end;
-                }
-                else if (selectStart >= 0 && listEnd < 0 && word == "FROM" && previous != "DISTINCT")
-                {
-                    listEnd = index;
-                }
-                else if (selectStart >= 0 && word == "ORDER")
-                {
-                    order = true;
-                }
-                else if (selectStart >= 0 && word == "LIMIT")
-                {
-                    limit = true;
-                }
+                        previous = word;
+                        index = end;
+                        continue;
+                    }
 
-                previous = word;
-                index = end;
-                continue;
+                    break;
             }
 
             index++;
@@ -165,7 +181,7 @@ internal static class SqlAnalysis
         var aliases = items.Select(Alias).ToList();
 
         return new OuterSelect(items, aliases, order, limit,
-            items.Any(i => Regex.IsMatch(i.Trim(), @"(^|\.)\*$")));
+            items.Any(i => StarItem().IsMatch(i.Trim())));
     }
 
     public static IReadOnlyList<string> UnguardedDivisions(string sql)
@@ -174,7 +190,7 @@ internal static class SqlAnalysis
 
         return
         [
-            .. Regex.Matches(s, @"/\s*([A-Za-z_][\w.]*)\b(?!\s*\()").Select(m => m.Groups[1].Value).Distinct().Where(denominator =>
+            .. Denominator().Matches(s).Select(m => m.Groups[1].Value).Distinct().Where(denominator =>
                 !Regex.IsMatch(s, @"NULLIF\s*\(\s*" + Regex.Escape(denominator) + @"\b") &&
                 !Regex.IsMatch(s, @"\b" + Regex.Escape(denominator) + @"\s*(=\s*0|IS NULL)") &&
                 !Regex.IsMatch(s, @"NULLIF\s*\([^()]*" + Regex.Escape(denominator)))
@@ -183,12 +199,12 @@ internal static class SqlAnalysis
 
     public static IReadOnlyList<string> Words(string text)
     {
-        return [.. Regex.Matches(text, @"[A-Za-z][A-Za-z']*").Select(m => m.Value)];
+        return [.. WordRun().Matches(text).Select(m => m.Value)];
     }
 
     private static string? Alias(string item)
     {
-        var match = aliasPattern.Match(item.Trim());
+        var match = AliasPattern().Match(item.Trim());
 
         return match.Success ? match.Groups[1].Value : null;
     }
@@ -201,24 +217,21 @@ internal static class SqlAnalysis
 
         for (var i = 0; i < list.Length; i++)
         {
-            if (list[i] == '"')
+            switch (list[i])
             {
-                i = list.IndexOf('"', i + 1);
-                continue;
-            }
-
-            if (list[i] == '(')
-            {
-                depth++;
-            }
-            else if (list[i] == ')')
-            {
-                depth--;
-            }
-            else if (list[i] == ',' && depth == 0)
-            {
-                items.Add(list[start..i].Trim());
-                start = i + 1;
+                case '"':
+                    i = list.IndexOf('"', i + 1);
+                    continue;
+                case '(':
+                    depth++;
+                    break;
+                case ')':
+                    depth--;
+                    break;
+                case ',' when depth == 0:
+                    items.Add(list[start..i].Trim());
+                    start = i + 1;
+                    break;
             }
         }
 

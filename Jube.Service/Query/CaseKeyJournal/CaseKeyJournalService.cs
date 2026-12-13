@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
 using Jube.CaseRisk.Journal;
 using Jube.Dto.Query.CaseKeyJournal;
@@ -93,7 +92,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
                                      ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
-                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
+                                     ?? throw new InvalidOperationException(
+                                         "No report or primary connection string is available.");
             archiveKeys = new ArchiveKeyFieldResolver(dbContext,
                 ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment));
         }
@@ -138,7 +138,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 permissionValidation, log, auditLog, serviceChangeBus, strings, dynamicEnvironment, search);
         }
 
-        [Description("Compares the IP intelligence record archived with one transaction against a fresh lookup of the same address and lists the members that changed since. Fails when Svirfd is disabled or the transaction carries no archived record for the entry. Read-only.")]
+        [Description(
+            "Compares the IP intelligence record archived with one transaction against a fresh lookup of the same address and lists the members that changed since. Fails when Svirfd is disabled or the transaction carries no archived record for the entry. Read-only.")]
         [ServiceOperation("CaseKeyJournalSvirfdGet", OperationKind.Read, Idempotent = true)]
         public async Task<CaseKeyJournalSvirfdDto> GetTransactionSvirfdAsync(
             CaseKeyJournalSvirfdRequestDto? request, Jube.Svirfd.Interfaces.ISvirfdLookup lookup,
@@ -490,7 +491,8 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             if (!string.IsNullOrEmpty(value))
             {
-                var inSegment = await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, caseKey, value, token).ConfigureAwait(false);
+                var inSegment = await repository
+                    .GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, caseKey, value, token).ConfigureAwait(false);
 
                 if (inSegment.Count > 0)
                 {
@@ -498,13 +500,15 @@ namespace Jube.Service.Query.CaseKeyJournal
                 }
             }
 
-            var all = await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, caseKey, null!, token).ConfigureAwait(false);
+            var all = await repository.GetByCaseWorkflowGuidCaseKeySegmentAsync(workflow, caseKey, null!, token)
+                .ConfigureAwait(false);
 
             return new JournalPeerSet(all, segment?.Name, string.IsNullOrEmpty(value) ? null : value,
                 !string.IsNullOrEmpty(value));
         }
 
-        private static JournalPeersDto BuildPeers(JournalPeerSet peers, List<JournalEvent> events, List<string> measures)
+        private static JournalPeersDto BuildPeers(JournalPeerSet peers, List<JournalEvent> events,
+            List<string> measures)
         {
             if (peers.Rows.Count == 0)
             {
@@ -512,25 +516,19 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
 
             var byField = peers.Rows.ToDictionary(row => row.Field, StringComparer.Ordinal);
-            var comparisons = new List<PeerComparison>();
-
-            foreach (var field in measures.Where(byField.ContainsKey))
-            {
-                var row = byField[field];
-                var bins = JArray.Parse(row.Bins).Select(bin => new DistributionBin(bin.Value<double>("From"),
-                    bin.Value<double>("To"), bin.Value<int>("Count"))).ToList();
-
-                var peer = new PeerDistribution(row.Field, row.Segment, row.KeyCount, row.RowCount, row.Median,
-                    row.Scale, row.Q1, row.Q3, row.Minimum, row.Maximum, row.Mean, bins);
-
-                var comparison = PeerComparisonCalculator.Compare(peer,
-                    [.. events.Where(e => e.Measures.ContainsKey(field)).Select(e => e.Measures[field])]);
-
-                if (comparison is not null)
+            var comparisons = measures.Where(byField.ContainsKey).Select(field =>
                 {
-                    comparisons.Add(comparison);
-                }
-            }
+                    var row = byField[field];
+                    var bins = JArray.Parse(row.Bins).Select(bin => new DistributionBin(bin.Value<double>("From"),
+                        bin.Value<double>("To"), bin.Value<int>("Count"))).ToList();
+
+                    var peer = new PeerDistribution(row.Field, row.Segment, row.KeyCount, row.RowCount, row.Median,
+                        row.Scale, row.Q1, row.Q3, row.Minimum, row.Maximum, row.Mean, bins);
+
+                    return PeerComparisonCalculator.Compare(peer,
+                        [.. events.Where(e => e.Measures.ContainsKey(field)).Select(e => e.Measures[field])]);
+                })
+                .Where(comparison => comparison is not null).Select(comparison => comparison!).ToList();
 
             var used = peers.Rows.Where(row => comparisons.Any(c => c.Field == row.Field)).ToList();
 
@@ -593,11 +591,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                 .ThenBy(c => c.Name, StringComparer.Ordinal).Take(MaximumFields).ToList();
 
             var categories = finished.Where(c => c.Lens != JournalLensReader.Rules && c.Lens != "base"
-                                                 && c.Type is "string" or "boolean"
-                                                 && c.RoleId is (int)JournalFieldRole.Category
-                                                     or (int)JournalFieldRole.Counterparty
-                                                     or (int)JournalFieldRole.Identifier
-                                                     or (int)JournalFieldRole.Geography).ToList();
+                && c.Type is "string" or "boolean"
+                && c.RoleId is (int)JournalFieldRole.Category
+                    or (int)JournalFieldRole.Counterparty
+                    or (int)JournalFieldRole.Identifier
+                    or (int)JournalFieldRole.Geography).ToList();
 
             var events = new List<JournalEvent>();
 
@@ -613,7 +611,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 {
                     if (row.GetValueOrDefault(measure.Name) is { } value and (long or double or int))
                     {
-                        values[measure.Name] = Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
+                        values[measure.Name] =
+                            Convert.ToDouble(value, System.Globalization.CultureInfo.InvariantCulture);
                     }
                 }
 
@@ -661,43 +660,53 @@ namespace Jube.Service.Query.CaseKeyJournal
             {
                 dto.Summary = JournalSummaryCalculator.Compute(events, names);
             }
+
             if (sections.Contains("notable"))
             {
                 dto.Notable = NotableCalculator.Compute(events, names);
             }
+
             if (sections.Contains("progression"))
             {
                 dto.Progression = ProgressionCalculator.Compute(events, names);
             }
+
             if (sections.Contains("distributions"))
             {
                 dto.Distributions = DistributionCalculator.Compute(events, names);
             }
+
             if (sections.Contains("velocity"))
             {
                 dto.Velocity = VelocityCalculator.Compute(events);
             }
+
             if (sections.Contains("gaps"))
             {
                 dto.Gaps = GapCalculator.Compute(events);
             }
+
             if (sections.Contains("novelty"))
             {
                 dto.Novelty = NoveltyCalculator.Compute(events, [.. categories.Select(c => c.Name)]);
             }
+
             if (sections.Contains("counterparties"))
             {
                 dto.Counterparties = CounterpartyCalculator.Compute(events, counterparties,
                     names.Contains(request.AmountField ?? string.Empty) ? request.AmountField : null);
             }
+
             if (sections.Contains("correlation"))
             {
                 dto.Correlation = CorrelationCalculator.Compute(events, names);
             }
+
             if (sections.Contains("drift"))
             {
                 dto.Drift = DriftCalculator.Compute(events, names);
             }
+
             if (sections.Contains("peers") && peers is not null)
             {
                 dto.Peers = BuildPeers(peers, events, names);
@@ -882,14 +891,10 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var seen = new HashSet<(string, string)>();
                 var groups = new List<CaseKeyJournalAroundGroupDto>();
 
-                foreach (var key in JournalTransactionReader.Keys(json, xPaths))
+                foreach (var key in JournalTransactionReader.Keys(json, xPaths).Where(key =>
+                             key.Drill && !string.IsNullOrEmpty(key.PayloadKey) && !string.IsNullOrEmpty(key.Value)
+                             && seen.Add((key.PayloadKey, key.Value))))
                 {
-                    if (!key.Drill || string.IsNullOrEmpty(key.PayloadKey) || string.IsNullOrEmpty(key.Value)
-                        || !seen.Add((key.PayloadKey, key.Value)))
-                    {
-                        continue;
-                    }
-
                     var resolution = await archiveKeys.ResolveAsync(modelId, key.PayloadKey, key.Value, token: token)
                         .ConfigureAwait(false);
 
@@ -910,8 +915,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                     groups.Add(new CaseKeyJournalAroundGroupDto
                     {
                         Name = key.Name,
-                        Key = key.PayloadKey,
-                        Value = key.Value,
+                        Key = key.PayloadKey!,
+                        Value = key.Value!,
                         Truncated = others.Count > AroundLimit,
                         Rows =
                         [
@@ -1019,7 +1024,9 @@ namespace Jube.Service.Query.CaseKeyJournal
             if (request.Id < 1)
             {
                 throw new DtoValidationException(new FluentValidation.Results.ValidationResult(
-                    [Failure(nameof(request.Id), CaseKeyJournalResources.TransactionIdInvalid, "TransactionIdInvalid")]));
+                [
+                    Failure(nameof(request.Id), CaseKeyJournalResources.TransactionIdInvalid, "TransactionIdInvalid")
+                ]));
             }
 
             try
@@ -1106,12 +1113,15 @@ namespace Jube.Service.Query.CaseKeyJournal
             if (archiveIds.Count > 0)
             {
                 var inner = predicate;
-                var idList = string.Join(",", archiveIds.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                var idList = string.Join(",",
+                    archiveIds.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
                 predicate = tokens =>
                     (inner is null ? string.Empty : inner(tokens) + " and ") + $"a.\"Id\" in ({idList})";
             }
+
             var rowsQuery = new GetCaseKeyJournalRowsQuery(reportConnectionString, log);
-            var location = await JournalLocation.LoadAsync(dbContext, modelId.Value, xPaths, token).ConfigureAwait(false);
+            var location = await JournalLocation.LoadAsync(dbContext, modelId.Value, xPaths, token)
+                .ConfigureAwait(false);
             var pinnedOnly = withPinsAndLanes && request is { PinnedOnly: true, CaseId: > 0 };
             var merge = withPinsAndLanes && !pinnedOnly ? JournalMerge.Parse(request.Merge) ?? [] : [];
             var laneSet = await JournalLanes.ResolveWithPayloadScanAsync(archiveKeys, modelId.Value,
@@ -1187,10 +1197,12 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
 
             var pinned = await LoadPinnedAsync(request, modelId.Value, predicate, token).ConfigureAwait(false);
-            var reference = await JournalReference.LoadAsync(dbContext, request.CaseId, request.CaseWorkflowGuid, xPaths, token)
+            var reference = await JournalReference
+                .LoadAsync(dbContext, request.CaseId, request.CaseWorkflowGuid, xPaths, token)
                 .ConfigureAwait(false);
 
-            return new JournalLoadResult(fetched, xPaths, limit, from, to, merge.Count > 0 ? lanes : null, pinned, reference,
+            return new JournalLoadResult(fetched, xPaths, limit, from, to, merge.Count > 0 ? lanes : null, pinned,
+                reference,
                 location, total, laneSet.KeyNotIndexed);
         }
 
@@ -1203,7 +1215,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
 
             var onWorkflow = (await new CaseRepository(dbContext, tenantRegistryId)
-                .GetByIdAsync(request.CaseId.Value, token).ConfigureAwait(false))?.CaseWorkflowGuid == request.CaseWorkflowGuid;
+                                 .GetByIdAsync(request.CaseId.Value, token).ConfigureAwait(false))?.CaseWorkflowGuid ==
+                             request.CaseWorkflowGuid;
 
             if (!onWorkflow)
             {
@@ -1211,7 +1224,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
 
             var pinned = await new CaseKeyJournalPinRepository(dbContext, userName)
-                .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId.Value, token).ConfigureAwait(false);
+                .ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(request.CaseId.Value, token)
+                .ConfigureAwait(false);
 
             var records = await new GetCaseKeyJournalPinnedRowsQuery(reportConnectionString, log)
                 .ExecuteAsync(modelId, userName, pinned, token, predicate).ConfigureAwait(false);
@@ -1282,7 +1296,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                     ],
                     Location = location is null
                         ? null
-                        : new CaseKeyJournalLocationDto { Latitude = location.Latitude, Longitude = location.Longitude },
+                        : new CaseKeyJournalLocationDto
+                            { Latitude = location.Latitude, Longitude = location.Longitude },
                     From = new DateTimeOffset(from, TimeSpan.Zero),
                     To = new DateTimeOffset(to, TimeSpan.Zero)
                 },
@@ -1419,7 +1434,8 @@ namespace Jube.Service.Query.CaseKeyJournal
                 return ids;
             }
 
-            foreach (var part in list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var part in list.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 if (long.TryParse(part, System.Globalization.NumberStyles.Integer,
                         System.Globalization.CultureInfo.InvariantCulture, out var id) && ids.Count < 500)

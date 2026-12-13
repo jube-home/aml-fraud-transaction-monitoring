@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure.ModelScaffolding;
@@ -38,7 +37,7 @@ namespace Jube.Test.Audit.Ingestion.Endpoints
             string contentType, int expected)
         {
             var response = await fixture.Api.SendAsync("PUT", "/api/Invoke/Archive/Tag", fixture.Shared.UserName,
-                "{}"u8.ToArray(), contentType);
+                [.. "{}"u8], contentType);
 
             response.Status.Should().Be(expected);
             response.BodyBytes.Should().BeEmpty();

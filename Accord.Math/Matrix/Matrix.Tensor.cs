@@ -61,7 +61,7 @@ namespace Accord.Math
             var dimensions = array.GetLength().Where(x => x != 1).ToArray();
             if (dimensions.Length == 0)
             {
-                dimensions = new[] { 1 };
+                dimensions = [1];
             }
 
             Array res;
@@ -233,10 +233,7 @@ namespace Accord.Math
             var rows = end - start;
             if (length.Length == 0)
             {
-                length = new[]
-                {
-                    rows
-                };
+                length = [rows];
             }
 
             var type = source.GetInnerMostType();

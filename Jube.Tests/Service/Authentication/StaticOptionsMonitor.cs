@@ -16,7 +16,7 @@ using Microsoft.Extensions.Options;
 
 namespace Jube.Test.Service.Authentication;
 
-sealed class StaticOptionsMonitor<T>(T value) : IOptionsMonitor<T>
+internal sealed class StaticOptionsMonitor<T>(T value) : IOptionsMonitor<T>
 {
     public T CurrentValue => value;
 

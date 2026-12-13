@@ -46,8 +46,10 @@ namespace Jube.CaseRisk.Analytics
             }
 
             return new AgingReport(open.Count, buckets,
-                open.OrderByDescending(o => o.Age).Take(oldestTake)
-                    .Select(o => new AgedCase(o.CaseId, o.Age, o.Lane, o.Priority)).ToList());
+            [
+                .. open.OrderByDescending(o => o.Age).Take(oldestTake)
+                    .Select(o => new AgedCase(o.CaseId, o.Age, o.Lane, o.Priority))
+            ]);
         }
     }
 }

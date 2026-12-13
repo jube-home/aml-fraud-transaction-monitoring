@@ -44,9 +44,9 @@ namespace Jube.Graph.Model
             var n = nodeIds.Count;
             var offsets = new int[n + 1];
 
-            for (var e = 0; e < from.Count; e++)
+            foreach (var source in from)
             {
-                offsets[from[e] + 1]++;
+                offsets[source + 1]++;
             }
 
             for (var i = 0; i < n; i++)
@@ -68,7 +68,7 @@ namespace Jube.Graph.Model
                 kinds[p] = kind[e];
             }
 
-            return new CompressedGraph(offsets, neighbours, weights, kinds, nodeIds.ToArray());
+            return new CompressedGraph(offsets, neighbours, weights, kinds, [.. nodeIds]);
         }
 
         private static int Index(long nodeId, Dictionary<long, int> indexByNodeId, List<long> nodeIds)

@@ -29,25 +29,20 @@ namespace Jube.Validations.Repository.GraphRegistryEdge
         private const int MaxNameLength = 256;
         private const int MaxKeyLength = 128;
 
-        private static bool IsKnownIcon(string? icon) => string.IsNullOrWhiteSpace(icon) || GraphIcons.Exists(icon.Trim());
+        private readonly EntityAnalysisModelRepository modelRepository;
+        private readonly GetGraphEdgeFieldsQuery fieldsQuery;
+        private readonly int tenantRegistryId;
+
+        private static bool IsKnownIcon(string? icon) =>
+            string.IsNullOrWhiteSpace(icon) || GraphIcons.Exists(icon.Trim());
 
         public GraphRegistryEdgeDtoValidator(GraphRegistryEdgeRepository repository,
             EntityAnalysisModelRepository modelRepository, GetGraphEdgeFieldsQuery fieldsQuery, int tenantRegistryId,
             IStringLocalizer localiser)
         {
-            async Task<bool> OnModelAsync(GraphRegistryEdgeDto dto, string? key, CancellationToken token)
-            {
-                if (dto.EntityAnalysisModelGuid is not { } modelGuid || modelGuid == Guid.Empty ||
-                    string.IsNullOrWhiteSpace(key) ||
-                    await modelRepository.GetByGuidAsync(modelGuid, token) is null)
-                {
-                    return true;
-                }
-
-                var fields = await fieldsQuery.ExecuteAsync(tenantRegistryId, modelGuid, token);
-
-                return fields.Any(field => string.Equals(field.Name, key.Trim(), StringComparison.Ordinal));
-            }
+            this.modelRepository = modelRepository;
+            this.fieldsQuery = fieldsQuery;
+            this.tenantRegistryId = tenantRegistryId;
 
             RuleFor(p => p.EntityAnalysisModelGuid)
                 .Cascade(CascadeMode.Stop)
@@ -60,17 +55,17 @@ namespace Jube.Validations.Repository.GraphRegistryEdge
                 .WithErrorCode("EntityAnalysisModelNotFound");
 
             RuleFor(p => p.FromKey)
-                .MustAsync((dto, key, token) => OnModelAsync(dto, key, token))
+                .MustAsync(OnModelAsync)
                 .WithMessage(_ => localiser[GraphRegistryEdgeResources.FieldNotOnModel])
                 .WithErrorCode("FromKeyNotOnModel");
 
             RuleFor(p => p.ToKey)
-                .MustAsync((dto, key, token) => OnModelAsync(dto, key, token))
+                .MustAsync(OnModelAsync)
                 .WithMessage(_ => localiser[GraphRegistryEdgeResources.FieldNotOnModel])
                 .WithErrorCode("ToKeyNotOnModel");
 
             RuleFor(p => p.AmountKey)
-                .MustAsync((dto, key, token) => OnModelAsync(dto, key, token))
+                .MustAsync(OnModelAsync)
                 .When(p => p.KindId == 2)
                 .WithMessage(_ => localiser[GraphRegistryEdgeResources.FieldNotOnModel])
                 .WithErrorCode("AmountKeyNotOnModel");
@@ -176,7 +171,8 @@ namespace Jube.Validations.Repository.GraphRegistryEdge
                 Interval = p => p.HalfLifeInterval,
                 Value = p => p.HalfLifeValue,
                 Letters = ["d", "m", "y"],
-                WithinBounds = dto => IntervalDuration.WholeDays(dto.HalfLifeInterval, dto.HalfLifeValue) is >= 1 and <= 3650,
+                WithinBounds = dto =>
+                    IntervalDuration.WholeDays(dto.HalfLifeInterval, dto.HalfLifeValue) is >= 1 and <= 3650,
                 BoundsCode = "HalfLifeOutOfRange",
                 BoundsMessage = () => localiser[GraphRegistryEdgeResources.HalfLifeOutOfRange],
                 IntervalMessage = () => localiser[GraphRegistryEdgeResources.DurationIntervalInvalid],
@@ -199,6 +195,20 @@ namespace Jube.Validations.Repository.GraphRegistryEdge
                 .GreaterThanOrEqualTo(0)
                 .WithMessage(_ => localiser[GraphRegistryEdgeResources.MinimumAmountNegative])
                 .WithErrorCode("MinimumAmountNegative");
+        }
+
+        private async Task<bool> OnModelAsync(GraphRegistryEdgeDto dto, string? key, CancellationToken token)
+        {
+            if (dto.EntityAnalysisModelGuid is not { } modelGuid || modelGuid == Guid.Empty ||
+                string.IsNullOrWhiteSpace(key) ||
+                await modelRepository.GetByGuidAsync(modelGuid, token) is null)
+            {
+                return true;
+            }
+
+            var fields = await fieldsQuery.ExecuteAsync(tenantRegistryId, modelGuid, token);
+
+            return fields.Any(field => string.Equals(field.Name, key.Trim(), StringComparison.Ordinal));
         }
     }
 }

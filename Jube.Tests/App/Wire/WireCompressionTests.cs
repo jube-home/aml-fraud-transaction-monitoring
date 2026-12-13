@@ -35,12 +35,15 @@ namespace Jube.Test.App.Wire
 
         private static List<WireRouteDto> Rows(int count)
         {
-            return Enumerable.Range(0, count).Select(i => new WireRouteDto
-            {
-                Method = i % 2 == 0 ? "GET" : "POST",
-                Template = "api/Entity/" + i % 5,
-                Shape = "Jube.Dto.Thing"
-            }).ToList();
+            return
+            [
+                .. Enumerable.Range(0, count).Select(i => new WireRouteDto
+                {
+                    Method = i % 2 == 0 ? "GET" : "POST",
+                    Template = "api/Entity/" + i % 5,
+                    Shape = "Jube.Dto.Thing"
+                })
+            ];
         }
 
         private static async Task<(object Result, DefaultHttpContext Context)> RespondAsync(WireCompression compression,
@@ -120,11 +123,17 @@ namespace Jube.Test.App.Wire
             foreach (var body in new[] { compressed, oversized })
             {
                 var reached = false;
-                var context = new DefaultHttpContext();
-                context.Request.Method = "POST";
-                context.Request.Body = new MemoryStream(body);
-                context.Request.ContentLength = body.Length;
-                context.Request.ContentType = WireMediaType.MessagePack;
+                var context = new DefaultHttpContext
+                {
+                    Request =
+                    {
+                        Method = "POST",
+                        Body = new MemoryStream(body),
+                        ContentLength = body.Length,
+                        ContentType = WireMediaType.MessagePack
+                    }
+                };
+
                 context.SetEndpoint(new Endpoint(_ => Task.CompletedTask,
                     new EndpointMetadataCollection(new Microsoft.AspNetCore.Http.Metadata.AcceptsMetadata(
                         ["application/json"], typeof(List<WireRouteDto>))), "test"));

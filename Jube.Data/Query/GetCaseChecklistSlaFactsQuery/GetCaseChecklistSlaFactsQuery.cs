@@ -15,6 +15,7 @@ namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using log4net;
@@ -46,26 +47,18 @@ namespace Jube.Data.Query.GetCaseChecklistSlaFactsQuery
 
             var dto = new GetCaseChecklistSlaFactsQueryDto { Truncated = rows.Count > MaximumRows };
 
-            foreach (var r in rows)
+            dto.Rows.AddRange(rows.Take(MaximumRows).Select(r => new GetCaseChecklistSlaFactsQueryRowDto
             {
-                if (dto.Rows.Count >= MaximumRows)
-                {
-                    break;
-                }
-
-                dto.Rows.Add(new GetCaseChecklistSlaFactsQueryRowDto
-                {
-                    ItemGuid = RowReader.Guid(r, "CaseWorkflowChecklistItemGuid"),
-                    ChecklistGuid = RowReader.Guid(r, "CaseWorkflowChecklistGuid"),
-                    ChecklistName = RowReader.Str(r, "ChecklistName"),
-                    ItemName = RowReader.Str(r, "ItemName"),
-                    StateId = RowReader.Int(r, "StateId"),
-                    FirstShownDate = RowReader.Dt(r, "FirstShownDate"),
-                    DueDate = RowReader.DtN(r, "DueDate"),
-                    CompletedDate = RowReader.DtN(r, "CompletedDate"),
-                    SlaBreachedDate = RowReader.DtN(r, "SlaBreachedDate")
-                });
-            }
+                ItemGuid = RowReader.Guid(r, "CaseWorkflowChecklistItemGuid"),
+                ChecklistGuid = RowReader.Guid(r, "CaseWorkflowChecklistGuid"),
+                ChecklistName = RowReader.Str(r, "ChecklistName"),
+                ItemName = RowReader.Str(r, "ItemName"),
+                StateId = RowReader.Int(r, "StateId"),
+                FirstShownDate = RowReader.Dt(r, "FirstShownDate"),
+                DueDate = RowReader.DtN(r, "DueDate"),
+                CompletedDate = RowReader.DtN(r, "CompletedDate"),
+                SlaBreachedDate = RowReader.DtN(r, "SlaBreachedDate")
+            }));
 
             return dto;
         }

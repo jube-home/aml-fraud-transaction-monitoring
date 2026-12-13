@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Jube.Dto.Options;
@@ -20,9 +19,10 @@ using Microsoft.Extensions.AI;
 
 namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 {
-    public sealed class JsonModeProbe : CompatibilityProbe
+    public sealed partial class JsonModeProbe : CompatibilityProbe
     {
-        private static readonly Regex fence = new(@"^```(?:json)?\s*([\s\S]*?)\s*```$", RegexOptions.IgnoreCase);
+        [GeneratedRegex(@"^```(?:json)?\s*([\s\S]*?)\s*```$", RegexOptions.IgnoreCase)]
+        private static partial Regex Fence();
 
         public override AskJoobyCompatibilityProbe Id => AskJoobyCompatibilityProbe.JsonMode;
 
@@ -38,7 +38,8 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
             try
             {
                 response = await ProbeSupport.SendAsync(context,
-                    ProbeSupport.User("Return a JSON object with two fields: \"city\" set to \"Lisbon\" and \"count\" set to 3. Return only the JSON."),
+                    ProbeSupport.User(
+                        "Return a JSON object with two fields: \"city\" set to \"Lisbon\" and \"count\" set to 3. Return only the JSON."),
                     options, token).ConfigureAwait(false);
             }
             catch (System.ClientModel.ClientResultException ex) when (ex.Status is 400 or 404 or 422)
@@ -53,9 +54,10 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
                 return Of(AskJoobyProbeOutcome.Passed);
             }
 
-            var match = fence.Match(text);
+            var match = Fence().Match(text);
 
-            return Of(match.Success && Valid(match.Groups[1].Value) ? AskJoobyProbeOutcome.Warning
+            return Of(match.Success && Valid(match.Groups[1].Value)
+                ? AskJoobyProbeOutcome.Warning
                 : AskJoobyProbeOutcome.Failed);
         }
 

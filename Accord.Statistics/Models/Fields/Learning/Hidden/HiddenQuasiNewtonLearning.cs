@@ -84,15 +84,7 @@ namespace Accord.Statistics.Models.Fields.Learning
 
         int IConvergenceLearning.Iterations
         {
-            get
-            {
-                if (Optimizer == null)
-                {
-                    return 0;
-                }
-
-                return Optimizer.Iterations;
-            }
+            get => Optimizer?.Iterations ?? 0;
             set => throw new NotImplementedException();
         }
 
@@ -100,18 +92,7 @@ namespace Accord.Statistics.Models.Fields.Learning
         ///     Gets the current iteration number.
         /// </summary>
         /// <value>The current iteration.</value>
-        public int CurrentIteration
-        {
-            get
-            {
-                if (Optimizer != null)
-                {
-                    return Optimizer.Iterations;
-                }
-
-                return 0;
-            }
-        }
+        public int CurrentIteration => Optimizer?.Iterations ?? 0;
 
         /// <summary>
         ///     Inheritors of this class should create the optimization algorithm in this

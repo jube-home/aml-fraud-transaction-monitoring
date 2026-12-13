@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 using Jube.AskJooby.Security;
 using Jube.Data.Context;
@@ -63,7 +64,7 @@ namespace Jube.Service.AskJoobyConversation
         {
             var guidPart = (conversation.Guid ?? Guid.NewGuid()).ToString("N");
             var descriptionPart = SanitizeForFileName(conversation.Title);
-            var datePart = generatedAtUtc.ToString("yyyyMMddTHHmmssZ");
+            var datePart = generatedAtUtc.ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture);
 
             return string.IsNullOrEmpty(descriptionPart)
                 ? $"{guidPart}-Transcript-{datePart}.md"

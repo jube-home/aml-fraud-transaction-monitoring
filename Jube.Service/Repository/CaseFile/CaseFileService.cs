@@ -36,7 +36,7 @@ using RuleRepository = Jube.Data.Repository.CaseFileRepository;
 
 namespace Jube.Service.Repository.CaseFile
 {
-    public sealed class CaseFileService
+    public sealed partial class CaseFileService
     {
         public const int MaxFileBytes = 25 * 1024 * 1024;
         private const int MaxFileNameLength = 255;
@@ -151,8 +151,9 @@ namespace Jube.Service.Repository.CaseFile
             [Description("Identifier of the case note, written by the caller on that Case, to attach the file to. " +
                          "Omit or send zero to have a note created for the file.")]
             int? caseNoteId = null,
-            [Description("Identifier of the case research, captured by the caller on that Case, to attach the file to. " +
-                         "Send either a note or research, never both. Omit both to have a note created for the file.")]
+            [Description(
+                "Identifier of the case research, captured by the caller on that Case, to attach the file to. " +
+                "Send either a note or research, never both. Omit both to have a note created for the file.")]
             int? caseResearchId = null,
             CancellationToken token = default)
         {
@@ -610,11 +611,13 @@ namespace Jube.Service.Repository.CaseFile
             return cleaned.Length == 0 ? "file" : cleaned;
         }
 
+        [GeneratedRegex("^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$")]
+        private static partial Regex ContentTypeShape();
+
         private static string SafeContentType(string? contentType)
         {
             if (string.IsNullOrWhiteSpace(contentType) || contentType.Length > 127 ||
-                !Regex.IsMatch(contentType,
-                    "^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$"))
+                !ContentTypeShape().IsMatch(contentType))
             {
                 return "application/octet-stream";
             }
@@ -654,7 +657,8 @@ namespace Jube.Service.Repository.CaseFile
             throw new ForbiddenException(strings[CaseFileResources.RemovalRestricted], supervisionPermissions);
         }
 
-        private async Task<(RulePoco File, Data.Poco.Case Case)> EnsureFileVisibleAsync(string op, int id, CancellationToken token)
+        private async Task<(RulePoco File, Data.Poco.Case Case)> EnsureFileVisibleAsync(string op, int id,
+            CancellationToken token)
         {
             var existingFile = await repository.GetByIdAsync(id, token).ConfigureAwait(false);
 

@@ -39,15 +39,15 @@ namespace Jube.Service.Query.FormModel
                 return Task.CompletedTask;
             }
 
-            if (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(Task<>))
+            if (!returnType.IsGenericType || returnType.GetGenericTypeDefinition() != typeof(Task<>))
             {
-                var inner = returnType.GetGenericArguments()[0];
-
-                return typeof(Task).GetMethod(nameof(Task.FromResult))!.MakeGenericMethod(inner)
-                    .Invoke(null, [inner.IsValueType ? Activator.CreateInstance(inner) : null]);
+                return returnType.IsValueType ? Activator.CreateInstance(returnType) : null;
             }
 
-            return returnType.IsValueType ? Activator.CreateInstance(returnType) : null;
+            var inner = returnType.GetGenericArguments()[0];
+
+            return typeof(Task).GetMethod(nameof(Task.FromResult))!.MakeGenericMethod(inner)
+                .Invoke(null, [inner.IsValueType ? Activator.CreateInstance(inner) : null]);
         }
     }
 }

@@ -17,7 +17,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml;
@@ -44,6 +43,9 @@ namespace Jube.Test.Security.QueryExhaustive
             "script", "foreignobject", "style", "iframe", "object", "embed", "image", "audio", "video", "link", "meta",
             "base", "animate", "set", "animatetransform", "animatemotion", "handler", "listener"
         ];
+
+        private static readonly string[] rawMarkup =
+            ["<script", "foreignobject", "<!doctype", "<!entity", "<img", "<svg onload"];
 
         private static readonly Regex chartIdPattern = MyChartIdRegex();
         private StatisticsChartSeed? hostileOrNull;
@@ -134,6 +136,12 @@ namespace Jube.Test.Security.QueryExhaustive
         [GeneratedRegex("ex-[a-z]+-\\d+(?:-\\d+)?", RegexOptions.CultureInvariant)]
         private static partial Regex MyChartIdRegex();
 
+        [GeneratedRegex(@"(?i)javascript:|data:|vbscript:|https?:|//|@import|expression\(")]
+        private static partial Regex ExternalScheme();
+
+        [GeneratedRegex(@"(?i)url\(\s*['""]?(?!#)")]
+        private static partial Regex ExternalUrl();
+
         protected static string Normalised(string body)
         {
             return chartIdPattern.Replace(body, "ex-x");
@@ -211,8 +219,7 @@ namespace Jube.Test.Security.QueryExhaustive
                         continue;
                     }
 
-                    if (Regex.IsMatch(value, @"(?i)javascript:|data:|vbscript:|https?:|//|@import|expression\(") ||
-                        Regex.IsMatch(value, @"(?i)url\(\s*['""]?(?!#)"))
+                    if (ExternalScheme().IsMatch(value) || ExternalUrl().IsMatch(value))
                     {
                         violations.Add($"external reference or script scheme in {name}={value}");
                     }
@@ -221,13 +228,10 @@ namespace Jube.Test.Security.QueryExhaustive
 
             var lower = body.ToLowerInvariant();
 
-            foreach (var raw in new[] { "<script", "foreignobject", "<!doctype", "<!entity", "<img", "<svg onload" })
-            {
-                if (lower.Contains(raw, StringComparison.Ordinal))
-                {
-                    violations.Add($"body contains {raw}");
-                }
-            }
+            violations.AddRange(
+                rawMarkup
+                    .Where(raw => lower.Contains(raw, StringComparison.Ordinal))
+                    .Select(raw => $"body contains {raw}"));
 
             if (body.Contains("NaN", StringComparison.Ordinal) || body.Contains("Infinity", StringComparison.Ordinal))
             {
@@ -250,7 +254,7 @@ namespace Jube.Test.Security.QueryExhaustive
 
             var policies = response.HeaderValues("Content-Security-Policy").ToList();
 
-            run.Expect(policies.Count == 1 && policies[0] == "default-src 'none'", response, rule + "-CSP",
+            run.Expect(policies is ["default-src 'none'"], response, rule + "-CSP",
                 string.Join(" | ", policies));
 
             run.Expect(string.Equals(response.Header("Cache-Control"), "no-store", StringComparison.OrdinalIgnoreCase),
@@ -364,17 +368,14 @@ namespace Jube.Test.Security.QueryExhaustive
         public async Task CrossTenant_ForeignAndUnknownIdsAnswerIndistinguishablyAsync()
         {
             var run = NewRun($"{RouteName} cross tenant");
-            var probes = new List<(PenTestUser User, string What, Set Set)>();
-
-            foreach (var set in new[] { World.A, World.Edge, World.Deleted, World.Empty })
-            {
-                probes.Add((PenTestUser.TenantB, $"tenant B reads tenant A set {set.Tag}", set));
-            }
-
-            probes.Add((PenTestUser.WithPermission, "tenant A reads tenant B set", World.B));
-            probes.Add((PenTestUser.WithPermission, "tenant A reads its own soft deleted set", World.Deleted));
-            probes.Add((PenTestUser.WithPermission, "tenant A reads its own set without a promoted trial",
-                World.Empty));
+            List<(PenTestUser User, string What, Set Set)> probes =
+            [
+                .. new[] { World.A, World.Edge, World.Deleted, World.Empty }
+                    .Select(set => (PenTestUser.TenantB, $"tenant B reads tenant A set {set.Tag}", set)),
+                (PenTestUser.WithPermission, "tenant A reads tenant B set", World.B),
+                (PenTestUser.WithPermission, "tenant A reads its own soft deleted set", World.Deleted),
+                (PenTestUser.WithPermission, "tenant A reads its own set without a promoted trial", World.Empty)
+            ];
 
             await run.ForEachAsync(probes, async probe =>
             {
@@ -542,8 +543,8 @@ namespace Jube.Test.Security.QueryExhaustive
             var before = run.Check(await GetAsync(PenTestUser.WithPermission, PathOf(World.A)));
             var forbidden = $"Qx{World.B.Tag}";
 
-            var raw = new List<string>
-            {
+            List<string> raw =
+            [
                 "0", "-0", "+0", "1", "-1", "+1", "01", "0001", "2147483647", "2147483648", "-2147483648",
                 "-2147483649",
                 "4294967295", "4294967296", "9223372036854775807", "9223372036854775808", "99999999999999999999999999",
@@ -553,26 +554,22 @@ namespace Jube.Test.Security.QueryExhaustive
                 "1%0d%0aSet-Cookie:%20x=y", "%20", "%20%201", "1%20", "%09", "%C0%AF", "%EF%BB%BF1", "%E2%80%AE1",
                 "١٢٣", "１２３", "①", "1.", ".1", "-.1", "1/", "1//", "1/../1", "..", "%2e%2e", "%2e%2e%2f1", "1;1",
                 "1/**/", "1%23", "1%3F", "1%3Fid=2", "*", "%", "%%", "%zz", "\\1", "%5c1", "~1", "$1", "${1}", "{{1}}",
-                "<1>", "1'", "1\"", "1`", "1)", "1(", "1&id=2", "1#", new('9', 5000), new('1', 300)
-            };
-            raw.AddRange(QueryExhaustiveBase.GenerateInjectionPayloads());
+                "<1>", "1'", "1\"", "1`", "1)", "1(", "1&id=2", "1#", new('9', 5000), new('1', 300),
+                .. QueryExhaustiveBase.GenerateInjectionPayloads()
+            ];
 
             var hasSecond = SecondIdOf(World.A) != null;
             var targets = new HashSet<string>();
 
-            foreach (var value in raw)
+            foreach (var form in raw.Select(Uri.EscapeDataString)
+                         .SelectMany(escaped => new[] { escaped, Uri.EscapeDataString(escaped) }))
             {
-                var escaped = Uri.EscapeDataString(value);
+                targets.Add($"/api/Chart/ExhaustiveStatistics/{RouteName}/{form}" +
+                            (hasSecond ? "/1" : string.Empty));
 
-                foreach (var form in new[] { escaped, Uri.EscapeDataString(escaped) })
+                if (hasSecond)
                 {
-                    targets.Add($"/api/Chart/ExhaustiveStatistics/{RouteName}/{form}" +
-                                (hasSecond ? "/1" : string.Empty));
-
-                    if (hasSecond)
-                    {
-                        targets.Add($"/api/Chart/ExhaustiveStatistics/{RouteName}/{IdOf(World.A)}/{form}");
-                    }
+                    targets.Add($"/api/Chart/ExhaustiveStatistics/{RouteName}/{IdOf(World.A)}/{form}");
                 }
             }
 
@@ -670,8 +667,8 @@ namespace Jube.Test.Security.QueryExhaustive
                     header.Name);
 
                 if (response.Status == 200 && header.Name is not ("Range" or "Cookie" or "Host") &&
-                !(header.Name == "Accept-Encoding" && response.Headers.Any(h =>
-                    h.Key.Equals("Content-Encoding", StringComparison.OrdinalIgnoreCase))))
+                    !(header.Name == "Accept-Encoding" && response.Headers.Any(h =>
+                        h.Key.Equals("Content-Encoding", StringComparison.OrdinalIgnoreCase))))
                 {
                     run.Expect(Same(response, baseline), response, "HEADER-CHANGES-RESULT", header.Name);
                     CheckSvg(run, response, "HEADER");
@@ -690,9 +687,9 @@ namespace Jube.Test.Security.QueryExhaustive
 
             var bodies = new (string Method, byte[]? Body, string? ContentType)[]
             {
-                ("POST", null, null), ("POST", Encoding.UTF8.GetBytes("{\"id\":1,\"deleted\":1}"), "application/json"),
-                ("PUT", Encoding.UTF8.GetBytes("{\"Id\":1,\"Deleted\":1,\"Score\":0}"), "application/json"),
-                ("PATCH", Encoding.UTF8.GetBytes("[{\"op\":\"remove\",\"path\":\"/\"}]"),
+                ("POST", null, null), ("POST", [.. "{\"id\":1,\"deleted\":1}"u8], "application/json"),
+                ("PUT", [.. "{\"Id\":1,\"Deleted\":1,\"Score\":0}"u8], "application/json"),
+                ("PATCH", [.. "[{\"op\":\"remove\",\"path\":\"/\"}]"u8],
                     "application/json-patch+json"),
                 ("DELETE", null, null), ("TRACE", null, null), ("OPTIONS", null, null), ("HEAD", null, null),
                 ("PROPFIND", null, null), ("LOCK", null, null), ("GET ", null, null), ("SEARCH", null, null),
@@ -735,15 +732,17 @@ namespace Jube.Test.Security.QueryExhaustive
                 run.Expect(!response.Body.Contains("</title><svg", StringComparison.Ordinal), response,
                     "HOSTILE-BREAKOUT");
 
-                if (!SvgViolations(response.Body).Any())
+                if (SvgViolations(response.Body).Any())
                 {
-                    var text = XDocument.Parse(response.Body).Root!.DescendantNodes().OfType<XText>()
-                        .Select(t => t.Value).ToList();
-
-                    run.Expect(text.Any(t => t.Contains("alert(1)", StringComparison.Ordinal)) ||
-                               text.Any(t => t.Contains("Ctl", StringComparison.Ordinal)), response, "HOSTILE-TEXT",
-                        "the hostile name is not carried as inert text");
+                    continue;
                 }
+
+                var text = XDocument.Parse(response.Body).Root!.DescendantNodes().OfType<XText>()
+                    .Select(t => t.Value).ToList();
+
+                run.Expect(text.Any(t => t.Contains("alert(1)", StringComparison.Ordinal)) ||
+                           text.Any(t => t.Contains("Ctl", StringComparison.Ordinal)), response, "HOSTILE-TEXT",
+                    "the hostile name is not carried as inert text");
             }
 
             await run.AssertCleanAsync(Output);

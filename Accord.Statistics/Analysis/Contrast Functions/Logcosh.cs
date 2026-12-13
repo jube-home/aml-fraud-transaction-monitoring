@@ -58,7 +58,7 @@ namespace Accord.Statistics.Analysis.ContrastFunctions
         /// <param name="alpha">The log-cosh alpha constant. Default is 1.</param>
         public Logcosh(double alpha)
         {
-            this.Alpha = alpha;
+            Alpha = alpha;
         }
 
         /// <summary>

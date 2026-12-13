@@ -59,7 +59,8 @@ namespace Jube.Data.Extraction
                     "hour_of_day" => (decimal)D(value).Hour,
                     "day_of_week" => (decimal)(int)D(value).DayOfWeek,
                     "days_between" => Bounded((D(operands[0]).Ticks - D(value).Ticks) / (decimal)TimeSpan.TicksPerDay),
-                    "hours_between" => Bounded((D(operands[0]).Ticks - D(value).Ticks) / (decimal)TimeSpan.TicksPerHour),
+                    "hours_between" => Bounded((D(operands[0]).Ticks - D(value).Ticks) /
+                                               (decimal)TimeSpan.TicksPerHour),
                     _ => null
                 };
             }
@@ -69,7 +70,7 @@ namespace Jube.Data.Extraction
             }
         }
 
-        private static object Bounded(decimal value)
+        private static decimal? Bounded(decimal value)
         {
             return ExtractionValues.BoundedOrNull(value);
         }

@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Text;
@@ -43,7 +44,7 @@ namespace Jube.Test.Service.Repository.CaseFile
             new(new System.IO.MemoryStream(Encoding.UTF8.GetBytes(content)), name, "application/pdf",
                 Encoding.UTF8.GetByteCount(content));
 
-        private static Task<CaseFileService> ServiceAsync(Jube.Data.Context.DbContext dbContext, string user) =>
+        private static Task<CaseFileService> ServiceAsync(Data.Context.DbContext dbContext, string user) =>
             CaseFileService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
         [Fact]
@@ -94,13 +95,16 @@ namespace Jube.Test.Service.Repository.CaseFile
             var saved = await service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId);
 
             saved.Should().NotBeNull();
-            var stored = await dbContext.GetTable<Data.Poco.CaseFile>().Where(w => w.CaseId == seed.CaseId).ToListAsync();
+            // ReSharper disable once AccessToDisposedClosure
+            var stored = await dbContext.GetTable<Data.Poco.CaseFile>().Where(w => w.CaseId == seed.CaseId)
+                .ToListAsync();
             stored.Should().ContainSingle().Which.CreatedUser.Should().Be(fx.Seed.UserWithPermission);
             (await dbContext.Case.FirstAsync(w => w.Id == seed.CaseId)).LockedUser.Should().Be(other);
         }
 
         [Fact]
-        public async Task AFileCanOnlyBeRemovedByItsUploaderTheLockHolderOrASupervisorAndNeverAgainstAnotherHoldersLockAsync()
+        public async Task
+            AFileCanOnlyBeRemovedByItsUploaderTheLockHolderOrASupervisorAndNeverAgainstAnotherHoldersLockAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var uploader = await seed.CreateUserAsync(fx.Seed.UserWithPermission, 1);
@@ -187,6 +191,9 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, other);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, noteId);
 
             await act.Should().ThrowAsync<NotVisibleException>();
@@ -203,6 +210,9 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, noteId);
 
             await act.Should().ThrowAsync<NotVisibleException>();
@@ -217,6 +227,9 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId,
                 noteOnOtherCase);
 
@@ -231,8 +244,15 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserTenantB);
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var existing = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, noteId);
-            var missing = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, int.MaxValue);
+            // ReSharper disable once AccessToDisposedClosure
+            var missing = () =>
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once AccessToDisposedClosure
+                service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, int.MaxValue);
 
             var first = (await existing.Should().ThrowAsync<NotVisibleException>()).Which.Message;
             var second = (await missing.Should().ThrowAsync<NotVisibleException>()).Which.Message;
@@ -258,7 +278,8 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var saved = await service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, researchId);
+            var saved = await service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null,
+                researchId);
 
             saved!.CaseResearchId.Should().Be(researchId);
             saved.CaseNoteId.Should().BeNull();
@@ -278,7 +299,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                 .UploadAsync([File("filing.pdf")], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, researchId);
 
             var research = await (await Jube.Service.Repository.CaseResearch.CaseResearchService.CreateAsync(dbContext,
-                fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus()))
+                    fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus()))
                 .GetByCaseKeyValueAsync(seed.CaseKey, seed.CaseKeyValue);
 
             research.Should().ContainSingle().Which.Files.Should().ContainSingle().Which.Name.Should().Be("filing.pdf");
@@ -301,15 +322,36 @@ namespace Jube.Test.Service.Repository.CaseFile
 
             var messages = new[]
             {
-                (await ((Func<Task>)(() => asOther.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, theirs)))
+                // ReSharper disable once AccessToDisposedClosure
+                (await ((Func<Task>)(() =>
+                        // ReSharper disable once AccessToDisposedClosure
+                        // ReSharper disable once AccessToDisposedClosure
+                        asOther.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, theirs)))
                     .Should().ThrowAsync<NotVisibleException>()).Which.Message,
-                (await ((Func<Task>)(() => asOwner.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, byAgent)))
+                // ReSharper disable once AccessToDisposedClosure
+                (await ((Func<Task>)(() =>
+                        // ReSharper disable once AccessToDisposedClosure
+                        // ReSharper disable once AccessToDisposedClosure
+                        asOwner.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, byAgent)))
                     .Should().ThrowAsync<NotVisibleException>()).Which.Message,
-                (await ((Func<Task>)(() => asOwner.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, onOtherCase)))
+                // ReSharper disable once AccessToDisposedClosure
+                (await ((Func<Task>)(() =>
+                        // ReSharper disable once AccessToDisposedClosure
+                        // ReSharper disable once AccessToDisposedClosure
+                        asOwner.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, onOtherCase)))
                     .Should().ThrowAsync<NotVisibleException>()).Which.Message,
-                (await ((Func<Task>)(() => foreign.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, theirs)))
+                // ReSharper disable once AccessToDisposedClosure
+                (await ((Func<Task>)(() =>
+                        // ReSharper disable once AccessToDisposedClosure
+                        // ReSharper disable once AccessToDisposedClosure
+                        foreign.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, theirs)))
                     .Should().ThrowAsync<NotVisibleException>()).Which.Message,
-                (await ((Func<Task>)(() => asOwner.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null, int.MaxValue)))
+                // ReSharper disable once AccessToDisposedClosure
+                (await ((Func<Task>)(() =>
+                        // ReSharper disable once AccessToDisposedClosure
+                        // ReSharper disable once AccessToDisposedClosure
+                        asOwner.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, null,
+                            int.MaxValue)))
                     .Should().ThrowAsync<NotVisibleException>()).Which.Message
             };
 
@@ -326,7 +368,11 @@ namespace Jube.Test.Service.Repository.CaseFile
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var act = () => service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, noteId, researchId);
+            // ReSharper disable once AccessToDisposedClosure
+            var act = () =>
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once AccessToDisposedClosure
+                service.UploadAsync([File()], seed.CaseKey, seed.CaseKeyValue, seed.CaseId, noteId, researchId);
 
             await act.Should().ThrowAsync<DtoValidationException>();
             (await dbContext.GetTable<Data.Poco.CaseFile>().CountAsync(w => w.CaseId == seed.CaseId)).Should().Be(0);
@@ -340,14 +386,9 @@ namespace Jube.Test.Service.Repository.CaseFile
             var researchId = await CreateResearchAsync(seed, fx.Seed.UserWithPermission);
             await using var dbContext = fx.GetDbContext();
 
-            Data.Poco.CaseFile Make(int? note, int? research) => new()
-            {
-                CaseNoteId = note, CaseResearchId = research, CaseId = seed.CaseId, CaseKey = seed.CaseKey,
-                CaseKeyValue = seed.CaseKeyValue, Name = "x.txt", Extension = ".txt", ContentType = "text/plain",
-                Size = 1, Object = [1], CreatedUser = fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow
-            };
-
+            // ReSharper disable once AccessToDisposedClosure
             var both = () => dbContext.InsertWithInt32IdentityAsync(Make(noteId, researchId));
+            // ReSharper disable once AccessToDisposedClosure
             var neither = () => dbContext.InsertWithInt32IdentityAsync(Make(null, null));
 
             (await both.Should().ThrowAsync<Npgsql.PostgresException>()).Which.ConstraintName
@@ -355,6 +396,19 @@ namespace Jube.Test.Service.Repository.CaseFile
 
             (await neither.Should().ThrowAsync<Npgsql.PostgresException>()).Which.ConstraintName
                 .Should().Be("CK_CaseFile_ExactlyOneParent");
+
+            return;
+
+            Data.Poco.CaseFile Make(int? note, int? research) => new()
+            {
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once AccessToDisposedClosure
+                // ReSharper disable once AccessToDisposedClosure
+                CaseNoteId = note, CaseResearchId = research, CaseId = seed.CaseId, CaseKey = seed.CaseKey,
+                // ReSharper disable once AccessToDisposedClosure
+                CaseKeyValue = seed.CaseKeyValue, Name = "x.txt", Extension = ".txt", ContentType = "text/plain",
+                Size = 1, Object = [1], CreatedUser = fx.Seed.UserWithPermission, CreatedDate = DateTime.UtcNow
+            };
         }
     }
 }

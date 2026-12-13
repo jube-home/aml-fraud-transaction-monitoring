@@ -13,10 +13,12 @@
 
 // ReSharper disable UnusedType.Global
 // ReSharper disable UnusedMember.Global
+
 namespace Jube.Dto.Forms
 {
     using System;
-    
+
+    // ReSharper disable once RedundantAttributeUsageProperty
     [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
     public sealed class EditorAttribute(string component) : Attribute
     {

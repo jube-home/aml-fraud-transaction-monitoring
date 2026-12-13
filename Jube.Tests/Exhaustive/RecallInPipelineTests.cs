@@ -157,7 +157,8 @@ namespace Jube.Test.Exhaustive
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public async Task AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZeroAsync(int processingTypeId)
+        public async Task AbsentValue_WithStandardisation_ImputesTheMeanAndStandardisesToExactlyZeroAsync(
+            int processingTypeId)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 42, 2, 3)));
 
@@ -209,7 +210,8 @@ namespace Jube.Test.Exhaustive
         [InlineData(4)]
         [InlineData(5)]
         [InlineData(6)]
-        public async Task PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSdAsync(int processingTypeId)
+        public async Task PresentValue_WithStandardisation_IsStandardisedAgainstTheStoredMeanAndSdAsync(
+            int processingTypeId)
         {
             var context = NewContext(Model("M", Network(0, 1), Variable("Field", processingTypeId, 10, 2, 4)));
             Put(context, processingTypeId, "Field", 18);
@@ -267,7 +269,7 @@ namespace Jube.Test.Exhaustive
 
             await context.ExecuteExhaustiveAdaptationAsync();
 
-            var x = 0.01 * 1 + 0.02 * 2 + 0.03 * 3 + 0.04 * 4 + 0.05 * 5 + 0.06 * 6;
+            const double x = 0.01 * 1 + 0.02 * 2 + 0.03 * 3 + 0.04 * 4 + 0.05 * 5 + 0.06 * 6;
 
             context.EntityAnalysisModelInstanceEntryPayload.ExhaustiveAdaptation["M"].Should()
                 .BeApproximately(Sigmoid(x), 1e-12);

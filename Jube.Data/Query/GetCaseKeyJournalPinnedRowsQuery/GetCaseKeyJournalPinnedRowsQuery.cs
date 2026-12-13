@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Query.GetCaseKeyJournalPinnedRowsQuery
 {
     using System;
@@ -46,11 +45,11 @@ namespace Jube.Data.Query.GetCaseKeyJournalPinnedRowsQuery
                 return [];
             }
 
-            var tokens = new List<object> { entityAnalysisModelId, user };
-            tokens.AddRange(transactions.Cast<object>());
+            List<object> tokens = [entityAnalysisModelId, user, .. transactions.Cast<object>()];
 
             var placeholders = string.Join(", ", Enumerable.Range(3, transactions.Count).Select(i => $"(@{i})"));
-            var sql = $"{Select}({placeholders}) {GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens)}order by a.\"Id\" desc";
+            var sql =
+                $"{Select}({placeholders}) {GetCaseKeyJournalRowsQuery.FilterPredicate(filter, tokens)}order by a.\"Id\" desc";
 
             using var postgres = new Postgres(connectionString, log, consumer: "CaseKeyJournal");
 
@@ -58,21 +57,24 @@ namespace Jube.Data.Query.GetCaseKeyJournalPinnedRowsQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(sql, tokens, token).ConfigureAwait(false);
 
-            return records.Select(record => new GetCaseKeyJournalRowsQueryDto
-            {
-                Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
-                EntityAnalysisModelInstanceEntryGuid = (Guid)record["EntityAnalysisModelInstanceEntryGuid"],
-                ReferenceDate = record["ReferenceDate"] as DateTime?,
-                CreatedDate = record["CreatedDate"] as DateTime?,
-                ResponseElevation = record["ResponseElevation"] is DBNull
-                    ? 0
-                    : Convert.ToDouble(record["ResponseElevation"], CultureInfo.InvariantCulture),
-                EntryKeyValue = record["EntryKeyValue"] as string,
-                ActivationRuleCount = record["ActivationRuleCount"] is DBNull
-                    ? 0
-                    : Convert.ToInt32(record["ActivationRuleCount"], CultureInfo.InvariantCulture),
-                Json = record["Json"]?.ToString()
-            }).ToList();
+            return
+            [
+                .. records.Select(record => new GetCaseKeyJournalRowsQueryDto
+                {
+                    Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
+                    EntityAnalysisModelInstanceEntryGuid = (Guid)record["EntityAnalysisModelInstanceEntryGuid"],
+                    ReferenceDate = record["ReferenceDate"] as DateTime?,
+                    CreatedDate = record["CreatedDate"] as DateTime?,
+                    ResponseElevation = record["ResponseElevation"] is DBNull
+                        ? 0
+                        : Convert.ToDouble(record["ResponseElevation"], CultureInfo.InvariantCulture),
+                    EntryKeyValue = record["EntryKeyValue"] as string,
+                    ActivationRuleCount = record["ActivationRuleCount"] is DBNull
+                        ? 0
+                        : Convert.ToInt32(record["ActivationRuleCount"], CultureInfo.InvariantCulture),
+                    Json = record["Json"]?.ToString()
+                })
+            ];
         }
     }
 }

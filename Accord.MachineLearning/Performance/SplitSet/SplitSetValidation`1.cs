@@ -96,7 +96,7 @@ namespace Accord.MachineLearning
         {
             if (outputs.Length != size)
             {
-                throw new DimensionMismatchException("outputs");
+                throw new DimensionMismatchException(nameof(outputs));
             }
 
             IsStratified = true;
@@ -133,8 +133,8 @@ namespace Accord.MachineLearning
             testing.AddRange(negativeIndices);
             testing.AddRange(positiveIndices);
 
-            TrainingSet = training.ToArray();
-            ValidationSet = testing.ToArray();
+            TrainingSet = [.. training];
+            ValidationSet = [.. testing];
         }
 
         /// <summary>

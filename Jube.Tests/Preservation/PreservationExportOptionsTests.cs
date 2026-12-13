@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Poco;
@@ -37,7 +37,7 @@ namespace Jube.Test.Preservation
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class PreservationExportOptionsTests(DatabaseFixture fx)
+    public sealed partial class PreservationExportOptionsTests(DatabaseFixture fx)
     {
         private static readonly Type[] trainingDetailTypes =
         [
@@ -275,7 +275,7 @@ namespace Jube.Test.Preservation
 
             var restored = await db.ExhaustiveSearchInstancePromotedTrialInstance
                 .Where(w => w.ExhaustiveSearchInstanceTrialInstance.ExhaustiveSearchInstance.EntityAnalysisModelId ==
-                            importedModel.Id && w.Object != null).ToListAsync();
+                    importedModel.Id && w.Object != null).ToListAsync();
 
             restored.Should().ContainSingle();
             restored[0].Object.Should().Equal(1, 2, 3, 250);
@@ -302,7 +302,8 @@ namespace Jube.Test.Preservation
             detail.Bytes.Should().BeGreaterThan(0);
 
             detail.Count.Should().Be(seeded[typeof(ExhaustiveSearchInstanceData)].Count +
-                                     seeded[typeof(ExhaustiveSearchInstancePromotedTrialInstancePredictedActual)].Count);
+                                     seeded[typeof(ExhaustiveSearchInstancePromotedTrialInstancePredictedActual)]
+                                         .Count);
 
             detail.Rows.Should().Be(
                 seeded[typeof(ExhaustiveSearchInstancePromotedTrialInstancePredictedActualVariableValue)].Count);
@@ -339,7 +340,8 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task APackageOverTheLimitAfterBuildingIsRefusedWithoutStoringItAndTheSameExportUnderTheLimitSucceedsAsync()
+        public async Task
+            APackageOverTheLimitAfterBuildingIsRefusedWithoutStoringItAndTheSameExportUnderTheLimitSucceedsAsync()
         {
             var (tenant, _, _) = await SeedAsync("OpG3");
             await using var db = fx.GetApplicationDbContext();
@@ -420,11 +422,12 @@ namespace Jube.Test.Preservation
             var wrapper = PreservationHarness.Decrypt(await harness.ExportAsync(tenant,
                 PreservationHarness.ExportOptionsFor(true, false)));
 
-            var legacy = new LegacyWrapper { Version = wrapper.Version, Guid = wrapper.Guid, Payload = wrapper.Payload };
+            var legacy = new LegacyWrapper
+                { Version = wrapper.Version, Guid = wrapper.Guid, Payload = wrapper.Payload };
 
             var older = await harness.PreviewAsync(target, new Jube.Cryptography.JempAesEncryption(
-                    PreservationHarness.Password).Encrypt(MessagePackSerializer.Serialize(legacy,
-                    PreservationHarness.Lz4)));
+                PreservationHarness.Password).Encrypt(MessagePackSerializer.Serialize(legacy,
+                PreservationHarness.Lz4)));
 
             older.OptionsRecorded.Should().BeFalse();
             older.Options.Should().BeEmpty();
@@ -439,7 +442,8 @@ namespace Jube.Test.Preservation
             var wrapper = PreservationHarness.Decrypt(await harness.ExportAsync(source,
                 PreservationHarness.ExportOptionsFor(true, false)));
 
-            var legacy = new LegacyWrapper { Version = wrapper.Version, Guid = wrapper.Guid, Payload = wrapper.Payload };
+            var legacy = new LegacyWrapper
+                { Version = wrapper.Version, Guid = wrapper.Guid, Payload = wrapper.Payload };
 
             await harness.ImportAsync(target, new Jube.Cryptography.JempAesEncryption(PreservationHarness.Password)
                 .Encrypt(MessagePackSerializer.Serialize(legacy, PreservationHarness.Lz4)));
@@ -447,7 +451,7 @@ namespace Jube.Test.Preservation
             await using var db = fx.GetDbContext();
 
             (await db.ExhaustiveSearchInstance.CountAsync(w =>
-                w.EntityAnalysisModel.TenantRegistryId == target.Id && (w.Deleted == 0 || w.Deleted == null)))
+                    w.EntityAnalysisModel.TenantRegistryId == target.Id && (w.Deleted == 0 || w.Deleted == null)))
                 .Should().Be(1);
         }
 
@@ -566,8 +570,9 @@ namespace Jube.Test.Preservation
                 .Should().BeTrue();
 
             var strings = new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
-                Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Localization.LocalizationOptions()),
-                Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance)
+                    Microsoft.Extensions.Options.Options.Create(
+                        new Microsoft.Extensions.Localization.LocalizationOptions()),
+                    Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance)
                 .Create(typeof(Resources.ExhaustiveInstanceDatasetResources));
 
             strings[Resources.ExhaustiveInstanceDatasetResources.RowsNotCarried].Value.Should()
@@ -582,7 +587,7 @@ namespace Jube.Test.Preservation
             var body = state[state.IndexOf("export function defaultOptions()", StringComparison.Ordinal)..];
             body = body[..body.IndexOf("\n}\n", StringComparison.Ordinal)];
 
-            var page = System.Text.RegularExpressions.Regex.Matches(body, @"(\w+): (true|false)")
+            var page = OptionFlagPattern().Matches(body)
                 .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value == "true");
 
             var dto = new ImportExportOptionsDto();
@@ -604,8 +609,10 @@ namespace Jube.Test.Preservation
 
             page.Values.Should().OnlyContain(o => o);
 
-            page.Keys.Should().Contain(["lists", "dictionaries", "visualisations", "roles", "advancedAnalytics",
-                "exhaustive", "exhaustiveTrainingDetail", "exhaustiveDatasetRows", "datasetUploadContent"]);
+            page.Keys.Should().Contain([
+                "lists", "dictionaries", "visualisations", "roles", "advancedAnalytics",
+                "exhaustive", "exhaustiveTrainingDetail", "exhaustiveDatasetRows", "datasetUploadContent"
+            ]);
         }
 
         [Fact]
@@ -617,7 +624,7 @@ namespace Jube.Test.Preservation
             var body = state[start..];
             body = body[..body.IndexOf("\n}\n", StringComparison.Ordinal)];
 
-            var page = System.Text.RegularExpressions.Regex.Matches(body, @"(\w+): (true|false)")
+            var page = OptionFlagPattern().Matches(body)
                 .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value == "true");
 
             var server = new PreservationSnapshotRequestDto();
@@ -634,10 +641,10 @@ namespace Jube.Test.Preservation
                     .Be((bool)property.GetValue(server)!, property.Name);
             }
 
-            var source = System.Text.RegularExpressions.Regex.Match(body, @"snapshotSourceId: snapshotSource\.(\w+)");
+            var source = SnapshotSourcePattern().Match(body);
             source.Success.Should().BeTrue();
 
-            System.Text.RegularExpressions.Regex
+            Regex
                 .Match(PageSource("types.ts"), $@"\b{source.Groups[1].Value}: (\d+)")
                 .Groups[1].Value.Should().Be(((byte)server.SnapshotSourceId).ToString());
 
@@ -685,7 +692,8 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task InstancesQueuedOrStillTrainingAreWarnedOfOnExportSummaryPreviewAndImportAndTheStatesAreRecordedAsync()
+        public async Task
+            InstancesQueuedOrStillTrainingAreWarnedOfOnExportSummaryPreviewAndImportAndTheStatesAreRecordedAsync()
         {
             var (source, sourceModel, seeded) = await SeedAsync("OpIf");
             var target = await harness.CreateTenantAsync("OpIfT");
@@ -712,7 +720,7 @@ namespace Jube.Test.Preservation
             var preview = await harness.PreviewAsync(target, export.EncryptedBytes);
 
             preview.Warnings.Should().ContainSingle(c => c.Code == "InstancesInterrupted"
-                && c.Message.Contains("will not continue by themselves"));
+                                                         && c.Message.Contains("will not continue by themselves"));
 
             var result = await harness.ImportAsync(target, export.EncryptedBytes);
 
@@ -730,7 +738,7 @@ namespace Jube.Test.Preservation
                 PreservationHarness.ExportOptionsFor(true, false)));
 
             queued.Warnings.Should().ContainSingle(c => c.Code == "InstancesQueued"
-                && c.Message.Contains("will start training"));
+                                                        && c.Message.Contains("will start training"));
 
             await db.ExhaustiveSearchInstance.Where(w => w.Id == instance.Id).Set(s => s.StatusId, (byte)16)
                 .UpdateAsync();
@@ -751,7 +759,8 @@ namespace Jube.Test.Preservation
             await using var db = fx.GetDbContext();
 
             var body = JObject.Parse((await db.PreservationSnapshot
-                .Where(w => w.TenantRegistryId == target.Id && w.SnapshotSourceId == Jube.Preservation.Preservation.BeforeImportSource)
+                .Where(w => w.TenantRegistryId == target.Id &&
+                            w.SnapshotSourceId == Jube.Preservation.Preservation.BeforeImportSource)
                 .OrderByDescending(o => o.Id).FirstAsync()).Json);
 
             foreach (var flag in new[]
@@ -765,23 +774,14 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task ImportBehaviourForANotCarriedFamilyIsPinnedAsItIsToday_DatasetsCarriedEmptyNotCarriedAndOldPackageAreAllReplacedAsync()
+        public async Task
+            ImportBehaviourForANotCarriedFamilyIsPinnedAsItIsToday_DatasetsCarriedEmptyNotCarriedAndOldPackageAreAllReplacedAsync()
         {
             var source = await harness.CreateTenantAsync("OpFmS");
             var carriedEmpty = await harness.CreateTenantAsync("OpFmE");
             var notCarried = await harness.CreateTenantAsync("OpFmN");
             var old = await harness.CreateTenantAsync("OpFmO");
             await using var db = fx.GetDbContext();
-
-            async Task<int> HoldDatasetAsync(PreservationTenant tenant)
-            {
-                return (await new Jube.Data.Repository.ExhaustiveInstanceDatasetRepository(db, tenant.Id).InsertAsync(
-                    new ExhaustiveInstanceCsv
-                    {
-                        Name = $"{DatabaseFixture.Prefix}Fm{Guid.NewGuid():N}"[..40], ColumnsJson = "[]",
-                        StatusId = 1, RowCount = 1
-                    })).Id;
-            }
 
             var heldEmpty = await HoldDatasetAsync(carriedEmpty);
             var heldNot = await HoldDatasetAsync(notCarried);
@@ -805,7 +805,26 @@ namespace Jube.Test.Preservation
             (await db.ExhaustiveInstanceCsv.SingleAsync(w => w.Id == heldEmpty)).Deleted.Should().Be(1);
             (await db.ExhaustiveInstanceCsv.SingleAsync(w => w.Id == heldNot)).Deleted.Should().Be(1);
             (await db.ExhaustiveInstanceCsv.SingleAsync(w => w.Id == heldOld)).Deleted.Should().Be(1);
+
+            return;
+
+            async Task<int> HoldDatasetAsync(PreservationTenant tenant)
+            {
+                // ReSharper disable once AccessToDisposedClosure
+                return (await new Jube.Data.Repository.ExhaustiveInstanceDatasetRepository(db, tenant.Id).InsertAsync(
+                    new ExhaustiveInstanceCsv
+                    {
+                        Name = $"{DatabaseFixture.Prefix}Fm{Guid.NewGuid():N}"[..40], ColumnsJson = "[]",
+                        StatusId = 1, RowCount = 1
+                    })).Id;
+            }
         }
+
+        [GeneratedRegex(@"(\w+): (true|false)")]
+        private static partial Regex OptionFlagPattern();
+
+        [GeneratedRegex(@"snapshotSourceId: snapshotSource\.(\w+)")]
+        private static partial Regex SnapshotSourcePattern();
 
         [MessagePackObject]
         public sealed class LegacyWrapper

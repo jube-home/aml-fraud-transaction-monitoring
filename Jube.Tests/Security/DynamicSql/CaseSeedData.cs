@@ -139,7 +139,7 @@ internal sealed class CaseSeedData(DatabaseFixture fx)
             Name = name,
             DataTypeId = dataTypeId,
             XPath = $"$.{name}",
-            ReportTable = archiveKey ? (byte)1 : null,
+            ReportTable = archiveKey ? 1 : null,
             Active = 1,
             Locked = 0,
             Deleted = 0,

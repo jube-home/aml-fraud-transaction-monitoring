@@ -136,7 +136,7 @@ namespace Jube.Test.Preservation
         private static Task<List<ExhaustiveInstanceDatasetUpload>> LiveAsync(DbContext db, int tenantId)
         {
             return db.ExhaustiveInstanceDatasetUpload.Where(w => w.TenantRegistryId == tenantId
-                                                                       && (w.Deleted == 0 || w.Deleted == null))
+                                                                 && (w.Deleted == 0 || w.Deleted == null))
                 .OrderBy(o => o.Id).ToListAsync();
         }
 
@@ -149,7 +149,7 @@ namespace Jube.Test.Preservation
             await using var db = fx.GetDbContext();
 
             var foreign = await InsertUploadAsync(db, other.Id, "Foreign upload",
-                ExhaustiveInstanceDatasetUploadStatus.Pending, [9, 9]);
+                ExhaustiveInstanceDatasetUploadStatus.Pending, [.. "\t\t"u8]);
 
             var wrapper = PreservationHarness.Decrypt(await harness.ExportAsync(source, Options()));
 
@@ -431,7 +431,7 @@ namespace Jube.Test.Preservation
             (await job.RunAsync(restored.Id, "test")).Should().BeFalse();
 
             (await db.ExhaustiveInstanceCsv
-                .CountAsync(w => w.TenantRegistryId == target.Id && (w.Deleted == 0 || w.Deleted == null)))
+                    .CountAsync(w => w.TenantRegistryId == target.Id && (w.Deleted == 0 || w.Deleted == null)))
                 .Should().Be(1);
 
             await db.ExhaustiveInstanceCsvRow.Where(w => w.DatasetId == read.DatasetId).DeleteAsync();
@@ -457,7 +457,7 @@ namespace Jube.Test.Preservation
             (await job.RunAsync(restored.Id, "test")).Should().BeFalse();
 
             (await db.ExhaustiveInstanceCsv
-                .CountAsync(w => w.TenantRegistryId == target.Id && (w.Deleted == 0 || w.Deleted == null)))
+                    .CountAsync(w => w.TenantRegistryId == target.Id && (w.Deleted == 0 || w.Deleted == null)))
                 .Should().Be(1);
         }
 
@@ -514,7 +514,8 @@ namespace Jube.Test.Preservation
 
             await using var db = fx.GetDbContext();
 
-            var pending = await InsertUploadAsync(db, tenant.Id, "Doomed", ExhaustiveInstanceDatasetUploadStatus.Pending,
+            var pending = await InsertUploadAsync(db, tenant.Id, "Doomed",
+                ExhaustiveInstanceDatasetUploadStatus.Pending,
                 [1, 2, 3]);
 
             var repository = new ExhaustiveInstanceDatasetUploadRepository(db);

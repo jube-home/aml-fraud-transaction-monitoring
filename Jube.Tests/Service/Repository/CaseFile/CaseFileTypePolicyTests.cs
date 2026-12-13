@@ -37,27 +37,27 @@ namespace Jube.Test.Service.Repository.CaseFile
 
         public static TheoryData<string, byte[], string> Samples() => new()
         {
-            { "pdf", Encoding.ASCII.GetBytes("%PDF-1.7"), "application/pdf" },
+            { "pdf", [.. "%PDF-1.7"u8], "application/pdf" },
             { "png", Padded(Bytes(0x89, 0x50, 0x4E, 0x47)), "image/png" },
             { "jpeg", Padded(Bytes(0xFF, 0xD8, 0xFF, 0xE0)), "image/jpeg" },
-            { "gif", Encoding.ASCII.GetBytes("GIF89a"), "image/gif" },
-            { "webp", Encoding.ASCII.GetBytes("RIFF....WEBPVP8 "), "image/webp" },
-            { "wav", Encoding.ASCII.GetBytes("RIFF....WAVEfmt "), "audio/wav" },
+            { "gif", [.. "GIF89a"u8], "image/gif" },
+            { "webp", [.. "RIFF....WEBPVP8 "u8], "image/webp" },
+            { "wav", [.. "RIFF....WAVEfmt "u8], "audio/wav" },
             { "zip", Padded(Bytes(0x50, 0x4B, 0x03, 0x04)), "application/zip" },
             { "ole", Padded(Bytes(0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1)), "application/x-ole-storage" },
             { "7z", Padded(Bytes(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C)), "application/x-7z-compressed" },
             { "gzip", Padded(Bytes(0x1F, 0x8B, 0x08)), "application/gzip" },
-            { "rtf", Encoding.ASCII.GetBytes("{\\rtf1\\ansi"), "application/rtf" },
-            { "mp4", Encoding.ASCII.GetBytes("....ftypisom...."), "video/mp4" },
+            { "rtf", [.. "{\\rtf1\\ansi"u8], "application/rtf" },
+            { "mp4", [.. "....ftypisom...."u8], "video/mp4" },
             { "exe", Padded(Bytes(0x4D, 0x5A, 0x90)), "application/x-msdownload" },
             { "elf", Padded(Bytes(0x7F, 0x45, 0x4C, 0x46)), "application/x-elf" },
             { "macho", Padded(Bytes(0xCF, 0xFA, 0xED, 0xFE)), "application/x-mach-binary" },
-            { "script", Encoding.ASCII.GetBytes("#!/bin/sh\necho"), "text/x-script" },
-            { "html", Encoding.UTF8.GetBytes("  <!DOCTYPE HTML><p>x</p>"), "text/html" },
-            { "htmlInText", Encoding.UTF8.GetBytes("notes\n<script>alert(1)</script>"), "text/html" },
-            { "php", Encoding.UTF8.GetBytes("<?php echo 1;"), "text/html" },
-            { "svg", Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?><svg></svg>"), "image/svg+xml" },
-            { "text", Encoding.UTF8.GetBytes("An ordinary note of evidence."), "text/plain" },
+            { "script", [.. "#!/bin/sh\necho"u8], "text/x-script" },
+            { "html", [.. "  <!DOCTYPE HTML><p>x</p>"u8], "text/html" },
+            { "htmlInText", [.. "notes\n<script>alert(1)</script>"u8], "text/html" },
+            { "php", [.. "<?php echo 1;"u8], "text/html" },
+            { "svg", [.. "<?xml version=\"1.0\"?><svg></svg>"u8], "image/svg+xml" },
+            { "text", [.. "An ordinary note of evidence."u8], "text/plain" },
             { "arabicText", Encoding.UTF8.GetBytes("ملاحظة عادية"), "text/plain" },
             { "utf16Text", Bytes(0xFF, 0xFE, 0x41, 0x00, 0x42, 0x00), "text/plain" },
             { "utf16Html", [0xFF, 0xFE, .. Encoding.Unicode.GetBytes("<html>")], "text/html" },
@@ -77,19 +77,20 @@ namespace Jube.Test.Service.Repository.CaseFile
         {
             var policy = CaseFileTypePolicy.FromEnvironment(null);
 
-            foreach (var name in new[] { "a.exe", "a.dll", "a.js", "a.html", "a.htm", "a.svg", "a.sh", "a.bat", "a.php", "a" })
+            foreach (var name in new[]
+                         { "a.exe", "a.dll", "a.js", "a.html", "a.htm", "a.svg", "a.sh", "a.bat", "a.php", "a" })
             {
-                policy.Evaluate(name, Encoding.ASCII.GetBytes("text")).Should()
+                policy.Evaluate(name, [.. "text"u8]).Should()
                     .Be(CaseFileTypeVerdict.ExtensionNotAllowed, name);
             }
 
-            policy.Evaluate("a.pdf", Padded(Bytes(0x4D, 0x5A))).Should().Be(CaseFileTypeVerdict.ContentNotAllowed);
-            policy.Evaluate("a.txt", Encoding.UTF8.GetBytes("<svg/>")).Should().Be(CaseFileTypeVerdict.ContentNotAllowed);
-            policy.Evaluate("a.PDF", Encoding.ASCII.GetBytes("%PDF-1.4")).Should().Be(CaseFileTypeVerdict.Accepted);
+            policy.Evaluate("a.pdf", Padded([.. "MZ"u8])).Should().Be(CaseFileTypeVerdict.ContentNotAllowed);
+            policy.Evaluate("a.txt", [.. "<svg/>"u8]).Should().Be(CaseFileTypeVerdict.ContentNotAllowed);
+            policy.Evaluate("a.PDF", [.. "%PDF-1.4"u8]).Should().Be(CaseFileTypeVerdict.Accepted);
             policy.Evaluate("a.docx", Padded(Bytes(0x50, 0x4B, 0x03, 0x04))).Should().Be(CaseFileTypeVerdict.Accepted);
             policy.Evaluate("a.msg", Padded(Bytes(0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1)))
                 .Should().Be(CaseFileTypeVerdict.Accepted);
-            policy.Evaluate("a.eml", Encoding.ASCII.GetBytes("From: a@b.example\r\n")).Should()
+            policy.Evaluate("a.eml", [.. "From: a@b.example\r\n"u8]).Should()
                 .Be(CaseFileTypeVerdict.Accepted);
         }
 
@@ -111,11 +112,12 @@ namespace Jube.Test.Service.Repository.CaseFile
             var custom = CaseFileTypePolicy.FromEnvironment(TestDynamicEnvironment.Create(
                 new Dictionary<string, string>
                 {
-                    [CaseFileTypePolicy.ExtensionsSetting] = ".abc; XYZ", [CaseFileTypePolicy.ContentTypesSetting] = "text/plain"
+                    [CaseFileTypePolicy.ExtensionsSetting] = ".abc; XYZ",
+                    [CaseFileTypePolicy.ContentTypesSetting] = "text/plain"
                 }));
 
-            custom.Evaluate("a.xyz", Encoding.ASCII.GetBytes("t")).Should().Be(CaseFileTypeVerdict.Accepted);
-            custom.Evaluate("a.pdf", Encoding.ASCII.GetBytes("t")).Should().Be(CaseFileTypeVerdict.ExtensionNotAllowed);
+            custom.Evaluate("a.xyz", [.. "t"u8]).Should().Be(CaseFileTypeVerdict.Accepted);
+            custom.Evaluate("a.pdf", [.. "t"u8]).Should().Be(CaseFileTypeVerdict.ExtensionNotAllowed);
 
             var open = CaseFileTypePolicy.FromEnvironment(TestDynamicEnvironment.Create(
                 new Dictionary<string, string>
@@ -123,7 +125,7 @@ namespace Jube.Test.Service.Repository.CaseFile
                     [CaseFileTypePolicy.ExtensionsSetting] = "*", [CaseFileTypePolicy.ContentTypesSetting] = "*"
                 }));
 
-            open.Evaluate("a.exe", Padded(Bytes(0x4D, 0x5A))).Should().Be(CaseFileTypeVerdict.Accepted);
+            open.Evaluate("a.exe", Padded([.. "MZ"u8])).Should().Be(CaseFileTypeVerdict.Accepted);
         }
     }
 }

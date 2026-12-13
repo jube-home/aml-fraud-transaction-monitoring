@@ -38,10 +38,12 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static Task<CaseWorkflowFormValidatorService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
+        private static Task<CaseWorkflowFormValidatorService> BuildServiceAsync(DbContext dbContext, string? userName,
+            ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return CaseWorkflowFormValidatorService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), TestDynamicEnvironment.Create(), auditLog ?? TestLog.NoOp);
+            return CaseWorkflowFormValidatorService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), TestDynamicEnvironment.Create(), auditLog ?? TestLog.NoOp);
         }
 
         [Theory]
@@ -99,7 +101,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
             var bus = new RecordingServiceChangeBus();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, auditLog: auditLog, bus: bus);
 
-            await service.GetAsync(default);
+            await service.GetAsync(CancellationToken.None);
 
             auditLog.Entries.Should().ContainSingle();
             auditLog.Entries[0].Message.Should().Contain("op=List");

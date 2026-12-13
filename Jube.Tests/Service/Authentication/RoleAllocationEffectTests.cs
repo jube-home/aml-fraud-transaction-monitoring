@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -63,7 +62,7 @@ public sealed class RoleAllocationEffectTests(DatabaseFixture fx) : Authenticati
         {
             var roleId = await db.InsertWithInt32IdentityAsync(role);
 
-            foreach (var spec in specs.Length == 0 ? new[] { Users } : specs)
+            foreach (var spec in specs.Length == 0 ? [Users] : specs)
             {
                 var grant = new RoleRegistryPermission
                 {
@@ -101,7 +100,7 @@ public sealed class RoleAllocationEffectTests(DatabaseFixture fx) : Authenticati
         var user = await UserWithGrantsAsync("Baseline");
         var resolved = await ResolveAsync(user);
 
-        resolved.Permissions.Should().BeEquivalentTo(new[] { Users });
+        resolved.Permissions.Should().BeEquivalentTo([Users]);
         resolved.ActiveUser.Should().BeTrue();
         resolved.Landlord.Should().BeFalse();
     }
@@ -137,7 +136,7 @@ public sealed class RoleAllocationEffectTests(DatabaseFixture fx) : Authenticati
     public async Task DeactivatingTheRoleRevokesImmediatelyAndReactivatingRestoresAsync()
     {
         var user = await UserWithGrantsAsync("Toggle");
-        (await ResolveAsync(user)).Permissions.Should().BeEquivalentTo(new[] { Users });
+        (await ResolveAsync(user)).Permissions.Should().BeEquivalentTo([Users]);
 
         await SetRoleAsync("Toggle", role => role.Active = 0);
         var revoked = await ResolveAsync(user);
@@ -145,7 +144,7 @@ public sealed class RoleAllocationEffectTests(DatabaseFixture fx) : Authenticati
         revoked.ActiveUser.Should().BeFalse();
 
         await SetRoleAsync("Toggle", role => role.Active = 1);
-        (await ResolveAsync(user)).Permissions.Should().BeEquivalentTo(new[] { Users });
+        (await ResolveAsync(user)).Permissions.Should().BeEquivalentTo([Users]);
     }
 
     [Fact]
@@ -153,7 +152,7 @@ public sealed class RoleAllocationEffectTests(DatabaseFixture fx) : Authenticati
     {
         var user = await UserWithGrantsAsync("Locked", role => role.Locked = 1, grant => grant.Locked = 1);
 
-        (await ResolveAsync(user)).Permissions.Should().BeEquivalentTo(new[] { Users });
+        (await ResolveAsync(user)).Permissions.Should().BeEquivalentTo([Users]);
     }
 
     [Fact]
@@ -162,7 +161,7 @@ public sealed class RoleAllocationEffectTests(DatabaseFixture fx) : Authenticati
         var first = await UserWithGrantsAsync("First", null, null, Users);
         var second = await UserWithGrantsAsync("Second", null, null, Roles);
 
-        (await ResolveAsync(first)).Permissions.Should().BeEquivalentTo(new[] { Users });
-        (await ResolveAsync(second)).Permissions.Should().BeEquivalentTo(new[] { Roles });
+        (await ResolveAsync(first)).Permissions.Should().BeEquivalentTo([Users]);
+        (await ResolveAsync(second)).Permissions.Should().BeEquivalentTo([Roles]);
     }
 }

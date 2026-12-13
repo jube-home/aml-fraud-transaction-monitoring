@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -59,7 +60,8 @@ namespace Jube.Test.Service.Query.ModelGovernance
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.ArchiveTag.Where(w => tagged.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ArchiveTag.Where(w => tagged.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.ExecuteAsync("DELETE FROM \"Archive\" WHERE \"EntryKeyValue\" = 'ZzActivity'");
             await dbContext.ExecuteAsync(
                 "DELETE FROM \"EntityAnalysisModelResponseElevationRange\" WHERE \"EntityAnalysisModelId\" = ANY(@m)",
@@ -133,7 +135,8 @@ namespace Jube.Test.Service.Query.ModelGovernance
             DateTime? review = null, int tier = 2) =>
             new()
             {
-                KindId = 1, ModelGuid = guid, OwnerUser = owner ?? User, IntendedPurpose = "Score card payments for fraud.",
+                KindId = 1, ModelGuid = guid, OwnerUser = owner ?? User,
+                IntendedPurpose = "Score card payments for fraud.",
                 RiskTierId = tier, HumanOversight = "Analysts review every alert.", NextReviewDate = review
             };
 
@@ -165,9 +168,21 @@ namespace Jube.Test.Service.Query.ModelGovernance
                      {
                          Statement(guid, ""), Statement(guid, new string('o', 201)), Statement(guid, tier: 0),
                          Statement(guid, tier: 4),
-                         new ModelGovernanceRecordDto { KindId = 1, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "", RiskTierId = 1, HumanOversight = "h" },
-                         new ModelGovernanceRecordDto { KindId = 1, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "p", RiskTierId = 1, HumanOversight = new string('h', 2001) },
-                         new ModelGovernanceRecordDto { KindId = 9, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "p", RiskTierId = 1, HumanOversight = "h" }
+                         new ModelGovernanceRecordDto
+                         {
+                             KindId = 1, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "", RiskTierId = 1,
+                             HumanOversight = "h"
+                         },
+                         new ModelGovernanceRecordDto
+                         {
+                             KindId = 1, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "p", RiskTierId = 1,
+                             HumanOversight = new string('h', 2001)
+                         },
+                         new ModelGovernanceRecordDto
+                         {
+                             KindId = 9, ModelGuid = guid, OwnerUser = "o", IntendedPurpose = "p", RiskTierId = 1,
+                             HumanOversight = "h"
+                         }
                      })
             {
                 await FluentActions.Awaiting(() => service.SetAsync(bad)).Should().ThrowAsync<DtoValidationException>();
@@ -188,7 +203,8 @@ namespace Jube.Test.Service.Query.ModelGovernance
 
             await FluentActions.Awaiting(() => without.InventoryAsync()).Should().ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(() => without.GetAsync(1, guid)).Should().ThrowAsync<ForbiddenException>();
-            await FluentActions.Awaiting(() => without.SetAsync(Statement(guid))).Should().ThrowAsync<ForbiddenException>();
+            await FluentActions.Awaiting(() => without.SetAsync(Statement(guid))).Should()
+                .ThrowAsync<ForbiddenException>();
 
             var other = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await FluentActions.Awaiting(() => other.GetAsync(1, guid)).Should().ThrowAsync<NotFoundException>();
@@ -219,7 +235,7 @@ namespace Jube.Test.Service.Query.ModelGovernance
             rows[current].OwnerUser.Should().Be(User);
         }
 
-        private async Task<Guid> TransactionAsync(DbContext dbContext, int model, DateTime when, string json = "{}",
+        private async Task TransactionAsync(DbContext dbContext, int model, DateTime when, string json = "{}",
             bool hold = false, bool decline = false, params string[] tags)
         {
             var guid = Guid.NewGuid();
@@ -241,8 +257,6 @@ namespace Jube.Test.Service.Query.ModelGovernance
             }
 
             tagged.Add(guid);
-
-            return guid;
         }
 
         private const string Fired = "{\"activation\":{\"ZzVelocity\":{\"visible\":true}}}";
@@ -267,17 +281,18 @@ namespace Jube.Test.Service.Query.ModelGovernance
             analysis.Days.Should().Be(90);
             analysis.Tags.Should().Equal("ZzFraud", "ZzVerified");
 
-            var all = analysis.Rows.Single(r => r.SourceId == 0 && r.Month == "");
+            var all = analysis.Rows.Single(r => r is { SourceId: 0, Month: "" });
             (all.Transactions, all.Held, all.Declined, all.Untagged).Should().Be((5, 1, 1, 2));
             all.TagCounts.Should().Equal(2, 2);
 
-            var rule = analysis.Rows.Single(r => r.SourceId == 5 && r.Name == "ZzVelocity" && r.Month == "");
+            var rule = analysis.Rows.Single(r => r is { SourceId: 5, Name: "ZzVelocity", Month: "" });
             (rule.Transactions, rule.Observed, rule.Fired, rule.Held, rule.Declined, rule.Untagged)
                 .Should().Be((5, 5, 4, 1, 1, 2));
             rule.TagCounts.Should().Equal(2, 1);
 
             var month = analysis.Rows.Single(r =>
-                r.SourceId == 5 && r.Name == "ZzVelocity" && r.Month == recent.ToString("yyyy-MM"));
+                r is { SourceId: 5, Name: "ZzVelocity" } &&
+                r.Month == recent.ToString("yyyy-MM", CultureInfo.InvariantCulture));
             month.Fired.Should().BeGreaterThanOrEqualTo(3);
 
             (await (await BuildAsync(dbContext, User)).SignalAnalysisAsync(guid, 5000)).Days.Should().Be(366);
@@ -292,12 +307,15 @@ namespace Jube.Test.Service.Query.ModelGovernance
             await TransactionAsync(dbContext, id, DateTime.UtcNow.AddDays(-1), Fired, true);
 
             await FluentActions.Awaiting(async () =>
+                    // ReSharper disable once AccessToDisposedClosure
                     await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).SignalAnalysisAsync(guid, 90))
                 .Should().ThrowAsync<ForbiddenException>();
             await FluentActions.Awaiting(async () =>
+                    // ReSharper disable once AccessToDisposedClosure
                     await (await BuildAsync(dbContext, fx.Seed.UserTenantB)).SignalAnalysisAsync(guid, 90))
                 .Should().ThrowAsync<NotFoundException>();
             await FluentActions.Awaiting(async () =>
+                    // ReSharper disable once AccessToDisposedClosure
                     await (await BuildAsync(dbContext, User)).SignalAnalysisAsync(Guid.NewGuid(), 90))
                 .Should().ThrowAsync<NotFoundException>();
         }
@@ -336,6 +354,7 @@ namespace Jube.Test.Service.Query.ModelGovernance
             owners.Should().Contain([User, holder]).And.NotContain([inactive, deleted, unpermitted, foreign]);
             owners.Should().BeInAscendingOrder(StringComparer.OrdinalIgnoreCase);
             await FluentActions.Awaiting(async () =>
+                    // ReSharper disable once AccessToDisposedClosure
                     await (await BuildAsync(dbContext, fx.Seed.UserWithoutPermission)).ListOwnersAsync())
                 .Should().ThrowAsync<ForbiddenException>();
         }

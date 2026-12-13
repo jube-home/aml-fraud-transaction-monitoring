@@ -30,7 +30,7 @@ namespace Jube.Service.Repository.DefaultProvision
                 .ConfigureAwait(false);
             var carried = new HashSet<int>(grants.Select(s => s.PermissionSpecificationId));
 
-            if (!templates.Any(a => a.EveryPermission == 1))
+            if (templates.All(a => a.EveryPermission != 1))
             {
                 return [.. carried.Order()];
             }
@@ -39,8 +39,8 @@ namespace Jube.Service.Repository.DefaultProvision
                 .ConfigureAwait(false);
 
             foreach (var specification in catalogue.Where(w => !RetiredPermissionIds.Contains(w.Id)
-                                                             && !w.Name.StartsWith("Deleted - ",
-                                                                 StringComparison.Ordinal)))
+                                                               && !w.Name.StartsWith("Deleted - ",
+                                                                   StringComparison.Ordinal)))
             {
                 carried.Add(specification.Id);
             }

@@ -79,9 +79,6 @@ public sealed class AuthenticationRsaMfaLockoutTests(DatabaseFixture fx) : Authe
         await using var db = Fx.GetDbContext();
         var service = await ServiceAsync(db);
 
-        AuthenticationRequestDto Request(string code) =>
-            new() { UserName = user.Name, Password = user.Password, Mfa = code };
-
         for (var i = 0; i < 5; i++)
         {
             (await service.ByUserNamePasswordAsync(Request("00000000"), Context())).Kind
@@ -95,6 +92,11 @@ public sealed class AuthenticationRsaMfaLockoutTests(DatabaseFixture fx) : Authe
 
         Cookies.Issued.Should().BeEmpty();
         AllLogText().Should().NotContain("12345678").And.NotContain("00000000");
+
+        return;
+
+        AuthenticationRequestDto Request(string code) =>
+            new() { UserName = user.Name, Password = user.Password, Mfa = code };
     }
 
     [Fact]

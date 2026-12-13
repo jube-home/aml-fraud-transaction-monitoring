@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using log4net;
 
 namespace Jube.Test.Audit.Ingestion.Support
@@ -30,7 +30,7 @@ namespace Jube.Test.Audit.Ingestion.Support
         public static (ILog Log, ThrowingOnMessageLog Recorder) Create(string fragment)
         {
             var log = Create<ILog, ThrowingOnMessageLog>();
-            var recorder = (ThrowingOnMessageLog)(object)log;
+            var recorder = Unsafe.As<ThrowingOnMessageLog>(log);
             recorder.fragment = fragment;
 
             return (log, recorder);

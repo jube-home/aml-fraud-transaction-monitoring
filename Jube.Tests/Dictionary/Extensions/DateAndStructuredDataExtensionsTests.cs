@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using FluentAssertions;
 using Jube.Dictionary.Extensions;
 using Xunit;
@@ -27,7 +28,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2000-02-29", "2026-02-28", 25)]
         public void AgeAsOfCountsCompletedYears(string born, string asOf, int expected)
         {
-            DateTime.Parse(born).AgeAsOf(DateTime.Parse(asOf)).Should().Be(expected);
+            DateTime.Parse(born, CultureInfo.InvariantCulture)
+                .AgeAsOf(DateTime.Parse(asOf, CultureInfo.InvariantCulture)).Should().Be(expected);
         }
 
         [Fact]
@@ -57,7 +59,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2026-03-15", "2025-01-15", -14)]
         public void WholeMonthsBetweenCountsCompletedMonths(string from, string to, int expected)
         {
-            DateTime.Parse(from).WholeMonthsBetween(DateTime.Parse(to)).Should().Be(expected);
+            DateTime.Parse(from, CultureInfo.InvariantCulture)
+                .WholeMonthsBetween(DateTime.Parse(to, CultureInfo.InvariantCulture)).Should().Be(expected);
         }
 
         [Fact]
@@ -75,7 +78,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("2026-09-23", 0, "2026-09-23")]
         public void AddBusinessDaysSkipsWeekends(string start, int days, string expected)
         {
-            DateTime.Parse(start).AddBusinessDays(days).Should().Be(DateTime.Parse(expected));
+            DateTime.Parse(start, CultureInfo.InvariantCulture).AddBusinessDays(days).Should()
+                .Be(DateTime.Parse(expected, CultureInfo.InvariantCulture));
         }
 
         [Fact]

@@ -26,8 +26,14 @@ using Xunit;
 namespace Jube.Test.UploadScan
 {
     [Trait("Category", "Unit")]
-    public sealed class IcapUploadScannerTests
+    public sealed partial class IcapUploadScannerTests
     {
+        [GeneratedRegex(@"req-hdr=0, res-hdr=(\d+), res-body=(\d+)")]
+        private static partial Regex ResponseOffsets();
+
+        [GeneratedRegex(@"req-hdr=0, req-body=(\d+)")]
+        private static partial Regex RequestOffsets();
+
         private static async Task<UploadScanVerdict> ScanAsync(FakeIcapServer server, byte[] content,
             string method = "RESPMOD", string? headerName = null, string? headerValue = null)
         {
@@ -58,9 +64,10 @@ namespace Jube.Test.UploadScan
         [InlineData("X-Violations-Found: 1", null)]
         public async Task AnInfectionHeaderIsInfectedWithTheSignatureAsync(string header, string? signature)
         {
+            var response = $"ICAP/1.0 200 OK\r\n{header}\r\nEncapsulated: null-body=0\r\n\r\n";
             await using var server = new FakeIcapServer
             {
-                Response = $"ICAP/1.0 200 OK\r\n{header}\r\nEncapsulated: null-body=0\r\n\r\n"
+                Response = response
             };
 
             var verdict = await ScanAsync(server, [1]);
@@ -78,7 +85,8 @@ namespace Jube.Test.UploadScan
         [InlineData("HTTP/1.1 204 No Content", UploadScanOutcome.ScannerError)]
         public async Task OnlyNoModificationIsCleanAsync(string statusLine, UploadScanOutcome expected)
         {
-            await using var server = new FakeIcapServer { Response = statusLine + "\r\n\r\n" };
+            var response = statusLine + "\r\n\r\n";
+            await using var server = new FakeIcapServer { Response = response };
 
             (await ScanAsync(server, [1])).Outcome.Should().Be(expected);
         }
@@ -100,7 +108,7 @@ namespace Jube.Test.UploadScan
 
             if (method == "RESPMOD")
             {
-                var offsets = Regex.Match(server.Head, @"req-hdr=0, res-hdr=(\d+), res-body=(\d+)");
+                var offsets = ResponseOffsets().Match(server.Head);
                 encapsulated.Should().StartWith("GET /upload.pdf HTTP/1.1\r\n");
                 encapsulated.IndexOf("HTTP/1.1 200 OK", StringComparison.Ordinal).Should()
                     .Be(int.Parse(offsets.Groups[1].Value));
@@ -109,7 +117,7 @@ namespace Jube.Test.UploadScan
             }
             else
             {
-                var offsets = Regex.Match(server.Head, @"req-hdr=0, req-body=(\d+)");
+                var offsets = RequestOffsets().Match(server.Head);
                 encapsulated.Should().StartWith("POST /upload.pdf HTTP/1.1\r\n");
                 encapsulated.IndexOf("44\r\n", StringComparison.Ordinal).Should()
                     .Be(int.Parse(offsets.Groups[1].Value));
@@ -138,9 +146,10 @@ namespace Jube.Test.UploadScan
         [Fact]
         public async Task ResponseHeadersBeyondTheCapAreNotCleanAsync()
         {
+            var response = "ICAP/1.0 204 No Content\r\nX-Padding: " + new string('a', 100_000) + "\r\n\r\n";
             await using var server = new FakeIcapServer
             {
-                Response = "ICAP/1.0 204 No Content\r\nX-Padding: " + new string('a', 100_000) + "\r\n\r\n"
+                Response = response
             };
 
             (await ScanAsync(server, [1])).Outcome.Should().Be(UploadScanOutcome.ScannerError);

@@ -15,32 +15,50 @@ using System.Text.RegularExpressions;
 
 namespace Jube.Service.Query.CaseNarrative
 {
-    public static class CaseNarrativeText
+    public static partial class CaseNarrativeText
     {
         public const int TargetWords = 350;
         public const double DefaultSlippage = 0.2;
 
-        private static readonly Regex rule = new(@"^\s*([-*_]\s*){3,}\s*$", RegexOptions.CultureInvariant | RegexOptions.Multiline);
-        private static readonly Regex heading = new(@"^\s{0,3}#{1,6}\s+", RegexOptions.CultureInvariant | RegexOptions.Multiline);
-        private static readonly Regex emphasis = new(@"(\*\*|__)(.+?)\1", RegexOptions.CultureInvariant);
-        private static readonly Regex blanks = new(@"\n{3,}", RegexOptions.CultureInvariant);
+        [GeneratedRegex(@"^\s*([-*_]\s*){3,}\s*$",
+            RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+        private static partial Regex Rule();
 
-        private static readonly Regex bullet = new(@"^\s*([-*•]|\d+[.)])\s+", RegexOptions.CultureInvariant | RegexOptions.Multiline);
+        [GeneratedRegex(@"^\s{0,3}#{1,6}\s+",
+            RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+        private static partial Regex Heading();
+
+        [GeneratedRegex(@"(\*\*|__)(.+?)\1",
+            RegexOptions.CultureInvariant)]
+        private static partial Regex Emphasis();
+
+        [GeneratedRegex(@"\n{3,}",
+            RegexOptions.CultureInvariant)]
+        private static partial Regex Blanks();
+
+        [GeneratedRegex(@"^\s*([-*•]|\d+[.)])\s+",
+            RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+        private static partial Regex Bullet();
 
         private const string SpeakerVerb =
             "am|have|will|would|could|cannot|found|used|think|believe|see|saw|need|want|looked|checked|reviewed|ran|asked|noticed|recommend|suggest|assume|don't|didn't|haven't|can't|couldn't|won't|wouldn't|should|also|then";
 
-        private static readonly Regex aside = new(
-            @"^\s*(here'?s|here is|below is|sure\b|certainly|of course|i(?:['\u2019]\p{L}+|\s+(?:" + SpeakerVerb + @")\b)|let me|note:|worth flagging|next step|one practical|a practical next|the analyst came back|the analyst returned|the specialist (?:agent|found|returned|reported|came back))",
-            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        [GeneratedRegex(
+            @"^\s*(here'?s|here is|below is|sure\b|certainly|of course|i(?:['\u2019]\p{L}+|\s+(?:" + SpeakerVerb +
+            @")\b)|let me|note:|worth flagging|next step|one practical|a practical next|the analyst came back|the analyst returned|the specialist (?:agent|found|returned|reported|came back))",
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+        private static partial Regex Aside();
 
-        private static readonly Regex firstPerson = new(
-            @"\bI['\u2019](?:m|ve|ll|d)\b|\bI\s+(?:" + SpeakerVerb + @")\b|(?<![\p{L}'\u2019-])(?:me|my|myself|we|our)\b|(?:^|(?<=[.!?:]\s+))(?:Me|My|Myself|We|Our)\b",
-            RegexOptions.CultureInvariant | RegexOptions.Multiline);
+        [GeneratedRegex(
+            @"\bI['\u2019](?:m|ve|ll|d)\b|\bI\s+(?:" + SpeakerVerb +
+            @")\b|(?<![\p{L}'\u2019-])(?:me|my|myself|we|our)\b|(?:^|(?<=[.!?:]\s+))(?:Me|My|Myself|We|Our)\b",
+            RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+        private static partial Regex FirstPerson();
 
-        private static readonly Regex machinery = new(
+        [GeneratedRegex(
             @"\b(case analyst|tool call|tool result|as an AI|the tools? (returned|reported|gave|found|showed|did not|could not)|tools? (returned|reported|gave)|specialist agent|the specialist (found|returned|reported|said|gave|came back|replied))\b",
-            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+        private static partial Regex Machinery();
 
         public static string Clean(string? text)
         {
@@ -51,11 +69,11 @@ namespace Jube.Service.Query.CaseNarrative
 
             var cleaned = text.Replace("\r\n", "\n").Replace('\r', '\n');
 
-            cleaned = rule.Replace(cleaned, string.Empty);
-            cleaned = heading.Replace(cleaned, string.Empty);
-            cleaned = emphasis.Replace(cleaned, "$2");
+            cleaned = Rule().Replace(cleaned, string.Empty);
+            cleaned = Heading().Replace(cleaned, string.Empty);
+            cleaned = Emphasis().Replace(cleaned, "$2");
             cleaned = string.Join('\n', cleaned.Split('\n').Select(line => line.TrimEnd()));
-            cleaned = blanks.Replace(cleaned, "\n\n");
+            cleaned = Blanks().Replace(cleaned, "\n\n");
 
             return cleaned.Trim();
         }
@@ -90,19 +108,21 @@ namespace Jube.Service.Query.CaseNarrative
                 problems.Add("it contained a code block");
             }
 
-            if (bullet.IsMatch(text))
+            if (Bullet().IsMatch(text))
             {
                 problems.Add("it used bullet points or numbered lists");
             }
 
-            if (firstPerson.IsMatch(text) || machinery.IsMatch(text))
+            if (FirstPerson().IsMatch(text) || Machinery().IsMatch(text))
             {
-                problems.Add("it spoke in the first person or described the tools or the analyst agent instead of describing the case");
+                problems.Add(
+                    "it spoke in the first person or described the tools or the analyst agent instead of describing the case");
             }
 
-            if (aside.IsMatch(text))
+            if (Aside().IsMatch(text))
             {
-                problems.Add("it contained a greeting, a comment on the work or a note to the reader instead of only the narrative");
+                problems.Add(
+                    "it contained a greeting, a comment on the work or a note to the reader instead of only the narrative");
             }
 
             return problems;

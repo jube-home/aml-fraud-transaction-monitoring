@@ -87,9 +87,9 @@ namespace Accord.Fuzzy
         /// <param name="end">Right limit of the valid variable range.</param>
         public LinguisticVariable(string name, float start, float end)
         {
-            this.Name = name;
-            this.Start = start;
-            this.End = end;
+            Name = name;
+            Start = start;
+            End = end;
 
             // instance of the labels list - usually a linguistic variable has no more than 10 labels
             labels = new Dictionary<string, FuzzySet>(10);

@@ -35,7 +35,7 @@ namespace Jube.Test.AskJooby
                 values["AskJoobyValidationThinkingDialect"] = other;
             }
 
-            return AskJoobySettingsSnapshot.FromEnvironment(key => values.GetValueOrDefault(key));
+            return AskJoobySettingsSnapshot.FromEnvironment(values.GetValueOrDefault);
         }
 
         [Theory]

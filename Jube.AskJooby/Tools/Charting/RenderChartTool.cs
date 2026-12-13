@@ -128,7 +128,7 @@ namespace Jube.AskJooby.Tools.Charting
             var fileId = await exportClient.ExportAsync(svg, safeName, "image/svg+xml");
             exportSink.Record(fileId, safeName);
 
-            var drawn = chartType.Trim().ToLowerInvariant() == "histogram"
+            var drawn = string.Equals(chartType.Trim(), "histogram", StringComparison.OrdinalIgnoreCase)
                 ? $"Drew a histogram of {table.Rows.Count} value(s) of {string.Join(", ", columns)}."
                 : $"Drew a {chartType.Trim().ToLowerInvariant()} chart of {table.Rows.Count} row(s) from "
                   + $"\"{categoryColumn}\" against {string.Join(", ", columns)}.";
@@ -140,7 +140,7 @@ namespace Jube.AskJooby.Tools.Charting
                          + "words; do not try to reproduce it.";
         }
 
-        private static IReadOnlyDictionary<string, IReadOnlyList<string>>? ParseRoles(string? roles)
+        private static Dictionary<string, IReadOnlyList<string>>? ParseRoles(string? roles)
         {
             if (string.IsNullOrWhiteSpace(roles))
             {

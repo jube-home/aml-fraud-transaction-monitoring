@@ -25,11 +25,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var warnings = new List<EvaluationWarning>();
 
-            double[] Raw(double[] scores)
-            {
-                return Clamp(scoresAreProbabilities ? scores : scores.Select(ModelMath.Sigmoid));
-            }
-
             var methods = new List<CalibrationMethodRow>
             {
                 Row(scoresAreProbabilities ? "Uncalibrated" : "UncalibratedSigmoid", Raw(testScores), testLabels)
@@ -76,7 +71,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var best = methods.Where(m => m.Method != "ConstantBaseRate" && m.LogLoss.HasValue)
                 .OrderBy(m => m.LogLoss!.Value).Select(m => m.Method).FirstOrDefault() ?? "Uncalibrated";
 
-            return (methods.ToArray(), best, warnings);
+            return ([.. methods], best, warnings);
+
+            double[] Raw(double[] scores)
+            {
+                return Clamp(scoresAreProbabilities ? scores : scores.Select(ModelMath.Sigmoid));
+            }
         }
 
         private static Isotonic FitIsotonic(double[] scores, int[] labels)
@@ -113,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         private static double[] Clamp(IEnumerable<double> values)
         {
-            return values.Select(v => Math.Min(1d - 1e-9, Math.Max(1e-9, v))).ToArray();
+            return [.. values.Select(v => Math.Min(1d - 1e-9, Math.Max(1e-9, v)))];
         }
 
         private static CalibrationMethodRow Row(string method, double[] probabilities, int[] labels)

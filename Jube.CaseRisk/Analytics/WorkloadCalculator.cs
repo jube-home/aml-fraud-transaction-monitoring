@@ -21,8 +21,6 @@ namespace Jube.CaseRisk.Analytics
 
         public static WorkloadReport Compute(IReadOnlyCollection<CaseFact> facts, string user)
         {
-            static double Minutes(CaseFact f) => Math.Max(0, (f.ClosedDate!.Value - f.CreatedDate).TotalMinutes);
-
             var closed = facts.Where(f => f is { Closed: true, ClosedDate: not null }
                                           && !string.IsNullOrEmpty(f.ClosedUser)).ToList();
             var mine = closed.Where(f => f.ClosedUser == user).ToList();
@@ -39,6 +37,8 @@ namespace Jube.CaseRisk.Analytics
 
             return new WorkloadReport(person, new TeamWorkload(perPerson.Count, DistributionStats.Of(perPerson).P50,
                 DistributionStats.Of(closed.Select(Minutes)).P50));
+
+            static double Minutes(CaseFact f) => Math.Max(0, (f.ClosedDate!.Value - f.CreatedDate).TotalMinutes);
         }
     }
 }

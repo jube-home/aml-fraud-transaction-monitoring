@@ -80,7 +80,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             var counts = classLabels.GroupBy(l => l).ToDictionary(g => g.Key, g => g.Count());
 
-            if (counts.Count < 3 || counts.Count > ModelEvaluationLimits.MaximumClasses)
+            if (counts.Count is < 3 or > ModelEvaluationLimits.MaximumClasses)
             {
                 throw new ArgumentException(
                     $"Give between 3 and {ModelEvaluationLimits.MaximumClasses} distinct classes; use the binary evaluation tools for two classes.",

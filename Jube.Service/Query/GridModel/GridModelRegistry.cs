@@ -124,16 +124,18 @@ namespace Jube.Service.Query.GridModel
 
                 var range = property.GetCustomAttribute<GridTimeRangeAttribute>();
 
-                if (range != null)
+                if (range == null)
                 {
-                    if (clientType != "datetime")
-                    {
-                        failures.Add($"{area}: {property.Name} carries a time range but is not a date");
-                    }
-
-                    timeField = field;
-                    window = range.DefaultWindowMinutes;
+                    continue;
                 }
+
+                if (clientType != "datetime")
+                {
+                    failures.Add($"{area}: {property.Name} carries a time range but is not a date");
+                }
+
+                timeField = field;
+                window = range.DefaultWindowMinutes;
             }
 
             foreach (var declared in type.GetCustomAttributes<GridFilterAttribute>())
@@ -153,7 +155,8 @@ namespace Jube.Service.Query.GridModel
 
                     if (split <= 0 || split == choice.Length - 1 || !long.TryParse(choice[..split], out var value))
                     {
-                        failures.Add($"{area}: filter {declared.Param} choice '{choice}' is not of the form number=Label");
+                        failures.Add(
+                            $"{area}: filter {declared.Param} choice '{choice}' is not of the form number=Label");
 
                         continue;
                     }
@@ -184,7 +187,8 @@ namespace Jube.Service.Query.GridModel
                 if (columns.All(column => column.Field != numerator) ||
                     columns.All(column => column.Field != denominator))
                 {
-                    failures.Add($"{area}: ratio {ratio.Name} names {ratio.Numerator} or {ratio.Denominator}, which is not a column");
+                    failures.Add(
+                        $"{area}: ratio {ratio.Name} names {ratio.Numerator} or {ratio.Denominator}, which is not a column");
 
                     continue;
                 }
@@ -230,7 +234,10 @@ namespace Jube.Service.Query.GridModel
                     ? null
                     : new GridFilterDto { Param = search.Param, Label = search.Label ?? "Search", Kind = "text" },
                 Filters = filters,
-                Columns = [.. columns.OrderBy(column => column.Order).ThenBy(column => column.Field, StringComparer.Ordinal)]
+                Columns =
+                [
+                    .. columns.OrderBy(column => column.Order).ThenBy(column => column.Field, StringComparer.Ordinal)
+                ]
             };
         }
 

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,17 +49,19 @@ namespace Jube.Test.Charting.Datasource
             "<img src='/images/card.png' alt='card'/>\n" +
             "<br/>Merchant [@Payload.MerchantId@] amount [@Payload.Amount@]";
 
-        private static IReadOnlyDictionary<string, object?> Roots(params (string Name, object Value)[] payload)
+        private static Dictionary<string, object?> Roots(params (string Name, object Value)[] payload)
         {
             return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
-                ["Payload"] = payload.ToDictionary(p => p.Name, object? (p) => p.Value, StringComparer.OrdinalIgnoreCase)
+                ["Payload"] =
+                    payload.ToDictionary(p => p.Name, object? (p) => p.Value, StringComparer.OrdinalIgnoreCase)
             };
         }
 
         private static string Display(string html, IReadOnlyDictionary<string, object?> roots)
         {
-            return DatasourceTemplate.RenderForm(VersionOneTemplateReader.Effective(html, VersionOneTemplateReader.VersionOne),
+            return DatasourceTemplate.RenderForm(
+                VersionOneTemplateReader.Effective(html, VersionOneTemplateReader.VersionOne),
                 roots, new Dictionary<string, string?>(), true).Html;
         }
 
@@ -191,7 +192,7 @@ namespace Jube.Test.Charting.Datasource
             rewritten.IsValid.Should().BeTrue();
 
             var current = new ValidationResult();
-            guard.Append(current, ClientForm, null, ClientForm, null);
+            guard.Append(current, ClientForm, null, ClientForm);
             current.Errors.Should().ContainSingle(e => e.ErrorCode == "TemplateInvalid");
         }
     }

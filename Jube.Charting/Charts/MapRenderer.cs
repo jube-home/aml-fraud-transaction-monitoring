@@ -51,20 +51,8 @@ namespace Jube.Charting.Charts
             var offsetX = plot.Left + (plot.Width - (maxX - minX) * scale) / 2 - minX * scale;
             var offsetY = plot.Top + (plot.Height - (maxY - minY) * scale) / 2 - minY * scale;
 
-            (double X, double Y) ToPlot(double lon, double lat)
-            {
-                var p = WorldMap.Project(lon, lat);
-
-                return (p.X * scale + offsetX, p.Y * scale + offsetY);
-            }
-
             var bins = Palette.Light.Sequential.Count;
             var (lo, hi) = m.Domain;
-
-            int Bin(double v)
-            {
-                return Math.Clamp((int)Math.Floor((v - lo) / (hi - lo) * bins), 0, bins - 1);
-            }
 
             foreach (var country in m.Countries)
             {
@@ -98,6 +86,18 @@ namespace Jube.Charting.Charts
             }
 
             return canvas.End();
+
+            (double X, double Y) ToPlot(double lon, double lat)
+            {
+                var p = WorldMap.Project(lon, lat);
+
+                return (p.X * scale + offsetX, p.Y * scale + offsetY);
+            }
+
+            int Bin(double v)
+            {
+                return Math.Clamp((int)Math.Floor((v - lo) / (hi - lo) * bins), 0, bins - 1);
+            }
         }
 
         private static void DrawCountryLabels(ChartCanvas canvas, MapModel m,
@@ -116,7 +116,8 @@ namespace Jube.Charting.Charts
             }
         }
 
-        private static void DrawPoints(ChartCanvas canvas, MapModel m, Func<double, double, (double X, double Y)> toPlot)
+        private static void DrawPoints(ChartCanvas canvas, MapModel m,
+            Func<double, double, (double X, double Y)> toPlot)
         {
             if (m.Points.Count == 0)
             {

@@ -24,13 +24,13 @@ namespace Jube.Test.Graph
         public void MapsExternalIdsToDenseIndicesInFirstSeenOrder()
         {
             var graph = CompressedGraphBuilder.FromEdges(
-                [(500L, 7L, 1f, (byte)1), (7L, 42L, 2f, (byte)2), (42L, 500L, 3f, (byte)1)], false);
+                [(500L, 7L, 1f, 1), (7L, 42L, 2f, 2), (42L, 500L, 3f, 1)], false);
 
             graph.NodeIds.Should().Equal(500L, 7L, 42L);
             graph.Offsets.Should().Equal(0, 1, 2, 3);
             graph.Neighbours.Should().Equal(1, 2, 0);
             graph.Weights.Should().Equal(1f, 2f, 3f);
-            graph.Kinds.Should().Equal((byte)1, (byte)2, (byte)1);
+            graph.Kinds.Should().Equal(1, 2, 1);
             graph.IndexOf(42L).Should().Be(2);
             graph.TryGetIndex(99L, out _).Should().BeFalse();
         }
@@ -39,7 +39,7 @@ namespace Jube.Test.Graph
         public void UndirectedAddsBothDirectionsAndMergesParallelEdges()
         {
             var graph = CompressedGraphBuilder.FromEdges(
-                [(1L, 2L, 1f, (byte)0), (1L, 2L, 2f, (byte)0), (2L, 2L, 5f, (byte)0)], true);
+                [(1L, 2L, 1f, 0), (1L, 2L, 2f, 0), (2L, 2L, 5f, 0)], true);
 
             graph.NodeCount.Should().Be(2);
             graph.Degree(0).Should().Be(1);
@@ -52,7 +52,7 @@ namespace Jube.Test.Graph
         public void EgonetFromSeedRecordsDepth()
         {
             var graph = CompressedGraphBuilder.FromEdges(
-                [(1L, 2L, 1f, (byte)0), (2L, 3L, 1f, (byte)0), (9L, 9L, 1f, (byte)0)], true);
+                [(1L, 2L, 1f, 0), (2L, 3L, 1f, 0), (9L, 9L, 1f, 0)], true);
 
             var egonet = Egonet.FromSeed(graph, 0);
 

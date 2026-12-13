@@ -66,6 +66,7 @@ namespace Jube.Test.UploadScan
             using var content = new MemoryStream([1, 2, 3]);
 
             await FluentActions.Awaiting(() => SanctionFileScan.EnsureDownloadCleanAsync(
+                    // ReSharper disable once AccessToDisposedClosure
                     new DelegateUploadScanGate((_, _) => UploadScanOutcome.Unavailable), content,
                     CancellationToken.None))
                 .Should().ThrowAsync<UploadScanRefusedException>();

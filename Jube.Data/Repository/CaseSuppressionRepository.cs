@@ -71,11 +71,11 @@ namespace Jube.Data.Repository
         public Task<List<CaseSuppression>> GetAwaitingAsync(int limit, DateTime pendingCutoff,
             CancellationToken token = default)
         {
-            var pending = (int)CaseSuppressionState.Pending;
+            const int pending = (int)CaseSuppressionState.Pending;
             var now = DateTime.UtcNow;
 
             return Visible().Where(w => w.StateId == pending && w.ExpiryDate > now
-                                                              && (w.UpdatedDate ?? w.CreatedDate) > pendingCutoff)
+                                                             && (w.UpdatedDate ?? w.CreatedDate) > pendingCutoff)
                 .OrderBy(o => o.CreatedDate).ThenBy(o => o.Id)
                 .Take(limit).ToListAsync(token);
         }
@@ -123,7 +123,7 @@ namespace Jube.Data.Repository
 
         public Task LockAsync(int id, CancellationToken token = default)
         {
-            return DataContextExtensions.ExecuteAsync(dbContext, "SELECT pg_advisory_xact_lock(hashtext(@key))",
+            return dbContext.ExecuteAsync("SELECT pg_advisory_xact_lock(hashtext(@key))",
                 token, new DataParameter("key", "CaseSuppression:" + id));
         }
 

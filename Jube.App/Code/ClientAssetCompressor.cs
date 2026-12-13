@@ -26,14 +26,12 @@ using Microsoft.Extensions.FileProviders;
 
 namespace Jube.App.Code
 {
-    public sealed class ClientAssetCompressor(IWebHostEnvironment webHostEnvironment, ILog log, bool enabled)
+    public sealed partial class ClientAssetCompressor(IWebHostEnvironment webHostEnvironment, ILog log, bool enabled)
     {
         public const string Brotli = "br";
         public const string Gzip = "gzip";
 
         private const int MinimumLength = 1024;
-
-        private static readonly Regex safePath = new("^[A-Za-z0-9._/-]+$", RegexOptions.Compiled);
 
         private static readonly HashSet<string> extensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -67,7 +65,7 @@ namespace Jube.App.Code
             {
                 if (!path.StartsWith("assets/", StringComparison.Ordinal)
                     || unserved.Contains(path, StringComparer.OrdinalIgnoreCase)
-                    || !safePath.IsMatch(path)
+                    || !SafePath().IsMatch(path)
                     || !extensions.Contains(Path.GetExtension(path))
                     || file.Length < MinimumLength)
                 {
@@ -104,7 +102,8 @@ namespace Jube.App.Code
 
         private static ClientAssetVariant Build(byte[] bytes, string encoding, DateTimeOffset modified)
         {
-            var tag = "\"" + Convert.ToHexString(SHA256.HashData(bytes))[..16].ToLowerInvariant() + "-" + encoding + "\"";
+            var tag = "\"" + Convert.ToHexString(SHA256.HashData(bytes))[..16].ToLowerInvariant() + "-" + encoding +
+                      "\"";
 
             return new ClientAssetVariant(bytes, tag, modified);
         }
@@ -122,6 +121,9 @@ namespace Jube.App.Code
 
             return output.ToArray();
         }
+
+        [GeneratedRegex("^[A-Za-z0-9._/-]+$")]
+        private static partial Regex SafePath();
 
         private static IEnumerable<(string Path, IFileInfo File)> Enumerate(IFileProvider provider, string directory)
         {

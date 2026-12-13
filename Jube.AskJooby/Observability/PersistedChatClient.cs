@@ -28,7 +28,7 @@ namespace Jube.AskJooby.Observability
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            var sent = messages as IList<ChatMessage> ?? messages.ToList();
+            var sent = messages as IList<ChatMessage> ?? [.. messages];
             var prefixHash = recordPromptPrefixHash ? PromptPrefix.Hash(sent) : null;
 
             var startedAt = DateTimeOffset.UtcNow;
@@ -56,7 +56,7 @@ namespace Jube.AskJooby.Observability
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            var sent = messages as IList<ChatMessage> ?? messages.ToList();
+            var sent = messages as IList<ChatMessage> ?? [.. messages];
             var prefixHash = recordPromptPrefixHash ? PromptPrefix.Hash(sent) : null;
 
             var startedAt = DateTimeOffset.UtcNow;
@@ -78,12 +78,14 @@ namespace Jube.AskJooby.Observability
 
                 foreach (var content in update.Contents)
                 {
-                    if (content is UsageContent usageContent)
+                    if (content is not UsageContent usageContent)
                     {
-                        usage = usageContent.Details;
-
-                        usageRaw = update.RawRepresentation;
+                        continue;
                     }
+
+                    usage = usageContent.Details;
+
+                    usageRaw = update.RawRepresentation;
                 }
 
                 yield return update;

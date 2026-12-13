@@ -46,47 +46,52 @@ namespace Jube.Charting.Diagrams.Models
 
         public double Membership(double x)
         {
-            var p = Parameters;
-
             switch (Shape)
             {
                 case FuzzyShape.Triangular:
-                    return x <= p[0] || x >= p[2] ? Math.Abs(x - p[1]) < 0.0001 ? 1 : 0 :
-                        x < p[1] ? (x - p[0]) / (p[1] - p[0]) :
-                        Math.Abs(x - p[1]) < 0.0001 ? 1 : (p[2] - x) / (p[2] - p[1]);
+                    return x <= Parameters[0] || x >= Parameters[2] ? Math.Abs(x - Parameters[1]) < 0.0001 ? 1 : 0 :
+                        x < Parameters[1] ? (x - Parameters[0]) / (Parameters[1] - Parameters[0]) :
+                        Math.Abs(x - Parameters[1]) < 0.0001 ? 1 :
+                        (Parameters[2] - x) / (Parameters[2] - Parameters[1]);
                 case FuzzyShape.Trapezoidal:
-                    if (x < p[0] || x > p[3])
+                    if (x < Parameters[0] || x > Parameters[3])
                     {
                         return 0;
                     }
 
-                    if (x >= p[1] && x <= p[2])
+                    if (x >= Parameters[1] && x <= Parameters[2])
                     {
                         return 1;
                     }
 
-                    return x < p[1] ? (x - p[0]) / (p[1] - p[0]) : (p[3] - x) / (p[3] - p[2]);
+                    return x < Parameters[1]
+                        ? (x - Parameters[0]) / (Parameters[1] - Parameters[0])
+                        : (Parameters[3] - x) / (Parameters[3] - Parameters[2]);
                 case FuzzyShape.Gaussian:
-                    return Math.Exp(-0.5 * (x - p[0]) * (x - p[0]) / (p[1] * p[1]));
+                    return Math.Exp(-0.5 * (x - Parameters[0]) * (x - Parameters[0]) / (Parameters[1] * Parameters[1]));
                 case FuzzyShape.Sigmoid:
-                    return 1 / (1 + Math.Exp(-p[1] * (x - p[0])));
+                    return 1 / (1 + Math.Exp(-Parameters[1] * (x - Parameters[0])));
                 case FuzzyShape.Points:
-                    if (x < p[0] || x > p[^2])
+                    if (x < Parameters[0] || x > Parameters[^2])
                     {
                         return 0;
                     }
 
-                    for (var i = 2; i < p.Count; i += 2)
+                    for (var i = 2; i < Parameters.Count; i += 2)
                     {
-                        if (x <= p[i])
+                        if (!(x <= Parameters[i]))
                         {
-                            var t = Math.Abs(p[i] - p[i - 2]) < 0.0001 ? 1 : (x - p[i - 2]) / (p[i] - p[i - 2]);
-
-                            return p[i - 1] + t * (p[i + 1] - p[i - 1]);
+                            continue;
                         }
+
+                        var t = Math.Abs(Parameters[i] - Parameters[i - 2]) < 0.0001
+                            ? 1
+                            : (x - Parameters[i - 2]) / (Parameters[i] - Parameters[i - 2]);
+
+                        return Parameters[i - 1] + t * (Parameters[i + 1] - Parameters[i - 1]);
                     }
 
-                    return p[^1];
+                    return Parameters[^1];
                 default:
                     throw new DiagramNotSupportedException("the membership shape " + Shape + " is unknown.");
             }
@@ -115,12 +120,51 @@ namespace Jube.Charting.Diagrams.Models
 
         internal void Validate()
         {
-            var p = Parameters;
-
-            if (p.Any(v => !double.IsFinite(v)))
+            if (Parameters.Any(v => !double.IsFinite(v)))
             {
                 throw new ChartSpecificationException("Membership function parameters must be finite.");
             }
+
+            switch (Shape)
+            {
+                case FuzzyShape.Triangular:
+                    Ok(
+                        Parameters.Count == 3 && Parameters[0] <= Parameters[1] && Parameters[1] <= Parameters[2] &&
+                        Parameters[0] < Parameters[2],
+                        "a triangle needs a <= b <= c and a < c.");
+
+                    break;
+                case FuzzyShape.Trapezoidal:
+                    Ok(
+                        Parameters.Count == 4 && Parameters[0] <= Parameters[1] && Parameters[1] <= Parameters[2] &&
+                        Parameters[2] <= Parameters[3] && Parameters[0] < Parameters[3],
+                        "a trapezoid needs a <= b <= c <= d and a < d.");
+
+                    break;
+                case FuzzyShape.Gaussian:
+                    Ok(Parameters is [_, > 0], "a Gaussian needs a mean and a positive sigma.");
+                    break;
+                case FuzzyShape.Sigmoid:
+                    Ok(Parameters.Count == 2 && Parameters[1] != 0, "a sigmoid needs a centre and a non-zero slope.");
+                    break;
+                case FuzzyShape.Points:
+                    Ok(Parameters.Count >= 4 && Parameters.Count % 2 == 0,
+                        "a point set needs at least two x and membership pairs.");
+
+                    for (var i = 0; i < Parameters.Count; i += 2)
+                    {
+                        Ok(
+                            Parameters[i + 1] >= 0 && Parameters[i + 1] <= 1 &&
+                            (i == 0 || Parameters[i] > Parameters[i - 2]),
+                            "points need increasing x and membership within 0 and 1.");
+                    }
+
+                    break;
+                default:
+                    throw new DiagramNotSupportedException("the membership shape " + Shape + " is unknown.");
+            }
+
+            return;
 
             void Ok(bool condition, string message)
             {
@@ -128,38 +172,6 @@ namespace Jube.Charting.Diagrams.Models
                 {
                     throw new ChartSpecificationException(Label + ": " + message);
                 }
-            }
-
-            switch (Shape)
-            {
-                case FuzzyShape.Triangular:
-                    Ok(p.Count == 3 && p[0] <= p[1] && p[1] <= p[2] && p[0] < p[2],
-                        "a triangle needs a <= b <= c and a < c.");
-
-                    break;
-                case FuzzyShape.Trapezoidal:
-                    Ok(p.Count == 4 && p[0] <= p[1] && p[1] <= p[2] && p[2] <= p[3] && p[0] < p[3],
-                        "a trapezoid needs a <= b <= c <= d and a < d.");
-
-                    break;
-                case FuzzyShape.Gaussian:
-                    Ok(p is [_, > 0], "a Gaussian needs a mean and a positive sigma.");
-                    break;
-                case FuzzyShape.Sigmoid:
-                    Ok(p.Count == 2 && p[1] != 0, "a sigmoid needs a centre and a non-zero slope.");
-                    break;
-                case FuzzyShape.Points:
-                    Ok(p.Count >= 4 && p.Count % 2 == 0, "a point set needs at least two x and membership pairs.");
-
-                    for (var i = 0; i < p.Count; i += 2)
-                    {
-                        Ok(p[i + 1] >= 0 && p[i + 1] <= 1 && (i == 0 || p[i] > p[i - 2]),
-                            "points need increasing x and membership within 0 and 1.");
-                    }
-
-                    break;
-                default:
-                    throw new DiagramNotSupportedException("the membership shape " + Shape + " is unknown.");
             }
         }
     }

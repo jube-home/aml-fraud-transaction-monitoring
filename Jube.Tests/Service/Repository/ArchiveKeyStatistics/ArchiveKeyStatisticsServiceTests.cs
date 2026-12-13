@@ -72,7 +72,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             };
         }
 
-        private static GetArchiveKeyReindexListQueryDto Field(ArchiveKeyReindexStatus status, DateTime? requested = null)
+        private static GetArchiveKeyReindexListQueryDto Field(ArchiveKeyReindexStatus status,
+            DateTime? requested = null)
         {
             return new GetArchiveKeyReindexListQueryDto
             {
@@ -85,9 +86,10 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             };
         }
 
-        private static List<string> CodesOf(IEnumerable<Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyFindingDto> findings)
+        private static List<string> CodesOf(
+            IEnumerable<Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyFindingDto> findings)
         {
-            return findings.Select(s => s.Code).ToList();
+            return [.. findings.Select(s => s.Code)];
         }
 
         [Fact]
@@ -95,7 +97,9 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(dbContext, null))).Should().ThrowAsync<NotAuthenticatedException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(dbContext, fx.Seed.UserNoTenant)))
                 .Should().ThrowAsync<NotAuthenticatedException>();
         }
@@ -123,7 +127,9 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             using var source = new CancellationTokenSource();
             await source.CancelAsync();
 
-            await ((Func<Task>)(() => service.GetAsync(source.Token))).Should().ThrowAsync<OperationCanceledException>();
+            // ReSharper disable once AccessToDisposedClosure
+            await ((Func<Task>)(() => service.GetAsync(source.Token))).Should()
+                .ThrowAsync<OperationCanceledException>();
         }
 
         [Fact]
@@ -151,7 +157,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             statistics.ReadDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(5));
             statistics.ArchiveKeyTable.Should().NotBeNull();
             statistics.ArchiveKeyTable!.TableName.Should().Be("ArchiveKey");
-            statistics.ArchiveKeyTable.TotalSizeBytes.Should().BeGreaterThanOrEqualTo(statistics.ArchiveKeyTable.TableSizeBytes);
+            statistics.ArchiveKeyTable.TotalSizeBytes.Should()
+                .BeGreaterThanOrEqualTo(statistics.ArchiveKeyTable.TableSizeBytes);
             statistics.ArchiveTable.Should().NotBeNull();
             statistics.Indexes.Should().NotBeEmpty();
 
@@ -190,7 +197,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             var statistics = await (await ServiceAsync(dbContext, fx.Seed.LandlordUser)).GetAsync();
 
             var failed = statistics.Findings.Single(s => s.Code == ArchiveKeyFindingCodes.FieldsFailed);
-            var waiting = statistics.Findings.Single(s => s.Code == ArchiveKeyFindingCodes.FieldsAwaitingSynchronisation);
+            var waiting =
+                statistics.Findings.Single(s => s.Code == ArchiveKeyFindingCodes.FieldsAwaitingSynchronisation);
 
             failed.Message.Should().Contain("failed");
             waiting.Message.Should().Contain("60");
@@ -250,14 +258,14 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
 
             var findings = service.Findings(
-            [
-                Table(modifications: 900_000, live: 1_000_000, analysed: DateTime.UtcNow.AddDays(-30)),
-                Table("Archive", live: 500_000, dead: 400_000)
-            ],
-            [
-                Index(ArchiveKeyStatisticsService.UniqueIndexName, unique: true),
-                Index("IX_ArchiveKey_Key_KeyValueDate", scans: 0)
-            ], [], DateTime.UtcNow);
+                [
+                    Table(modifications: 900_000, live: 1_000_000, analysed: DateTime.UtcNow.AddDays(-30)),
+                    Table("Archive", live: 500_000, dead: 400_000)
+                ],
+                [
+                    Index(ArchiveKeyStatisticsService.UniqueIndexName, unique: true),
+                    Index("IX_ArchiveKey_Key_KeyValueDate", scans: 0)
+                ], [], DateTime.UtcNow);
 
             var codes = CodesOf(findings);
 
@@ -290,7 +298,8 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
 
         [Theory]
         [InlineData("IX_ArchiveKey_Key_KeyValueFloat", null, ArchiveKeyFindingSeverity.Information)]
-        [InlineData("IX_ArchiveKey_Key_KeyValueDate_Partial", "(\"Deleted\" = 0)", ArchiveKeyFindingSeverity.Information)]
+        [InlineData("IX_ArchiveKey_Key_KeyValueDate_Partial", "(\"Deleted\" = 0)",
+            ArchiveKeyFindingSeverity.Information)]
         [InlineData(ArchiveKeyStatisticsService.ForeignKeyIndexName, null, ArchiveKeyFindingSeverity.Information)]
         [InlineData("IX_Custom", null, ArchiveKeyFindingSeverity.Advisory)]
         public async Task AnIndexNeverScannedIsGradedByWhetherThePlatformKeepsItAsync(string name, string? predicate,

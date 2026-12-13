@@ -78,7 +78,7 @@ namespace Jube.Test.Audit.Features.Small
         [Fact]
         public void ALengthRunningPastTheBufferStopsTheScanWithoutThrowing()
         {
-            byte[] data = "\n\tabc"u8.ToArray();
+            var data = "\n\tabc"u8.ToArray();
 
             ProtobufStringScanner.ExtractStrings(data).Should().BeEmpty();
         }

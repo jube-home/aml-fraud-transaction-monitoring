@@ -274,7 +274,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 : double.NaN;
 
             return new MedoidClusteringResult(data.Length, clusters, labels, medoidRows,
-                medoidRows.Select(r => r >= 0 ? data[r] : Array.Empty<double>()).ToArray(),
+                [.. medoidRows.Select(r => r >= 0 ? data[r] : [])],
                 ClusterMath.Profiles(data, mapped, count, centroids), total, silhouette, model.Iterations,
                 model.Iterations < maximumIterations);
         }
@@ -414,7 +414,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var profiles = ClusterMath.Profiles(data, mapped, count, centroids);
 
             return new MeanShiftClusteringResult(data.Length, count, mapped, learned.Modes, profiles,
-                profiles.Select(p => p.Size).ToArray(), bandwidth);
+                [.. profiles.Select(p => p.Size)], bandwidth);
         }
 
         [AdvancedAnalyticsTool("RunGaussianMixtureClustering")]
@@ -464,8 +464,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                 fit.Clusters.Decide(data),
                 fit.Clusters.Proportions,
                 fit.Clusters.Means,
-                fit.Clusters.Covariance.Select(ToJagged).ToArray(),
-                returnResponsibilities ? responsibilities : Array.Empty<double[]>(),
+                [.. fit.Clusters.Covariance.Select(ToJagged)],
+                returnResponsibilities ? responsibilities : [],
                 fit.LogLikelihood,
                 fit.ParameterCount,
                 2.0 * fit.ParameterCount - 2.0 * fit.LogLikelihood,
@@ -526,7 +526,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
                     fit.Iterations < maximumIterations));
             }
 
-            return new GaussianMixtureSelectionResult(data.Length, table.ToArray(),
+            return new GaussianMixtureSelectionResult(data.Length, [.. table],
                 table.OrderBy(r => r.Bic).First().Components, table.OrderBy(r => r.Aic).First().Components);
         }
 
@@ -582,19 +582,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             var mixture = fit.Clusters.ToMixtureDistribution();
 
-            var referenceScores = referenceData.Select(r => mixture.LogProbabilityDensityFunction(r)).OrderBy(v => v)
-                .ToArray();
+            var referenceScores = referenceData.Select(mixture.LogProbabilityDensityFunction).OrderBy(v => v).ToArray();
 
             var position = Math.Min(referenceScores.Length - 1,
                 (int)Math.Floor(contamination * referenceScores.Length));
 
             var threshold = referenceScores[position];
-            var scores = rows.Select(r => mixture.LogProbabilityDensityFunction(r)).ToArray();
+            var scores = rows.Select(mixture.LogProbabilityDensityFunction).ToArray();
             var flags = scores.Select(s => s < threshold).ToArray();
 
             return new MixtureAnomalyResult(rows.Length, components, scores, fit.Clusters.Decide(rows), threshold,
                 flags,
-                Enumerable.Range(0, flags.Length).Where(i => flags[i]).ToArray());
+                [.. Enumerable.Range(0, flags.Length).Where(i => flags[i])]);
         }
 
         [AdvancedAnalyticsTool("SelectKMeansPlusPlusSeeds")]
@@ -622,7 +621,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var rows = model.Clusters.Centroids
                 .Select(centroid => Array.FindIndex(prepared, row => row.SequenceEqual(centroid))).ToArray();
 
-            return new ClusterSeedResult(data.Length, rows, rows.Select(r => data[r]).ToArray());
+            return new ClusterSeedResult(data.Length, rows, [.. rows.Select(r => data[r])]);
         }
 
         private static void Validate(double[][] data, int clusters, int maximumIterations, double tolerance,

@@ -27,12 +27,7 @@ namespace Jube.Service.Process
 
         public static ProcessStartFormDeclaration? Of(string versionKey, string? xml)
         {
-            if (string.IsNullOrWhiteSpace(xml))
-            {
-                return null;
-            }
-
-            return cache.GetOrAdd(versionKey, _ => Parse(xml));
+            return string.IsNullOrWhiteSpace(xml) ? null : cache.GetOrAdd(versionKey, _ => Parse(xml));
         }
 
         public static ProcessStartFormDeclaration? Parse(string xml)

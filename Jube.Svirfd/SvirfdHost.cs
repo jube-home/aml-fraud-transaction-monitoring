@@ -230,7 +230,7 @@ namespace Jube.Svirfd
 
             if (client!.Mode != SvirfdMode.Remote)
             {
-                return client.Lookup(parsed);
+                return await client.LookupAsync(parsed, token).ConfigureAwait(false);
             }
 
             if (!remoteAllowed || !SvirfdAddressScope.IsPubliclyRoutable(parsed))

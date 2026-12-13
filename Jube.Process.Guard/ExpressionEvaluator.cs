@@ -22,6 +22,7 @@ namespace Jube.Process.Guard
     {
         public static object? Evaluate(ExpressionNode node, IReadOnlyDictionary<string, object?> variables)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (node.Kind)
             {
                 case ExpressionNodeKind.Or:

@@ -21,15 +21,12 @@ namespace Jube.Analytics
             CalibrationInput mode = CalibrationInput.RawScore, double epsilon = 1e-6, int maxIterations = 200,
             double tolerance = 1e-10, CancellationToken cancellationToken = default)
         {
-            if (epsilon <= 0 || epsilon >= 0.5)
+            if (epsilon is <= 0 or >= 0.5)
             {
                 throw new ArgumentOutOfRangeException(nameof(epsilon), "The epsilon must be between 0 and 0.5.");
             }
 
-            if (maxIterations < 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(maxIterations));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(maxIterations, 1);
 
             var (rawScores, y, w) = Numerics.CleanPairs(scores, labels, weights);
 
@@ -101,19 +98,6 @@ namespace Jube.Analytics
                 t[i] = y[i] == 1 ? high : low;
             }
 
-            double Objective(double a, double b)
-            {
-                var sum = 0d;
-
-                for (var i = 0; i < z.Length; i++)
-                {
-                    var eta = a * z[i] + b;
-                    sum += w[i] * (Numerics.Softplus(eta) - t[i] * eta);
-                }
-
-                return sum;
-            }
-
             var slope = 0d;
             var intercept = Math.Log((weightPositive + 1d) / (weightNegative + 1d));
             var current = Objective(slope, intercept);
@@ -172,6 +156,20 @@ namespace Jube.Analytics
             }
 
             return new Calibrator(slope / scale, intercept - slope * mean / scale, mode, epsilon);
+
+            double Objective(double a, double b)
+            {
+                var sum = 0d;
+
+                // ReSharper disable once LoopCanBeConvertedToQuery
+                for (var i = 0; i < z.Length; i++)
+                {
+                    var eta = a * z[i] + b;
+                    sum += w[i] * (Numerics.Softplus(eta) - t[i] * eta);
+                }
+
+                return sum;
+            }
         }
     }
 }

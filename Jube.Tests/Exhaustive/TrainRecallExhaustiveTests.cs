@@ -50,9 +50,10 @@ namespace Jube.Test.Exhaustive
 
         private static Context NewContext(params (int ModelId, ExhaustiveSearchInstance[] Instances)[] models)
         {
-            var context = new Context();
-            context.Services.Log = TestLog.NoOp;
-            context.Services.RespMessageQueueConnection = TestRespMessageQueues.Connection;
+            var context = new Context
+            {
+                Services = { Log = TestLog.NoOp, RespMessageQueueConnection = TestRespMessageQueues.Connection }
+            };
             context.Tasks.EntityAnalysisModelManager = new EntityAnalysisModelManager(context);
 
             foreach (var (modelId, instances) in models)

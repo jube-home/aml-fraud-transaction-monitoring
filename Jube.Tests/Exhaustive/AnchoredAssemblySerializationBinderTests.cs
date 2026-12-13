@@ -52,13 +52,16 @@ namespace Jube.Test.Exhaustive
 
         private static string Describe(Exception error)
         {
-            return error.InnerException == null ? error.Message : error.Message + " <- " + Describe(error.InnerException);
+            return error.InnerException == null
+                ? error.Message
+                : error.Message + " <- " + Describe(error.InnerException);
         }
 
         [Theory]
         [InlineData("System.Diagnostics.Process, System.Diagnostics.Process")]
         [InlineData("System.IO.FileInfo, System.Private.CoreLib")]
-        [InlineData("System.Collections.Generic.List`1[[System.Diagnostics.Process, System.Diagnostics.Process]], System.Private.CoreLib")]
+        [InlineData(
+            "System.Collections.Generic.List`1[[System.Diagnostics.Process, System.Diagnostics.Process]], System.Private.CoreLib")]
         public void WellKnownGadgetTypesAreRefusedByTheBinder(string typeName)
         {
             var binder = new AnchoredAssemblySerializationBinder(typeof(ActivationNetwork));
@@ -74,8 +77,9 @@ namespace Jube.Test.Exhaustive
         {
             var binder = new AnchoredAssemblySerializationBinder(typeof(ActivationNetwork));
 
-            binder.BindToType(typeof(SigmoidFunction).Assembly.GetName().Name, typeof(SigmoidFunction).FullName)
-                .Should().Be(typeof(SigmoidFunction));
+            binder.BindToType(typeof(SigmoidFunction).Assembly.GetName().Name ?? string.Empty,
+                    typeof(SigmoidFunction).FullName ?? string.Empty)
+                .Should().Be<SigmoidFunction>();
         }
 
         [Fact]
@@ -83,11 +87,11 @@ namespace Jube.Test.Exhaustive
         {
             var binder = new AnchoredAssemblySerializationBinder();
 
-            binder.BindToType("System.Private.CoreLib", "System.String").Should().Be(typeof(string));
-            binder.BindToType("System.Private.CoreLib", "System.Double[]").Should().Be(typeof(double[]));
+            binder.BindToType("System.Private.CoreLib", "System.String").Should().Be<string>();
+            binder.BindToType("System.Private.CoreLib", "System.Double[]").Should().Be<double[]>();
 
-            Action act = () => binder.BindToType(typeof(SigmoidFunction).Assembly.GetName().Name,
-                typeof(SigmoidFunction).FullName);
+            Action act = () => binder.BindToType(typeof(SigmoidFunction).Assembly.GetName().Name ?? string.Empty,
+                typeof(SigmoidFunction).FullName ?? string.Empty);
 
             act.Should().Throw<JsonSerializationException>();
         }

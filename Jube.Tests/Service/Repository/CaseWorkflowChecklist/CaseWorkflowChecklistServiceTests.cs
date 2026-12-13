@@ -133,6 +133,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklist
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => BuildServiceAsync(dbContext, null);
 
             (await act.Should().ThrowAsync<NotAuthenticatedException>()).Which.Code.Should().Be("NotAuthenticated");

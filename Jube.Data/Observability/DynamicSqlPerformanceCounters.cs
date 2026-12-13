@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -24,7 +23,9 @@ namespace Jube.Data.Observability
     public static class DynamicSqlPerformanceCounters
     {
         private static readonly ILog log = LogManager.GetLogger(typeof(DynamicSqlPerformanceCounters));
-        private static readonly ConcurrentDictionary<string, DynamicSqlAccumulator> consumers = new(StringComparer.Ordinal);
+
+        private static readonly ConcurrentDictionary<string, DynamicSqlAccumulator> consumers =
+            new(StringComparer.Ordinal);
 
         public static void Record(string consumer, DynamicSqlOutcome outcome, long milliseconds, long rows,
             bool rowLimitHit)
@@ -47,6 +48,9 @@ namespace Jube.Data.Observability
                         break;
                     case DynamicSqlOutcome.Cancelled:
                         Interlocked.Increment(ref accumulator.Cancellations);
+                        break;
+                    case DynamicSqlOutcome.Succeeded:
+                    default:
                         break;
                 }
 

@@ -97,6 +97,7 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var version = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == tenant))
                 .Select(s => s.Id).FirstAsync();
@@ -174,7 +175,8 @@ namespace Jube.Test.Process
             var byService = await Executor().ExecuteAsync(Context("jube.tool.ProcessHookList", tenant, user),
                 CancellationToken.None);
 
-            byService.Code.Should().Be(ProcessErrorCodes.NotPermitted, "the service refuses even where the identity check is bypassed");
+            byService.Code.Should().Be(ProcessErrorCodes.NotPermitted,
+                "the service refuses even where the identity check is bypassed");
         }
 
         [Fact]
@@ -199,7 +201,7 @@ namespace Jube.Test.Process
             await DeclareAsync(tenant, "caseId");
 
             var outcome = await Executor().ExecuteAsync(Context("jube.tool.CaseChecklistCheck", tenant, user, null,
-                new Dictionary<string, ProcessVariable> { ["caseId"] = ProcessVariable.Text("not-a-number") }),
+                    new Dictionary<string, ProcessVariable> { ["caseId"] = ProcessVariable.Text("not-a-number") }),
                 CancellationToken.None);
 
             outcome.Kind.Should().Be(StepOutcomeKind.BpmnError);
@@ -217,11 +219,11 @@ namespace Jube.Test.Process
             await DeclareAsync(tenant, "to");
 
             var outcome = await Executor(email).ExecuteAsync(Context("jube.tool.NotifyEmail", tenant, user, null,
-                new Dictionary<string, ProcessVariable>
-                {
-                    ["to"] = ProcessVariable.Text("a@example.invalid"),
-                    ["body"] = ProcessVariable.Text("an undeclared variable")
-                }),
+                    new Dictionary<string, ProcessVariable>
+                    {
+                        ["to"] = ProcessVariable.Text("a@example.invalid"),
+                        ["body"] = ProcessVariable.Text("an undeclared variable")
+                    }),
                 CancellationToken.None);
 
             outcome.Kind.Should().Be(StepOutcomeKind.Completed);
@@ -232,9 +234,9 @@ namespace Jube.Test.Process
         [Fact]
         public async Task AMessageToAnotherProcessNeedsTheStartPermissionAndNamesTheMessageAsync()
         {
-            var engine = new RecordingProcessEngine();
+            var recordingEngine = new RecordingProcessEngine();
 
-            ProcessServiceRegistry.Register(engine, new ProcessTenantMapper(), new ProcessDefinitionGuard());
+            ProcessServiceRegistry.Register(recordingEngine, new ProcessTenantMapper(), new ProcessDefinitionGuard());
 
             var tenant = await TenantAsync();
             var (user, _) = await SeedUserAsync(tenant, null, 82);
@@ -252,7 +254,7 @@ namespace Jube.Test.Process
                 CancellationToken.None);
 
             denied.Code.Should().Be(ProcessErrorCodes.NotPermitted);
-            engine.Correlations.Should().BeEmpty();
+            recordingEngine.Correlations.Should().BeEmpty();
 
             var sent = await Executor().ExecuteAsync(
                 Context("jube.tool.ProcessMessageCorrelate", tenant, user, p => p == 82, variables),
@@ -260,7 +262,7 @@ namespace Jube.Test.Process
 
             sent.Kind.Should().Be(StepOutcomeKind.Completed);
             sent.Variables["received"].Should().Be(true);
-            engine.Correlations.Should().ContainSingle().Which.Should().Be(("information-received", "case-9"));
+            recordingEngine.Correlations.Should().ContainSingle().Which.Should().Be(("information-received", "case-9"));
 
             var nameless = await Executor().ExecuteAsync(
                 Context("jube.tool.ProcessMessageCorrelate", tenant, user, p => p == 82), CancellationToken.None);
@@ -271,9 +273,9 @@ namespace Jube.Test.Process
         [Fact]
         public async Task AnUndeclaredProcessVariableOfTheSameNameAsAParameterIsIgnoredAsync()
         {
-            var engine = new RecordingProcessEngine();
+            var recordingEngine = new RecordingProcessEngine();
 
-            ProcessServiceRegistry.Register(engine, new ProcessTenantMapper(), new ProcessDefinitionGuard());
+            ProcessServiceRegistry.Register(recordingEngine, new ProcessTenantMapper(), new ProcessDefinitionGuard());
 
             var tenant = await TenantAsync();
             var (user, _) = await SeedUserAsync(tenant, null, 82);
@@ -291,7 +293,7 @@ namespace Jube.Test.Process
                 CancellationToken.None);
 
             outcome.Code.Should().Be(ProcessErrorCodes.StepRefused, "messageName was never declared as an input");
-            engine.Correlations.Should().BeEmpty();
+            recordingEngine.Correlations.Should().BeEmpty();
         }
 
         [Fact]
@@ -301,7 +303,7 @@ namespace Jube.Test.Process
             var (user, _) = await SeedUserAsync(tenant, null, 85);
 
             var outcome = await Executor().ExecuteAsync(Context("jube.tool.CaseChecklistCheck", tenant, user, null,
-                new Dictionary<string, ProcessVariable> { ["caseId"] = ProcessVariable.Text("not-a-number") }),
+                    new Dictionary<string, ProcessVariable> { ["caseId"] = ProcessVariable.Text("not-a-number") }),
                 CancellationToken.None);
 
             outcome.Kind.Should().Be(StepOutcomeKind.BpmnError);
@@ -311,12 +313,12 @@ namespace Jube.Test.Process
         [Fact]
         public void OnlyTheInputParametersOfTheNamedActivityAreDeclared()
         {
-            var xml = "<p xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\">"
-                      + "<serviceTask id=\"a\"><extensionElements><camunda:inputOutput>"
-                      + "<camunda:inputParameter name=\"one\">1</camunda:inputParameter>"
-                      + "<camunda:outputParameter name=\"two\">2</camunda:outputParameter>"
-                      + "</camunda:inputOutput></extensionElements></serviceTask>"
-                      + "<serviceTask id=\"b\"/></p>";
+            const string xml = "<p xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\">"
+                               + "<serviceTask id=\"a\"><extensionElements><camunda:inputOutput>"
+                               + "<camunda:inputParameter name=\"one\">1</camunda:inputParameter>"
+                               + "<camunda:outputParameter name=\"two\">2</camunda:outputParameter>"
+                               + "</camunda:inputOutput></extensionElements></serviceTask>"
+                               + "<serviceTask id=\"b\"/></p>";
 
             ProcessStepInputs.Declared("test:1", xml, "a").Should().BeEquivalentTo("one");
             ProcessStepInputs.Declared("test:1", xml, "b").Should().BeEmpty();

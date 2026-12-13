@@ -434,43 +434,42 @@ namespace Jube.Service.Query.CaseHold
                     ? new DateTimeOffset(DateTime.SpecifyKind(diaryDate, DateTimeKind.Utc))
                     : null;
 
-            var held = new List<HeldTransaction>();
-
-            foreach (var row in rows)
-            {
-                var hold = ResponseHoldJson.Read(row.Json);
-
-                if (hold == null)
+            var held = rows
+                .Select(row => (Row: row, Hold: ResponseHoldJson.Read(row.Json)))
+                .Where(w => w.Hold != null)
+                .Select(s =>
                 {
-                    continue;
-                }
+                    var row = s.Row;
+                    var hold = s.Hold!;
+                    var payload = PaymentHoldHooks.PayloadOf(row.Json);
+                    var hook = hold.StateId == (int)ResponseHoldState.Held
+                        ? PaymentHoldHooks.Select(hooks, payload)
+                        : null;
 
-                var payload = PaymentHoldHooks.PayloadOf(row.Json);
-                var hook = hold.StateId == (int)ResponseHoldState.Held ? PaymentHoldHooks.Select(hooks, payload) : null;
-
-                held.Add(new HeldTransaction(new CaseHoldDto
-                {
-                    EntityAnalysisModelInstanceEntryGuid = row.EntityAnalysisModelInstanceEntryGuid,
-                    EntryKeyValue = row.EntryKeyValue,
-                    ReferenceDate = row.ReferenceDate.HasValue
-                        ? new DateTimeOffset(DateTime.SpecifyKind(row.ReferenceDate.Value, DateTimeKind.Utc))
-                        : null,
-                    StateId = hold.StateId,
-                    RangeName = hold.RangeName,
-                    RangeMinimum = hold.RangeMinimum,
-                    RangeMaximum = hold.RangeMaximum,
-                    Elevation = hold.Elevation,
-                    StampedDate = new DateTimeOffset(DateTime.SpecifyKind(hold.StampedDate, DateTimeKind.Utc)),
-                    DeadlineDate = hold.StateId == (int)ResponseHoldState.Held ? deadline : null,
-                    Decision = hold.Decision,
-                    Legs = hold.Legs,
-                    ReleaseHookName = hook?.Name,
-                    RefuseCallsHook = !string.IsNullOrWhiteSpace(hook?.RefuseUrl),
-                    DueDate = hold.DueDate.HasValue
-                        ? new DateTimeOffset(hold.DueDate.Value.ToUniversalTime())
-                        : null
-                }, hook, payload, workflow.EntityAnalysisModelId.Value));
-            }
+                    return new HeldTransaction(new CaseHoldDto
+                    {
+                        EntityAnalysisModelInstanceEntryGuid = row.EntityAnalysisModelInstanceEntryGuid,
+                        EntryKeyValue = row.EntryKeyValue,
+                        ReferenceDate = row.ReferenceDate.HasValue
+                            ? new DateTimeOffset(DateTime.SpecifyKind(row.ReferenceDate.Value, DateTimeKind.Utc))
+                            : null,
+                        StateId = hold.StateId,
+                        RangeName = hold.RangeName,
+                        RangeMinimum = hold.RangeMinimum,
+                        RangeMaximum = hold.RangeMaximum,
+                        Elevation = hold.Elevation,
+                        StampedDate = new DateTimeOffset(DateTime.SpecifyKind(hold.StampedDate, DateTimeKind.Utc)),
+                        DeadlineDate = hold.StateId == (int)ResponseHoldState.Held ? deadline : null,
+                        Decision = hold.Decision,
+                        Legs = hold.Legs,
+                        ReleaseHookName = hook?.Name,
+                        RefuseCallsHook = !string.IsNullOrWhiteSpace(hook?.RefuseUrl),
+                        DueDate = hold.DueDate.HasValue
+                            ? new DateTimeOffset(hold.DueDate.Value.ToUniversalTime())
+                            : null
+                    }, hook, payload, workflow.EntityAnalysisModelId.Value);
+                })
+                .ToList();
 
             return held;
         }

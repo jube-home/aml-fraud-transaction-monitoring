@@ -57,7 +57,7 @@ namespace Jube.Test.App.Wire
                 "falls back to JSON without anyone noticing");
         }
 
-        private static readonly (string RoutePart, string Reason)[] UndeclaredByDesign =
+        private static readonly (string RoutePart, string Reason)[] undeclaredByDesign =
         [
             ("VersionHistory", "rows are Dictionary<string, object> and VersionFieldChange lists, whose wire " +
                                "encodability VersionHistoryPayloadsCanTravelAsMessagePack proves"),
@@ -74,23 +74,24 @@ namespace Jube.Test.App.Wire
             var undeclared = WireEndpointCatalogue.EndpointsOf(app)
                 .Where(endpoint => !endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
                     .Any(produces => produces.StatusCode is >= 200 and < 300))
-                .Select(endpoint => $"{string.Join("/", endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])} " +
-                                    endpoint.RoutePattern.RawText)
+                .Select(endpoint =>
+                    $"{string.Join("/", endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])} " +
+                    endpoint.RoutePattern.RawText)
                 .ToList();
 
             var unexplained = undeclared
-                .Where(route => !UndeclaredByDesign.Any(exception =>
+                .Where(route => !undeclaredByDesign.Any(exception =>
                     route.Contains(exception.RoutePart, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(route => route, StringComparer.Ordinal)
                 .ToList();
 
-            var stale = UndeclaredByDesign
+            var stale = undeclaredByDesign
                 .Where(exception => !undeclared.Any(route =>
                     route.Contains(exception.RoutePart, StringComparison.OrdinalIgnoreCase)))
                 .Select(exception => exception.RoutePart)
                 .ToList();
 
-            foreach (var exception in UndeclaredByDesign.Where(e => e.Reason.StartsWith("not yet reviewed",
+            foreach (var exception in undeclaredByDesign.Where(e => e.Reason.StartsWith("not yet reviewed",
                          StringComparison.Ordinal)))
             {
                 output.WriteLine($"still to review: {exception.RoutePart}");

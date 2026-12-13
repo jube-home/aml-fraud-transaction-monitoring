@@ -29,12 +29,6 @@ namespace Jube.Test.Audit.Platform.EntityApproval
 
         private static IEnumerable<EntityApprovalRow> Rows(int version, string shape, int required)
         {
-            EntityApprovalRow Approve(string by) =>
-                new(1, version, EntityApprovalState.Approved, by, null, null, required);
-
-            EntityApprovalRow Reject(string by) =>
-                new(1, version, EntityApprovalState.Rejected, by, "no", null);
-
             switch (shape)
             {
                 case "one":
@@ -52,6 +46,14 @@ namespace Jube.Test.Audit.Platform.EntityApproval
                     yield return Reject("b");
                     break;
             }
+
+            yield break;
+
+            EntityApprovalRow Approve(string by) =>
+                new(1, version, EntityApprovalState.Approved, by, null, null, required);
+
+            EntityApprovalRow Reject(string by) =>
+                new(1, version, EntityApprovalState.Rejected, by, "no", null);
         }
 
         [Fact]

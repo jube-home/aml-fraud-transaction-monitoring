@@ -69,7 +69,8 @@ namespace Jube.Test.Service.Query.CaseBulk
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -179,12 +180,12 @@ namespace Jube.Test.Service.Query.CaseBulk
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto()))).Should()
                 .ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto
-                { CaseIds = Enumerable.Range(1, CaseBulkService.MaximumCases + 1).ToList() }))).Should()
+                    { CaseIds = [.. Enumerable.Range(1, CaseBulkService.MaximumCases + 1)] }))).Should()
                 .ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto
                 { CaseIds = [1], ClosedReasonId = 9 }))).Should().ThrowAsync<DtoValidationException>();
             await ((Func<Task>)(() => service.CloseAsync(new CaseBulkCloseDto
-                { CaseIds = [1], ClosedReasonNote = new string('x', 1001) }))).Should()
+                    { CaseIds = [1], ClosedReasonNote = new string('x', 1001) }))).Should()
                 .ThrowAsync<DtoValidationException>();
         }
 

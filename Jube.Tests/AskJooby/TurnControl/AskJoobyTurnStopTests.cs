@@ -65,15 +65,15 @@ namespace Jube.Test.AskJooby.TurnControl
             run.StopReasonId.Should().Be(Reason(TurnStopReason.UserStopped));
             run.StopRequestedUser.Should().Be(owner);
             run.StopRequestedDate.Should().NotBeNull();
-            run.StatusId.Should().NotBe((byte)Jube.Data.Repository.Models.AskJoobyRunStatus.Running);
+            run.StatusId.Should().NotBe((byte)Data.Repository.Models.AskJoobyRunStatus.Running);
             (run.HealthFlags!.Value & (int)AskJoobyRunHealthFlag.UserStopped).Should().NotBe(0);
 
             (await StillRunningAsync(conversation)).Should().Be(0, "no run or tool call row is left running");
 
             var events = await EventsAsync(root);
 
-            events.Select(s => s.KindId).Should().Contain((short)Jube.Data.Repository.Models.AskJoobyTurnEventKind.UserStop);
-            events.Select(s => s.KindId).Should().Contain((short)Jube.Data.Repository.Models.AskJoobyTurnEventKind.WrapUp);
+            events.Select(s => s.KindId).Should().Contain((short)Data.Repository.Models.AskJoobyTurnEventKind.UserStop);
+            events.Select(s => s.KindId).Should().Contain((short)Data.Repository.Models.AskJoobyTurnEventKind.WrapUp);
 
             var commands = await CommandsAsync(conversation);
 
@@ -105,7 +105,8 @@ namespace Jube.Test.AskJooby.TurnControl
             run.StopReasonId.Should().Be(Reason(TurnStopReason.UserStopped));
             run.StopRequestedUser.Should().Be(administrator, "the stop is attributed to who asked for it");
 
-            (await EventsAsync(root)).Single(s => s.KindId == (short)Jube.Data.Repository.Models.AskJoobyTurnEventKind.UserStop)
+            (await EventsAsync(root))
+                .Single(s => s.KindId == (short)Data.Repository.Models.AskJoobyTurnEventKind.UserStop)
                 .CreatedUser.Should().Be(administrator);
         }
 
@@ -116,7 +117,7 @@ namespace Jube.Test.AskJooby.TurnControl
             var client = Hanging();
             client.WrapUpHangs = true;
             await using var node = TurnNode.Create(Fixture, client);
-            var service = await node.ServiceAsync(owner, Env(5));
+            var service = await node.ServiceAsync(owner, Env());
 
             var turn = RunningTurn.Start(service, conversation, TurnScenario.DefaultAsk);
 
@@ -138,7 +139,8 @@ namespace Jube.Test.AskJooby.TurnControl
 
             run.StopReasonId.Should().Be(Reason(TurnStopReason.UserStopped));
 
-            (await EventsAsync(root)).Single(s => s.KindId == (short)Jube.Data.Repository.Models.AskJoobyTurnEventKind.WrapUp)
+            (await EventsAsync(root))
+                .Single(s => s.KindId == (short)Data.Repository.Models.AskJoobyTurnEventKind.WrapUp)
                 .DetailJson.Should().Contain("\"digest\":true");
         }
 
@@ -177,7 +179,7 @@ namespace Jube.Test.AskJooby.TurnControl
             (await RunRowAsync(root)).StopReasonId.Should().Be(Reason(TurnStopReason.Cancelled));
 
             var outcomes = (await EventsAsync(root))
-                .Where(w => w.KindId == (short)Jube.Data.Repository.Models.AskJoobyTurnEventKind.UserStop)
+                .Where(w => w.KindId == (short)Data.Repository.Models.AskJoobyTurnEventKind.UserStop)
                 .Select(s => s.DetailJson).ToList();
 
             outcomes.Should().HaveCount(2);
@@ -230,7 +232,8 @@ namespace Jube.Test.AskJooby.TurnControl
             first.Should().NotBeNull("a root run is stamped when it starts");
 
             (await Eventually.HoldsAsync(async () => (await RunRowAsync(root)).LastActivityDate > first,
-                TimeSpan.FromSeconds(25))).Should().BeTrue("the supervisor writes the heartbeat about every 10 seconds");
+                    TimeSpan.FromSeconds(25))).Should()
+                .BeTrue("the supervisor writes the heartbeat about every 10 seconds");
 
             await (await node.ControlAsync(owner)).StopConversationAsync(conversation);
             await turn.Completion.WaitAsync(TimeSpan.FromSeconds(20));

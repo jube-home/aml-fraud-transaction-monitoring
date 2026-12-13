@@ -19,7 +19,7 @@ namespace Accord.Statistics.Filters
 
             // Put the columns back in the same order
             result.Columns.Clear();
-            result.Columns.AddRange(order.ToArray());
+            result.Columns.AddRange([.. order]);
         }
 
         private void addResultColumns(DataTable result, List<DataColumn> order, DataColumn column)

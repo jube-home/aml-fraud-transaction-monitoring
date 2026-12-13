@@ -285,7 +285,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance
             await CreateRowAsync(dbContext, otherGuid, 2);
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var result = await service.ListAsync(search: searchToken.ToLower());
+            var result = await service.ListAsync(search: searchToken.ToLowerInvariant());
 
             var mine = result.Rows.Where(r =>
                 r.EntityAnalysisModelGuid == matchingGuid || r.EntityAnalysisModelGuid == otherGuid).ToList();
@@ -411,7 +411,7 @@ namespace Jube.Test.Service.EntityAnalysisModelAsynchronousQueueBalance
             stats.Mean.Should().Be(3);
             stats.Median.Should().Be(3);
             stats.StandardDeviation.Should().BeApproximately(1.5811, 0.001);
-            stats.Histogram.Sum(b => b.Frequency).Should().Be(5);
+            (stats.Histogram ?? []).Sum(b => b?.Frequency ?? 0).Should().Be(5);
         }
 
         [Fact]

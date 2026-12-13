@@ -59,6 +59,7 @@ namespace Jube.UploadScan
             {
                 invalid = "UploadScanPort is not a port number";
             }
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             else if (tls && caFile is not null && !File.Exists(caFile))
             {
                 invalid = "UploadScanTlsCaFile does not name a file";

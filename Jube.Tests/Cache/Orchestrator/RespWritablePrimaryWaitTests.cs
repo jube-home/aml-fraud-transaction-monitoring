@@ -118,6 +118,7 @@ namespace Jube.Test.Cache.Orchestrator
                 {
 #pragma warning disable AsyncFixer02
 #pragma warning disable VSTHRD103
+                    // ReSharper disable once AccessToDisposedClosure
                     stopping.Cancel();
 #pragma warning restore VSTHRD103
 #pragma warning restore AsyncFixer02
@@ -126,6 +127,7 @@ namespace Jube.Test.Cache.Orchestrator
                 return Task.FromException(new InvalidOperationException());
             }, new TestLog());
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => wait.WaitAsync(stopping.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
@@ -135,14 +137,6 @@ namespace Jube.Test.Cache.Orchestrator
         public void TheOrchestratorStartsAndIsWaitedForBeforeTheMigrationsAndItsRowWriterAfterThem()
         {
             var startup = File.ReadAllText(Path.Combine(PenTestPaths.RepositoryRoot, "Jube.App/Startup.cs"));
-
-            int Position(string text)
-            {
-                var position = startup.IndexOf(text, StringComparison.Ordinal);
-                position.Should().BeGreaterThan(0, text);
-
-                return position;
-            }
 
             var started = Position("var (rowWriter, orchestratorRun) =");
             var waited = Position("WaitForWritableRespPrimary(cacheService,");
@@ -154,6 +148,16 @@ namespace Jube.Test.Cache.Orchestrator
             waited.Should().BeLessThan(migrated);
             migrated.Should().BeLessThan(repositories);
             migrated.Should().BeLessThan(writing);
+
+            return;
+
+            int Position(string text)
+            {
+                var position = startup.IndexOf(text, StringComparison.Ordinal);
+                position.Should().BeGreaterThan(0, text);
+
+                return position;
+            }
         }
     }
 }

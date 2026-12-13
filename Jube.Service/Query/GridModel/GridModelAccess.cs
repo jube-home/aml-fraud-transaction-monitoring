@@ -44,13 +44,15 @@ namespace Jube.Service.Query.GridModel
 
         private static int[] FindAnyAreaPermissions()
         {
-            return typeof(GridModelAccess).Assembly.GetTypes()
-                .Where(t => !t.ContainsGenericParameters && t.Name.EndsWith("Service", StringComparison.Ordinal))
-                .Select(t => t.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static))
-                .SelectMany(p => p?.GetValue(null) as IEnumerable<int> ?? [])
-                .Distinct()
-                .Order()
-                .ToArray();
+            return
+            [
+                .. typeof(GridModelAccess).Assembly.GetTypes()
+                    .Where(t => !t.ContainsGenericParameters && t.Name.EndsWith("Service", StringComparison.Ordinal))
+                    .Select(t => t.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static))
+                    .SelectMany(p => p?.GetValue(null) as IEnumerable<int> ?? [])
+                    .Distinct()
+                    .Order()
+            ];
         }
 
         private static (bool LandlordOnly, int[] Permissions) Find(string area)
@@ -62,13 +64,16 @@ namespace Jube.Service.Query.GridModel
                 return (true, []);
             }
 
-            var permissions = type.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static)!
-                .GetValue(null) as IEnumerable<int> ?? [];
+            int[] permissions =
+            [
+                .. type.GetProperty("RequiredPermissions", BindingFlags.Public | BindingFlags.Static)!
+                    .GetValue(null) as IEnumerable<int> ?? []
+            ];
 
             var landlordOnly = type.GetProperty("RequiresLandlord", BindingFlags.Public | BindingFlags.Static)
                 ?.GetValue(null) as bool? ?? false;
 
-            return (landlordOnly || !permissions.Any(), permissions.ToArray());
+            return (landlordOnly || permissions.Length == 0, permissions);
         }
     }
 }

@@ -16,6 +16,7 @@ namespace Jube.Parser.Compiler
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Runtime.CompilerServices;
     using System.Security.Cryptography;
     using System.Text;
@@ -59,14 +60,7 @@ namespace Jube.Parser.Compiler
             {
                 lock (sync)
                 {
-                    var total = 0L;
-
-                    foreach (var entry in recency)
-                    {
-                        total += entry.Bytes;
-                    }
-
-                    return total;
+                    return recency.Sum(entry => entry.Bytes);
                 }
             }
         }

@@ -66,20 +66,22 @@ namespace Jube.Mfa.Rsa
                 ClientId = clientId,
                 SubjectName = request.SubjectName,
                 Context = BuildContext(request.Metadata),
-                SubjectCredentials = request.Factors
-                    .Select(factor => new SubjectCredentials
-                    {
-                        MethodId = factor.MethodId,
-                        CollectedInputs =
-                        [
-                            new CollectedInputs
-                            {
-                                Name = factor.MethodId,
-                                Value = factor.Value
-                            }
-                        ]
-                    })
-                    .ToList()
+                SubjectCredentials =
+                [
+                    .. request.Factors
+                        .Select(factor => new SubjectCredentials
+                        {
+                            MethodId = factor.MethodId,
+                            CollectedInputs =
+                            [
+                                new CollectedInputs
+                                {
+                                    Name = factor.MethodId,
+                                    Value = factor.Value
+                                }
+                            ]
+                        })
+                ]
             };
 
             var json = JsonConvert.SerializeObject(authenticationRequest, new JsonSerializerSettings

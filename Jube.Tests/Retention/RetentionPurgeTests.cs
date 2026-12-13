@@ -41,8 +41,10 @@ namespace Jube.Test.Retention
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.ArchiveKey.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
-            await dbContext.ArchiveTag.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid)).DeleteAsync();
+            await dbContext.ArchiveKey.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
+            await dbContext.ArchiveTag.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid))
+                .DeleteAsync();
             await dbContext.Archive.Where(w => entries.Contains(w.EntityAnalysisModelInstanceEntryGuid))
                 .DeleteAsync();
             await seeder.CleanAsync(dbContext);
@@ -87,8 +89,8 @@ namespace Jube.Test.Retention
                 .Set(s => s.LegalHold, legalHold).UpdateAsync();
         }
 
-        private Task<bool> ExistsAsync(DbContext dbContext, Guid guid) =>
-dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
+        private static Task<bool> ExistsAsync(DbContext dbContext, Guid guid) =>
+            dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
 
         [Fact]
         public async Task OldArchivedTransactionsAreRemovedWithTheirKeysAndTagsAsync()
@@ -100,8 +102,10 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
 
             result.Archive.Should().BeGreaterThanOrEqualTo(1);
             (await ExistsAsync(dbContext, old)).Should().BeFalse();
-            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == old)).Should().BeFalse();
-            (await dbContext.ArchiveTag.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == old)).Should().BeFalse();
+            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == old)).Should()
+                .BeFalse();
+            (await dbContext.ArchiveTag.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == old)).Should()
+                .BeFalse();
         }
 
         [Fact]
@@ -113,7 +117,8 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
             await RetentionPurge.RunAsync(dbContext, 365, false, 1000, now);
 
             (await ExistsAsync(dbContext, recent)).Should().BeTrue();
-            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == recent)).Should().BeTrue();
+            (await dbContext.ArchiveKey.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == recent)).Should()
+                .BeTrue();
         }
 
         [Theory]
@@ -243,7 +248,7 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
                 await dbContext.InsertWithInt64IdentityAsync(new TransactionInboundQueue
                 {
                     EntityAnalysisModelGuid = missing,
-                    Payload = [123, 125],
+                    Payload = "{}"u8.ToArray(),
                     EnqueuedBy = marker
                 });
             }
@@ -309,7 +314,7 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
                 ids.Add(await dbContext.InsertWithInt64IdentityAsync(new TransactionInboundQueue
                 {
                     EntityAnalysisModelGuid = guid,
-                    Payload = [123, 125],
+                    Payload = "{}"u8.ToArray(),
                     EnqueuedBy = "orphan-test"
                 }));
             }
@@ -334,7 +339,8 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
                 var result = await RetentionPurge.RunAsync(dbContext, 0, false, 1000, now);
 
                 result.Queue.Should().BeGreaterThanOrEqualTo(4);
-                (await dbContext.TransactionInboundQueue.Where(w => ids.Contains(w.Id)).Select(s => s.EntityAnalysisModelGuid)
+                (await dbContext.TransactionInboundQueue.Where(w => ids.Contains(w.Id))
+                    .Select(s => s.EntityAnalysisModelGuid)
                     .ToListAsync()).Should().BeEquivalentTo([live]);
             }
             finally
@@ -366,7 +372,7 @@ dbContext.Archive.AnyAsync(w => w.EntityAnalysisModelInstanceEntryGuid == guid);
                 var result = await RetentionPurge.RunAsync(dbContext, 0, false, 2, now);
 
                 result.CacheHash.Should().BeGreaterThanOrEqualTo(5);
-                (await CacheHashFieldsAsync(dbContext, key)).Should().BeEquivalentTo(["live1", "live2"]);
+                (await CacheHashFieldsAsync(dbContext, key)).Should().BeEquivalentTo("live1", "live2");
             }
             finally
             {

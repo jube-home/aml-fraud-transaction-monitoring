@@ -35,13 +35,14 @@ namespace Jube.Test.Observability
                 DateTimeOffset.UtcNow, "-");
         }
 
-
         [Fact]
         public void APublishThatCompletesIsCountedAsAnItemAndNotAFailure()
         {
-            var job = new BackgroundJobRegistry().Register("ZzTestPublish" + Guid.NewGuid().ToString("N"), oneShot: true);
+            var job = new BackgroundJobRegistry().Register("ZzTestPublish" + Guid.NewGuid().ToString("N"),
+                oneShot: true);
 
-            ObservedChangePublish.FireAndForget(job, new ObservedChangePublishFakeBus(Task.CompletedTask), Change(), log, "test");
+            ObservedChangePublish.FireAndForget(job, new ObservedChangePublishFakeBus(Task.CompletedTask), Change(),
+                log, "test");
 
             var sample = job.Sample();
 
@@ -51,13 +52,16 @@ namespace Jube.Test.Observability
         }
 
         [Fact]
-        public async Task APublishThatFaultsAfterItStartedIsCountedAsAFailureWithACategoryAndAReferenceAndNotItsMessageAsync()
+        public async Task
+            APublishThatFaultsAfterItStartedIsCountedAsAFailureWithACategoryAndAReferenceAndNotItsMessageAsync()
         {
-            var job = new BackgroundJobRegistry().Register("ZzTestPublish" + Guid.NewGuid().ToString("N"), oneShot: true);
+            var job = new BackgroundJobRegistry().Register("ZzTestPublish" + Guid.NewGuid().ToString("N"),
+                oneShot: true);
 
             var faulted = new TaskCompletionSource();
 
-            ObservedChangePublish.FireAndForget(job, new ObservedChangePublishFakeBus(faulted.Task), Change(), log, "test");
+            ObservedChangePublish.FireAndForget(job, new ObservedChangePublishFakeBus(faulted.Task), Change(), log,
+                "test");
 
             faulted.SetException(new InvalidOperationException("bus down"));
 
@@ -71,9 +75,11 @@ namespace Jube.Test.Observability
         [Fact]
         public void APublishThatThrowsStraightAwayIsCountedAsAFailureAndDoesNotThrowIntoTheCaller()
         {
-            var job = new BackgroundJobRegistry().Register("ZzTestPublish" + Guid.NewGuid().ToString("N"), oneShot: true);
+            var job = new BackgroundJobRegistry().Register("ZzTestPublish" + Guid.NewGuid().ToString("N"),
+                oneShot: true);
 
-            var act = () => ObservedChangePublish.FireAndForget(job, new ObservedChangePublishFakeBus(new InvalidOperationException("boom")),
+            var act = () => ObservedChangePublish.FireAndForget(job,
+                new ObservedChangePublishFakeBus(new InvalidOperationException("boom")),
                 Change(), log, "test");
 
             act.Should().NotThrow();
@@ -88,13 +94,12 @@ namespace Jube.Test.Observability
 
         private static async Task<BackgroundJobSample> WaitForRunAsync(BackgroundJob job)
         {
-            BackgroundJobSample sample;
             var deadline = DateTime.UtcNow.AddSeconds(10);
 
             do
             {
                 await Task.Delay(20);
-                sample = job.Sample();
+                var sample = job.Sample();
 
                 if (sample.Runs > 0 || DateTime.UtcNow > deadline)
                 {

@@ -249,12 +249,7 @@ namespace Accord.Statistics.Models.Markov
         public override double LogLikelihood(TObservation[] input, out int decision)
         {
             var result = LogLikelihoods(input, out decision);
-            if (decision == -1)
-            {
-                return Special.Log1m(1.0 - System.Math.Exp(result.LogSumExp()));
-            }
-
-            return result[decision];
+            return decision == -1 ? Special.Log1m(1.0 - System.Math.Exp(result.LogSumExp())) : result[decision];
         }
 
         /// <summary>

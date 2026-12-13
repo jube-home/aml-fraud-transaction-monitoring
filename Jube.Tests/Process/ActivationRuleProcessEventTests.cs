@@ -105,7 +105,7 @@ namespace Jube.Test.Process
             var row = await dbContext.ProcessOutbox.SingleAsync(w => w.TenantRegistryId == tenant);
             var variables = JObject.Parse(row.VariablesJson);
             var storedDate = JsonConvert.DeserializeObject<JObject>(row.VariablesJson,
-                new JsonSerializerSettings { DateParseHandling = DateParseHandling.None })!["referenceDate"]!
+                    new JsonSerializerSettings { DateParseHandling = DateParseHandling.None })!["referenceDate"]!
                 .Value<string>();
 
             row.EventKindId.Should().Be((short)ProcessEventKind.ActivationRuleMatched);
@@ -322,7 +322,7 @@ namespace Jube.Test.Process
                 activationRuleLimits: limits);
         }
 
-        private async Task ExpectDeferredAsync(DbContext dbContext, int tenant)
+        private static async Task ExpectDeferredAsync(DbContext dbContext, int tenant)
         {
             var row = await dbContext.ProcessOutbox.SingleAsync(w => w.TenantRegistryId == tenant);
 
@@ -337,7 +337,7 @@ namespace Jube.Test.Process
             var tenant = await SeedTenantAsync();
             await SeedProcessAsync(tenant, "review");
             var engine = new RecordingProcessEngine();
-            var limits = new ActivationRuleProcessLimits(1, 1000);
+            var limits = new ActivationRuleProcessLimits(1);
 
             await EmitAsync(tenant, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "review", 0, false, null);
             await EmitAsync(tenant, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "review", 0, false, null);
@@ -351,7 +351,8 @@ namespace Jube.Test.Process
             (await dbContext.ProcessInstance.CountAsync(w => w.TenantRegistryId == tenant)).Should().Be(1);
 
             var pending = await dbContext.ProcessOutbox.SingleAsync(w => w.TenantRegistryId == tenant
-                && w.StatusId == (short)ProcessOutboxStatus.Pending);
+                                                                         && w.StatusId ==
+                                                                         (short)ProcessOutboxStatus.Pending);
 
             pending.ReasonCode.Should().Be("CapacityLimit");
             pending.NextAttemptDate.Should().BeAfter(DateTime.UtcNow.AddSeconds(15));
@@ -368,7 +369,7 @@ namespace Jube.Test.Process
 
             await using var dbContext = fx.GetDbContext();
 
-            (await Drainer(dbContext, engine, new ActivationRuleProcessLimits(2, 1000)).DrainOnceAsync(10)).Done
+            (await Drainer(dbContext, engine, new ActivationRuleProcessLimits(2)).DrainOnceAsync(10)).Done
                 .Should().Be(1);
             engine.Starts.Should().ContainSingle();
         }

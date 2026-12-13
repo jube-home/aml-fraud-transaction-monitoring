@@ -76,14 +76,16 @@ namespace Jube.Test.Convention
             var root = RepositoryRoot();
             var separator = Path.DirectorySeparatorChar;
 
-            return new[] { "Jube.Data", "Jube.Service", "Jube.Engine", "Jube.App" }
-                .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), "*.cs",
-                    SearchOption.AllDirectories))
-                .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
-                .Where(p => escape.IsMatch(File.ReadAllText(p)))
-                .Select(p => Path.GetRelativePath(root, p).Replace(separator, '/'))
-                .OrderBy(p => p, StringComparer.Ordinal)
-                .ToList();
+            return
+            [
+                .. new[] { "Jube.Data", "Jube.Service", "Jube.Engine", "Jube.App" }
+                    .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), "*.cs",
+                        SearchOption.AllDirectories))
+                    .Where(p => !p.Contains($"{separator}obj{separator}") && !p.Contains($"{separator}bin{separator}"))
+                    .Where(p => escape.IsMatch(File.ReadAllText(p)))
+                    .Select(p => Path.GetRelativePath(root, p).Replace(separator, '/'))
+                    .OrderBy(p => p, StringComparer.Ordinal)
+            ];
         }
 
         [Fact]
@@ -107,7 +109,8 @@ namespace Jube.Test.Convention
         [Fact]
         public void NoRowLevelEscapeLetsARowWithNoTenantMatchEveryCaller()
         {
-            var column = new Regex(@"\|\|\s*!\s*\w+(\.\w+)*\.TenantRegistryId\.HasValue", RegexOptions.CultureInvariant);
+            var column = new Regex(@"\|\|\s*!\s*\w+(\.\w+)*\.TenantRegistryId\.HasValue",
+                RegexOptions.CultureInvariant);
             var root = RepositoryRoot();
             var separator = Path.DirectorySeparatorChar;
 
@@ -119,7 +122,8 @@ namespace Jube.Test.Convention
                 .Select(p => Path.GetRelativePath(root, p))
                 .ToList();
 
-            offenders.Should().BeEmpty("a row with a null tenant belongs to no caller and is never matched by a flag test");
+            offenders.Should()
+                .BeEmpty("a row with a null tenant belongs to no caller and is never matched by a flag test");
         }
     }
 }

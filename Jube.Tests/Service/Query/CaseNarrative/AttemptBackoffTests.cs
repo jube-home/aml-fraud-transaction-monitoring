@@ -24,6 +24,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
         public void AFailureBacksTheCaseOffForADayOnTheSameFactsOnly()
         {
             var now = new DateTime(2026, 11, 23, 0, 0, 0, DateTimeKind.Utc);
+            // ReSharper disable once AccessToModifiedClosure
             var backoff = new AttemptBackoff(clock: () => now);
 
             backoff.RecordFailure(7, "a");
@@ -56,6 +57,7 @@ namespace Jube.Test.Service.Query.CaseNarrative
         public void TheDictionaryIsBoundedAndEvictsExpiredThenOldestEntries()
         {
             var now = new DateTime(2026, 11, 23, 0, 0, 0, DateTimeKind.Utc);
+            // ReSharper disable once AccessToModifiedClosure
             var backoff = new AttemptBackoff(capacity: 3, clock: () => now);
 
             for (var i = 0; i < 10; i++)

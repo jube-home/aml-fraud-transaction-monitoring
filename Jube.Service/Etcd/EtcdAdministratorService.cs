@@ -34,13 +34,11 @@ namespace Jube.Service.Etcd
         private readonly DynamicEnvironment.DynamicEnvironment dynamicEnvironment;
         private readonly ILog log;
         private readonly IServiceChangeBus serviceChangeBus;
-        private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
         private EtcdAdministratorService(DynamicEnvironment.DynamicEnvironment dynamicEnvironment, string userName,
-            int tenantRegistryId, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings)
+            int tenantRegistryId, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus)
         {
             this.dynamicEnvironment = dynamicEnvironment;
             this.userName = userName;
@@ -48,7 +46,6 @@ namespace Jube.Service.Etcd
             this.log = log;
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
-            this.strings = strings;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -96,18 +93,18 @@ namespace Jube.Service.Etcd
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (!permissionValidation.Landlord)
+            if (permissionValidation.Landlord)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"EtcdAdministrator.Create: permission denied (landlord only) user={userName}");
-                }
-
-                throw new ForbiddenException(strings[EtcdAdministratorResources.PermissionDenied], permissions);
+                return new EtcdAdministratorService(dynamicEnvironment, userName, resolvedTenantRegistryId.Value, log,
+                    auditLog, serviceChangeBus);
             }
 
-            return new EtcdAdministratorService(dynamicEnvironment, userName, resolvedTenantRegistryId.Value, log,
-                auditLog, serviceChangeBus, strings);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"EtcdAdministrator.Create: permission denied (landlord only) user={userName}");
+            }
+
+            throw new ForbiddenException(strings[EtcdAdministratorResources.PermissionDenied], permissions);
         }
 
         [Description("Reads etcd's current member status, health, alarms and version RIGHT NOW over its " +

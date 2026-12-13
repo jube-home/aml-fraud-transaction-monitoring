@@ -69,11 +69,13 @@ namespace Jube.Test.AdvancedAnalytics.Engine
 
             var version = await AddVersionAsync(model.Id, fixture);
 
-            if (activate)
+            if (!activate)
             {
-                await models.SetActiveVersionAsync(model.Id, version.Id);
-                await models.SetActiveAsync(model.Id, true);
+                return (model, version);
             }
+
+            await models.SetActiveVersionAsync(model.Id, version.Id);
+            await models.SetActiveAsync(model.Id, true);
 
             return (model, version);
         }

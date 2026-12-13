@@ -30,31 +30,32 @@ namespace Jube.Sandbox.Harness
         {
             var root = Path.Combine(AppContext.BaseDirectory, "Examples");
             var references = References();
-            var compiled = new List<CompiledExample>();
-            var id = 0;
 
-            foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories).OrderBy(f => f))
-            {
-                var script = new EntityAnalysisModelInlineScript
-                {
-                    Id = ++id,
-                    Name = Path.GetFileNameWithoutExtension(file),
-                    InlineScriptCode = File.ReadAllText(file),
-                    LanguageId = 2
-                };
+            return
+            [
+                .. Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
+                    .OrderBy(f => f, StringComparer.CurrentCulture)
+                    .Select((file, index) =>
+                    {
+                        var script = new EntityAnalysisModelInlineScript
+                        {
+                            Id = index + 1,
+                            Name = Path.GetFileNameWithoutExtension(file),
+                            InlineScriptCode = File.ReadAllText(file),
+                            LanguageId = 2
+                        };
 
-                var compile = script.CompileAndConfigure(references, log);
+                        var compile = script.CompileAndConfigure(references, log);
 
-                var errors = compile.Errors != null
-                    ? [compile.ErrorsSummary]
-                    : script.InlineScriptType == null
-                        ? [InlineScriptCompilationExtensions.NoImplementation]
-                        : script.HookErrors;
+                        var errors = compile.Errors != null
+                            ? [compile.ErrorsSummary]
+                            : script.InlineScriptType == null
+                                ? [InlineScriptCompilationExtensions.NoImplementation]
+                                : script.HookErrors;
 
-                compiled.Add(new CompiledExample(Path.GetRelativePath(root, file), script, errors));
-            }
-
-            return compiled;
+                        return new CompiledExample(Path.GetRelativePath(root, file), script, errors);
+                    })
+            ];
         }
 
         private static string[] References()

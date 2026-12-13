@@ -42,7 +42,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             RegressionInput.RequireLevel(confidenceLevel, nameof(confidenceLevel));
             RegressionInput.RequireSameLength(x, y, nameof(x), nameof(y));
 
-            var data = RegressionInput.Prepare(x.Select(v => new[] { v }).ToArray(), y, new[] { "x" }, null,
+            var data = RegressionInput.Prepare([.. x.Select(v => new[] { v })], y, ["x"], null,
                 dropIncompleteRows, 3, nameof(x), nameof(y));
 
             var fit = LinearFit.Fit(data.X, data.Y, null, data.Names, includeIntercept);
@@ -130,12 +130,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             RegressionInput.RequireLevel(confidenceLevel, nameof(confidenceLevel));
             RegressionInput.RequireSameLength(x, y, nameof(x), nameof(y));
 
-            if (degree < 1 || degree > 12)
+            if (degree is < 1 or > 12)
             {
                 throw new ArgumentException("degree must be between 1 and 12.", nameof(degree));
             }
 
-            var single = RegressionInput.Prepare(x.Select(v => new[] { v }).ToArray(), y, new[] { "x" }, null,
+            var single = RegressionInput.Prepare([.. x.Select(v => new[] { v })], y, ["x"], null,
                 dropIncompleteRows, degree + 2, nameof(x), nameof(y));
 
             var xs = single.X.Select(r => r[0]).ToArray();
@@ -163,14 +163,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool centreX = true,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            if (maxDegree < 2 || maxDegree > 12)
+            if (maxDegree is < 2 or > 12)
             {
                 throw new ArgumentException("maxDegree must be between 2 and 12.", nameof(maxDegree));
             }
 
             RegressionInput.RequireSameLength(x, y, nameof(x), nameof(y));
 
-            var single = RegressionInput.Prepare(x.Select(v => new[] { v }).ToArray(), y, new[] { "x" }, null,
+            var single = RegressionInput.Prepare([.. x.Select(v => new[] { v })], y, ["x"], null,
                 dropIncompleteRows, 4, nameof(x), nameof(y));
 
             var xs = single.X.Select(r => r[0]).ToArray();
@@ -263,7 +263,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             return new PolynomialDegreeSelection
             {
-                Degrees = scores.ToArray(),
+                Degrees = [.. scores],
                 BestByAic = ok.OrderBy(s => s.Aic).First().Degree,
                 BestByBic = ok.OrderBy(s => s.Bic).First().Degree,
                 BestByAdjustedRSquared = ok.OrderByDescending(s => s.AdjustedRSquared).First().Degree,
@@ -306,10 +306,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var i = 0; i < newInputs.Length; i++)
             {
-                if (newInputs[i] == null || newInputs[i].Length != p)
+                if (newInputs[i] == null)
                 {
                     throw new ArgumentException(
-                        $"newInputs row {i} has {newInputs[i]?.Length ?? 0} value(s) but the training rows have {p}.",
+                        $"newInputs row {i} has 0 value(s) but the training rows have {p}.",
+                        nameof(newInputs));
+                }
+
+                if (newInputs[i].Length != p)
+                {
+                    throw new ArgumentException(
+                        $"newInputs row {i} has {newInputs[i].Length} value(s) but the training rows have {p}.",
                         nameof(newInputs));
                 }
 
@@ -341,7 +348,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                 Observations = fit.N,
                 RowsDropped = data.Dropped,
                 ExtrapolatedRows = extrapolated,
-                Warnings = warnings.ToArray()
+                Warnings = [.. warnings]
             };
         }
 
@@ -391,11 +398,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var full = LinearFit.Fit(data.X, data.Y, null, data.Names, includeIntercept);
 
             var reduced = keep.Length == 0
-                ? LinearFit.Fit(data.X.Select(_ => Array.Empty<double>()).ToArray(), data.Y, null,
-                    Array.Empty<string>(),
+                ? LinearFit.Fit([.. data.X.Select(_ => Array.Empty<double>())], data.Y, null,
+                    [],
                     true)
-                : LinearFit.Fit(data.X.Select(r => keep.Select(j => r[j]).ToArray()).ToArray(), data.Y, null,
-                    keep.Select(j => data.Names[j]).ToArray(), includeIntercept);
+                : LinearFit.Fit([.. data.X.Select(r => keep.Select(j => r[j]).ToArray())], data.Y, null,
+                    [.. keep.Select(j => data.Names[j])], includeIntercept);
 
             var q = full.K - (keep.Length == 0 ? 1 : reduced.K);
             var f = (reduced.Rss - full.Rss) / q / (full.Rss / full.DfResidual);
@@ -405,7 +412,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             return new NestedModelComparison
             {
                 FullVariables = data.Names,
-                ReducedVariables = keep.Select(j => data.Names[j]).ToArray(),
+                ReducedVariables = [.. keep.Select(j => data.Names[j])],
                 DroppedVariables = dropVariables,
                 FStatistic = f,
                 DegreesOfFreedomDifference = q,
@@ -448,7 +455,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             var outputColumns = RegressionInput.ColumnCount(outputs, nameof(outputs));
 
             var labels = outputNames == null || outputNames.Length == 0
-                ? Enumerable.Range(1, outputColumns).Select(i => "y" + i).ToArray()
+                ? [.. Enumerable.Range(1, outputColumns).Select(i => "y" + i)]
                 : RegressionInput.ResolveNames(outputNames, outputColumns, nameof(outputNames));
 
             var columns = RegressionInput.Columns(outputs);
@@ -508,10 +515,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             }
 
             var design = degree == 0
-                ? predictAt.Select(v => new[] { v }).ToArray()
+                ? [.. predictAt.Select(v => new[] { v })]
                 : LinearReporting.PolynomialDesign(predictAt, degree, centre);
 
-            return LinearReporting.Predict(fit, design, predictAt.Select(v => new[] { v }).ToArray(), level);
+            return LinearReporting.Predict(fit, design, [.. predictAt.Select(v => new[] { v })], level);
         }
     }
 }

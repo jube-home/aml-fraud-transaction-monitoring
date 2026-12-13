@@ -47,6 +47,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             var act = async () =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await using var connection = new NpgsqlConnection(scenario.ApplicationConnectionString);
                 await connection.OpenAsync();
                 await using var command = new NpgsqlCommand("DELETE FROM \"AskJoobyRagChunk\" WHERE \"Id\" = -1", connection);

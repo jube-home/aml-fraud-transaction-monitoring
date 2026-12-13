@@ -15,7 +15,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -92,7 +91,7 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
     [GeneratedRegex("NaN|Infinity", RegexOptions.CultureInvariant)]
     private static partial Regex MyNonFiniteRegex();
 
-    private void CheckWellFormed(PenTestRun run, PenTestResponse response, string rule)
+    private static void CheckWellFormed(PenTestRun run, PenTestResponse response, string rule)
     {
         run.Expect(response.Status == 200, response, rule + "-STATUS", "expected 200");
         run.Expect(IsValidJson(response.Body), response, rule + "-JSON", "body is not valid JSON");
@@ -194,16 +193,14 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
         CheckWellFormed(run, baselineB, "BASELINE-B");
         run.Expect(Same(baselineA, baselineB), baselineB, "BASELINE-DIFFERS", "non-existent id differs per tenant");
 
-        var probes = new List<(PenTestUser User, string What, int Id, PenTestResponse Baseline, string Forbidden)>();
-
-        foreach (var set in new[] { World.A, World.Edge, World.Deleted, World.Empty })
-        {
-            probes.Add((PenTestUser.TenantB, $"tenant B reads tenant A set {set.Tag}", IdOf(set), baselineB,
-                Fingerprint(World.A)));
-        }
-
-        probes.Add((PenTestUser.WithPermission, "tenant A reads tenant B set", IdOf(World.B), baselineA,
-            Fingerprint(World.B)));
+        List<(PenTestUser User, string What, int Id, PenTestResponse Baseline, string Forbidden)> probes =
+        [
+            .. new[] { World.A, World.Edge, World.Deleted, World.Empty }
+                .Select(set => (PenTestUser.TenantB, $"tenant B reads tenant A set {set.Tag}", IdOf(set), baselineB,
+                    Fingerprint(World.A))),
+            (PenTestUser.WithPermission, "tenant A reads tenant B set", IdOf(World.B), baselineA,
+                Fingerprint(World.B))
+        ];
 
         await run.ForEachAsync(probes, async probe =>
         {
@@ -335,8 +332,8 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
         var before = run.Check(await GetAsAsync(PenTestUser.WithPermission, IdOf(World.A)));
         var forbiddenA = Fingerprint(World.B);
 
-        var raw = new List<string>
-        {
+        List<string> raw =
+        [
             "0", "-0", "+0", "1", "-1", "+1", "01", "0001", "2147483647", "2147483648", "-2147483648", "-2147483649",
             "4294967295", "4294967296", "9223372036854775807", "9223372036854775808", "99999999999999999999999999",
             "1.0", "1.5", "1e3", "1E10", "0x10", "0b1", "1_000", "1,000", "NaN", "Infinity", "-Infinity", "null",
@@ -344,9 +341,9 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
             "1%0d%0aSet-Cookie:%20x=y", "%20", "%20%201", "1%20", "%09", "%C0%AF", "%EF%BB%BF1", "%E2%80%AE1",
             "١٢٣", "１２３", "①", "1.", ".1", "-.1", "1/", "1//", "1/../1", "..", "%2e%2e", "%2e%2e%2f1", "1;1",
             "1/**/", "1%23", "1%3F", "1%3Fid=2", "*", "%", "%%", "%zz", "\\1", "%5c1", "~1", "$1", "${1}", "{{1}}",
-            "<1>", "1'", "1\"", "1`", "1)", "1(", "1&id=2", "1#", new string('9', 5000), new string('1', 300)
-        };
-        raw.AddRange(GenerateInjectionPayloads());
+            "<1>", "1'", "1\"", "1`", "1)", "1(", "1&id=2", "1#", new('9', 5000), new('1', 300),
+            .. GenerateInjectionPayloads()
+        ];
 
         var targets = new HashSet<string>();
 
@@ -395,7 +392,7 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
 
         var queries = new List<string>
         {
-            $"?id={foreignId}", $"?Id={foreignId}", $"?tenantRegistryId={foreignId}", $"?TenantRegistryId=1",
+            $"?id={foreignId}", $"?Id={foreignId}", $"?tenantRegistryId={foreignId}", "?TenantRegistryId=1",
             "?deleted=1", "?Deleted=true", "?limit=2147483647", "?limit=-1", "?top=0", "?page=999999999", "?skip=-5",
             "?take=99999999", "?$top=1", "?fields=*", "?expand=all", "?format=csv", "?callback=alert(1)",
             "?id=1&id=2&id=3", "?user=admin", "?userName=admin", "?%00=%00", "?a[]=1&a[]=2", "?__proto__[x]=1",
@@ -470,9 +467,9 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
 
         var bodies = new (string Method, byte[]? Body, string? ContentType)[]
         {
-            ("POST", null, null), ("POST", Encoding.UTF8.GetBytes("{\"id\":1,\"deleted\":1}"), "application/json"),
-            ("PUT", Encoding.UTF8.GetBytes("{\"Id\":1,\"Deleted\":1,\"Score\":0}"), "application/json"),
-            ("PATCH", Encoding.UTF8.GetBytes("[{\"op\":\"remove\",\"path\":\"/\"}]"), "application/json-patch+json"),
+            ("POST", null, null), ("POST", [.. "{\"id\":1,\"deleted\":1}"u8], "application/json"),
+            ("PUT", [.. "{\"Id\":1,\"Deleted\":1,\"Score\":0}"u8], "application/json"),
+            ("PATCH", [.. "[{\"op\":\"remove\",\"path\":\"/\"}]"u8], "application/json-patch+json"),
             ("DELETE", null, null), ("TRACE", null, null), ("OPTIONS", null, null), ("HEAD", null, null),
             ("PROPFIND", null, null), ("LOCK", null, null), ("GET ", null, null),
             ("SEARCH", null, null), ("PURGE", null, null), ("MOVE", null, null), ("COPY", null, null)
@@ -514,7 +511,7 @@ public abstract partial class QueryExhaustiveBase(DatabaseFixture fx, ITestOutpu
             "{{7*7}}", "${7*7}", "<%= 7*7 %>", "#{7*7}", "{{constructor.constructor('return 1')()}}",
             "<script>alert(1)</script>", "\"><img src=x onerror=alert(1)>", "javascript:alert(1)",
             "%0d%0aX-Injected: 1", "../../../../etc/passwd", "..%2f..%2fetc%2fpasswd", "%s%s%s%s%n", "{0}{1}",
-            "=cmd|' /C calc'!A0", "@SUM(1+1)", "; ls", "| id", "`id`", "$(id)", "‮1", "\u0000", "﻿1"
+            "=cmd|' /C calc'!A0", "@SUM(1+1)", "; ls", "| id", "`id`", "$(id)", "‮1", "\0", "﻿1"
         ];
 
         var seen = new HashSet<string>();

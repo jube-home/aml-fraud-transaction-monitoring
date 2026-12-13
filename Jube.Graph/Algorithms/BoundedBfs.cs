@@ -23,7 +23,7 @@ namespace Jube.Graph.Algorithms
             ArgumentNullException.ThrowIfNull(graph);
             ArgumentNullException.ThrowIfNull(seedIndices);
 
-            if (cap < 0 || cap > short.MaxValue)
+            if (cap is < 0 or > short.MaxValue)
             {
                 throw new ArgumentOutOfRangeException(nameof(cap));
             }

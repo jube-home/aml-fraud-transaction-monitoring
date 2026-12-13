@@ -65,7 +65,7 @@ namespace Jube.Service.Charts
 
         public static double SafeThreshold(double? threshold)
         {
-            return threshold is { } t && double.IsFinite(t) && t >= 0 && t <= 1 ? t : DefaultThreshold;
+            return threshold is { } t && double.IsFinite(t) && t is >= 0 and <= 1 ? t : DefaultThreshold;
         }
 
         public static PerformanceMeasures? Measures(
@@ -85,7 +85,7 @@ namespace Jube.Service.Charts
             var prevalence = positives / (double)labels.Length;
             var auc = BinaryMetrics.RocAucWithStandardError(scores, labels);
             var ks = PerformanceMath.Ks(actual, scores);
-            var inUnit = scores.All(s => s >= 0 && s <= 1);
+            var inUnit = scores.All(s => s is >= 0 and <= 1);
             var brier = inUnit ? BinaryMetrics.BrierScore(scores, labels) : double.NaN;
             var reference = prevalence * (1 - prevalence);
 
@@ -273,7 +273,7 @@ namespace Jube.Service.Charts
             const string title = "Calibration";
             var data = Prepare(rows);
 
-            if (data is null || data.Value.Scores.Any(s => s < 0 || s > 1))
+            if (data is null || data.Value.Scores.Any(s => s is < 0 or > 1))
             {
                 return ExhaustiveChartRenderer.Empty(title, "Mean predicted probability",
                     "Observed fraction of positive class", styleMode: styleMode, id: id);
@@ -543,7 +543,7 @@ namespace Jube.Service.Charts
                 return null;
             }
 
-            return (scores.ToArray(), labels.ToArray(), labels.Select(l => l == 1).ToArray(), weights?.ToArray());
+            return ([.. scores], [.. labels], [.. labels.Select(l => l == 1)], weights?.ToArray());
         }
     }
 }

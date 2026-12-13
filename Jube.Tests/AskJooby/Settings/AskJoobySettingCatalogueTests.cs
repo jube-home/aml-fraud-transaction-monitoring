@@ -26,10 +26,10 @@ using Xunit;
 namespace Jube.Test.AskJooby.Settings
 {
     [Trait("Category", "Unit")]
-    public sealed class AskJoobySettingCatalogueTests
+    public sealed partial class AskJoobySettingCatalogueTests
     {
-        private static readonly Regex dictionaryKey = new("\"((?:Enable)?AskJooby[A-Za-z]*)\"\\s*,\\s*(?:\"[^\"]*\"|null)",
-            RegexOptions.Compiled);
+        [GeneratedRegex("\"((?:Enable)?AskJooby[A-Za-z]*)\"\\s*,\\s*(?:\"[^\"]*\"|null)")]
+        private static partial Regex DictionaryKey();
 
         private static Dictionary<string, string?> EnvironmentDefaults()
         {
@@ -40,7 +40,8 @@ namespace Jube.Test.AskJooby.Settings
 
             var settings = (Dictionary<string, string>)field.GetValue(environment).Required();
 
-            return settings.ToDictionary(kv => kv.Key, kv => (string?)kv.Value, StringComparer.Ordinal);
+            return settings.ToDictionary<KeyValuePair<string, string>, string, string?>(kv => kv.Key, kv => kv.Value,
+                StringComparer.Ordinal);
         }
 
         private static string DynamicEnvironmentSource()
@@ -65,7 +66,8 @@ namespace Jube.Test.AskJooby.Settings
         [Fact]
         public void EveryEditableNumericSettingHasARangeAndEveryLimitHasAMinimumOfOne()
         {
-            foreach (var definition in AskJoobySettingCatalogue.All.Where(d => d.IsNumeric && d.Editable))
+            foreach (var definition in
+                     AskJoobySettingCatalogue.All.Where(d => d is { IsNumeric: true, Editable: true }))
             {
                 definition.Min.Should().NotBeNull(definition.Key);
                 definition.Max.Should().NotBeNull(definition.Key);
@@ -74,7 +76,8 @@ namespace Jube.Test.AskJooby.Settings
 
             foreach (var definition in AskJoobySettingCatalogue.All.Where(d => d.IsLimit))
             {
-                definition.Min!.Value.Should().BeGreaterThanOrEqualTo(1, $"{definition.Key} is a limit and zero must never mean unlimited");
+                definition.Min!.Value.Should().BeGreaterThanOrEqualTo(1,
+                    $"{definition.Key} is a limit and zero must never mean unlimited");
             }
         }
 
@@ -92,7 +95,8 @@ namespace Jube.Test.AskJooby.Settings
         [Fact]
         public void EveryDefaultParsesAndSitsInsideItsOwnRange()
         {
-            foreach (var definition in AskJoobySettingCatalogue.All.Where(d => d.Default is not null && d.Type != AskJoobySettingType.String))
+            foreach (var definition in AskJoobySettingCatalogue.All.Where(d =>
+                         d.Default is not null && d.Type != AskJoobySettingType.String))
             {
                 AskJoobySettingValues.Validate(definition, definition.Default, out _)
                     .Should().Be(AskJoobySettingProblem.None, definition.Key);
@@ -116,14 +120,8 @@ namespace Jube.Test.AskJooby.Settings
 
                 var fromDictionary = defaults[definition.Key];
 
-                if (definition.Default is null || fromDictionary is null)
-                {
-                    fromDictionary.Should().Be(definition.Default, definition.Key);
-
-                    continue;
-                }
-
-                if (definition.Type == AskJoobySettingType.String)
+                if (definition.Default is null || fromDictionary is null ||
+                    definition.Type == AskJoobySettingType.String)
                 {
                     fromDictionary.Should().Be(definition.Default, definition.Key);
 
@@ -135,7 +133,8 @@ namespace Jube.Test.AskJooby.Settings
 
                 AskJoobySettingValues.Validate(definition, definition.Default, out var expected);
 
-                normalised.Should().Be(expected, $"{definition.Key} must carry the same default in the catalogue and the environment dictionary");
+                normalised.Should().Be(expected,
+                    $"{definition.Key} must carry the same default in the catalogue and the environment dictionary");
             }
         }
 
@@ -143,10 +142,12 @@ namespace Jube.Test.AskJooby.Settings
         public void TheCodeFallbackForTheNumberOfBitesIsTheCatalogueAndDictionaryDefault()
         {
             AskJoobySettingCatalogue.Get("AskJoobyRagTopK").Default
-                .Should().Be(Jube.AskJooby.Rag.RagDefaults.TopK.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                .Should().Be(
+                    Jube.AskJooby.Rag.RagDefaults.TopK.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
             EnvironmentDefaults()["AskJoobyRagTopK"]
-                .Should().Be(Jube.AskJooby.Rag.RagDefaults.TopK.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                .Should().Be(
+                    Jube.AskJooby.Rag.RagDefaults.TopK.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         [Fact]
@@ -162,7 +163,8 @@ namespace Jube.Test.AskJooby.Settings
         [Fact]
         public void EveryAskJoobyKeyInTheEnvironmentDictionaryIsInTheCatalogue()
         {
-            var inSource = dictionaryKey.Matches(DynamicEnvironmentSource()).Select(m => m.Groups[1].Value).Distinct().ToList();
+            var inSource = DictionaryKey().Matches(DynamicEnvironmentSource()).Select(m => m.Groups[1].Value).Distinct()
+                .ToList();
 
             inSource.Should().NotBeEmpty();
 

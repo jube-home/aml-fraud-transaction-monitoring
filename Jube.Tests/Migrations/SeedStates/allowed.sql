@@ -1,6 +1,6 @@
 INSERT INTO seedproof.allowed (table_name, column_name, why) VALUES
     ('VisualisationRegistryParameter', 'Name',
-     'The data migration EscapeStoredNamesAsTokens, approved by the owner on 2026-12-09, stores the names of the parameters of version 1 as the token tile SQL uses (Percentage Contribution Greater Than becomes Percentage_Contribution_Greater_Than), which is the name the tiles already bound to; a seed never writes the column.'),
+     'The token name rewrite of DatabaseMigration (StoredTokenNameData), approved by the owner on 2026-12-09, stores the names of the parameters of version 1 as the token tile SQL uses (Percentage Contribution Greater Than becomes Percentage_Contribution_Greater_Than), which is the name the tiles already bound to; a seed never writes the column.'),
     ('PermissionSpecification', 'Name',
      'The permission catalogue is platform-owned reference data that no person edits (there is no screen or API for it). The migration renames id 26 to "Read Write Reprocessing Rule", and renames ids 42 and 43 (the retired OpenTelemetry landlord permissions) to "Deleted - no effect (...)". Both are conversions that reach every row by id, whoever owns the database.'),
     ('EntityAnalysisInlineScript', 'Code',

@@ -61,6 +61,7 @@ namespace Jube.Schema.Statements
 
         private static void Walk(JsonElement element, bool inLoop, WalkState state)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (element.ValueKind)
             {
                 case JsonValueKind.Array:

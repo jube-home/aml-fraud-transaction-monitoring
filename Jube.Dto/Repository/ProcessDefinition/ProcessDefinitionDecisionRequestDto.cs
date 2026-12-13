@@ -26,6 +26,6 @@ namespace Jube.Dto.Repository.ProcessDefinition
     {
         [Description("Why the version is being rejected: required, up to 1000 characters.")]
         [Key(0)]
-        public string Reason { get; set; } = string.Empty;
+        public string? Reason { get; set; } = string.Empty;
     }
 }

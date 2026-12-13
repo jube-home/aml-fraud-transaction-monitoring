@@ -37,14 +37,16 @@ namespace Jube.Service.Agent.RuleExtensionTools
             var words = query.Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries
                                                      | StringSplitOptions.TrimEntries);
 
-            return RuleExtensionCatalogue.All
-                .Where(signature => string.IsNullOrWhiteSpace(instanceType)
-                                    || string.Equals(signature.Instance.TrimEnd('?'), instanceType.Trim(),
-                                        StringComparison.OrdinalIgnoreCase))
-                .Where(signature => words.All(word =>
-                    signature.Name.Contains(word, StringComparison.OrdinalIgnoreCase)))
-                .Take(Math.Clamp(maximumResults, 1, 400))
-                .ToList();
+            return
+            [
+                .. RuleExtensionCatalogue.All
+                    .Where(signature => string.IsNullOrWhiteSpace(instanceType)
+                                        || string.Equals(signature.Instance.TrimEnd('?'), instanceType.Trim(),
+                                            StringComparison.OrdinalIgnoreCase))
+                    .Where(signature => words.All(word =>
+                        signature.Name.Contains(word, StringComparison.OrdinalIgnoreCase)))
+                    .Take(Math.Clamp(maximumResults, 1, 400))
+            ];
         }
 
         [Description("Returns every overload of one named rule extension method, with its Visual Basic "
@@ -54,9 +56,12 @@ namespace Jube.Service.Agent.RuleExtensionTools
             [Description("The exact method name, such as LevenshteinDistance or IsJustBelowThreshold.")]
             string name)
         {
-            return RuleExtensionCatalogue.All
-                .Where(signature => string.Equals(signature.Name, name.Trim(), StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            return
+            [
+                .. RuleExtensionCatalogue.All
+                    .Where(signature =>
+                        string.Equals(signature.Name, name.Trim(), StringComparison.OrdinalIgnoreCase))
+            ];
         }
 
         [Description("Checks a chained rule fragment against the real method surface before it goes anywhere "

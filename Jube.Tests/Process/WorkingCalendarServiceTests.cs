@@ -43,7 +43,8 @@ namespace Jube.Test.Process
                     .Select(s => s.Id).ToListAsync();
 
                 await dbContext.WorkingCalendarDay.Where(w => calendars.Contains(w.WorkingCalendarId)).DeleteAsync();
-                await dbContext.WorkingCalendarHoliday.Where(w => calendars.Contains(w.WorkingCalendarId)).DeleteAsync();
+                await dbContext.WorkingCalendarHoliday.Where(w => calendars.Contains(w.WorkingCalendarId))
+                    .DeleteAsync();
                 await dbContext.WorkingCalendar.Where(w => tenantIds.Contains(w.TenantRegistryId)).DeleteAsync();
             }
 
@@ -109,7 +110,7 @@ namespace Jube.Test.Process
             calendar.IsDefault.Should().BeTrue();
             calendar.TimeZoneId.Should().Be("UTC");
             calendar.Holidays.Should().BeEmpty();
-            calendar.Days.Select(d => d.DayOfWeek).Should().Equal(1, 2, 3, 4, 5);
+            calendar.Days?.Select(d => d.DayOfWeek).Should().Equal(1, 2, 3, 4, 5);
             calendar.Days.Should().OnlyContain(d => d.Start == "09:00" && d.End == "17:00");
         }
 
@@ -123,8 +124,8 @@ namespace Jube.Test.Process
             saved.IsDefault.Should().BeFalse();
             saved.TimeZoneId.Should().Be("Europe/London");
             saved.Days.Should().HaveCount(3);
-            saved.Holidays.Select(h => h.Date).Should().Equal("2026-12-25", "2026-12-28");
-            (await (await ServiceAsync(administrator)).GetAsync()).Days.Select(d => d.Start + d.End)
+            (saved.Holidays ?? []).Select(h => h.Date).Should().Equal("2026-12-25", "2026-12-28");
+            ((await (await ServiceAsync(administrator)).GetAsync()).Days ?? []).Select(d => d.Start + d.End)
                 .Should().Equal("08:3012:30", "13:3017:30", "08:3024:00");
 
             await using var dbContext = Fixture.GetDbContext();
@@ -215,6 +216,7 @@ namespace Jube.Test.Process
                 }
             };
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var request in cases)
             {
                 var attempt = () => service.ReplaceAsync(request);

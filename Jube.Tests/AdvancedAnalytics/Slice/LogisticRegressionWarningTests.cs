@@ -93,6 +93,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
                 var x = SliceData.Gaussian(random);
                 var flag = i % 10 == 0 ? 1d : 0d;
                 var eta = -0.5 + 0.8 * x;
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 labels[i] = flag == 1d ? 1 : random.NextDouble() < SliceData.Sigmoid(eta) ? 1 : 0;
                 inputs[i] = [x, flag];
             }

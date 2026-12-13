@@ -276,7 +276,7 @@ namespace Jube.Test.Service.Repository.CaseSearchFilter
             {
                 var ex = await Assert.ThrowsAsync<DtoValidationException>(() => service.InsertAsync(dto));
 
-                return ex.Result.Errors.Select(e => e.ErrorCode).ToList();
+                return [.. ex.Result.Errors.Select(e => e.ErrorCode)];
             }
 
             var blank = Request(workflow, " ");
@@ -498,7 +498,7 @@ namespace Jube.Test.Service.Repository.CaseSearchFilter
             stored.FilterJson.Should().Contain("changed");
 
             bus.Published.Should().Contain(e => e.Area == "CaseSearchFilter" && e.Kind == ServiceChangeKind.Updated
-                                                                          && e.Version == 2);
+                                                                             && e.Version == 2);
         }
 
         [Fact]

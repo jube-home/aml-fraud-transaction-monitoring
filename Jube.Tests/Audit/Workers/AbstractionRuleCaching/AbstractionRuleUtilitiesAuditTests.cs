@@ -86,6 +86,7 @@ namespace Jube.Test.Audit.Workers.AbstractionRuleCaching
             stop.Cancel();
 
             var act = () => AbstractionRuleUtilities.AddExpiredToGroupingValues(model, SearchKey(), ["x"],
+                // ReSharper disable once AccessToDisposedClosure
                 [], stop.Token);
 
             act.Should().Throw<OperationCanceledException>();

@@ -58,7 +58,7 @@ namespace Jube.Dto.Repository.CaseResearch
         [Description("The sources the findings rely on, at most 50. Only attach real addresses of sources that " +
                      "were actually retrieved.")]
         [Key(7)]
-        public List<CaseResearchSourceDto> Sources { get; set; } = [];
+        public List<CaseResearchSourceDto>? Sources { get; set; } = [];
 
         [Description("The files attached to the research, without their content: name, type, size, who uploaded " +
                      "them and when. Download one with its Id.")]

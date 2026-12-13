@@ -263,12 +263,7 @@ namespace Accord.Math.Optimization
 
                 SelectViolatedConstraint();
 
-                if (nvl == -1)
-                {
-                    return QpStep.Finished;
-                }
-
-                return QpStep.Direction;
+                return nvl == -1 ? QpStep.Finished : QpStep.Direction;
             }
 
             private void CalculateViolations()
@@ -359,9 +354,9 @@ namespace Accord.Math.Optimization
 
                 // test if the z vector is equal to zero 
                 var sum = 0.0;
-                for (var i = 0; i < iwzv.Length; i++)
+                foreach (var component in iwzv)
                 {
-                    sum += iwzv[i] * iwzv[i];
+                    sum += component * component;
                 }
 
                 if (System.Math.Abs(sum) <= Constants.DoubleEpsilon)

@@ -93,9 +93,11 @@ namespace Jube.Service.Query.InboundQueue
         {
             Ensure();
 
-            var depth = await new GetTransactionInboundQueueDepthQuery(dbContext, tenantRegistryId).ExecuteAsync(token).ConfigureAwait(false);
+            var depth = await new GetTransactionInboundQueueDepthQuery(dbContext, tenantRegistryId).ExecuteAsync(token)
+                .ConfigureAwait(false);
 
-            return new InboundQueueDepthDto { Pending = depth.Pending, Processing = depth.Processing, Dead = depth.Dead };
+            return new InboundQueueDepthDto
+                { Pending = depth.Pending, Processing = depth.Processing, Dead = depth.Dead };
         }
 
         [Description("Lists the queued transactions that gave up after the maximum attempts and wait for an " +
@@ -130,12 +132,7 @@ namespace Jube.Service.Query.InboundQueue
 
         internal static string? SafeLastError(string? stored)
         {
-            if (string.IsNullOrEmpty(stored))
-            {
-                return stored;
-            }
-
-            if (knownReasons.Contains(stored))
+            if (string.IsNullOrEmpty(stored) || knownReasons.Contains(stored))
             {
                 return stored;
             }
@@ -150,7 +147,17 @@ namespace Jube.Service.Query.InboundQueue
             [Description("Numeric identifier of the dead row, from InboundQueueListDead.")]
             long id,
             CancellationToken token = default) => ActAsync("Requeue", id, (repository,
-            row) => repository.RequeueDeadAsync(row, token), token);  [Description("Permanently discards one dead queued transaction, which is then never processed. This " + "cannot be undone.")] [ServiceOperation("InboundQueueAdminDelete", OperationKind.Delete, Destructive = true)] public Task DeleteAsync([Description("Numeric identifier of the dead row, from InboundQueueListDead.")] long id, CancellationToken token = default) => ActAsync("Delete", id, (repository, row) => repository.DeleteDeadAsync(row, token), token);  private async Task ActAsync(string operation, long id, Func<TransactionInboundQueueRepository, long, Task<int>> action, CancellationToken token)
+            row) => repository.RequeueDeadAsync(row, token), token);
+
+        [Description("Permanently discards one dead queued transaction, which is then never processed. This " +
+                     "cannot be undone.")]
+        [ServiceOperation("InboundQueueAdminDelete", OperationKind.Delete, Destructive = true)]
+        public Task DeleteAsync([Description("Numeric identifier of the dead row, from InboundQueueListDead.")] long id,
+            CancellationToken token = default) => ActAsync("Delete", id,
+            (repository, row) => repository.DeleteDeadAsync(row, token), token);
+
+        private async Task ActAsync(string operation, long id,
+            Func<TransactionInboundQueueRepository, long, Task<int>> action, CancellationToken token)
         {
             using var op = OperationScope.Start("InboundQueue", operation, userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -160,7 +167,8 @@ namespace Jube.Service.Query.InboundQueue
                 Ensure();
 
                 var repository = new TransactionInboundQueueRepository(dbContext);
-                var inTenant = await new ExistsDeadTransactionInboundQueueByIdQuery(dbContext, tenantRegistryId).ExecuteAsync(id, token)
+                var inTenant = await new ExistsDeadTransactionInboundQueueByIdQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(id, token)
                     .ConfigureAwait(false);
 
                 if (!inTenant || await action(repository, id).ConfigureAwait(false) == 0)

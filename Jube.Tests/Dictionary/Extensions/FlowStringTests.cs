@@ -308,9 +308,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("FR", new[] { "GB", "IE" }, false)]
         [InlineData(null, new[] { "GB" }, false)]
         [InlineData("John", new string[0], false)]
-        public void InListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void InListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -332,9 +331,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("gb", new[] { "GB", "IE" }, true)]
         [InlineData("FR", new[] { "GB", "IE" }, false)]
         [InlineData(null, new[] { "GB" }, false)]
-        public void InListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void InListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -356,9 +354,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("FR", new[] { "GB", "IE" }, true)]
         [InlineData("GB", new[] { "GB", "IE" }, false)]
         [InlineData(null, new[] { "GB" }, false)]
-        public void NotInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void NotInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -521,9 +518,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("pay in crypto", new[] { "gift", "crypto" }, true)]
         [InlineData("pay in cash", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -545,9 +541,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("Pay in CRYPTO", new[] { "gift", "crypto" }, true)]
         [InlineData("pay in cash", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsAnyInListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsAnyInListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -569,9 +565,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("gift card crypto", new[] { "gift", "crypto" }, true)]
         [InlineData("gift card", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsAllInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsAllInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -593,9 +588,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("pay in cash", new[] { "gift", "crypto" }, true)]
         [InlineData("pay in crypto", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsNoneInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsNoneInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -663,9 +657,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("GB29NWBK", new[] { "FR", "GB" }, true)]
         [InlineData("DE89", new[] { "FR", "GB" }, false)]
         [InlineData(null, new[] { "GB" }, false)]
-        public void StartsWithAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void StartsWithAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -783,7 +776,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("ab", 3, 5, false)]
         [InlineData("abcdef", 3, 5, false)]
         [InlineData(null, 0, 5, false)]
-        public void LengthInRangeAppliesTheOutcomeOfEveryStepKind(string? value, int minimum, int maximum, bool expected)
+        public void LengthInRangeAppliesTheOutcomeOfEveryStepKind(string? value, int minimum, int maximum,
+            bool expected)
         {
             var start = value.Start();
 
@@ -903,7 +897,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("ab12345cd", 6, false)]
         [InlineData("987654", 6, true)]
         [InlineData(null, 3, false)]
-        public void HasSequentialDigitsAppliesTheOutcomeOfEveryStepKind(string? value, int minimumRunLength, bool expected)
+        public void HasSequentialDigitsAppliesTheOutcomeOfEveryStepKind(string? value, int minimumRunLength,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1298,9 +1293,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("a@gmail.com", new[] { "gmail.com", "yahoo.com" }, true)]
         [InlineData("a@corp.com", new[] { "gmail.com", "yahoo.com" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void EmailDomainInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void EmailDomainInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1323,7 +1317,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("john.doe@gmail.com", "johndoe@gmail.com", false)]
         [InlineData("john@gmail.com", "jane@gmail.com", false)]
         [InlineData(null, "a@b.com", false)]
-        public void EmailAliasNormalisedEqualAppliesTheOutcomeOfEveryStepKind(string? value, string? other, bool expected)
+        public void EmailAliasNormalisedEqualAppliesTheOutcomeOfEveryStepKind(string? value, string? other,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1369,7 +1364,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("MARTHA", "MARHTA", 0.9, true)]
         [InlineData("MARTHA", "ZZZZZZ", 0.9, false)]
         [InlineData(null, "a", 0.5, false)]
-        public void JaroWinklerAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, string? other, double threshold, bool expected)
+        public void JaroWinklerAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, string? other, double threshold,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1393,7 +1389,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("kitten", "sitting", 0.9, false)]
         [InlineData("kitten", "sitting", 0.5, true)]
         [InlineData(null, "a", 0, false)]
-        public void SimilarityAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, string? other, double threshold, bool expected)
+        public void SimilarityAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, string? other, double threshold,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1416,7 +1413,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("kitten", "sitting", 3, true)]
         [InlineData("kitten", "sitting", 2, false)]
         [InlineData(null, "a", 5, false)]
-        public void LevenshteinAtMostAppliesTheOutcomeOfEveryStepKind(string? value, string? other, int distance, bool expected)
+        public void LevenshteinAtMostAppliesTheOutcomeOfEveryStepKind(string? value, string? other, int distance,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1439,9 +1437,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("a@example.com", new[] { ".com", ".org" }, true)]
         [InlineData("a@example.net", new[] { ".com", ".org" }, false)]
         [InlineData(null, new[] { ".com" }, false)]
-        public void EndsWithAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void EndsWithAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1486,7 +1483,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("pay in cash", new[] { "GIFT", "crypto" }, true)]
         [InlineData("Pay in CRYPTO", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsNoneIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, string[] values, bool expected)
+        public void ContainsNoneIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, string[] values,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1509,9 +1507,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("Gift CARD Crypto", new[] { "gift", "crypto" }, true)]
         [InlineData("gift card", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsAllInListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsAllInListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1533,9 +1531,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("pay in cash", new[] { "GIFT", "crypto" }, true)]
         [InlineData("Pay in CRYPTO", new[] { "gift", "crypto" }, false)]
         [InlineData(null, new[] { "a" }, false)]
-        public void ContainsNoneInListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsNoneInListIgnoreCaseAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1561,7 +1559,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData(null, "John Smith", 0.5, false)]
         [InlineData("John Smith", null, 0.5, false)]
         [InlineData("John Smith", "  ", 0.5, false)]
-        public void ContainsFuzzyAppliesTheOutcomeOfEveryStepKind(string? value, string? term, double threshold, bool expected)
+        public void ContainsFuzzyAppliesTheOutcomeOfEveryStepKind(string? value, string? term, double threshold,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1584,7 +1583,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("paid Jon Smyth", 0.85, new[] { "Alice Cooper", "John Smith" }, true)]
         [InlineData("paid Bob Marley", 0.85, new[] { "Alice Cooper", "John Smith" }, false)]
         [InlineData(null, 0.5, new[] { "John" }, false)]
-        public void ContainsFuzzyAnyAppliesTheOutcomeOfEveryStepKind(string? value, double threshold, string[] terms, bool expected)
+        public void ContainsFuzzyAnyAppliesTheOutcomeOfEveryStepKind(string? value, double threshold, string[] terms,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1607,9 +1607,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("paid Jon Smyth", new[] { "Alice Cooper", "John Smith" }, 0.85, true)]
         [InlineData("paid Bob Marley", new[] { "Alice Cooper", "John Smith" }, 0.85, false)]
         [InlineData(null, new[] { "John" }, 0.5, false)]
-        public void ContainsFuzzyAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void ContainsFuzzyAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            double threshold, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1631,9 +1631,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("kitten", new[] { "mitten", "zzzzzz" }, 1, true)]
         [InlineData("kitten", new[] { "sitting" }, 2, false)]
         [InlineData(null, new[] { "a" }, 5, false)]
-        public void LevenshteinAtMostAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, int distance, bool expected)
+        public void LevenshteinAtMostAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            int distance, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1655,9 +1655,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("kitten", new[] { "kitten", "zzzzzz" }, 1, true)]
         [InlineData("kitten", new[] { "sitting" }, 0.9, false)]
         [InlineData(null, new[] { "a" }, 0, false)]
-        public void SimilarityAtLeastAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void SimilarityAtLeastAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            double threshold, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1679,9 +1679,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("MARTHA", new[] { "ZZZZZZ", "MARHTA" }, 0.9, true)]
         [InlineData("MARTHA", new[] { "ZZZZZZ" }, 0.9, false)]
         [InlineData(null, new[] { "a" }, 0.5, false)]
-        public void JaroWinklerAtLeastAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void JaroWinklerAtLeastAnyInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            double threshold, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1706,9 +1706,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData(null, new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData("John Smith", null, false)]
-        public void SomehowInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string>? list, bool expected)
+        public void SomehowInListAppliesTheOutcomeOfEveryStepKind(string? value, string[]? list, bool expected)
         {
-            list = list?.ToArray()!;
+#pragma warning disable CS8604
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1724,18 +1724,25 @@ namespace Jube.Test.Dictionary.Extensions
                 value.BreakSomehowInList(list),
                 value.RequireSomehowInList(list),
                 value.EnsureSomehowInList(list));
+#pragma warning restore CS8604
         }
 
         [Theory]
-        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "levenshtein=2", true)]
-        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "levenshtein=1", false)]
-        [InlineData("JOHN SMITH", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "case,exact", false)]
-        [InlineData("Dr John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "notitles,exact", true)]
-        [InlineData("Acme Trading Inc", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "nosuffixes,exact", true)]
-        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "nonsense", false)]
-        public void SomehowInListWithAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, string? options, bool expected)
+        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "levenshtein=2", true)]
+        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "levenshtein=1", false)]
+        [InlineData("JOHN SMITH", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "case,exact", false)]
+        [InlineData("Dr John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "notitles,exact", true)]
+        [InlineData("Acme Trading Inc", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "nosuffixes,exact", true)]
+        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "nonsense", false)]
+        public void SomehowInListWithAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, string? options,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1781,7 +1788,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("Jon Smyth", "John Smith", "lev=2", true)]
         [InlineData("Jon Smyth", "John Smith", "lev=1", false)]
         [InlineData("Jon Smith", "John Smith", "bad option", false)]
-        public void SomehowLikeWithAppliesTheOutcomeOfEveryStepKind(string? value, string? other, string? options, bool expected)
+        public void SomehowLikeWithAppliesTheOutcomeOfEveryStepKind(string? value, string? other, string? options,
+            bool expected)
         {
             var start = value.Start();
 
@@ -1801,12 +1809,13 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Payment to Jon Smith today", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, true)]
-        [InlineData("Payment to Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
+        [InlineData("Payment to Jon Smith today",
+            new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, true)]
+        [InlineData("Payment to Bob Marley",
+            new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData(null, new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
-        public void ContainsSomehowInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void ContainsSomehowInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1825,12 +1834,15 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Payment to Jon Smyth today", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "lev=2", true)]
-        [InlineData("Payment to Jon Smyth today", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "lev=1", false)]
-        [InlineData("Payment to Bob", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "lev=2", false)]
-        public void ContainsSomehowInListWithAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, string? options, bool expected)
+        [InlineData("Payment to Jon Smyth today",
+            new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "lev=2", true)]
+        [InlineData("Payment to Jon Smyth today",
+            new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, "lev=1", false)]
+        [InlineData("Payment to Bob", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            "lev=2", false)]
+        public void ContainsSomehowInListWithAppliesTheOutcomeOfEveryStepKind(string? value, string[] list,
+            string? options, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1849,15 +1861,16 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("JOHN   smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, true)]
+        [InlineData("JOHN   smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            true)]
         [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
-        [InlineData("  john\tsmith  ", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, true)]
+        [InlineData("  john\tsmith  ", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" },
+            true)]
         [InlineData("J0hn Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData("", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData("John Smith", new string[0], false)]
-        public void NormalisedInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void NormalisedInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1876,12 +1889,15 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, false)]
-        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 2, true)]
-        public void LevenshteinInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, int maxDistance, bool expected)
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            false)]
+        [InlineData("Jon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 2,
+            true)]
+        public void LevenshteinInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, int maxDistance,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1900,12 +1916,15 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Jhon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("Jhon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, false)]
-        [InlineData("Jhon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 2, true)]
-        public void DamerauInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, int maxDistance, bool expected)
+        [InlineData("Jhon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("Jhon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            false)]
+        [InlineData("Jhon Smyth", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 2,
+            true)]
+        public void DamerauInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, int maxDistance,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1924,14 +1943,18 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.85, true)]
-        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.85, false)]
-        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.91, false)]
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.85,
+            true)]
+        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.85,
+            false)]
+        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.91,
+            false)]
         [InlineData("", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.5, false)]
-        public void SimilarInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void SimilarInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, double threshold,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1950,14 +1973,18 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95, true)]
-        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95, false)]
-        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("J Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.99, false)]
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95,
+            true)]
+        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95,
+            false)]
+        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("J Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.99,
+            false)]
         [InlineData("John Smith", new string[0], 0.5, false)]
-        public void JaroWinklerInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void JaroWinklerInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, double threshold,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -1976,14 +2003,18 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.8, true)]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.9, false)]
-        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.5, false)]
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.8,
+            true)]
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.9,
+            false)]
+        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.5,
+            false)]
         [InlineData("J", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.5, false)]
-        public void DiceInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void DiceInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, double threshold,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -2007,9 +2038,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, true)]
         [InlineData("Smith John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData("John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
-        public void SoundexInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void SoundexInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -2028,14 +2058,19 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Smith John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95, true)]
-        [InlineData("Smith Bob", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95, false)]
-        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("Garcia Maria", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
-        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95, false)]
-        public void TokenSortInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        [InlineData("Smith John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95,
+            true)]
+        [InlineData("Smith Bob", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95,
+            false)]
+        [InlineData("John Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("Garcia Maria", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
+        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.95,
+            false)]
+        public void TokenSortInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, double threshold,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -2056,11 +2091,12 @@ namespace Jube.Test.Dictionary.Extensions
         [Theory]
         [InlineData("John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.5, true)]
         [InlineData("John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.6, false)]
-        [InlineData("Smith John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1, true)]
+        [InlineData("Smith John", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 1,
+            true)]
         [InlineData("Bob", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.5, false)]
-        public void TokenSetInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, bool expected)
+        public void TokenSetInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, double threshold,
+            bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -2083,9 +2119,8 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("J. Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, true)]
         [InlineData("J S", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
         [InlineData("K Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, false)]
-        public void InitialsInListAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, bool expected)
+        public void InitialsInListAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -2104,13 +2139,17 @@ namespace Jube.Test.Dictionary.Extensions
         }
 
         [Theory]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.9, null, true)]
-        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.9, null, false)]
-        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.89, "similarity", true)]
-        [InlineData(null, new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0, null, false)]
-        public void FuzzyScoreAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, double threshold, string? options, bool expected)
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.9,
+            null, true)]
+        [InlineData("Bob Marley", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.9,
+            null, false)]
+        [InlineData("Jon Smith", new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0.89,
+            "similarity", true)]
+        [InlineData(null, new[] { "John Smith", "Maria Garcia", "Ahmed Al-Rashid", "Acme Trading Ltd" }, 0, null,
+            false)]
+        public void FuzzyScoreAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, double threshold,
+            string? options, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,
@@ -2133,9 +2172,9 @@ namespace Jube.Test.Dictionary.Extensions
         [InlineData("John Smith", new[] { "John Smith", "john smith", "Bob" }, 3, "exact", false)]
         [InlineData("John Smith", new[] { "Bob" }, 1, "exact", false)]
         [InlineData("John Smith", new[] { "Bob" }, 0, "exact", true)]
-        public void FuzzyMatchCountAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, IEnumerable<string> list, int count, string? options, bool expected)
+        public void FuzzyMatchCountAtLeastAppliesTheOutcomeOfEveryStepKind(string? value, string[] list, int count,
+            string? options, bool expected)
         {
-            list = [.. list];
             var start = value.Start();
 
             FlowAssert.Kinds(expected,

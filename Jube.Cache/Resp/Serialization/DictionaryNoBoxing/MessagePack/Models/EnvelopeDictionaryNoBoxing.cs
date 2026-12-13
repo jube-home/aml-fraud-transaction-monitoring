@@ -23,6 +23,6 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack.Models
     public class EnvelopeDictionaryNoBoxing<TKey> where TKey : notnull
     {
         public byte Version { get; set; } = 2;
-        public DictionaryNoBoxing<TKey> Data { get; set; } = new DictionaryNoBoxing<TKey>();
+        public DictionaryNoBoxing<TKey> Data { get; set; } = new();
     }
 }

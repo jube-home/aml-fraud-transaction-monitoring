@@ -35,8 +35,11 @@ using Xunit;
 namespace Jube.Test.Charting.Datasource
 {
     [Trait("Category", "Unit")]
-    public sealed class DatasourceChartLocalisationTests
+    public sealed partial class DatasourceChartLocalisationTests
     {
+        [GeneratedRegex(@"\{\d\}")]
+        private static partial Regex PlaceholderToken();
+
         public static IEnumerable<object[]> Cultures()
         {
             return [["pl"], ["ar"], ["ka"], ["id"], ["sv"], ["ur"], ["hi"], ["fr"]];
@@ -156,7 +159,8 @@ namespace Jube.Test.Charting.Datasource
         {
             var orphans = Translations(culture).Keys.Except(English().Keys).ToList();
 
-            orphans.Should().BeEmpty($"{culture} translates keys the code no longer produces: {string.Join(", ", orphans)}");
+            orphans.Should()
+                .BeEmpty($"{culture} translates keys the code no longer produces: {string.Join(", ", orphans)}");
         }
 
         [Theory]
@@ -264,8 +268,10 @@ namespace Jube.Test.Charting.Datasource
         {
             foreach (var (code, template) in DatasourceMessages.English)
             {
-                var count = Placeholders(template).Count == 0 ? 0 : Placeholders(template).Max(p => int.Parse(p[1..^1])) + 1;
-                var arguments = Enumerable.Range(0, count).Select(i => (object)("v" + i)).ToList();
+                var count = Placeholders(template).Count == 0
+                    ? 0
+                    : Placeholders(template).Max(p => int.Parse(p[1..^1])) + 1;
+                var arguments = Enumerable.Range(0, count).Select(object (i) => "v" + i).ToList();
 
                 DatasourceChartText.English.Message(code, arguments).Should().NotBeNullOrWhiteSpace(code);
             }
@@ -273,12 +279,13 @@ namespace Jube.Test.Charting.Datasource
 
         private static List<string> Placeholders(string text)
         {
-            return Regex.Matches(text, @"\{\d\}").Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            return [.. PlaceholderToken().Matches(text).Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal)];
         }
 
         private static string FormModelHash(string english)
         {
-            var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(english.Trim()));
+            var bytes = System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(english.Trim()));
 
             return Convert.ToHexString(bytes, 0, 4).ToLowerInvariant();
         }

@@ -30,7 +30,7 @@ namespace Jube.Cache.Orchestrator
         private readonly int leaseSeconds;
         private readonly SemaphoreSlim leaseGate = new(1, 1);
         private readonly CancellationTokenSource lifetime = new();
-        private readonly IRespOrchestratorStore store;
+        private readonly EtcdOrchestratorStore store;
         private long appliedRead;
         private long? lastRenewed;
         private long? lastSuccess;

@@ -45,11 +45,11 @@ namespace Accord.Statistics.Testing
             for (var j = 0; j < samples[0].Length; j++)
             {
                 sum = 0;
-                for (var i = 0; i < samples.Length; i++)
+                foreach (var entry in samples)
                 {
-                    for (var k = 0; k < samples[i][j].Length; k++)
+                    for (var k = 0; k < entry[j].Length; k++)
                     {
-                        sum += samples[i][j][k];
+                        sum += entry[j][k];
                     }
                 }
 
@@ -61,13 +61,13 @@ namespace Accord.Statistics.Testing
         {
             // Step 4. Calculate total sum of squares
             double ssum = 0;
-            for (var i = 0; i < samples.Length; i++)
+            foreach (var sample in samples)
             {
-                for (var j = 0; j < samples[i].Length; j++)
+                foreach (var current in sample)
                 {
-                    for (var k = 0; k < samples[i][j].Length; k++)
+                    foreach (var term in current)
                     {
-                        var u = samples[i][j][k] - totalMean;
+                        var u = term - totalMean;
                         ssum += u * u;
                     }
                 }
@@ -118,18 +118,18 @@ namespace Accord.Statistics.Testing
         {
             // Step 7. Compute factors sum of squares
             double ssum = 0;
-            for (var i = 0; i < aMean.Length; i++)
+            foreach (var element in aMean)
             {
-                var u = aMean[i] - totalMean;
+                var u = element - totalMean;
                 ssum += u * u;
             }
 
             aSumOfSquares = ssum * SecondFactorSamples * Replications;
 
             ssum = 0;
-            for (var i = 0; i < bMean.Length; i++)
+            foreach (var item in bMean)
             {
-                var u = bMean[i] - totalMean;
+                var u = item - totalMean;
                 ssum += u * u;
             }
 
@@ -165,7 +165,7 @@ namespace Accord.Statistics.Testing
             }
             else
             {
-                throw new ArgumentException("Unhandled analysis type.", "type");
+                throw new ArgumentException("Unhandled analysis type.", nameof(type));
             }
         }
 

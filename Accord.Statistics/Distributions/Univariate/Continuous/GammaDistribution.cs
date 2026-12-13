@@ -156,12 +156,12 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (k <= 0)
             {
-                throw new ArgumentOutOfRangeException("k", "Parameter k must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(k), "Parameter k must be positive.");
             }
 
             if (theta <= 0)
             {
-                throw new ArgumentOutOfRangeException("theta", "Theta must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(theta), "Theta must be positive.");
             }
 
             init(theta, k);
@@ -295,9 +295,9 @@ namespace Accord.Statistics.Distributions.Univariate
             // 11(4) 683–690
 
             double lnsum = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                lnsum += System.Math.Log(observations[i]);
+                lnsum += System.Math.Log(observation);
             }
 
             var mean = observations.Mean();
@@ -306,7 +306,7 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (double.IsNaN(s))
             {
-                throw new ArgumentException("Observation vector contains negative values.", "observations");
+                throw new ArgumentException("Observation vector contains negative values.", nameof(observations));
             }
 
             // initial approximation
@@ -379,17 +379,17 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (double.IsNaN(theta))
             {
-                throw new ArgumentOutOfRangeException("theta", "Theta contains a value that is Not-a-Number.");
+                throw new ArgumentOutOfRangeException(nameof(theta), "Theta contains a value that is Not-a-Number.");
             }
 
             if (double.IsNaN(k))
             {
-                throw new ArgumentOutOfRangeException("theta",
+                throw new ArgumentOutOfRangeException(nameof(theta),
                     "The shape parameter k contains a value that is Not-a-Number.");
             }
 
-            this.Scale = theta;
-            this.Shape = k;
+            Scale = theta;
+            Shape = k;
 
             lnconstant = -(k * System.Math.Log(theta) + Gamma.Log(k));
         }

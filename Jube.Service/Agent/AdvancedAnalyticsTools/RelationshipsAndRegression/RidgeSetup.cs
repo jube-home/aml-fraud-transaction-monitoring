@@ -19,13 +19,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
     {
         public int N { get; init; }
         public int P { get; init; }
-        public double[] Means { get; init; } = Array.Empty<double>();
-        public double[] Deviations { get; init; } = Array.Empty<double>();
-        public double[][] Z { get; init; } = Array.Empty<double[]>();
-        public double[] CentredY { get; init; } = Array.Empty<double>();
+        public double[] Means { get; init; } = [];
+        public double[] Deviations { get; init; } = [];
+        public double[][] Z { get; init; } = [];
+        public double[] CentredY { get; init; } = [];
         public double YMean { get; init; }
-        public double[][] ZtZ { get; init; } = Array.Empty<double[]>();
-        public double[] ZtY { get; init; } = Array.Empty<double>();
+        public double[][] ZtZ { get; init; } = [];
+        public double[] ZtY { get; init; } = [];
         public double Tss { get; init; }
 
         public static RidgeSetup Create(double[][] x, double[] y)

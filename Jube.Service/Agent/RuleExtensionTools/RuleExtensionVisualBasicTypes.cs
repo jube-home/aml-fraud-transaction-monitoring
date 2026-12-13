@@ -58,15 +58,15 @@ namespace Jube.Service.Agent.RuleExtensionTools
                 return keyword;
             }
 
-            if (type.IsGenericType)
+            if (!type.IsGenericType)
             {
-                var arguments = type.GetGenericArguments().Select(Describe);
-                var name = type.Name[..type.Name.IndexOf('`')];
-
-                return $"{name}(Of {string.Join(", ", arguments)})";
+                return type.Name;
             }
 
-            return type.Name;
+            var arguments = type.GetGenericArguments().Select(Describe);
+            var name = type.Name[..type.Name.IndexOf('`')];
+
+            return $"{name}(Of {string.Join(", ", arguments)})";
         }
 
         public static string? DescribeDefault(object? value)
@@ -77,9 +77,9 @@ namespace Jube.Service.Agent.RuleExtensionTools
                 bool flag => flag ? "True" : "False",
                 string text => "\"" + text.Replace("\"", "\"\"") + "\"",
                 char character => "\"" + character + "\"c",
-                DateTime moment => "#" + moment.ToString("yyyy-MM-dd HH:mm:ss") + "#",
-                double number => number.ToString("R"),
-                float number => number.ToString("R"),
+                DateTime moment => "#" + moment.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "#",
+                double number => number.ToString("R", CultureInfo.InvariantCulture),
+                float number => number.ToString("R", CultureInfo.InvariantCulture),
                 _ => Convert.ToString(value, CultureInfo.InvariantCulture)
             };
         }

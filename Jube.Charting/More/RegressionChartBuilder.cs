@@ -88,7 +88,7 @@ namespace Jube.Charting.More
 
         public BandChart Build()
         {
-            if (extend < 0 || extend > 2)
+            if (extend is < 0 or > 2)
             {
                 throw new ChartSpecificationException("The regression extension must be between 0 and 2.");
             }

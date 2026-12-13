@@ -114,16 +114,6 @@ namespace Jube.Test.Service.ModelScaffolding
         {
             await using var scaffold = await fixture.CreateIsolatedAsync();
 
-            async Task<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models
-                .EntityAnalysisModelActivationRule[]> SyncedRulesAsync(string sql)
-            {
-                await ExecuteAsync(sql, scaffold.ModelId);
-                await ModelSync.SyncAsync(fixture.Engine, scaffold);
-
-                return fixture.Engine.FindActiveModel(scaffold.ModelGuid).Required().Snapshot.ModelActivationRules
-                    .ToArray();
-            }
-
             var enabled = await SyncedRulesAsync("""
                                                  UPDATE "EntityAnalysisModelActivationRule" SET "EnableProcess" = 1, "ProcessDefinitionKey" = 'review'
                                                  WHERE "EntityAnalysisModelId" = @model AND coalesce("Deleted",0) = 0;
@@ -149,6 +139,20 @@ namespace Jube.Test.Service.ModelScaffolding
                                                      """);
 
             Assert.All(switchedOff, rule => Assert.False(rule.EnableProcess));
+
+            return;
+
+            async Task<Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models
+                .EntityAnalysisModelActivationRule[]> SyncedRulesAsync(string sql)
+            {
+                // ReSharper disable once AccessToDisposedClosure
+                await ExecuteAsync(sql, scaffold.ModelId);
+                // ReSharper disable once AccessToDisposedClosure
+                await ModelSync.SyncAsync(fixture.Engine, scaffold);
+
+                // ReSharper disable once AccessToDisposedClosure
+                return [.. fixture.Engine.FindActiveModel(scaffold.ModelGuid).Required().Snapshot.ModelActivationRules];
+            }
         }
     }
 }

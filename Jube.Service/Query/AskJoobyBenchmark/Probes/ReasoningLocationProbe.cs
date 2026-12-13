@@ -11,10 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
-using System.Threading;
-using System.Threading.Tasks;
-using Jube.AskJooby.Reasoning.Models;
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 
@@ -30,11 +26,12 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
         {
             var options = ProbeSupport.Options(context, thinking: true, maxOutputTokens: 1024);
             var reply = await ProbeSupport.StreamAsync(context,
-                ProbeSupport.User("A train leaves at 09:10 and arrives at 11:45. How long is the journey? Think it through, then answer."),
+                ProbeSupport.User(
+                    "A train leaves at 09:10 and arrives at 11:45. How long is the journey? Think it through, then answer."),
                 options, token).ConfigureAwait(false);
 
-            var leaked = reply.Text.Contains("<think", System.StringComparison.OrdinalIgnoreCase)
-                         || reply.Text.Contains("</think", System.StringComparison.OrdinalIgnoreCase);
+            var leaked = reply.Text.Contains("<think", StringComparison.OrdinalIgnoreCase)
+                         || reply.Text.Contains("</think", StringComparison.OrdinalIgnoreCase);
 
             return Of(leaked ? AskJoobyProbeOutcome.Failed : AskJoobyProbeOutcome.Passed, (int)reply.ReasoningField);
         }

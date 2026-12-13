@@ -138,7 +138,7 @@ namespace Jube.Test.Charting.Diagrams
         [Fact]
         public void ControlCharactersAndBidirectionalOverridesAreRemovedInEveryDiagram()
         {
-            foreach (var chart in Diagrams("a\u0000b\u0001c‮d"))
+            foreach (var chart in Diagrams("a\0b\u0001c‮d"))
             {
                 var svg = chart.Render();
                 svg.Any(c => c < 0x20 && c != '\t' && c != '\n' && c != '\r').Should().BeFalse();

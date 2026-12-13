@@ -39,7 +39,9 @@ namespace Jube.Data.QueryBuilder
             var minute = Number(match, 5);
             var second = Number(match, 6);
             var fraction = match.Groups[7].Success ? match.Groups[7].Value : string.Empty;
-            var milliseconds = fraction.Length == 0 ? 0 : int.Parse(fraction.PadRight(3, '0')[..3], CultureInfo.InvariantCulture);
+            var milliseconds = fraction.Length == 0
+                ? 0
+                : int.Parse(fraction.PadRight(3, '0')[..3], CultureInfo.InvariantCulture);
 
             if (year < 1 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month) ||
                 hour > 23 || minute > 59 || second > 59)
@@ -53,8 +55,8 @@ namespace Jube.Data.QueryBuilder
             if (zone.Length > 1)
             {
                 var digits = zone.Replace(":", string.Empty);
-                var hours = int.Parse(digits.Substring(1, 2), CultureInfo.InvariantCulture);
-                var minutes = int.Parse(digits.Substring(3, 2), CultureInfo.InvariantCulture);
+                var hours = int.Parse(digits.AsSpan(1, 2), CultureInfo.InvariantCulture);
+                var minutes = int.Parse(digits.AsSpan(3, 2), CultureInfo.InvariantCulture);
 
                 if (hours > 14 || minutes > 59)
                 {

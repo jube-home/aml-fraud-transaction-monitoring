@@ -14,7 +14,6 @@
 using System.Linq;
 using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
 using Xunit;
 
@@ -28,7 +27,7 @@ namespace Jube.Test.Infrastructure.HostConfiguration
         {
             var builder = WebApplication.CreateBuilder();
 
-            var sources = ((IConfigurationBuilder)builder.Configuration).Sources.OfType<JsonConfigurationSource>()
+            var sources = builder.Configuration.Sources.OfType<JsonConfigurationSource>()
                 .ToList();
 
             sources.Should().NotBeEmpty();

@@ -94,7 +94,7 @@ namespace Accord.Statistics.Testing
 
             if (n < 4)
             {
-                throw new ArgumentException("The sample must contain at least 4 observations.", "sample");
+                throw new ArgumentException("The sample must contain at least 4 observations.", nameof(sample));
             }
 
             var mean = sample.Mean();

@@ -102,8 +102,8 @@ namespace Accord.MachineLearning
         /// </remarks>
         public QLearning(int states, int actions, IExplorationPolicy explorationPolicy, bool randomize)
         {
-            this.StatesCount = states;
-            this.ActionsCount = actions;
+            StatesCount = states;
+            ActionsCount = actions;
             this.explorationPolicy = explorationPolicy;
 
             // create Q-array
@@ -163,7 +163,7 @@ namespace Accord.MachineLearning
             {
                 if (value < 0 || value > 1.0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Argument should be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Argument should be between 0 and 1.");
                 }
 
                 learningRate = value;
@@ -187,7 +187,7 @@ namespace Accord.MachineLearning
             {
                 if (value < 0 || value > 1.0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Discount factor should be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Discount factor should be between 0 and 1.");
                 }
 
                 discountFactor = value;

@@ -19,7 +19,7 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Mode
     using System.Text.RegularExpressions;
     using Dto.Options;
 
-    public sealed record CaseField(
+    public sealed partial record CaseField(
         CaseFieldSourceKind Kind,
         Guid Guid,
         ExtractionSourceMember Member,
@@ -33,7 +33,8 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Mode
         bool IsArchiveKey,
         int? EncryptionId)
     {
-        private static readonly Regex plain = new("^[A-Za-z0-9_]+$", RegexOptions.CultureInvariant);
+        [GeneratedRegex("^[A-Za-z0-9_]+$", RegexOptions.CultureInvariant)]
+        private static partial Regex Plain();
 
         public Guid? OwnerGuid { get; init; }
 
@@ -55,7 +56,7 @@ namespace Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Mode
                 return segment;
             }
 
-            return plain.IsMatch(segment) ? $".{segment}" : $"['{Escape(segment)}']";
+            return Plain().IsMatch(segment) ? $".{segment}" : $"['{Escape(segment)}']";
         }
 
         private static string Escape(string value)

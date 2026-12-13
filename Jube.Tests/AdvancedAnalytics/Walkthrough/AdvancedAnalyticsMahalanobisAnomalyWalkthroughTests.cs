@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Globalization;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -99,7 +100,7 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
             var executor = new MahalanobisAnomalyTrainingExecutor(Db, TenantA, Permitted, LogManager.GetLogger("Test"));
 
             var executed = await executor.ExecuteAsync(pendingRun, arguments, arguments.Inputs!, arguments.Labels,
-                default);
+                CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Version.Should().NotBeNull();

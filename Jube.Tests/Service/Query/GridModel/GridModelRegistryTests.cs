@@ -109,14 +109,22 @@ namespace Jube.Test.Service.Query.GridModel
         {
             var model = Model(area);
             var route = EndpointCatalogue.Instance.Routes.SingleOrDefault(entry =>
-                entry.Method == "GET" && string.Equals(entry.Pattern, model.Endpoint, StringComparison.OrdinalIgnoreCase));
+                entry.Method == "GET" &&
+                string.Equals(entry.Pattern, model.Endpoint, StringComparison.OrdinalIgnoreCase));
 
             route.Should().NotBeNull($"{area} names {model.Endpoint}");
 
             var sent = new List<string> { "sortField", "sortDirection" };
 
-            if (!model.Snapshot) sent.AddRange(["take", "from", "to"]);
-            if (model.Search != null) sent.Add(model.Search.Param);
+            if (!model.Snapshot)
+            {
+                sent.AddRange(["take", "from", "to"]);
+            }
+
+            if (model.Search != null)
+            {
+                sent.Add(model.Search.Param);
+            }
 
             sent.AddRange(model.Filters.Select(filter => filter.Param));
 

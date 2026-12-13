@@ -117,12 +117,9 @@ namespace Jube.AskJooby.Tools.Diff
                 return new DiffHunk("inserted", null, newLine.Position, null, newLine.Text);
             }
 
-            if (newLine.Type == ChangeType.Imaginary)
-            {
-                return new DiffHunk("deleted", oldLine.Position, null, oldLine.Text, null);
-            }
-
-            return new DiffHunk("replaced", oldLine.Position, newLine.Position, oldLine.Text, newLine.Text);
+            return newLine.Type == ChangeType.Imaginary
+                ? new DiffHunk("deleted", oldLine.Position, null, oldLine.Text, null)
+                : new DiffHunk("replaced", oldLine.Position, newLine.Position, oldLine.Text, newLine.Text);
         }
 
         private static string StripSingleTrailingNewline(string text)

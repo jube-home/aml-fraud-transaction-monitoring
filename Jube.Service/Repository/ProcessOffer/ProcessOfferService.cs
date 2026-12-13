@@ -130,7 +130,8 @@ namespace Jube.Service.Repository.ProcessOffer
                      "shown.")]
         [ServiceOperation("ProcessOfferListByEntity", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessOfferDto>> ListAsync(
-            [Description("Kind of entity: 1 case workflow form, 2 macro, 3 status, 4 case workflow, 5 action.")] int entityKind, [Description("Guid of the entity.")] Guid entityGuid, CancellationToken token = default)
+            [Description("Kind of entity: 1 case workflow form, 2 macro, 3 status, 4 case workflow, 5 action.")]
+            int entityKind, [Description("Guid of the entity.")] Guid entityGuid, CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessOffer", "List", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -183,7 +184,10 @@ namespace Jube.Service.Repository.ProcessOffer
                      "given, in that order. Repeating the same list changes nothing more.")]
         [ServiceOperation("ProcessOfferReplace", OperationKind.Write, Idempotent = true)]
         public async Task<List<ProcessOfferDto>> ReplaceAsync(
-            [Description("Kind of entity: 1 case workflow form, 2 macro, 3 status, 4 case workflow, 5 action.")] int entityKind, [Description("Guid of the entity.")] Guid entityGuid, [Description("The process definition keys to offer, in display order. An empty list offers none.")] IReadOnlyList<string>? definitionKeys, CancellationToken token = default)
+            [Description("Kind of entity: 1 case workflow form, 2 macro, 3 status, 4 case workflow, 5 action.")]
+            int entityKind, [Description("Guid of the entity.")] Guid entityGuid,
+            [Description("The process definition keys to offer, in display order. An empty list offers none.")]
+            IReadOnlyList<string?>? definitionKeys, CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessOffer", "Replace", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -197,7 +201,8 @@ namespace Jube.Service.Repository.ProcessOffer
 
                 if (keys.Count > MaximumOffers)
                 {
-                    throw Invalid("DefinitionKeys", ProcessOfferResources.OffersMaxCount, "DefinitionKeysMaximumCount", MaximumOffers);
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.OffersMaxCount, "DefinitionKeysMaximumCount",
+                        MaximumOffers);
                 }
 
                 if (keys.Any(k => k.Length is 0 or > 64))
@@ -207,7 +212,8 @@ namespace Jube.Service.Repository.ProcessOffer
 
                 if (keys.Distinct(StringComparer.Ordinal).Count() != keys.Count)
                 {
-                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeyDuplicate, "DefinitionKeyDuplicate");
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeyDuplicate,
+                        "DefinitionKeyDuplicate");
                 }
 
                 if (!await EntityExistsAsync(kind, entityGuid, token).ConfigureAwait(false))
@@ -224,7 +230,8 @@ namespace Jube.Service.Repository.ProcessOffer
 
                 if (unknown.Count > 0)
                 {
-                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeysNotApproved, "DefinitionKeysNotApproved", string.Join(", ", unknown));
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.DefinitionKeysNotApproved,
+                        "DefinitionKeysNotApproved", string.Join(", ", unknown));
                 }
 
                 var mistyped = (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
@@ -235,7 +242,8 @@ namespace Jube.Service.Repository.ProcessOffer
 
                 if (mistyped.Count > 0)
                 {
-                    throw Invalid("DefinitionKeys", ProcessOfferResources.ProcessTypeMismatch, "ProcessTypeMismatch", string.Join(", ", mistyped));
+                    throw Invalid("DefinitionKeys", ProcessOfferResources.ProcessTypeMismatch, "ProcessTypeMismatch",
+                        string.Join(", ", mistyped));
                 }
 
                 var rows = await new ProcessOfferRepository(dbContext, tenantRegistryId, userName)
@@ -360,7 +368,11 @@ namespace Jube.Service.Repository.ProcessOffer
                 .ListForCaseAsync(context.StatusGuid, context.WorkflowGuid, token).ConfigureAwait(false);
 
             List<(string Key, string Name)> chosen = offers.Count > 0
-                ? [.. offers.Where(o => names.ContainsKey(o.DefinitionKey)).Select(o => (o.DefinitionKey, names[o.DefinitionKey]))]
+                ?
+                [
+                    .. offers.Where(o => names.ContainsKey(o.DefinitionKey))
+                        .Select(o => (o.DefinitionKey, names[o.DefinitionKey]))
+                ]
                 : anyWhenNoneConfigured
                     ? [.. approved.Select(a => (a.DefinitionKey, a.Name))]
                     : [];
@@ -424,13 +436,16 @@ namespace Jube.Service.Repository.ProcessOffer
             var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
                 .GetNamesByDefinitionKeysAsync([.. rows.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
 
-            return [.. rows.Select(r => new ProcessOfferDto
-            {
-                Id = r.Id,
-                DefinitionKey = r.DefinitionKey,
-                DefinitionName = names.GetValueOrDefault(r.DefinitionKey),
-                SortOrder = r.SortOrder
-            })];
+            return
+            [
+                .. rows.Select(r => new ProcessOfferDto
+                {
+                    Id = r.Id,
+                    DefinitionKey = r.DefinitionKey,
+                    DefinitionName = names.GetValueOrDefault(r.DefinitionKey),
+                    SortOrder = r.SortOrder
+                })
+            ];
         }
 
         private async Task<bool> EntityExistsAsync(short kind, Guid entityGuid, CancellationToken token)

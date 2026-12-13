@@ -22,17 +22,20 @@ using Jube.Engine.EntityAnalysisModelInvoke.Extraction;
 using Jube.Engine.EntityAnalysisModelInvoke.Extraction.Interfaces;
 using Jube.Engine.EntityAnalysisModelInvoke.Models.Payload.EntityAnalysisModelInstanceEntryPayload;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 {
     [Trait("Category", "Unit")]
-    public sealed class RequestXmlAccessorTests
+    public sealed class RequestXmlAccessorTests(ITestOutputHelper output)
     {
         private const string Basic = """
                                      <Txn id="T-1"><TxnId>T-1</TxnId><Amount>12.5</Amount><Name>  Ada  </Name>
                                      <Empty/><Blank></Blank><Lines><Line n="1">a</Line><Line n="2">b</Line><Line n="3">c</Line></Lines>
                                      <When>2026-01-02T03:04:05Z</When><Flag>true</Flag></Txn>
                                      """;
+
+        private static readonly string[] lineNames = ["a", "b", "c"];
 
         private static RequestXmlAccessor Parse(string xml)
         {
@@ -216,7 +219,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [InlineData("//Cdtr/Nm", "Grace Hopper")]
         [InlineData("//Dbtr/Nm", "Ada Lovelace")]
         [InlineData("count(//Nm)", "2")]
-        [InlineData("/*[local-name()='Document']/*[local-name()='FIToFICstmrCdtTrf']/*[local-name()='GrpHdr']/*[local-name()='MsgId']", "MSG-0001")]
+        [InlineData(
+            "/*[local-name()='Document']/*[local-name()='FIToFICstmrCdtTrf']/*[local-name()='GrpHdr']/*[local-name()='MsgId']",
+            "MSG-0001")]
         public void APlainPathSelectsFromAnIso20022MessageThatDeclaresADefaultNamespace(string path, string expected)
         {
             Parse(Pacs008).SelectToString(path).Should().Be(expected);
@@ -227,7 +232,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [InlineData("/Envelope/Body/Txn/Amount", "9.5")]
         [InlineData("//Id", "B-1")]
         [InlineData("/Envelope/Body/Txn/Amount/@currency", "GBP")]
-        [InlineData("/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='Txn']/*[local-name()='Id']", "B-1")]
+        [InlineData("/*[local-name()='Envelope']/*[local-name()='Body']/*[local-name()='Txn']/*[local-name()='Id']",
+            "B-1")]
         public void MixedPrefixedNamespacesAreAddressedByLocalName(string path, string expected)
         {
             const string xml = "<e:Envelope xmlns:e=\"urn:env\" xmlns:t=\"urn:txn\" xmlns:c=\"urn:cur\"><e:Body>" +
@@ -239,7 +245,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void AttributesInAnyNamespaceAreAddressedByLocalNameAndDeclarationsAreHidden()
         {
-            const string xml = "<Txn xmlns=\"urn:d\" xmlns:x=\"urn:x\" x:kind=\"wire\" plain=\"p\"><V x:n=\"1\"/></Txn>";
+            const string xml =
+                "<Txn xmlns=\"urn:d\" xmlns:x=\"urn:x\" x:kind=\"wire\" plain=\"p\"><V x:n=\"1\"/></Txn>";
             var accessor = Parse(xml);
 
             accessor.SelectToString("/Txn/@kind").Should().Be("wire");
@@ -273,7 +280,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void TheSameLocalNameInTwoNamespacesSelectsTheFirstInDocumentOrder()
         {
-            const string xml = "<r xmlns:a=\"urn:a\" xmlns:b=\"urn:b\"><b:Id>second-ns-first-in-doc</b:Id><a:Id>first-ns-later</a:Id></r>";
+            const string xml =
+                "<r xmlns:a=\"urn:a\" xmlns:b=\"urn:b\"><b:Id>second-ns-first-in-doc</b:Id><a:Id>first-ns-later</a:Id></r>";
             var accessor = Parse(xml);
 
             accessor.SelectToString("/r/Id").Should().Be("second-ns-first-in-doc");
@@ -313,7 +321,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             try
             {
-                var xml = $"<?xml version=\"1.0\"?><!DOCTYPE Document [<!ENTITY xxe SYSTEM \"file://{marker}\">]><Document xmlns=\"urn:iso\"><Id>&xxe;</Id></Document>";
+                var xml =
+                    $"<?xml version=\"1.0\"?><!DOCTYPE Document [<!ENTITY xxe SYSTEM \"file://{marker}\">]><Document xmlns=\"urn:iso\"><Id>&xxe;</Id></Document>";
 
                 var act = () => Parse(xml);
 
@@ -328,7 +337,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void ABillionLaughsOnANamespacedMessageIsStillRefusedQuickly()
         {
-            const string xml = "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY lol \"lol\"><!ENTITY lol2 \"&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;\">]><lolz xmlns=\"urn:x\">&lol2;</lolz>";
+            const string xml =
+                "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY lol \"lol\"><!ENTITY lol2 \"&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;\">]><lolz xmlns=\"urn:x\">&lol2;</lolz>";
             var started = DateTime.UtcNow;
 
             var act = () => Parse(xml);
@@ -364,6 +374,29 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                 "/*[local-name()='Document']/*[local-name()='FIToFICstmrCdtTrf']/*[local-name()='CdtTrfTxInf']/*[local-name()='IntrBkSttlmAmt']/@Ccy",
                 "//*[local-name()='Dbtr']/*[local-name()='Nm']", "//*[local-name()='Cdtr']/*[local-name()='Nm']"
             };
+
+            Old();
+            New();
+
+            var oldBest = TimeSpan.MaxValue;
+            var newBest = TimeSpan.MaxValue;
+
+            for (var round = 0; round < 7; round++)
+            {
+                var o = Old();
+                var n = New();
+                oldBest = o < oldBest ? o : oldBest;
+                newBest = n < newBest ? n : newBest;
+            }
+
+            output.WriteLine(
+                $"pacs.008 load and 5 selects x {iterations}: old loader {oldBest.TotalMilliseconds:0} ms " +
+                $"({oldBest.TotalMilliseconds * 1000 / iterations:0.0} us each), namespace agnostic {newBest.TotalMilliseconds:0} ms " +
+                $"({newBest.TotalMilliseconds * 1000 / iterations:0.0} us each), ratio {newBest / oldBest:0.00}");
+
+            newBest.Should().BeLessThan(TimeSpan.FromSeconds(60));
+
+            return;
 
             TimeSpan Old()
             {
@@ -406,27 +439,6 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
                 return watch.Elapsed;
             }
-
-            Old();
-            New();
-
-            var oldBest = TimeSpan.MaxValue;
-            var newBest = TimeSpan.MaxValue;
-
-            for (var round = 0; round < 7; round++)
-            {
-                var o = Old();
-                var n = New();
-                oldBest = o < oldBest ? o : oldBest;
-                newBest = n < newBest ? n : newBest;
-            }
-
-            Console.WriteLine(
-                $"pacs.008 load and 5 selects x {iterations}: old loader {oldBest.TotalMilliseconds:0} ms " +
-                $"({oldBest.TotalMilliseconds * 1000 / iterations:0.0} us each), namespace agnostic {newBest.TotalMilliseconds:0} ms " +
-                $"({newBest.TotalMilliseconds * 1000 / iterations:0.0} us each), ratio {newBest / oldBest:0.00}");
-
-            newBest.Should().BeLessThan(TimeSpan.FromSeconds(60));
         }
 
         [Fact]
@@ -445,7 +457,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void AnEmptyStreamYieldsNullSelectionsAndNoDocument()
         {
-            var accessor = Parse(Array.Empty<byte>());
+            var accessor = Parse([]);
 
             accessor.Document.Should().BeNull();
             accessor.SelectToString("/Txn/TxnId").Should().BeNull();
@@ -496,7 +508,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             try
             {
-                var xml = $"<?xml version=\"1.0\"?><!DOCTYPE Txn [<!ENTITY xxe SYSTEM \"file://{marker}\">]><Txn><TxnId>&xxe;</TxnId></Txn>";
+                var xml =
+                    $"<?xml version=\"1.0\"?><!DOCTYPE Txn [<!ENTITY xxe SYSTEM \"file://{marker}\">]><Txn><TxnId>&xxe;</TxnId></Txn>";
 
                 var act = () => Parse(xml);
 
@@ -511,7 +524,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void AnExternalEntityReachingOutToTheNetworkIsRefusedBeforeAnyConnectionIsMade()
         {
-            const string xml = "<?xml version=\"1.0\"?><!DOCTYPE Txn [<!ENTITY xxe SYSTEM \"http://127.0.0.1:9/never\">]><Txn>&xxe;</Txn>";
+            const string xml =
+                "<?xml version=\"1.0\"?><!DOCTYPE Txn [<!ENTITY xxe SYSTEM \"http://127.0.0.1:9/never\">]><Txn>&xxe;</Txn>";
 
             var act = () => Parse(xml);
 
@@ -545,7 +559,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void TheFiveBuiltInEntitiesAndNumericCharacterReferencesAreDecoded()
         {
-            var accessor = Parse("<Txn><V>a &amp; b &lt; c &gt; d &quot;e&quot; &apos;f&apos; &#65;&#x42; &#x20AC;</V></Txn>");
+            var accessor =
+                Parse("<Txn><V>a &amp; b &lt; c &gt; d &quot;e&quot; &apos;f&apos; &#65;&#x42; &#x20AC;</V></Txn>");
 
             accessor.SelectToString("/Txn/V").Should().Be("a & b < c > d \"e\" 'f' AB \u20AC");
         }
@@ -568,7 +583,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void AUtf8ByteOrderMarkIsHonouredAndNotPartOfTheValue()
         {
             var bytes = new UTF8Encoding(true).GetPreamble()
-                .Concat("<Txn><V>x</V></Txn>"u8.ToArray()).ToArray();
+                .Concat([.. "<Txn><V>x</V></Txn>"u8]).ToArray();
 
             Parse(bytes).SelectToString("/Txn/V").Should().Be("x");
         }
@@ -577,7 +592,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void AUtf16DocumentWithAByteOrderMarkIsDecoded()
         {
             var bytes = Encoding.Unicode.GetPreamble()
-                .Concat(Encoding.Unicode.GetBytes("<?xml version=\"1.0\" encoding=\"utf-16\"?><Txn><V>caf\u00E9</V></Txn>"))
+                .Concat(Encoding.Unicode.GetBytes(
+                    "<?xml version=\"1.0\" encoding=\"utf-16\"?><Txn><V>caf\u00E9</V></Txn>"))
                 .ToArray();
 
             Parse(bytes).SelectToString("/Txn/V").Should().Be("caf\u00E9");
@@ -618,8 +634,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void ADeeplyNestedDocumentIsParsedAndQueriedWithoutExhaustingTheStack()
         {
             const int depth = 2000;
-            var xml = string.Concat(Enumerable.Range(0, depth).Select(i => "<n>")) + "leaf" +
-                      string.Concat(Enumerable.Range(0, depth).Select(i => "</n>"));
+            var xml = string.Concat(Enumerable.Range(0, depth).Select(_ => "<n>")) + "leaf" +
+                      string.Concat(Enumerable.Range(0, depth).Select(_ => "</n>"));
 
             Parse(xml).SelectToString("string(/n)").Should().Be("leaf");
         }
@@ -664,7 +680,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             for (var i = 0; i < 5000; i++)
             {
                 accessor.SelectToString($"/Txn/Lines/Line[{i % 3 + 1}] | /Txn/Missing{i}").Should()
-                    .Be(new[] { "a", "b", "c" }[i % 3]);
+                    .Be(lineNames[i % 3]);
             }
         }
 
@@ -702,11 +718,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var now = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var accessor = Parse("<Txn><D>2026-01-02T03:04:05</D></Txn>");
 
-            accessor.ReferenceDate(1, "/Txn/D", false, now).Should().Be(new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+            accessor.ReferenceDate(1, "/Txn/D", false, now).Should()
+                .Be(new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
             accessor.ReferenceDate(1, "/Txn/D", true, now).Should()
                 .Be(DateTime.SpecifyKind(
                     new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Unspecified)
-                    - Jube.Data.Context.UtcTimestampStorage.HostTimeZone.GetUtcOffset(new DateTime(2026, 1, 2, 3, 4, 5)),
+                    - Data.Context.UtcTimestampStorage.HostTimeZone.GetUtcOffset(new DateTime(2026, 1, 2, 3, 4, 5)),
                     DateTimeKind.Utc));
         }
 
@@ -715,7 +732,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         {
             var now = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-            Parse(Array.Empty<byte>()).ReferenceDate(1, "/Txn/D", false, now).Should().Be(now);
+            Parse([]).ReferenceDate(1, "/Txn/D", false, now).Should().Be(now);
         }
 
         [Fact]
@@ -739,7 +756,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             accessor.AttachDocument(payload);
 
-            payload.XmlDocument.SelectSingleNode("/Txn/TxnId")!.InnerText.Should().Be(accessor.SelectToString("/Txn/TxnId"));
+            payload.XmlDocument.SelectSingleNode("/Txn/TxnId")!.InnerText.Should()
+                .Be(accessor.SelectToString("/Txn/TxnId"));
         }
 
         [Fact]
@@ -760,7 +778,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         {
             var payload = new EntityAnalysisModelInstanceEntryPayload();
 
-            Parse(Array.Empty<byte>()).AttachDocument(payload);
+            Parse([]).AttachDocument(payload);
 
             payload.XmlDocument.Should().BeNull();
         }

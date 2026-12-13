@@ -42,40 +42,40 @@ namespace Jube.ResilientNpgsqlConnection
         }
 
         [AllowNull]
-        public override sealed string CommandText
+        public sealed override string CommandText
         {
-            get { return inner.CommandText; }
-            set { inner.CommandText = value; }
+            get => inner.CommandText;
+            set => inner.CommandText = value;
         }
 
         public override int CommandTimeout
         {
-            get { return inner.CommandTimeout; }
-            set { inner.CommandTimeout = value; }
+            get => inner.CommandTimeout;
+            set => inner.CommandTimeout = value;
         }
 
         public override CommandType CommandType
         {
-            get { return inner.CommandType; }
-            set { inner.CommandType = value; }
+            get => inner.CommandType;
+            set => inner.CommandType = value;
         }
 
         public override UpdateRowSource UpdatedRowSource
         {
-            get { return inner.UpdatedRowSource; }
-            set { inner.UpdatedRowSource = value; }
+            get => inner.UpdatedRowSource;
+            set => inner.UpdatedRowSource = value;
         }
 
         public override bool DesignTimeVisible
         {
-            get { return inner.DesignTimeVisible; }
-            set { inner.DesignTimeVisible = value; }
+            get => inner.DesignTimeVisible;
+            set => inner.DesignTimeVisible = value;
         }
 
         [AllowNull]
         protected override DbConnection DbConnection
         {
-            get { return inner.Connection!; }
+            get => inner.Connection!;
             set
             {
                 inner.Connection = value switch
@@ -89,16 +89,13 @@ namespace Jube.ResilientNpgsqlConnection
             }
         }
 
-        protected override DbParameterCollection DbParameterCollection
-        {
-            get { return inner.Parameters; }
-        }
+        protected override DbParameterCollection DbParameterCollection => inner.Parameters;
 
         [AllowNull]
         protected override DbTransaction DbTransaction
         {
-            get { return inner.Transaction!; }
-            set { inner.Transaction = (NpgsqlTransaction)value!; }
+            get => inner.Transaction!;
+            set => inner.Transaction = (NpgsqlTransaction)value!;
         }
 
         public override void Prepare()
@@ -181,6 +178,8 @@ namespace Jube.ResilientNpgsqlConnection
 
         public override ValueTask DisposeAsync()
         {
+            GC.SuppressFinalize(this);
+
             return inner.DisposeAsync();
         }
     }

@@ -37,11 +37,6 @@ namespace Jube.Service.Query.CaseKeyJournal
         public static double Kilometres(double fromLatitude, double fromLongitude, double toLatitude,
             double toLongitude)
         {
-            static double Radians(double degrees)
-            {
-                return degrees * Math.PI / 180;
-            }
-
             var dLatitude = Radians(toLatitude - fromLatitude);
             var dLongitude = Radians(toLongitude - fromLongitude);
             var a = Math.Pow(Math.Sin(dLatitude / 2), 2) +
@@ -49,6 +44,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                     Math.Pow(Math.Sin(dLongitude / 2), 2);
 
             return 2 * EarthKilometres * Math.Asin(Math.Min(1, Math.Sqrt(a)));
+
+            static double Radians(double degrees)
+            {
+                return degrees * Math.PI / 180;
+            }
         }
 
         public static bool Located(double? latitude, double? longitude)
@@ -83,13 +83,17 @@ namespace Jube.Service.Query.CaseKeyJournal
                 Impossible = legs.Count(leg => leg.Impossible),
                 LimitKmh = limitKmh,
                 MinimumKilometres = minimumKilometres,
-                Worst = legs.Where(leg => leg.Impossible)
-                    .OrderByDescending(leg => leg.SpeedKmh ?? double.PositiveInfinity)
-                    .ThenByDescending(leg => leg.Kilometres).Take(Worst).ToList()
+                Worst =
+                [
+                    .. legs.Where(leg => leg.Impossible)
+                        .OrderByDescending(leg => leg.SpeedKmh ?? double.PositiveInfinity)
+                        .ThenByDescending(leg => leg.Kilometres).Take(Worst)
+                ]
             };
         }
 
-        private static CaseKeyJournalTravelLegDto Leg(JournalTravelPoint from, JournalTravelPoint to, double limitKmh, double minimumKilometres)
+        private static CaseKeyJournalTravelLegDto Leg(JournalTravelPoint from, JournalTravelPoint to, double limitKmh,
+            double minimumKilometres)
         {
             var kilometres = Kilometres(from.Latitude, from.Longitude, to.Latitude, to.Longitude);
             var hours = Math.Max(0, (to.At - from.At).TotalHours);

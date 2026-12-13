@@ -15,6 +15,7 @@ namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
     using log4net;
@@ -45,21 +46,13 @@ namespace Jube.Data.Query.GetCaseAnalyticsStaysQuery
 
             var dto = new GetCaseAnalyticsStaysQueryDto { Truncated = rows.Count > MaximumRows };
 
-            foreach (var r in rows)
+            dto.Rows.AddRange(rows.Take(MaximumRows).Select(r => new GetCaseAnalyticsStaysQueryRowDto
             {
-                if (dto.Rows.Count >= MaximumRows)
-                {
-                    break;
-                }
-
-                dto.Rows.Add(new GetCaseAnalyticsStaysQueryRowDto
-                {
-                    CaseId = RowReader.Int(r, "CaseId"),
-                    CaseWorkflowStatusGuid = RowReader.Guid(r, "CaseWorkflowStatusGuid"),
-                    EnteredDate = RowReader.Dt(r, "EnteredDate"),
-                    ExitedDate = RowReader.DtN(r, "ExitedDate")
-                });
-            }
+                CaseId = RowReader.Int(r, "CaseId"),
+                CaseWorkflowStatusGuid = RowReader.Guid(r, "CaseWorkflowStatusGuid"),
+                EnteredDate = RowReader.Dt(r, "EnteredDate"),
+                ExitedDate = RowReader.DtN(r, "ExitedDate")
+            }));
 
             return dto;
         }

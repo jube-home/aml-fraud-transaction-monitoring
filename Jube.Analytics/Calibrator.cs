@@ -21,12 +21,7 @@ namespace Jube.Analytics
 
         public double Apply(double score)
         {
-            if (double.IsNaN(score))
-            {
-                return double.NaN;
-            }
-
-            return Numerics.Sigmoid(Slope * Input(score) + Intercept);
+            return double.IsNaN(score) ? double.NaN : Numerics.Sigmoid(Slope * Input(score) + Intercept);
         }
 
         public double[] Apply(double[] scores)

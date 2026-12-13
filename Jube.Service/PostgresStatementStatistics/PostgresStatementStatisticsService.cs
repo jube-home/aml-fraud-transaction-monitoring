@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Query.GetPostgresStatementStatisticsQuery;
@@ -142,12 +143,18 @@ namespace Jube.Service.PostgresStatementStatistics
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var lowerSearch = search.ToLower();
+                    var lowerSearch = search.ToLower(CultureInfo.CurrentCulture);
 
-                    rows = rows.Where(r =>
-                        (r.UserName != null && r.UserName.ToLower().Contains(lowerSearch)) ||
-                        (r.DatabaseName != null && r.DatabaseName.ToLower().Contains(lowerSearch)) ||
-                        (r.Query != null && r.Query.ToLower().Contains(lowerSearch))).ToList();
+                    rows =
+                    [
+                        .. rows.Where(r =>
+                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.DatabaseName != null && r.DatabaseName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                    ];
                 }
 
                 var dtos = rows.Select(r => new PostgresStatementStatisticsDto(
@@ -161,18 +168,18 @@ namespace Jube.Service.PostgresStatementStatistics
 
                 var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
                 {
-                    ["calls"] = dtos.Select(s => (double)s.Calls).ToArray(),
-                    ["rows"] = dtos.Select(s => (double)s.Rows).ToArray(),
-                    ["totalExecTimeMilliseconds"] = dtos.Select(s => s.TotalExecTimeMilliseconds).ToArray(),
-                    ["meanExecTimeMilliseconds"] = dtos.Select(s => s.MeanExecTimeMilliseconds).ToArray(),
-                    ["minExecTimeMilliseconds"] = dtos.Select(s => s.MinExecTimeMilliseconds).ToArray(),
-                    ["maxExecTimeMilliseconds"] = dtos.Select(s => s.MaxExecTimeMilliseconds).ToArray(),
-                    ["stddevExecTimeMilliseconds"] = dtos.Select(s => s.StddevExecTimeMilliseconds).ToArray(),
-                    ["sharedBlksHitBytes"] = dtos.Select(s => (double)s.SharedBlksHitBytes).ToArray(),
-                    ["sharedBlksReadBytes"] = dtos.Select(s => (double)s.SharedBlksReadBytes).ToArray(),
-                    ["tempBlksReadBytes"] = dtos.Select(s => (double)s.TempBlksReadBytes).ToArray(),
-                    ["tempBlksWrittenBytes"] = dtos.Select(s => (double)s.TempBlksWrittenBytes).ToArray(),
-                    ["walBytes"] = dtos.Select(s => (double)s.WalBytes).ToArray()
+                    ["calls"] = [.. dtos.Select(s => (double)s.Calls)],
+                    ["rows"] = [.. dtos.Select(s => (double)s.Rows)],
+                    ["totalExecTimeMilliseconds"] = [.. dtos.Select(s => s.TotalExecTimeMilliseconds)],
+                    ["meanExecTimeMilliseconds"] = [.. dtos.Select(s => s.MeanExecTimeMilliseconds)],
+                    ["minExecTimeMilliseconds"] = [.. dtos.Select(s => s.MinExecTimeMilliseconds)],
+                    ["maxExecTimeMilliseconds"] = [.. dtos.Select(s => s.MaxExecTimeMilliseconds)],
+                    ["stddevExecTimeMilliseconds"] = [.. dtos.Select(s => s.StddevExecTimeMilliseconds)],
+                    ["sharedBlksHitBytes"] = [.. dtos.Select(s => (double)s.SharedBlksHitBytes)],
+                    ["sharedBlksReadBytes"] = [.. dtos.Select(s => (double)s.SharedBlksReadBytes)],
+                    ["tempBlksReadBytes"] = [.. dtos.Select(s => (double)s.TempBlksReadBytes)],
+                    ["tempBlksWrittenBytes"] = [.. dtos.Select(s => (double)s.TempBlksWrittenBytes)],
+                    ["walBytes"] = [.. dtos.Select(s => (double)s.WalBytes)]
                 });
 
                 op.Rows(dtos.Count);
@@ -239,7 +246,7 @@ namespace Jube.Service.PostgresStatementStatistics
                 _ => dtos
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresStatementStatisticsDto> OrderBy<TKey>(

@@ -58,11 +58,10 @@ namespace Jube.AskJooby.Tools.History
                 return "No matching Hoofprints found.";
             }
 
-            var screened = await AskJoobyHitScreen.ScreenAsync(found, hit => $"{hit.Title}\n{hit.Content}",
+            var (hits, withheld) = await AskJoobyHitScreen.ScreenAsync(found, hit => $"{hit.Title}\n{hit.Content}",
                 ResultGuardPipelineName, "Hoofprint", "Hoofprints", guardRejectionLedger, agentGuardRules, token);
 
-            var withheldNote = AskJoobyHitScreen.WithheldNote(screened.Withheld, "Hoofprint", "Hoofprints");
-            var hits = screened.Clean;
+            var withheldNote = AskJoobyHitScreen.WithheldNote(withheld, "Hoofprint", "Hoofprints");
 
             if (hits.Count == 0)
             {

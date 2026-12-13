@@ -25,8 +25,11 @@ using Jube.Data.Query.GetApprovedProcessDefinitionVersionsAllTenantsQuery;
 namespace Jube.Service.Process
 {
     public sealed class ProcessCatalogueReconciler(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper,
-        IProcessDefinitionGuard guard, ILog log)
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        IProcessDefinitionGuard guard,
+        ILog log)
     {
         public const string HashMismatchReason = "The stored document no longer matches the hash recorded at upload.";
         public const string GuardRefusalReasonPrefix = "The document no longer passes deployment guard version";
@@ -34,7 +37,8 @@ namespace Jube.Service.Process
         public async Task<ProcessReconcileResult> ReconcileOnceAsync(CancellationToken token = default)
         {
             var versions = new ProcessDefinitionVersionRepository(dbContext, "ProcessReconciler");
-            var rows = await new GetApprovedProcessDefinitionVersionsAllTenantsQuery(dbContext).ExecuteAsync(token).ConfigureAwait(false);
+            var rows = await new GetApprovedProcessDefinitionVersionsAllTenantsQuery(dbContext).ExecuteAsync(token)
+                .ConfigureAwait(false);
             int redeployed = 0, suspended = 0, failed = 0;
 
             foreach (var (definition, version) in rows)
@@ -48,8 +52,8 @@ namespace Jube.Service.Process
                         Encoding.UTF8.GetBytes(version.Content)));
 
                     if (!inspected.IsAccepted || inspected.Definition is null
-                        || !string.Equals(inspected.Definition.ContentHash, version.ContentHash,
-                            StringComparison.Ordinal))
+                                              || !string.Equals(inspected.Definition.ContentHash, version.ContentHash,
+                                                  StringComparison.Ordinal))
                     {
                         var codes = string.Join(", ", inspected.Findings.Select(f => f.Code).Distinct());
                         var reason = inspected.IsAccepted
@@ -75,7 +79,7 @@ namespace Jube.Service.Process
                         token).ConfigureAwait(false);
 
                     var present = deployed.Any(d => !d.Suspended && d.Key == inspected.Definition.DefinitionKey
-                                                    && d.DefinitionId == version.EngineDefinitionId);
+                                                                 && d.DefinitionId == version.EngineDefinitionId);
 
                     var current = version.GuardVersion == guard.Version;
 
@@ -84,7 +88,8 @@ namespace Jube.Service.Process
                         var result = await engine.DeployAsync(inspected.Definition, token).ConfigureAwait(false);
 
                         version.DeploymentId = result.DeploymentId;
-                        version.EngineDefinitionId = result.Definitions.FirstOrDefault()?.DefinitionId;
+                        version.EngineDefinitionId =
+                            result.Definitions.Count > 0 ? result.Definitions[0].DefinitionId : null;
                         version.DeployedDate = DateTime.UtcNow;
                         version.GuardVersion = guard.Version;
                         await versions.UpdateAsync(version, token).ConfigureAwait(false);

@@ -69,11 +69,13 @@ namespace Jube.Analytics.Categorical
 
                     var count = levels[^1].Count;
 
-                    if (count < smallest)
+                    if (count >= smallest)
                     {
-                        smallest = count;
-                        target = i;
+                        continue;
                     }
+
+                    smallest = count;
+                    target = i;
                 }
 
                 if (target >= 0)
@@ -117,13 +119,11 @@ namespace Jube.Analytics.Categorical
                 total = fitted.Sum(s => s.Encoder.Indicators.Count);
             }
 
-            foreach (var entry in fitted)
-            {
-                report.Add(new CategoricalDiscoveryResult(entry.Candidate.SourceName, CategoricalDecision.Categorical,
-                    $"{entry.Encoder.Levels.Count} levels kept, {entry.Encoder.Indicators.Count} indicators."));
-            }
+            report.AddRange(fitted.Select(entry => new CategoricalDiscoveryResult(entry.Candidate.SourceName,
+                CategoricalDecision.Categorical,
+                $"{entry.Encoder.Levels.Count} levels kept, {entry.Encoder.Indicators.Count} indicators.")));
 
-            return new CategoricalPlan(fitted.Select(s => s.Encoder).ToList(), report);
+            return new CategoricalPlan([.. fitted.Select(s => s.Encoder)], report);
         }
 
         public static CategoricalDecision Classify(CategoricalFieldCandidate candidate, CategoricalOptions options,
@@ -181,14 +181,14 @@ namespace Jube.Analytics.Categorical
 
             var ratio = (double)counter.Distinct / counter.NonMissing;
 
-            if (counter.Distinct > options.MaxLevels && ratio > options.IdentifierRatio)
+            if (!(counter.Distinct > options.MaxLevels && ratio > options.IdentifierRatio))
             {
-                reason = $"Looks like an identifier: {counter.Distinct} distinct values in {counter.NonMissing} rows.";
-
-                return CategoricalDecision.SkippedIdentifier;
+                return CategoricalDecision.Categorical;
             }
 
-            return CategoricalDecision.Categorical;
+            reason = $"Looks like an identifier: {counter.Distinct} distinct values in {counter.NonMissing} rows.";
+
+            return CategoricalDecision.SkippedIdentifier;
         }
     }
 }

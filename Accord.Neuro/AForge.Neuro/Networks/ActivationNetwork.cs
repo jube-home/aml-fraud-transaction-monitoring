@@ -114,9 +114,9 @@ namespace Accord.Neuro
         /// </remarks>
         public void SetActivationFunction(IActivationFunction function)
         {
-            for (var i = 0; i < layers.Length; i++)
+            foreach (var layer in layers)
             {
-                ((ActivationLayer)layers[i]).SetActivationFunction(function);
+                ((ActivationLayer)layer).SetActivationFunction(function);
             }
         }
     }

@@ -26,10 +26,10 @@ namespace Jube.Test.RegulatoryReport
         private static JsonNode Data(string json) => JsonNode.Parse(json)!;
 
         private const string Good = """
-            {"reference":"REF-1","submitted":"2026-11-10T09:30:00Z","reason":"Structuring",
-             "transactions":[{"amount":"1250.5","currency":"GBP","country":"United Kingdom"},
-                             {"amount":99,"currency":"KWD","country":"Kuwait"}]}
-            """;
+                                    {"reference":"REF-1","submitted":"2026-11-10T09:30:00Z","reason":"Structuring",
+                                     "transactions":[{"amount":"1250.5","currency":"GBP","country":"United Kingdom"},
+                                                     {"amount":99,"currency":"KWD","country":"Kuwait"}]}
+                                    """;
 
         [Fact]
         public void AGoodReportIsBuiltValidatedAndHashed()
@@ -66,7 +66,8 @@ namespace Jube.Test.RegulatoryReport
             result.Succeeded.Should().BeFalse();
             result.Xml.Should().BeNull();
             var issue = result.Issues.Should().ContainSingle().Subject;
-            (issue.Stage, issue.Code, issue.Path).Should().Be((ReportIssueStage.Mapping, "MissingRequired", "$.reference"));
+            (issue.Stage, issue.Code, issue.Path).Should()
+                .Be((ReportIssueStage.Mapping, "MissingRequired", "$.reference"));
             issue.Line.Should().BeGreaterThan(0);
         }
 
@@ -104,7 +105,7 @@ namespace Jube.Test.RegulatoryReport
         [Fact]
         public void AnEmptyRequiredListIsReported()
         {
-            var json = """{"reference":"R","submitted":"2026-11-10T09:30:00Z","transactions":[]}""";
+            const string json = """{"reference":"R","submitted":"2026-11-10T09:30:00Z","transactions":[]}""";
 
             var result = ReportBuilder.Build(ExampleProfile.Create(), Data(json));
 

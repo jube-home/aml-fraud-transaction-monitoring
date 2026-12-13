@@ -214,7 +214,8 @@ namespace Jube.Service.Repository.CaseReport
 
                 await EnsureVisibleAsync(caseId, token).ConfigureAwait(false);
 
-                var reports = await new CaseReportRepository(dbContext, tenantRegistryId).GetByCaseIdOrderByIdDescAsync(caseId, token)
+                var reports = await new CaseReportRepository(dbContext, tenantRegistryId)
+                    .GetByCaseIdOrderByIdDescAsync(caseId, token)
                     .ConfigureAwait(false);
 
                 var list = new List<CaseReportDto>();
@@ -254,15 +255,17 @@ namespace Jube.Service.Repository.CaseReport
         [ServiceOperation("CaseReportListAwaitingApproval", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseReportDto>> ListAwaitingApprovalAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("CaseReport", "ListAwaitingApproval", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("CaseReport", "ListAwaitingApproval", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("CaseReport.ListAwaitingApproval", approvePermissions);
 
-                var reports = await new CaseReportRepository(dbContext, tenantRegistryId).GetPendingApprovalOrderByIdAsync(200,
-                    token).ConfigureAwait(false);
+                var reports = await new CaseReportRepository(dbContext, tenantRegistryId)
+                    .GetPendingApprovalOrderByIdAsync(200,
+                        token).ConfigureAwait(false);
 
                 var visible = (await new CaseRepository(dbContext, userName)
                     .GetVisibleIdsActiveOnlyAsync([.. reports.Select(r => r.CaseId).Distinct()], token)
@@ -310,7 +313,8 @@ namespace Jube.Service.Repository.CaseReport
             {
                 EnsurePermitted("CaseReport.Get", viewPermissions);
 
-                return await ToDtoAsync(await RequireAsync(guid, token).ConfigureAwait(false), token).ConfigureAwait(false);
+                return await ToDtoAsync(await RequireAsync(guid, token).ConfigureAwait(false), token)
+                    .ConfigureAwait(false);
             }
             catch (ForbiddenException)
             {
@@ -340,7 +344,8 @@ namespace Jube.Service.Repository.CaseReport
                      "CaseReportSave. Calling it again starts another report.")]
         [ServiceOperation("CaseReportStart", OperationKind.Write)]
         public async Task<CaseReportDto> StartAsync(
-            [Description("The start request: the numeric case id, the profile name and the FIU report type code (at most 50 characters).")]
+            [Description(
+                "The start request: the numeric case id, the profile name and the FIU report type code (at most 50 characters).")]
             CaseReportStartDto? model,
             CancellationToken token = default)
         {
@@ -405,12 +410,14 @@ namespace Jube.Service.Repository.CaseReport
                     CreatedUser = userName
                 };
 
-                await new CaseReportRepository(dbContext, tenantRegistryId).InsertAsync(report, token).ConfigureAwait(false);
+                await new CaseReportRepository(dbContext, tenantRegistryId).InsertAsync(report, token)
+                    .ConfigureAwait(false);
 
                 await new CaseReportVersionRepository(dbContext).InsertAsync(new CaseReportVersion
                 {
                     CaseReportId = report.Id, Version = 1, DataJson = new JsonObject { ["fields"] = new JsonObject() }
-                        .ToJsonString(), CreatedUser = userName
+                        .ToJsonString(),
+                    CreatedUser = userName
                 }, token).ConfigureAwait(false);
 
                 op.Entity(model.CaseId);
@@ -457,7 +464,8 @@ namespace Jube.Service.Repository.CaseReport
                      "runs.")]
         [ServiceOperation("CaseReportSave", OperationKind.Write)]
         public async Task<CaseReportDto> SaveAsync(
-            [Description("The fields: the guid of the report and a JSON object of the field values, at most 200000 characters.")]
+            [Description(
+                "The fields: the guid of the report and a JSON object of the field values, at most 200000 characters.")]
             CaseReportSaveDto? model,
             CancellationToken token = default)
         {
@@ -475,30 +483,34 @@ namespace Jube.Service.Repository.CaseReport
                         CaseReportResources.FieldsJsonInvalid, "FieldsJsonInvalid",
                         CaseReportDataAssembler.MaximumFieldsCharacters);
                 }
+
                 var report = await RequireAsync(model.Guid, token).ConfigureAwait(false);
                 var versions = new CaseReportVersionRepository(dbContext);
-                var current = await versions.GetByCaseReportIdVersionAsync(report.Id, report.CurrentVersion, token).ConfigureAwait(false);
+                var current = await versions.GetByCaseReportIdVersionAsync(report.Id, report.CurrentVersion, token)
+                    .ConfigureAwait(false);
                 var data = new JsonObject { ["fields"] = fields }.ToJsonString();
 
-                if (report.StateId == (short)CaseReportState.Draft && current.Xml is null
-                    && string.Equals(current.CreatedUser, userName, StringComparison.OrdinalIgnoreCase))
+                switch (report.StateId)
                 {
-                    if (await versions.UpdateDataAsync(current.Id, data, token).ConfigureAwait(false) == 0)
-                    {
-                        throw new ConflictException(strings[CaseReportResources.ReportChangedByAnotherUser]);
-                    }
-                }
-                else if (report.StateId is (short)CaseReportState.Draft or (short)CaseReportState.Validated)
-                {
-                    if (!await new AppendCaseReportVersionQuery(dbContext, tenantRegistryId, userName)
-                            .ExecuteAsync(report, data, token).ConfigureAwait(false))
-                    {
-                        throw new ConflictException(strings[CaseReportResources.ReportChangedByAnotherUser]);
-                    }
-                }
-                else
-                {
-                    throw new ConflictException(strings[CaseReportResources.ReportNotEditable]);
+                    case (short)CaseReportState.Draft when current.Xml is null
+                                                           && string.Equals(current.CreatedUser, userName,
+                                                               StringComparison.OrdinalIgnoreCase):
+                        if (await versions.UpdateDataAsync(current.Id, data, token).ConfigureAwait(false) == 0)
+                        {
+                            throw new ConflictException(strings[CaseReportResources.ReportChangedByAnotherUser]);
+                        }
+
+                        break;
+                    case (short)CaseReportState.Draft or (short)CaseReportState.Validated:
+                        if (!await new AppendCaseReportVersionQuery(dbContext, tenantRegistryId, userName)
+                                .ExecuteAsync(report, data, token).ConfigureAwait(false))
+                        {
+                            throw new ConflictException(strings[CaseReportResources.ReportChangedByAnotherUser]);
+                        }
+
+                        break;
+                    default:
+                        throw new ConflictException(strings[CaseReportResources.ReportNotEditable]);
                 }
 
                 op.Entity(report.CaseId);
@@ -567,7 +579,8 @@ namespace Jube.Service.Repository.CaseReport
                 }
 
                 var versions = new CaseReportVersionRepository(dbContext);
-                var current = await versions.GetByCaseReportIdVersionAsync(report.Id, report.CurrentVersion, token).ConfigureAwait(false);
+                var current = await versions.GetByCaseReportIdVersionAsync(report.Id, report.CurrentVersion, token)
+                    .ConfigureAwait(false);
 
                 if (current.Xml is not null)
                 {
@@ -600,11 +613,12 @@ namespace Jube.Service.Repository.CaseReport
 
                 var result = ReportBuilder.Build(profile, data);
                 var issuesJson = JsonSerializer.Serialize(result.Issues.Select(CaseReportMapper.ToDto));
-                await versions.RecordValidationAsync(current.Id, data.ToJsonString(), issuesJson, result.Succeeded ? result.Xml : null, result.Sha256,
+                await versions.RecordValidationAsync(current.Id, data.ToJsonString(), issuesJson,
+                    result.Succeeded ? result.Xml : null, result.Sha256,
                     token).ConfigureAwait(false);
 
                 if (result.Succeeded && await new CaseReportRepository(dbContext, tenantRegistryId).MoveAsync(report.Id,
-                        (short)CaseReportState.Draft, (short)CaseReportState.Validated, userName, token)
+                            (short)CaseReportState.Draft, (short)CaseReportState.Validated, userName, token)
                         .ConfigureAwait(false) == 0)
                 {
                     throw new ConflictException(strings[CaseReportResources.ReportChangedByAnotherUser]);
@@ -702,8 +716,7 @@ namespace Jube.Service.Repository.CaseReport
                      "stays on the case marked Withdrawn.")]
         [ServiceOperation("CaseReportWithdraw", OperationKind.Write)]
         public Task<CaseReportDto> WithdrawAsync(
-            [Description("Guid of the report.")]
-            Guid guid,
+            [Description("Guid of the report.")] Guid guid,
             CancellationToken token = default)
         {
             return StepAsync("Withdraw", guid, viewPermissions, async report =>
@@ -753,7 +766,8 @@ namespace Jube.Service.Repository.CaseReport
                      "done outside the platform.")]
         [ServiceOperation("CaseReportRecordSubmission", OperationKind.Write)]
         public Task<CaseReportDto> RecordSubmissionAsync(
-            [Description("The submission: the guid of the approved report and the FIU reference, at most 200 characters.")]
+            [Description(
+                "The submission: the guid of the approved report and the FIU reference, at most 200 characters.")]
             CaseReportSubmissionDto? model,
             CancellationToken token = default)
         {
@@ -773,7 +787,8 @@ namespace Jube.Service.Repository.CaseReport
 
             return StepAsync("RecordSubmission", model.Guid, filePermissions, async report =>
             {
-                if (await new CaseReportRepository(dbContext, tenantRegistryId).SubmitAsync(report.Id, model.FiuReference.Trim(),
+                if (await new CaseReportRepository(dbContext, tenantRegistryId).SubmitAsync(report.Id,
+                        model.FiuReference.Trim(),
                         userName, token).ConfigureAwait(false) == 0)
                 {
                     throw new ConflictException(strings[CaseReportResources.ReportNotApproved]);
@@ -789,7 +804,8 @@ namespace Jube.Service.Repository.CaseReport
                      "the report's feedback.")]
         [ServiceOperation("CaseReportRecordFeedback", OperationKind.Write)]
         public Task<CaseReportDto> RecordFeedbackAsync(
-            [Description("The feedback: the guid of the report, the kind (1 Acknowledged, 2 Rejected, 3 Information requested), the FIU message (at most 2000 characters), the field path it pointed at (at most 500) and when it was received in UTC (now when empty).")]
+            [Description(
+                "The feedback: the guid of the report, the kind (1 Acknowledged, 2 Rejected, 3 Information requested), the FIU message (at most 2000 characters), the field path it pointed at (at most 500) and when it was received in UTC (now when empty).")]
             CaseReportFeedbackRequestDto? model,
             CancellationToken token = default)
         {
@@ -847,6 +863,9 @@ namespace Jube.Service.Repository.CaseReport
                         await MoveOrConflictAsync(report, (CaseReportState)report.StateId, CaseReportState.Rejected,
                             token).ConfigureAwait(false);
 
+                        break;
+                    case CaseReportFeedbackKind.InformationRequested:
+                    default:
                         break;
                 }
 
@@ -906,7 +925,8 @@ namespace Jube.Service.Repository.CaseReport
 
                 if (!string.Equals(actual, version.PayloadSha256, StringComparison.Ordinal))
                 {
-                    log.Error($"CaseReport.Download: the stored report {report.Guid} does not match its recorded hash.");
+                    log.Error(
+                        $"CaseReport.Download: the stored report {report.Guid} does not match its recorded hash.");
 
                     throw new InvalidOperationException(strings[CaseReportResources.ReportIntegrityCheckFailed]);
                 }
@@ -1005,7 +1025,8 @@ namespace Jube.Service.Repository.CaseReport
             CancellationToken token)
         {
             if (report.StateId != (short)from
-                || await new CaseReportRepository(dbContext, tenantRegistryId).MoveAsync(report.Id, (short)from, (short)to, userName, token)
+                || await new CaseReportRepository(dbContext, tenantRegistryId)
+                    .MoveAsync(report.Id, (short)from, (short)to, userName, token)
                     .ConfigureAwait(false) == 0)
             {
                 throw new ConflictException(strings[CaseReportResources.ReportStateInvalid]);
@@ -1019,7 +1040,8 @@ namespace Jube.Service.Repository.CaseReport
 
             if (note is { Length: > MaximumNote })
             {
-                throw Invalid("CaseReport.Decide", nameof(CaseReportDecisionDto.Note), CaseReportResources.NoteMaxLength,
+                throw Invalid("CaseReport.Decide", nameof(CaseReportDecisionDto.Note),
+                    CaseReportResources.NoteMaxLength,
                     "NoteMaximumLength", MaximumNote);
             }
 
@@ -1049,14 +1071,14 @@ namespace Jube.Service.Repository.CaseReport
             string dedupe, int? detailId, CancellationToken token)
         {
             foreach (var user in (await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext)
-                             .ExecuteAsync(tenantRegistryId, permission, token).ConfigureAwait(false))
-                         .Where(name => !string.Equals(name, userName, StringComparison.OrdinalIgnoreCase)))
+                         .ExecuteAsync(tenantRegistryId, permission, token).ConfigureAwait(false))
+                     .Where(name => !string.Equals(name, userName, StringComparison.OrdinalIgnoreCase)))
             {
                 await NotifyUserAsync(user, report, kind, dedupe, detailId, token).ConfigureAwait(false);
             }
         }
 
-        private Task NotifyUserAsync(string recipient, Data.Poco.CaseReport report, NotificationKind kind,
+        private Task<bool> NotifyUserAsync(string recipient, Data.Poco.CaseReport report, NotificationKind kind,
             string dedupe, int? detailId, CancellationToken token)
         {
             return new UserNotificationRepository(dbContext).InsertIfNewAsync(new UserNotificationPoco
@@ -1075,35 +1097,45 @@ namespace Jube.Service.Repository.CaseReport
 
         private async Task<CaseReportDto> ToDtoAsync(Data.Poco.CaseReport report, CancellationToken token)
         {
-            var versions = await new CaseReportVersionRepository(dbContext).GetByCaseReportIdOrderByVersionDescAsync(report.Id, token)
+            var versions = await new CaseReportVersionRepository(dbContext)
+                .GetByCaseReportIdOrderByVersionDescAsync(report.Id, token)
                 .ConfigureAwait(false);
 
             var current = versions.FirstOrDefault(v => v.Version == report.CurrentVersion);
 
-            var approvals = await new CaseReportApprovalRepository(dbContext).GetByCaseReportIdOrderByIdDescAsync(report.Id, token)
+            var approvals = await new CaseReportApprovalRepository(dbContext)
+                .GetByCaseReportIdOrderByIdDescAsync(report.Id, token)
                 .ConfigureAwait(false);
 
-            var feedback = await new CaseReportFeedbackRepository(dbContext).GetByCaseReportIdOrderByIdDescAsync(report.Id, token)
+            var feedback = await new CaseReportFeedbackRepository(dbContext)
+                .GetByCaseReportIdOrderByIdDescAsync(report.Id, token)
                 .ConfigureAwait(false);
 
             var issues = new List<CaseReportIssueDto>();
 
-            if (!string.IsNullOrEmpty(current?.IssuesJson))
+            if (string.IsNullOrEmpty(current?.IssuesJson))
             {
-                try
-                {
-                    issues = JsonSerializer.Deserialize<List<CaseReportIssueDto>>(current.IssuesJson) ?? [];
-                }
-                catch (JsonException ex)
-                {
-                    log.Error(
-                        $"CaseReport.Get: stored issues of report id={report.Id} version={report.CurrentVersion} " +
-                        $"could not be read user={userName}", ex);
-                }
+                return Map();
             }
 
-            return CaseReportMapper.ToDto(report, versions, approvals, feedback,
-                FieldsOf(current?.DataJson).ToJsonString(), issues);
+            try
+            {
+                issues = JsonSerializer.Deserialize<List<CaseReportIssueDto>>(current.IssuesJson) ?? [];
+            }
+            catch (JsonException ex)
+            {
+                log.Error(
+                    $"CaseReport.Get: stored issues of report id={report.Id} version={report.CurrentVersion} " +
+                    $"could not be read user={userName}", ex);
+            }
+
+            return Map();
+
+            CaseReportDto Map()
+            {
+                return CaseReportMapper.ToDto(report, versions, approvals, feedback,
+                    FieldsOf(current?.DataJson).ToJsonString(), issues);
+            }
         }
 
         private static JsonObject FieldsOf(string? dataJson)

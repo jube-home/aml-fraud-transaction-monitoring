@@ -132,7 +132,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             if (inverseScale.GetLength(0) != inverseScale.GetLength(1))
             {
-                throw new DimensionMismatchException("inverseScale", "Matrix must be square.");
+                throw new DimensionMismatchException(nameof(inverseScale), "Matrix must be square.");
             }
 
             inverseScaleMatrix = inverseScale;
@@ -141,8 +141,8 @@ namespace Accord.Statistics.Distributions.Multivariate
 
             if (degreesOfFreedom <= size - 1)
             {
-                throw new ArgumentOutOfRangeException("degreesOfFreedom", "Degrees of freedom must be greater "
-                                                                          + "than or equal to the number of rows in the inverse scale matrix.");
+                throw new ArgumentOutOfRangeException(nameof(degreesOfFreedom), "Degrees of freedom must be greater "
+                    + "than or equal to the number of rows in the inverse scale matrix.");
             }
 
             var chol = new CholeskyDecomposition(inverseScale);
@@ -170,10 +170,7 @@ namespace Accord.Statistics.Distributions.Multivariate
         {
             get
             {
-                if (mean == null)
-                {
-                    mean = inverseScaleMatrix.Divide(v - size - 1);
-                }
+                mean ??= inverseScaleMatrix.Divide(v - size - 1);
 
                 return mean;
             }

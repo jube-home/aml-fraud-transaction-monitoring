@@ -251,7 +251,7 @@ namespace Accord.Statistics.Filters
             var cols = values.Columns();
             if (cols != 2)
             {
-                throw new DimensionMismatchException("values",
+                throw new DimensionMismatchException(nameof(values),
                     "The matrix should contain two columns. The first column should contain the key, and the second should contain the value.");
             }
 
@@ -419,9 +419,9 @@ namespace Accord.Statistics.Filters
         /// </summary>
         public void Detect(DataTable data, string[] columns)
         {
-            for (var i = 0; i < columns.Length; i++)
+            foreach (var column in columns)
             {
-                Add(new Options(columns[i]).Learn(data));
+                Add(new Options(column).Learn(data));
             }
         }
 

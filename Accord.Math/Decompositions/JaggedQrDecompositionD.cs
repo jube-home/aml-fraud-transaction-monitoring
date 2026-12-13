@@ -80,13 +80,13 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if ((!transpose && value.Length < value[0].Length) ||
                 (transpose && value[0].Length < value.Length))
             {
-                throw new ArgumentException("Matrix has more columns than rows.", "value");
+                throw new ArgumentException("Matrix has more columns than rows.", nameof(value));
             }
 
             // https://www.inf.ethz.ch/personal/gander/papers/qrneu.pdf
@@ -285,7 +285,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.Length != n)
@@ -348,10 +348,7 @@ namespace Accord.Math.Decompositions
         /// <exception cref="T:System.InvalidOperationException">Matrix is rank deficient.</exception>
         public decimal[] Solve(decimal[] value)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != qr.Length)
             {
@@ -403,10 +400,7 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>L * U * X = B</c>.</returns>
         public decimal[][] SolveForDiagonal(decimal[] diagonal)
         {
-            if (diagonal == null)
-            {
-                throw new ArgumentNullException("diagonal");
-            }
+            ArgumentNullException.ThrowIfNull(diagonal);
 
             return Solve(Jagged.Diagonal(diagonal));
         }
@@ -451,7 +445,7 @@ namespace Accord.Math.Decompositions
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value", "Matrix cannot be null.");
+                throw new ArgumentNullException(nameof(value), "Matrix cannot be null.");
             }
 
             if (value.Columns() != qr.Length)

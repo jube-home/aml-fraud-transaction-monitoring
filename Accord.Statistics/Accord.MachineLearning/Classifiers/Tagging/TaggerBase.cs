@@ -68,7 +68,7 @@ namespace Accord.MachineLearning
         /// </returns>
         public virtual int[] Decide(TInput[] input, int[] result)
         {
-            return Decide(new[] { input }, new[] { result })[0];
+            return Decide([input], [result])[0];
         }
 
         /// <summary>
@@ -157,10 +157,7 @@ namespace Accord.MachineLearning
 
         internal T[][] create<T>(TInput[][] input, T[][] decision)
         {
-            if (decision == null)
-            {
-                decision = Jagged.CreateAs<TInput, T>(input);
-            }
+            decision ??= Jagged.CreateAs<TInput, T>(input);
 
             return decision;
         }

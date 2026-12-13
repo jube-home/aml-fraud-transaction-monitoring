@@ -20,6 +20,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Jube.Data.Poco;
+using Jube.Dto.Options;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
@@ -47,7 +48,7 @@ namespace Jube.Test.Service.Invoke
         private ModelScaffold XmlModel => xmlModel.Required();
 
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InvokeModelFixture,
-            System.Runtime.CompilerServices.StrongBox<ModelScaffold?>> SharedXmlModels = new();
+            System.Runtime.CompilerServices.StrongBox<ModelScaffold?>> sharedXmlModels = new();
 
         private static readonly System.Threading.SemaphoreSlim sharedGate = new(1, 1);
 
@@ -59,7 +60,7 @@ namespace Jube.Test.Service.Invoke
 
             try
             {
-                var box = SharedXmlModels.GetOrCreateValue(fixture);
+                var box = sharedXmlModels.GetOrCreateValue(fixture);
                 box.Value ??= await BuildXmlModelAsync(fixture);
                 xmlModel = box.Value;
             }
@@ -71,15 +72,13 @@ namespace Jube.Test.Service.Invoke
 
         private async Task<ModelScaffold> BuildXmlModelAsync(InvokeModelFixture source, bool localNamePaths = false)
         {
-            var scaffold = await source.CreateIsolatedAsync(null, async created =>
-            {
-                await ConvertToXmlAsync(created, localNamePaths);
-            });
+            var scaffold = await source.CreateIsolatedAsync(null,
+                async created => { await ConvertToXmlAsync(created, localNamePaths); });
 
             await GrantInvokeAsync(scaffold);
 
             var loaded = source.Engine.FindActiveModel(scaffold.ModelGuid).Required();
-            Assert.Equal(Jube.Dto.Options.PayloadFormat.Xml, loaded.Flags.PayloadFormat);
+            Assert.Equal(PayloadFormat.Xml, loaded.Flags.PayloadFormat);
             Assert.All(loaded.Snapshot.EntityAnalysisModelRequestXPaths,
                 x => Assert.StartsWith(localNamePaths ? "/*[local-name()" : "/Transaction/", x.XPath));
 
@@ -195,7 +194,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(XmlBody(Payloads.Example()));
 
             Assert.Equal(200, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
             Assert.StartsWith("<?xml version=\"1.0\" encoding=\"utf-8\"?>", response.Body);
             Assert.Equal("Response", Parsed(response).Root!.Name.LocalName);
         }
@@ -209,7 +208,8 @@ namespace Jube.Test.Service.Invoke
             Assert.Equal(json.String("EntityInstanceEntryId"), xml.Root!.Element("EntityInstanceEntryId")!.Value);
             Assert.StartsWith("2018-08-19", xml.Root.Element("ReferenceDate")!.Value);
 
-            foreach (var field in new[] { "AccountId", "TxnId", "Currency", "CurrencyAmount", "IP", "BillingLastName", "Is3D" })
+            foreach (var field in new[]
+                         { "AccountId", "TxnId", "Currency", "CurrencyAmount", "IP", "BillingLastName", "Is3D" })
             {
                 Assert.Equal(json.PayloadField(field), PayloadOf(xml, field), ignoreCase: true);
             }
@@ -222,7 +222,8 @@ namespace Jube.Test.Service.Invoke
             var xml = Parsed(await PostXmlAsync(XmlBody(Payloads.Example())));
 
             var jsonFields = json.Find("Payload")!.Value.EnumerateObject()
-                .ToDictionary(p => p.Name, p => p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : p.Value.GetRawText());
+                .ToDictionary(p => p.Name,
+                    p => p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : p.Value.GetRawText());
 
             var missing = new List<string>();
             var different = new List<string>();
@@ -263,7 +264,8 @@ namespace Jube.Test.Service.Invoke
             var xmlSections = xml.Root!.Elements().Select(e => e.Name.LocalName).ToHashSet();
 
             Assert.Subset(xmlSections, jsonSections.Where(s => json.Find(s)!.Value.ValueKind == JsonValueKind.Object
-                                                                  && json.Find(s)!.Value.EnumerateObject().Any()).ToHashSet());
+                                                               && json.Find(s)!.Value.EnumerateObject().Any())
+                .ToHashSet());
         }
 
         [Fact]
@@ -275,11 +277,13 @@ namespace Jube.Test.Service.Invoke
             var xml = Parsed(await PostXmlAsync(XmlBody(Payloads.Example().With("AccountId", account)
                 .With("TxnId", "act-" + Guid.NewGuid().ToString("N")[..8]))));
 
-            var xmlActivated = xml.Root!.Element("Activation")?.Elements().Select(e => System.Xml.XmlConvert.DecodeName(e.Name.LocalName)).OrderBy(n => n).ToArray()
+            var xmlActivated = xml.Root!.Element("Activation")?.Elements()
+                                   .Select(e => System.Xml.XmlConvert.DecodeName(e.Name.LocalName))
+                                   .OrderBy(n => n, StringComparer.Ordinal).ToArray()
                                ?? [];
 
             Assert.NotEmpty(xmlActivated);
-            Assert.Equal(json.ActivatedRules.OrderBy(n => n).ToArray(), xmlActivated);
+            Assert.Equal([.. json.ActivatedRules.OrderBy(n => n, StringComparer.Ordinal)], xmlActivated);
         }
 
         [Fact]
@@ -306,7 +310,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(XmlBody(Payloads.Example()), contentType);
 
             Assert.Equal(200, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
         }
 
         [Theory]
@@ -343,8 +347,9 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(Bytes(body));
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
-            Assert.Equal("<?xml version=\"1.0\" encoding=\"utf-8\"?><Response>Malformed XML in POST body.</Response>", response.Body);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
+            Assert.Equal("<?xml version=\"1.0\" encoding=\"utf-8\"?><Response>Malformed XML in POST body.</Response>",
+                response.Body);
             Assert.DoesNotContain("XmlException", response.Body);
             Assert.DoesNotContain("line ", response.Body, StringComparison.OrdinalIgnoreCase);
         }
@@ -355,7 +360,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(Payloads.Example().ToBytes(), Json);
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
             Assert.Contains("Malformed XML in POST body.", response.Body);
         }
 
@@ -366,14 +371,15 @@ namespace Jube.Test.Service.Invoke
                 XmlBody(Payloads.Example()), Xml);
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Json, response.ContentType);
+            Assert.StartsWith(Json, response.ContentType ?? string.Empty);
             Assert.Equal("\"Malformed JSON in POST body.\"", response.Body);
         }
 
         [Fact]
         public async Task ADoctypeIsRefusedWith400AndTheEntityIsNeverExpandedAsync()
         {
-            var body = Bytes("<?xml version=\"1.0\"?><!DOCTYPE Transaction [<!ENTITY secret \"SHOULD-NOT-APPEAR\">]><Transaction><TxnId>&secret;</TxnId></Transaction>");
+            var body = Bytes(
+                "<?xml version=\"1.0\"?><!DOCTYPE Transaction [<!ENTITY secret \"SHOULD-NOT-APPEAR\">]><Transaction><TxnId>&secret;</TxnId></Transaction>");
 
             var response = await PostXmlAsync(body);
 
@@ -390,7 +396,8 @@ namespace Jube.Test.Service.Invoke
 
             try
             {
-                var body = Bytes($"<?xml version=\"1.0\"?><!DOCTYPE Transaction [<!ENTITY xxe SYSTEM \"file://{marker}\">]><Transaction><TxnId>&xxe;</TxnId></Transaction>");
+                var body = Bytes(
+                    $"<?xml version=\"1.0\"?><!DOCTYPE Transaction [<!ENTITY xxe SYSTEM \"file://{marker}\">]><Transaction><TxnId>&xxe;</TxnId></Transaction>");
 
                 var response = await PostXmlAsync(body);
 
@@ -406,7 +413,8 @@ namespace Jube.Test.Service.Invoke
         [Fact]
         public async Task ABillionLaughsDocumentIsRefusedQuicklyAsync()
         {
-            var body = Bytes("<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY c \"&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;\">]><lolz>&c;</lolz>");
+            var body = Bytes(
+                "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY c \"&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;\">]><lolz>&c;</lolz>");
 
             var started = DateTime.UtcNow;
             var response = await PostXmlAsync(body);
@@ -421,7 +429,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync([]);
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
             Assert.Contains("Empty POST body.", response.Body);
         }
 
@@ -431,7 +439,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(XmlBody(Payloads.Example().With("AccountId", new string('x', 25_000))));
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
             Assert.Contains("Exceeded the maximum allowed bytes in POST body.", response.Body);
         }
 
@@ -441,7 +449,7 @@ namespace Jube.Test.Service.Invoke
             var empty = await Api.InvokeAsync(JsonModel, []);
 
             Assert.Equal(400, empty.Status);
-            Assert.StartsWith(Json, empty.ContentType);
+            Assert.StartsWith(Json, empty.ContentType ?? string.Empty);
             Assert.Equal("\"Empty POST body.\"", empty.Body);
         }
 
@@ -451,16 +459,17 @@ namespace Jube.Test.Service.Invoke
             var response = await Api.SendAsync("POST", ModelRoute + Guid.NewGuid(), XmlModel.UserName, [], Xml);
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Json, response.ContentType);
+            Assert.StartsWith(Json, response.ContentType ?? string.Empty);
         }
 
         [Fact]
         public async Task AUserNotGrantedTheXmlModelCannotLearnItsFormatFromAnErrorAsync()
         {
-            var response = await Api.SendAsync("POST", ModelRoute + XmlModel.ModelGuid, XmlModel.OtherUserName, [], Xml);
+            var response =
+                await Api.SendAsync("POST", ModelRoute + XmlModel.ModelGuid, XmlModel.OtherUserName, [], Xml);
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Json, response.ContentType);
+            Assert.StartsWith(Json, response.ContentType ?? string.Empty);
         }
 
         [Fact]
@@ -520,7 +529,8 @@ namespace Jube.Test.Service.Invoke
         {
             var scaffold = await BuildXmlModelAsync(fixture, true);
 
-            var body = Bytes("<t:Transaction xmlns:t=\"urn:vendor\"><t:TxnId>ns-1</t:TxnId><t:TxnDateTime>2020-01-02T03:04:05</t:TxnDateTime><t:AccountId>Test1</t:AccountId><t:BillingLastName>Namespaced</t:BillingLastName></t:Transaction>");
+            var body = Bytes(
+                "<t:Transaction xmlns:t=\"urn:vendor\"><t:TxnId>ns-1</t:TxnId><t:TxnDateTime>2020-01-02T03:04:05</t:TxnDateTime><t:AccountId>Test1</t:AccountId><t:BillingLastName>Namespaced</t:BillingLastName></t:Transaction>");
 
             var response = Parsed(await PostXmlAsync(body, Xml, scaffold));
 
@@ -536,16 +546,17 @@ namespace Jube.Test.Service.Invoke
             var token = await PostXmlAsync(XmlBody(Payloads.Example().With("TxnId", unique)), Xml, null, "/Async");
 
             Assert.Equal(200, token.Status);
-            Assert.StartsWith(Xml, token.ContentType);
+            Assert.StartsWith(Xml, token.ContentType ?? string.Empty);
 
             var entryGuid = Parsed(token).Root!.Elements().Single().Value;
             Assert.True(Guid.TryParse(entryGuid, out _));
 
-            var callback = await Api.SendAsync("GET", $"/api/Invoke/EntityAnalysisModel/Callback/{entryGuid}?timeout=20000",
+            var callback = await Api.SendAsync("GET",
+                $"/api/Invoke/EntityAnalysisModel/Callback/{entryGuid}?timeout=20000",
                 XmlModel.UserName);
 
             Assert.Equal(200, callback.Status);
-            Assert.StartsWith(Xml, callback.ContentType);
+            Assert.StartsWith(Xml, callback.ContentType ?? string.Empty);
             Assert.Equal(unique, Parsed(callback).Root!.Element("EntityInstanceEntryId")!.Value);
             Assert.Equal(entryGuid, Parsed(callback).Root!.Element("EntityAnalysisModelInstanceEntryGuid")!.Value);
         }
@@ -556,7 +567,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(Bytes("<a>"), Xml, null, "/Async");
 
             Assert.Equal(400, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
         }
 
         [Fact]
@@ -577,7 +588,8 @@ namespace Jube.Test.Service.Invoke
                 await connection.OpenAsync();
 
                 await using var command = new NpgsqlCommand(
-                    "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @g LIMIT 1", connection);
+                    "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @g LIMIT 1",
+                    connection);
                 command.Parameters.AddWithValue("g", entryGuid);
 
                 stored = await command.ExecuteScalarAsync() as string;
@@ -602,17 +614,18 @@ namespace Jube.Test.Service.Invoke
             var scaffold = await BuildXmlModelAsync(fixture);
 
             var asXml = await PostXmlAsync(XmlBody(Payloads.Example()), Xml, scaffold);
-            Assert.StartsWith(Xml, asXml.ContentType);
+            Assert.StartsWith(Xml, asXml.ContentType ?? string.Empty);
 
-            await ExecuteAsync("UPDATE \"EntityAnalysisModel\" SET \"EntryPayloadLocationTypeId\" = 1, \"EntryXPath\" = '$.TxnId', " +
-                               "\"ReferenceDateXPath\" = '$.TxnDateTime' WHERE \"Id\" = @id", ("id", scaffold.ModelId));
+            await ExecuteAsync(
+                "UPDATE \"EntityAnalysisModel\" SET \"EntryPayloadLocationTypeId\" = 1, \"EntryXPath\" = '$.TxnId', " +
+                "\"ReferenceDateXPath\" = '$.TxnDateTime' WHERE \"Id\" = @id", ("id", scaffold.ModelId));
             await ModelSync.SyncAsync(fixture.Engine, scaffold);
 
             var deadline = DateTime.UtcNow.AddSeconds(30);
 
             while (DateTime.UtcNow < deadline &&
                    fixture.Engine.FindActiveModel(scaffold.ModelGuid).Required().Flags.PayloadFormat !=
-                   Jube.Dto.Options.PayloadFormat.Json)
+                   PayloadFormat.Json)
             {
                 await Task.Delay(200);
             }
@@ -630,10 +643,11 @@ namespace Jube.Test.Service.Invoke
         {
             var ids = Enumerable.Range(0, 40).Select(i => $"par-{i}-{Guid.NewGuid():N}"[..20]).ToArray();
 
-            var responses = await Task.WhenAll(ids.Select(id => PostXmlAsync(XmlBody(Payloads.Example().With("TxnId", id)))));
+            var responses =
+                await Task.WhenAll(ids.Select(id => PostXmlAsync(XmlBody(Payloads.Example().With("TxnId", id)))));
 
             Assert.All(responses, r => Assert.Equal(200, r.Status));
-            Assert.Equal(ids, responses.Select(r => Parsed(r).Root!.Element("EntityInstanceEntryId")!.Value).ToArray());
+            Assert.Equal(ids, [.. responses.Select(r => Parsed(r).Root!.Element("EntityInstanceEntryId")!.Value)]);
         }
 
         [Fact]
@@ -641,9 +655,7 @@ namespace Jube.Test.Service.Invoke
         {
             var response = await PostXmlAsync(XmlBody(Payloads.Example()));
 
-            var act = () => XDocument.Parse(response.Body, LoadOptions.None);
-
-            Assert.NotNull(act());
+            Assert.NotNull(XDocument.Parse(response.Body, LoadOptions.None));
             Assert.DoesNotContain('\uFFFD', response.Body);
         }
     }

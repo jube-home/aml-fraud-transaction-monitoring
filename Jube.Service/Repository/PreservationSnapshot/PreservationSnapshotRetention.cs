@@ -26,7 +26,7 @@ namespace Jube.Service.Repository.PreservationSnapshot
             PreservationLimits limits, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            if (limits.MaximumSnapshotsPerTenant <= 0 && limits.MaximumSnapshotAgeDays <= 0)
+            if (limits is { MaximumSnapshotsPerTenant: <= 0, MaximumSnapshotAgeDays: <= 0 })
             {
                 return;
             }
@@ -50,7 +50,8 @@ namespace Jube.Service.Repository.PreservationSnapshot
 
                 if (log.IsInfoEnabled)
                 {
-                    log.Info($"PreservationSnapshot.Prune: removed {pruned} snapshot bodies by retention user={userName}");
+                    log.Info(
+                        $"PreservationSnapshot.Prune: removed {pruned} snapshot bodies by retention user={userName}");
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

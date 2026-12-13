@@ -110,17 +110,10 @@ namespace Jube.AskJooby.Planning
                 return false;
             }
 
-            for (var i = 0; i < before.Count; i++)
-            {
-                if (!string.Equals(Normalise(before[i].Step), Normalise(after[i].Step), StringComparison.Ordinal)
-                    || !string.Equals(before[i].Specialist ?? string.Empty, after[i].Specialist ?? string.Empty,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return !before.Where((step, i) =>
+                !string.Equals(Normalise(step.Step), Normalise(after[i].Step), StringComparison.Ordinal)
+                || !string.Equals(step.Specialist ?? string.Empty, after[i].Specialist ?? string.Empty,
+                    StringComparison.OrdinalIgnoreCase)).Any();
         }
 
         private static string Normalise(string text)

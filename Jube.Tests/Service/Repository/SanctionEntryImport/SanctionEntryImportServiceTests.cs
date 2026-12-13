@@ -32,6 +32,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.Service.Repository.SanctionEntryImports
 {
     [Trait("Category", "Service")]
@@ -127,6 +128,7 @@ namespace Jube.Test.Service.Repository.SanctionEntryImports
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => ServiceAsync(dbContext, userName))).Should()
                 .ThrowAsync<NotAuthenticatedException>();
         }

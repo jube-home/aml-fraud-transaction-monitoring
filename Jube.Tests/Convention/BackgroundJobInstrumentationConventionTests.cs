@@ -45,6 +45,7 @@ namespace Jube.Test.Convention
             "CaseNarrativeRefreshJobs", "ClientAssetPublisher", "RoutingExemplarWarmupJobs", "SvirfdStartup"
         };
 
+        // ReSharper disable once CollectionNeverUpdated.Local
         private static readonly Dictionary<string, string> taskStarterAllowList = new(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, (int Count, string Reason)> fireAndForgetAllowList =

@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System.Collections.Generic;
-using System.Linq;
 using Jube.Service.Query.CaseSearch.Models;
 using Newtonsoft.Json;
 
@@ -52,13 +50,13 @@ namespace Jube.Service.Query.CaseSearch
         internal static CaseSearchTerm Named(CaseSearchTerm term, IReadOnlyCollection<string> known)
         {
             var canonical = known.FirstOrDefault(name => string.Equals(name, term.Field,
-                System.StringComparison.OrdinalIgnoreCase));
+                StringComparison.OrdinalIgnoreCase));
 
             return canonical == null ? term : term with { Field = canonical };
         }
 
         internal static bool IsKnown(CaseSearchTerm term, IReadOnlyCollection<string> known) =>
-            known.Any(name => string.Equals(name, term.Field, System.StringComparison.OrdinalIgnoreCase));
+            known.Any(name => string.Equals(name, term.Field, StringComparison.OrdinalIgnoreCase));
 
         internal static string Condition(CaseSearchTerm term, List<object> tokens, bool alsoLiteral)
         {
@@ -156,11 +154,13 @@ namespace Jube.Service.Query.CaseSearch
                 }
                 else if (char.IsWhiteSpace(character) && !quoted)
                 {
-                    if (current.Length > 0)
+                    if (current.Length <= 0)
                     {
-                        yield return current.ToString();
-                        current.Clear();
+                        continue;
                     }
+
+                    yield return current.ToString();
+                    current.Clear();
                 }
                 else
                 {

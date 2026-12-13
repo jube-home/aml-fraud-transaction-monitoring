@@ -13,7 +13,12 @@
 
 namespace Jube.Service.Query.CaseTriage
 {
-    public sealed record ReplayMetrics(int Scored, int Unusable, int Agreed, int MissedRisk, int OverEscalation,
+    public sealed record ReplayMetrics(
+        int Scored,
+        int Unusable,
+        int Agreed,
+        int MissedRisk,
+        int OverEscalation,
         int Inconclusive)
     {
         public double? AgreementRate => Scored == 0 ? null : (double)Agreed / Scored;
@@ -43,14 +48,14 @@ namespace Jube.Service.Query.CaseTriage
                     missed++;
                 }
 
-                if (recommended == 1 && human == 2)
+                switch (recommended)
                 {
-                    over++;
-                }
-
-                if (recommended == 0)
-                {
-                    inconclusive++;
+                    case 1 when human == 2:
+                        over++;
+                        break;
+                    case 0:
+                        inconclusive++;
+                        break;
                 }
             }
 

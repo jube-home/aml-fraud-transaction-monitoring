@@ -43,7 +43,7 @@ namespace Jube.Service.Repository.UserRegistry
 
         public static List<UserRegistryDto> ToDto(IEnumerable<RulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<RulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static RulePoco ToPoco(UserRegistryDto dto)

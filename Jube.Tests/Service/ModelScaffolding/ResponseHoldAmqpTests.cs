@@ -151,8 +151,11 @@ namespace Jube.Test.Service.ModelScaffolding
                 var guid = response.String("EntityAnalysisModelInstanceEntryGuid")!;
 
                 var hold = await WaitForHoldAsync(guid,
-                               h => h.Legs.Any(l => l.KindId == (int)ResponseHoldLegKind.Webhook &&
-                                                    l.OutcomeId == (int)ResponseHoldLegOutcome.Sent)
+                               h => h.Legs.Any(l => l is
+                                    {
+                                        KindId: (int)ResponseHoldLegKind.Webhook,
+                                        OutcomeId: (int)ResponseHoldLegOutcome.Sent
+                                    })
                                     && h.Legs.Any(l => l.KindId == (int)ResponseHoldLegKind.Email &&
                                                        l.OutcomeId != (int)ResponseHoldLegOutcome.Queued))
                            ?? throw new InvalidOperationException("The hold was never archived.");

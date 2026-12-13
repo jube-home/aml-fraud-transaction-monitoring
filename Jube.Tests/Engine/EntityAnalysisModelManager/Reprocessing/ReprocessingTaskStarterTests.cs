@@ -325,7 +325,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             var read = await InstanceAsync(instanceId);
 
             read.RuleScript.Should().Be(AmountRule);
-            read.RuleScriptTypeId.Should().Be((byte)2);
+            read.RuleScriptTypeId.Should().Be(2);
             read.ReprocessingSample.Should().Be(100);
             read.SnapshotDate.Should().NotBeNull();
             read.WindowFromDate.Should().NotBeNull();
@@ -423,10 +423,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             using var cancellation = new CancellationTokenSource();
             var starter = Starter(TimeSpan.Zero);
 
+            // ReSharper disable once MethodSupportsCancellation
             var run = Task.Run(async () =>
             {
                 await using var dbContext = Db();
 
+                // ReSharper disable once AccessToDisposedClosure
                 return await starter.RunNextAsync(dbContext, Model(), cancellation.Token);
             });
 
@@ -435,6 +437,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             while ((await InstanceAsync(instanceId)).ProcessedCount.GetValueOrDefault() == 0 &&
                    DateTime.UtcNow < deadline)
             {
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.Delay(20);
             }
 
@@ -457,7 +460,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             archive.Select(a => a.EntityAnalysisModelInstanceEntryGuid).Distinct().Should().HaveCount(600);
 
             var rewritten = archive.Where(a => a.EntityAnalysisModelsReprocessingRuleInstanceId == instanceId).ToList();
-            rewritten.Should().HaveCount(594, "the six records with no amount match no Gateway Rule and are left as they were");
+            rewritten.Should().HaveCount(594,
+                "the six records with no amount match no Gateway Rule and are left as they were");
             rewritten.Should().OnlyContain(a => a.Version == 1);
             archive.Except(rewritten).Should().OnlyContain(a => a.Version == null);
         }

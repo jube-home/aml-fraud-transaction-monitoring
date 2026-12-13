@@ -141,10 +141,7 @@ namespace Accord.MachineLearning
                 }
             }
 
-            if (teachers == null)
-            {
-                teachers = new ConcurrentDictionary<ClassPair, ISupervisedLearning<TBinary, TInput, bool>>();
-            }
+            teachers ??= new ConcurrentDictionary<ClassPair, ISupervisedLearning<TBinary, TInput, bool>>();
 
             var progress = 0;
 
@@ -154,9 +151,9 @@ namespace Accord.MachineLearning
             if (ParallelOptions.MaxDegreeOfParallelism == 1)
             {
                 // For each class k
-                for (var k = 0; k < pairs.Length; k++)
+                foreach (var pair in pairs)
                 {
-                    TrainBinaryMachine(x, y, weights, ref progress, pairs[k], exceptions);
+                    TrainBinaryMachine(x, y, weights, ref progress, pair, exceptions);
                 }
             }
             else
@@ -288,8 +285,7 @@ namespace Accord.MachineLearning
             // for this machine has already been created before, and re-use it if it
             // was the case. This is necessary to support mini-batch/online learning.
 
-            ISupervisedLearning<TBinary, TInput, bool> subproblemTeacher;
-            if (!teachers.TryGetValue(pair, out subproblemTeacher))
+            if (!teachers.TryGetValue(pair, out var subproblemTeacher))
             {
                 var p = new InnerParameters<TBinary, TInput>(inputs: subx, outputs: suby, pair: pair, model: model);
                 subproblemTeacher = Learner(p);
@@ -312,10 +308,7 @@ namespace Accord.MachineLearning
         /// <param name="args">The <see cref="SubproblemEventArgs" /> instance containing the event data.</param>
         protected void OnSubproblemFinished(SubproblemEventArgs args)
         {
-            if (SubproblemFinished != null)
-            {
-                SubproblemFinished(this, args);
-            }
+            SubproblemFinished?.Invoke(this, args);
         }
 
         /// <summary>
@@ -324,10 +317,7 @@ namespace Accord.MachineLearning
         /// <param name="args">The <see cref="SubproblemEventArgs" /> instance containing the event data.</param>
         protected void OnSubproblemStarted(SubproblemEventArgs args)
         {
-            if (SubproblemStarted != null)
-            {
-                SubproblemStarted(this, args);
-            }
+            SubproblemStarted?.Invoke(this, args);
         }
     }
 }

@@ -107,7 +107,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (gamma <= 0)
             {
-                throw new ArgumentOutOfRangeException("gamma", "Gamma must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(gamma), "Gamma must be positive.");
             }
 
             this.mu = mu;
@@ -205,14 +205,14 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (weights != null)
             {
-                throw new ArgumentException("This distribution does not support weighted samples.", "weights");
+                throw new ArgumentException("This distribution does not support weighted samples.", nameof(weights));
             }
 
             double sin = 0, cos = 0;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                sin += System.Math.Sin(observations[i]);
-                cos += System.Math.Cos(observations[i]);
+                sin += System.Math.Sin(observation);
+                cos += System.Math.Cos(observation);
             }
 
             mu = new Complex(sin, cos).Phase;
@@ -243,7 +243,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         protected internal override double InnerProbabilityDensityFunction(double x)
         {
-            var constant = 1.0 / (2 * System.Math.PI);
+            const double constant = 1.0 / (2 * System.Math.PI);
             return constant * System.Math.Sinh(gamma) / (System.Math.Cosh(gamma) - System.Math.Cos(x - mu));
         }
 
@@ -278,7 +278,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (weights != null)
             {
-                throw new ArgumentException("This distribution does not support weighted samples.", "weights");
+                throw new ArgumentException("This distribution does not support weighted samples.", nameof(weights));
             }
 
             Fit(observations, (double[])null, options);

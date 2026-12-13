@@ -37,7 +37,9 @@ namespace Jube.Data.Helpers
         };
 
         public static string Resolve(string extraCondition, int mePosition) =>
-            string.IsNullOrEmpty(extraCondition) ? extraCondition : extraCondition.Replace("{me}", "(@" + mePosition + ")");
+            string.IsNullOrEmpty(extraCondition)
+                ? extraCondition
+                : extraCondition.Replace("{me}", "(@" + mePosition + ")");
 
         public static string Alias(int index) => "X" + index;
 
@@ -72,10 +74,12 @@ namespace Jube.Data.Helpers
             IReadOnlyList<CaseTriageTerm> terms = null)
         {
             var me = "@" + mePosition;
-            var top = "(select \"CaseId\" from \"Matched\" order by " + PreOrderBy(sort, terms) + " limit " + reach + ")";
+            var top = "(select \"CaseId\" from \"Matched\" order by " + PreOrderBy(sort, terms) + " limit " + reach +
+                      ")";
 
             return "\"Pre\" as (" + (sort == CaseSearchSort.Triage
-                ? "select m.\"CaseId\" from \"Matched\" m join \"CaseView\" v on v.\"CaseId\" = m.\"CaseId\" and v.\"User\" = " + me + " " +
+                ? "select m.\"CaseId\" from \"Matched\" m join \"CaseView\" v on v.\"CaseId\" = m.\"CaseId\" and v.\"User\" = " +
+                  me + " " +
                   "union select \"CaseId\" from \"Matched\" where \"Locked\" = 1 and \"LockedUser\" = " + me + " " +
                   "union select \"CaseId\" from \"Matched\" where \"QaSampleStatusId\" = 2 and \"ClosedStatusId\" in (0, 1) " +
                   "union " + top
@@ -90,56 +94,58 @@ namespace Jube.Data.Helpers
         {
             var me = "@" + mePosition;
 
-            return "\"Rows\" as (select c.\"Id\" as \"CaseId\", c.\"CaseKey\", c.\"CaseKeyValue\", c.\"CreatedDate\", " +
-                   "c.\"Locked\", c.\"LockedUser\", c.\"LockedDate\", c.\"ClosedStatusId\", c.\"ClosedDate\", " +
-                   "c.\"Diary\", c.\"DiaryDate\", c.\"DiaryTypeId\", (c.\"QaSampleStatusId\" = 2 and c.\"ClosedStatusId\" in (0, 1)) as \"QaSample\", c.\"CaseWorkflowGuid\", c.\"CaseWorkflowStatusGuid\", c.\"Rating\", " +
-                   "s.\"Name\" as \"StatusName\", s.\"ForeColor\", s.\"BackColor\", s.\"MaxDwellMinutes\", " +
-                   "w.\"Name\" as \"WorkflowName\", w.\"FirstViewTargetMinutes\", w.\"OwnershipTargetMinutes\", " +
-                   "w.\"ResolutionTargetMinutes\", l.\"Sequence\" as \"RiskSequence\", c.\"RiskLaneId\" as \"LaneId\", " +
-                   "c.\"RiskPriority\" as \"Priority\", c.\"RiskLikelihoodProbability\" as \"LikelihoodProbability\", " +
-                   "l.\"LikelihoodBandId\", l.\"ImpactId\", l.\"ExpectedHarm\", " +
-                   "c.\"RiskNextDeadlineDate\" as \"NextDeadlineDate\", l.\"DeadlineBreached\", l.\"LaneReason\", l.\"MethodId\", " +
-                   "l.\"EvidenceCount\", l.\"CreatedDate\" as \"RiskDate\", " +
-                   "l.\"ContributionsJson\"->0->>'label' as \"TopDriver\", " +
-                   "l.\"ContributionsJson\"->0->>'family' as \"TopDriverFamily\", " +
-                   "c.\"RiskValue\" as \"Value\", " +
-                   "(v.\"CaseId\" is not null) as \"Viewed\", v.\"LastViewedDate\", v.\"LastViewedRiskSequence\", " +
-                   "(c.\"Locked\" = 1 and c.\"LockedUser\" = " + me + ") as \"Mine\", " +
-                   "coalesce(v.\"CaseId\" is not null and exists (select 1 from \"CaseStatusTransition\" t " +
-                   "where t.\"CaseId\" = c.\"Id\" and t.\"EnteredDate\" > v.\"LastViewedDate\" " +
-                   "and t.\"EnterReasonId\" = 3), false) as \"AttReopened\", " +
-                   "coalesce(v.\"CaseId\" is not null and exists (select 1 from \"CaseStatusTransition\" t " +
-                   "where t.\"CaseId\" = c.\"Id\" and t.\"EnteredDate\" > v.\"LastViewedDate\" " +
-                   "and t.\"EnterReasonId\" = 4), false) as \"AttEscalated\", " +
-                   "coalesce(v.\"CaseId\" is not null and exists (select 1 from \"CaseStatusTransition\" t " +
-                   "where t.\"CaseId\" = c.\"Id\" and t.\"EnteredDate\" > v.\"LastViewedDate\" " +
-                   "and t.\"EnterReasonId\" = 2 and t.\"EnteredUser\" is distinct from " + me + "), false) " +
-                   "as \"AttMoved\", " +
-                   "(c.\"Diary\" = 1 and c.\"DiaryDate\" <= (now() at time zone 'utc') " +
-                   "and (v.\"CaseId\" is not null or (c.\"Locked\" = 1 and c.\"LockedUser\" = " + me + "))) " +
-                   "as \"AttDiaryDue\", " +
-                   "case when v.\"CaseId\" is not null and l.\"Sequence\" > coalesce(v.\"LastViewedRiskSequence\", 0) " +
-                   "then coalesce(l.\"Priority\", 0) - coalesce((select a.\"Priority\" from \"CaseRiskAssessment\" a " +
-                   "where a.\"CaseId\" = c.\"Id\" and a.\"Sequence\" = v.\"LastViewedRiskSequence\"), 0) " +
-                   "else 0 end as \"PriorityRise\", " +
-                   "case when v.\"CaseId\" is not null then (select count(*) from \"CaseEvent\" e " +
-                   "where e.\"CaseId\" = c.\"Id\" and e.\"Id\" > coalesce(v.\"LastViewedCaseEventId\", 0) " +
-                   "and e.\"CaseEventTypeId\" in (5, 7, 8, 9, 10, 11, 12, 13, 14) " +
-                   "and e.\"CreatedUser\" is distinct from " + me + ") else 0 end as \"EventsSince\", " +
-                   "case when c.\"ClosedStatusId\" in (0, 1) then (select count(*) from \"CaseChecklistItem\" k " +
-                   "where k.\"CaseId\" = c.\"Id\" and k.\"CaseWorkflowStatusGuid\" = c.\"CaseWorkflowStatusGuid\" " +
-                   "and k.\"StateId\" = 1) else 0 end as \"ChecklistOpen\", " +
-                   "case when c.\"ClosedStatusId\" in (0, 1) then (select count(*) from \"CaseChecklistItem\" k " +
-                   "where k.\"CaseId\" = c.\"Id\" and k.\"CaseWorkflowStatusGuid\" = c.\"CaseWorkflowStatusGuid\" " +
-                   "and k.\"StateId\" = 1 and (k.\"SlaBreachedDate\" is not null or " +
-                   "k.\"DueDate\" < (now() at time zone 'utc'))) else 0 end as \"ChecklistBreached\"" + RowExtras(terms ?? []) + " " +
-                   "from \"Pre\" m join \"Case\" c on c.\"Id\" = m.\"CaseId\" " +
-                   "join \"CaseWorkflowStatus\" s on s.\"Guid\" = c.\"CaseWorkflowStatusGuid\" and coalesce(s.\"Deleted\", 0) = 0 " +
-                   "join \"CaseWorkflow\" w on w.\"Guid\" = c.\"CaseWorkflowGuid\" and coalesce(w.\"Deleted\", 0) = 0 " +
-                   "left join lateral (select a.* from \"CaseRiskAssessment\" a where a.\"CaseId\" = c.\"Id\" " +
-                   "order by a.\"Sequence\" desc limit 1) l on true " +
-                   "left join \"CaseView\" v on v.\"CaseId\" = c.\"Id\" and v.\"User\" = " + me +
-                   (terms is { Count: > 0 } ? " left join \"Matched\" x on x.\"CaseId\" = c.\"Id\"" : string.Empty) + ")";
+            return
+                "\"Rows\" as (select c.\"Id\" as \"CaseId\", c.\"CaseKey\", c.\"CaseKeyValue\", c.\"CreatedDate\", " +
+                "c.\"Locked\", c.\"LockedUser\", c.\"LockedDate\", c.\"ClosedStatusId\", c.\"ClosedDate\", " +
+                "c.\"Diary\", c.\"DiaryDate\", c.\"DiaryTypeId\", (c.\"QaSampleStatusId\" = 2 and c.\"ClosedStatusId\" in (0, 1)) as \"QaSample\", c.\"CaseWorkflowGuid\", c.\"CaseWorkflowStatusGuid\", c.\"Rating\", " +
+                "s.\"Name\" as \"StatusName\", s.\"ForeColor\", s.\"BackColor\", s.\"MaxDwellMinutes\", " +
+                "w.\"Name\" as \"WorkflowName\", w.\"FirstViewTargetMinutes\", w.\"OwnershipTargetMinutes\", " +
+                "w.\"ResolutionTargetMinutes\", l.\"Sequence\" as \"RiskSequence\", c.\"RiskLaneId\" as \"LaneId\", " +
+                "c.\"RiskPriority\" as \"Priority\", c.\"RiskLikelihoodProbability\" as \"LikelihoodProbability\", " +
+                "l.\"LikelihoodBandId\", l.\"ImpactId\", l.\"ExpectedHarm\", " +
+                "c.\"RiskNextDeadlineDate\" as \"NextDeadlineDate\", l.\"DeadlineBreached\", l.\"LaneReason\", l.\"MethodId\", " +
+                "l.\"EvidenceCount\", l.\"CreatedDate\" as \"RiskDate\", " +
+                "l.\"ContributionsJson\"->0->>'label' as \"TopDriver\", " +
+                "l.\"ContributionsJson\"->0->>'family' as \"TopDriverFamily\", " +
+                "c.\"RiskValue\" as \"Value\", " +
+                "(v.\"CaseId\" is not null) as \"Viewed\", v.\"LastViewedDate\", v.\"LastViewedRiskSequence\", " +
+                "(c.\"Locked\" = 1 and c.\"LockedUser\" = " + me + ") as \"Mine\", " +
+                "coalesce(v.\"CaseId\" is not null and exists (select 1 from \"CaseStatusTransition\" t " +
+                "where t.\"CaseId\" = c.\"Id\" and t.\"EnteredDate\" > v.\"LastViewedDate\" " +
+                "and t.\"EnterReasonId\" = 3), false) as \"AttReopened\", " +
+                "coalesce(v.\"CaseId\" is not null and exists (select 1 from \"CaseStatusTransition\" t " +
+                "where t.\"CaseId\" = c.\"Id\" and t.\"EnteredDate\" > v.\"LastViewedDate\" " +
+                "and t.\"EnterReasonId\" = 4), false) as \"AttEscalated\", " +
+                "coalesce(v.\"CaseId\" is not null and exists (select 1 from \"CaseStatusTransition\" t " +
+                "where t.\"CaseId\" = c.\"Id\" and t.\"EnteredDate\" > v.\"LastViewedDate\" " +
+                "and t.\"EnterReasonId\" = 2 and t.\"EnteredUser\" is distinct from " + me + "), false) " +
+                "as \"AttMoved\", " +
+                "(c.\"Diary\" = 1 and c.\"DiaryDate\" <= (now() at time zone 'utc') " +
+                "and (v.\"CaseId\" is not null or (c.\"Locked\" = 1 and c.\"LockedUser\" = " + me + "))) " +
+                "as \"AttDiaryDue\", " +
+                "case when v.\"CaseId\" is not null and l.\"Sequence\" > coalesce(v.\"LastViewedRiskSequence\", 0) " +
+                "then coalesce(l.\"Priority\", 0) - coalesce((select a.\"Priority\" from \"CaseRiskAssessment\" a " +
+                "where a.\"CaseId\" = c.\"Id\" and a.\"Sequence\" = v.\"LastViewedRiskSequence\"), 0) " +
+                "else 0 end as \"PriorityRise\", " +
+                "case when v.\"CaseId\" is not null then (select count(*) from \"CaseEvent\" e " +
+                "where e.\"CaseId\" = c.\"Id\" and e.\"Id\" > coalesce(v.\"LastViewedCaseEventId\", 0) " +
+                "and e.\"CaseEventTypeId\" in (5, 7, 8, 9, 10, 11, 12, 13, 14) " +
+                "and e.\"CreatedUser\" is distinct from " + me + ") else 0 end as \"EventsSince\", " +
+                "case when c.\"ClosedStatusId\" in (0, 1) then (select count(*) from \"CaseChecklistItem\" k " +
+                "where k.\"CaseId\" = c.\"Id\" and k.\"CaseWorkflowStatusGuid\" = c.\"CaseWorkflowStatusGuid\" " +
+                "and k.\"StateId\" = 1) else 0 end as \"ChecklistOpen\", " +
+                "case when c.\"ClosedStatusId\" in (0, 1) then (select count(*) from \"CaseChecklistItem\" k " +
+                "where k.\"CaseId\" = c.\"Id\" and k.\"CaseWorkflowStatusGuid\" = c.\"CaseWorkflowStatusGuid\" " +
+                "and k.\"StateId\" = 1 and (k.\"SlaBreachedDate\" is not null or " +
+                "k.\"DueDate\" < (now() at time zone 'utc'))) else 0 end as \"ChecklistBreached\"" +
+                RowExtras(terms ?? []) + " " +
+                "from \"Pre\" m join \"Case\" c on c.\"Id\" = m.\"CaseId\" " +
+                "join \"CaseWorkflowStatus\" s on s.\"Guid\" = c.\"CaseWorkflowStatusGuid\" and coalesce(s.\"Deleted\", 0) = 0 " +
+                "join \"CaseWorkflow\" w on w.\"Guid\" = c.\"CaseWorkflowGuid\" and coalesce(w.\"Deleted\", 0) = 0 " +
+                "left join lateral (select a.* from \"CaseRiskAssessment\" a where a.\"CaseId\" = c.\"Id\" " +
+                "order by a.\"Sequence\" desc limit 1) l on true " +
+                "left join \"CaseView\" v on v.\"CaseId\" = c.\"Id\" and v.\"User\" = " + me +
+                (terms is { Count: > 0 } ? " left join \"Matched\" x on x.\"CaseId\" = c.\"Id\"" : string.Empty) + ")";
         }
 
         private static string RowExtras(IReadOnlyList<CaseTriageTerm> terms) =>
@@ -152,20 +158,17 @@ namespace Jube.Data.Helpers
 
         public static string Page(string whereSql, string extraCondition, int mePosition, CaseSearchSort sort,
             int take, int skip, IReadOnlyList<CaseTriageTerm> terms = null) =>
-            "with " + Matched(whereSql, extraCondition, terms) + ", " + Pre(mePosition, sort, take + skip, terms) + ", " +
+            "with " + Matched(whereSql, extraCondition, terms) + ", " + Pre(mePosition, sort, take + skip, terms) +
+            ", " +
             Rows(mePosition, terms) + ", " + Ranked +
             " select x.*, (select count(*) from \"Matched\") as \"Total\" from \"Ranked\" x order by " +
             OrderBy(sort, terms) + " limit " + take + " offset " + skip;
 
         public static string Counts(string whereSql, IReadOnlyList<string> conditions)
         {
-            var columns = new List<string>();
-
-            for (var index = 0; index < conditions.Count; index++)
-            {
-                columns.Add("count(distinct case when (" + conditions[index] + ") then \"Case\".\"Id\" end) as \"C" +
-                            index + "\"");
-            }
+            var columns = conditions.Select((condition, index) =>
+                    "count(distinct case when (" + condition + ") then \"Case\".\"Id\" end) as \"C" + index + "\"")
+                .ToList();
 
             return "select " + string.Join(", ", columns) + " " + whereSql;
         }

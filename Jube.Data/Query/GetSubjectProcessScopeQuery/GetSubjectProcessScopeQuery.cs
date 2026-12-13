@@ -24,17 +24,17 @@ namespace Jube.Data.Query.GetSubjectProcessScopeQuery
     public class GetSubjectProcessScopeQuery(DbContext dbContext)
     {
         private const string Sql = $"""
-            WITH subject AS ({ErasureSubjectSql.SubjectEntries}),
-            cases AS ({ErasureSubjectSql.SubjectCases}),
-            case_keys AS (SELECT id::text AS business_key FROM cases),
-            engine_ids AS (
-                SELECT "EngineInstanceId" AS id FROM "ProcessInstance"
-                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
-                UNION
-                SELECT "ProcessInstanceId" FROM "ProcessStepLedger"
-                WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys))
-            SELECT 'Engine' AS "Kind", id AS "Value" FROM engine_ids WHERE id IS NOT NULL
-            """;
+                                    WITH subject AS ({ErasureSubjectSql.SubjectEntries}),
+                                    cases AS ({ErasureSubjectSql.SubjectCases}),
+                                    case_keys AS (SELECT id::text AS business_key FROM cases),
+                                    engine_ids AS (
+                                        SELECT "EngineInstanceId" AS id FROM "ProcessInstance"
+                                        WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys)
+                                        UNION
+                                        SELECT "ProcessInstanceId" FROM "ProcessStepLedger"
+                                        WHERE "TenantRegistryId" = @tenant AND "BusinessKey" IN (SELECT business_key FROM case_keys))
+                                    SELECT 'Engine' AS "Kind", id AS "Value" FROM engine_ids WHERE id IS NOT NULL
+                                    """;
 
         public async Task<SubjectProcessScope> ExecuteAsync(int tenantRegistryId, string keyName, string keyValue,
             CancellationToken token = default)
@@ -42,7 +42,7 @@ namespace Jube.Data.Query.GetSubjectProcessScopeQuery
             var rows = await dbContext.QueryToListAsync<GetSubjectProcessScopeQueryDto>(Sql, token,
                 ErasureSubjectSql.Parameters(tenantRegistryId, keyName, keyValue)).ConfigureAwait(false);
 
-            return new SubjectProcessScope(rows.Where(w => w.Kind == "Engine").Select(s => s.Value).ToList());
+            return new SubjectProcessScope([.. rows.Where(w => w.Kind == "Engine").Select(s => s.Value)]);
         }
     }
 }

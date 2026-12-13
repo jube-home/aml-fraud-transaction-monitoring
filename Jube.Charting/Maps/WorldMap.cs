@@ -86,7 +86,7 @@ namespace Jube.Charting.Maps
             return (west.X, north.Y, east.X, south.Y);
         }
 
-        private static IReadOnlyDictionary<string, MapCountry> Index()
+        private static Dictionary<string, MapCountry> Index()
         {
             var map = new Dictionary<string, MapCountry>(StringComparer.Ordinal);
 
@@ -108,7 +108,7 @@ namespace Jube.Charting.Maps
             return map;
         }
 
-        private static IReadOnlyList<MapCountry> Load()
+        private static List<MapCountry> Load()
         {
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName)
                                ?? throw new InvalidOperationException("The world outline resource is missing.");

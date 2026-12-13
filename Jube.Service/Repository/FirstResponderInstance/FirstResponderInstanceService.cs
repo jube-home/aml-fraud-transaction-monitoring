@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using FluentValidation;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.FirstResponderInstance;
@@ -40,7 +39,7 @@ namespace Jube.Service.Repository.FirstResponderInstance
         private readonly FirstResponderInstanceRepository instances;
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
-        private readonly IValidator<FirstResponderInstanceRequestDto> requestValidator;
+        private readonly FirstResponderInstanceRequestDtoValidator requestValidator;
         private readonly FirstResponderResultRepository results;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
@@ -113,13 +112,15 @@ namespace Jube.Service.Repository.FirstResponderInstance
                 stringLocalizerFactory.Create(typeof(FirstResponderCatalogueResources)));
         }
 
-        [Description("Queues a run of the first responder report: every deterministic platform check evaluated over a " +
-                     "window of time, with only the checks that matched kept. Returns the guid of the run straight " +
-                     "away; it runs in the background within seconds, so read it with FirstResponderInstanceGet " +
-                     "until its status is Succeeded. Only one run may be pending or running at a time.")]
+        [Description(
+            "Queues a run of the first responder report: every deterministic platform check evaluated over a " +
+            "window of time, with only the checks that matched kept. Returns the guid of the run straight " +
+            "away; it runs in the background within seconds, so read it with FirstResponderInstanceGet " +
+            "until its status is Succeeded. Only one run may be pending or running at a time.")]
         [ServiceOperation("FirstResponderInstanceStart", OperationKind.Write)]
         public async Task<Guid> StartAsync(
-            [Description("The window to read: start and end in UTC. Both are optional; the end defaults to now and the start to 15 minutes before the end. The window is at least a minute and at most 24 hours long, starts within the last 7 days and does not end in the future. Optionally a contrast window, start and end in UTC, that the same checks are also evaluated over; it defaults to the period of the same length immediately before the window.")]
+            [Description(
+                "The window to read: start and end in UTC. Both are optional; the end defaults to now and the start to 15 minutes before the end. The window is at least a minute and at most 24 hours long, starts within the last 7 days and does not end in the future. Optionally a contrast window, start and end in UTC, that the same checks are also evaluated over; it defaults to the period of the same length immediately before the window.")]
             FirstResponderInstanceRequestDto? model,
             CancellationToken token = default)
         {
@@ -165,8 +166,9 @@ namespace Jube.Service.Repository.FirstResponderInstance
             }
         }
 
-        [Description("Lists the runs of the first responder report, newest first, each with its window, its status and " +
-                     "how many checks were evaluated and how many matched as alerts and as notes.")]
+        [Description(
+            "Lists the runs of the first responder report, newest first, each with its window, its status and " +
+            "how many checks were evaluated and how many matched as alerts and as notes.")]
         [ServiceOperation("FirstResponderInstanceList", OperationKind.Read, Idempotent = true)]
         public async Task<List<FirstResponderInstanceDto>> ListAsync(
             [Description("The most runs to return, newest first; clamped to 500.")]
@@ -205,12 +207,12 @@ namespace Jube.Service.Repository.FirstResponderInstance
             }
         }
 
-        [Description("Returns one run of the first responder report: its window, its status, its progress and how many " +
-                     "checks were evaluated and matched. Use FirstResponderInstanceListResults for the checks that matched.")]
+        [Description(
+            "Returns one run of the first responder report: its window, its status, its progress and how many " +
+            "checks were evaluated and matched. Use FirstResponderInstanceListResults for the checks that matched.")]
         [ServiceOperation("FirstResponderInstanceGet", OperationKind.Read, Idempotent = true)]
         public async Task<FirstResponderInstanceDto> GetAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("FirstResponderInstance", "Get", userName, tenantRegistryId, auditLog,
@@ -221,7 +223,8 @@ namespace Jube.Service.Repository.FirstResponderInstance
                 EnsurePermitted("FirstResponderInstance.Get");
 
                 var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException(strings[FirstResponderInstanceResources.InstanceNotFound]);
+                               ?? throw new NotFoundException(
+                                   strings[FirstResponderInstanceResources.InstanceNotFound]);
 
                 return FirstResponderInstanceMapper.ToDto(instance);
             }
@@ -248,16 +251,16 @@ namespace Jube.Service.Repository.FirstResponderInstance
             }
         }
 
-        [Description("Lists the checks that matched in one run of the first responder report, alerts before notes: for " +
-                     "each the check, what it was about, the value it reduced to, the threshold it was compared " +
-                     "with, the unit, how many samples the value came from, the value the same check had over the " +
-                     "contrast window and whether it crossed the threshold then (ongoing) or not (new). Checks that " +
-                     "did not match are not kept. Use the check, subject, value and threshold of each match to " +
-                     "decide which detailed platform data to read next.")]
+        [Description(
+            "Lists the checks that matched in one run of the first responder report, alerts before notes: for " +
+            "each the check, what it was about, the value it reduced to, the threshold it was compared " +
+            "with, the unit, how many samples the value came from, the value the same check had over the " +
+            "contrast window and whether it crossed the threshold then (ongoing) or not (new). Checks that " +
+            "did not match are not kept. Use the check, subject, value and threshold of each match to " +
+            "decide which detailed platform data to read next.")]
         [ServiceOperation("FirstResponderInstanceListResults", OperationKind.Read, Idempotent = true)]
         public async Task<List<FirstResponderResultDto>> ListResultsAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             [Description("Only results of this severity: 1 Alert, 2 Note. Omit for both.")]
             int? severityId = null,
             [Description("Only results of this family of checks, by its number. Omit for every family.")]
@@ -266,7 +269,8 @@ namespace Jube.Service.Repository.FirstResponderInstance
             int take = 5000,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("FirstResponderInstance", "ListResults", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("FirstResponderInstance", "ListResults", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             try
@@ -274,7 +278,8 @@ namespace Jube.Service.Repository.FirstResponderInstance
                 EnsurePermitted("FirstResponderInstance.ListResults");
 
                 var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException(strings[FirstResponderInstanceResources.InstanceNotFound]);
+                               ?? throw new NotFoundException(
+                                   strings[FirstResponderInstanceResources.InstanceNotFound]);
 
                 var rows = await results.GetByFirstResponderInstanceIdOrderBySeverityIdThenIdAsync(instance.Id,
                     (short?)severityId, (short?)familyId, Math.Clamp(take, 1, FirstResponderJob.DefaultMaximumResults),
@@ -307,15 +312,16 @@ namespace Jube.Service.Repository.FirstResponderInstance
             }
         }
 
-        [Description("Stops a run of the first responder report. A pending run is cancelled at once; a running one stops " +
-                     "within seconds and its status becomes Cancelled. Returns false when the run had already finished.")]
+        [Description(
+            "Stops a run of the first responder report. A pending run is cancelled at once; a running one stops " +
+            "within seconds and its status becomes Cancelled. Returns false when the run had already finished.")]
         [ServiceOperation("FirstResponderInstanceCancel", OperationKind.Write, Idempotent = true)]
         public async Task<bool> CancelAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("FirstResponderInstance", "Cancel", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("FirstResponderInstance", "Cancel", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             try
@@ -323,7 +329,8 @@ namespace Jube.Service.Repository.FirstResponderInstance
                 EnsurePermitted("FirstResponderInstance.Cancel");
 
                 var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException(strings[FirstResponderInstanceResources.InstanceNotFound]);
+                               ?? throw new NotFoundException(
+                                   strings[FirstResponderInstanceResources.InstanceNotFound]);
 
                 var changed = await instances.UpdatePendingToCancelledAsync(guid, token).ConfigureAwait(false)
                               + await instances.UpdateRunningCancelRequestedAsync(guid, token).ConfigureAwait(false);
@@ -360,11 +367,11 @@ namespace Jube.Service.Repository.FirstResponderInstance
                      "running cannot be removed.")]
         [ServiceOperation("FirstResponderInstanceDelete", OperationKind.Write, Idempotent = true)]
         public async Task<bool> DeleteAsync(
-            [Description("The guid of the run.")]
-            Guid guid,
+            [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("FirstResponderInstance", "Delete", userName, tenantRegistryId, auditLog,
+            using var op = OperationScope.Start("FirstResponderInstance", "Delete", userName, tenantRegistryId,
+                auditLog,
                 log, serviceChangeBus);
 
             try
@@ -372,7 +379,8 @@ namespace Jube.Service.Repository.FirstResponderInstance
                 EnsurePermitted("FirstResponderInstance.Delete");
 
                 var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false)
-                               ?? throw new NotFoundException(strings[FirstResponderInstanceResources.InstanceNotFound]);
+                               ?? throw new NotFoundException(
+                                   strings[FirstResponderInstanceResources.InstanceNotFound]);
 
                 if (await instances.DeleteAsync(instance.Guid, userName, token).ConfigureAwait(false) == 0)
                 {
@@ -425,7 +433,8 @@ namespace Jube.Service.Repository.FirstResponderInstance
                 WindowToDate = to,
                 WindowFromDate = from,
                 ContrastToDate = contrastTo,
-                ContrastFromDate = model?.ContrastFromDate ?? (model?.ContrastToDate is null ? from - (to - from) : null)
+                ContrastFromDate = model?.ContrastFromDate ??
+                                   (model?.ContrastToDate is null ? from - (to - from) : null)
             };
 
             var validation = await requestValidator.ValidateAsync(request, token).ConfigureAwait(false);

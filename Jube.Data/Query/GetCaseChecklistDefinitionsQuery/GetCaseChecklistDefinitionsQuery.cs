@@ -49,9 +49,12 @@ namespace Jube.Data.Query.GetCaseChecklistDefinitionsQuery
                     SlaMinutes = i.SlaMinutes
                 }).ToListAsync(token).ConfigureAwait(false);
 
-            return rows.OrderBy(o => o.ChecklistPriority).ThenBy(o => o.ChecklistName, StringComparer.Ordinal)
-                .ThenBy(o => o.ChecklistId).ThenBy(o => o.ItemPriority)
-                .ThenBy(o => o.ItemName, StringComparer.Ordinal).ThenBy(o => o.ItemId).ToList();
+            return
+            [
+                .. rows.OrderBy(o => o.ChecklistPriority).ThenBy(o => o.ChecklistName, StringComparer.Ordinal)
+                    .ThenBy(o => o.ChecklistId).ThenBy(o => o.ItemPriority)
+                    .ThenBy(o => o.ItemName, StringComparer.Ordinal).ThenBy(o => o.ItemId)
+            ];
         }
     }
 }

@@ -22,8 +22,11 @@ using Jube.Data.Reporting.Check.Models;
 
 namespace Jube.Data.Reporting.Check
 {
-    internal sealed class SqlSemanticWalker(SqlSchemaSnapshot snapshot, SqlCheckOptions options,
-        IReadOnlyList<string> parameterOrder, SqlFindingSink sink)
+    internal sealed class SqlSemanticWalker(
+        SqlSchemaSnapshot snapshot,
+        SqlCheckOptions options,
+        IReadOnlyList<string> parameterOrder,
+        SqlFindingSink sink)
     {
         private static readonly OneofDescriptor nodeOneof = Node.Descriptor.Oneofs[0];
 
@@ -70,24 +73,26 @@ namespace Jube.Data.Reporting.Check
                 return left;
             }
 
-            if (statement.ValuesLists.Count > 0)
+            if (statement.ValuesLists.Count <= 0)
             {
-                var valuesContext = new SqlContext(new SqlScope(outer), SqlClause.Other, false);
-
-                foreach (var row in statement.ValuesLists)
-                {
-                    Walk(row, valuesContext);
-                }
-
-                var width = statement.ValuesLists[0].List?.Items.Count ?? 0;
-
-                return new SqlDerivedColumns(
-                    Enumerable.Range(1, width)
-                        .Select(i => new SqlColumnInfo("column" + i, SqlTypeCategory.Unknown, string.Empty)).ToList(),
-                    false);
+                return CheckSimpleSelect(statement, outer);
             }
 
-            return CheckSimpleSelect(statement, outer);
+            var valuesContext = new SqlContext(new SqlScope(outer), SqlClause.Other, false);
+
+            foreach (var row in statement.ValuesLists)
+            {
+                Walk(row, valuesContext);
+            }
+
+            var width = statement.ValuesLists[0].List?.Items.Count ?? 0;
+
+            return new SqlDerivedColumns(
+                [
+                    .. Enumerable.Range(1, width)
+                        .Select(i => new SqlColumnInfo("column" + i, SqlTypeCategory.Unknown, string.Empty))
+                ],
+                false);
         }
 
         private SqlScope RegisterCommonTableExpressions(WithClause with, SqlScope parent)
@@ -102,7 +107,7 @@ namespace Jube.Data.Reporting.Check
                 if (with.Recursive)
                 {
                     scope.CommonTableExpressions[cte.Ctename] = new SqlDerivedColumns(
-                        renames.Select(n => new SqlColumnInfo(n, SqlTypeCategory.Unknown, string.Empty)).ToList(),
+                        [.. renames.Select(n => new SqlColumnInfo(n, SqlTypeCategory.Unknown, string.Empty))],
                         renames.Count == 0);
                 }
 
@@ -116,7 +121,7 @@ namespace Jube.Data.Reporting.Check
             return scope;
         }
 
-        private static SqlDerivedColumns Rename(SqlDerivedColumns derived, IReadOnlyList<string> names)
+        private static SqlDerivedColumns Rename(SqlDerivedColumns derived, List<string> names)
         {
             if (names.Count == 0)
             {
@@ -125,7 +130,7 @@ namespace Jube.Data.Reporting.Check
 
             var columns = derived.Columns.Select((c, i) => i < names.Count ? c with { Name = names[i] } : c).ToList();
 
-            return new SqlDerivedColumns(columns, derived.Partial);
+            return derived with { Columns = columns };
         }
 
         private SqlDerivedColumns CheckSimpleSelect(SelectStmt statement, SqlScope outer)
@@ -259,14 +264,16 @@ namespace Jube.Data.Reporting.Check
                     return;
                 }
 
-                if (number >= 1 && number <= targetRanges.Count)
+                if (number < 1 || number > targetRanges.Count)
                 {
-                    var range = targetRanges[number - 1];
+                    return;
+                }
 
-                    foreach (var use in scope.Uses.Skip(range.Start).Take(range.End - range.Start))
-                    {
-                        (range.Bare ? exact : covered).Add((use.Source, use.Column));
-                    }
+                var range = targetRanges[number - 1];
+
+                foreach (var use in scope.Uses.Skip(range.Start).Take(range.End - range.Start))
+                {
+                    (range.Bare ? exact : covered).Add((use.Source, use.Column));
                 }
 
                 return;
@@ -364,7 +371,8 @@ namespace Jube.Data.Reporting.Check
             }
 
             var dependent = scope.Sources
-                .Where(s => s.Relation is { PrimaryKey.Count: > 0 } && s.Relation.PrimaryKey.All(k => exact.Contains((s, k))))
+                .Where(s => s.Relation is { PrimaryKey.Count: > 0 } &&
+                            s.Relation.PrimaryKey.All(k => exact.Contains((s, k))))
                 .ToHashSet();
 
             foreach (var use in scope.Uses.Where(u =>
@@ -392,8 +400,6 @@ namespace Jube.Data.Reporting.Check
                 switch (constant.ValCase)
                 {
                     case A_Const.ValOneofCase.Ival when constant.Ival.Ival < 0:
-                        sink.Add(SqlCheckMessages.LimitNegative, constant.Location, clause);
-                        break;
                     case A_Const.ValOneofCase.Fval when constant.Fval.Fval.StartsWith('-'):
                         sink.Add(SqlCheckMessages.LimitNegative, constant.Location, clause);
                         break;
@@ -402,6 +408,10 @@ namespace Jube.Data.Reporting.Check
                         break;
                     case A_Const.ValOneofCase.Boolval:
                         sink.Add(SqlCheckMessages.LimitType, constant.Location, clause, "boolean");
+                        break;
+                    case A_Const.ValOneofCase.None:
+                    case A_Const.ValOneofCase.Bsval:
+                    default:
                         break;
                 }
 
@@ -422,17 +432,12 @@ namespace Jube.Data.Reporting.Check
 
         private static bool ContainsColumnReference(IMessage message)
         {
-            if (message is Node { NodeCase: Node.NodeOneofCase.ColumnRef })
+            switch (message)
             {
-                return true;
-            }
-
-            if (message is Node { NodeCase: Node.NodeOneofCase.SubLink } or Node
-                {
-                    NodeCase: Node.NodeOneofCase.SelectStmt
-                })
-            {
-                return false;
+                case Node { NodeCase: Node.NodeOneofCase.ColumnRef }:
+                    return true;
+                case Node { NodeCase: Node.NodeOneofCase.SubLink } or Node { NodeCase: Node.NodeOneofCase.SelectStmt }:
+                    return false;
             }
 
             foreach (var field in message.Descriptor.Fields.InFieldNumberOrder())
@@ -442,7 +447,6 @@ namespace Jube.Data.Reporting.Check
                 switch (value)
                 {
                     case IMessage child when ContainsColumnReference(child):
-                        return true;
                     case IList list when list.OfType<IMessage>().Any(ContainsColumnReference):
                         return true;
                 }
@@ -453,33 +457,25 @@ namespace Jube.Data.Reporting.Check
 
         private static string OutputName(ResTarget target)
         {
-            if (!string.IsNullOrEmpty(target.Name))
-            {
-                return target.Name;
-            }
-
-            return NameOf(target.Val);
+            return !string.IsNullOrEmpty(target.Name) ? target.Name : NameOf(target.Val);
         }
 
         private static string NameOf(Node value)
         {
-            switch (value?.NodeCase)
+            while (value?.NodeCase == Node.NodeOneofCase.TypeCast)
             {
-                case Node.NodeOneofCase.ColumnRef:
-                    return value.ColumnRef.Fields.LastOrDefault()?.String?.Sval;
-                case Node.NodeOneofCase.FuncCall:
-                    return value.FuncCall.Funcname.LastOrDefault()?.String?.Sval;
-                case Node.NodeOneofCase.TypeCast:
-                    return NameOf(value.TypeCast.Arg);
-                case Node.NodeOneofCase.CoalesceExpr:
-                    return "coalesce";
-                case Node.NodeOneofCase.CaseExpr:
-                    return "case";
-                case Node.NodeOneofCase.MinMaxExpr:
-                    return value.MinMaxExpr.Op == MinMaxOp.IsGreatest ? "greatest" : "least";
-                default:
-                    return null;
+                value = value.TypeCast.Arg;
             }
+
+            return value?.NodeCase switch
+            {
+                Node.NodeOneofCase.ColumnRef => value.ColumnRef.Fields.LastOrDefault()?.String?.Sval,
+                Node.NodeOneofCase.FuncCall => value.FuncCall.Funcname.LastOrDefault()?.String?.Sval,
+                Node.NodeOneofCase.CoalesceExpr => "coalesce",
+                Node.NodeOneofCase.CaseExpr => "case",
+                Node.NodeOneofCase.MinMaxExpr => value.MinMaxExpr.Op == MinMaxOp.IsGreatest ? "greatest" : "least",
+                _ => null
+            };
         }
 
         private void ExpandStar(ColumnRef reference, SqlScope scope, List<SqlColumnInfo> columns, ref bool partial)
@@ -515,6 +511,12 @@ namespace Jube.Data.Reporting.Check
 
         private void AddSource(Node item, SqlScope scope, List<Node> joinConditions)
         {
+            while (item.NodeCase == Node.NodeOneofCase.RangeTableSample)
+            {
+                item = item.RangeTableSample.Relation;
+            }
+
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (item.NodeCase)
             {
                 case Node.NodeOneofCase.RangeVar:
@@ -528,9 +530,6 @@ namespace Jube.Data.Reporting.Check
                     break;
                 case Node.NodeOneofCase.RangeFunction:
                     AddFunction(item.RangeFunction, scope);
-                    break;
-                case Node.NodeOneofCase.RangeTableSample:
-                    AddSource(item.RangeTableSample.Relation, scope, joinConditions);
                     break;
                 default:
                     scope.Sources.Add(new SqlSource(string.Empty, [], true, false, null));
@@ -592,7 +591,7 @@ namespace Jube.Data.Reporting.Check
             if (names.Count > 0 && !function.Ordinality && function.Functions.Count == 1)
             {
                 scope.Sources.Add(new SqlSource(alias,
-                    names.Select(n => new SqlColumnInfo(n, SqlTypeCategory.Unknown, string.Empty)).ToList(), false,
+                    [.. names.Select(n => new SqlColumnInfo(n, SqlTypeCategory.Unknown, string.Empty))], false,
                     false, null));
 
                 return;
@@ -760,6 +759,7 @@ namespace Jube.Data.Reporting.Check
                 return SqlExprType.Unknown;
             }
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (node.NodeCase)
             {
                 case Node.NodeOneofCase.None:
@@ -790,10 +790,10 @@ namespace Jube.Data.Reporting.Check
 
                     return new SqlExprType(SqlTypeCategory.Bool, "bool");
                 case Node.NodeOneofCase.CoalesceExpr:
-                    return Unify(node.CoalesceExpr.Args.Select(a => Walk(a, context)).ToList(),
+                    return Unify([.. node.CoalesceExpr.Args.Select(a => Walk(a, context))],
                         node.CoalesceExpr.Location);
                 case Node.NodeOneofCase.MinMaxExpr:
-                    return Unify(node.MinMaxExpr.Args.Select(a => Walk(a, context)).ToList(),
+                    return Unify([.. node.MinMaxExpr.Args.Select(a => Walk(a, context))],
                         node.MinMaxExpr.Location);
                 case Node.NodeOneofCase.CaseExpr:
                     return WalkCase(node.CaseExpr, context);
@@ -857,13 +857,14 @@ namespace Jube.Data.Reporting.Check
                     case IList list:
                         foreach (var entry in list)
                         {
-                            if (entry is Node node)
+                            switch (entry)
                             {
-                                Walk(node, context);
-                            }
-                            else if (entry is IMessage inner)
-                            {
-                                WalkChildren(inner, context);
+                                case Node node:
+                                    Walk(node, context);
+                                    break;
+                                case IMessage inner:
+                                    WalkChildren(inner, context);
+                                    break;
                             }
                         }
 
@@ -888,7 +889,7 @@ namespace Jube.Data.Reporting.Check
             };
         }
 
-        private SqlExprType WalkConstant(A_Const constant)
+        private static SqlExprType WalkConstant(A_Const constant)
         {
             return constant.ValCase switch
             {
@@ -916,7 +917,8 @@ namespace Jube.Data.Reporting.Check
                 sink.Add(SqlCheckMessages.ParameterUnknown, reference.Location, name);
             }
 
-            return options.ParameterCategories != null && options.ParameterCategories.TryGetValue(name, out var category)
+            return options.ParameterCategories != null &&
+                   options.ParameterCategories.TryGetValue(name, out var category)
                 ? new SqlExprType(category, null, name)
                 : new SqlExprType(SqlTypeCategory.Unknown, null, name);
         }
@@ -927,14 +929,16 @@ namespace Jube.Data.Reporting.Check
 
             if (fields.Any(f => f.AStar != null))
             {
-                if (fields.Count == 2 && fields[0].String != null)
+                if (fields.Count != 2 || fields[0].String == null)
                 {
-                    var alias = fields[0].String.Sval;
+                    return SqlExprType.Unknown;
+                }
 
-                    if (!AliasExists(alias, context.Scope))
-                    {
-                        ReportUnknownAlias(alias, reference.Location, context.Scope);
-                    }
+                var alias = fields[0].String.Sval;
+
+                if (!AliasExists(alias, context.Scope))
+                {
+                    ReportUnknownAlias(alias, reference.Location, context.Scope);
                 }
 
                 return SqlExprType.Unknown;
@@ -1025,12 +1029,8 @@ namespace Jube.Data.Reporting.Check
                 }
             }
 
-            if (AliasExists(name, context.Scope))
-            {
-                return SqlExprType.Unknown;
-            }
-
-            if (context.Clause is SqlClause.GroupBy or SqlClause.OrderBy && context.Scope.OutputNames.Contains(name))
+            if (AliasExists(name, context.Scope) ||
+                (context.Clause is SqlClause.GroupBy or SqlClause.OrderBy && context.Scope.OutputNames.Contains(name)))
             {
                 return SqlExprType.Unknown;
             }
@@ -1047,7 +1047,8 @@ namespace Jube.Data.Reporting.Check
             return SqlExprType.Unknown;
         }
 
-        private void ReportUnknownColumn(string display, int location, IEnumerable<string> candidates, string bare = null)
+        private void ReportUnknownColumn(string display, int location, IEnumerable<string> candidates,
+            string bare = null)
         {
             var suggestion = SqlSuggestion.Nearest(bare ?? display, candidates.Distinct());
 
@@ -1097,9 +1098,12 @@ namespace Jube.Data.Reporting.Check
 
             for (var scope = context.Scope; scope != null; scope = scope.Parent)
             {
-                if (scope.Sources.Any(s => s.Uncertain || s.Find(alias) is { Category: not SqlTypeCategory.Numeric
+                if (scope.Sources.Any(s => s.Uncertain || s.Find(alias) is
+                    {
+                        Category: not SqlTypeCategory.Numeric
                         and not SqlTypeCategory.Text and not SqlTypeCategory.Bool and not SqlTypeCategory.DateTime
-                        and not SqlTypeCategory.Uuid }))
+                        and not SqlTypeCategory.Uuid
+                    }))
                 {
                     return SqlExprType.Unknown;
                 }
@@ -1122,19 +1126,16 @@ namespace Jube.Data.Reporting.Check
                     var left = expression.Lexpr != null ? Walk(expression.Lexpr, context) : SqlExprType.Unknown;
                     var right = Walk(expression.Rexpr, context);
 
-                    if (comparisonOperators.Contains(op))
+                    if (!comparisonOperators.Contains(op))
                     {
-                        Compare(left, right, expression.Location);
-
-                        return boolean;
+                        return arithmeticOperators.Contains(op)
+                            ? Arithmetic(op, left, right, expression.Location)
+                            : SqlExprType.Unknown;
                     }
 
-                    if (arithmeticOperators.Contains(op))
-                    {
-                        return Arithmetic(op, left, right, expression.Location);
-                    }
+                    Compare(left, right, expression.Location);
 
-                    return SqlExprType.Unknown;
+                    return boolean;
                 }
                 case A_Expr_Kind.AexprDistinct:
                 case A_Expr_Kind.AexprNotDistinct:
@@ -1187,6 +1188,9 @@ namespace Jube.Data.Reporting.Check
 
                     return boolean;
                 }
+                case A_Expr_Kind.Undefined:
+                case A_Expr_Kind.AexprOpAny:
+                case A_Expr_Kind.AexprOpAll:
                 default:
                     if (expression.Lexpr != null)
                     {
@@ -1245,12 +1249,14 @@ namespace Jube.Data.Reporting.Check
         {
             foreach (var side in new[] { left, right })
             {
-                if (side.Category is SqlTypeCategory.Text or SqlTypeCategory.Bool or SqlTypeCategory.Uuid)
+                if (side.Category is not (SqlTypeCategory.Text or SqlTypeCategory.Bool or SqlTypeCategory.Uuid))
                 {
-                    sink.Add(SqlCheckMessages.OperatorType, location, op, SqlTypeRules.Name(side.Category));
-
-                    return SqlExprType.Unknown;
+                    continue;
                 }
+
+                sink.Add(SqlCheckMessages.OperatorType, location, op, SqlTypeRules.Name(side.Category));
+
+                return SqlExprType.Unknown;
             }
 
             if (left.Category == SqlTypeCategory.Numeric && right.Category == SqlTypeCategory.UntypedString)
@@ -1336,14 +1342,18 @@ namespace Jube.Data.Reporting.Check
                 case SubLinkType.ArraySublink:
                     return new SqlExprType(SqlTypeCategory.Array);
                 case SubLinkType.ExprSublink:
-                    if (!derived.Partial && derived.Columns.Count != 1)
+                    if (derived.Partial || derived.Columns.Count == 1)
                     {
-                        sink.Add(SqlCheckMessages.SubqueryColumns, link.Location);
-
-                        return SqlExprType.Unknown;
+                        return derived.Columns.Count == 1 ? TypeOf(derived.Columns[0]) : SqlExprType.Unknown;
                     }
 
-                    return derived.Columns.Count == 1 ? TypeOf(derived.Columns[0]) : SqlExprType.Unknown;
+                    sink.Add(SqlCheckMessages.SubqueryColumns, link.Location);
+
+                    return SqlExprType.Unknown;
+                case SubLinkType.Undefined:
+                case SubLinkType.RowcompareSublink:
+                case SubLinkType.MultiexprSublink:
+                case SubLinkType.CteSublink:
                 default:
                     return SqlExprType.Unknown;
             }
@@ -1375,7 +1385,7 @@ namespace Jube.Data.Reporting.Check
 
             var category = SqlTypeRules.CategoryOfTypeName(typeName);
 
-            if (argument.Category == SqlTypeCategory.UntypedString && argument.Literal != null &&
+            if (argument is { Category: SqlTypeCategory.UntypedString, Literal: not null } &&
                 category != SqlTypeCategory.Text && SqlTypeRules.LiteralInvalid(argument.Literal, typeName))
             {
                 sink.Add(SqlCheckMessages.LiteralInvalid, LocationOf(cast.Arg), argument.Literal,
@@ -1427,23 +1437,22 @@ namespace Jube.Data.Reporting.Check
 
             if (info != null)
             {
-                if (windowed && !info.IsWindowCapable)
+                switch (windowed)
                 {
-                    sink.Add(SqlCheckMessages.OverNotWindow, call.Location, name);
-                }
-                else if (windowed && context.Clause is SqlClause.Where or SqlClause.Join or SqlClause.GroupBy
-                             or SqlClause.Having)
-                {
-                    sink.Add(SqlCheckMessages.WindowNotAllowed, call.Location, name);
-                }
-                else if (!windowed && info.IsWindow)
-                {
-                    sink.Add(SqlCheckMessages.WindowNeedsOver, call.Location, name);
-                }
-                else if (aggregate)
-                {
-                    ReportAggregateMisplaced(name, call.Location, context);
-                    context.Scope.HasAggregate = true;
+                    case true when !info.IsWindowCapable:
+                        sink.Add(SqlCheckMessages.OverNotWindow, call.Location, name);
+                        break;
+                    case true when context.Clause is SqlClause.Where or SqlClause.Join or SqlClause.GroupBy
+                        or SqlClause.Having:
+                        sink.Add(SqlCheckMessages.WindowNotAllowed, call.Location, name);
+                        break;
+                    case false when info.IsWindow:
+                        sink.Add(SqlCheckMessages.WindowNeedsOver, call.Location, name);
+                        break;
+                    case false when aggregate:
+                        ReportAggregateMisplaced(name, call.Location, context);
+                        context.Scope.HasAggregate = true;
+                        break;
                 }
 
                 var count = call.Args.Count + (call.AggWithinGroup ? call.AggOrder.Count : 0);
@@ -1497,10 +1506,17 @@ namespace Jube.Data.Reporting.Check
                 case SqlClause.GroupBy:
                     sink.Add(SqlCheckMessages.AggregateInGroupBy, location, name);
                     break;
+                case SqlClause.Select:
+                case SqlClause.From:
+                case SqlClause.Having:
+                case SqlClause.OrderBy:
+                case SqlClause.Other:
+                default:
+                    break;
             }
         }
 
-        private void CheckArgumentTypes(string name, IReadOnlyList<SqlExprType> types, int location)
+        private void CheckArgumentTypes(string name, List<SqlExprType> types, int location)
         {
             if (types.Count == 0)
             {
@@ -1515,12 +1531,9 @@ namespace Jube.Data.Reporting.Check
             {
                 sink.Add(SqlCheckMessages.AggregateArgumentType, location, name, SqlTypeRules.Name(first.Category));
             }
-            else if (textOnlyFunctions.Contains(name) && bad)
-            {
-                sink.Add(SqlCheckMessages.FunctionArgumentType, location, name, SqlTypeRules.Name(first.Category));
-            }
-            else if (numericOnlyFunctions.Contains(name) && first.IsKnownScalar &&
-                     first.Category != SqlTypeCategory.Numeric)
+            else if ((textOnlyFunctions.Contains(name) && bad) ||
+                     (numericOnlyFunctions.Contains(name) && first.IsKnownScalar &&
+                      first.Category != SqlTypeCategory.Numeric))
             {
                 sink.Add(SqlCheckMessages.FunctionArgumentType, location, name, SqlTypeRules.Name(first.Category));
             }
@@ -1533,31 +1546,25 @@ namespace Jube.Data.Reporting.Check
             }
         }
 
-        private static SqlExprType ReturnType(string name, IReadOnlyList<SqlExprType> types)
+        private static SqlExprType ReturnType(string name, List<SqlExprType> types)
         {
-            switch (name)
+            return name switch
             {
-                case "lower" or "upper" or "initcap" or "ltrim" or "rtrim" or "btrim" or "replace" or "concat"
+                "lower" or "upper" or "initcap" or "ltrim" or "rtrim" or "btrim" or "replace" or "concat"
                     or "left" or "right" or "to_char" or "md5" or "split_part" or "lpad" or "rpad" or "format"
-                    or "string_agg" or "substr" or "substring":
-                    return new SqlExprType(SqlTypeCategory.Text, "text");
-                case "count" or "length" or "char_length" or "extract" or "date_part":
-                    return new SqlExprType(SqlTypeCategory.Numeric, "int8");
-                case "sum" or "avg" or "abs" or "round" or "ceil" or "ceiling" or "floor" or "sqrt" or "power"
-                    or "trunc":
-                    return new SqlExprType(SqlTypeCategory.Numeric, "numeric");
-                case "now" or "clock_timestamp" or "date_trunc":
-                    return new SqlExprType(SqlTypeCategory.DateTime, "timestamptz");
-                case "min" or "max":
-                    return types.Count > 0 ? types[0] with { ParameterName = null } : SqlExprType.Unknown;
-                case "array_agg":
-                    return new SqlExprType(SqlTypeCategory.Array);
-                case "to_json" or "to_jsonb" or "jsonb_build_object" or "json_build_object" or "jsonb_agg"
-                    or "json_agg":
-                    return new SqlExprType(SqlTypeCategory.Json);
-                default:
-                    return SqlExprType.Unknown;
-            }
+                    or "string_agg" or "substr" or "substring" => new SqlExprType(SqlTypeCategory.Text, "text"),
+                "count" or "length" or "char_length" or "extract" or "date_part" => new SqlExprType(
+                    SqlTypeCategory.Numeric, "int8"),
+                "sum" or "avg" or "abs" or "round" or "ceil" or "ceiling" or "floor" or "sqrt" or "power"
+                    or "trunc" => new SqlExprType(SqlTypeCategory.Numeric, "numeric"),
+                "now" or "clock_timestamp" or "date_trunc" => new SqlExprType(SqlTypeCategory.DateTime,
+                    "timestamptz"),
+                "min" or "max" => types.Count > 0 ? types[0] with { ParameterName = null } : SqlExprType.Unknown,
+                "array_agg" => new SqlExprType(SqlTypeCategory.Array),
+                "to_json" or "to_jsonb" or "jsonb_build_object" or "json_build_object" or "jsonb_agg"
+                    or "json_agg" => new SqlExprType(SqlTypeCategory.Json),
+                _ => SqlExprType.Unknown
+            };
         }
     }
 }

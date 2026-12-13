@@ -22,14 +22,12 @@ namespace Jube.Analytics.Bootstrap
 
         public static double InverseCdf(double p)
         {
-            if (p <= 0d)
+            switch (p)
             {
-                return double.NegativeInfinity;
-            }
-
-            if (p >= 1d)
-            {
-                return double.PositiveInfinity;
+                case <= 0d:
+                    return double.NegativeInfinity;
+                case >= 1d:
+                    return double.PositiveInfinity;
             }
 
             const double lowBreak = 0.02425;
@@ -60,27 +58,33 @@ namespace Jube.Analytics.Bootstrap
 
             double x;
 
-            if (p < lowBreak)
+            switch (p)
             {
-                var q = Math.Sqrt(-2d * Math.Log(p));
+                case < lowBreak:
+                {
+                    var q = Math.Sqrt(-2d * Math.Log(p));
 
-                x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-                    ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1d);
-            }
-            else if (p <= highBreak)
-            {
-                var q = p - 0.5;
-                var r = q * q;
+                    x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1d);
+                    break;
+                }
+                case <= highBreak:
+                {
+                    var q = p - 0.5;
+                    var r = q * q;
 
-                x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
-                    (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1d);
-            }
-            else
-            {
-                var q = Math.Sqrt(-2d * Math.Log(1d - p));
+                    x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+                        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1d);
+                    break;
+                }
+                default:
+                {
+                    var q = Math.Sqrt(-2d * Math.Log(1d - p));
 
-                x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-                    ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1d);
+                    x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1d);
+                    break;
+                }
             }
 
             var e = 0.5 * Erfc(-x / Math.Sqrt(2d)) - p;

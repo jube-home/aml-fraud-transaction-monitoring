@@ -86,6 +86,7 @@ namespace Jube.Test.Audit.Features.Cases
 
             try
             {
+                // ReSharper disable once AccessToDisposedClosure
                 Func<Task> dies = () => CaseServiceLevelSweep.RunAsync(dbContext, 1000, CancellationToken.None);
                 await dies.Should().ThrowAsync<Exception>();
             }
@@ -124,6 +125,7 @@ namespace Jube.Test.Audit.Features.Cases
 
             try
             {
+                // ReSharper disable once AccessToDisposedClosure
                 Func<Task> dies = () => CaseServiceLevelSweep.RunAsync(dbContext, 1000, CancellationToken.None);
                 await dies.Should().ThrowAsync<Exception>();
             }
@@ -157,7 +159,9 @@ namespace Jube.Test.Audit.Features.Cases
             await using var contextB = fx.GetDbContext();
             var gate = new TaskCompletionSource();
 
+            // ReSharper disable once AccessToDisposedClosure
             var taskA = Task.Run(() => SweepAsync(contextA));
+            // ReSharper disable once AccessToDisposedClosure
             var taskB = Task.Run(() => SweepAsync(contextB));
             gate.SetResult();
             var recorded = await Task.WhenAll(taskA, taskB);

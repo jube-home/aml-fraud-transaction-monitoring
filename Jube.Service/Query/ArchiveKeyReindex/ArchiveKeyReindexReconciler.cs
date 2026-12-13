@@ -127,6 +127,7 @@ namespace Jube.Service.Query.ArchiveKeyReindex
                     var readClaim = row.ClaimedBy;
                     var differs = !ArchiveKeyReindexRequeue.SameDefinition(row, latest);
 
+                    // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault
                     switch (status)
                     {
                         case ArchiveKeyReindexStatus.Retired:
@@ -241,7 +242,8 @@ namespace Jube.Service.Query.ArchiveKeyReindex
 
             if (log.IsInfoEnabled && inserted + promoted + requeued + retired > 0)
             {
-                log.Info($"ArchiveKeyReindexReconciler: {inserted} queued, {promoted} synchronised, {requeued} redefined and {retired} retired.");
+                log.Info(
+                    $"ArchiveKeyReindexReconciler: {inserted} queued, {promoted} synchronised, {requeued} redefined and {retired} retired.");
             }
 
             return new ArchiveKeyReindexReconcileSummary(false, inserted, promoted, requeued, retired);
@@ -253,16 +255,20 @@ namespace Jube.Service.Query.ArchiveKeyReindex
             {
                 var state = JsonConvert.DeserializeObject<EngineModelState>(snapshot.Json);
 
-                return state is null ? null : state with
-                {
-                    TenantRegistryId = snapshot.TenantRegistryId,
-                    EntityAnalysisModelId = snapshot.EntityAnalysisModelId,
-                    Instance = snapshot.Instance
-                };
+                return state is null
+                    ? null
+                    : state with
+                    {
+                        TenantRegistryId = snapshot.TenantRegistryId,
+                        EntityAnalysisModelId = snapshot.EntityAnalysisModelId,
+                        Instance = snapshot.Instance
+                    };
             }
             catch (JsonException ex)
             {
-                log.Warn($"ArchiveKeyReindexReconciler: the engine snapshot of model {snapshot.EntityAnalysisModelId} on {snapshot.Instance} could not be read and is ignored.", ex);
+                log.Warn(
+                    $"ArchiveKeyReindexReconciler: the engine snapshot of model {snapshot.EntityAnalysisModelId} on {snapshot.Instance} could not be read and is ignored.",
+                    ex);
 
                 return null;
             }
@@ -287,7 +293,8 @@ namespace Jube.Service.Query.ArchiveKeyReindex
 
                 return true;
             }
-            catch (Exception ex) when (ArchiveKeyReindexErrorCodes.Of(ex) == ArchiveKeyReindexErrorCodes.UniqueViolation)
+            catch (Exception ex) when (ArchiveKeyReindexErrorCodes.Of(ex) ==
+                                       ArchiveKeyReindexErrorCodes.UniqueViolation)
             {
                 return false;
             }

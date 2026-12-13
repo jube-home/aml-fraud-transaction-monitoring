@@ -20,8 +20,15 @@ using Jube.UploadScan.Interfaces;
 
 namespace Jube.Test.UploadScan.Models
 {
-    public sealed class RecordingUploadScanEventWriter(bool fails = false) : IUploadScanEventWriter
+    public sealed class RecordingUploadScanEventWriter : IUploadScanEventWriter
     {
+        private readonly bool fails;
+
+        public RecordingUploadScanEventWriter(bool fails = false)
+        {
+            this.fails = fails;
+        }
+
         public List<UploadScanEvent> Events { get; } = [];
 
         public Task WriteAsync(UploadScanEvent model, CancellationToken token)

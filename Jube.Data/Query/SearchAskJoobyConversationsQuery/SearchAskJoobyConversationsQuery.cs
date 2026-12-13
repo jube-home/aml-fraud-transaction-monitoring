@@ -105,7 +105,8 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
                                           COALESCE(r."StopReasonId", 0) NOT IN (13, 14, 15, 17) AND COALESCE(r."StatusId", 1) = 1
                                           """;
 
-        private const string Live = Unfinished + " AND COALESCE(r.\"LastActivityDate\", r.\"CreatedDate\") >= @liveSince";
+        private const string Live =
+            Unfinished + " AND COALESCE(r.\"LastActivityDate\", r.\"CreatedDate\") >= @liveSince";
 
         private static string Select(string excerpt)
         {
@@ -145,7 +146,8 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
 
             if (hasText)
             {
-                sql.Append("\n  AND c.\"Id\" IN ").Append(ListAskJoobyConversationsQuery.ListAskJoobyConversationsQuery.TextHits);
+                sql.Append("\n  AND c.\"Id\" IN ")
+                    .Append(ListAskJoobyConversationsQuery.ListAskJoobyConversationsQuery.TextHits);
                 parameters.Add(new DataParameter("textQuery", filter.TextQuery));
             }
             else
@@ -177,7 +179,8 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
             }
             else if (!string.IsNullOrWhiteSpace(filter.User))
             {
-                sql.Append("\n  AND lower(c.\"CreatedUser\") = @user AND (c.\"OriginId\" IS NULL OR c.\"OriginId\" = 1)");
+                sql.Append(
+                    "\n  AND lower(c.\"CreatedUser\") = @user AND (c.\"OriginId\" IS NULL OR c.\"OriginId\" = 1)");
                 parameters.Add(new DataParameter("user", filter.User.Trim().ToLowerInvariant()));
             }
 
@@ -215,6 +218,9 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
                     sql.Append("\n  AND c.\"Deleted\" = 1");
 
                     break;
+                case AskJoobyConversationSearchState.Both:
+                default:
+                    break;
             }
 
             if (filter.Flagged)
@@ -231,7 +237,8 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
 
             if (turn.Length > 0)
             {
-                sql.Append("\n  AND EXISTS (SELECT 1 FROM \"AskJoobyRun\" r WHERE r.\"AskJoobyConversationId\" = c.\"Id\"")
+                sql.Append(
+                        "\n  AND EXISTS (SELECT 1 FROM \"AskJoobyRun\" r WHERE r.\"AskJoobyConversationId\" = c.\"Id\"")
                     .Append(" AND r.\"ParentAskJoobyRunId\" IS NULL").Append(turn).Append(')');
             }
 
@@ -243,7 +250,8 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
                     [.. parameters]);
             }
 
-            parameters.Add(new DataParameter("liveSince", DateTime.SpecifyKind(filter.LiveSince, DateTimeKind.Unspecified)));
+            parameters.Add(new DataParameter("liveSince",
+                DateTime.SpecifyKind(filter.LiveSince, DateTimeKind.Unspecified)));
 
             return dbContext.QueryToListAsync<SearchAskJoobyConversationsQueryDto>(
                 filter.WithTurns ? string.Format(WithTurns, sql, Live) : sql.ToString(), token, [.. parameters]);
@@ -254,6 +262,7 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
         {
             var sql = new StringBuilder();
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (filter.TurnState)
             {
                 case AskJoobyRunMonitorState.Live:
@@ -269,7 +278,8 @@ namespace Jube.Data.Query.SearchAskJoobyConversationsQuery
                         .Append(" AND (r.\"StatusId\" = 4 OR r.\"StopReasonId\" IN (14, 15))");
                     break;
                 case AskJoobyRunMonitorState.Failed:
-                    sql.Append(" AND COALESCE(r.\"StopReasonId\", 0) NOT IN (14, 15, 17) AND COALESCE(r.\"StatusId\", 1) <> 4")
+                    sql.Append(
+                            " AND COALESCE(r.\"StopReasonId\", 0) NOT IN (14, 15, 17) AND COALESCE(r.\"StatusId\", 1) <> 4")
                         .Append(" AND (r.\"StatusId\" = 3 OR r.\"StopReasonId\" = 13)");
                     break;
                 case AskJoobyRunMonitorState.Completed:

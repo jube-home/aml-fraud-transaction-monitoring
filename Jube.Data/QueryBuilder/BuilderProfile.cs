@@ -508,15 +508,9 @@ namespace Jube.Data.QueryBuilder
 
                     return false;
                 case BuilderArgumentKind.Number:
-                    if (token is JValue { Type: JTokenType.Integer, Value: long or int } &&
-                        WithinNumberRange(token.Value<long>()))
-                    {
-                        literal = token;
-
-                        return true;
-                    }
-
-                    if (token is JValue { Type: JTokenType.Float } && WithinNumberRange(token.Value<double>()))
+                    if ((token is JValue { Type: JTokenType.Integer, Value: long or int } &&
+                         WithinNumberRange(token.Value<long>())) ||
+                        (token is JValue { Type: JTokenType.Float } && WithinNumberRange(token.Value<double>())))
                     {
                         literal = token;
 
@@ -567,6 +561,7 @@ namespace Jube.Data.QueryBuilder
                         : $"The value for {field.Id} must be the id of another {field.Type.ToString().ToLowerInvariant()} field.";
 
                     return false;
+                case BuilderArgumentKind.Value:
                 default:
                     if ((field.Type == BuilderFieldType.Boolean && text is "True" or "False")
                         || (field.Type == BuilderFieldType.Guid && text != null && Guid.TryParse(text, out _)))
@@ -588,7 +583,7 @@ namespace Jube.Data.QueryBuilder
         {
             var magnitude = Math.Abs(value);
 
-            return double.IsFinite(value) && (magnitude == 0 || (magnitude <= MaximumNumber && magnitude >= MinimumNumber));
+            return double.IsFinite(value) && magnitude is 0 or <= MaximumNumber and >= MinimumNumber;
         }
 
         private static void RejectUnknownKeys(JObject node, HashSet<string> allowed, string path,

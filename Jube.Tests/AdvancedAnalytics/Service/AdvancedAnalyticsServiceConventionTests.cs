@@ -52,9 +52,9 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var operations = Operations().ToList();
             operations.Should().HaveCount(22);
 
-            foreach (var method in operations)
+            foreach (var attribute in operations.Select(method =>
+                         method.GetCustomAttribute<ServiceOperationAttribute>()!))
             {
-                var attribute = method.GetCustomAttribute<ServiceOperationAttribute>()!;
                 catalogue.Should().ContainKey(attribute.Name);
                 var descriptor = catalogue[attribute.Name];
                 descriptor.Kind.Should().Be(attribute.Kind);
@@ -118,8 +118,8 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var dtoTypes = typeof(AskJoobyAnalyticsInstanceDto).Assembly.GetTypes()
                 .Where(t => t is { Namespace: "Jube.Service.Repository.AskJoobyAnalyticsModel.Models", IsPublic: true }
                             || (t.Namespace is "Jube.Service.Repository.AskJoobyAnalyticsInstance.Models" or
-                                 "Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models" or
-                                 "Jube.Service.Query.AnalyticsTrainingRun.Models" && t.IsPublic &&
+                                    "Jube.Service.Repository.AdvancedAnalyticsTrainingRun.Models" or
+                                    "Jube.Service.Query.AnalyticsTrainingRun.Models" && t.IsPublic &&
                                 t.Name.EndsWith("Dto")))
                 .ToList();
             dtoTypes.Should().HaveCountGreaterThan(8);

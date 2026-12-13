@@ -22,12 +22,14 @@ namespace Jube.AskJooby.Guidance
 
         public IDisposable Begin(string conversationId)
         {
-            if (!string.IsNullOrWhiteSpace(conversationId))
+            if (string.IsNullOrWhiteSpace(conversationId))
             {
-                lock (gate)
-                {
-                    active[conversationId] = active.GetValueOrDefault(conversationId) + 1;
-                }
+                return new Handle(this, conversationId);
+            }
+
+            lock (gate)
+            {
+                active[conversationId] = active.GetValueOrDefault(conversationId) + 1;
             }
 
             return new Handle(this, conversationId);

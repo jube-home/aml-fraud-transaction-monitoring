@@ -26,18 +26,6 @@ namespace Jube.Test.Audit.Pipeline.Invoke
         [Fact]
         public async Task PayloadHistoryOfOneModelIsNotVisibleToAnotherModelForTheSameAccountAsync()
         {
-            Task RowsAsync(ModelScaffold s)
-            {
-                return AuditSyncRows.InsertAbstractionAsync(s.ModelId, "ZzTest Count", "Return True", 1, null);
-            }
-
-            async Task PrepareAsync(ModelScaffold s)
-            {
-                await AuditSyncRows.SoftDeleteAllAsync(s.ModelId, "EntityAnalysisModelAbstractionRule");
-                await RowsAsync(s);
-                await AuditSyncRows.ApproveAsync(s.ModelId);
-            }
-
             await using var one = await fixture.CreateIsolatedAsync(null, PrepareAsync);
             await using var two = await fixture.CreateIsolatedAsync(null, PrepareAsync);
             var account = AuditSyncRows.Unique();
@@ -50,6 +38,20 @@ namespace Jube.Test.Audit.Pipeline.Invoke
             var other = await fixture.Api.InvokeAsync(two, AuditSyncRows.Payload(account));
 
             other.NumberOf("Abstraction", "ZzTest_Count").Should().Be(1);
+
+            return;
+
+            Task RowsAsync(ModelScaffold s)
+            {
+                return AuditSyncRows.InsertAbstractionAsync(s.ModelId, "ZzTest Count", "Return True", 1, null);
+            }
+
+            async Task PrepareAsync(ModelScaffold s)
+            {
+                await AuditSyncRows.SoftDeleteAllAsync(s.ModelId, "EntityAnalysisModelAbstractionRule");
+                await RowsAsync(s);
+                await AuditSyncRows.ApproveAsync(s.ModelId);
+            }
         }
     }
 }

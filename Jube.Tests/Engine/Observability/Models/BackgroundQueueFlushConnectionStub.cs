@@ -13,6 +13,7 @@
 
 using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using RabbitMQ.Client;
 
 namespace Jube.Test.Engine.Observability.Models
@@ -24,12 +25,12 @@ namespace Jube.Test.Engine.Observability.Models
         public static IConnection Create(bool open)
         {
             var proxy = Create<IConnection, BackgroundQueueFlushConnectionStub>();
-            ((BackgroundQueueFlushConnectionStub)(object)proxy).open = open;
+            Unsafe.As<BackgroundQueueFlushConnectionStub>(proxy).open = open;
 
             return proxy;
         }
 
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             return targetMethod?.Name switch
             {

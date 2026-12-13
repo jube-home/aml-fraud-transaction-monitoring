@@ -11,9 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.ComponentModel;
-using FluentValidation;
 using Jube.Cryptography.Interfaces;
 using Jube.Data.Context;
 using Jube.Data.Helpers.Exceptions;
@@ -45,8 +43,8 @@ namespace Jube.Service.Repository.AskJoobyModelProfile
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
         private readonly string userName;
-        private readonly IValidator<AskJoobyModelProfileDto> validator;
-        private readonly IValidator<AskJoobyModelProfileKeyDto> keyValidator;
+        private readonly AskJoobyModelProfileDtoValidator validator;
+        private readonly AskJoobyModelProfileKeyDtoValidator keyValidator;
 
         private AskJoobyModelProfileService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
@@ -163,7 +161,8 @@ namespace Jube.Service.Repository.AskJoobyModelProfile
                      "in the page. Returns the profile as saved.")]
         [ServiceOperation("AskJoobyModelProfileCreate", OperationKind.Write)]
         public Task<AskJoobyModelProfileDto> CreateAsync(
-            [Description("The model profile. Name, endpoint ending at the version segment, and model name are required.")]
+            [Description(
+                "The model profile. Name, endpoint ending at the version segment, and model name are required.")]
             AskJoobyModelProfileDto model,
             CancellationToken token = default)
         {
@@ -207,7 +206,8 @@ namespace Jube.Service.Repository.AskJoobyModelProfile
             });
         }
 
-        [Description("Removes a model profile and the key stored for it. Refused while a run of it is pending or running.")]
+        [Description(
+            "Removes a model profile and the key stored for it. Refused while a run of it is pending or running.")]
         [ServiceOperation("AskJoobyModelProfileDelete", OperationKind.Delete, Idempotent = true)]
         public Task<bool> DeleteAsync(
             [Description("The guid of the model profile.")]
@@ -279,7 +279,8 @@ namespace Jube.Service.Repository.AskJoobyModelProfile
             {
                 Query.AskJoobyBenchmark.Models.EndpointRefusal.None => null,
                 Query.AskJoobyBenchmark.Models.EndpointRefusal.Scheme => AskJoobyModelProfileResources.EndpointScheme,
-                Query.AskJoobyBenchmark.Models.EndpointRefusal.UserInfo => AskJoobyModelProfileResources.EndpointUserInfo,
+                Query.AskJoobyBenchmark.Models.EndpointRefusal.UserInfo => AskJoobyModelProfileResources
+                    .EndpointUserInfo,
                 Query.AskJoobyBenchmark.Models.EndpointRefusal.Query => AskJoobyModelProfileResources.EndpointQuery,
                 Query.AskJoobyBenchmark.Models.EndpointRefusal.Route => AskJoobyModelProfileResources.EndpointRoute,
                 _ => AskJoobyModelProfileResources.EndpointNotAbsolute

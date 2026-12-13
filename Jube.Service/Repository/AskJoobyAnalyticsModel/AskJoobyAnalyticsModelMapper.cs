@@ -176,8 +176,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                 AdvancedAnalyticsEvidenceJson.Deserialise<AdvancedAnalyticsEvidence<MahalanobisEvidenceDetails>>(
                     metricsJson);
 
-            return evidence?.SplitSizes == null || ReferenceEquals(evidence.Details, null)
-                                                || (object?)evidence.Details.Calibration == null
+            return evidence?.SplitSizes == null || evidence.Details is not { Calibration: not null }
                 ? null
                 : evidence;
         }
@@ -189,8 +188,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                 AdvancedAnalyticsEvidenceJson.Deserialise<AdvancedAnalyticsEvidence<IsolationForestEvidenceDetails>>(
                     metricsJson);
 
-            return evidence?.SplitSizes == null || ReferenceEquals(evidence.Details, null)
-                                                || (object?)evidence.Details.Calibration == null
+            return evidence?.SplitSizes == null || evidence.Details is not { Calibration: not null }
                 ? null
                 : evidence;
         }
@@ -326,7 +324,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsModel
                 Kind = evidence.Kind,
                 Seed = evidence.Seed,
                 SplitSizes = evidence.CommonSplitSizes,
-                Warnings = evidence.CommonWarnings.ToArray()
+                Warnings = [.. evidence.CommonWarnings]
             };
         }
 

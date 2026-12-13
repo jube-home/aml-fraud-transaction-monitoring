@@ -157,11 +157,13 @@ namespace Accord.MachineLearning.VectorMachines
         /// </returns>
         public virtual object Clone()
         {
-            var clone = new SupportVectorMachine<TKernel, TInput>(NumberOfInputs, Kernel);
-            clone.SupportVectors = (TInput[])SupportVectors.Clone();
-            clone.Weights = (double[])Weights.Clone();
-            clone.IsProbabilistic = IsProbabilistic;
-            clone.Threshold = Threshold;
+            var clone = new SupportVectorMachine<TKernel, TInput>(NumberOfInputs, Kernel)
+            {
+                SupportVectors = (TInput[])SupportVectors.Clone(),
+                Weights = (double[])Weights.Clone(),
+                IsProbabilistic = IsProbabilistic,
+                Threshold = Threshold
+            };
             return clone;
         }
 
@@ -279,18 +281,15 @@ namespace Accord.MachineLearning.VectorMachines
         /// </summary>
         public virtual void Compress()
         {
-            var linear = Kernel as ILinear<TInput>;
-
-            if (linear == null)
+            if (Kernel is not ILinear<TInput> linear)
             {
                 throw new InvalidOperationException("Only linear machines can be compressed.");
             }
 
-            double bias;
-            var weights = linear.Compress(Weights, SupportVectors, out bias);
+            var weights = linear.Compress(Weights, SupportVectors, out var bias);
 
-            SupportVectors = new[] { weights };
-            Weights = new[] { 1.0 };
+            SupportVectors = [weights];
+            Weights = [1.0];
             Threshold += bias;
 
             // TODO: call support vector reduction here
@@ -351,12 +350,7 @@ namespace Accord.MachineLearning.VectorMachines
         [Obsolete("Please use the Decide or Transform methods instead.")]
         public double Compute(TInput inputs)
         {
-            if (IsProbabilistic)
-            {
-                return Probability(inputs);
-            }
-
-            return Score(inputs);
+            return IsProbabilistic ? Probability(inputs) : Score(inputs);
         }
 
         /// <summary>
@@ -369,17 +363,14 @@ namespace Accord.MachineLearning.VectorMachines
         /// </returns>
         public virtual double[] ToWeights()
         {
-            var genericLinear = Kernel as ILinear<TInput>;
-            var doubleLinear = Kernel as ILinear<double[]>;
-            if (genericLinear == null || doubleLinear == null)
+            if (Kernel is not ILinear<TInput> genericLinear || Kernel is not ILinear<double[]> doubleLinear)
             {
                 throw new InvalidOperationException(
                     "Only double-precision linear machines can be converted to linear weights.");
             }
 
             var sv = genericLinear.ToDouble(SupportVectors);
-            double bias;
-            var weights = doubleLinear.Compress(Weights, sv, out bias);
+            var weights = doubleLinear.Compress(Weights, sv, out var bias);
 
             var parameters = System.Math.Max(weights.Length, NumberOfInputs);
 

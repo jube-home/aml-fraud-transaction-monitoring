@@ -13,7 +13,5 @@
 
 namespace Jube.Resources
 {
-    public sealed class AskJoobySettingResources
-    {
-    }
+    public sealed class AskJoobySettingResources;
 }

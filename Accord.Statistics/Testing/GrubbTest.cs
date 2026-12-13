@@ -148,7 +148,7 @@ namespace Accord.Statistics.Testing
                     return -Min;
             }
 
-            throw new ArgumentOutOfRangeException("hypothesis");
+            throw new ArgumentOutOfRangeException(nameof(hypothesis));
         }
 
         /// <summary>

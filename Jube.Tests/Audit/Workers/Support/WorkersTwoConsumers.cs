@@ -47,16 +47,6 @@ namespace Jube.Test.Audit.Workers.Support
             await firstQueue.EnqueueAsync(owner, message, CancellationToken.None);
             var batchesWithWork = 0;
 
-            Task CountingAsync(RespMessageQueueBatch<T> batch, CancellationToken token)
-            {
-                if (batch.Items.Count > 0)
-                {
-                    Interlocked.Increment(ref batchesWithWork);
-                }
-
-                return work(batch, token);
-            }
-
             using var stopping = new CancellationTokenSource();
             var runs = new[] { firstQueue, secondQueue }.Select(queue => RespMessageQueueRelay.RunAsync(queue,
                 batchSize, CountingAsync, (_, _) => Task.CompletedTask, "WorkersTwoConsumers",
@@ -72,10 +62,21 @@ namespace Jube.Test.Audit.Workers.Support
             finally
             {
                 await stopping.CancelAsync();
+                // ReSharper disable once MethodSupportsCancellation
                 await Task.WhenAll(runs).WaitAsync(TimeSpan.FromSeconds(60));
             }
 
             return batchesWithWork;
+
+            Task CountingAsync(RespMessageQueueBatch<T> batch, CancellationToken token)
+            {
+                if (batch.Items.Count > 0)
+                {
+                    Interlocked.Increment(ref batchesWithWork);
+                }
+
+                return work(batch, token);
+            }
         }
     }
 }

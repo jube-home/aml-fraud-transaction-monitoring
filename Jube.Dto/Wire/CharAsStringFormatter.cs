@@ -32,12 +32,9 @@ namespace Jube.Dto.Wire
 
             var text = StrictUtf8String.Read(ref reader);
 
-            if (text is not { Length: 1 })
-            {
-                throw new MessagePackSerializationException("The value must be a single character.");
-            }
-
-            return text[0];
+            return text is { Length: 1 }
+                ? text[0]
+                : throw new MessagePackSerializationException("The value must be a single character.");
         }
     }
 }

@@ -138,7 +138,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         {
             var (inputs, outputs) = TwoWellSeparatedBlobs(20, 41);
 
-            Action act = () => new KNearestNeighboursRegressorPipeline(true, [0d, 0d], [0d, 0d], [1d, 1d],
+            Action act = () => _ = new KNearestNeighboursRegressorPipeline(true, [0d, 0d], [0d, 0d], [1d, 1d],
                 [.. inputs.Take(5)], [.. outputs.Take(5)], 6, 0d);
 
             act.Should().Throw<ArgumentException>().WithMessage("*neighbour count*");

@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -80,7 +81,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             card.Grid.Columns.Select(c => c.DataTypeId).Should().Equal(1, 3);
             card.Grid.Rows.Should().HaveCount(5);
             card.Grid.Rows[0][0].Should().Be("1");
-            Convert.ToDouble(card.Grid.Rows[0][1]).Should().Be(2);
+            Convert.ToDouble(card.Grid.Rows[0][1], CultureInfo.InvariantCulture).Should().Be(2);
         }
 
         [Fact]
@@ -233,7 +234,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             request.Mapping =
             [
-                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }
+                new VisualisationRegistryDatasourceMappingEntryDto
+                    { RoleId = (int)DatasourceChartRole.Value, Columns = ["Beta"] }
             ];
 
             var card = await service.PreviewAsync(request);
@@ -246,8 +248,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         public async Task ParametersAreBoundAtTheirDeclaredTypesAndTheSuppliedValueWinsAsync()
         {
             var (dbContext, service, registryId) = await ArrangeAsync("Parameters");
-            await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5", createdUserNames[^1]);
-            var id = createdParameterIds[^1];
+            await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5", CreatedUserNames[^1]);
+            var id = CreatedParameterIds[^1];
             const string sql = "SELECT @Threshold::integer AS \"T\"";
 
             var byDefault = await service.PreviewAsync(Request(registryId, sql, grid: true));
@@ -264,9 +266,10 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         public async Task AParameterValueOfTheWrongTypeIsAValidationErrorAsync()
         {
             var (dbContext, service, registryId) = await ArrangeAsync("BadParameter");
-            await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5", createdUserNames[^1]);
+            await AddParameterAsync(dbContext, registryId, "Threshold", 2, "5", CreatedUserNames[^1]);
             var request = Request(registryId, "SELECT @Threshold::integer AS \"T\"");
-            request.Card.Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = createdParameterIds[^1], Value = "abc" }];
+            request.Card.Parameters =
+                [new VisualisationRegistryDatasourceCardParameterDto { Id = CreatedParameterIds[^1], Value = "abc" }];
 
             var act = () => service.PreviewAsync(request);
 
@@ -279,7 +282,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("ForeignParameter");
             var request = Request(registryId, "SELECT 1 AS \"A\"");
-            request.Card.Parameters = [new VisualisationRegistryDatasourceCardParameterDto { Id = int.MaxValue, Value = "1" }];
+            request.Card.Parameters =
+                [new VisualisationRegistryDatasourceCardParameterDto { Id = int.MaxValue, Value = "1" }];
 
             var act = () => service.PreviewAsync(request);
 
@@ -332,7 +336,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
 
             request.Mapping =
             [
-                new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Series, Columns = ["Region"] }
+                new VisualisationRegistryDatasourceMappingEntryDto
+                    { RoleId = (int)DatasourceChartRole.Series, Columns = ["Region"] }
             ];
 
             var card = await service.PreviewAsync(request);
@@ -361,7 +366,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         public async Task PreviewRequiresTheDatasourcePermissionAsync()
         {
             var dbContext = OpenContext();
-            var (tenantId, _) = await CreateTenantWithPermissionAsync(dbContext, "PreviewOwner", [DatasourcePermissionSpec]);
+            var (tenantId, _) =
+                await CreateTenantWithPermissionAsync(dbContext, "PreviewOwner", [DatasourcePermissionSpec]);
             var (_, without) = await CreateTenantWithPermissionAsync(dbContext, "PreviewWithout", []);
             var registryId = await CreateRegistryAsync(dbContext, tenantId, without);
             var service = await BuildServiceAsync(dbContext, without);

@@ -26,24 +26,24 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
     public sealed class JournalLensReaderTests
     {
         private static readonly JObject archived = JObject.Parse("""
-            {
-              "payload": { "AccountId": "A1", "Amount": 120.5, "Channel": "App", "Fresh": true, "Basket": { "x": 1 } },
-              "activation": {
-                "Velocity": { "forced": false, "visible": true },
-                "Sanctioned": { "forced": true, "visible": true },
-                "Internal": { "forced": false, "visible": false }
-              },
-              "abstraction": { "Volume": 123.45, "Label": "x", "Nested": { "a": 1 } },
-              "abstractionCalculation": { "Ratio": 0.5 },
-              "ttlCounter": { "All": 3 },
-              "dictionary": { "Watch": 1 },
-              "exhaustiveAdaptation": { "StructNet": 0.91 },
-              "advancedAnalyticsAdaptation": { "Gradient": 0.4 },
-              "sanction": { "Fuzzy": 0.82 },
-              "httpAdaptation": { "Bureau": 640 },
-              "graph": { "AccountId": { "known": true, "distanceToConfirmed": 2, "value": "A1", "edge": { "count": 3 }, "tags": { "Mule": { "distance": 1 } } } }
-            }
-            """);
+                                                                 {
+                                                                   "payload": { "AccountId": "A1", "Amount": 120.5, "Channel": "App", "Fresh": true, "Basket": { "x": 1 } },
+                                                                   "activation": {
+                                                                     "Velocity": { "forced": false, "visible": true },
+                                                                     "Sanctioned": { "forced": true, "visible": true },
+                                                                     "Internal": { "forced": false, "visible": false }
+                                                                   },
+                                                                   "abstraction": { "Volume": 123.45, "Label": "x", "Nested": { "a": 1 } },
+                                                                   "abstractionCalculation": { "Ratio": 0.5 },
+                                                                   "ttlCounter": { "All": 3 },
+                                                                   "dictionary": { "Watch": 1 },
+                                                                   "exhaustiveAdaptation": { "StructNet": 0.91 },
+                                                                   "advancedAnalyticsAdaptation": { "Gradient": 0.4 },
+                                                                   "sanction": { "Fuzzy": 0.82 },
+                                                                   "httpAdaptation": { "Bureau": 640 },
+                                                                   "graph": { "AccountId": { "known": true, "distanceToConfirmed": 2, "value": "A1", "edge": { "count": 3 }, "tags": { "Mule": { "distance": 1 } } } }
+                                                                 }
+                                                                 """);
 
         private static Dictionary<string, object?> Read(string lens, out JournalColumnSet columns,
             params GetCaseWorkflowXPathByCaseWorkflowIdQueryDto[] xPaths)
@@ -92,9 +92,12 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             row["graph:AccountId.known"].Should().Be(true);
             row["graph:AccountId.distanceToConfirmed"].Should().Be(2L);
             row["graph:AccountId.value"].Should().Be("A1");
-            row.Keys.Should().NotContain(k => k.StartsWith("graph:AccountId.edge") || k.StartsWith("graph:AccountId.tags"));
-            columns.All.Single(column => column.Name == "graph:AccountId.distanceToConfirmed").Group.Should().Be("graph");
-            JournalLensReader.Presence(JObject.Parse("{\"graph\":{\"AccountId\":{\"known\":false}}}"))["features"].Should().BeTrue();
+            row.Keys.Should().NotContain(k =>
+                k.StartsWith("graph:AccountId.edge") || k.StartsWith("graph:AccountId.tags"));
+            columns.All.Single(column => column.Name == "graph:AccountId.distanceToConfirmed").Group.Should()
+                .Be("graph");
+            JournalLensReader.Presence(JObject.Parse("{\"graph\":{\"AccountId\":{\"known\":false}}}"))["features"]
+                .Should().BeTrue();
         }
 
         [Fact]
@@ -143,7 +146,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         private static Dictionary<string, object?> Formatting(
-            IReadOnlyDictionary<string, string>? reference, params GetCaseWorkflowXPathByCaseWorkflowIdQueryDto[] xPaths)
+            IReadOnlyDictionary<string, string>? reference,
+            params GetCaseWorkflowXPathByCaseWorkflowIdQueryDto[] xPaths)
         {
             var row = new Dictionary<string, object?>();
 
@@ -302,7 +306,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         [Fact]
         public void BaseReadsResponseElevationNameAndHoldStateFromObjects()
         {
-            var json = """{ "responseElevation": { "name": "High" }, "hold": { "stateId": 2 } }""";
+            const string json = """{ "responseElevation": { "name": "High" }, "hold": { "stateId": 2 } }""";
             var record = new GetCaseKeyJournalRowsQueryDto { Id = 1, Json = json };
 
             var row = JournalRowBuilder.Base(record, JObject.Parse(json), false, null);
@@ -315,11 +319,11 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void TheSanctionsLensListsTheMatchedEntriesOfEachCheck()
         {
             var json = JObject.Parse("""
-                {"sanction":{"SDN":1},
-                 "sanctionMatch":{"SDN":[
-                   {"id":7,"source":1,"reference":"R7","value":"osama bin laden","distance":0},
-                   {"id":9,"source":2,"reference":"R9","value":"usama bin ladin","distance":1}]}}
-                """);
+                                     {"sanction":{"SDN":1},
+                                      "sanctionMatch":{"SDN":[
+                                        {"id":7,"source":1,"reference":"R7","value":"osama bin laden","distance":0},
+                                        {"id":9,"source":2,"reference":"R9","value":"usama bin ladin","distance":1}]}}
+                                     """);
             var row = new Dictionary<string, object?>();
             var columns = new JournalColumnSet();
 

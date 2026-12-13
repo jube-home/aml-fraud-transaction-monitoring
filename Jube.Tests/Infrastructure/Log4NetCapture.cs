@@ -37,11 +37,11 @@ namespace Jube.Test.Infrastructure
             logger.AddAppender(appender);
         }
 
-        public IReadOnlyList<LoggingEvent> Events => appender.GetEvents().ToList();
+        public IReadOnlyList<LoggingEvent> Events => [.. appender.GetEvents()];
 
         public IReadOnlyList<LoggingEvent> At(Level level)
         {
-            return Events.Where(e => e.Level == level).ToList();
+            return [.. Events.Where(e => e.Level == level)];
         }
 
         public void Dispose()

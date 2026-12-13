@@ -17,7 +17,7 @@ using Jube.Service.Process.Models;
 
 namespace Jube.Service.Process
 {
-    public static class LlmPromptTemplate
+    public static partial class LlmPromptTemplate
     {
         public const string PromptVariable = "prompt";
         public const string ResponseFormatVariable = "responseFormat";
@@ -26,8 +26,8 @@ namespace Jube.Service.Process
         public const int MaximumValueCharacters = 2000;
         public const int MaximumPromptCharacters = 8000;
 
-        private static readonly Regex wellFormed = new(@"\[@([A-Za-z][A-Za-z0-9_]{0,63})@\]",
-            RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        [GeneratedRegex(@"\[@([A-Za-z][A-Za-z0-9_]{0,63})@\]", RegexOptions.CultureInvariant)]
+        private static partial Regex WellFormed();
 
         private static readonly string[] reserved = [PromptVariable, ResponseFormatVariable, ResponseFieldsVariable];
 
@@ -35,12 +35,13 @@ namespace Jube.Service.Process
             IReadOnlyDictionary<string, ProcessVariable> inputs)
         {
             var tokens = Tokenisation.Tokenisation.ReturnTokens(template);
-            var matches = wellFormed.Matches(template);
+            var matches = WellFormed().Matches(template);
 
             if (tokens.Count != matches.Count
                 || !tokens.SequenceEqual(matches.Select(m => m.Groups[1].Value), StringComparer.Ordinal))
             {
-                return Refused("A token in the prompt is not written as [@name@], where the name is letters, digits and underscores.");
+                return Refused(
+                    "A token in the prompt is not written as [@name@], where the name is letters, digits and underscores.");
             }
 
             if (matches.Count > MaximumTokens)
@@ -71,10 +72,11 @@ namespace Jube.Service.Process
 
             if (length > MaximumPromptCharacters)
             {
-                return Refused($"The prompt is longer than {MaximumPromptCharacters} characters once its tokens are filled in.");
+                return Refused(
+                    $"The prompt is longer than {MaximumPromptCharacters} characters once its tokens are filled in.");
             }
 
-            return new LlmPromptResolution(wellFormed.Replace(template, match => values[match.Groups[1].Value]),
+            return new LlmPromptResolution(WellFormed().Replace(template, match => values[match.Groups[1].Value]),
                 [.. values.Values.Where(v => v.Length > 0)], null);
         }
 

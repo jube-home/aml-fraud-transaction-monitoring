@@ -1315,13 +1315,13 @@ never asserted.
 | `ARangeThatAlreadyNotifiesIsLeftAsItIsAsync` | Fact | A range that already notifies is left as it is. |
 | `ARuleWithoutADestinationIsNotCarriedAndRunningTwiceChangesNothingFurtherAsync` | Fact | A rule without a destination is not carried, and running the migration twice changes nothing further. |
 
-### EscapeStoredNamesAsTokensTests
+### StoredTokenNameDataTests
 
-`Jube.Test.Migrations.EscapeStoredNamesAsTokensTests` — 14 tests. Category: Service. Collection: Database.
+`Jube.Test.Migrations.StoredTokenNameDataTests` — 14 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `AReferenceIsStoredAsTheTokenTheSharedFixtureGivesItAsync` | Fact | A stored reference is rewritten to the token the shared fixture of the Vue mirror gives it, which proves the migration agrees with `TokenName.Escape`. |
+| `AReferenceIsStoredAsTheTokenTheSharedFixtureGivesItAsync` | Fact | A stored reference is rewritten to the token the shared fixture of the Vue mirror gives it, which proves the rewrite agrees with `TokenName.Escape`. |
 | `ANameIsStoredAsItsTokenAndATokenAlreadyHeldIsLeftAloneAsync` | Fact | A name is stored as its token and a name that already is a token is left alone. |
 | `TheActivationRuleNameOfAnOverrideIsStoredAsTheTokenOfTheRuleAsync` | Theory | The activation rule name of an override is stored as the token of the rule.                                                                            |
 | `TwoNamesWithTheSameTokenKeepTheFirstByIdAndTheLaterOnesGetADuplicateSuffixAsync` | Fact | Two names with the same token keep the first by Id and the later ones get the escaped duplicate suffix. |
@@ -1331,8 +1331,8 @@ never asserted.
 | `ANameWhoseTokenCollidesIgnoringCaseUnderAUniqueIndexIsSuffixedSoTheIndexHoldsAsync` | Fact | A name whose token collides ignoring case under a unique index is suffixed, so the index holds. |
 | `TheFieldsThatNameAnotherNameAreStoredAsTokensAndRuleCodeIsNotTouchedAsync` | Fact | The fields that name another name are stored as tokens and rule code, the builder script and a gateway rule name are not touched. |
 | `TheSeededGatewayRuleOfTheExampleModelIsRenamedAndNoOtherModelIsTouchedAsync` | Fact | The seeded gateway rule of the example model is renamed and a rule of the same name in another model is not. |
-| `TheMigrationRunsAfterTheSchemaIsBuiltAndBeforeTheSeedLooksTheGatewayRuleUp` | Fact | The migration runs after the schema migration and before the seed migration. |
-| `TheSeedsAndTheMigrationAgreeOnTheGatewayRuleName` | Fact | The seeds and the migration agree on the gateway rule name, which is a token. |
+| `TheDatabaseMigrationThatStoresTheNamesRunsBeforeTheSeedLooksTheGatewayRuleUp` | Fact | The database migration calls the rewrite and runs before the seed migration. |
+| `TheSeedsAndTheMigrationAgreeOnTheGatewayRuleName` | Fact | The seeds and the rewrite agree on the gateway rule name, which is a token. |
 | `NoInlineScriptAttachedToAModelOfTheSeededDatabaseHasAPropertyWhoseArchiveKeyWouldChangeAsync` | Fact | No seeded inline script has a public property whose archive key would change under `TokenName.Escape`. |
 | `TheReportCountsThePropertiesOfAnAttachedInlineScriptWhoseArchiveKeyWouldChangeAndWritesNothingAsync` | Fact | The report-only check counts the properties of an attached inline script that `KeyOf` would rename, names none of them and rewrites nothing. |
 
@@ -1616,32 +1616,23 @@ Each test builds a database of its own from the committed dump of master's schem
 | `FieldNamesThatReadAsTheSameNumberAreStillDifferentFieldsAsync` | Fact | Field names that read as the same number are still different fields. |
 | `ScansThatStayEmptyWhileTheHashHoldsFieldsFailTheMoveAsync` | Fact | Scans that stay empty while the hash holds fields fail the move. |
 
-### MovePayloadHashFieldsToTopLevelKeysTests
+### MoveHashFieldsToTopLevelKeysTests
 
-`Jube.Test.Migrations.MovePayloadHashFieldsToTopLevelKeysTests` — 5 tests. Category: Service. Collection: PlatformHoldGate.
-
-| Test | Kind | Verifies |
-|------|------|----------|
-| `EveryModelOfEveryTenantIsMovedAndAHashOfAnUnknownModelIsLeftAsync` | Fact | Every model of every tenant is moved and a hash of an unknown model is left. |
-| `WithTheOffloadOnNothingChangesAsync` | Fact | With the offload on nothing changes. |
-| `WithNoRespConnectionTheMigrationDoesNothing` | Fact | With no resp connection the migration does nothing. |
-| `AFailedRunIsNotRecordedAsAppliedAndTheNextRunFinishesAsync` | Fact | A failed run is not recorded as applied and the next run finishes. |
-| `PayloadsCachedBeforeTheMoveAreFetchedAndPrunedAfterItAsync` | Fact | Payloads cached before the move are fetched and pruned after it. |
-
-### MoveInvokeIdempotencyHashFieldsToTopLevelKeysTests
-
-`Jube.Test.Migrations.MoveInvokeIdempotencyHashFieldsToTopLevelKeysTests` — 8 tests. Category: Service. Collection: PlatformHoldGate.
+`Jube.Test.Migrations.MoveHashFieldsToTopLevelKeysTests` — 11 tests. Category: Service. Collection: PlatformHoldGate.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `EveryModelOfEveryTenantIsMovedAndAHashOfAnUnknownModelIsLeftAsync` | Fact | Every model of every tenant is moved and a hash of an unknown model is left. |
+| `OneHoldCoversThePayloadsAndTheIdempotencyRecordsAndIsReleasedWhenBothHaveMovedAsync` | Fact | One hold covers the payloads and the idempotency records and is released when both have moved. |
+| `AHoldLeftByAnEarlierRunOfTheMoveIsReleasedWhenNothingIsLeftToMoveAsync` | Fact | A hold left by an earlier run of the move is released when nothing is left to move. |
+| `EveryPayloadHashOfEveryTenantIsMovedAndAHashOfAnUnknownModelIsLeftAsync` | Fact | Every payload hash of every tenant is moved and a hash of an unknown model is left. |
+| `EveryIdempotencyHashOfEveryTenantIsMovedAndAHashOfAnUnknownModelIsLeftAsync` | Fact | Every idempotency hash of every tenant is moved and a hash of an unknown model is left. |
 | `AMovePartlyDoneByAnEarlierRunIsFinishedToTheSameEndAsync` | Fact | A move partly done by an earlier run is finished to the same end. |
 | `WithTheOffloadOnNothingChangesAsync` | Fact | With the offload on nothing changes. |
 | `WithNoRespConnectionTheMigrationDoesNothing` | Fact | With no resp connection the migration does nothing. |
-| `AFailedRunIsNotRecordedAsAppliedAndTheNextRunFinishesAsync` | Fact | A failed run is not recorded as applied and the next run finishes. |
+| `AFailedPayloadMoveIsNotRecordedAsAppliedAndTheNextRunFinishesAsync` | Fact | A failed payload move is not recorded as applied and the next run finishes. |
+| `AFailedIdempotencyMoveIsNotRecordedAsAppliedAndTheNextRunFinishesAsync` | Fact | A failed idempotency move is not recorded as applied and the next run finishes. |
+| `PayloadsCachedBeforeTheMoveAreFetchedAndPrunedAfterItAsync` | Fact | Payloads cached before the move are fetched and pruned after it. |
 | `ARequestClaimedBeforeTheMoveIsRefusedAsARepeatAfterItAsync` | Fact | A request claimed before the move is refused as a repeat after it. |
-| `TheHoldEngagedForThePayloadMoveIsCarriedUntilTheIdempotencyRecordsHaveMovedAsync` | Fact | The hold engaged for the payload move is carried until the idempotency records have moved. |
-| `ACarriedHoldIsReleasedWhenTheIdempotencyMigrationHasNothingLeftToMoveAsync` | Fact | A carried hold is released when the idempotency migration has nothing left to move. |
 
 ### CaseWorkflowXPathSourceMigrationTests
 

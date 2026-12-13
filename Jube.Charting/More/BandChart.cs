@@ -46,12 +46,9 @@ namespace Jube.Charting.More
                 return null!;
             }
 
-            if (values.Count != expected)
-            {
-                throw new ChartSpecificationException(what + " must have the same length as the x values.");
-            }
-
-            return [.. order.Select(i => values[i])];
+            return values.Count == expected
+                ? [.. order.Select(i => values[i])]
+                : throw new ChartSpecificationException(what + " must have the same length as the x values.");
         }
 
         private static PreparedBandSeries Prepare(BandSeries s)
@@ -101,6 +98,61 @@ namespace Jube.Charting.More
             List<double>? xl = s.XErrLow is null ? null : [];
             List<double>? xh = s.XErrHigh is null ? null : [];
 
+            for (var i = 0; i < s.X.Count; i++)
+            {
+                var index = i;
+                var inside = s.X[i] >= from && s.X[i] <= to;
+
+                if (s.LineLike && i > 0)
+                {
+                    var x0 = s.X[i - 1];
+                    var x1 = s.X[i];
+
+                    foreach (var edge in new[] { from, to })
+                    {
+                        if (!(x0 < edge && x1 > edge))
+                        {
+                            continue;
+                        }
+
+                        var t = (edge - x0) / (x1 - x0);
+                        var step = s.Style == BandSeriesStyle.Step;
+
+                        Add(edge, step ? s.Y[i - 1] : Lerp(s.Y[i - 1], s.Y[i], t),
+                            s.Lower.Select(l => step ? l[index - 1] : Lerp(l[index - 1], l[index], t)),
+                            s.Upper.Select(u => step ? u[index - 1] : Lerp(u[index - 1], u[index], t)),
+                            double.NaN, double.NaN, double.NaN, double.NaN);
+                    }
+                }
+
+                if (inside)
+                {
+                    Add(s.X[i], s.Y[i], s.Lower.Select(l => l[index]), s.Upper.Select(u => u[index]),
+                        s.YErrLow?[i] ?? 0, s.YErrHigh?[i] ?? 0, s.XErrLow?[i] ?? 0, s.XErrHigh?[i] ?? 0);
+                }
+            }
+
+            var order = Enumerable.Range(0, x.Count).ToArray();
+            Array.Sort(order, (a, b) => Math.Abs(x[a] - x[b]) > 0.0001 ? x[a].CompareTo(x[b]) : a.CompareTo(b));
+
+            return new PreparedBandSeries
+            {
+                Name = s.Name,
+                Style = s.Style,
+                Dashed = s.Dashed,
+                ForecastFrom = s.ForecastFrom,
+                X = Re(x),
+                Y = Re(y),
+                BandLabels = s.BandLabels,
+                BandHidden = s.BandHidden,
+                Lower = [.. lo.Select(Re)],
+                Upper = [.. hi.Select(Re)],
+                YErrLow = Re(yl),
+                YErrHigh = Re(yh),
+                XErrLow = Re(xl),
+                XErrHigh = Re(xh)
+            };
+
             void Add(double px, double py, IEnumerable<double> l, IEnumerable<double> h, double a, double b, double c,
                 double d)
             {
@@ -121,87 +173,30 @@ namespace Jube.Charting.More
                 xh?.Add(d);
             }
 
-            for (var i = 0; i < s.X.Count; i++)
-            {
-                var index = i;
-                var inside = s.X[i] >= from && s.X[i] <= to;
-
-                if (s.LineLike && i > 0)
-                {
-                    var x0 = s.X[i - 1];
-                    var x1 = s.X[i];
-
-                    foreach (var edge in new[] { from, to })
-                    {
-                        if (x0 < edge && x1 > edge)
-                        {
-                            var t = (edge - x0) / (x1 - x0);
-                            var step = s.Style == BandSeriesStyle.Step;
-
-                            Add(edge, step ? s.Y[i - 1] : Lerp(s.Y[i - 1], s.Y[i], t),
-                                s.Lower.Select(l => step ? l[index - 1] : Lerp(l[index - 1], l[index], t)),
-                                s.Upper.Select(u => step ? u[index - 1] : Lerp(u[index - 1], u[index], t)),
-                                double.NaN, double.NaN, double.NaN, double.NaN);
-                        }
-                    }
-                }
-
-                if (inside)
-                {
-                    Add(s.X[i], s.Y[i], s.Lower.Select(l => l[index]), s.Upper.Select(u => u[index]),
-                        s.YErrLow?[i] ?? 0, s.YErrHigh?[i] ?? 0, s.XErrLow?[i] ?? 0, s.XErrHigh?[i] ?? 0);
-                }
-            }
-
-            var order = Enumerable.Range(0, x.Count).ToArray();
-            Array.Sort(order, (a, b) => Math.Abs(x[a] - x[b]) > 0.0001 ? x[a].CompareTo(x[b]) : a.CompareTo(b));
-
             List<double> Re(List<double>? l)
             {
                 return l is null ? null! : [.. order.Select(i => l[i])];
             }
-
-            return new PreparedBandSeries
-            {
-                Name = s.Name,
-                Style = s.Style,
-                Dashed = s.Dashed,
-                ForecastFrom = s.ForecastFrom,
-                X = Re(x),
-                Y = Re(y),
-                BandLabels = s.BandLabels,
-                BandHidden = s.BandHidden,
-                Lower = [.. lo.Select(Re)],
-                Upper = [.. hi.Select(Re)],
-                YErrLow = Re(yl),
-                YErrHigh = Re(yh),
-                XErrLow = Re(xl),
-                XErrHigh = Re(xh)
-            };
         }
 
         private string Draw(string id)
         {
-            var s = Spec;
-            ChartLimits.Series(s.Series.Count);
-            ChartLimits.Points(s.Series.Sum(x => (long)x.X.Count));
-            var full = s.Series.Select(Prepare).ToList();
-            var colours = Guard.Colours(s.Series.Select(x => x.Color));
+            ChartLimits.Series(Spec.Series.Count);
+            ChartLimits.Points(Spec.Series.Sum(x => (long)x.X.Count));
+            var full = Spec.Series.Select(Prepare).ToList();
+            var colours = Guard.Colours(Spec.Series.Select(x => x.Color));
 
-            foreach (var marker in s.Events)
+            if (Spec.Events.Any(marker => !double.IsFinite(marker.X)))
             {
-                if (!double.IsFinite(marker.X))
-                {
-                    throw new ChartSpecificationException("Event markers need a finite position.");
-                }
+                throw new ChartSpecificationException("Event markers need a finite position.");
             }
 
-            if (s.Window is { } w && !(w.To > w.From))
+            if (Spec.Window is { } w && !(w.To > w.From))
             {
                 throw new ChartSpecificationException("The range window must have From less than To.");
             }
 
-            var window = s.RangeSelector ? s.Window : null;
+            var window = Spec.RangeSelector ? Spec.Window : null;
             var series = window is null ? full : [.. full.Select(p => Clip(p, window.From, window.To))];
 
             var xe = new Extent();
@@ -213,7 +208,7 @@ namespace Jube.Charting.More
                 {
                     var px = p.X[i];
 
-                    if (s.XAxis == XAxisKind.Log && px <= 0)
+                    if (Spec.XAxis == XAxisKind.Log && px <= 0)
                     {
                         continue;
                     }
@@ -235,13 +230,13 @@ namespace Jube.Charting.More
 
             var hasData = xe.Any && ye.Any;
 
-            foreach (var r in s.References)
+            foreach (var r in Spec.References)
             {
                 ye.Add(r.Y1);
                 ye.Add(r.Y2);
             }
 
-            foreach (var band in s.Regions.Where(b => b.Horizontal))
+            foreach (var band in Spec.Regions.Where(b => b.Horizontal))
             {
                 ye.Add(band.From);
                 ye.Add(band.To);
@@ -249,24 +244,24 @@ namespace Jube.Charting.More
 
             if (window is null)
             {
-                foreach (var band in s.Regions.Where(b => !b.Horizontal))
+                foreach (var band in Spec.Regions.Where(b => !b.Horizontal))
                 {
                     xe.Add(band.From);
                     xe.Add(band.To);
                 }
 
-                foreach (var ev in s.Events)
+                foreach (var ev in Spec.Events)
                 {
                     xe.Add(ev.X);
                 }
             }
 
-            if (s.YFromZero)
+            if (Spec.YFromZero)
             {
                 ye.Add(0);
             }
 
-            var xDomain = window is null ? s.XDomain : (window.From, window.To);
+            var xDomain = window is null ? Spec.XDomain : (window.From, window.To);
             var yMin = ye.Any ? ye.Min : 0;
             var yMax = ye.Any ? ye.Max : 1;
             var xMin = xe.Any ? xe.Min : 0;
@@ -277,15 +272,15 @@ namespace Jube.Charting.More
             var legend = series.Select((p, i) => new LegendEntry(p.Name, i,
                 p.LineLike ? LegendShape.Line : LegendShape.Square)).ToList();
 
-            var summary = Guard.Summary(s.Kind, names, hasData
+            var summary = Guard.Summary(Spec.Kind, names, hasData
                 ? "Y values range from " + NumberFormat.Value(yMin) + " to " + NumberFormat.Value(yMax) + "." +
                   (series.Any(p => p.Lower.Count > 0) ? " Interval bands are shown." : string.Empty) +
-                  (s.Events.Count > 0 ? " " + s.Events.Count + " marked events." : string.Empty)
+                  (Spec.Events.Count > 0 ? " " + Spec.Events.Count + " marked events." : string.Empty)
                 : "There is no data to plot.");
 
-            var canvas = new ChartCanvas(MoreKit.AutoLegend(s.Options), id, summary, legend, series.Count, colours);
-            var selectorHeight = s.RangeSelector ? 46.0 : 0;
-            var selectorExtra = s.RangeSelector ? selectorHeight + 34 : 0;
+            var canvas = new ChartCanvas(MoreKit.AutoLegend(Spec.Options), id, summary, legend, series.Count, colours);
+            var selectorHeight = Spec.RangeSelector ? 46.0 : 0;
+            var selectorExtra = Spec.RangeSelector ? selectorHeight + 34 : 0;
 
             canvas.Family = StyleFamily.Bands;
 
@@ -295,46 +290,46 @@ namespace Jube.Charting.More
 
             for (var pass = 0; pass < 2; pass++)
             {
-                (ys, var values) = AxisFactory.Numeric(yMin, yMax, plot.Bottom, plot.Top, s.YScale,
-                    (int)Math.Clamp(plot.Height / 42, 3, 10), s.YDomain);
+                (ys, var values) = AxisFactory.Numeric(yMin, yMax, plot.Bottom, plot.Top, Spec.YScale,
+                    (int)Math.Clamp(plot.Height / 42, 3, 10), Spec.YDomain);
 
-                yTicks = AxisFactory.ToTicks(ys, values, s.YFormat);
+                yTicks = AxisFactory.ToTicks(ys, values, Spec.YFormat);
                 plot = canvas.Frame(TextMetrics.MaxWidth(yTicks.Select(t => t.Label), 11), 20 + selectorExtra);
             }
 
-            var (xs, xTicks) = MoreAxes.X(s.XAxis, xMin, xMax, plot, xDomain, s.XFormat);
+            var (xs, xTicks) = MoreAxes.X(Spec.XAxis, xMin, xMax, plot, xDomain, Spec.XFormat);
 
-            (ys, var yValues) = AxisFactory.Numeric(yMin, yMax, plot.Bottom, plot.Top, s.YScale,
-                (int)Math.Clamp(plot.Height / 42, 3, 10), s.YDomain);
+            (ys, var yValues) = AxisFactory.Numeric(yMin, yMax, plot.Bottom, plot.Top, Spec.YScale,
+                (int)Math.Clamp(plot.Height / 42, 3, 10), Spec.YDomain);
 
-            yTicks = AxisFactory.ToTicks(ys, yValues, s.YFormat);
+            yTicks = AxisFactory.ToTicks(ys, yValues, Spec.YFormat);
 
             var pointMarks = series.Where(p => p.HasPoints).Sum(p => (long)p.X.Count);
             var slots = BuildSlots(series, 300);
-            canvas.LimitInteractive(pointMarks + slots.Count + s.Events.Count);
+            canvas.LimitInteractive(pointMarks + slots.Count + Spec.Events.Count);
             canvas.Begin();
 
             canvas.YAxis(yTicks);
-            canvas.XAxis(xTicks, s.Series.Any(p => p.Style == BandSeriesStyle.Points));
+            canvas.XAxis(xTicks, Spec.Series.Any(p => p.Style == BandSeriesStyle.Points));
             canvas.Baseline(plot.Bottom);
-            DrawRegions(canvas, s, xs, ys, plot);
-            DrawReferences(canvas, s, xs, ys);
+            DrawRegions(canvas, Spec, xs, ys, plot);
+            DrawReferences(canvas, Spec, xs, ys);
 
             for (var si = 0; si < series.Count; si++)
             {
-                DrawSeries(canvas, s, series[si], si, xs, ys, pointMarks);
+                DrawSeries(canvas, Spec, series[si], si, xs, ys, pointMarks);
             }
 
-            DrawEvents(canvas, s, xs, plot);
+            DrawEvents(canvas, Spec, xs, plot);
 
             if (slots.Count > 0 && canvas.Interactive)
             {
-                DrawCrosshair(canvas, s, series, slots, xs, ys, plot);
+                DrawCrosshair(canvas, Spec, series, slots, xs, ys, plot);
             }
 
-            if (s.RangeSelector)
+            if (Spec.RangeSelector)
             {
-                DrawSelector(canvas, s, full, plot, selectorHeight, window);
+                DrawSelector(canvas, Spec, full, plot, selectorHeight, window);
             }
 
             if (!hasData)
@@ -416,16 +411,18 @@ namespace Jube.Charting.More
 
                 canvas.W.Close();
 
-                if (band.Label is not null)
+                if (band.Label is null)
                 {
-                    var text = TextMetrics.Truncate(band.Label, hi - lo - 8, 11);
+                    continue;
+                }
 
-                    if (text.Length > 0)
-                    {
-                        canvas.W.Element("text", text, ("class", "evt"),
-                            ("x", Num.F(band.Horizontal ? plot.Left + 6 : lo + 4)),
-                            ("y", Num.F(band.Horizontal ? lo + 12 : plot.Bottom - 8)));
-                    }
+                var text = TextMetrics.Truncate(band.Label, hi - lo - 8, 11);
+
+                if (text.Length > 0)
+                {
+                    canvas.W.Element("text", text, ("class", "evt"),
+                        ("x", Num.F(band.Horizontal ? plot.Left + 6 : lo + 4)),
+                        ("y", Num.F(band.Horizontal ? lo + 12 : plot.Bottom - 8)));
                 }
             }
         }
@@ -481,12 +478,14 @@ namespace Jube.Charting.More
                     var cls = p.Lower.Count > 1 && b < p.Lower.Count - 1 ? "cib o" : "cib";
                     var path = BandPath(xp, lo, hi, step);
 
-                    if (path.Length > 0)
+                    if (path.Length <= 0)
                     {
-                        canvas.W.Open("path", ("class", cls), ("d", path));
-                        canvas.W.Element("title", p.Name + " " + p.BandLabels[b]);
-                        canvas.W.Close();
+                        continue;
                     }
+
+                    canvas.W.Open("path", ("class", cls), ("d", path));
+                    canvas.W.Element("title", p.Name + " " + p.BandLabels[b]);
+                    canvas.W.Close();
                 }
 
                 var kf = -1;
@@ -709,19 +708,13 @@ namespace Jube.Charting.More
 
         private static void DrawEvents(ChartCanvas canvas, BandChartSpec s, IScale xs, Rect plot)
         {
-            var placed = new List<(double X, string Label, bool Cp, string Text)>();
-
-            foreach (var ev in s.Events)
-            {
-                var x = xs.Map(ev.X);
-
-                if (!double.IsFinite(x) || x < plot.Left - 0.5 || x > plot.Right + 0.5)
-                {
-                    continue;
-                }
-
-                placed.Add((x, ev.Label, ev.ChangePoint, MoreAxes.XText(s.XAxis, ev.X, s.XFormat)));
-            }
+            List<(double X, string Label, bool Cp, string Text)> placed =
+            [
+                .. s.Events.Select(ev => (X: xs.Map(ev.X), Event: ev))
+                    .Where(e => double.IsFinite(e.X) && e.X >= plot.Left - 0.5 && e.X <= plot.Right + 0.5)
+                    .Select(e => (e.X, e.Event.Label, e.Event.ChangePoint,
+                        MoreAxes.XText(s.XAxis, e.Event.X, s.XFormat)))
+            ];
 
             placed.Sort((a, b) => a.X.CompareTo(b.X));
 
@@ -778,11 +771,13 @@ namespace Jube.Charting.More
             {
                 var d = Math.Abs(xs[k] - x);
 
-                if (d <= bestDistance)
+                if (!(d <= bestDistance))
                 {
-                    bestDistance = d;
-                    best = k;
+                    continue;
                 }
+
+                bestDistance = d;
+                best = k;
             }
 
             return best;
@@ -841,11 +836,13 @@ namespace Jube.Charting.More
 
                     var y = ys.Map(p.Y[i]);
 
-                    if (double.IsFinite(y))
+                    if (!double.IsFinite(y))
                     {
-                        dots.Add((si, y));
-                        top = Math.Min(top, y);
+                        continue;
                     }
+
+                    dots.Add((si, y));
+                    top = Math.Min(top, y);
                 }
 
                 if (rows.Count == 1)

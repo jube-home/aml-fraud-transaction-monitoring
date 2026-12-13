@@ -123,58 +123,62 @@ namespace Jube.Charting.Diagrams
                         ref nodeBase, ref edgeBase, scale);
                 }
 
-                if (importances.Length > 0)
+                if (importances.Length <= 0)
                 {
-                    var y0 = fit.Y0 + gridHeight + 26;
-                    var max = importances.Max(i => i.Value);
-                    var barX = ox + labelW + 12;
-                    var barW = Math.Max(160, Math.Min(gridWidth, 640) - labelW - 12 - 70);
-
-                    w.Element("text", s.ImportanceName + " (first " + shown + " of " + total + " trees drawn)",
-                        ("class", "ph"), ("x", Num.F(ox)), ("y", Num.F(y0 + 12)));
-
-                    var sum = importances.Sum(i => i.Value);
-
-                    for (var i = 0; i < importances.Length; i++)
-                    {
-                        var item = importances[i];
-                        var y = y0 + 26 + i * barRow;
-                        var length = max > 0 ? Math.Max(1, barW * item.Value / max) : 1;
-
-                        var rows2 = new List<TipRow>
-                        {
-                            new(TextMetrics.Truncate(item.Name, 240, 12, true), true),
-                            new(s.ImportanceName + ": " + NumberFormat.Value(item.Value)),
-                            new("Rank " + (i + 1) + (sum > 0
-                                ? ", " + NumberFormat.Percent(item.Value / sum) + " of shown"
-                                : string.Empty))
-                        };
-
-                        var key = "f" + i;
-                        scene.OpenMark(key, string.Join(", ", rows2.Select(r => r.Text)), "rw s0");
-
-                        w.Empty("rect", ("class", "hl"), ("x", Num.F(ox)), ("y", Num.F(y)),
-                            ("width", Num.F(labelW + 12 + barW + 60)), ("height", Num.F(barRow)));
-
-                        w.Element("text", TextMetrics.Truncate(item.Name, labelW, 12), ("class", "end mid"),
-                            ("x", Num.F(ox + labelW)), ("y", Num.F(y + barRow / 2)));
-
-                        w.Empty("rect", ("class", "rb"), ("x", Num.F(barX)), ("y", Num.F(y + 4)),
-                            ("width", Num.F(length)),
-                            ("height", Num.F(barRow - 8)), ("rx", "2"));
-
-                        w.Element("text", NumberFormat.Value(item.Value), ("class", "tk mid"),
-                            ("x", Num.F(barX + length + 6)), ("y", Num.F(y + barRow / 2)));
-
-                        scene.EndMark(key, barX + length, y + barRow / 2, rows2, true);
-                    }
-
-                    if (scene.Interactive)
-                    {
-                        scene.Rules(DiagramRules.RowLink(scene.K));
-                        scene.Rules(DiagramRules.RowTransition(scene.K));
-                    }
+                    return scene.End();
                 }
+
+                var y0 = fit.Y0 + gridHeight + 26;
+                var max = importances.Max(i => i.Value);
+                var barX = ox + labelW + 12;
+                var barW = Math.Max(160, Math.Min(gridWidth, 640) - labelW - 12 - 70);
+
+                w.Element("text", s.ImportanceName + " (first " + shown + " of " + total + " trees drawn)",
+                    ("class", "ph"), ("x", Num.F(ox)), ("y", Num.F(y0 + 12)));
+
+                var sum = importances.Sum(i => i.Value);
+
+                for (var i = 0; i < importances.Length; i++)
+                {
+                    var item = importances[i];
+                    var y = y0 + 26 + i * barRow;
+                    var length = max > 0 ? Math.Max(1, barW * item.Value / max) : 1;
+
+                    var rows2 = new List<TipRow>
+                    {
+                        new(TextMetrics.Truncate(item.Name, 240, 12, true), true),
+                        new(s.ImportanceName + ": " + NumberFormat.Value(item.Value)),
+                        new("Rank " + (i + 1) + (sum > 0
+                            ? ", " + NumberFormat.Percent(item.Value / sum) + " of shown"
+                            : string.Empty))
+                    };
+
+                    var key = "f" + i;
+                    scene.OpenMark(key, string.Join(", ", rows2.Select(r => r.Text)), "rw s0");
+
+                    w.Empty("rect", ("class", "hl"), ("x", Num.F(ox)), ("y", Num.F(y)),
+                        ("width", Num.F(labelW + 12 + barW + 60)), ("height", Num.F(barRow)));
+
+                    w.Element("text", TextMetrics.Truncate(item.Name, labelW, 12), ("class", "end mid"),
+                        ("x", Num.F(ox + labelW)), ("y", Num.F(y + barRow / 2)));
+
+                    w.Empty("rect", ("class", "rb"), ("x", Num.F(barX)), ("y", Num.F(y + 4)),
+                        ("width", Num.F(length)),
+                        ("height", Num.F(barRow - 8)), ("rx", "2"));
+
+                    w.Element("text", NumberFormat.Value(item.Value), ("class", "tk mid"),
+                        ("x", Num.F(barX + length + 6)), ("y", Num.F(y + barRow / 2)));
+
+                    scene.EndMark(key, barX + length, y + barRow / 2, rows2, true);
+                }
+
+                if (!scene.Interactive)
+                {
+                    return scene.End();
+                }
+
+                scene.Rules(DiagramRules.RowLink(scene.K));
+                scene.Rules(DiagramRules.RowTransition(scene.K));
 
                 return scene.End();
             });
@@ -189,13 +193,13 @@ namespace Jube.Charting.Diagrams
                 throw new ChartSpecificationException("A forest diagram needs at least one tree.");
             }
 
-            if (s.MaxTrees < 1 || s.MaxTrees > DiagramLimits.MaxForestTrees)
+            if (s.MaxTrees is < 1 or > DiagramLimits.MaxForestTrees)
             {
                 throw new ChartSpecificationException(
                     "MaxTrees must be between 1 and " + DiagramLimits.MaxForestTrees + ".");
             }
 
-            if (s.TreeDepth < 1 || s.TreeDepth > 6)
+            if (s.TreeDepth is < 1 or > 6)
             {
                 throw new ChartSpecificationException("Forest TreeDepth must be between 1 and 6.");
             }

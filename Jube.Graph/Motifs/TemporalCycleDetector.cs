@@ -111,7 +111,7 @@ namespace Jube.Graph.Motifs
             var roundTrip = leaving > 0 ? returning / leaving : 0d;
 
             return new PatternInstance(PatternKind.TemporalCycle, start, members, TimeWindow.Of(path), path.Count,
-                new SortedDictionary<string, double>
+                new SortedDictionary<string, double>(StringComparer.Ordinal)
                 {
                     ["MaxLength"] = p.MaxLength,
                     ["WindowSeconds"] = p.Window.TotalSeconds,

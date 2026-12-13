@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -70,7 +71,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsRandomForestRegressorTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var outcome = await executor.ExecuteAsync(run, arguments, default);
+            var outcome = await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             outcome.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, outcome.Error);
             outcome.Version.Should().NotBeNull();

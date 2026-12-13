@@ -33,15 +33,15 @@ using log4net.Repository.Hierarchy;
 
 namespace Jube.DynamicEnvironment
 {
-    public class DynamicEnvironment
+    public partial class DynamicEnvironment
     {
         private static readonly Lazy<Dictionary<string, string>> defaults = new(BuildDefaults);
 
         private static readonly Lazy<HashSet<string>> registeredKeys =
             new(() => new HashSet<string>(defaults.Value.Keys, StringComparer.Ordinal));
 
-        private static readonly Regex respOrchestratorClusterNamePattern =
-            new(@"^[A-Za-z0-9_-]{1,64}\z", RegexOptions.Compiled);
+        [GeneratedRegex(@"^[A-Za-z0-9_-]{1,64}\z")]
+        private static partial Regex RespOrchestratorClusterNamePattern();
 
         private static readonly string[] respOrchestratorPositiveKeys =
         [
@@ -2914,7 +2914,7 @@ namespace Jube.DynamicEnvironment
 
             var clusterName = settings["RespOrchestratorClusterName"] ?? string.Empty;
 
-            if (!respOrchestratorClusterNamePattern.IsMatch(clusterName))
+            if (!RespOrchestratorClusterNamePattern().IsMatch(clusterName))
             {
                 throw new Exception(
                     $"RespOrchestratorClusterName is '{clusterName}' in Environment Variables but must be 1 to 64 letters, digits, underscores or hyphens.");

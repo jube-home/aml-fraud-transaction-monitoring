@@ -46,10 +46,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
     public class FeatureEngineeringTools
     {
         private static readonly string[] datePartNames =
-        {
+        [
             "year", "quarter", "month", "day", "dayOfWeek", "dayOfYear", "isoWeek", "hour", "minute", "second",
             "secondsOfDay", "isWeekend", "isMonthStart", "isMonthEnd"
-        };
+        ];
 
         [AdvancedAnalyticsTool("GeneratePolynomialFeatures")]
         [Description(
@@ -76,7 +76,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var columns = DataPreparationGuard.Table(data, nameof(data));
             var names = DataPreparationGuard.Names(columnNames, columns, nameof(columnNames));
 
-            if (degree < 1 || degree > 5)
+            if (degree is < 1 or > 5)
             {
                 throw new ArgumentException("degree must be between 1 and 5.", nameof(degree));
             }
@@ -85,7 +85,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             for (var d = 1; d <= degree; d++)
             {
-                Combinations(columns, d, interactionOnly, 0, new List<int>(), terms);
+                Combinations(columns, d, interactionOnly, 0, [], terms);
             }
 
             if (terms.Count + (includeBias ? 1 : 0) > maximumColumns)
@@ -113,17 +113,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     return 1;
                 }
 
-                double product = 1;
-
-                foreach (var column in terms[c - offset])
-                {
-                    product *= DataPreparationGuard.IsMissing(data[i][column]) ? double.NaN : data[i][column];
-                }
-
-                return product;
+                return terms[c - offset].Aggregate(1d,
+                    (product, column) =>
+                        product * (DataPreparationGuard.IsMissing(data[i][column]) ? double.NaN : data[i][column]));
             });
 
-            return new FeatureTableResult(outputNames.ToArray(), table);
+            return new FeatureTableResult([.. outputNames], table);
         }
 
         [AdvancedAnalyticsTool("GenerateColumnPairFeatures")]
@@ -208,7 +203,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             });
 
             return new PairFeatureResult(
-                firstColumns.Select((f, c) => f + symbol + secondColumns[c]).ToArray(), table, undefined);
+                [.. firstColumns.Select((f, c) => f + symbol + secondColumns[c])], table, undefined);
         }
 
         [AdvancedAnalyticsTool("GenerateLagFeatures")]
@@ -257,7 +252,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 if (!members.TryGetValue(key, out var list))
                 {
-                    list = new List<int>();
+                    list = [];
                     members[key] = list;
                 }
 
@@ -265,8 +260,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 list.Add(i);
             }
 
-            var names = new List<string>();
-            names.AddRange(lags.Select(l => "lag_" + l));
+            List<string> names = [.. lags.Select(l => "lag_" + l)];
 
             if (includeDifferences)
             {
@@ -275,8 +269,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             if (rollingWindow > 0)
             {
-                names.AddRange(
-                    new[] { "rollMean_", "rollStd_", "rollMin_", "rollMax_" }.Select(n => n + rollingWindow));
+                string[] prefixes = ["rollMean_", "rollStd_", "rollMin_", "rollMax_"];
+                names.AddRange(prefixes.Select(n => n + rollingWindow));
             }
 
             var table = new double[values.Length][];
@@ -285,19 +279,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 var list = members[groups[i] ?? string.Empty];
                 var p = positions[i];
-                var row = new List<double>();
-
-                foreach (var lag in lags)
-                {
-                    row.Add(p >= lag ? values[list[p - lag]] : double.NaN);
-                }
+                List<double> row = [.. lags.Select(lag => p >= lag ? values[list[p - lag]] : double.NaN)];
 
                 if (includeDifferences)
                 {
-                    foreach (var lag in lags)
-                    {
-                        row.Add(p >= lag ? values[i] - values[list[p - lag]] : double.NaN);
-                    }
+                    row.AddRange(lags.Select(lag => p >= lag ? values[i] - values[list[p - lag]] : double.NaN));
                 }
 
                 if (rollingWindow > 0)
@@ -307,7 +293,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                     if (window.Length == 0)
                     {
-                        row.AddRange(new[] { double.NaN, double.NaN, double.NaN, double.NaN });
+                        row.AddRange([double.NaN, double.NaN, double.NaN, double.NaN]);
                     }
                     else
                     {
@@ -323,10 +309,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     }
                 }
 
-                table[i] = row.ToArray();
+                table[i] = [.. row];
             }
 
-            return new FeatureTableResult(names.ToArray(), table);
+            return new FeatureTableResult([.. names], table);
         }
 
         [AdvancedAnalyticsTool("ExtractDateTimeParts")]
@@ -377,7 +363,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 var seconds = unit == EpochUnit.Seconds ? e : e / 1000;
 
-                if (seconds < -62135596800 || seconds > 253402300799)
+                if (seconds is < -62135596800 or > 253402300799)
                 {
                     return null;
                 }
@@ -416,10 +402,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 _ => 86400d
             };
 
-            return fromIsoDateTimes.Select((f, i) =>
-                TryParse(f, out var start) && TryParse(toIsoDateTimes[i], out var end)
-                    ? (end - start).TotalSeconds / divisor
-                    : double.NaN).ToArray();
+            return
+            [
+                .. fromIsoDateTimes.Select((f, i) =>
+                    TryParse(f, out var start) && TryParse(toIsoDateTimes[i], out var end)
+                        ? (end - start).TotalSeconds / divisor
+                        : double.NaN)
+            ];
         }
 
         [AdvancedAnalyticsTool("EncodeCyclicalFeature")]
@@ -441,11 +430,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     nameof(period));
             }
 
-            var table = values.Select(v => DataPreparationGuard.IsMissing(v)
-                ? new[] { double.NaN, double.NaN }
-                : new[] { Math.Sin(2 * Math.PI * v / period), Math.Cos(2 * Math.PI * v / period) }).ToArray();
+            var table = values.Select(double[] (v) => DataPreparationGuard.IsMissing(v)
+                ? [double.NaN, double.NaN]
+                : [Math.Sin(2 * Math.PI * v / period), Math.Cos(2 * Math.PI * v / period)]).ToArray();
 
-            return new FeatureTableResult(new[] { "sin", "cos" }, table);
+            return new FeatureTableResult(["sin", "cos"], table);
         }
 
         [AdvancedAnalyticsTool("SelectTableColumns")]
@@ -471,7 +460,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         {
             if (current.Count == size)
             {
-                output.Add(current.ToArray());
+                output.Add([.. current]);
 
                 return;
             }
@@ -493,20 +482,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 return false;
             }
 
-            if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
+            if (!DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed))
             {
-                moment = parsed.UtcDateTime;
-
-                return true;
+                return false;
             }
 
-            return false;
+            moment = parsed.UtcDateTime;
+
+            return true;
         }
 
         private static DatePartsResult BuildParts(DateTime?[] moments, int utcOffsetMinutes, string[]? parts)
         {
-            if (utcOffsetMinutes < -840 || utcOffsetMinutes > 840)
+            if (utcOffsetMinutes is < -840 or > 840)
             {
                 throw new ArgumentException("utcOffsetMinutes must be between -840 and 840.",
                     nameof(utcOffsetMinutes));
@@ -524,11 +513,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 }
             }
 
-            var table = moments.Select(m =>
+            var table = moments.Select(double[] (m) =>
             {
                 if (!m.HasValue)
                 {
-                    return selected.Select(_ => double.NaN).ToArray();
+                    return [.. selected.Select(_ => double.NaN)];
                 }
 
                 var t = m.Value.AddMinutes(utcOffsetMinutes);
@@ -536,26 +525,29 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 var daysInMonth = DateTime.DaysInMonth(t.Year, t.Month);
                 var quarter = (t.Month - 1) / 3 + 1;
 
-                return selected.Select(p => p switch
-                {
-                    "year" => t.Year,
-                    "quarter" => quarter,
-                    "month" => t.Month,
-                    "day" => t.Day,
-                    "dayOfWeek" => dayOfWeek,
-                    "dayOfYear" => t.DayOfYear,
-                    "isoWeek" => ISOWeek.GetWeekOfYear(t),
-                    "hour" => t.Hour,
-                    "minute" => t.Minute,
-                    "second" => t.Second,
-                    "secondsOfDay" => t.TimeOfDay.TotalSeconds,
-                    "isWeekend" => dayOfWeek >= 6 ? 1 : 0,
-                    "isMonthStart" => t.Day == 1 ? 1 : 0,
-                    _ => t.Day == daysInMonth ? 1 : 0
-                }).ToArray();
+                return
+                [
+                    .. selected.Select(p => p switch
+                    {
+                        "year" => t.Year,
+                        "quarter" => quarter,
+                        "month" => t.Month,
+                        "day" => t.Day,
+                        "dayOfWeek" => dayOfWeek,
+                        "dayOfYear" => t.DayOfYear,
+                        "isoWeek" => ISOWeek.GetWeekOfYear(t),
+                        "hour" => t.Hour,
+                        "minute" => t.Minute,
+                        "second" => t.Second,
+                        "secondsOfDay" => t.TimeOfDay.TotalSeconds,
+                        "isWeekend" => dayOfWeek >= 6 ? 1 : 0,
+                        "isMonthStart" => t.Day == 1 ? 1 : 0,
+                        _ => t.Day == daysInMonth ? 1 : 0
+                    })
+                ];
             }).ToArray();
 
-            return new DatePartsResult(selected.ToArray(), table, moments.Count(m => !m.HasValue));
+            return new DatePartsResult([.. selected], table, moments.Count(m => !m.HasValue));
         }
     }
 

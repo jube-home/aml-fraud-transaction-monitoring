@@ -79,9 +79,9 @@ namespace Accord.Statistics
         public static long HistogramSum(this int[] values)
         {
             long sum = 0;
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                sum += values[i];
+                sum += value;
             }
 
             return sum;
@@ -194,10 +194,10 @@ namespace Accord.Statistics
             var total = 0;
 
             // for all values
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
                 // accumulate total
-                total += values[i];
+                total += value;
             }
 
             var halfTotal = total / 2;
@@ -243,10 +243,10 @@ namespace Accord.Statistics
             var total = 0;
 
             // for all values
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
                 // accumulate total
-                total += values[i];
+                total += value;
             }
 
             int min, max, hits;
@@ -294,18 +294,18 @@ namespace Accord.Statistics
             double entropy = 0;
 
             // calculate total amount of hits
-            for (var i = 0; i < values.Length; i++)
+            foreach (var value in values)
             {
-                total += values[i];
+                total += value;
             }
 
             if (total != 0)
             {
                 // for all values
-                for (var i = 0; i < values.Length; i++)
+                foreach (var value in values)
                 {
                     // get item's probability
-                    var p = (double)values[i] / total;
+                    var p = (double)value / total;
                     // calculate entropy
                     if (p != 0)
                     {

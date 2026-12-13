@@ -27,7 +27,6 @@ namespace Jube.TaskCancellation
         ILog? log = null,
         IBackgroundJobRegistry? backgroundJobs = null) : ITaskCoordinator
     {
-
         private readonly CancellationTokenSource stopping = new();
 
         private readonly ConcurrentBag<NamedTask> tasks =
@@ -48,8 +47,7 @@ namespace Jube.TaskCancellation
         {
             var effectiveToken = token ?? cancellationProvider.Token;
 
-            var registry = BackgroundJobs;
-            var job = registry.Register(name);
+            var job = BackgroundJobs.Register(name);
             job.Started();
 
             var task = Task.Run(async () =>

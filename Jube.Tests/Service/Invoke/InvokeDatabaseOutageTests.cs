@@ -251,7 +251,7 @@ namespace Jube.Test.Service.Invoke
             try
             {
                 var result = await Service(userName).ExhaustiveSearchInstanceAsync(instance.Guid.ToString(),
-                    _ => Task.FromResult(new MemoryStream("not json"u8.ToArray())));
+                    _ => Task.FromResult(new MemoryStream([.. "not json"u8])));
 
                 return result.IsForbid ? 403 : result.StatusCode;
             }

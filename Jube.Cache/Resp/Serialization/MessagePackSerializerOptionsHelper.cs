@@ -19,12 +19,12 @@ namespace Jube.Cache.Resp.Serialization
 
     public static class MessagePackSerializerOptionsHelper
     {
-        private static readonly MessagePackSerializerOptions ContractlessStandardResolverWithCompression;
-        private static readonly MessagePackSerializerOptions ContractlessStandardResolverWithoutCompression;
-        private static readonly MessagePackSerializerOptions StandardWithCompression;
-        private static readonly MessagePackSerializerOptions StandardWithoutCompression;
-        private static readonly MessagePackSerializerOptions EnvelopeWithCompression;
-        private static readonly MessagePackSerializerOptions EnvelopeWithoutCompression;
+        private static readonly MessagePackSerializerOptions contractlessStandardResolverWithCompression;
+        private static readonly MessagePackSerializerOptions contractlessStandardResolverWithoutCompression;
+        private static readonly MessagePackSerializerOptions standardWithCompression;
+        private static readonly MessagePackSerializerOptions standardWithoutCompression;
+        private static readonly MessagePackSerializerOptions envelopeWithCompression;
+        private static readonly MessagePackSerializerOptions envelopeWithoutCompression;
 
         static MessagePackSerializerOptionsHelper()
         {
@@ -34,11 +34,11 @@ namespace Jube.Cache.Resp.Serialization
                 NativeDateTimeResolver.Instance,
                 ContractlessStandardResolver.Instance);
 
-            ContractlessStandardResolverWithCompression = ContractlessStandardResolver.Options
+            contractlessStandardResolverWithCompression = ContractlessStandardResolver.Options
                 .WithCompression(MessagePackCompression.Lz4BlockArray)
                 .WithResolver(contractlessResolver);
 
-            ContractlessStandardResolverWithoutCompression = ContractlessStandardResolver.Options
+            contractlessStandardResolverWithoutCompression = ContractlessStandardResolver.Options
                 .WithResolver(contractlessResolver);
 
             var standardResolver = CompositeResolver.Create(
@@ -47,34 +47,38 @@ namespace Jube.Cache.Resp.Serialization
                 NativeDateTimeResolver.Instance,
                 StandardResolver.Instance);
 
-            StandardWithCompression = StandardResolver.Options
+            standardWithCompression = StandardResolver.Options
                 .WithCompression(MessagePackCompression.Lz4BlockArray)
                 .WithResolver(standardResolver);
 
-            StandardWithoutCompression = StandardResolver.Options
+            standardWithoutCompression = StandardResolver.Options
                 .WithResolver(standardResolver);
 
-            EnvelopeWithCompression = StandardResolver.Options
+            envelopeWithCompression = StandardResolver.Options
                 .WithCompression(MessagePackCompression.Lz4BlockArray)
                 .WithResolver(EnvelopeDictionaryNoBoxingResolver.Instance);
 
-            EnvelopeWithoutCompression = StandardResolver.Options
+            envelopeWithoutCompression = StandardResolver.Options
                 .WithResolver(EnvelopeDictionaryNoBoxingResolver.Instance);
         }
 
-        public static MessagePackSerializerOptions EnveloperMessagePackSerializerWithCompressionOptions(bool compression)
+        public static MessagePackSerializerOptions EnveloperMessagePackSerializerWithCompressionOptions(
+            bool compression)
         {
-            return compression ? EnvelopeWithCompression : EnvelopeWithoutCompression;
+            return compression ? envelopeWithCompression : envelopeWithoutCompression;
         }
 
-        public static MessagePackSerializerOptions ContractlessStandardResolverWithCompressionMessagePackSerializerOptions(bool compression)
+        public static MessagePackSerializerOptions
+            ContractlessStandardResolverWithCompressionMessagePackSerializerOptions(bool compression)
         {
-            return compression ? ContractlessStandardResolverWithCompression : ContractlessStandardResolverWithoutCompression;
+            return compression
+                ? contractlessStandardResolverWithCompression
+                : contractlessStandardResolverWithoutCompression;
         }
 
         public static MessagePackSerializerOptions StandardMessagePackSerializerWithCompressionOptions(bool compression)
         {
-            return compression ? StandardWithCompression : StandardWithoutCompression;
+            return compression ? standardWithCompression : standardWithoutCompression;
         }
     }
 }

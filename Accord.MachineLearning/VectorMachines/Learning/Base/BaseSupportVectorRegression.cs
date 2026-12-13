@@ -117,7 +117,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value");
+                    throw new ArgumentOutOfRangeException(nameof(value));
                 }
 
                 complexity = value;
@@ -248,10 +248,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     }
                 }
 
-                if (Model == null)
-                {
-                    Model = Create(SupportVectorLearningHelper.GetNumberOfInputs(kernel, x), kernel);
-                }
+                Model ??= Create(SupportVectorLearningHelper.GetNumberOfInputs(kernel, x), kernel);
 
                 Model.Kernel = kernel;
                 return Model;

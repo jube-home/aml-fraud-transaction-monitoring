@@ -45,6 +45,7 @@ namespace Jube.Service.Query.CaseChecklist
                     continue;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (row.State)
                 {
                     case CaseChecklistItemState.Shown when definition.Show == ChecklistShowOutcome.NotShown:
@@ -58,16 +59,12 @@ namespace Jube.Service.Query.CaseChecklist
                 }
             }
 
-            foreach (var row in existing)
-            {
-                if (row.StatusGuid == currentStatusGuid
-                    && row.State == CaseChecklistItemState.Shown
-                    && !defined.Contains(row.ItemGuid))
-                {
-                    operations.Add(new ChecklistPlanOperation(ChecklistPlanOperationKind.Hide, row.ItemGuid,
-                        row.Id, null, row.ItemName, null, null));
-                }
-            }
+            operations.AddRange(existing
+                .Where(row => row.StatusGuid == currentStatusGuid
+                              && row.State == CaseChecklistItemState.Shown
+                              && !defined.Contains(row.ItemGuid))
+                .Select(row => new ChecklistPlanOperation(ChecklistPlanOperationKind.Hide, row.ItemGuid,
+                    row.Id, null, row.ItemName, null, null)));
 
             return operations;
         }

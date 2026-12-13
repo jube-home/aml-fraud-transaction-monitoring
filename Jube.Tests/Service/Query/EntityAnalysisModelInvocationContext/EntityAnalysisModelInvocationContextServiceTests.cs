@@ -334,10 +334,10 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
         public void TheCatalogueListsTheFourContextOperations()
         {
             ServiceToolCatalogue.All.Where(t => t.Name.StartsWith("EntityAnalysisModelInvocationContext"))
-                .Select(t => t.Name).Should().BeEquivalentTo([
+                .Select(t => t.Name).Should().BeEquivalentTo(
                     "EntityAnalysisModelInvocationContextBlank", "EntityAnalysisModelInvocationContextFromRequestJson",
                     "EntityAnalysisModelInvocationContextFromArchive", "EntityAnalysisModelInvocationContextOverlay"
-                ]);
+                );
         }
     }
 }

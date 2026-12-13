@@ -49,8 +49,8 @@ namespace Accord.Math
         public static bool IsMetric(Func<double[], double[], double> value)
         {
             // Direct test
-            var z = value(new[] { 1.0 }, new[] { 1.0 });
-            if (z > 2 || z < 0)
+            var z = value([1.0], [1.0]);
+            if (z is > 2 or < 0)
             {
                 return false;
             }
@@ -86,13 +86,13 @@ namespace Accord.Math
         public static bool IsMetric(Func<int[], int[], double> value)
         {
             // Direct test
-            var z = value(new[] { 1 }, new[] { 1 });
-            if (z > 2 || z < 0)
+            var z = value([1], [1]);
+            if (z is > 2 or < 0)
             {
                 return false;
             }
 
-            var size = 3;
+            const int size = 3;
             var zero = new int[size];
 
             foreach (var a in Combinatorics.Sequences(3, size, true))

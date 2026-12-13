@@ -20,12 +20,9 @@ namespace Jube.Analytics
             ArgumentNullException.ThrowIfNull(values);
             var finite = Numerics.Finite(values);
 
-            if (finite.Length == 0)
-            {
-                throw new ArgumentException("There are no finite values to fit on.");
-            }
-
-            return finite;
+            return finite.Length == 0
+                ? throw new ArgumentException("There are no finite values to fit on.")
+                : finite;
         }
     }
 }

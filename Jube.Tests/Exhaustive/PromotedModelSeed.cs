@@ -37,7 +37,7 @@ namespace Jube.Test.Exhaustive
             this.db = db;
         }
 
-        internal Guid InstanceGuid { get; private set; }
+        internal Guid InstanceGuid { get; init; }
 
         internal static async Task<PromotedModelSeed> InsertAsync(DbContext db, ModelScaffold scaffold,
             byte active = 1)

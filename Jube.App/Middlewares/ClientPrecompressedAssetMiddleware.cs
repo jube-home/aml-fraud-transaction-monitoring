@@ -119,6 +119,7 @@ namespace Jube.App.Middlewares
                     continue;
                 }
 
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (quality > best.Quality || quality == best.Quality && rank > best.Rank)
                 {
                     best = (rank == 2 ? ClientAssetCompressor.Brotli : ClientAssetCompressor.Gzip, quality, rank);

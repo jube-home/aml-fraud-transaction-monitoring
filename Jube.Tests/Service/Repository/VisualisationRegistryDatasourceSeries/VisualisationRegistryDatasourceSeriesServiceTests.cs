@@ -172,7 +172,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
             var series = await service.GetByVisualisationRegistryDatasourceIdAsync(datasourceId);
 
             series.Should().HaveCount(2);
-            series.Select(s => s.Name).Should().BeEquivalentTo(["Frequency", "ActivationRuleName"]);
+            series.Select(s => s.Name).Should().BeEquivalentTo("Frequency", "ActivationRuleName");
             series.Single(s => s.Name == "Frequency").DataTypeId.Should().Be(2);
         }
 
@@ -284,9 +284,9 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasourceSeries
             var names = tools.Where(t => t.Name.StartsWith("VisualisationRegistryDatasourceSeries"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "VisualisationRegistryDatasourceSeriesListByVisualisationRegistryDatasourceId"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

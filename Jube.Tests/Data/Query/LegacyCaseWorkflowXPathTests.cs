@@ -16,6 +16,7 @@ using Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery.Models;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.LegacyExtraction
 {
     [Trait("Category", "Unit")]

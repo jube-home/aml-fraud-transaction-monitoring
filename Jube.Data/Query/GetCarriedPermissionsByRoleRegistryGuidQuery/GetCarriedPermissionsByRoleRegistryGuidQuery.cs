@@ -38,7 +38,7 @@ namespace Jube.Data.Query.GetCarriedPermissionsByRoleRegistryGuidQuery
                 var all = await dbContext.PermissionSpecification.Select(s => s.Id).ToListAsync(token)
                     .ConfigureAwait(false);
 
-                return all.ToHashSet();
+                return [.. all];
             }
 
             var carried = await (from rrp in dbContext.RoleRegistryPermission
@@ -52,7 +52,7 @@ namespace Jube.Data.Query.GetCarriedPermissionsByRoleRegistryGuidQuery
                     select rrp.PermissionSpecificationId.Value)
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return carried.ToHashSet();
+            return [.. carried];
         }
     }
 }

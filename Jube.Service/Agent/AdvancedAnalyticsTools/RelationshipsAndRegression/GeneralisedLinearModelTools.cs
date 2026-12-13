@@ -99,17 +99,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
             bool includeFittedAndResiduals = false,
             [Description(RegressionText.Drop)] bool dropIncompleteRows = false)
         {
-            double[]? offset = null;
-
-            if (exposure != null)
+            if (exposure != null && exposure.Any(e => !double.IsNaN(e) && !(e > 0)))
             {
-                if (exposure.Any(e => !double.IsNaN(e) && !(e > 0)))
-                {
-                    throw new ArgumentException("Every exposure must be greater than 0.", nameof(exposure));
-                }
-
-                offset = exposure.Select(e => Math.Log(e)).ToArray();
+                throw new ArgumentException("Every exposure must be greater than 0.", nameof(exposure));
             }
+
+            double[]? offset = exposure == null ? null : [.. exposure.Select(e => Math.Log(e))];
 
             return FitCore(inputs, counts, GlmFamily.Poisson, GlmLink.Log, variableNames, null, offset,
                 estimateDispersion, confidenceLevel, 100, includeFittedAndResiduals, dropIncompleteRows, "counts",
@@ -258,16 +253,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             for (var i = 0; i < rows.Length; i++)
             {
-                var z = new[] { 1d }.Concat(newInputs[i]).ToArray();
+                double[] z = [1d, .. newInputs[i]];
                 var eta = z.Zip(solution.Beta, (a, b) => a * b).Sum() + (newOffset?[i] ?? 0);
                 var q = 0d;
 
                 for (var a = 0; a < z.Length; a++)
                 {
-                    for (var b = 0; b < z.Length; b++)
-                    {
-                        q += z[a] * solution.Covariance[a][b] * z[b];
-                    }
+                    q = Enumerable.Range(0, z.Length)
+                        .Aggregate(q, (current, b) => current + z[a] * solution.Covariance[a][b] * z[b]);
                 }
 
                 var se = Math.Sqrt(Math.Max(0, q));
@@ -313,7 +306,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireArray(values, nameof(values), 1);
 
-            if (!Enum.IsDefined(typeof(GlmLink), link))
+            if (!Enum.IsDefined(link))
             {
                 throw new ArgumentException(
                     "Unknown link. Use Identity, Log, Logit, Probit, ComplementaryLogLog, Cauchit or Inverse.",
@@ -335,7 +328,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
                         GlmLink.Identity => !double.IsNaN(v) && !double.IsInfinity(v),
                         GlmLink.Log => v > 0 && !double.IsInfinity(v),
                         GlmLink.Inverse => v != 0 && !double.IsNaN(v) && !double.IsInfinity(v),
-                        _ => v > 0 && v < 1
+                        _ => v is > 0 and < 1
                     };
 
                 var value = domainOk ? inverse ? function.Inverse(v) : function.Link(v) : double.NaN;
@@ -372,7 +365,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
 
             var rowIndexed = outputs == null
                 ? outputs
-                : outputs.Select((v, i) => offset != null && double.IsNaN(offset[i]) ? double.NaN : v).ToArray();
+                : [.. outputs.Select((v, i) => offset != null && double.IsNaN(offset[i]) ? double.NaN : v)];
 
             var data = RegressionInput.Prepare(inputs, rowIndexed, names, weights, drop, 4, nameof(inputs),
                 outputsName);
@@ -394,12 +387,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression
         {
             RegressionInput.RequireLevel(level, "confidenceLevel");
 
-            if (maximumIterations < 5 || maximumIterations > 1000)
+            if (maximumIterations is < 5 or > 1000)
             {
                 throw new ArgumentException("maximumIterations must be between 5 and 1000.", nameof(maximumIterations));
             }
 
-            if (!Enum.IsDefined(typeof(GlmLink), link))
+            if (!Enum.IsDefined(link))
             {
                 throw new ArgumentException(
                     "Unknown link. Use Identity, Log, Logit, Probit, ComplementaryLogLog, Cauchit or Inverse.",

@@ -29,7 +29,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public double[][] Probabilities(double[][] rows)
         {
-            return rows.Select(r => MulticlassMath.Normalise(model.Probabilities(r))).ToArray();
+            return [.. rows.Select(r => MulticlassMath.Normalise(model.Probabilities(r)))];
         }
 
         public ModelDescription Describe(string[] names)
@@ -54,7 +54,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 ],
                 [],
                 null,
-                ModelText.Rank(names, total > 0 ? strength.Select(s => s / total).ToArray() : strength));
+                ModelText.Rank(names, total > 0 ? [.. strength.Select(s => s / total)] : strength));
         }
 
         public static MultinomialLogisticModel Fit(double[][] x, int[] y, int classes, CancellationToken token)

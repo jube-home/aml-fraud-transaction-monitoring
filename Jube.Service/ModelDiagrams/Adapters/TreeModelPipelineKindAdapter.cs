@@ -126,7 +126,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                           throw ModelJson.Inconsistent("the payload has no " + weightsKey);
             }
 
-            return reader.Forest(trees.Select(read).ToArray(), weights, options, title, description(payload),
+            return reader.Forest([.. trees.Select(read)], weights, options, title, description(payload),
                 valueName, weightsKey is null ? "Share of splits" : "Alpha-weighted share of splits");
         }
 

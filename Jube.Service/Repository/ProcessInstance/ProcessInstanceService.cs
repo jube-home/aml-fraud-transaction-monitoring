@@ -39,7 +39,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Service.Repository.ProcessInstance
 {
-    public sealed class ProcessInstanceService
+    public sealed partial class ProcessInstanceService
     {
         public const int StartPermission = 82;
         public const int MaximumVariableValueCharacters = ProcessVariable.MaxTextCharacters;
@@ -59,7 +59,6 @@ namespace Jube.Service.Repository.ProcessInstance
 
         private static readonly int[] startPermissions = [StartPermission];
         private static readonly int[] incidentPermissions = [AdministerIncidentsPermission];
-        private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -142,12 +141,14 @@ namespace Jube.Service.Repository.ProcessInstance
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessInstanceService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessInstanceService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, auditLog,
                 serviceChangeBus, engine, tenantMapper, dynamicEnvironment, stringLocalizerFactory,
                 strings);
         }
 
-        [Description("Starts one instance of an approved BPMN process on the process engine, for the caller. The caller must hold every permission the process requires. A business key says what the instance is about, such as a case id, and a request id makes repeating the call start nothing new. Variables are text, at most 40.")]
+        [Description(
+            "Starts one instance of an approved BPMN process on the process engine, for the caller. The caller must hold every permission the process requires. A business key says what the instance is about, such as a case id, and a request id makes repeating the call start nothing new. Variables are text, at most 40.")]
         [ServiceOperation("ProcessInstanceStart", OperationKind.Write)]
         public Task<ProcessStartResultDto> StartAsync(ProcessStartRequestDto request, CancellationToken token = default)
         {
@@ -180,7 +181,8 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 if (businessKey.Length > ProcessEventCatalogue.MaximumBusinessKeyCharacters)
                 {
-                    throw Invalid("BusinessKey", ProcessInstanceResources.BusinessKeyMaxLength, "BusinessKeyMaximumLength", ProcessEventCatalogue.MaximumBusinessKeyCharacters);
+                    throw Invalid("BusinessKey", ProcessInstanceResources.BusinessKeyMaxLength,
+                        "BusinessKeyMaximumLength", ProcessEventCatalogue.MaximumBusinessKeyCharacters);
                 }
 
                 var variables = ValidateVariables(request.Variables ?? [],
@@ -206,10 +208,10 @@ namespace Jube.Service.Repository.ProcessInstance
                 var started = await new ProcessStarter(dbContext, tenantRegistryId, engine, tenantMapper,
                         ProcessChangeAnnouncer.For(serviceChangeBus))
                     .StartAsync(new StartProcessCommand(
-                        definitionKey, businessKey, dedupKey,
-                        variables, userName, permissionValidation.HoldsAll,
-                        StartedVia: AgentInvocationScope.Active ? AskJoobyStartedVia : startedVia ?? ApiStartedVia),
-                    token).ConfigureAwait(false);
+                            definitionKey, businessKey, dedupKey,
+                            variables, userName, permissionValidation.HoldsAll,
+                            StartedVia: AgentInvocationScope.Active ? AskJoobyStartedVia : startedVia ?? ApiStartedVia),
+                        token).ConfigureAwait(false);
 
                 op.Entity((int)Math.Min(started.InstanceId, int.MaxValue));
 
@@ -228,7 +230,8 @@ namespace Jube.Service.Repository.ProcessInstance
             });
         }
 
-        [Description("Lists the process instances Jube started that the caller is permitted to see, newest first, optionally for one business key (for example a case id) or one process, with the engine's state for each. A state of UNKNOWN means the engine could not be asked. Read-only.")]
+        [Description(
+            "Lists the process instances Jube started that the caller is permitted to see, newest first, optionally for one business key (for example a case id) or one process, with the engine's state for each. A state of UNKNOWN means the engine could not be asked. Read-only.")]
         [ServiceOperation("ProcessInstanceList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessInstanceDto>> ListAsync(
             string? businessKey, string? definitionKey, CancellationToken token = default)
@@ -265,7 +268,8 @@ namespace Jube.Service.Repository.ProcessInstance
                 op.Rows(shown.Count);
 
                 var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .GetNamesByDefinitionKeysAsync([.. shown.Select(r => r.DefinitionKey)], token).ConfigureAwait(false);
+                    .GetNamesByDefinitionKeysAsync([.. shown.Select(r => r.DefinitionKey)], token)
+                    .ConfigureAwait(false);
 
                 return shown.Select(r =>
                 {
@@ -295,7 +299,8 @@ namespace Jube.Service.Repository.ProcessInstance
                      "caller may start are visible. Read-only.")]
         [ServiceOperation("ProcessInstanceGet", OperationKind.Read, Idempotent = true)]
         public Task<ProcessInstanceDetailDto> GetAsync(
-            [Description("The Jube process instance id, from ProcessInstanceList.")] long instanceId,
+            [Description("The Jube process instance id, from ProcessInstanceList.")]
+            long instanceId,
             CancellationToken token = default)
         {
             return RunAsync("Get", startPermissions, async op =>
@@ -313,7 +318,7 @@ namespace Jube.Service.Repository.ProcessInstance
                         CreatedDate = row.CreatedDate,
                         StartedVia = row.StartedVia,
                         DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                            .GetNamesByDefinitionKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
+                                .GetNamesByDefinitionKeysAsync([row.DefinitionKey], token).ConfigureAwait(false))
                             .GetValueOrDefault(row.DefinitionKey)
                     },
                     DiagramXml = version.Content,
@@ -323,22 +328,26 @@ namespace Jube.Service.Repository.ProcessInstance
                 var steps = row.EngineInstanceId is null
                     ? []
                     : await new ProcessStepLedgerRepository(dbContext, tenantRegistryId)
-                        .GetByProcessInstanceIdOrderByIdDescAsync(row.EngineInstanceId, 200, token).ConfigureAwait(false);
+                        .GetByProcessInstanceIdOrderByIdDescAsync(row.EngineInstanceId, 200, token)
+                        .ConfigureAwait(false);
 
-                detail.Steps = [.. steps.OrderBy(s => s.Id).Select(s => new ProcessStepDto
-                {
-                    Topic = s.Topic,
-                    ActivityId = s.ActivityId,
-                    Status = s.StatusId,
-                    Attempts = s.Attempts,
-                    ErrorCode = s.ErrorCode,
-                    StartedDate = s.StartedDate,
-                    FinishedDate = s.FinishedDate,
-                    AcknowledgedDate = s.AcknowledgedDate,
-                    CorrelationId = s.Topic.StartsWith(ProcessTopicCatalogue.AgentPrefix, StringComparison.Ordinal)
-                        ? $"process:{s.ProcessInstanceId}:{s.ExternalTaskId}"
-                        : null
-                })];
+                detail.Steps =
+                [
+                    .. steps.OrderBy(s => s.Id).Select(s => new ProcessStepDto
+                    {
+                        Topic = s.Topic,
+                        ActivityId = s.ActivityId,
+                        Status = s.StatusId,
+                        Attempts = s.Attempts,
+                        ErrorCode = s.ErrorCode,
+                        StartedDate = s.StartedDate,
+                        FinishedDate = s.FinishedDate,
+                        AcknowledgedDate = s.AcknowledgedDate,
+                        CorrelationId = s.Topic.StartsWith(ProcessTopicCatalogue.AgentPrefix, StringComparison.Ordinal)
+                            ? $"process:{s.ProcessInstanceId}:{s.ExternalTaskId}"
+                            : null
+                    })
+                ];
 
                 if (row.EngineInstanceId is null)
                 {
@@ -357,32 +366,40 @@ namespace Jube.Service.Repository.ProcessInstance
                     detail.Instance.State = summary?.State ?? "UNKNOWN";
                     detail.Instance.EndTime = summary?.EndTime;
 
-                    detail.Activities = [.. (await engine.GetActivityHistoryAsync(row.EngineInstanceId, token)
-                        .ConfigureAwait(false)).Select(a => new ProcessActivityDto
-                    {
-                        ActivityId = a.ActivityId,
-                        Name = a.ActivityName,
-                        Type = a.ActivityType,
-                        Cancelled = a.Cancelled,
-                        StartTime = a.StartTime,
-                        EndTime = a.EndTime
-                    })];
+                    detail.Activities =
+                    [
+                        .. (await engine.GetActivityHistoryAsync(row.EngineInstanceId, token)
+                            .ConfigureAwait(false)).Select(a => new ProcessActivityDto
+                        {
+                            ActivityId = a.ActivityId,
+                            Name = a.ActivityName,
+                            Type = a.ActivityType,
+                            Cancelled = a.Cancelled,
+                            StartTime = a.StartTime,
+                            EndTime = a.EndTime
+                        })
+                    ];
 
                     var mayRetry = permissionValidation.Holds(AdministerIncidentsPermission);
 
-                    detail.Incidents = [.. (await engine.GetIncidentsAsync(row.EngineInstanceId, token)
-                        .ConfigureAwait(false)).Select(i => new ProcessIncidentDto
-                    {
-                        Id = i.Id,
-                        Type = i.IncidentType,
-                        Message = i.Message,
-                        ActivityId = i.ActivityId,
-                        Timestamp = i.Timestamp,
-                        Open = i.Open,
-                        CanRetry = mayRetry && i is { Open: true, ExternalTaskId: not null }
-                    })];
+                    detail.Incidents =
+                    [
+                        .. (await engine.GetIncidentsAsync(row.EngineInstanceId, token)
+                            .ConfigureAwait(false)).Select(i => new ProcessIncidentDto
+                        {
+                            Id = i.Id,
+                            Type = i.IncidentType,
+                            Message = i.Message,
+                            ActivityId = i.ActivityId,
+                            Timestamp = i.Timestamp,
+                            Open = i.Open,
+                            CanRetry = mayRetry && i is { Open: true, ExternalTaskId: not null }
+                        })
+                    ];
 
-                    detail.Variables = [.. (await engine.GetVariablesAsync(row.EngineInstanceId,
+                    detail.Variables =
+                    [
+                        .. (await engine.GetVariablesAsync(row.EngineInstanceId,
                             MaximumVariablesShown + 20, token).ConfigureAwait(false))
                         .Where(v => !v.Key.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
                         .OrderBy(v => v.Key, StringComparer.Ordinal)
@@ -394,7 +411,8 @@ namespace Jube.Service.Repository.ProcessInstance
                             Value = v.Value.Raw is { Length: > MaximumVariableCharactersShown } raw
                                 ? raw[..MaximumVariableCharactersShown]
                                 : v.Value.Raw
-                        })];
+                        })
+                    ];
                 }
                 catch (ProcessEngineException ex)
                 {
@@ -480,7 +498,7 @@ namespace Jube.Service.Repository.ProcessInstance
                 }
 
                 var incident = (await engine.GetIncidentsAsync(row.EngineInstanceId, token).ConfigureAwait(false))
-                    .FirstOrDefault(i => i.Id == incidentId)
+                               .FirstOrDefault(i => i.Id == incidentId)
                                ?? throw new NotFoundException(strings[ProcessInstanceResources.IncidentNotFound]);
 
                 if (!incident.Open || incident.ExternalTaskId is null)
@@ -537,7 +555,8 @@ namespace Jube.Service.Repository.ProcessInstance
                                        && !string.Equals(caseContext.LockedUser, userName,
                                            StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new ConflictException(string.Format(strings[ProcessInstanceResources.CaseLockedToAnother], caseContext.LockedUser));
+                    throw new ConflictException(string.Format(strings[ProcessInstanceResources.CaseLockedToAnother],
+                        caseContext.LockedUser));
                 }
             }
 
@@ -547,7 +566,8 @@ namespace Jube.Service.Repository.ProcessInstance
 
             if (running && !await ReEntrantAsync(definitionKey, token).ConfigureAwait(false))
             {
-                throw new ConflictException(string.Format(strings[ProcessInstanceResources.AlreadyRunning], definitionKey));
+                throw new ConflictException(string.Format(strings[ProcessInstanceResources.AlreadyRunning],
+                    definitionKey));
             }
         }
 
@@ -599,7 +619,8 @@ namespace Jube.Service.Repository.ProcessInstance
                     .GetByIdAsync(row.DefinitionVersionId, token).ConfigureAwait(false);
 
             if (row is null || version is null
-                || !permissionValidation.HoldsAll(ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)))
+                            || !permissionValidation.HoldsAll(
+                                ProcessDefinitionMapper.ToIntList(version.RequiredPermissionsJson)))
             {
                 throw new NotFoundException(strings[ProcessInstanceResources.InstanceNotFound]);
             }
@@ -684,30 +705,36 @@ namespace Jube.Service.Repository.ProcessInstance
 
             if (variables.Count > ProcessEventCatalogue.MaximumVariables)
             {
-                throw Invalid("Variables", ProcessInstanceResources.VariablesMaxCount, "VariablesMaximumCount", ProcessEventCatalogue.MaximumVariables);
+                throw Invalid("Variables", ProcessInstanceResources.VariablesMaxCount, "VariablesMaximumCount",
+                    ProcessEventCatalogue.MaximumVariables);
             }
         }
 
-        private Dictionary<string, object?> ValidateVariables(Dictionary<string, string> supplied, bool businessKeyIsCase)
+        private Dictionary<string, object?> ValidateVariables(Dictionary<string, string> supplied,
+            bool businessKeyIsCase)
         {
             if (supplied.Count > ProcessEventCatalogue.MaximumVariables)
             {
-                throw Invalid("Variables", ProcessInstanceResources.VariablesMaxCount, "VariablesMaximumCount", ProcessEventCatalogue.MaximumVariables);
+                throw Invalid("Variables", ProcessInstanceResources.VariablesMaxCount, "VariablesMaximumCount",
+                    ProcessEventCatalogue.MaximumVariables);
             }
 
             var result = new Dictionary<string, object?>(StringComparer.Ordinal);
 
             foreach (var (name, value) in supplied)
             {
-                if (!variableName.IsMatch(name) || name.StartsWith("jube", StringComparison.OrdinalIgnoreCase)
-                    || (!businessKeyIsCase && string.Equals(name, "caseId", StringComparison.OrdinalIgnoreCase)))
+                if (!VariableName().IsMatch(name) || name.StartsWith("jube", StringComparison.OrdinalIgnoreCase)
+                                                  || (!businessKeyIsCase && string.Equals(name, "caseId",
+                                                      StringComparison.OrdinalIgnoreCase)))
                 {
-                    throw Invalid("Variables", ProcessInstanceResources.VariableNameNotAllowed, "VariableNameNotAllowed");
+                    throw Invalid("Variables", ProcessInstanceResources.VariableNameNotAllowed,
+                        "VariableNameNotAllowed");
                 }
 
                 if ((value ?? string.Empty).Length > MaximumVariableValueCharacters)
                 {
-                    throw Invalid("Variables", ProcessInstanceResources.VariableValueMaxLength, "VariableValueMaximumLength", name, MaximumVariableValueCharacters);
+                    throw Invalid("Variables", ProcessInstanceResources.VariableValueMaxLength,
+                        "VariableValueMaximumLength", name, MaximumVariableValueCharacters);
                 }
 
                 result[name] = value ?? string.Empty;
@@ -791,5 +818,8 @@ namespace Jube.Service.Repository.ProcessInstance
                 }
             ]));
         }
+
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$")]
+        private static partial Regex VariableName();
     }
 }

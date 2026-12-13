@@ -40,19 +40,22 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceVariable
                 CategoricalSourceName = source.CategoricalSourceName,
                 CategoricalKind = source.CategoricalKind,
                 CategoricalLevel = source.CategoricalLevel,
-                HistogramValues = source.HistogramValues.Select(h =>
-                    new ExhaustiveSearchInstanceVariableHistogramValueDto
-                    {
-                        Frequency = h.Frequency,
-                        Bin = FiniteNumber.Of(h.Bin)
-                    }).ToList()
+                HistogramValues =
+                [
+                    .. source.HistogramValues.Select(h =>
+                        new ExhaustiveSearchInstanceVariableHistogramValueDto
+                        {
+                            Frequency = h.Frequency,
+                            Bin = FiniteNumber.Of(h.Bin)
+                        })
+                ]
             };
         }
 
         public static List<ExhaustiveSearchInstanceVariableDto> ToDto(
             IEnumerable<GetExhaustiveSearchInstanceVariableQueryDto> source)
         {
-            return source.Select(ToDto).ToList();
+            return [.. source.Select(ToDto)];
         }
     }
 }

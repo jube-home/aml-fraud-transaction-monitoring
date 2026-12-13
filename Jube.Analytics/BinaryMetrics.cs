@@ -99,8 +99,8 @@ namespace Jube.Analytics
             }
 
             var all = Numerics.AverageRanks(s);
-            var positiveRanks = Numerics.AverageRanks(positiveIndex.Select(i => s[i]).ToArray());
-            var negativeRanks = Numerics.AverageRanks(negativeIndex.Select(i => s[i]).ToArray());
+            var positiveRanks = Numerics.AverageRanks([.. positiveIndex.Select(i => s[i])]);
+            var negativeRanks = Numerics.AverageRanks([.. negativeIndex.Select(i => s[i])]);
 
             var v10 = new double[m];
 
@@ -166,7 +166,7 @@ namespace Jube.Analytics
                 points.Add(new RocPoint(threshold, fp / (double)negatives, tp / (double)positives));
             }
 
-            return points.ToArray();
+            return [.. points];
         }
 
         public static double KolmogorovSmirnov(double[] scores, int[] labels)
@@ -207,7 +207,7 @@ namespace Jube.Analytics
                 points.Add(new PrecisionRecallPoint(threshold, tp / (double)seen, tp / (double)positives));
             }
 
-            return points.ToArray();
+            return [.. points];
         }
 
         public static double AveragePrecision(double[] scores, int[] labels)
@@ -236,7 +236,7 @@ namespace Jube.Analytics
         {
             var (p, y, w) = CleanProbabilities(probabilities, labels, weights);
 
-            if (epsilon <= 0 || epsilon >= 0.5)
+            if (epsilon is <= 0 or >= 0.5)
             {
                 throw new ArgumentOutOfRangeException(nameof(epsilon));
             }
@@ -269,10 +269,7 @@ namespace Jube.Analytics
 
         public static ReliabilityBin[] Reliability(double[] probabilities, int[] labels, int bins = 10)
         {
-            if (bins < 1)
-            {
-                throw new ArgumentOutOfRangeException(nameof(bins));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(bins, 1);
 
             var (p, y, _) = CleanProbabilities(probabilities, labels, null);
             var counts = new int[bins];
@@ -313,12 +310,9 @@ namespace Jube.Analytics
         {
             var cleaned = Numerics.CleanPairs(probabilities, labels, weights);
 
-            if (cleaned.Scores.Any(v => v < 0 || v > 1))
-            {
-                throw new ArgumentException("Probabilities must be between 0 and 1.");
-            }
-
-            return cleaned;
+            return cleaned.Scores.Any(v => v is < 0 or > 1)
+                ? throw new ArgumentException("Probabilities must be between 0 and 1.")
+                : cleaned;
         }
     }
 }

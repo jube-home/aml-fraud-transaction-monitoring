@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Globalization;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
@@ -38,22 +37,14 @@ namespace Jube.Service.Charts.Datasource.Template
         public static FormSubmissionResult Validate(FormSchema schema, IReadOnlyCollection<string> visibleFields,
             IReadOnlyDictionary<string, string?> submitted)
         {
-            var errors = new List<FormFieldError>();
             var accepted = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var fields = schema.Fields.ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
+            List<FormFieldError> errors =
+                [.. submitted.Keys.Where(k => !fields.ContainsKey(k)).Select(key => new FormFieldError(key, Unknown))];
 
-            foreach (var key in submitted.Keys.Where(k => !fields.ContainsKey(k)))
+            foreach (var field in schema.Fields.Where(f =>
+                         visibleFields.Contains(f.Name, StringComparer.OrdinalIgnoreCase)))
             {
-                errors.Add(new FormFieldError(key, Unknown));
-            }
-
-            foreach (var field in schema.Fields)
-            {
-                if (!visibleFields.Contains(field.Name, StringComparer.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
                 if (!submitted.TryGetValue(field.Name, out var raw) || string.IsNullOrEmpty(raw))
                 {
                     continue;
@@ -76,38 +67,30 @@ namespace Jube.Service.Charts.Datasource.Template
 
         private static string? Check(FormField field, string value)
         {
-            switch (field.Kind)
+            return field.Kind switch
             {
-                case FormFieldKind.Text:
-                    return value.Length > MaximumTextLength ? Length : null;
-                case FormFieldKind.TextArea:
-                    return value.Length > MaximumTextAreaLength ? Length : null;
-                case FormFieldKind.Number:
-                    return decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _)
-                        ? null
-                        : Type;
-                case FormFieldKind.Date:
-                    return DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                        DateTimeStyles.None, out _)
-                        ? null
-                        : Type;
-                case FormFieldKind.DateTime:
-                    return DateTime.TryParseExact(value, dateTimeFormats, CultureInfo.InvariantCulture,
-                        DateTimeStyles.None, out _)
-                        ? null
-                        : Type;
-                case FormFieldKind.Email:
-                    return value.Length <= 320 && MailAddress.TryCreate(value, out var address) &&
-                           address.Address == value
-                        ? null
-                        : Type;
-                case FormFieldKind.Telephone:
-                    return telephone.IsMatch(value) ? null : Type;
-                case FormFieldKind.Checkbox:
-                    return value is "true" or "false" ? null : Type;
-                default:
-                    return field.Options.Contains(value, StringComparer.Ordinal) ? null : Option;
-            }
+                FormFieldKind.Text => value.Length > MaximumTextLength ? Length : null,
+                FormFieldKind.TextArea => value.Length > MaximumTextAreaLength ? Length : null,
+                FormFieldKind.Number => decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture,
+                    out _)
+                    ? null
+                    : Type,
+                FormFieldKind.Date => DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _)
+                    ? null
+                    : Type,
+                FormFieldKind.DateTime => DateTime.TryParseExact(value, dateTimeFormats, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _)
+                    ? null
+                    : Type,
+                FormFieldKind.Email => value.Length <= 320 && MailAddress.TryCreate(value, out var address) &&
+                                       address.Address == value
+                    ? null
+                    : Type,
+                FormFieldKind.Telephone => telephone.IsMatch(value) ? null : Type,
+                FormFieldKind.Checkbox => value is "true" or "false" ? null : Type,
+                _ => field.Options.Contains(value, StringComparer.Ordinal) ? null : Option
+            };
         }
     }
 }

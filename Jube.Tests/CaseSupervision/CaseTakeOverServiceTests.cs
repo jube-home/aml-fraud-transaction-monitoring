@@ -76,6 +76,7 @@ namespace Jube.Test.CaseSupervision
                 after.LockedUser.Should().Be(taker);
                 after.LockedDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
 
+                // ReSharper disable once AccessToDisposedClosure
                 var events = await db.CaseEvent.Where(w => w.CaseId == seed.CaseId).ToListAsync();
                 var journal = events.Should().ContainSingle().Which;
                 journal.CaseEventTypeId.Should().Be(CaseEventRepository.CaseTakenOverEventTypeId);
@@ -84,6 +85,7 @@ namespace Jube.Test.CaseSupervision
                 journal.After.Should().Be("Analyst is on leave");
                 events.Should().NotContain(e => e.CaseEventTypeId == CaseSupervisionService.BreakLockEventTypeId);
 
+                // ReSharper disable once AccessToDisposedClosure
                 var notice = (await db.UserNotification.Where(w => w.CaseId == seed.CaseId).ToListAsync()).Should()
                     .ContainSingle().Which;
                 notice.RecipientUser.Should().Be(holder);
@@ -119,13 +121,16 @@ namespace Jube.Test.CaseSupervision
             try
             {
                 var outcomes = await Task.WhenAll(
+                    // ReSharper disable once AccessToDisposedClosure
                     AttemptAsync(() => serviceFirst.TakeOverAsync(Request(seed, "first"))),
+                    // ReSharper disable once AccessToDisposedClosure
                     AttemptAsync(() => serviceSecond.TakeOverAsync(Request(seed, "second"))));
 
                 outcomes.Count(o => o is null).Should().Be(1, "exactly one takeover wins");
                 outcomes.Single(o => o is not null).Should().BeOfType<ConflictException>();
 
                 var after = await db.Case.FirstAsync(w => w.Id == seed.CaseId);
+                // ReSharper disable once AccessToDisposedClosure
                 var events = await db.CaseEvent.Where(w => w.CaseId == seed.CaseId).ToListAsync();
                 var winner = events.Should().ContainSingle().Which;
                 after.LockedUser.Should().Be(winner.CreatedUser);
@@ -188,6 +193,7 @@ namespace Jube.Test.CaseSupervision
                 await Assert.ThrowsAsync<NotFoundException>(() =>
                     service.TakeOverAsync(new CaseTakeOverDto { CaseId = int.MaxValue, Reason = "x" }));
 
+                // ReSharper disable once AccessToDisposedClosure
                 await db.Case.Where(w => w.Id == seed.CaseId).Set(s => s.ClosedStatusId, (byte)3).UpdateAsync();
                 (await Assert.ThrowsAsync<ConflictException>(() => service.TakeOverAsync(Request(seed))))
                     .Message.Should().Contain("open case");

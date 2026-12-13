@@ -49,7 +49,8 @@ namespace Jube.AskJooby.Resume
                 using var document = JsonDocument.Parse(json);
                 var root = document.RootElement;
 
-                if (!root.TryGetProperty("steps", out var stepsElement) || stepsElement.ValueKind != JsonValueKind.Array)
+                if (!root.TryGetProperty("steps", out var stepsElement) ||
+                    stepsElement.ValueKind != JsonValueKind.Array)
                 {
                     return null;
                 }
@@ -58,7 +59,10 @@ namespace Jube.AskJooby.Resume
 
                 foreach (var element in stepsElement.EnumerateArray())
                 {
-                    PlanText.TryParseStatus(Text(element, "status"), out var status);
+                    if (!PlanText.TryParseStatus(Text(element, "status"), out var status))
+                    {
+                        status = PlanStepStatus.Pending;
+                    }
 
                     steps.Add(new PlanStepState(
                         element.TryGetProperty("number", out var number) && number.TryGetInt32(out var parsed)

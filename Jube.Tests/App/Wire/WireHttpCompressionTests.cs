@@ -54,10 +54,8 @@ namespace Jube.Test.App.Wire
 
             await app.StartAsync();
 
-            using var client = new HttpClient
-            {
-                BaseAddress = new Uri(app.Urls.First())
-            };
+            using var client = new HttpClient();
+            client.BaseAddress = new Uri(app.Urls.First());
             client.DefaultRequestHeaders.AcceptEncoding.ParseAdd(acceptEncoding);
 
             var response = await client.GetAsync(path, HttpCompletionOption.ResponseHeadersRead);

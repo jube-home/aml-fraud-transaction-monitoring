@@ -46,9 +46,7 @@ namespace Jube.Service.Query.CaseSimilarity
                 ReadModels(row, models);
             }
 
-            var components = new List<SimilarityComponent>();
-
-            components.AddRange(SimilarityVectorBuilder.Flags(CaseSimilarityKind.Rule, rules));
+            List<SimilarityComponent> components = [.. SimilarityVectorBuilder.Flags(CaseSimilarityKind.Rule, rules)];
 
             foreach (var (name, value) in models)
             {

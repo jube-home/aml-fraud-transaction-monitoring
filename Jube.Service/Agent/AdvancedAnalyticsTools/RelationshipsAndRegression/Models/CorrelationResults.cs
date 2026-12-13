@@ -116,24 +116,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     public sealed record CorrelationMatrixResult
     {
         [Key(0)] public string Method { get; set; } = string.Empty;
-        [Key(1)] public string[] Variables { get; set; } = Array.Empty<string>();
-        [Key(2)] public double[][] Coefficients { get; set; } = Array.Empty<double[]>();
-        [Key(3)] public double[][] PValues { get; set; } = Array.Empty<double[]>();
-        [Key(4)] public int[][] PairCounts { get; set; } = Array.Empty<int[]>();
+        [Key(1)] public string[] Variables { get; set; } = [];
+        [Key(2)] public double[][] Coefficients { get; set; } = [];
+        [Key(3)] public double[][] PValues { get; set; } = [];
+        [Key(4)] public int[][] PairCounts { get; set; } = [];
         [Key(5)] public int RowsUsed { get; init; }
         [Key(6)] public int RowsDropped { get; init; }
-        [Key(7)] public CorrelationPair[] StrongestPairs { get; set; } = Array.Empty<CorrelationPair>();
+        [Key(7)] public CorrelationPair[] StrongestPairs { get; set; } = [];
         [Key(8)] public int TotalPairs { get; init; }
     }
 
     [MessagePackObject]
     public sealed record CovarianceMatrixResult
     {
-        [Key(0)] public string[] Variables { get; set; } = Array.Empty<string>();
-        [Key(1)] public double[][] Covariance { get; set; } = Array.Empty<double[]>();
-        [Key(2)] public double[] Means { get; set; } = Array.Empty<double>();
-        [Key(3)] public double[] Variances { get; set; } = Array.Empty<double>();
-        [Key(4)] public double[] StandardDeviations { get; set; } = Array.Empty<double>();
+        [Key(0)] public string[] Variables { get; set; } = [];
+        [Key(1)] public double[][] Covariance { get; set; } = [];
+        [Key(2)] public double[] Means { get; set; } = [];
+        [Key(3)] public double[] Variances { get; set; } = [];
+        [Key(4)] public double[] StandardDeviations { get; set; } = [];
         [Key(5)] public double TotalVariance { get; init; }
         [Key(6)] public double GeneralisedVariance { get; init; }
         [Key(7)] public int RowsUsed { get; init; }
@@ -162,9 +162,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
     [MessagePackObject]
     public sealed record PartialCorrelationMatrixResult
     {
-        [Key(0)] public string[] Variables { get; set; } = Array.Empty<string>();
-        [Key(1)] public double[][] Coefficients { get; set; } = Array.Empty<double[]>();
-        [Key(2)] public double[][] PValues { get; set; } = Array.Empty<double[]>();
+        [Key(0)] public string[] Variables { get; set; } = [];
+        [Key(1)] public double[][] Coefficients { get; set; } = [];
+        [Key(2)] public double[][] PValues { get; set; } = [];
         [Key(3)] public double DegreesOfFreedom { get; init; }
         [Key(4)] public int RowsUsed { get; init; }
         [Key(5)] public int RowsDropped { get; init; }
@@ -225,9 +225,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.RelationshipsAndRegression.M
         [Key(7)] public int GroupCount { get; init; }
         [Key(8)] public int PairCount { get; init; }
         [Key(9)] public int MissingPairsDropped { get; init; }
-        [Key(10)] public double[] GroupMeans { get; set; } = Array.Empty<double>();
-        [Key(11)] public int[] GroupSizes { get; set; } = Array.Empty<int>();
-        [Key(12)] public int[] GroupLabels { get; set; } = Array.Empty<int>();
+        [Key(10)] public double[] GroupMeans { get; set; } = [];
+        [Key(11)] public int[] GroupSizes { get; set; } = [];
+        [Key(12)] public int[] GroupLabels { get; set; } = [];
     }
 
     [MessagePackObject]

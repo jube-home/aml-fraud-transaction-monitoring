@@ -33,6 +33,7 @@ using JubeDynamicEnvironment = Jube.DynamicEnvironment.DynamicEnvironment;
 
 namespace Jube.Test.Audit.Features.Support
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class CaseHarness(DatabaseFixture fx)
     {
         private static readonly IStringLocalizerFactory localizers =
@@ -264,9 +265,11 @@ namespace Jube.Test.Audit.Features.Support
             await dbContext.Case.Where(w => createdCaseIds.Contains(w.Id)).DeleteAsync();
 
             await dbContext.GetTable<Data.Poco.CaseWorkflowStatusRole>()
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.CaseWorkflowStatus.Where(s => createdCaseWorkflowStatusIds.Contains(s.Id))
                     .Select(s => s.Guid).Contains(w.CaseWorkflowStatusGuid)).DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseWorkflowRole>()
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.CaseWorkflow.Where(s => createdCaseWorkflowIds.Contains(s.Id))
                     .Select(s => s.Guid).Contains(w.CaseWorkflowGuid)).DeleteAsync();
 
@@ -281,3 +284,4 @@ namespace Jube.Test.Audit.Features.Support
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

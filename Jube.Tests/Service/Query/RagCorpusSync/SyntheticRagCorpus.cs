@@ -22,6 +22,7 @@ using Jube.Rag.Building.Models;
 
 namespace Jube.Test.Service.Query.RagCorpusSync
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class SyntheticRagCorpus : IDisposable
     {
         private readonly List<SyntheticRagChunk> chunks = [];
@@ -42,7 +43,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         {
             next++;
 
-            var chunk = new SyntheticRagChunk(source, content ?? $"Chunk number {next} of {source}, about pasture and the cud.",
+            var chunk = new SyntheticRagChunk(source,
+                content ?? $"Chunk number {next} of {source}, about pasture and the cud.",
                 state, state == RagEmbeddingState.Embedded ? SyntheticRagChunk.VectorFor(next) : null)
             {
                 Parent = parent,
@@ -117,21 +119,24 @@ namespace Jube.Test.Service.Query.RagCorpusSync
                 SourceFile = source,
                 SourceHash = SourceHashOf(source),
                 Dimensions = SyntheticRagChunk.Dimensions,
-                Rows = chunks.Where(c => c.Source == source).OrderBy(c => c.Start).Select(c => new RagPayloadRow
-                {
-                    Hash = c.Hash,
-                    ParentHash = c.Parent,
-                    CategoryId = c.Category,
-                    KindId = c.Kind,
-                    RoutingDomainId = c.RoutingDomainId,
-                    SourceRoute = c.SourceRoute,
-                    StartLine = c.Start,
-                    EndLine = c.End,
-                    QualifiedName = c.QualifiedName,
-                    Content = c.Content,
-                    EmbeddingStateId = (byte)c.State,
-                    Embedding = c.State == RagEmbeddingState.Embedded ? RagHalfVector.Encode(c.Vector!) : null
-                }).ToList()
+                Rows =
+                [
+                    .. chunks.Where(c => c.Source == source).OrderBy(c => c.Start).Select(c => new RagPayloadRow
+                    {
+                        Hash = c.Hash,
+                        ParentHash = c.Parent,
+                        CategoryId = c.Category,
+                        KindId = c.Kind,
+                        RoutingDomainId = c.RoutingDomainId,
+                        SourceRoute = c.SourceRoute,
+                        StartLine = c.Start,
+                        EndLine = c.End,
+                        QualifiedName = c.QualifiedName,
+                        Content = c.Content,
+                        EmbeddingStateId = (byte)c.State,
+                        Embedding = c.State == RagEmbeddingState.Embedded ? RagHalfVector.Encode(c.Vector!) : null
+                    })
+                ]
             };
         }
 
@@ -179,3 +184,4 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

@@ -112,7 +112,7 @@ namespace Jube.Test.Service.Repository.Case
             }
         }
 
-        private static Task<int> InsertAsync(Jube.Data.Context.DbContext dbContext, Guid workflow, string key)
+        private static Task<int> InsertAsync(Data.Context.DbContext dbContext, Guid workflow, string key)
         {
             return dbContext.InsertWithInt32IdentityAsync(new Data.Poco.Case
             {

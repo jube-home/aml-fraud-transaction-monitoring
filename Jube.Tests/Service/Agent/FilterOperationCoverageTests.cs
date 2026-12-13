@@ -35,7 +35,7 @@ namespace Jube.Test.Service.Agent
         {
             return typeof(ServiceOperationAttribute).Assembly.GetTypes()
                 .Where(t => t.IsClass && t.Name.EndsWith("Service"))
-                .Where(t => t.GetMethods().Any(m => m.Name == "ListAsync" && m.ReturnType.IsGenericType &&
+                .Where(t => t.GetMethods().Any(m => m is { Name: "ListAsync", ReturnType.IsGenericType: true } &&
                                                     m.ReturnType.GetGenericArguments()[0].IsGenericType &&
                                                     m.ReturnType.GetGenericArguments()[0].GetGenericTypeDefinition() ==
                                                     typeof(PagedResult<>)))
@@ -59,13 +59,13 @@ namespace Jube.Test.Service.Agent
                 var row = RowType(service);
 
                 service.GetMethod("FilterFieldsAsync")!.ReturnType.Should()
-                    .Be(typeof(Task<List<FilterFieldDto>>), service.Name);
+                    .Be<Task<List<FilterFieldDto>>>(service.Name);
 
                 service.GetMethod("FilterAsync")!.ReturnType.Should()
                     .Be(typeof(Task<>).MakeGenericType(typeof(FilterResultDto<>).MakeGenericType(row)), service.Name);
 
                 service.GetMethod("CountAsync")!.ReturnType.Should()
-                    .Be(typeof(Task<FilterCountResultDto>), service.Name);
+                    .Be<Task<FilterCountResultDto>>(service.Name);
             }
         }
 

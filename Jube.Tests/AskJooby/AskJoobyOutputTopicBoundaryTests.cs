@@ -113,9 +113,9 @@ namespace Jube.Test.AskJooby
         [Fact]
         public async Task CheckAsync_and_CheckOutputAsync_accept_an_isLandlord_flag_without_throwing_either_wayAsync()
         {
-            await AskJoobyInjectionGuard.CheckAsync("does the infrastructure look ok", false);
+            await AskJoobyInjectionGuard.CheckAsync("does the infrastructure look ok");
             await AskJoobyInjectionGuard.CheckAsync("does the infrastructure look ok", true);
-            await AskJoobyInjectionGuard.CheckOutputAsync("Postgres cache hit ratio is 99.98%.", false);
+            await AskJoobyInjectionGuard.CheckOutputAsync("Postgres cache hit ratio is 99.98%.");
             await AskJoobyInjectionGuard.CheckOutputAsync("Postgres cache hit ratio is 99.98%.", true);
         }
 

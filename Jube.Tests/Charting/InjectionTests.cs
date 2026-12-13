@@ -42,7 +42,7 @@ namespace Jube.Test.Charting
                 "</style><script>alert(1)</script>",
                 "<foreignObject><body onload=alert(1)></foreignObject>",
                 "<a href=\"javascript:alert(1)\">x</a>",
-                "\u0000\u0001\u0008\u000B\u000C\u001F\u007F\u0085",
+                "\0\u0001\b\v\f\u001F\u007F\u0085",
                 "\uD800 lone surrogate \uDC00",
                 "￾￿",
                 "‮evil‬ ⁦x⁩",
@@ -153,7 +153,7 @@ namespace Jube.Test.Charting
         [Fact]
         public void ControlCharactersAreRemovedFromText()
         {
-            var svg = Chart.Line().Title("a\u0000b\u0001c\u001Fd").Series("s", [1.0, 2]).Render();
+            var svg = Chart.Line().Title("a\0b\u0001c\u001Fd").Series("s", [1.0, 2]).Render();
             svg.Any(c => c < 0x20 && c != '\t' && c != '\n' && c != '\r').Should().BeFalse();
             svg.Should().Contain("abcd");
         }

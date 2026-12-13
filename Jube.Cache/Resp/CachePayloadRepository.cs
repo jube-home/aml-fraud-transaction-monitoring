@@ -38,6 +38,7 @@ namespace Jube.Cache.Resp
 {
     using LocalCacheInstanceKey = Models.LocalCacheInstanceKey;
 
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     public class CachePayloadRepository : ICachePayloadRepository, IDisposable
     {
         private const int HotKeysBatchSize = 100;
@@ -81,8 +82,8 @@ namespace Jube.Cache.Resp
             this.connectionHolder =
                 connectionHolder ?? throw new ArgumentNullException(nameof(connectionHolder));
             this.resilientRespResilientRespDatabase = resilientRespResilientRespDatabase ??
-                                                        throw new ArgumentNullException(
-                                                            nameof(resilientRespResilientRespDatabase));
+                                                      throw new ArgumentNullException(
+                                                          nameof(resilientRespResilientRespDatabase));
             this.log = log ?? throw new ArgumentNullException(nameof(log));
             this.fill = fill;
             this.localCache = localCache;
@@ -772,7 +773,8 @@ namespace Jube.Cache.Resp
             }
         }
 
-        private Task InsertLocalCacheInstanceKeyAsync(LocalCacheInstanceKeyRepository localCacheInstanceKeyRepository,
+        private Task<Data.Poco.LocalCacheInstanceKey> InsertLocalCacheInstanceKeyAsync(
+            LocalCacheInstanceKeyRepository localCacheInstanceKeyRepository,
             KeyValuePair<string, LocalCacheInstanceKey> entry, CancellationToken token = default)
         {
             var localCacheInstanceKey = new Data.Poco.LocalCacheInstanceKey
@@ -939,7 +941,8 @@ namespace Jube.Cache.Resp
                             while (true)
                             {
                                 token.ThrowIfCancellationRequested();
-                                await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token).ConfigureAwait(false);
+                                await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token)
+                                    .ConfigureAwait(false);
 
                                 var hotKeyEntries = await resilientRespResilientRespDatabase
                                     .SortedSetRangeByRankWithScoresAsync(
@@ -968,7 +971,8 @@ namespace Jube.Cache.Resp
                                     while (true)
                                     {
                                         token.ThrowIfCancellationRequested();
-                                        await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token).ConfigureAwait(false);
+                                        await PlatformHoldGate.WaitAsync("CachePayloadRepository:Fill", token)
+                                            .ConfigureAwait(false);
 
                                         var journalEntries = await resilientRespResilientRespDatabase
                                             .SortedSetRangeByRankWithScoresAsync(
@@ -1127,7 +1131,7 @@ namespace Jube.Cache.Resp
                 async () => await BatchSortedSetRemoveAsync(
                     resilientRespResilientRespDatabase,
                     respKeyReferenceDate,
-                    [..payloadGuidsToDelete]
+                    [.. payloadGuidsToDelete]
                 )));
 
             if (storePayloadCountsAndBytes)
@@ -1164,7 +1168,7 @@ namespace Jube.Cache.Resp
                 tasks.Add(TaskHelper.MeasureTaskTimeAndMemoryAllocatedAsync(TaskType.HashDeletePayloadBulk, async () =>
                     await resilientRespResilientRespDatabase.KeyFieldDeleteAsync(
                         respKeyPayload,
-                        [..payloadGuidsToDelete]
+                        [.. payloadGuidsToDelete]
                     )));
             }
         }
@@ -1367,3 +1371,4 @@ namespace Jube.Cache.Resp
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

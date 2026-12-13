@@ -181,7 +181,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 CaseWorkflowId = workflowId,
                 Name = name,
                 SourceKindId = 6,
-                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId, ArchiveKeySeed.NameOf(xPath), archiveKey: drill),
+                SourceGuid = await ArchiveKeySeed.SourceByWorkflowAsync(dbContext, workflowId,
+                    ArchiveKeySeed.NameOf(xPath), archiveKey: drill),
                 Active = 1,
                 Locked = 0,
                 Deleted = 0,
@@ -227,7 +228,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             var json = facets ?? new JObject();
             json["payload"] = payload;
-            json["tag"] = new JArray(tags ?? []);
+            json["tag"] = new JArray((IEnumerable<string>?)tags ?? []);
 
             var guid = Guid.NewGuid();
             var id = await dbContext.InsertWithInt64IdentityAsync(new Data.Poco.Archive
@@ -260,25 +261,25 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         private static JObject Facets() => JObject.Parse("""
-            {
-              "entityAnalysisModelName": "Retail",
-              "activation": { "Velocity": { "forced": false, "visible": true }, "Hidden": { "forced": false, "visible": false } },
-              "abstraction": { "Volume": 12.5 },
-              "exhaustiveAdaptation": { "StructNet": 0.91 },
-              "exhaustiveAdaptationDetail": {
-                "StructNet": {
-                  "value": 0.91,
-                  "humanLabel": "Very likely",
-                  "result": { "threshold": 0.8, "activated": true },
-                  "contribution": { "space": "LogOdds", "exact": true, "baseValue": -3,
-                    "items": [ { "name": "Amount", "weight": 2, "source": "Payload" },
-                               { "name": "Secret", "weight": 1, "source": "Payload" } ] },
-                  "journey": { "path": [ { "feature": "Secret", "operator": ">", "threshold": 7, "source": "Payload" },
-                                         { "feature": "Amount", "operator": ">", "threshold": 100, "source": "Payload" } ] }
-                }
-              }
-            }
-            """);
+                                                         {
+                                                           "entityAnalysisModelName": "Retail",
+                                                           "activation": { "Velocity": { "forced": false, "visible": true }, "Hidden": { "forced": false, "visible": false } },
+                                                           "abstraction": { "Volume": 12.5 },
+                                                           "exhaustiveAdaptation": { "StructNet": 0.91 },
+                                                           "exhaustiveAdaptationDetail": {
+                                                             "StructNet": {
+                                                               "value": 0.91,
+                                                               "humanLabel": "Very likely",
+                                                               "result": { "threshold": 0.8, "activated": true },
+                                                               "contribution": { "space": "LogOdds", "exact": true, "baseValue": -3,
+                                                                 "items": [ { "name": "Amount", "weight": 2, "source": "Payload" },
+                                                                            { "name": "Secret", "weight": 1, "source": "Payload" } ] },
+                                                               "journey": { "path": [ { "feature": "Secret", "operator": ">", "threshold": 7, "source": "Payload" },
+                                                                                      { "feature": "Amount", "operator": ">", "threshold": 100, "source": "Payload" } ] }
+                                                             }
+                                                           }
+                                                         }
+                                                         """);
 
         private async Task<(Guid Workflow, int Model, long Id)> SeedAsync(DbContext dbContext)
         {
@@ -428,7 +429,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, model, id) = await SeedAsync(dbContext);
-            await dbContext.EntityAnalysisModelRequestXpath.Where(x => x.EntityAnalysisModelId == model && x.Name == "Secret")
+            await dbContext.EntityAnalysisModelRequestXpath
+                .Where(x => x.EntityAnalysisModelId == model && x.Name == "Secret")
                 .Set(x => x.ReportTable, (byte)1).UpdateAsync();
             var now = DateTime.UtcNow;
             var sameA = await CreateArchiveAsync(dbContext, model, NewKey(),
@@ -508,22 +510,22 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         private static JObject Fired(double score, bool activated = true) => JObject.Parse($$"""
-            {
-              "activation": { "Velocity": { "forced": true, "visible": true }, "Hidden": { "forced": false, "visible": false } },
-              "exhaustiveAdaptation": { "StructNet": {{score}} },
-              "exhaustiveAdaptationDetail": {
-                "StructNet": {
-                  "value": {{score}},
-                  "result": { "threshold": 0.8, "activated": {{activated.ToString().ToLowerInvariant()}} },
-                  "calibration": { "space": "Probability", "calibrated": true, "sample": 50,
-                    "band": [ { "lower": 0, "upper": 1.0, "expected": 0.5, "observed": 0.4, "count": 50 } ] },
-                  "contribution": { "space": "LogOdds", "exact": true, "baseValue": -3,
-                    "items": [ { "name": "Amount", "weight": 2, "source": "Payload" },
-                               { "name": "Secret", "weight": 9, "source": "Payload" } ] }
+              {
+                "activation": { "Velocity": { "forced": true, "visible": true }, "Hidden": { "forced": false, "visible": false } },
+                "exhaustiveAdaptation": { "StructNet": {{score}} },
+                "exhaustiveAdaptationDetail": {
+                  "StructNet": {
+                    "value": {{score}},
+                    "result": { "threshold": 0.8, "activated": {{activated.ToString().ToLowerInvariant()}} },
+                    "calibration": { "space": "Probability", "calibrated": true, "sample": 50,
+                      "band": [ { "lower": 0, "upper": 1.0, "expected": 0.5, "observed": 0.4, "count": 50 } ] },
+                    "contribution": { "space": "LogOdds", "exact": true, "baseValue": -3,
+                      "items": [ { "name": "Amount", "weight": 2, "source": "Payload" },
+                                 { "name": "Secret", "weight": 9, "source": "Payload" } ] }
+                  }
                 }
               }
-            }
-            """);
+              """);
 
         private static CaseKeyJournalRequestDto Scope(Guid workflow, string key) => new()
         {
@@ -537,9 +539,11 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var (workflow, model) = await SetupAsync(dbContext);
             await CreateXPathAsync(dbContext, workflow, Me, "Amount", "$.payload.Amount", true);
             var key = NewKey();
-            var older = await CreateArchiveAsync(dbContext, model, key, facets: Fired(0.9), created: DateTime.UtcNow.AddHours(-2));
+            var older = await CreateArchiveAsync(dbContext, model, key, facets: Fired(0.9),
+                created: DateTime.UtcNow.AddHours(-2));
             var newer = await CreateArchiveAsync(dbContext, model, key, facets: Fired(0.95));
-            await CreateArchiveAsync(dbContext, model, key, facets: Fired(0.2, false), created: DateTime.UtcNow.AddHours(-1));
+            await CreateArchiveAsync(dbContext, model, key, facets: Fired(0.2, false),
+                created: DateTime.UtcNow.AddHours(-1));
             var service = await BuildServiceAsync(dbContext, Me);
 
             var result = await service.GetActivationsAsync(Scope(workflow, key));
@@ -554,8 +558,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             modelCard.AnchorId.Should().NotBe(older);
             modelCard.Calibrated.Should().BeTrue();
             modelCard.BandId.Should().Be((int)JournalScoreBand.VeryLikely);
-            result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Rule).Should().Match<JournalActivationCardDto>(
-                card => card.Name == "Velocity" && card.Fired == 3 && card.Forced);
+            result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Rule).Should()
+                .Match<JournalActivationCardDto>(card => card.Name == "Velocity" && card.Fired == 3 && card.Forced);
             result.Cards.Should().NotContain(card => card.Name == "Hidden");
         }
 
@@ -571,7 +575,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 payload: new JObject { ["Amount"] = 5, ["Secret"] = 9 });
             var service = await BuildServiceAsync(dbContext, Me);
 
-            var text = Newtonsoft.Json.JsonConvert.SerializeObject(await service.GetActivationsAsync(Scope(workflow, key)));
+            var text = Newtonsoft.Json.JsonConvert.SerializeObject(
+                await service.GetActivationsAsync(Scope(workflow, key)));
 
             text.Should().Contain("Amount");
             text.Should().NotContain("Secret");
@@ -631,9 +636,12 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
                 new CaseKeyJournalTransactionRequestDto { CaseWorkflowGuid = workflow, Id = quiet });
 
             result.Cards.Select(card => (card.KindId, card.Name, card.AnchorId)).Should()
-                .BeEquivalentTo([((int)JournalActivationCardKind.Model, "StructNet", id),
-                    ((int)JournalActivationCardKind.Rule, "Velocity", id)]);
-            result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model).Drivers.Select(driver => driver.Label).Should()
+                .BeEquivalentTo([
+                    ((int)JournalActivationCardKind.Model, "StructNet", id),
+                    ((int)JournalActivationCardKind.Rule, "Velocity", id)
+                ]);
+            result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Model).Drivers
+                .Select(driver => driver.Label).Should()
                 .Equal("Amount");
             Newtonsoft.Json.JsonConvert.SerializeObject(result).Should().NotContain("Secret");
             other.Cards.Should().ContainSingle(card => card.KindId == (int)JournalActivationCardKind.Rule);

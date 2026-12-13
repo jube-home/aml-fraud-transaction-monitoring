@@ -654,7 +654,7 @@ AuditUpgradedClient.
 | Test                                              | Kind | Verifies                                                  |
 |---------------------------------------------------|------|-----------------------------------------------------------|
 | `EveryMigrationIsConcreteAndDeclaresItsOwnUpBody` | Fact | Every migration is concrete and declares its own up body. |
-| `TheSevenBranchMigrationsRunInTheDeclaredOrder`   | Fact | The seven branch migrations run in the declared order.    |
+| `TheFiveBranchMigrationsRunInTheDeclaredOrder`    | Fact | The five branch migrations run in the declared order.     |
 
 ### NoDestructiveStatementsConventionTests
 

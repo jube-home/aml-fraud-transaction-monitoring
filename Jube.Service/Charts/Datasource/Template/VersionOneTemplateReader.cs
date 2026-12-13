@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -24,24 +23,24 @@ namespace Jube.Service.Charts.Datasource.Template
     {
         public const byte VersionOne = 1;
 
-        private static readonly IReadOnlySet<string> droppedWithContent = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly HashSet<string> droppedWithContent = new(StringComparer.Ordinal)
         {
             "script", "style", "button", "iframe", "object", "embed", "noscript", "svg", "canvas", "head", "title",
             "math", "frameset", "frame", "applet", "audio", "video"
         };
 
-        private static readonly IReadOnlySet<string> droppedInputTypes = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly HashSet<string> droppedInputTypes = new(StringComparer.Ordinal)
         {
             "submit", "button", "reset", "image", "file", "hidden"
         };
 
-        private static readonly IReadOnlySet<string> closedBySibling = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly HashSet<string> closedBySibling = new(StringComparer.Ordinal)
         {
             "option", "li", "tr", "td", "th", "dt", "dd", "p"
         };
 
-        private static readonly IReadOnlyDictionary<string, string> roots =
-            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, string> roots =
+            new(StringComparer.OrdinalIgnoreCase)
             {
                 ["Payload"] = "Payload",
                 ["Abstraction"] = "Abstraction",
@@ -55,7 +54,8 @@ namespace Jube.Service.Charts.Datasource.Template
             };
 
         private static readonly Regex tokenPattern = new(@"\[@(.*?)@\]", RegexOptions.Singleline |
-            RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+                                                                         RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
 
         private static readonly Regex memberPattern = new(@"^\s*([A-Za-z]+)\.([A-Za-z_][A-Za-z0-9_]*)\s*$",
             RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
@@ -375,21 +375,23 @@ namespace Jube.Service.Charts.Datasource.Template
 
             var kept = new List<(string Name, string Value)>();
 
-            if (tag is "input" or "select" or "textarea")
+            switch (tag)
             {
-                if (!Field(tag, attributes, kept))
-                {
-                    if (!isVoid)
+                case "input" or "select" or "textarea":
+                    if (!Field(tag, attributes, kept))
                     {
-                        SkipContent(tag);
+                        if (!isVoid)
+                        {
+                            SkipContent(tag);
+                        }
+
+                        return;
                     }
 
-                    return;
-                }
-            }
-            else if (tag == "option" && attributes.All(a => a.Name != "value"))
-            {
-                kept.Add(("value", OptionText()));
+                    break;
+                case "option" when attributes.All(a => a.Name != "value"):
+                    kept.Add(("value", OptionText()));
+                    break;
             }
 
             foreach (var (name, value) in attributes)
@@ -422,7 +424,8 @@ namespace Jube.Service.Charts.Datasource.Template
             open.Push(tag);
         }
 
-        private bool Field(string tag, List<(string Name, string? Value)> attributes, List<(string Name, string Value)> kept)
+        private bool Field(string tag, List<(string Name, string? Value)> attributes,
+            List<(string Name, string Value)> kept)
         {
             var named = attributes.FirstOrDefault(a => a.Name == "name").Value;
             var identified = attributes.FirstOrDefault(a => a.Name == "id").Value;

@@ -687,7 +687,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             Throws(() => quantile.RareCategories(["a"], 0), "maxCount");
         }
 
-        private static readonly double sampleVarianceOfTextbookExample = 32.0 / 7.0;
+        private const double SampleVarianceOfTextbookExample = 32.0 / 7.0;
 
         [Fact]
         [Trait("Covers", "Variance")]
@@ -696,7 +696,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             spread.Variance(standardDeviationTextbookExample, false).Value.Should().BeApproximately(4.0, Tight);
 
             spread.Variance(standardDeviationTextbookExample).Value.Should()
-                .BeApproximately(sampleVarianceOfTextbookExample, Tight);
+                .BeApproximately(SampleVarianceOfTextbookExample, Tight);
 
             spread.Variance([3.0], false).Value.Should().Be(0.0);
             spread.Variance([4.0, 4.0, 4.0]).Value.Should().Be(0.0);
@@ -746,7 +746,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         public void VarianceToMeanRatioFlagsOverdispersion()
         {
             spread.VarianceToMeanRatio(standardDeviationTextbookExample).Value.Should()
-                .BeApproximately(sampleVarianceOfTextbookExample / 5.0, Tight);
+                .BeApproximately(SampleVarianceOfTextbookExample / 5.0, Tight);
 
             spread.VarianceToMeanRatio([2.0, 2.0, 2.0]).Value.Should().Be(0.0);
         }
@@ -1072,8 +1072,8 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             c.Sum.Should().Be(40.0);
             c.Mean.Should().BeApproximately(5.0, Tight);
             c.Median.Should().BeApproximately(4.5, Tight);
-            c.Variance.Should().BeApproximately(sampleVarianceOfTextbookExample, Tight);
-            c.StandardDeviation.Should().BeApproximately(Math.Sqrt(sampleVarianceOfTextbookExample), Tight);
+            c.Variance.Should().BeApproximately(SampleVarianceOfTextbookExample, Tight);
+            c.StandardDeviation.Should().BeApproximately(Math.Sqrt(SampleVarianceOfTextbookExample), Tight);
             c.Minimum.Should().Be(2);
             c.Maximum.Should().Be(9);
             c.Range.Should().Be(7);
@@ -1443,7 +1443,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             r.OutlierValues.Should().Equal(100.0);
             r.IsOutlier[10].Should().BeTrue();
             r.IsOutlier[0].Should().BeFalse();
-            var mean = 155.0 / 11.0;
+            const double mean = 155.0 / 11.0;
             var sd = Math.Sqrt((10385.0 - 155.0 * 155.0 / 11.0) / 10.0);
             r.Scores[10].Should().BeApproximately((100.0 - mean) / sd, Tight);
             r.UpperBound.Should().BeApproximately(mean + 2 * sd, Tight);

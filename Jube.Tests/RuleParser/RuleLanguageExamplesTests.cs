@@ -275,6 +275,7 @@ namespace Jube.Test.RuleParser
                 var expected = row["result"]!;
                 var because = key + " with " + row["inputs"]!.ToString(Formatting.None);
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (expected.Type)
                 {
                     case JTokenType.Boolean:

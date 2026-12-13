@@ -43,14 +43,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             for (var i = 0; i < rows.Length; i++)
             {
-                var sum = mean;
+                var row = rows[i];
 
-                for (var s = 0; s < support.Length; s++)
-                {
-                    sum += alpha[s] * kernel.Function(support[s], rows[i]);
-                }
-
-                result[i] = sum;
+                result[i] = Enumerable.Range(0, support.Length)
+                    .Aggregate(mean, (sum, s) => sum + alpha[s] * kernel.Function(support[s], row));
             }
 
             return result;
@@ -109,16 +105,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var centred = y.Select(v => v - mean).ToArray();
             var decomposition = new JaggedCholeskyDecomposition(matrix);
 
-            double[] alpha;
-
-            if (decomposition.IsPositiveDefinite)
-            {
-                alpha = decomposition.Solve(centred);
-            }
-            else
-            {
-                alpha = matrix.Solve(centred);
-            }
+            var alpha = decomposition.IsPositiveDefinite ? decomposition.Solve(centred) : matrix.Solve(centred);
 
             if (alpha.Any(v => !double.IsFinite(v)))
             {
@@ -126,7 +113,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     "The kernel system could not be solved; try a smaller Complexity or a different kernel width.");
             }
 
-            return new KernelRidgeRegressionModel(x.Select(r => (double[])r.Clone()).ToArray(), alpha, kernel, mean,
+            return new KernelRidgeRegressionModel([.. x.Select(r => (double[])r.Clone())], alpha, kernel, mean,
                 lambda);
         }
     }

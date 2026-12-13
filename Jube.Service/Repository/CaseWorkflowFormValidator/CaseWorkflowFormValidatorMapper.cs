@@ -47,7 +47,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             };
 
         public static List<CaseWorkflowFormValidatorDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowFormValidatorDto dto) => new()
         {

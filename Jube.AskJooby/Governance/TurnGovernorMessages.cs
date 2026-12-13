@@ -58,28 +58,25 @@ namespace Jube.AskJooby.Governance
 
         public static string WrapUp(TurnStopReason reason)
         {
-            if (reason == TurnStopReason.UserStopped)
+            return reason switch
             {
-                return "The user asked you to stop, so no more tools are available. Using only what you have "
-                       + "already retrieved and been told in this conversation, say what is established, what "
-                       + "you could not verify, and the one thing you would have done next. Keep it short, do "
-                       + "not ask the user to wait and do not attempt to call a tool.";
-            }
-
-            if (reason == TurnStopReason.Drift)
-            {
-                return "This turn moved away from what was asked and did not come back, so no more tools are "
-                       + "available. Using only what you have already retrieved and been told in this "
-                       + "conversation, answer the original request as well as you can. Be explicit about what "
-                       + "is established, what you could not verify, and the one thing you would have done "
-                       + "next. Do not ask the user to wait and do not attempt to call a tool.";
-            }
-
-            return "This turn has reached " + Describe(reason) + ", so no more tools are available. Using "
-                   + "only what you have already retrieved and been told in this conversation, give the "
-                   + "best answer you can right now. Be explicit about what is established, what you "
-                   + "could not verify, and the one thing you would have done next. Do not ask the user "
-                   + "to wait and do not attempt to call a tool.";
+                TurnStopReason.UserStopped =>
+                    "The user asked you to stop, so no more tools are available. Using only what you have "
+                    + "already retrieved and been told in this conversation, say what is established, what "
+                    + "you could not verify, and the one thing you would have done next. Keep it short, do "
+                    + "not ask the user to wait and do not attempt to call a tool.",
+                TurnStopReason.Drift =>
+                    "This turn moved away from what was asked and did not come back, so no more tools are "
+                    + "available. Using only what you have already retrieved and been told in this "
+                    + "conversation, answer the original request as well as you can. Be explicit about what "
+                    + "is established, what you could not verify, and the one thing you would have done "
+                    + "next. Do not ask the user to wait and do not attempt to call a tool.",
+                _ => "This turn has reached " + Describe(reason) + ", so no more tools are available. Using "
+                     + "only what you have already retrieved and been told in this conversation, give the "
+                     + "best answer you can right now. Be explicit about what is established, what you "
+                     + "could not verify, and the one thing you would have done next. Do not ask the user "
+                     + "to wait and do not attempt to call a tool."
+            };
         }
 
         public static string RefuseTool(TurnStopReason reason)
@@ -98,20 +95,17 @@ namespace Jube.AskJooby.Governance
 
         public static string Banner(TurnStopReason reason)
         {
-            if (reason == TurnStopReason.UserStopped)
+            return reason switch
             {
-                return "Stopped on request. Answered from the evidence gathered so far. "
-                       + "Ask Jooby to carry on if you want it taken further.";
-            }
-
-            if (reason == TurnStopReason.Drift)
-            {
-                return "Answered from the evidence gathered so far because the turn moved away from the request "
-                       + "and did not come back. Ask Jooby to carry on if you want it taken further.";
-            }
-
-            return "Answered from the evidence gathered so far because of " + Describe(reason) + ". "
-                   + "Ask Jooby to carry on if you want it taken further.";
+                TurnStopReason.UserStopped =>
+                    "Stopped on request. Answered from the evidence gathered so far. "
+                    + "Ask Jooby to carry on if you want it taken further.",
+                TurnStopReason.Drift =>
+                    "Answered from the evidence gathered so far because the turn moved away from the request "
+                    + "and did not come back. Ask Jooby to carry on if you want it taken further.",
+                _ => "Answered from the evidence gathered so far because of " + Describe(reason) + ". "
+                     + "Ask Jooby to carry on if you want it taken further."
+            };
         }
     }
 }

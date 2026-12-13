@@ -42,13 +42,7 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TokenNames
                         continue;
                     }
 
-                    if (!row.Live)
-                    {
-                        plan.Add(new StoredNameRewrite(row.Id, token, false));
-                        continue;
-                    }
-
-                    if (taken.Add(token))
+                    if (!row.Live || taken.Add(token))
                     {
                         plan.Add(new StoredNameRewrite(row.Id, token, false));
                         continue;

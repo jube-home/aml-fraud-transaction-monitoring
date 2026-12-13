@@ -83,8 +83,10 @@ namespace Jube.Data.Repository
             var now = DateTime.UtcNow;
 
             var approved = await new GetApprovedEntityQuery<EntityAnalysisModelActivationRuleOverride,
-                    EntityAnalysisModelActivationRuleOverrideVersion>(dbContext, EntityApprovalKind.EntityAnalysisModelActivationRuleOverride,
-                    nameof(EntityAnalysisModelActivationRuleOverrideVersion.EntityAnalysisModelActivationRuleOverrideId), tenantRegistryId)
+                    EntityAnalysisModelActivationRuleOverrideVersion>(dbContext,
+                    EntityApprovalKind.EntityAnalysisModelActivationRuleOverride,
+                    nameof(EntityAnalysisModelActivationRuleOverrideVersion
+                        .EntityAnalysisModelActivationRuleOverrideId), tenantRegistryId)
                 .ExecuteAsync(current, token).ConfigureAwait(false);
 
             return
@@ -358,7 +360,8 @@ namespace Jube.Data.Repository
             return existing;
         }
 
-        private Task InsertVersionAsync(EntityAnalysisModelActivationRuleOverride existing, CancellationToken token)
+        private Task<int> InsertVersionAsync(EntityAnalysisModelActivationRuleOverride existing,
+            CancellationToken token)
         {
             var audit = EntityAnalysisModelActivationRuleOverrideVersionMapper.ToVersion(existing);
             audit.EntityAnalysisModelActivationRuleOverrideId = existing.Id;

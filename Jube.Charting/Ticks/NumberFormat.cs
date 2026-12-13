@@ -22,20 +22,20 @@ namespace Jube.Charting.Ticks
             var unit = 1.0;
             var suffix = string.Empty;
 
-            if (maxAbs >= 1e9 && step >= 1e8)
+            switch (maxAbs, step)
             {
-                unit = 1e9;
-                suffix = "B";
-            }
-            else if (maxAbs >= 1e6 && step >= 1e5)
-            {
-                unit = 1e6;
-                suffix = "M";
-            }
-            else if (maxAbs >= 1e4 && step >= 100)
-            {
-                unit = 1e3;
-                suffix = "k";
+                case (>= 1e9, >= 1e8):
+                    unit = 1e9;
+                    suffix = "B";
+                    break;
+                case (>= 1e6, >= 1e5):
+                    unit = 1e6;
+                    suffix = "M";
+                    break;
+                case (>= 1e4, >= 100):
+                    unit = 1e3;
+                    suffix = "k";
+                    break;
             }
 
             if (value == 0)
@@ -86,7 +86,7 @@ namespace Jube.Charting.Ticks
 
             var abs = Math.Abs(value);
 
-            if (abs >= 1e15 || abs < 1e-6)
+            if (abs is >= 1e15 or < 1e-6)
             {
                 return value.ToString("0.###E+0", CultureInfo.InvariantCulture);
             }

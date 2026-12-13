@@ -210,7 +210,7 @@ namespace Accord.Math.Optimization
 
             var csave = "";
             var lsave = new bool[4];
-            var iprint = 101;
+            const int iprint = 101;
             var nbd = new int[n];
             var iwa = new int[3 * n];
             var isave = new int[44];
@@ -350,14 +350,11 @@ namespace Accord.Math.Optimization
             }
 
 
-            if (Progress != null)
+            Progress?.Invoke(this, new OptimizationProgressEventArgs(Iterations, 0, newG, 0, null, 0, f, 0, false)
             {
-                Progress(this, new OptimizationProgressEventArgs(Iterations, 0, newG, 0, null, 0, f, 0, false)
-                {
-                    Tag = new BoundedBroydenFletcherGoldfarbShannoInnerStatus(
-                        isave, dsave, lsave, csave, work)
-                });
-            }
+                Tag = new BoundedBroydenFletcherGoldfarbShannoInnerStatus(
+                    isave, dsave, lsave, csave, work)
+            });
 
             goto L111;
         }
@@ -374,14 +371,11 @@ namespace Accord.Math.Optimization
             newG = Gradient(x);
             Evaluations++;
 
-            if (Progress != null)
+            Progress?.Invoke(this, new OptimizationProgressEventArgs(Iterations, 0, newG, 0, null, 0, newF, 0, true)
             {
-                Progress(this, new OptimizationProgressEventArgs(Iterations, 0, newG, 0, null, 0, newF, 0, true)
-                {
-                    Tag = new BoundedBroydenFletcherGoldfarbShannoInnerStatus(
-                        isave, dsave, lsave, csave, work)
-                });
-            }
+                Tag = new BoundedBroydenFletcherGoldfarbShannoInnerStatus(
+                    isave, dsave, lsave, csave, work)
+            });
         }
 
         #region Properties
@@ -431,7 +425,7 @@ namespace Accord.Math.Optimization
             {
                 if (value <= 0)
                 {
-                    throw ArgumentException("value",
+                    throw ArgumentException(nameof(value),
                         "Number of corrections should be higher than zero.", "ERROR: M .LE. 0");
                 }
 
@@ -450,7 +444,7 @@ namespace Accord.Math.Optimization
             {
                 if (value.Length != upperBound.Length)
                 {
-                    throw new DimensionMismatchException("value",
+                    throw new DimensionMismatchException(nameof(value),
                         "The bounds vector should have the same length as the number of variables to be optimized ({0}."
                             .Format(NumberOfVariables));
                 }
@@ -470,7 +464,7 @@ namespace Accord.Math.Optimization
             {
                 if (value.Length != lowerBound.Length)
                 {
-                    throw new DimensionMismatchException("value",
+                    throw new DimensionMismatchException(nameof(value),
                         "The bounds vector should have the same length as the number of variables to be optimized ({0}."
                             .Format(NumberOfVariables));
                 }
@@ -504,7 +498,7 @@ namespace Accord.Math.Optimization
             {
                 if (value < 0)
                 {
-                    throw ArgumentException("value",
+                    throw ArgumentException(nameof(value),
                         "Tolerance must be greater than or equal to zero.", "ERROR: FACTR .LT. 0");
                 }
 
@@ -570,15 +564,9 @@ namespace Accord.Math.Optimization
             Func<double[], double> function, Func<double[], double[]> gradient)
             : this(numberOfVariables)
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
-            if (gradient == null)
-            {
-                throw new ArgumentNullException("gradient");
-            }
+            ArgumentNullException.ThrowIfNull(gradient);
 
             Function = function;
             Gradient = gradient;

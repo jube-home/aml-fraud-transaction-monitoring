@@ -30,7 +30,7 @@ namespace Jube.Service.Repository.GraphRegistryRole
             };
 
         public static List<GraphRegistryRoleDto> ToDto(IEnumerable<RolePoco> source) =>
-            source.Select(rolePoco => ToDto(rolePoco)).ToList();
+            [.. source.Select(rolePoco => ToDto(rolePoco))];
 
         public static RolePoco ToPoco(GraphRegistryRoleDto dto) => new()
         {

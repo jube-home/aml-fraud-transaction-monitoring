@@ -47,7 +47,8 @@ namespace Jube.Data.Repository
 
         public Task<AskJoobyBenchmarkInstance> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.AskJoobyBenchmarkInstance.FirstOrDefaultAsync(w => w.Guid == guid && w.Deleted == 0, token);
+            return dbContext.AskJoobyBenchmarkInstance.FirstOrDefaultAsync(w => w.Guid == guid && w.Deleted == 0,
+                token);
         }
 
         public Task<AskJoobyBenchmarkInstance> GetByIdAsync(long id, CancellationToken token = default)
@@ -81,11 +82,12 @@ namespace Jube.Data.Repository
                      (w.StatusId == Pending || w.StatusId == Running), token);
         }
 
-        public Task<AskJoobyBenchmarkInstance> GetLatestSucceededForProfileAsync(int profileId, AskJoobyBenchmarkKind kind,
+        public Task<AskJoobyBenchmarkInstance> GetLatestSucceededForProfileAsync(int profileId,
+            AskJoobyBenchmarkKind kind,
             CancellationToken token = default)
         {
             var kindId = (short)kind;
-            var succeeded = (short)AskJoobyBenchmarkStatus.Succeeded;
+            const short succeeded = (short)AskJoobyBenchmarkStatus.Succeeded;
 
             return dbContext.AskJoobyBenchmarkInstance
                 .Where(w => w.Deleted == 0 && w.AskJoobyModelProfileId == profileId && w.KindId == kindId &&
@@ -144,16 +146,18 @@ namespace Jube.Data.Repository
 
         public Task<int> UpdatePendingToCancelledAsync(Guid guid, CancellationToken token = default)
         {
-            var cause = (short)AskJoobyBenchmarkStopCause.Cancelled;
+            const short cause = (short)AskJoobyBenchmarkStopCause.Cancelled;
 
-            return dbContext.AskJoobyBenchmarkInstance.Where(w => w.Guid == guid && w.StatusId == Pending && w.Deleted == 0)
+            return dbContext.AskJoobyBenchmarkInstance
+                .Where(w => w.Guid == guid && w.StatusId == Pending && w.Deleted == 0)
                 .Set(s => s.StatusId, Cancelled).Set(s => s.StopCauseId, cause)
                 .Set(s => s.CompletedDate, DateTime.UtcNow).UpdateAsync(token);
         }
 
         public Task<int> UpdateRunningCancelRequestedAsync(Guid guid, CancellationToken token = default)
         {
-            return dbContext.AskJoobyBenchmarkInstance.Where(w => w.Guid == guid && w.StatusId == Running && w.Deleted == 0)
+            return dbContext.AskJoobyBenchmarkInstance
+                .Where(w => w.Guid == guid && w.StatusId == Running && w.Deleted == 0)
                 .Set(s => s.CancelRequested, (short?)1).UpdateAsync(token);
         }
 
@@ -174,13 +178,13 @@ namespace Jube.Data.Repository
 
         public Task<int> UpdateStaleToFailedAsync(DateTime heartbeatBefore, CancellationToken token = default)
         {
-            var cause = (short)AskJoobyBenchmarkStopCause.Stale;
-            short error = (short)AskJoobyBenchmarkError.Stale;
+            const short cause = (short)AskJoobyBenchmarkStopCause.Stale;
+            const short error = (short)AskJoobyBenchmarkError.Stale;
 
             return dbContext.AskJoobyBenchmarkInstance
                 .Where(w => w.StatusId == Running && w.Deleted == 0 &&
                             (w.HeartbeatDate == null || w.HeartbeatDate < heartbeatBefore))
-                .Set(s => s.StatusId, Failed).Set(s => s.StopCauseId, cause).Set(s => s.ErrorCodeId, (short?)error)
+                .Set(s => s.StatusId, Failed).Set(s => s.StopCauseId, cause).Set(s => s.ErrorCodeId, error)
                 .Set(s => s.CompletedDate, DateTime.UtcNow).UpdateAsync(token);
         }
 

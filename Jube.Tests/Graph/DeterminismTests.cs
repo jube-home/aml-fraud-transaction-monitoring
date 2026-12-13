@@ -41,7 +41,8 @@ namespace Jube.Test.Graph
             second.Modularity.Should().Be(first.Modularity);
             KCore.CoreNumbers(again).Should().Equal(KCore.CoreNumbers(graph));
             PageRank.Compute(again).Should().Equal(PageRank.Compute(graph));
-            PageRank.Personalised(again, Seeds.Bad(0, 33)).Should().Equal(PageRank.Personalised(graph, Seeds.Bad(0, 33)));
+            PageRank.Personalised(again, Seeds.Bad(0, 33)).Should()
+                .Equal(PageRank.Personalised(graph, Seeds.Bad(0, 33)));
             var hits = Hits.Compute(graph);
             var hitsAgain = Hits.Compute(again);
             hitsAgain.Hub.Should().Equal(hits.Hub);
@@ -61,16 +62,18 @@ namespace Jube.Test.Graph
         [Fact]
         public void EveryDetectorRunTwiceGivesIdenticalInstances()
         {
-            var ledger = new List<GraphEvent>();
-            ledger.AddRange(MotifFixtures.FanOut());
-            ledger.AddRange(MotifFixtures.GatherScatter());
-            ledger.AddRange(MotifFixtures.ScatterGather());
-            ledger.AddRange(MotifFixtures.TemporalCycle());
-            ledger.AddRange(MotifFixtures.PassThrough());
-            ledger.AddRange(MotifFixtures.SmurfTypeOne());
-            ledger.AddRange(MotifFixtures.SmurfTypeTwo());
-            ledger.AddRange(MotifFixtures.Structuring());
-            ledger.AddRange(MotifFixtures.DenseBlock());
+            List<GraphEvent> ledger =
+            [
+                .. MotifFixtures.FanOut(),
+                .. MotifFixtures.GatherScatter(),
+                .. MotifFixtures.ScatterGather(),
+                .. MotifFixtures.TemporalCycle(),
+                .. MotifFixtures.PassThrough(),
+                .. MotifFixtures.SmurfTypeOne(),
+                .. MotifFixtures.SmurfTypeTwo(),
+                .. MotifFixtures.Structuring(),
+                .. MotifFixtures.DenseBlock()
+            ];
 
             Same(FanDetector.Detect(ledger), FanDetector.Detect(ledger));
             Same(GatherScatterDetector.Detect(ledger), GatherScatterDetector.Detect(ledger));
@@ -90,7 +93,8 @@ namespace Jube.Test.Graph
 
         private static string Key(PatternInstance instance)
         {
-            return $"{instance.Kind}|{instance.AnchorNode}|{string.Join(",", instance.Members.Select(m => $"{m.NodeId}:{m.Role}"))}|{instance.Window.From:O}|{instance.Score}|{string.Join(",", instance.ArchiveIds)}";
+            return
+                $"{instance.Kind}|{instance.AnchorNode}|{string.Join(",", instance.Members.Select(m => $"{m.NodeId}:{m.Role}"))}|{instance.Window.From:O}|{instance.Score}|{string.Join(",", instance.ArchiveIds)}";
         }
     }
 }

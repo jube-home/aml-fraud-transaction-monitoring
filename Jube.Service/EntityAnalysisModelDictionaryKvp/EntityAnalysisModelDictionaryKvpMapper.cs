@@ -45,7 +45,7 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
 
         public static List<EntityAnalysisModelDictionaryKvpDto> ToDto(IEnumerable<DictionaryKvpPoco>? source)
         {
-            return (source ?? Enumerable.Empty<DictionaryKvpPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static DictionaryKvpPoco ToPoco(EntityAnalysisModelDictionaryKvpDto dto)

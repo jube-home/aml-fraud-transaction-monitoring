@@ -50,9 +50,9 @@ namespace Accord.Statistics.Moving
         /// <param name="windowSize">The size of the moving window.</param>
         public MovingRangeStatistics(int windowSize)
         {
-            if (windowSize < 0 || windowSize == int.MaxValue)
+            if (windowSize is < 0 or int.MaxValue)
             {
-                throw new ArgumentOutOfRangeException("windowSize");
+                throw new ArgumentOutOfRangeException(nameof(windowSize));
             }
 
             Window = windowSize;

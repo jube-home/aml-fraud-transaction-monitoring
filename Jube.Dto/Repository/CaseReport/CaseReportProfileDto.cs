@@ -43,7 +43,7 @@ namespace Jube.Dto.Repository.CaseReport
 
         [Description("File name to the XSD text the FIU issued. At least one is required.")]
         [Key(4)]
-        public Dictionary<string, string> SchemaDocuments { get; set; } = [];
+        public Dictionary<string, string?> SchemaDocuments { get; set; } = [];
 
         [Description("Code list name to its value mappings.")]
         [Key(5)]

@@ -430,6 +430,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
 
             var readers = Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 while (!Volatile.Read(ref stop))
                 {
                     try

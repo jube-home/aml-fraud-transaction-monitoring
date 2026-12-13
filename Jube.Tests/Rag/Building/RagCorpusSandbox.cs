@@ -103,21 +103,19 @@ namespace Jube.Test.Rag.Building
 
         public RenderedChunk[] Chunked()
         {
-            return [.. ChunkPipeline.Run(Root, new ChunkingOptions { IncludeGenerated = true }, CancellationToken.None).Chunks];
+            return
+            [
+                .. ChunkPipeline.Run(Root, new ChunkingOptions { IncludeGenerated = true }, CancellationToken.None)
+                    .Chunks
+            ];
         }
 
         public int WriteBackAll()
         {
-            var written = 0;
-
-            foreach (var group in Chunked().Where(c => c.IsMatchTarget).GroupBy(c => c.RelativePath))
-            {
-                written += RagCorpusWriteBack.Apply(CorpusDirectory, group.Key,
+            return Chunked().Where(c => c.IsMatchTarget).GroupBy(c => c.RelativePath).Sum(group =>
+                RagCorpusWriteBack.Apply(CorpusDirectory, group.Key,
                     group.ToDictionary(c => c.Hash,
-                        c => (IReadOnlyList<float>)FakeEmbeddingEngine.VectorFor(c.Markdown)));
-            }
-
-            return written;
+                        IReadOnlyList<float> (c) => FakeEmbeddingEngine.VectorFor(c.Markdown))));
         }
 
         public Dictionary<string, (byte[] Bytes, DateTime Written)> Files()
@@ -159,7 +157,8 @@ namespace Jube.Test.Rag.Building
 
             foreach (var file in CorpusFiles())
             {
-                foreach (var row in RagCorpusCodec.ReadFile(File.ReadAllBytes(Path.Combine(CorpusDirectory, file))).Rows)
+                foreach (var row in RagCorpusCodec.ReadFile(File.ReadAllBytes(Path.Combine(CorpusDirectory, file)))
+                             .Rows)
                 {
                     rows.Add(row.Hash, row);
                 }

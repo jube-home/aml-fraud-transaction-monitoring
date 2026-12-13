@@ -41,9 +41,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             "\"2026-11-07T10:11:12Z\"", "\"07/11/2026\"", "\" 42 \"", "\"1,5\"", "[1]", "{\"x\":1}", "NaN", "Infinity"
         ];
 
-        private static readonly (string Name, int Type, string? DefaultValue)[] Fields =
+        private static readonly (string Name, int Type, string? DefaultValue)[] fields =
         [
-            ("I", 2, null), ("I2", 2, "5"), ("D", 3, null), ("L", 6, null), ("G", 7, "2.5"), ("B", 5, null), ("B2", 5, "true"),
+            ("I", 2, null), ("I2", 2, "5"), ("D", 3, null), ("L", 6, null), ("G", 7, "2.5"), ("B", 5, null),
+            ("B2", 5, "true"),
             ("S", 1, null), ("S2", 1, "dflt"), ("T", 4, null), ("T2", 4, "3"), ("P", 8, null), ("U", 99, null)
         ];
 
@@ -68,7 +69,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 EntityAnalysisModelRequestXPaths =
                 [
-                    .. Fields.Select(f => new EntityAnalysisModelRequestXPath
+                    .. fields.Select(f => new EntityAnalysisModelRequestXPath
                     {
                         Name = f.Name,
                         XPath = "$." + f.Name,
@@ -92,6 +93,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             var entries = new List<string>();
 
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var kv in payload.Payload)
             {
                 if (kv.Key == complexPath.Name)
@@ -102,7 +104,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                 var rendered = kv.Value.Type switch
                 {
                     InternalValue.ValueType.String => "S:" + kv.Value.AsString(),
-                    InternalValue.ValueType.DateTime => "T:" + kv.Value.AsDateTime().ToString("O", CultureInfo.InvariantCulture),
+                    InternalValue.ValueType.DateTime => "T:" + kv.Value.AsDateTime()
+                        .ToString("O", CultureInfo.InvariantCulture),
                     InternalValue.ValueType.Bool => "B:" + kv.Value.AsBool(),
                     InternalValue.ValueType.Double => "D:" + BitConverter.DoubleToInt64Bits(kv.Value.AsDouble()),
                     InternalValue.ValueType.Int => "I:" + kv.Value.AsInt(),
@@ -115,7 +118,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             entries.Sort(StringComparer.Ordinal);
 
-            var keys = payload.ArchiveKeys.Select(k => JsonConvert.SerializeObject(k)).OrderBy(k => k, StringComparer.Ordinal);
+            var keys = payload.ArchiveKeys.Select(JsonConvert.SerializeObject).OrderBy(k => k, StringComparer.Ordinal);
 
             return Normalise(string.Join("|", entries) + "##" + string.Join("|", keys));
         }
@@ -124,11 +127,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         {
             var now = DateTime.UtcNow;
 
-            text = Regex.Replace(text, "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", "GUID");
+            text = Regex.Replace(text, "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+                "GUID");
 
             return Regex.Replace(text, @"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z", match =>
             {
-                var value = DateTime.Parse(match.Value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+                var value = DateTime.Parse(match.Value, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
 
                 for (var days = 0; days <= 30; days++)
                 {
@@ -144,21 +149,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static string RandomPayload(Random random)
         {
-            var members = new List<string>
-            {
+            List<string> members =
+            [
                 "\"TxnId\":\"T-" + random.Next(1000) + "\"",
-                "\"TxnDateTime\":" + (random.Next(4) == 0 ? "\"2026-11-07T10:11:12Z\"" : "\"2026-01-02T03:04:05+01:00\"")
-            };
-
-            foreach (var field in Fields)
-            {
-                if (random.Next(6) == 0)
-                {
-                    continue;
-                }
-
-                members.Add("\"" + field.Name + "\":" + valueLiterals[random.Next(valueLiterals.Length)]);
-            }
+                "\"TxnDateTime\":" +
+                (random.Next(4) == 0 ? "\"2026-11-07T10:11:12Z\"" : "\"2026-01-02T03:04:05+01:00\""),
+                .. fields.Where(_ => random.Next(6) != 0)
+                    .Select(field => "\"" + field.Name + "\":" + valueLiterals[random.Next(valueLiterals.Length)])
+            ];
 
             return "{" + string.Join(",", members) + "}";
         }
@@ -203,11 +201,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var fast = NewModel(false);
             var eager = NewModel(true);
 
-            foreach (var field in Fields)
+            foreach (var field in fields)
             {
                 foreach (var literal in valueLiterals)
                 {
-                    var json = "{\"TxnId\":\"T-1\",\"TxnDateTime\":\"2026-01-02T03:04:05Z\",\"" + field.Name + "\":" + literal + "}";
+                    var json = "{\"TxnId\":\"T-1\",\"TxnDateTime\":\"2026-01-02T03:04:05Z\",\"" + field.Name + "\":" +
+                               literal + "}";
 
                     Extract(fast, json).Should().Be(Extract(eager, json), json);
                 }
@@ -238,7 +237,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         {
             var plan = FastPathPlan.TryBuild(["$.I", "$.D", "$.B", "$.S"]);
             var reader = FastPathRequestReader.TryRead(
-                Encoding.UTF8.GetBytes("{\"I\":42,\"D\":1523.45,\"B\":true,\"S\":\"x\"}"), plan);
+                [.. "{\"I\":42,\"D\":1523.45,\"B\":true,\"S\":\"x\"}"u8], plan);
 
             reader.TryGetInt32("$.I", out var i).Should().BeTrue();
             i.Should().Be(42);
@@ -303,7 +302,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
                     BitConverter.Int64BitsToDouble(random.NextInt64()))
                 .Where(double.IsFinite)
                 .Select(d => d.ToString("R", CultureInfo.InvariantCulture))
-                .Concat(["0", "-0.0", "1.0", "0.1", "1e-320", "1.7976931348623157e308", "9007199254740993", "123456789012345678"])
+                .Concat([
+                    "0", "-0.0", "1.0", "0.1", "1e-320", "1.7976931348623157e308", "9007199254740993",
+                    "123456789012345678"
+                ])
                 .ToList();
 
             try
@@ -324,7 +326,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
                         reader.TrySelect("$.v", out var text).Should().BeTrue();
 
-                        RequestFieldExtraction.TryConvert(3, text, false, null, false, DateTime.UtcNow, out var viaString)
+                        RequestFieldExtraction
+                            .TryConvert(3, text, false, null, false, DateTime.UtcNow, out var viaString)
                             .Should().BeTrue($"{literal} in {culture.Name}");
                         BitConverter.DoubleToInt64Bits(direct).Should()
                             .Be(BitConverter.DoubleToInt64Bits((double)viaString), $"{literal} in {culture.Name}");
@@ -341,7 +344,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         public void Int32CastsEqualTheStringRouteAcrossEveryInstalledCulture()
         {
             var original = CultureInfo.CurrentCulture;
-            var literals = new[] { "0", "-0", "1", "-1", "42", "-42", "2147483647", "-2147483648", "2147483648", "-2147483649", "1000000" };
+            var literals = new[]
+            {
+                "0", "-0", "1", "-1", "42", "-42", "2147483647", "-2147483648", "2147483648", "-2147483649", "1000000"
+            };
 
             try
             {
@@ -361,7 +367,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
                         reader.TrySelect("$.v", out var text).Should().BeTrue();
 
-                        RequestFieldExtraction.TryConvert(2, text, false, null, false, DateTime.UtcNow, out var viaString)
+                        RequestFieldExtraction
+                            .TryConvert(2, text, false, null, false, DateTime.UtcNow, out var viaString)
                             .Should().BeTrue($"{literal} in {culture.Name}");
                         direct.Should().Be((int)viaString, $"{literal} in {culture.Name}");
                     }

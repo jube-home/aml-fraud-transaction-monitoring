@@ -51,8 +51,8 @@ namespace Jube.AskJooby.Tools.Delegation
     {
         public const string ToolName = "WritePlan";
 
-        private static readonly IReadOnlySet<string> stables =
-            new HashSet<string>(AgentDefinitions.HierarchyDomainOf.Values, StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> stables =
+            new(AgentDefinitions.HierarchyDomainOf.Values, StringComparer.OrdinalIgnoreCase);
 
         private readonly PlanningOptions planning = options ?? PlanningOptions.Default;
 

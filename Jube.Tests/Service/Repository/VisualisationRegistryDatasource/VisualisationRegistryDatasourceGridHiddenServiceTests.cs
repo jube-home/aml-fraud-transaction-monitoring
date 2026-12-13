@@ -55,7 +55,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (dbContext, service, registryId) = await ArrangeAsync("HideStore");
 
             var saved = await service.InsertAsync(NewDatasource(registryId, "Notes", "Alpha"));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var series = await dbContext.GetTable<Data.Poco.VisualisationRegistryDatasourceSeries>()
                 .Where(s => s.VisualisationRegistryDatasourceId == saved.Id && s.Deleted == 0)
@@ -74,7 +74,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (_, service, registryId) = await ArrangeAsync("HideUpdate");
 
             var saved = await service.InsertAsync(NewDatasource(registryId, "Alpha"));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var update = NewDatasource(registryId, "Beta");
             update.Id = saved.Id;
@@ -119,7 +119,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             dto.GridHidden = null!;
 
             var saved = await service.InsertAsync(dto);
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             (await service.GetByIdAsync(saved.Id))!.GridHidden.Should().BeEmpty();
         }

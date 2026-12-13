@@ -77,11 +77,11 @@ namespace Jube.Test.Service.Security
 
         private static string UniqueName(string label) => $"{DatabaseFixture.Prefix}{label}{Guid.NewGuid():N}"[..40];
 
-        private Task<GrantService> GrantServiceAsync(DbContext dbContext, string userName) =>
+        private static Task<GrantService> GrantServiceAsync(DbContext dbContext, string userName) =>
             GrantService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestLog.NoOp);
 
-        private Task<UserService> UserServiceAsync(DbContext dbContext, string userName) =>
+        private static Task<UserService> UserServiceAsync(DbContext dbContext, string userName) =>
             UserService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp);
 
@@ -127,7 +127,8 @@ namespace Jube.Test.Service.Security
                 CreatedUser = DatabaseFixture.Prefix, CreatedDate = DateTime.UtcNow
             });
 
-            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = name, TenantRegistryId = tenantRegistryId });
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant
+                { User = name, TenantRegistryId = tenantRegistryId });
 
             createdUserIds.Add(userId);
             createdActorNames.Add(name);

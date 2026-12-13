@@ -26,14 +26,14 @@ using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Service.Query.AskJoobyBenchmark
 {
-    public sealed class GoldenAskRunner(DbContext dbContext)
+    public sealed partial class GoldenAskRunner(DbContext dbContext)
     {
         private const string DelegationTool = "SpawnAgent";
         private const string RagTool = "SearchRag";
         private const string PlanTool = "WritePlan";
 
-        private static readonly Regex processStepPrefix = new(@"^You are running as the step of a business process, acting as the ([a-z0-9.\-]+) agent\.",
-            RegexOptions.Compiled);
+        [GeneratedRegex(@"^You are running as the step of a business process, acting as the ([a-z0-9.\-]+) agent\.")]
+        private static partial Regex ProcessStepPrefix();
 
         public async Task<GoldenRunRecord> RunAsync(GoldenAsk ask, GoldenRunOptions options,
             CancellationToken token = default)
@@ -65,7 +65,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                     streamed.AppendLine(item.Text);
                 }
                 else if (item.Kind is not ("Text" or "Step" or "Title") && !string.IsNullOrEmpty(item.Text)
-                         && notices.Count < 3)
+                                                                        && notices.Count < 3)
                 {
                     notices.Add($"{item.Kind}: {item.Text}");
                 }
@@ -110,26 +110,34 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             var firstRouting = facts.FirstRouting;
             var calls = facts.ToolCalls;
 
-            record.RoutingStage = firstRouting?.Stage is { } stage0 ? ((AgentRoutingStage)stage0).ToString() : string.Empty;
+            record.RoutingStage = firstRouting?.Stage is { } stage0
+                ? ((AgentRoutingStage)stage0).ToString()
+                : string.Empty;
             record.RoutedAgentType = firstRouting?.AgentType ?? string.Empty;
             record.AgentTypes = [.. facts.Runs.Select(s => s.AgentType ?? string.Empty)];
             record.StopReason = root.StopReasonId is { } stop ? ((AskJoobyRunStopReason)stop).ToString() : "None";
-            record.ToolCalls = [.. calls.Where(w => w.ToolName != PlanTool).Select(s => new GoldenToolCallRecord
-            {
-                Tool = s.ToolName ?? string.Empty,
-                Status = s.StatusId is { } status ? ((AskJoobyToolCallStatus)status).ToString() : "Unknown"
-            })];
+            record.ToolCalls =
+            [
+                .. calls.Where(w => w.ToolName != PlanTool).Select(s => new GoldenToolCallRecord
+                {
+                    Tool = s.ToolName ?? string.Empty,
+                    Status = s.StatusId is { } status ? ((AskJoobyToolCallStatus)status).ToString() : "Unknown"
+                })
+            ];
             record.PlanWritten = calls.Any(a => a.ToolName == PlanTool);
             record.RagSearches = calls.Count(c => c.ToolName == RagTool);
             record.Delegations = calls.Count(c => c.ToolName == DelegationTool);
             record.ModelCalls = facts.ModelCalls;
             record.InputTokens = facts.InputTokens;
             record.OutputTokens = facts.OutputTokens;
-            record.DriftEvents = [.. facts.TurnEventKindIds
-                .Where(w => w is (short)AskJoobyTurnEventKind.DriftDetected
-                    or (short)AskJoobyTurnEventKind.DriftSteer or (short)AskJoobyTurnEventKind.SoftSteer
-                    or (short)AskJoobyTurnEventKind.WrapUp or (short)AskJoobyTurnEventKind.Replan)
-                .Select(s => ((AskJoobyTurnEventKind)s).ToString())];
+            record.DriftEvents =
+            [
+                .. facts.TurnEventKindIds
+                    .Where(w => w is (short)AskJoobyTurnEventKind.DriftDetected
+                        or (short)AskJoobyTurnEventKind.DriftSteer or (short)AskJoobyTurnEventKind.SoftSteer
+                        or (short)AskJoobyTurnEventKind.WrapUp or (short)AskJoobyTurnEventKind.Replan)
+                    .Select(s => ((AskJoobyTurnEventKind)s).ToString())
+            ];
             record.HealthLevel = Name<TurnHealthLevel>(root.HealthLevelId);
             record.HealthEffort = Name<TurnEffortGrade>(root.HealthEffortId);
             record.PeakHealthLevel = Name<TurnHealthLevel>(root.PeakHealthLevelId);
@@ -142,7 +150,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
 
         public static string? PinnedAgentOf(string ask)
         {
-            var match = processStepPrefix.Match(ask);
+            var match = ProcessStepPrefix().Match(ask);
 
             return match.Success ? match.Groups[1].Value : null;
         }

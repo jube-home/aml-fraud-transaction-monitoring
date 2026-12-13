@@ -46,7 +46,8 @@ namespace Jube.Test.Process
     [Collection("Database")]
     public sealed class ProcessLibraryAndOutcomeTests(DatabaseFixture fx) : GovernedDecisionTestBase(fx)
     {
-        private static readonly ProcessDefinitionGuard guard = new(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
+        private static readonly ProcessDefinitionGuard guard =
+            new(tools: Jube.Service.Process.Tools.ProcessToolRegistry.Default);
 
         [Fact]
         public void EveryLibraryProcessPassesTheDeploymentGuardAndUsesOnlyTheDecisionTopicsItNeeds()
@@ -61,7 +62,8 @@ namespace Jube.Test.Process
 
                 var result = guard.Inspect(submission);
 
-                result.IsAccepted.Should().BeTrue($"{library.Key}: " + string.Join("; ", result.Findings.Select(f => f.Message)));
+                result.IsAccepted.Should()
+                    .BeTrue($"{library.Key}: " + string.Join("; ", result.Findings.Select(f => f.Message)));
                 result.Definition!.DefinitionKey.Should().Be(library.Key);
             }
 
@@ -107,9 +109,11 @@ namespace Jube.Test.Process
             await installer.InstallTenantAsync(world.Tenant);
 
             await work.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                             && d.TenantRegistryId == world.Tenant
-                                                            && d.DefinitionKey == ProcessLibrary.PlatformHealthReviewKey))
+                                                            && d.DefinitionKey ==
+                                                            ProcessLibrary.PlatformHealthReviewKey))
                 .DeleteAsync();
             await work.ProcessDefinition.Where(w => w.TenantRegistryId == world.Tenant
                                                     && w.DefinitionKey == ProcessLibrary.PlatformHealthReviewKey)
@@ -144,7 +148,8 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task TheDocumentedBpmnOfEveryLibraryProcessInstallsAsTheNextVersionWithTheOldSupersededAndNoHooksDuplicatedAsync()
+        public async Task
+            TheDocumentedBpmnOfEveryLibraryProcessInstallsAsTheNextVersionWithTheOldSupersededAndNoHooksDuplicatedAsync()
         {
             var world = await SeedAsync(bind: false);
 
@@ -177,8 +182,10 @@ namespace Jube.Test.Process
                 versions[0].Content.Should().NotBeNullOrEmpty("the retired version is kept, not deleted");
             }
 
+            // ReSharper disable once AccessToDisposedClosure
             (await work.ProcessDefinitionVersion.Where(w => work.ProcessDefinition.Any(d =>
-                    d.Id == w.ProcessDefinitionId && d.TenantRegistryId == world.Tenant && d.Deleted != 0)).CountAsync())
+                        d.Id == w.ProcessDefinitionId && d.TenantRegistryId == world.Tenant && d.Deleted != 0))
+                    .CountAsync())
                 .Should().Be(0);
             (await work.ProcessHook.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(hooksBefore);
             (await work.ProcessBinding.CountAsync(w => w.TenantRegistryId == world.Tenant)).Should().Be(bindingsBefore);
@@ -200,6 +207,7 @@ namespace Jube.Test.Process
 
             await AgeAsync(work, world.Tenant, ProcessLibrary.RequestInformationKey, null);
             await work.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => work.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                             && d.TenantRegistryId == world.Tenant
                                                             && d.DefinitionKey == ProcessLibrary.RequestInformationKey))
@@ -275,10 +283,10 @@ namespace Jube.Test.Process
             Data.Context.DbContext work, int tenant, string key)
         {
             return (from v in work.ProcessDefinitionVersion
-                    join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                    where d.TenantRegistryId == tenant && d.DefinitionKey == key
-                    orderby v.VersionNumber
-                    select v).ToListAsync();
+                join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
+                where d.TenantRegistryId == tenant && d.DefinitionKey == key
+                orderby v.VersionNumber
+                select v).ToListAsync();
         }
 
         private static Task<int> AgeAsync(Data.Context.DbContext work, int tenant, string key, string? submittedUser)
@@ -288,7 +296,9 @@ namespace Jube.Test.Process
                                                             && d.TenantRegistryId == tenant && d.DefinitionKey == key))
                 .Set(s => s.ContentHash, "old-library-hash");
 
-            return submittedUser is null ? query.UpdateAsync() : query.Set(s => s.SubmittedUser, submittedUser).UpdateAsync();
+            return submittedUser is null
+                ? query.UpdateAsync()
+                : query.Set(s => s.SubmittedUser, submittedUser).UpdateAsync();
         }
 
         private static string Xml(string key)
@@ -309,6 +319,7 @@ namespace Jube.Test.Process
             await using (var dbContext = Fixture.GetDbContext())
             {
                 await dbContext.ProcessDefinitionVersion
+                    // ReSharper disable once AccessToDisposedClosure
                     .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                      && d.TenantRegistryId == world.Tenant))
                     .DeleteAsync();
@@ -322,9 +333,9 @@ namespace Jube.Test.Process
             (await installer.InstallTenantAsync(world.Tenant)).Should().Be(0, "installing again changes nothing");
 
             var version = await (from v in work.ProcessDefinitionVersion
-                                 join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                                 where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessLibrary.DecisionReviewKey
-                                 select v).SingleAsync();
+                join d in work.ProcessDefinition on v.ProcessDefinitionId equals d.Id
+                where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessLibrary.DecisionReviewKey
+                select v).SingleAsync();
 
             version.StatusId.Should().Be((byte)ProcessDefinitionVersionStatus.Approved);
             version.VersionNumber.Should().Be(1);
@@ -351,7 +362,8 @@ namespace Jube.Test.Process
 
             var anchors = new SeedAnchorsRow
             {
-                TenantRegistryId = world.Tenant, CaseWorkflowId = world.WorkflowId, CaseWorkflowGuid = world.WorkflowGuid
+                TenantRegistryId = world.Tenant, CaseWorkflowId = world.WorkflowId,
+                CaseWorkflowGuid = world.WorkflowGuid
             };
 
             await using var work = Fixture.GetDbContext();
@@ -363,13 +375,15 @@ namespace Jube.Test.Process
 
             hooks.Should().HaveCount(3);
 
-            await work.ProcessHook.Where(w => w.Id == hooks[0].Id).Set(s => s.Name, "Renamed by the owner").UpdateAsync();
+            await work.ProcessHook.Where(w => w.Id == hooks[0].Id).Set(s => s.Name, "Renamed by the owner")
+                .UpdateAsync();
 
             await installer.InstallTenantAsync(world.Tenant, anchors);
 
             var after = await work.ProcessHook.Where(w => w.TenantRegistryId == world.Tenant).ToListAsync();
 
-            after.Should().HaveCount(3, "a hook is recognised by what it does, not by the name the owner may have changed");
+            after.Should().HaveCount(3,
+                "a hook is recognised by what it does, not by the name the owner may have changed");
             after.Single(h => h.Id == hooks[0].Id).Name.Should().Be("Renamed by the owner");
         }
 
@@ -381,7 +395,8 @@ namespace Jube.Test.Process
 
             var anchors = new SeedAnchorsRow
             {
-                TenantRegistryId = world.Tenant, CaseWorkflowId = world.WorkflowId, CaseWorkflowGuid = world.WorkflowGuid
+                TenantRegistryId = world.Tenant, CaseWorkflowId = world.WorkflowId,
+                CaseWorkflowGuid = world.WorkflowGuid
             };
 
             await using var work = Fixture.GetDbContext();
@@ -395,9 +410,11 @@ namespace Jube.Test.Process
 
             bound.Select(b => (int)b.DecisionKindId).Should().BeEquivalentTo(
                 [1, 3, 4, 5], "close, reopen, hold release and hold refusal are bound");
-            bound.Should().OnlyContain(b => b.EntityGuid == world.WorkflowGuid && b.DefinitionKey == ProcessLibrary.DecisionReviewKey);
+            bound.Should().OnlyContain(b =>
+                b.EntityGuid == world.WorkflowGuid && b.DefinitionKey == ProcessLibrary.DecisionReviewKey);
             bound.Where(b => b.DecisionKindId == (short)CaseDecisionKind.Close).Should().ContainSingle()
-                .Which.Enabled.Should().BeTrue("the close binding is on so that a prepared case can be taken through a review");
+                .Which.Enabled.Should()
+                .BeTrue("the close binding is on so that a prepared case can be taken through a review");
             bound.Where(b => b.DecisionKindId != (short)CaseDecisionKind.Close).Should()
                 .OnlyContain(b => !b.Enabled, "every other library process does nothing until someone switches it on");
             bound.Should().OnlyContain(b => b.RequiredApprovers == 1 && b.AllowOutside);
@@ -439,14 +456,15 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var role = await (from u in dbContext.UserRegistry
-                              join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
-                              where u.Name == world.Approver
-                              select r.Name).FirstAsync();
+                join r in dbContext.RoleRegistry on u.RoleRegistryGuid equals r.Guid
+                where u.Name == world.Approver
+                select r.Name).FirstAsync();
 
             engine.Tasks.Add((new ProcessTask("review-1", "Review the request", null, "review", "engine-1",
                 new ProcessTenantMapper().ToEngineTenantId(world.Tenant), null, DateTimeOffset.UtcNow), role));
 
-            var service = await ProcessTaskService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver, TestLog.NoOp,
+            var service = await ProcessTaskService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Approver,
+                TestLog.NoOp,
                 localizers, new Jube.Service.Reactivity.NullServiceChangeBus(), engine, new ProcessTenantMapper());
 
             var listed = (await service.ListAsync()).Should().ContainSingle().Subject;
@@ -464,10 +482,11 @@ namespace Jube.Test.Process
             }
 
             (await Record.ExceptionAsync(() => service.CompleteAsync("review-1", null,
-                    _ => throw new InvalidOperationException(), null, "reject",
-                    new string('x', 1001), CancellationToken.None))).Should().BeOfType<DtoValidationException>();
+                _ => throw new InvalidOperationException(), null, "reject",
+                new string('x', 1001), CancellationToken.None))).Should().BeOfType<DtoValidationException>();
 
-            await service.CompleteAsync("review-1", null, _ => throw new InvalidOperationException(), null, "reject", "Needs the invoice", CancellationToken.None);
+            await service.CompleteAsync("review-1", null, _ => throw new InvalidOperationException(), null, "reject",
+                "Needs the invoice", CancellationToken.None);
 
             var completed = engine.CompletedTasks.Should().ContainSingle().Subject;
 
@@ -484,7 +503,8 @@ namespace Jube.Test.Process
             await CompleteTaskAsync(world, request, world.Approver);
 
             var outcome = await DecideAsync(world, request, ProcessTopicCatalogue.DecisionReject,
-                new Dictionary<string, ProcessVariable> { ["review_reason"] = ProcessVariable.Text("Needs the invoice") });
+                new Dictionary<string, ProcessVariable>
+                    { ["review_reason"] = ProcessVariable.Text("Needs the invoice") });
 
             outcome.Kind.Should().Be(StepOutcomeKind.Completed);
             (await RequestsAsync(world)).Single().DecisionReason.Should().Be("Needs the invoice");
@@ -514,6 +534,7 @@ namespace Jube.Test.Process
                 await using (var dbContext = Fixture.GetDbContext())
                 {
                     await dbContext.ProcessDefinitionVersion
+                        // ReSharper disable once AccessToDisposedClosure
                         .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                          && d.TenantRegistryId == world.Tenant))
                         .DeleteAsync();
@@ -592,8 +613,10 @@ namespace Jube.Test.Process
 
                 var wanted = approve ? CaseDecisionState.Applied : CaseDecisionState.Rejected;
 
-                for (var attempt = 0; attempt < 40
-                                      && (await RequestsAsync(world)).Single().StateId != (short)wanted; attempt++)
+                for (var attempt = 0;
+                     attempt < 40
+                     && (await RequestsAsync(world)).Single().StateId != (short)wanted;
+                     attempt++)
                 {
                     await worker.RunOnceAsync();
                     await Task.Delay(200);
@@ -624,7 +647,8 @@ namespace Jube.Test.Process
             await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.TriageNewCaseKey, "standard-case",
                 new Dictionary<string, ProcessVariable> { ["priority"] = ProcessVariable.Integer(1) }));
 
-            (await OnlyTaskAsync("senior-case")).Should().Be("Senior review", "the decision table routes priority 5 to senior");
+            (await OnlyTaskAsync("senior-case")).Should()
+                .Be("Senior review", "the decision table routes priority 5 to senior");
             (await OnlyTaskAsync("standard-case")).Should().Be("Review");
 
             await real.StartAsync(new StartProcessRequest(tenantId, ProcessLibrary.EscalateOnBreachKey, "breach-case",
@@ -643,6 +667,8 @@ namespace Jube.Test.Process
 
             (await real.CorrelateMessageAsync(tenantId, "information-received", "info-case", null)).Should().BeTrue();
             (await OnlyTaskAsync("info-case")).Should().Be("Review the reply");
+
+            return;
 
             async Task<string> OnlyTaskAsync(string businessKey)
             {
@@ -688,14 +714,16 @@ namespace Jube.Test.Process
                     .Should().BeOfType<DecisionPendingException>();
 
                 var tenantId = new ProcessTenantMapper().ToEngineTenantId(round.Tenant);
-                var first = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(), 10))
+                var first = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(),
+                        10))
                     .Should().ContainSingle().Subject;
 
                 first.Name.Should().Be("First review");
 
                 await FinishReviewAsync(real, round, first, round.Approver);
 
-                var second = (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(), 10))
+                var second =
+                    (await real.ListTasksAsync(tenantId, [ProcessLibrary.ReviewerRole], round.CaseId.ToString(), 10))
                     .Should().ContainSingle().Subject;
 
                 second.Name.Should().Be("Second review");
@@ -708,7 +736,9 @@ namespace Jube.Test.Process
                     (await RequestsAsync(round)).Single().StateId == (short)wanted);
 
                 (await ReadCaseAsync(round)).ClosedStatusId.Should().Be((byte)(distinct ? 3 : 0),
-                    distinct ? "two different approvers" : "one person approved twice, so apply fell short and the request was rejected");
+                    distinct
+                        ? "two different approvers"
+                        : "one person approved twice, so apply fell short and the request was rejected");
             }
 
             world.Should().NotBeNull();

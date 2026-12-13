@@ -66,5 +66,15 @@ namespace Jube.Test.Graph
             count.Should().BeApproximately(1.5d, 1e-12);
             EdgeWeight.Fold([], 30d, 1d, now).Should().Be((0d, 0d));
         }
+
+        [Fact]
+        public void NotANumberHalfLifeAndReferenceAmountAreNotRejected()
+        {
+            var decay = () => EdgeWeight.Decay(1d, now, now, double.NaN);
+            var logAmount = () => EdgeWeight.LogAmount(1d, double.NaN);
+
+            decay.Should().NotThrow();
+            logAmount.Should().NotThrow();
+        }
     }
 }

@@ -195,7 +195,8 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         [ServiceOperation("EntityAnalysisModelDictionaryKvpGetByEntityAnalysisModelDictionaryId",
             OperationKind.Read, Idempotent = true)]
         public async Task<List<EntityAnalysisModelDictionaryKvpDto>> GetByEntityAnalysisModelDictionaryIdAsync(
-            [Description("Numeric identifier of the parent Dictionary.")] int entityAnalysisModelDictionaryId,
+            [Description("Numeric identifier of the parent Dictionary.")]
+            int entityAnalysisModelDictionaryId,
             bool includeDeleted = false,
             CancellationToken token = default)
         {
@@ -1254,38 +1255,39 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
                                 ? ParseDeleteExpiryDate(splits[2])
                                 : null;
 
-                            if (existing == null && await repository.ExistsUnresolvedDeletionAsync(
+                            switch (existing)
+                            {
+                                case null when await repository.ExistsUnresolvedDeletionAsync(
                                         entityAnalysisModelDictionaryId, 0, splits[0], token)
-                                    .ConfigureAwait(false))
-                            {
-                                throw new InvalidOperationException(
-                                    "The dictionary key is awaiting approval of its deletion.");
-                            }
-
-                            if (existing == null)
-                            {
-                                await repository.InsertAsync(new DictionaryKvpPoco
+                                    .ConfigureAwait(false):
+                                    throw new InvalidOperationException(
+                                        "The dictionary key is awaiting approval of its deletion.");
+                                case null:
+                                    await repository.InsertAsync(new DictionaryKvpPoco
+                                    {
+                                        EntityAnalysisModelDictionaryId = entityAnalysisModelDictionaryId,
+                                        KvpKey = splits[0],
+                                        KvpValue = ParseFiniteValue(splits[1]),
+                                        DeleteExpiryDate = deleteExpiryDate
+                                    }, token).ConfigureAwait(false);
+                                    break;
+                                default:
                                 {
-                                    EntityAnalysisModelDictionaryId = entityAnalysisModelDictionaryId,
-                                    KvpKey = splits[0],
-                                    KvpValue = ParseFiniteValue(splits[1]),
-                                    DeleteExpiryDate = deleteExpiryDate
-                                }, token).ConfigureAwait(false);
-                            }
-                            else
-                            {
-                                var newValue = ParseFiniteValue(splits[1]);
-                                var newExpiryDate =
-                                    deleteExpiryDateSpecified ? deleteExpiryDate : existing.DeleteExpiryDate;
-                                var unchanged = existing.KvpValue.HasValue &&
-                                                Math.Abs(existing.KvpValue.Value - newValue) < 1e-9 &&
-                                                SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate);
+                                    var newValue = ParseFiniteValue(splits[1]);
+                                    var newExpiryDate =
+                                        deleteExpiryDateSpecified ? deleteExpiryDate : existing.DeleteExpiryDate;
+                                    var unchanged = existing.KvpValue.HasValue &&
+                                                    Math.Abs(existing.KvpValue.Value - newValue) < 1e-9 &&
+                                                    SameExpiryDate(existing.DeleteExpiryDate, newExpiryDate);
 
-                                if (!unchanged)
-                                {
-                                    existing.KvpValue = newValue;
-                                    existing.DeleteExpiryDate = newExpiryDate;
-                                    await repository.UpdateAsync(existing, token).ConfigureAwait(false);
+                                    if (!unchanged)
+                                    {
+                                        existing.KvpValue = newValue;
+                                        existing.DeleteExpiryDate = newExpiryDate;
+                                        await repository.UpdateAsync(existing, token).ConfigureAwait(false);
+                                    }
+
+                                    break;
                                 }
                             }
                         }

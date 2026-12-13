@@ -22,25 +22,29 @@ namespace Jube.CaseRisk.Analytics
 
         public static RankingQualityReport Compute(IReadOnlyCollection<CaseFact> facts)
         {
-            var outcomes = facts.Where(f => f is { Closed: true } && f.OutcomeId is 1 or 2)
-                .Select(f => new ScoredCase(f.CaseId, f.OutcomeId == 1, f.Priority, f.Likelihood, f.CreatedDate)).ToList();
+            var outcomes = facts.Where(f => f is { Closed: true, OutcomeId: 1 or 2 })
+                .Select(f => new ScoredCase(f.CaseId, f.OutcomeId == 1, f.Priority, f.Likelihood, f.CreatedDate))
+                .ToList();
 
             var confirmed = outcomes.Count(o => o.Confirmed);
             var baseRate = outcomes.Count > 0 ? (double)confirmed / outcomes.Count : 0;
             var sufficient = outcomes.Count >= MinimumOutcomes && confirmed >= MinimumPerClass
-                             && outcomes.Count - confirmed >= MinimumPerClass;
+                                                               && outcomes.Count - confirmed >= MinimumPerClass;
 
             var assessed = outcomes.Where(o => o.Priority.HasValue).ToList();
             var withLikelihood = outcomes.Where(o => o.Likelihood.HasValue).ToList();
 
-            var priorityGains = Gains(assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId)
-                .Select(o => o.Confirmed).ToList());
-            var likelihoodGains = Gains(withLikelihood.OrderByDescending(o => o.Likelihood).ThenBy(o => o.CaseId)
-                .Select(o => o.Confirmed).ToList());
-            var oldestGains = Gains(outcomes.OrderBy(o => o.Created).ThenBy(o => o.CaseId)
-                .Select(o => o.Confirmed).ToList());
+            var priorityGains = Gains([
+                .. assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed)
+            ]);
+            var likelihoodGains = Gains([
+                .. withLikelihood.OrderByDescending(o => o.Likelihood).ThenBy(o => o.CaseId).Select(o => o.Confirmed)
+            ]);
+            var oldestGains = Gains([
+                .. outcomes.OrderBy(o => o.Created).ThenBy(o => o.CaseId).Select(o => o.Confirmed)
+            ]);
 
-            var bins = Calibration(withLikelihood.Select(o => (o.Likelihood!.Value, o.Confirmed)).ToList());
+            var bins = Calibration([.. withLikelihood.Select(o => (o.Likelihood!.Value, o.Confirmed))]);
 
             double? brier = withLikelihood.Count > 0
                 ? withLikelihood.Average(o => Math.Pow(o.Likelihood!.Value - (o.Confirmed ? 1 : 0), 2))
@@ -51,14 +55,14 @@ namespace Jube.CaseRisk.Analytics
                 : null;
 
             return new RankingQualityReport(outcomes.Count, confirmed, baseRate, sufficient,
-                Auc(assessed.Select(o => (o.Priority!.Value, o.Confirmed)).ToList()),
-                Auc(withLikelihood.Select(o => (o.Likelihood!.Value, o.Confirmed)).ToList()),
-                Auc(outcomes.Select(o => (-(double)o.Created.Ticks, o.Confirmed)).ToList()),
-                Lift(assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed).ToList(),
+                Auc([.. assessed.Select(o => (o.Priority!.Value, o.Confirmed))]),
+                Auc([.. withLikelihood.Select(o => (o.Likelihood!.Value, o.Confirmed))]),
+                Auc([.. outcomes.Select(o => (-(double)o.Created.Ticks, o.Confirmed))]),
+                Lift([.. assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed)],
                     0.1),
-                Lift(assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed).ToList(),
+                Lift([.. assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed)],
                     0.2),
-                Lift(assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed).ToList(),
+                Lift([.. assessed.OrderByDescending(o => o.Priority).ThenBy(o => o.CaseId).Select(o => o.Confirmed)],
                     0.3),
                 priorityGains, likelihoodGains, oldestGains, bins, brier, ece);
         }
@@ -102,15 +106,9 @@ namespace Jube.CaseRisk.Analytics
                 return null;
             }
 
-            double wins = 0;
-
-            foreach (var positive in items.Where(i => i.Confirmed))
-            {
-                foreach (var negative in items.Where(i => !i.Confirmed))
-                {
-                    wins += positive.Score > negative.Score ? 1 : positive.Score == negative.Score ? 0.5 : 0;
-                }
-            }
+            var wins = items.Where(i => i.Confirmed).Sum(positive => items.Where(i => !i.Confirmed)
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
+                .Sum(negative => positive.Score > negative.Score ? 1d : positive.Score == negative.Score ? 0.5 : 0d));
 
             return wins / ((double)positives * negatives);
         }

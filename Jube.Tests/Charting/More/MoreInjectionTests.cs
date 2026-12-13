@@ -41,7 +41,7 @@ namespace Jube.Test.Charting.More
                 "</style><script>alert(1)</script>",
                 "<foreignObject><body onload=alert(1)></foreignObject>",
                 "<a href=\"javascript:alert(1)\">x</a>",
-                "\u0000\u0001\u0008\u000B\u000C\u001F\u007F\u0085",
+                "\0\u0001\b\v\f\u001F\u007F\u0085",
                 "\uD800 lone surrogate \uDC00",
                 "‮evil‬ ⁦x⁩",
                 "مرحبا بالعالم שלום",
@@ -190,15 +190,17 @@ namespace Jube.Test.Charting.More
         [Fact]
         public void IdenticalChartsShareAClassAndDifferentChartsDoNot()
         {
+            var a = ClassOf(MoreSamples.Density().Render());
+            ClassOf(MoreSamples.Density().Render()).Should().Be(a);
+            ClassOf(MoreSamples.Ecdf().Render()).Should().NotBe(a);
+
+            return;
+
             string ClassOf(string svg)
             {
                 return Regex
                     .Match(svg, "<svg[^>]* class=\"([^\"]+)\"").Groups[1].Value;
             }
-
-            var a = ClassOf(MoreSamples.Density().Render());
-            ClassOf(MoreSamples.Density().Render()).Should().Be(a);
-            ClassOf(MoreSamples.Ecdf().Render()).Should().NotBe(a);
         }
     }
 }

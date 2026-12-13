@@ -54,7 +54,7 @@ namespace Jube.Service.EntityAnalysisModelTtlCounter
 
         public static List<EntityAnalysisModelTtlCounterDto> ToDto(IEnumerable<TtlCounterPoco>? source)
         {
-            return (source ?? Enumerable.Empty<TtlCounterPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static TtlCounterPoco ToPoco(EntityAnalysisModelTtlCounterDto dto)

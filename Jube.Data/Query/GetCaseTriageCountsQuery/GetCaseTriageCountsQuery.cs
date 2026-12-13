@@ -42,8 +42,11 @@ namespace Jube.Data.Query.GetCaseTriageCountsQuery
 
             var row = rows.FirstOrDefault();
 
-            return Enumerable.Range(0, extraConditions.Count)
-                .Select(index => row is null ? 0 : RowReader.Long(row, "C" + index)).ToList();
+            return
+            [
+                .. Enumerable.Range(0, extraConditions.Count)
+                    .Select(index => row is null ? 0 : RowReader.Long(row, "C" + index))
+            ];
         }
     }
 }

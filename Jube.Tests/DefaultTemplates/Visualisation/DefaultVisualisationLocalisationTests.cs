@@ -36,7 +36,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation
     {
         private static readonly SeededLibrary library = SeededVisualisationSource.Load();
 
-        private static readonly ResourceManagerStringLocalizerFactory real = new(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory real = new(
+            Options.Create(new LocalizationOptions()),
             NullLoggerFactory.Instance);
 
         private DefaultProvisionScenario scenario = null!;
@@ -83,9 +84,10 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                 var expected = localiser[r.Key + ".Name"].Value;
                 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
-                var copy = await db.VisualisationRegistry.FirstOrDefaultAsync(f => f.TenantRegistryId == scenario.A.TenantId
-                                                                                   && f.DefaultTemplateGuid == r.Guid
-                                                                                   && f.Deleted == 0);
+                var copy = await db.VisualisationRegistry.FirstOrDefaultAsync(f =>
+                    f.TenantRegistryId == scenario.A.TenantId
+                    && f.DefaultTemplateGuid == r.Guid
+                    && f.Deleted == 0);
 
                 if (copy is null || copy.Name != expected)
                 {
@@ -103,7 +105,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                 }
 
                 var datasources = await db.VisualisationRegistryDatasource
-                    .Where(w => w.VisualisationRegistryId == copy.Id && w.Deleted == 0).OrderBy(o => o.Id).ToListAsync();
+                    .Where(w => w.VisualisationRegistryId == copy.Id && w.Deleted == 0).OrderBy(o => o.Id)
+                    .ToListAsync();
 
                 if (datasources.Count != r.Datasources.Count ||
                     datasources.Zip(r.Datasources).Any(z => z.First.Command != z.Second.Command))
@@ -118,6 +121,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                     CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
                     var series = await db.VisualisationRegistryDatasourceSeries
+                        // ReSharper disable once AccessToModifiedClosure
                         .Where(w => w.VisualisationRegistryDatasourceId == datasources[i].Id && w.Deleted == 0)
                         .OrderBy(o => o.Ordinal).Select(s => s.Name).ToListAsync();
 
@@ -135,7 +139,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
         [Fact]
         public async Task AKeyWithNoResourceInTheCultureFallsBackToTheTemplateEnglishAsync()
         {
-            var registry = library.Registries.First();
+            var registry = library.Registries[0];
 
             var previous = CultureInfo.CurrentUICulture;
 
@@ -144,7 +148,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                 CultureInfo.CurrentUICulture = new CultureInfo("fr");
 
                 await using var dbContext = fx.GetDbContext();
-                await (await scenario.ServiceAsync(dbContext, scenario.A.User, new MissingKeyStringLocalizerFactory(real, registry.Key + ".Name")))
+                await (await scenario.ServiceAsync(dbContext, scenario.A.User,
+                        new MissingKeyStringLocalizerFactory(real, registry.Key + ".Name")))
                     .ProvisionAsync(1);
             }
             finally

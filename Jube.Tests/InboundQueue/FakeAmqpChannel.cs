@@ -29,7 +29,8 @@ namespace Jube.Test.InboundQueue
         {
             var proxy = DispatchProxy.Create<IModel, FakeAmqpChannel>();
 
-            return (proxy, (FakeAmqpChannel)(object)proxy);
+            // ReSharper disable once SuspiciousTypeConversion.Global
+            return (proxy, (FakeAmqpChannel)proxy);
         }
 
         public int Acks => Counters[0];

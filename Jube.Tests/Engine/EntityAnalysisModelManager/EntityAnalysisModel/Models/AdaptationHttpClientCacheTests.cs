@@ -11,11 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Xunit;
@@ -95,8 +93,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
                     _ = await stream.ReadAsync(buffer);
                     await Task.Delay(600);
 
-                    await stream.WriteAsync(Encoding.UTF8.GetBytes(
-                        "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"));
+                    await stream.WriteAsync(
+                        "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"u8.ToArray());
                 });
 
                 using var cache = new AdaptationHttpClientCache(TimeSpan.FromSeconds(3));

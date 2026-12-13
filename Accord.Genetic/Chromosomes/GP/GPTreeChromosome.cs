@@ -6,7 +6,6 @@
 // contacts@aforgenet.com
 //
 
-using System.Collections.Generic;
 using Accord.Math.Random;
 
 namespace Accord.Genetic
@@ -141,7 +140,7 @@ namespace Accord.Genetic
             // create children
             if (root.Gene.ArgumentsCount != 0)
             {
-                root.Children = new List<GPTreeNode>();
+                root.Children = [];
                 for (var i = 0; i < root.Gene.ArgumentsCount; i++)
                 {
                     // create new child
@@ -175,7 +174,7 @@ namespace Accord.Genetic
             // add children
             if (node.Gene.ArgumentsCount != 0)
             {
-                node.Children = new List<GPTreeNode>();
+                node.Children = [];
                 for (var i = 0; i < node.Gene.ArgumentsCount; i++)
                 {
                     // create new child
@@ -270,10 +269,7 @@ namespace Accord.Genetic
                     else
                     {
                         // create children's list if it was absent
-                        if (node.Children == null)
-                        {
-                            node.Children = new List<GPTreeNode>();
-                        }
+                        node.Children ??= [];
 
                         // check for missing or extra children
                         if (node.Children.Count != node.Gene.ArgumentsCount)

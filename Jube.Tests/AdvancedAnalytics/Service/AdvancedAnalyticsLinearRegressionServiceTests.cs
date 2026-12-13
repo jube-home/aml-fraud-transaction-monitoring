@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading;
 using Jube.Data.Query.GetActiveAskJoobyAnalyticsTrainedModelVersionQuery;
 using Jube.Data.Repository.Models;
 using System.Linq;
@@ -97,7 +98,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsLinearRegressionTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            var executed = await executor.ExecuteAsync(run, arguments, default);
+            var executed = await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded);
             executed.Result.Should().NotBeNull();
@@ -195,7 +196,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
             var executor = new AdvancedAnalyticsLinearRegressionTrainingExecutor(Db, TenantA, Permitted,
                 TestLog.NoOp);
 
-            await executor.ExecuteAsync(run, arguments, default);
+            await executor.ExecuteAsync(run, arguments, CancellationToken.None);
 
             var result = await service.GetRunResultAsync(submission.RunId);
             var evidence = result.Evidence;

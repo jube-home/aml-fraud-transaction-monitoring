@@ -27,7 +27,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         private const int MaximumStates = 12;
         private const int MaximumObservations = 200000;
 
-        private static void Rows(double[][]? matrix, int columns, string name, string what)
+        private static void Rows(double[]?[]? matrix, int columns, string name, string what)
         {
             if (matrix == null || matrix.Length == 0)
             {
@@ -36,15 +36,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < matrix.Length; i++)
             {
-                if (matrix[i] == null || matrix[i].Length != columns)
+                var row = matrix[i];
+
+                if (row == null || row.Length != columns)
                 {
                     throw new ArgumentException(
-                        $"{name} row {i} has {(matrix[i] == null ? 0 : matrix[i].Length)} entries but {columns} are expected.",
+                        $"{name} row {i} has {row?.Length ?? 0} entries but {columns} are expected.",
                         name);
                 }
 
-                if (matrix[i].Any(x => double.IsNaN(x) || x < 0 || x > 1 + 1e-9) ||
-                    Math.Abs(matrix[i].Sum() - 1) > 1e-6)
+                if (row.Any(x => double.IsNaN(x) || x < 0 || x > 1 + 1e-9) ||
+                    Math.Abs(row.Sum() - 1) > 1e-6)
                 {
                     throw new ArgumentException($"{name} row {i} must be probabilities between 0 and 1 summing to 1.",
                         name);
@@ -101,7 +103,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         }
 
         private static HiddenMarkovModel<NormalDistribution, double> BuildGaussian(double[][] transitions,
-            double[] means,
+            double[]? means,
             double[] standardDeviations, double[] initial)
         {
             ModelShape(transitions, initial, out var states);
@@ -156,12 +158,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var v = TimeSeriesGuard.Finite(observations, name, 1);
 
-            if (v.Length > MaximumObservations)
-            {
-                throw new ArgumentException($"{name} has {v.Length} values; the limit is {MaximumObservations}.", name);
-            }
-
-            return v;
+            return v.Length > MaximumObservations
+                ? throw new ArgumentException($"{name} has {v.Length} values; the limit is {MaximumObservations}.",
+                    name)
+                : v;
         }
 
         private static HmmLikelihoodResult Likelihood(double[,] forwardResult, double[] scaling, double logLikelihood,
@@ -297,12 +297,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
         {
             var model = BuildDiscrete(transitions, emissions, initial, out var symbols);
             var obs = Symbols(observations, symbols, nameof(observations));
-            var forward = ForwardBackwardAlgorithm.Forward(model, obs, out var _, out var _);
+            var forward = ForwardBackwardAlgorithm.Forward(model, obs, out _, out _);
             var states = transitions.Length;
             var last = obs.Length - 1;
             var filtered = Enumerable.Range(0, states).Select(i => forward[last, i]).ToArray();
             var total = filtered.Sum();
-            filtered = filtered.Select(x => total > 0 ? x / total : double.NaN).ToArray();
+            filtered = [.. filtered.Select(x => total > 0 ? x / total : double.NaN)];
             var next = new double[states];
             var nextSymbol = new double[symbols];
 
@@ -429,13 +429,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var obs = Values(observations, nameof(observations));
 
             var forward =
-                ForwardBackwardAlgorithm.Forward(model, obs, out var _, out var _);
+                ForwardBackwardAlgorithm.Forward(model, obs, out _, out _);
 
             var states = transitions.Length;
             var last = obs.Length - 1;
             var filtered = Enumerable.Range(0, states).Select(i => forward[last, i]).ToArray();
             var total = filtered.Sum();
-            filtered = filtered.Select(x => total > 0 ? x / total : double.NaN).ToArray();
+            filtered = [.. filtered.Select(x => total > 0 ? x / total : double.NaN)];
             var next = new double[states];
 
             for (var i = 0; i < states; i++)
@@ -459,34 +459,37 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var weights = Enumerable.Range(0, length).Select(_ => -Math.Log(1 - random.NextDouble())).ToArray();
             var total = weights.Sum();
 
-            return weights.Select(w => w / total).ToArray();
+            return [.. weights.Select(w => w / total)];
         }
 
         private static double[][] Floor(double[][] rows, double floor)
         {
-            return rows.Select(r =>
-            {
-                var lifted = r.Select(x => Math.Max(x, floor)).ToArray();
-                var total = lifted.Sum();
+            return
+            [
+                .. rows.Select(r =>
+                {
+                    var lifted = r.Select(x => Math.Max(x, floor)).ToArray();
+                    var total = lifted.Sum();
 
-                return lifted.Select(x => x / total).ToArray();
-            }).ToArray();
+                    return lifted.Select(x => x / total).ToArray();
+                })
+            ];
         }
 
         private static void RequireTraining(int states, int restarts, int maxIterations, double tolerance)
         {
-            if (states < 1 || states > MaximumStates)
+            if (states is < 1 or > MaximumStates)
             {
                 throw new ArgumentException($"states must be between 1 and {MaximumStates} but was {states}.",
                     nameof(states));
             }
 
-            if (restarts < 1 || restarts > 20)
+            if (restarts is < 1 or > 20)
             {
                 throw new ArgumentException($"restarts must be between 1 and 20 but was {restarts}.", nameof(restarts));
             }
 
-            if (maxIterations < 1 || maxIterations > 1000)
+            if (maxIterations is < 1 or > 1000)
             {
                 throw new ArgumentException($"maxIterations must be between 1 and 1000 but was {maxIterations}.",
                     nameof(maxIterations));
@@ -571,26 +574,32 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var emissions = Enumerable.Range(0, states).Select(_ => RandomDistribution(random, alphabet)).ToArray();
                 var initial = RandomDistribution(random, states);
                 var model = new HiddenMarkovModel(transitions, emissions, initial);
-                var learner = new BaumWelchLearning(model) { MaxIterations = maxIterations, Tolerance = tolerance };
-                learner.ParallelOptions.MaxDegreeOfParallelism = 1;
+                var learner = new BaumWelchLearning(model)
+                {
+                    MaxIterations = maxIterations,
+                    Tolerance = tolerance,
+                    ParallelOptions = { MaxDegreeOfParallelism = 1 }
+                };
+
                 var fitted = learner.Learn(sequences);
 
                 var fittedTransitions = Floor(
-                    fitted.LogTransitions.Select(row => row.Select(Math.Exp).ToArray()).ToArray(),
+                    [.. fitted.LogTransitions.Select(row => row.Select(Math.Exp).ToArray())],
                     1e-9);
 
-                var fittedEmissions = Floor(Enumerable.Range(0, states)
-                    .Select(i =>
-                        Enumerable.Range(0, alphabet).Select(k => Math.Exp(fitted.LogEmissions[i][k])).ToArray())
-                    .ToArray(), 1e-9);
+                var fittedEmissions = Floor([
+                    .. Enumerable.Range(0, states)
+                        .Select(i =>
+                            Enumerable.Range(0, alphabet).Select(k => Math.Exp(fitted.LogEmissions[i][k])).ToArray())
+                ], 1e-9);
 
-                var fittedInitial = Floor(new[] { fitted.LogInitial.Select(Math.Exp).ToArray() }, 1e-9)[0];
+                var fittedInitial = Floor([[.. fitted.LogInitial.Select(Math.Exp)]], 1e-9)[0];
                 var final = new HiddenMarkovModel(fittedTransitions, fittedEmissions, fittedInitial);
                 var logLikelihood = 0.0;
 
                 foreach (var sequence in sequences)
                 {
-                    ForwardBackwardAlgorithm.Forward(final, sequence, out var _, out var ll);
+                    ForwardBackwardAlgorithm.Forward(final, sequence, out _, out var ll);
                     logLikelihood += ll;
                 }
 
@@ -665,25 +674,25 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var initial = Enumerable.Repeat(1.0 / states, states).ToArray();
 
                 var model = new HiddenMarkovModel<NormalDistribution, double>(transitions,
-                    means.Select((m, i) => new NormalDistribution(m, deviations[i])).ToArray(), initial);
+                    [.. means.Select((m, i) => new NormalDistribution(m, deviations[i]))], initial);
 
                 var learner = new BaumWelchLearning<NormalDistribution, double>(model)
                 {
                     MaxIterations = maxIterations,
                     Tolerance = tolerance,
-                    FittingOptions = new NormalOptions { Regularization = floor * floor }
+                    FittingOptions = new NormalOptions { Regularization = floor * floor },
+                    ParallelOptions = { MaxDegreeOfParallelism = 1 }
                 };
 
-                learner.ParallelOptions.MaxDegreeOfParallelism = 1;
                 var fitted = learner.Learn(sequences);
                 var fittedMeans = fitted.Emissions.Select(e => e.Mean).ToArray();
                 var fittedDeviations = fitted.Emissions.Select(e => Math.Max(e.StandardDeviation, floor)).ToArray();
 
                 var fittedTransitions = Floor(
-                    fitted.LogTransitions.Select(row => row.Select(Math.Exp).ToArray()).ToArray(),
+                    [.. fitted.LogTransitions.Select(row => row.Select(Math.Exp).ToArray())],
                     1e-9);
 
-                var fittedInitial = Floor(new[] { fitted.LogInitial.Select(Math.Exp).ToArray() }, 1e-9)[0];
+                var fittedInitial = Floor([[.. fitted.LogInitial.Select(Math.Exp)]], 1e-9)[0];
                 var order = Enumerable.Range(0, states).OrderBy(i => fittedMeans[i]).ToArray();
                 var sortedMeans = order.Select(i => fittedMeans[i]).ToArray();
                 var sortedDeviations = order.Select(i => fittedDeviations[i]).ToArray();
@@ -694,14 +703,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 var sortedInitial = order.Select(i => fittedInitial[i]).ToArray();
 
                 var final = new HiddenMarkovModel<NormalDistribution, double>(sortedTransitions,
-                    sortedMeans.Select((m, i) => new NormalDistribution(m, sortedDeviations[i])).ToArray(),
+                    [.. sortedMeans.Select((m, i) => new NormalDistribution(m, sortedDeviations[i]))],
                     sortedInitial);
 
                 var logLikelihood = 0.0;
 
                 foreach (var sequence in sequences)
                 {
-                    ForwardBackwardAlgorithm.Forward(final, sequence, out var _,
+                    ForwardBackwardAlgorithm.Forward(final, sequence, out _,
                         out var ll);
 
                     logLikelihood += ll;
@@ -827,7 +836,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             var models = new Dictionary<int, HmmGaussianTrainResult>
             {
-                [1] = new(1, new[] { new[] { 1.0 } }, new[] { mean }, new[] { sd }, new[] { 1.0 },
+                [1] = new(1, [[1.0]], [mean], [sd], [1.0],
                     single,
                     4 - 2 * single, 2 * Math.Log(total) - 2 * single, 0, true, 0, 1, total)
             };
@@ -843,7 +852,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var bestBic = candidates.OrderBy(c => c.Bic).ThenBy(c => c.States).First();
             var bestAic = candidates.OrderBy(c => c.Aic).ThenBy(c => c.States).First();
 
-            return new HmmStateSelectionResult(candidates.ToArray(), bestBic.States, bestAic.States,
+            return new HmmStateSelectionResult([.. candidates], bestBic.States, bestAic.States,
                 models[bestBic.States]);
         }
     }

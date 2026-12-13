@@ -71,7 +71,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
         public static double Probability(double p, string name, bool inclusive = true)
         {
-            var ok = inclusive ? p >= 0 && p <= 1 : p > 0 && p < 1;
+            var ok = inclusive ? p is >= 0 and <= 1 : p is > 0 and < 1;
 
             if (double.IsNaN(p) || !ok)
             {

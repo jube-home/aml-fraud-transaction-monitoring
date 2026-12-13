@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Linq;
 using FluentAssertions;
 using FluentValidation;
@@ -33,7 +34,8 @@ namespace Jube.Test.Validations
                     NullLoggerFactory.Instance)
                 .Create(typeof(EntityAnalysisModelResources));
 
-        private static string[] Codes(byte format, string entryPath, string referenceDatePath, byte referenceDateLocation = 1)
+        private static string[] Codes(byte format, string entryPath, string referenceDatePath,
+            byte referenceDateLocation = 1)
         {
             var validator = new EntityAnalysisModelDtoValidator(new EntityAnalysisModelRepository(null), localiser);
 
@@ -48,7 +50,8 @@ namespace Jube.Test.Validations
             var result = validator.Validate(dto, options => options.IncludeProperties(
                 x => x.EntryPayloadLocationTypeId, x => x.EntryXPath, x => x.ReferenceDateXPath));
 
-            return result.Errors.Select(e => e.ErrorCode).Distinct().OrderBy(c => c).ToArray();
+            return
+                [.. result.Errors.Select(e => e.ErrorCode).Distinct().OrderBy(c => c, StringComparer.CurrentCulture)];
         }
 
         [Theory]
@@ -133,7 +136,8 @@ namespace Jube.Test.Validations
         public void AJsonModelAppliesNoXPathCodeAndAnXmlModelAppliesNoJsonPathCode(string path)
         {
             Codes(1, path, path).Should().NotContain("EntryXPathInvalid").And.NotContain("ReferenceDateXPathInvalid");
-            Codes(2, path, path).Should().NotContain("EntryJsonPathInvalid").And.NotContain("ReferenceDateJsonPathInvalid");
+            Codes(2, path, path).Should().NotContain("EntryJsonPathInvalid").And
+                .NotContain("ReferenceDateJsonPathInvalid");
         }
 
         [Fact]

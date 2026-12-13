@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Globalization;
 using System.Text;
@@ -45,12 +44,7 @@ namespace Jube.Service.Charts.Datasource.Template
             var parser = new TemplateExpressionParser(source, line, column, names);
             var expression = parser.ParsePipe();
 
-            if (parser.Peek.Kind != "end")
-            {
-                throw parser.Invalid(parser.Peek);
-            }
-
-            return expression;
+            return parser.Peek.Kind != "end" ? throw parser.Invalid(parser.Peek) : expression;
         }
 
         private (string Kind, string Text, int Position) Peek => tokens[cursor];

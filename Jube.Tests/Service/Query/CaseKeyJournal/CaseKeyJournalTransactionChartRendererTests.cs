@@ -28,14 +28,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
     {
         private static JournalAdaptationDto Adaptation(bool exact, int hidden = 0)
         {
-            var items = new List<JournalContributionItemDto>
-            {
+            List<JournalContributionItemDto> items =
+            [
                 new() { Name = "Amount", Weight = 2.2, Signed = 2.2 },
                 new() { Name = "Volume", HumanLabel = "Cash volume", Weight = 0.5, Direction = -1, Signed = -0.5 },
-                new() { Name = "Age", Weight = 0.1, Signed = 0.1 }
-            };
-
-            items.AddRange(Enumerable.Range(0, hidden).Select(_ => new JournalContributionItemDto { Hidden = true }));
+                new() { Name = "Age", Weight = 0.1, Signed = 0.1 },
+                .. Enumerable.Range(0, hidden).Select(_ => new JournalContributionItemDto { Hidden = true })
+            ];
 
             return new JournalAdaptationDto
             {
@@ -87,10 +86,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var adaptation = Adaptation(false);
 
-            adaptation.Contribution!.Items = Enumerable.Range(1, 40).Select(i => new JournalContributionItemDto
-            {
-                Name = $"Input{i:00}", Signed = i
-            }).ToList();
+            adaptation.Contribution!.Items =
+            [
+                .. Enumerable.Range(1, 40).Select(i => new JournalContributionItemDto
+                {
+                    Name = $"Input{i:00}", Signed = i
+                })
+            ];
 
             var svg = CaseKeyJournalTransactionChartRenderer.Render(CaseKeyJournalTransactionChart.Contribution,
                 adaptation, false);

@@ -71,7 +71,7 @@ namespace Jube.Service.Query.Health
                 }
             }
 
-            var alerts = rows.Count(c => c.Breached && c.SeverityId == (int)FirstResponderSeverity.Alert);
+            var alerts = rows.Count(c => c is { Breached: true, SeverityId: (int)FirstResponderSeverity.Alert });
 
             return new HealthDto
             {

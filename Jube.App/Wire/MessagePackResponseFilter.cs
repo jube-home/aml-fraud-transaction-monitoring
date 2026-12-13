@@ -33,13 +33,8 @@ namespace Jube.App.Wire
             var messagePack = registry.Mode != WireMode.Json && WireMediaType.AcceptsMessagePack(request);
             var columnarJson = WireMediaType.AcceptsColumnarJson(request);
 
-            if (!messagePack && !columnarJson)
-            {
-                return result;
-            }
-
-            if (!TryUnwrap(result, out var value, out var statusCode)
-                || statusCode is < 200 or >= 300 or 204 or 205)
+            if (!messagePack && !columnarJson || !TryUnwrap(result, out var value, out var statusCode)
+                                              || statusCode is < 200 or >= 300 or 204 or 205)
             {
                 return result;
             }
@@ -70,16 +65,16 @@ namespace Jube.App.Wire
                 }
             }
 
-            if (columnarJson && registry.CarriesRows(shape))
+            if (!columnarJson || !registry.CarriesRows(shape))
             {
-                var json = context.HttpContext.RequestServices?.GetService<IOptions<JsonOptions>>()?.Value
-                    .SerializerOptions ?? new JsonSerializerOptions(JsonSerializerDefaults.Web);
-
-                return new MessagePackHttpResult(ColumnarJson.Serialize(value, type, json), statusCode, shape,
-                    registry.Hash, WireMediaType.ColumnarJson);
+                return result;
             }
 
-            return result;
+            var json = context.HttpContext.RequestServices?.GetService<IOptions<JsonOptions>>()?.Value
+                .SerializerOptions ?? new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+            return new MessagePackHttpResult(ColumnarJson.Serialize(value, type, json), statusCode, shape,
+                registry.Hash, WireMediaType.ColumnarJson);
         }
 
         private static bool TryUnwrap(object result, out object value, out int statusCode)

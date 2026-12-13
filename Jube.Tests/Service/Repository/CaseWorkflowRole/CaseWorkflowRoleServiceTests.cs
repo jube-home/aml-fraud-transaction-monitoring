@@ -543,11 +543,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowRole
             var names = tools.Where(t => t.Name.StartsWith("CaseWorkflowRole"))
                 .Select(t => t.Name).ToList();
 
-            names.Should().BeEquivalentTo([
+            names.Should().BeEquivalentTo(
                 "CaseWorkflowRoleListByCaseWorkflowGuid",
                 "CaseWorkflowRoleCreate",
                 "CaseWorkflowRoleDelete"
-            ]);
+            );
 
             names.Should().OnlyHaveUniqueItems();
         }

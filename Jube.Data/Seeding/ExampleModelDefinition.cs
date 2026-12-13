@@ -15,15 +15,12 @@ namespace Jube.Data.Seeding
 {
     public static class ExampleModelDefinition
     {
-        private static readonly string json = SeedAnchors.ReadResource("Jube.Data.Seeding.ExampleModelDefinition.json");
+        public static string Json { get; } = SeedAnchors.ReadResource("Jube.Data.Seeding.ExampleModelDefinition.json");
 
-        private static readonly string sql =
+        public static string Sql { get; } =
             "CREATE OR REPLACE FUNCTION pg_temp.seed_definition() RETURNS jsonb LANGUAGE sql IMMUTABLE AS "
-            + "$jubeseedfunction$ SELECT $jubeseeddefinition$" + json + "$jubeseeddefinition$::jsonb $jubeseedfunction$;\n"
+            + "$jubeseedfunction$ SELECT $jubeseeddefinition$" + Json +
+            "$jubeseeddefinition$::jsonb $jubeseedfunction$;\n"
             + SeedAnchors.ReadResource("Jube.Data.Seeding.ExampleModelDefinition.sql");
-
-        public static string Json => json;
-
-        public static string Sql => sql;
     }
 }

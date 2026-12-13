@@ -50,7 +50,7 @@ namespace Jube.Charting.Ticks
             {
                 for (var qi = 0; qi < q.Length; qi++)
                 {
-                    var d = ExtendedTicks.q[qi];
+                    var d = q[qi];
                     var sm = SimplicityMax(qi, j);
 
                     if (w[0] * sm + w[1] + w[2] + w[3] < bestScore)
@@ -97,14 +97,16 @@ namespace Jube.Charting.Ticks
                                                 w[1] * Coverage(min, max, lmin, lmax) +
                                                 w[2] * Density(k, target, min, max, lmin, lmax) + w[3];
 
-                                    if (score > bestScore && (!loose || (lmin <= min + Eps && lmax >= max - Eps)))
+                                    if (!(score > bestScore && (!loose || (lmin <= min + Eps && lmax >= max - Eps))))
                                     {
-                                        bestScore = score;
-                                        bestMin = lmin;
-                                        bestMax = lmax;
-                                        bestStep = step;
-                                        found = true;
+                                        continue;
                                     }
+
+                                    bestScore = score;
+                                    bestMin = lmin;
+                                    bestMax = lmax;
+                                    bestStep = step;
+                                    found = true;
                                 }
                             }
 
@@ -172,14 +174,14 @@ namespace Jube.Charting.Ticks
         {
             var range = dmax - dmin;
 
-            if (span > range)
+            if (!(span > range))
             {
-                var half = (span - range) / 2;
-
-                return 1 - 0.5 * (half * half + half * half) / Math.Pow(0.1 * range, 2);
+                return 1;
             }
 
-            return 1;
+            var half = (span - range) / 2;
+
+            return 1 - 0.5 * (half * half + half * half) / Math.Pow(0.1 * range, 2);
         }
 
         private static double Density(int k, int m, double dmin, double dmax, double lmin, double lmax)

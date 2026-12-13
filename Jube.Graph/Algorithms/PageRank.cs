@@ -22,7 +22,7 @@ namespace Jube.Graph.Algorithms
         {
             ArgumentNullException.ThrowIfNull(graph);
 
-            if (damping <= 0 || damping >= 1)
+            if (damping is <= 0 or >= 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(damping));
             }
@@ -93,12 +93,12 @@ namespace Jube.Graph.Algorithms
             ArgumentNullException.ThrowIfNull(graph);
             ArgumentNullException.ThrowIfNull(seeds);
 
-            if (alpha <= 0 || alpha >= 1)
+            if (alpha is <= 0 or >= 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(alpha));
             }
 
-            if (epsilon <= 0)
+            if (epsilon <= 0 && !double.IsNaN(epsilon))
             {
                 throw new ArgumentOutOfRangeException(nameof(epsilon));
             }
@@ -110,7 +110,7 @@ namespace Jube.Graph.Algorithms
 
             if (restart.Length == 0)
             {
-                restart = seeds.Indices.Distinct().OrderBy(i => i).ToArray();
+                restart = [.. seeds.Indices.Distinct().OrderBy(i => i)];
             }
 
             if (restart.Length == 0 || n == 0)
@@ -135,11 +135,13 @@ namespace Jube.Graph.Algorithms
 
             foreach (var s in restart)
             {
-                if (Ready(s, residual, outWeight, graph, epsilon) && !queued[s])
+                if (!Ready(s, residual, outWeight, graph, epsilon) || queued[s])
                 {
-                    queued[s] = true;
-                    queue.Enqueue(s);
+                    continue;
                 }
+
+                queued[s] = true;
+                queue.Enqueue(s);
             }
 
             while (queue.Count > 0)

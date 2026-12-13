@@ -41,7 +41,7 @@ namespace Jube.Dto.Repository.ProcessHook
         [FormField(Group = "Identity", Order = 10)]
         [ListColumn(Order = 10, Title = "Name")]
         [Key(1)]
-        public string Name { get; set; } = string.Empty;
+        public string? Name { get; set; } = string.Empty;
 
         [Description("Optional free-text description of what this case event is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
@@ -91,7 +91,7 @@ namespace Jube.Dto.Repository.ProcessHook
         [Lookup("/api/ProcessHook/Processes", TextField = "name", ValueField = "definitionKey")]
         [ListColumn(Order = 40, Title = "Process")]
         [Key(5)]
-        public string DefinitionKey { get; set; } = string.Empty;
+        public string? DefinitionKey { get; set; } = string.Empty;
 
         [Description("The message to correlate, for mode 2 only.")]
         [FormField(Group = "Process", Order = 30, Label = "Message to correlate")]
@@ -104,7 +104,7 @@ namespace Jube.Dto.Repository.ProcessHook
                      "to expose can be named. Empty hands over every exposed variable under its own name.")]
         [FormField(Group = "Process", Order = 40, Label = "Variables passed to the process", Span = 2)]
         [Key(7)]
-        public Dictionary<string, string> VariableMapping { get; set; } = [];
+        public Dictionary<string, string>? VariableMapping { get; set; } = [];
 
         [Description("True lets the case event react to events caused by a process step. Leave false to prevent loops.")]
         [FormField(Group = "Limits", Order = 10, Label = "React to events caused by a process step (can loop)", Widget = "switch")]

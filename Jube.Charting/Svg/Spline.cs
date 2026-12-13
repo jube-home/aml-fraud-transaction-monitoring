@@ -89,12 +89,14 @@ namespace Jube.Charting.Svg
                 var b = m[i + 1] / d[i];
                 var s = a * a + b * b;
 
-                if (s > 9)
+                if (!(s > 9))
                 {
-                    var t = 3 / Math.Sqrt(s);
-                    m[i] = t * a * d[i];
-                    m[i + 1] = t * b * d[i];
+                    continue;
                 }
+
+                var t = 3 / Math.Sqrt(s);
+                m[i] = t * a * d[i];
+                m[i + 1] = t * b * d[i];
             }
 
             for (var i = 0; i < n - 1; i++)

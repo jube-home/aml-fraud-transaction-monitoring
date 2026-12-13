@@ -24,8 +24,8 @@ namespace Jube.Test.AskJooby.Planning
         {
             var plan = new TurnPlan();
 
-            plan.Apply(statuses.Select((s, i) => new PlanStepState(i + 1, $"Step {i + 1}", null, null, "seen", s))
-                .ToList(), null, 2);
+            plan.Apply([.. statuses.Select((s, i) => new PlanStepState(i + 1, $"Step {i + 1}", null, null, "seen", s))],
+                null, 2);
 
             return plan;
         }
@@ -62,7 +62,8 @@ namespace Jube.Test.AskJooby.Planning
         {
             var plan = Plan(PlanStepStatus.InProgress);
 
-            plan.Move(1, PlanStepStatus.InProgress, PlanStepStatus.InProgress, PlanStepStatus.Pending).Should().BeNull();
+            plan.Move(1, PlanStepStatus.InProgress, PlanStepStatus.InProgress, PlanStepStatus.Pending).Should()
+                .BeNull();
             plan.Move(2, PlanStepStatus.Returned, PlanStepStatus.InProgress).Should().BeNull();
             plan.Move(0, PlanStepStatus.Returned, PlanStepStatus.InProgress).Should().BeNull();
             new TurnPlan().Move(1, PlanStepStatus.Returned, PlanStepStatus.Pending).Should().BeNull();

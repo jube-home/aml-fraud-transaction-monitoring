@@ -123,6 +123,7 @@ namespace Jube.Test.Audit.Ingestion.BackgroundTasks
             using var cancelled = new CancellationTokenSource();
             await cancelled.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => Work(model).ProcessAsync(batch, cancelled.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
@@ -147,6 +148,7 @@ namespace Jube.Test.Audit.Ingestion.BackgroundTasks
                 {
                     Interlocked.Increment(ref evaluations);
 #pragma warning disable AsyncFixer02
+                    // ReSharper disable once AccessToDisposedClosure
                     source.Cancel();
 #pragma warning restore AsyncFixer02
 
@@ -156,6 +158,7 @@ namespace Jube.Test.Audit.Ingestion.BackgroundTasks
             var (batch, guids) = await QueuedAsync(model, IngestionModel.BodyFor(1), IngestionModel.BodyFor(2),
                 IngestionModel.BodyFor(3));
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => Work(model).ProcessAsync(batch, source.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

@@ -34,6 +34,6 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
 
         [Description("What the decision would apply, as a JSON object of up to 65536 characters.")]
         [Key(2)]
-        public string PayloadJson { get; set; } = string.Empty;
+        public string? PayloadJson { get; set; } = string.Empty;
     }
 }

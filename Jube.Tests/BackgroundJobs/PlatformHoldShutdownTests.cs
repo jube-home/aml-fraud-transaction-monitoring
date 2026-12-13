@@ -118,6 +118,7 @@ namespace Jube.Test.BackgroundJobs
             await stopping.CancelAsync();
 
             await RelayAsync(queue, "ProbeRelay", log, () => Interlocked.Increment(ref dispatched), stopping.Token)
+                // ReSharper disable once MethodSupportsCancellation
                 .WaitAsync(TimeSpan.FromSeconds(30));
 
             dispatched.Should().Be(0);
@@ -151,6 +152,7 @@ namespace Jube.Test.BackgroundJobs
 
             await stopping.CancelAsync();
 
+            // ReSharper disable once MethodSupportsCancellation
             await relay.WaitAsync(TimeSpan.FromSeconds(30));
 
             dispatched.Should().Be(0);
@@ -170,11 +172,13 @@ namespace Jube.Test.BackgroundJobs
 
             var wait = PlatformHoldGate.WaitWithinRunAsync("StoppingProbe", PlatformHoldShutdown.Stopping).AsTask();
 
+            // ReSharper disable once MethodSupportsCancellation
             await Task.Delay(100);
             wait.IsCompleted.Should().BeFalse();
 
             await source.CancelAsync();
 
+            // ReSharper disable once MethodSupportsCancellation
             var act = async () => await wait.WaitAsync(TimeSpan.FromSeconds(30));
 
             await act.Should().ThrowAsync<OperationCanceledException>();

@@ -40,6 +40,7 @@ namespace Jube.Test.Audit.Platform.Migrations
             while (await reader.ReadAsync())
             {
                 rows.Add(string.Join(" | ", Enumerable.Range(0, reader.FieldCount)
+                    // ReSharper disable once AccessToDisposedClosure
                     .Select(i => Convert.ToString(reader.GetValue(i)))));
             }
 

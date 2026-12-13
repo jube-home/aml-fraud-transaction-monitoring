@@ -42,29 +42,17 @@ namespace Jube.Graph.Model
 
         public static Seeds Bad(params int[] indices)
         {
-            return new Seeds(indices, Enumerable.Repeat(1, indices.Length).ToArray());
+            return new Seeds(indices, [.. Enumerable.Repeat(1, indices.Length)]);
         }
 
         public IEnumerable<int> Positive()
         {
-            for (var i = 0; i < Indices.Length; i++)
-            {
-                if (Signs[i] > 0)
-                {
-                    yield return Indices[i];
-                }
-            }
+            return Indices.Where((_, i) => Signs[i] > 0);
         }
 
         public IEnumerable<int> Negative()
         {
-            for (var i = 0; i < Indices.Length; i++)
-            {
-                if (Signs[i] < 0)
-                {
-                    yield return Indices[i];
-                }
-            }
+            return Indices.Where((_, i) => Signs[i] < 0);
         }
     }
 }

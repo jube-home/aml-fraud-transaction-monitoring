@@ -40,7 +40,7 @@ namespace Jube.Service.Repository.PreservationSnapshot
 
         public static List<PreservationSnapshotDto> ToDto(IEnumerable<SnapshotPoco>? source)
         {
-            return (source ?? Enumerable.Empty<SnapshotPoco>()).Select(ToDto).ToList();
+            return [.. (source ?? []).Select(ToDto)];
         }
 
         private static DateTimeOffset? ToOffset(DateTime? value)

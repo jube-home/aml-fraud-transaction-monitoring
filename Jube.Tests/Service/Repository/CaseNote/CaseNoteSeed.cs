@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,7 @@ using LinqToDB.Async;
 
 namespace Jube.Test.Service.Repository.CaseNote
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     public sealed class CaseNoteSeed : IAsyncDisposable
     {
         private readonly List<string> createdUsers = [];
@@ -38,7 +40,7 @@ namespace Jube.Test.Service.Repository.CaseNote
         public Guid CaseWorkflowStatusGuid { get; private set; }
         public int ActionId { get; private set; }
         public int CaseId { get; private set; }
-        public string CaseKey { get; } = "account";
+        public string CaseKey => "account";
         public string CaseKeyValue { get; } = $"acc-{Guid.NewGuid():N}"[..16];
 
         public static async Task<CaseNoteSeed> CreateAsync(DatabaseFixture fx, string userName,
@@ -85,7 +87,8 @@ namespace Jube.Test.Service.Repository.CaseNote
                 CreatedDate = DateTime.UtcNow, CreatedUser = DatabaseFixture.Prefix
             }).ConfigureAwait(false);
 
-            await db.InsertAsync(new Data.Poco.UserInTenant { User = name, TenantRegistryId = tenantId }).ConfigureAwait(false);
+            await db.InsertAsync(new Data.Poco.UserInTenant { User = name, TenantRegistryId = tenantId })
+                .ConfigureAwait(false);
             createdUsers.Add(name);
 
             await db.InsertAsync(new Data.Poco.CaseWorkflowRole
@@ -131,6 +134,7 @@ namespace Jube.Test.Service.Repository.CaseNote
             await using var db = fx.GetDbContext();
 
             await db.GetTable<Data.Poco.CaseFile>().Where(w => w.CaseId == CaseId).DeleteAsync().ConfigureAwait(false);
+            // ReSharper disable once AccessToDisposedClosure
             await db.CaseResearchCitation.Where(c => db.CaseResearch.Where(r => r.CaseId == CaseId)
                 .Select(r => r.Id).Contains(c.CaseResearchId)).DeleteAsync().ConfigureAwait(false);
             await db.CaseResearch.Where(w => w.CaseId == CaseId).DeleteAsync().ConfigureAwait(false);
@@ -139,13 +143,15 @@ namespace Jube.Test.Service.Repository.CaseNote
             await db.Case.Where(w => w.Id == CaseId).DeleteAsync().ConfigureAwait(false);
 
             await db.GetTable<Data.Poco.CaseWorkflowActionRole>()
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => db.CaseWorkflowAction.Where(a => a.Id == ActionId).Select(a => a.Guid)
                     .Contains(w.CaseWorkflowActionGuid)).DeleteAsync().ConfigureAwait(false);
 
             await db.CaseWorkflowAction.Where(w => w.Id == ActionId).DeleteAsync().ConfigureAwait(false);
             await db.GetTable<Data.Poco.CaseWorkflowStatusRole>()
                 .Where(w => w.CaseWorkflowStatusGuid == CaseWorkflowStatusGuid).DeleteAsync().ConfigureAwait(false);
-            await db.GetTable<Data.Poco.CaseWorkflowRole>().Where(w => w.CaseWorkflowGuid == CaseWorkflowGuid).DeleteAsync()
+            await db.GetTable<Data.Poco.CaseWorkflowRole>().Where(w => w.CaseWorkflowGuid == CaseWorkflowGuid)
+                .DeleteAsync()
                 .ConfigureAwait(false);
             await db.CaseWorkflowStatus.Where(w => w.Guid == CaseWorkflowStatusGuid).DeleteAsync()
                 .ConfigureAwait(false);
@@ -231,3 +237,4 @@ namespace Jube.Test.Service.Repository.CaseNote
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

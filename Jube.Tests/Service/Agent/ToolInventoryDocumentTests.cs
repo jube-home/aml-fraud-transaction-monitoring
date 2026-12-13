@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
@@ -27,7 +28,7 @@ namespace Jube.Test.Service.Agent
             File.Exists(AgentDocuments.InventoryPath).Should().BeTrue(AgentDocuments.InventoryPath);
 
             var incomplete = AgentDocuments.Inventory.Where(e => e.Row is null)
-                .Select(e => e.Name).OrderBy(n => n).ToList();
+                .Select(e => e.Name).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             incomplete.Should().BeEmpty(
                 "an operation listed in one half of the inventory but not the other will be found by only one "
@@ -40,8 +41,8 @@ namespace Jube.Test.Service.Agent
             var catalogued = AgentDocuments.KnownTools.Select(t => t.Name).ToHashSet();
             var inventoried = AgentDocuments.Inventory.Select(e => e.Name).ToHashSet();
 
-            var missing = catalogued.Except(inventoried).OrderBy(n => n).ToList();
-            var phantom = inventoried.Except(catalogued).OrderBy(n => n).ToList();
+            var missing = catalogued.Except(inventoried).OrderBy(n => n, StringComparer.Ordinal).ToList();
+            var phantom = inventoried.Except(catalogued).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
             missing.Should().BeEmpty(
                 "the inventory is the exhaustive backstop, so an uninventoried operation is unreachable when "
@@ -97,7 +98,7 @@ namespace Jube.Test.Service.Agent
             var unknown = AgentDocuments.Inventory
                 .Where(e => e.Row is not null && e.Row.Slug != "—" && !slugs.Contains(e.Row.Slug))
                 .Select(e => e.Name + " -> " + e.Row!.Slug)
-                .OrderBy(n => n)
+                .OrderBy(n => n, StringComparer.Ordinal)
                 .ToList();
 
             unknown.Should().BeEmpty(

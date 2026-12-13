@@ -28,17 +28,32 @@ namespace Jube.Test.CaseRisk.Journal
             var measures = new Dictionary<string, double>();
             var categories = new Dictionary<string, string>();
 
-            if (amount.HasValue) measures["Amount"] = amount.Value;
-            if (other.HasValue) measures["Other"] = other.Value;
-            if (counterparty is not null) categories["Counterparty"] = counterparty;
-            if (channel is not null) categories["Channel"] = channel;
+            if (amount.HasValue)
+            {
+                measures["Amount"] = amount.Value;
+            }
+
+            if (other.HasValue)
+            {
+                measures["Other"] = other.Value;
+            }
+
+            if (counterparty is not null)
+            {
+                categories["Counterparty"] = counterparty;
+            }
+
+            if (channel is not null)
+            {
+                categories["Channel"] = channel;
+            }
 
             return new JournalEvent(id, at, measures, categories, activations, elevation);
         }
 
         public static List<JournalEvent> Daily(params double[] amounts)
         {
-            return amounts.Select((amount, index) => Event(index + 1, Start.AddDays(index), amount)).ToList();
+            return [.. amounts.Select((amount, index) => Event(index + 1, Start.AddDays(index), amount))];
         }
     }
 }

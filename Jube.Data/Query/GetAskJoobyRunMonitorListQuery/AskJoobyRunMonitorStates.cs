@@ -47,7 +47,7 @@ namespace Jube.Data.Query.GetAskJoobyRunMonitorListQuery
                 return AskJoobyRunMonitorState.Failed;
             }
 
-            if (statusId == RunningStatus || statusId is null)
+            if (statusId is RunningStatus or null)
             {
                 return activityDate >= liveSince
                     ? AskJoobyRunMonitorState.Live

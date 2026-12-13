@@ -21,11 +21,8 @@ namespace Jube.App.Code
     using Microsoft.OpenApi.Models;
     using Swashbuckle.AspNetCore.SwaggerGen;
 
-    public class HttpContextParameterOperationFilter : IOperationFilter
+    public partial class HttpContextParameterOperationFilter : IOperationFilter
     {
-        private static readonly Regex routeParameter = new(@"\{(?<name>\w+)(:(?<constraint>\w+))?\??\}",
-            RegexOptions.Compiled);
-
         public void Apply(OpenApiOperation operation, OperationFilterContext context)
         {
             operation.Parameters ??= new List<OpenApiParameter>();
@@ -33,7 +30,7 @@ namespace Jube.App.Code
             var declared = operation.Parameters.Select(parameter => parameter.Name)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            foreach (Match match in routeParameter.Matches(context.ApiDescription.RelativePath ?? string.Empty))
+            foreach (Match match in RouteParameter().Matches(context.ApiDescription.RelativePath ?? string.Empty))
             {
                 var name = match.Groups["name"].Value;
 
@@ -91,5 +88,8 @@ namespace Jube.App.Code
                 });
             }
         }
+
+        [GeneratedRegex(@"\{(?<name>\w+)(:(?<constraint>\w+))?\??\}")]
+        private static partial Regex RouteParameter();
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -33,33 +32,28 @@ namespace Jube.CaseRisk.Journal
             var half = ordered.Count / 2;
             var prior = ordered.Take(half).ToList();
             var recent = ordered.Skip(half).ToList();
-            var fields = new List<FieldDrift>();
-
-            foreach (var field in measures)
-            {
-                var before = RobustStatistics.Sorted(prior.Where(e => e.Measures.ContainsKey(field))
-                    .Select(e => e.Measures[field]));
-                var after = RobustStatistics.Sorted(recent.Where(e => e.Measures.ContainsKey(field))
-                    .Select(e => e.Measures[field]));
-
-                if (before.Length < MinimumPerSide || after.Length < MinimumPerSide)
+            var fields = measures
+                .Select(field => (Field: field,
+                    Before: RobustStatistics.Sorted(prior.Where(e => e.Measures.ContainsKey(field))
+                        .Select(e => e.Measures[field])),
+                    After: RobustStatistics.Sorted(recent.Where(e => e.Measures.ContainsKey(field))
+                        .Select(e => e.Measures[field]))))
+                .Where(item => item.Before.Length >= MinimumPerSide && item.After.Length >= MinimumPerSide)
+                .Select(item =>
                 {
-                    continue;
-                }
+                    var statistic = Kolmogorov(item.Before, item.After);
+                    var critical = CriticalConstant * Math.Sqrt((item.Before.Length + item.After.Length) /
+                                                                ((double)item.Before.Length * item.After.Length));
+                    var fit = RobustStatistics.Fit(item.Before);
+                    var priorMedian = RobustStatistics.Quantile(item.Before, 0.5);
+                    var recentMedian = RobustStatistics.Quantile(item.After, 0.5);
 
-                var statistic = Kolmogorov(before, after);
-                var critical = CriticalConstant * Math.Sqrt((before.Length + after.Length) /
-                                                            ((double)before.Length * after.Length));
-                var fit = RobustStatistics.Fit(before);
-                var priorMedian = RobustStatistics.Quantile(before, 0.5);
-                var recentMedian = RobustStatistics.Quantile(after, 0.5);
-
-                fields.Add(new FieldDrift(field, statistic, critical, statistic > critical, priorMedian,
-                    recentMedian, fit.Scale > 0 ? (recentMedian - priorMedian) / fit.Scale : null));
-            }
+                    return new FieldDrift(item.Field, statistic, critical, statistic > critical, priorMedian,
+                        recentMedian, fit.Scale > 0 ? (recentMedian - priorMedian) / fit.Scale : null);
+                }).ToList();
 
             return new DriftReport(recent[0].At, prior.Count, recent.Count,
-                fields.OrderByDescending(item => item.Statistic).ToList());
+                [.. fields.OrderByDescending(item => item.Statistic)]);
         }
 
         public static double Kolmogorov(double[] first, double[] second)

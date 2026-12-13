@@ -531,10 +531,10 @@ namespace Jube.Test.AskJooby
             var turn = new TurnActivityLedger();
 
             var childContext = new RunContext(
-                    null, null, null, specs => specs.Contains(AskJoobyPermissions.Access)) with
-                {
-                    TurnActivity = turn
-                };
+                null, null, null, specs => specs.Contains(AskJoobyPermissions.Access))
+            {
+                TurnActivity = turn
+            };
 
             var tool = new SpawnAgentTool(new FakeSpawnChatClient(), new FakeSpawnRagClient(),
                 new FakeSpawnMemoryClient(), new FakeSpawnHistoryClient(), 0, childContext);
@@ -568,10 +568,10 @@ namespace Jube.Test.AskJooby
             var turn = new TurnActivityLedger();
 
             var childContext = new RunContext(
-                    null, null, null, _ => true) with
-                {
-                    TurnActivity = turn
-                };
+                null, null, null, _ => true)
+            {
+                TurnActivity = turn
+            };
 
             var tool = new SpawnAgentTool(new FakeSpawnChatClient(), new FakeSpawnRagClient(),
                 new FakeSpawnMemoryClient(), new FakeSpawnHistoryClient(), 0, childContext,
@@ -589,10 +589,10 @@ namespace Jube.Test.AskJooby
             var turn = new TurnActivityLedger();
 
             var childContext = new RunContext(
-                    null, null, null, _ => true) with
-                {
-                    TurnActivity = turn
-                };
+                null, null, null, _ => true)
+            {
+                TurnActivity = turn
+            };
 
             var tool = new SpawnAgentTool(new FakeSpawnChatClient(), new FakeSpawnRagClient(),
                 new FakeSpawnMemoryClient(), new FakeSpawnHistoryClient(), 0, childContext);

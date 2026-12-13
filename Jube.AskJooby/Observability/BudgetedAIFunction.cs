@@ -64,10 +64,7 @@ namespace Jube.AskJooby.Observability
                 activity?.RecordEvidence();
             }
 
-            if (governor is not null)
-            {
-                governor.RecordToolSignature(Name, Signature(arguments));
-            }
+            governor?.RecordToolSignature(Name, Signature(arguments));
 
             return await inner.InvokeAsync(arguments, cancellationToken);
         }

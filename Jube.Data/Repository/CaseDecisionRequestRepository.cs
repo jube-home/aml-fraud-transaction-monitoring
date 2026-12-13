@@ -44,7 +44,8 @@ namespace Jube.Data.Repository
             return Visible().FirstOrDefaultAsync(w => w.Id == id, token);
         }
 
-        public Task<CaseDecisionRequest> GetByIdTenantRegistryIdAsync(long id, int tenant, CancellationToken token = default)
+        public Task<CaseDecisionRequest> GetByIdTenantRegistryIdAsync(long id, int tenant,
+            CancellationToken token = default)
         {
             return dbContext.CaseDecisionRequest.Where(w => w.Id == id && w.TenantRegistryId == tenant)
                 .FirstOrDefaultAsync(token);
@@ -62,9 +63,10 @@ namespace Jube.Data.Repository
                 .ToListAsync(token);
         }
 
-        public Task<List<CaseDecisionRequest>> GetPendingOrderByCreatedDateAsync(int limit, CancellationToken token = default)
+        public Task<List<CaseDecisionRequest>> GetPendingOrderByCreatedDateAsync(int limit,
+            CancellationToken token = default)
         {
-            var pending = (short)CaseDecisionState.Pending;
+            const short pending = (short)CaseDecisionState.Pending;
 
             return Visible()
                 .Where(w => w.StateId == pending)
@@ -95,7 +97,7 @@ namespace Jube.Data.Repository
         public async Task<bool> TransitionAsync(long id, CaseDecisionState to, string decidedUser, string reason,
             string errorCode, CancellationToken token = default)
         {
-            var pending = (short)CaseDecisionState.Pending;
+            const short pending = (short)CaseDecisionState.Pending;
             var now = DateTime.UtcNow;
 
             var changed = await dbContext.CaseDecisionRequest

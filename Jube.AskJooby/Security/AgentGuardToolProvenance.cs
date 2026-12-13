@@ -41,7 +41,7 @@ namespace Jube.AskJooby.Security
         {
             return argumentsByTool.ToDictionary(
                 tool => tool.Key,
-                tool => (ISet<string>)new HashSet<string>(tool.Value.Keys, StringComparer.OrdinalIgnoreCase),
+                ISet<string> (tool) => new HashSet<string>(tool.Value.Keys, StringComparer.OrdinalIgnoreCase),
                 StringComparer.OrdinalIgnoreCase);
         }
 
@@ -50,7 +50,7 @@ namespace Jube.AskJooby.Security
             return new HashSet<string>(resultsByTool.Keys, StringComparer.OrdinalIgnoreCase);
         }
 
-        private static IReadOnlyDictionary<string, ToolArgumentProvenance> SingleArgument(
+        private static Dictionary<string, ToolArgumentProvenance> SingleArgument(
             string argumentName, ToolArgumentProvenance provenance)
         {
             return new Dictionary<string, ToolArgumentProvenance>(StringComparer.OrdinalIgnoreCase)

@@ -332,8 +332,7 @@ namespace Accord.MachineLearning.Bayes
         public int Compute(double[] input, out double logLikelihood, out double[] responses)
         {
             var ll = LogLikelihoods(input);
-            int imax;
-            logLikelihood = ll.Max(out imax);
+            logLikelihood = ll.Max(out var imax);
             responses = Special.Softmax(ll);
             return imax;
         }

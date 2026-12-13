@@ -56,7 +56,7 @@ namespace Accord.MachineLearning.DecisionTrees
                 yield break;
             }
 
-            var queue = new Queue<DecisionNode>(new[] { tree });
+            var queue = new Queue<DecisionNode>([tree]);
 
             while (queue.Count != 0)
             {
@@ -84,7 +84,7 @@ namespace Accord.MachineLearning.DecisionTrees
                 yield break;
             }
 
-            var stack = new Stack<DecisionNode>(new[] { tree });
+            var stack = new Stack<DecisionNode>([tree]);
 
             while (stack.Count != 0)
             {
@@ -112,8 +112,7 @@ namespace Accord.MachineLearning.DecisionTrees
             }
 
             // Get current node index
-            int index;
-            if (!cursors.TryGetValue(node, out index))
+            if (!cursors.TryGetValue(node, out var index))
             {
                 cursors[node] = index = 0;
             }

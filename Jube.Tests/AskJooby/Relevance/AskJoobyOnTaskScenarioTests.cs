@@ -35,7 +35,9 @@ namespace Jube.Test.AskJooby.Relevance
         private const string ValidatorMarker = "Check the reply for invented specifics";
         private const string ReviserMarker = "You already answered a question once";
         private const string Passed = "STATUS: PASSED\nREASON:\nKIND:\n";
-        private const string Failed = "STATUS: FAILED\nREASON: The key AskJoobyInvented is not in the Pasture.\nKIND: ERROR\n";
+
+        private const string Failed =
+            "STATUS: FAILED\nREASON: The key AskJoobyInvented is not in the Pasture.\nKIND: ERROR\n";
 
         private readonly TurnScenario scenario = new(fx);
 
@@ -72,8 +74,11 @@ namespace Jube.Test.AskJooby.Relevance
         {
             await using var db = fx.GetDbContext();
 
-            return (await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
-                .ToListAsync()).Select(r => (r.KindId, r.DetailJson)).ToList();
+            return
+            [
+                .. (await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
+                    .ToListAsync()).Select(r => (r.KindId, r.DetailJson))
+            ];
         }
 
         private async Task<int?> HealthFlagsAsync(int rootRunId)
@@ -108,7 +113,7 @@ namespace Jube.Test.AskJooby.Relevance
                 .Should().HaveFlag(AskJoobyRunHealthFlag.OffAsk);
 
             client.Calls.Should().Contain(c => c.Saw(ValidatorMarker) && c.Saw("ADDRESSES: [YES, PARTIAL or NO")
-                                                && c.Saw("2. Count the rows"));
+                                                                      && c.Saw("2. Count the rows"));
         }
 
         [Fact]
@@ -155,7 +160,8 @@ namespace Jube.Test.AskJooby.Relevance
 
             var client = PlannedRoot(Passed + "ADDRESSES: NO");
 
-            var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyOnTaskCheck"] = "False" },
+            var turn = await scenario.RunAsync(client,
+                new Dictionary<string, string> { ["AskJoobyOnTaskCheck"] = "False" },
                 PlanScripts.Ask, tenantId: tenant, userName: user, enableValidation: true);
 
             client.Calls.Where(c => c.Saw(ValidatorMarker)).Should().OnlyContain(c => !c.Saw("ADDRESSES:"));
@@ -228,7 +234,8 @@ namespace Jube.Test.AskJooby.Relevance
             return new ScriptedModelClient((index, _) => index == 1
                     ? ScriptedModelClient.Sql("SELECT 1 AS \"V\"")
                     : new ScriptStep.Text("Answer text."))
-                .When(c => c.Saw(ReviserMarker) && c.Saw("Your reply:\nRevised answer."), new ScriptStep.Text("Revised again."))
+                .When(c => c.Saw(ReviserMarker) && c.Saw("Your reply:\nRevised answer."),
+                    new ScriptStep.Text("Revised again."))
                 .When(c => c.Saw(ReviserMarker), new ScriptStep.Text("Revised answer."))
                 .When(c => c.Saw(ValidatorMarker) && c.Saw("Generated reply to check:\nRevised again."),
                     new ScriptStep.Text(Passed + "ADDRESSES: YES"))

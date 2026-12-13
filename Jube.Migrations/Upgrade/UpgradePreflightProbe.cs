@@ -61,10 +61,10 @@ namespace Jube.Migrations.Upgrade
                                                        """;
 
         private const string RenamedTableDatasourcesSql = $"""
-                                                          select "Id"::integer from "VisualisationRegistryDatasource"
-                                                          where coalesce("Deleted", 0) = 0 and "Command" ~* '{RenamedTablePattern}'
-                                                          order by 1
-                                                          """;
+                                                           select "Id"::integer from "VisualisationRegistryDatasource"
+                                                           where coalesce("Deleted", 0) = 0 and "Command" ~* '{RenamedTablePattern}'
+                                                           order by 1
+                                                           """;
 
         private static readonly ILog log = LogManager.GetLogger(typeof(UpgradePreflightProbe));
 
@@ -104,8 +104,8 @@ namespace Jube.Migrations.Upgrade
             var present = columns.Length == 0
                 ? 0L
                 : await ScalarAsync<long>(connection,
-                    "select count(*) from information_schema.columns where table_schema = current_schema() and table_name = @table and column_name = any(@columns)",
-                    token, new NpgsqlParameter("table", table), new NpgsqlParameter("columns", columns))
+                        "select count(*) from information_schema.columns where table_schema = current_schema() and table_name = @table and column_name = any(@columns)",
+                        token, new NpgsqlParameter("table", table), new NpgsqlParameter("columns", columns))
                     .ConfigureAwait(false);
 
             if (tableExists && present == columns.Length)
@@ -158,7 +158,7 @@ namespace Jube.Migrations.Upgrade
             }
         }
 
-        private async Task<bool> VersionOneAsync(NpgsqlConnection connection, CancellationToken token)
+        private static async Task<bool> VersionOneAsync(NpgsqlConnection connection, CancellationToken token)
         {
             if (!await ScalarAsync<bool>(connection,
                     "select exists (select 1 from information_schema.tables where table_schema = current_schema() and table_name = 'VersionInfo')",
@@ -217,7 +217,7 @@ namespace Jube.Migrations.Upgrade
             CancellationToken token)
         {
             return await HasAsync(connection, "EntityAnalysisModelRequestXpath", token, "EntityAnalysisModelId",
-                       "Name", "Deleted", "ReportTable").ConfigureAwait(false)
+                "Name", "Deleted", "ReportTable").ConfigureAwait(false)
                 ? await IdsAsync(connection, ActivationRule, CaseKeyNotArchiveKeySql, token, "EntityAnalysisModelId",
                     "EnableCaseWorkflow", "CaseKey", "Deleted").ConfigureAwait(false)
                 : null;

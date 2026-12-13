@@ -35,14 +35,14 @@ namespace Jube.Test.Service.Query.Health
     [Collection("Database")]
     public sealed class HealthServiceTests(DatabaseFixture fx)
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private HealthGate Gate(HealthOptions? options = null)
         {
             return new HealthGate(options ?? HealthOptions.Default with { Cache = TimeSpan.Zero },
-                () => fx.GetDbContext(), TestLog.NoOp, CancellationToken.None,
+                fx.GetDbContext, TestLog.NoOp, CancellationToken.None,
                 [new ProbeCheckSource("Service"), new ProbeCheckSource("Slow", delay: TimeSpan.FromSeconds(2))]);
         }
 
@@ -52,7 +52,9 @@ namespace Jube.Test.Service.Query.Health
             using var gate = Gate();
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var anonymous = () => HealthService.CreateAsync(dbContext, null, TestLog.NoOp, localizers,
+                // ReSharper disable once AccessToDisposedClosure
                 new NullServiceChangeBus(), gate);
 
             await anonymous.Should().ThrowAsync<NotAuthenticatedException>();
@@ -87,6 +89,7 @@ namespace Jube.Test.Service.Query.Health
                          new HealthRequestDto { Family = [99] }, new HealthRequestDto { Family = [1, 1] }
                      })
             {
+                // ReSharper disable once AccessToDisposedClosure
                 var act = () => HealthService.EvaluateAsync(gate, request, strings, true, CancellationToken.None);
 
                 await act.Should().ThrowAsync<DtoValidationException>();
@@ -121,6 +124,7 @@ namespace Jube.Test.Service.Query.Health
 
             await Task.Delay(100);
 
+            // ReSharper disable once AccessToDisposedClosure
             var busy = () => HealthService.EvaluateAsync(gate, new HealthRequestDto { WindowMinutes = 9 }, strings,
                 true, CancellationToken.None);
 

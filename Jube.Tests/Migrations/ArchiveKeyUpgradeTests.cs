@@ -84,7 +84,9 @@ namespace Jube.Test.Migrations
             for (var i = 0; i < ArchiveKeyUpgradeSeed.RowsB; i++)
             {
                 AssertKeys(live, seed.GuidsB[i], [
+                    // ReSharper disable once AccessToModifiedClosure
                     (1, "AccountId", k => k.KeyValueString == $"B{i}"),
+                    // ReSharper disable once AccessToModifiedClosure
                     (1, "OnlyB", k => k.KeyValueString == $"ob{i}")
                 ]);
             }
@@ -175,15 +177,20 @@ namespace Jube.Test.Migrations
             var expected = new List<(byte, string, Func<ArchiveKey, bool>)>
             {
                 (1, "AccountId", k => k.KeyValueString == $"A{i}"),
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (1, "Amount_Usd", k => k.KeyValueFloat == 10.5 + i),
                 (1, "Approved", k => k.KeyValueBoolean == (i % 2 == 0 ? 1 : 0)),
                 (1, "Secret", k => k.KeyValueString == $"{ArchiveKeyUpgradeSeed.Ciphertext}{i}=="),
                 (1, seed.UnflaggedName, k => k.KeyValueString == $"U{i}"),
                 (1, "ScriptProp", k => k.KeyValueString == $"S{i}"),
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (3, "Fn", k => k.KeyValueFloat == 4.5),
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (5, "Shared", k => k.KeyValueFloat == 2.25 + i && k.KeyValueLong == null),
                 (13, "Shared", k => k.KeyValueLong == 7 + i && k.KeyValueFloat == null),
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (6, "Calc", k => k.KeyValueFloat == 0.5),
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (9, "Http", k => k.KeyValueFloat == 0.75)
             };
 
@@ -230,6 +237,7 @@ namespace Jube.Test.Migrations
             await AssertEndStateAsync(seed.Value);
 
             log.Should().Contain(l => l.Contains("finished", StringComparison.Ordinal));
+            // ReSharper disable once AccessToDisposedClosure
             log.Should().Contain(l => l.Contains(seed.Value.OrphanName, StringComparison.Ordinal));
         }
 
@@ -253,6 +261,9 @@ namespace Jube.Test.Migrations
             await using var seed = await ArchiveKeyUpgradeSeedScope.CreateAsync(fx);
             using var source = new CancellationTokenSource();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var interrupted = () => UpgradeAsync(5, batches => CancelOnSecondBatch(source, batches), source.Token);
 
             await interrupted.Should().ThrowAsync<OperationCanceledException>();
@@ -260,6 +271,8 @@ namespace Jube.Test.Migrations
             await using (var dbContext = fx.GetDbContext())
             {
                 var running = await dbContext.ArchiveKeyReindex
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once MethodSupportsCancellation
                     .Where(r => seed.Value.Models.Contains(r.EntityAnalysisModelId)).ToListAsync();
 
                 running.Should().NotBeEmpty().And.OnlyContain(r => r.StatusId == (short)ArchiveKeyReindexStatus.Running
@@ -268,17 +281,20 @@ namespace Jube.Test.Migrations
 
                 var first = seed.Value.GuidsA[0];
 
+                // ReSharper disable once MethodSupportsCancellation
                 (await dbContext.ArchiveKey.CountAsync(k => k.EntityAnalysisModelInstanceEntryGuid == first
                                                             && k.Key == "Amount_Usd" && k.Deleted == 0)).Should().Be(1);
 
                 var last = seed.Value.GuidsB[^1];
 
+                // ReSharper disable once MethodSupportsCancellation
                 (await dbContext.ArchiveKey.CountAsync(k => k.EntityAnalysisModelInstanceEntryGuid == last
                                                             && k.Key == "OnlyB")).Should().Be(0);
             }
 
             var resumed = 0;
 
+            // ReSharper disable once MethodSupportsCancellation
             await UpgradeAsync(5, batches => resumed = batches);
 
             resumed.Should().Be(2, "the resumed walk reads only what the interrupted one had not");

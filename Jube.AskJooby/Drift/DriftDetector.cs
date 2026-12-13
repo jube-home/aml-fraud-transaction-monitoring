@@ -109,20 +109,18 @@ namespace Jube.AskJooby.Drift
                 var raised = mask != emitted;
                 emitted = mask;
 
-                if (options.Mode >= DriftMode.Steer && steerCall is null && steersSent < steersAllowed)
+                switch (options.Mode)
                 {
-                    steersSent++;
-                    steerCall = calls;
+                    case >= DriftMode.Steer when steerCall is null && steersSent < steersAllowed:
+                        steersSent++;
+                        steerCall = calls;
 
-                    return new DriftVerdict(DriftAction.Steer, signals, true, false);
-                }
+                        return new DriftVerdict(DriftAction.Steer, signals, true, false);
+                    case DriftMode.Enforce when steerCall is { } steered
+                                                && calls - steered >= options.SteerWindowCalls:
+                        stopped = true;
 
-                if (options.Mode == DriftMode.Enforce && steerCall is { } steered
-                                                      && calls - steered >= options.SteerWindowCalls)
-                {
-                    stopped = true;
-
-                    return new DriftVerdict(DriftAction.Stop, signals, true, false);
+                        return new DriftVerdict(DriftAction.Stop, signals, true, false);
                 }
 
                 return new DriftVerdict(raised ? DriftAction.Observed : DriftAction.None, signals, raised, false);
@@ -149,7 +147,7 @@ namespace Jube.AskJooby.Drift
                 signals.Add(DriftSignal.NoNewEvidence);
             }
 
-            if (observation.PlanDue && !observation.HasPlan)
+            if (observation is { PlanDue: true, HasPlan: false })
             {
                 signals.Add(DriftSignal.NoPlan);
             }

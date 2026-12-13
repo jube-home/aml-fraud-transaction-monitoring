@@ -97,7 +97,7 @@ namespace Jube.Data.Extraction
                 }
             }
 
-            Parts = [..parts.Distinct()];
+            Parts = [.. parts.Distinct()];
         }
 
         public CompositionKind Kind { get; } = CompositionKind.Single;
@@ -193,6 +193,7 @@ namespace Jube.Data.Extraction
                     var items = composition.Inputs.Select(id => Item(json, id)).Where(v => v is not null).ToList();
 
                     return items.Count == 0 ? null : string.Join(ExtractionCompositionParser.DefaultSeparator, items);
+                case CompositionKind.Single:
                 default:
                     return null;
             }
@@ -258,6 +259,7 @@ namespace Jube.Data.Extraction
                 case CompositionKind.List:
                     return JoinSql(composition.Inputs.Select(id => ItemSql(id, bind, json)),
                         ExtractionCompositionParser.DefaultSeparator, bind);
+                case CompositionKind.Single:
                 default:
                     return ExtractionSql.Null(ValueType);
             }
@@ -385,7 +387,7 @@ namespace Jube.Data.Extraction
                         return ExtractionSql.Null(ValueType);
                     }
 
-                    operands = [..literals.Select(literal => ExtractionSql.Literal(literal, bind))];
+                    operands = [.. literals.Select(literal => ExtractionSql.Literal(literal, bind))];
                 }
 
                 value = ExtractionStepSql.Apply(step.Operator, value, operands, bind);

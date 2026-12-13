@@ -192,7 +192,7 @@ namespace Accord.Genetic
             // check children amount of the root node
             if (root.Gene.ArgumentsCount != 0)
             {
-                root.Children = new List<GPTreeNode>();
+                root.Children = [];
                 // place the root to the queue
                 functionNodes.Enqueue(root);
 
@@ -205,7 +205,7 @@ namespace Accord.Genetic
                     // if next gene represents function, place it to the queue
                     if (genes[i].GeneType == GPGeneType.Function)
                     {
-                        node.Children = new List<GPTreeNode>();
+                        node.Children = [];
                         functionNodes.Enqueue(node);
                     }
 

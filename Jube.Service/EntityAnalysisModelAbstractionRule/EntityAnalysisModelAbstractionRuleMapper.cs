@@ -65,7 +65,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionRule
 
         public static List<EntityAnalysisModelAbstractionRuleDto> ToDto(IEnumerable<AbstractionRulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<AbstractionRulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static AbstractionRulePoco ToPoco(EntityAnalysisModelAbstractionRuleDto dto)

@@ -36,6 +36,7 @@ namespace Jube.Service.Query.RuleVocabulary
             "The kind of rule the words are for: 1 Inline Function, 2 Gateway Rule, 3 Abstraction Rule, " +
             "4 Abstraction Calculation, 5 Activation Rule. Leave empty for the words every kind accepts. " +
             "Abstraction Rule adds the cursor words (Cursor and its members, Exit For, Continue For).";
+
         private static readonly int[] permissions = [8, 10, 13, 14, 16, 17, 25, 26];
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -126,8 +127,7 @@ namespace Jube.Service.Query.RuleVocabulary
             int take = 100,
             [Description("When set, only words after this one in alphabetical order are returned.")]
             string? afterName = null,
-            [Description(RuleParseTypeText)]
-            int? ruleParseTypeId = null,
+            [Description(RuleParseTypeText)] int? ruleParseTypeId = null,
             CancellationToken token = default)
         {
             return RunAsync("List", async () =>
@@ -148,14 +148,19 @@ namespace Jube.Service.Query.RuleVocabulary
                 return new RuleWordPageDto
                 {
                     More = words.Count > clampedTake,
-                    Items = words.Take(clampedTake).Select(w => new RuleWordSummaryDto
-                    {
-                        Name = w.Name,
-                        Kind = w.Kind.ToString(),
-                        ReceiverTypes = w.Overloads.Select(o => o.ReceiverType).Distinct(StringComparer.Ordinal)
-                            .ToList(),
-                        Overloads = w.Overloads.Count
-                    }).ToList()
+                    Items =
+                    [
+                        .. words.Take(clampedTake).Select(w => new RuleWordSummaryDto
+                        {
+                            Name = w.Name,
+                            Kind = w.Kind.ToString(),
+                            ReceiverTypes =
+                            [
+                                .. w.Overloads.Select(o => o.ReceiverType).Distinct(StringComparer.Ordinal)
+                            ],
+                            Overloads = w.Overloads.Count
+                        })
+                    ]
                 };
             }, token);
         }
@@ -167,8 +172,7 @@ namespace Jube.Service.Query.RuleVocabulary
         public Task<RuleWordDto> DescribeAsync(
             [Description("The word, e.g. IsMatch.")]
             string? name,
-            [Description(RuleParseTypeText)]
-            int? ruleParseTypeId = null,
+            [Description(RuleParseTypeText)] int? ruleParseTypeId = null,
             CancellationToken token = default)
         {
             return RunAsync("Describe", async () =>
@@ -176,12 +180,9 @@ namespace Jube.Service.Query.RuleVocabulary
                 var word = (await WordsAsync(token, ruleParseTypeId).ConfigureAwait(false))
                     .FirstOrDefault(w => string.Equals(w.Name, name, StringComparison.OrdinalIgnoreCase));
 
-                if (word == null)
-                {
-                    throw new NotFoundException(string.Format(strings[RuleVocabularyResources.WordNotFound], name));
-                }
-
-                return ToDto(word);
+                return word == null
+                    ? throw new NotFoundException(string.Format(strings[RuleVocabularyResources.WordNotFound], name))
+                    : ToDto(word);
             }, token);
         }
 

@@ -34,7 +34,7 @@ namespace Jube.Validations.Authentication
             RuleFor(p => p.Mfa)
                 .NotEmpty()
                 .WithMessage(_ => localiser[AuthenticationResources.MfaRequired])
-                .Must(code => code != null && code.Length == TotpAuthenticator.Digits && code.All(char.IsAsciiDigit))
+                .Must(code => code is { Length: TotpAuthenticator.Digits } && code.All(char.IsAsciiDigit))
                 .When(p => !string.IsNullOrEmpty(p.Mfa), ApplyConditionTo.CurrentValidator)
                 .WithMessage(_ => localiser[AuthenticationResources.TotpCodeFormat]);
         }

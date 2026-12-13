@@ -42,7 +42,8 @@ namespace Jube.Test.Service.CaseDispatch
         {
             TemplateText.Render("Hi [@ rows[0].name @], [@ rows[0].amount | number(1) @]", roots, TemplateText.Plain)
                 .Should().Be("Hi A <b>&</b> B, 1,234.5");
-            TemplateText.Render("[@ rows[0].name @]", roots, TemplateText.Html).Should().Be("A &lt;b&gt;&amp;&lt;/b&gt; B");
+            TemplateText.Render("[@ rows[0].name @]", roots, TemplateText.Html).Should()
+                .Be("A &lt;b&gt;&amp;&lt;/b&gt; B");
             TemplateText.Render("[@ rows[0].id @]", roots, TemplateText.Url).Should().Be("x%20y%2Fz");
         }
 
@@ -59,10 +60,10 @@ namespace Jube.Test.Service.CaseDispatch
         public void RefusesAnUnclosedTokenAndTextThatIsTooLong()
         {
             var open = () => TemplateText.Validate("Total [@ rows[0].amount");
-            var long_ = () => TemplateText.Validate(new string('x', TemplateText.MaximumLength + 1));
+            var tooLong = () => TemplateText.Validate(new string('x', TemplateText.MaximumLength + 1));
 
             open.Should().Throw<DatasourceChartException>().Which.Message.Should().Contain("[@");
-            long_.Should().Throw<DatasourceChartException>();
+            tooLong.Should().Throw<DatasourceChartException>();
         }
 
         [Fact]
@@ -81,11 +82,13 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void AcceptsTheFormSqlDialectAndRefusesTheLegacyRootsInIt()
         {
-            var schema = DatasourceTemplate.CompileForm("<p>[@ rows[0].name @]</p><input name=\"a\">", TemplateDialect.FormSql);
+            var schema = DatasourceTemplate.CompileForm("<p>[@ rows[0].name @]</p><input name=\"a\">",
+                TemplateDialect.FormSql);
 
             schema.Fields.Should().ContainSingle();
 
-            var act = () => DatasourceTemplate.CompileForm("<p>[@ Case.Id @]</p><input name=\"a\">", TemplateDialect.FormSql);
+            var act = () =>
+                DatasourceTemplate.CompileForm("<p>[@ Case.Id @]</p><input name=\"a\">", TemplateDialect.FormSql);
 
             act.Should().Throw<DatasourceChartException>();
         }
@@ -99,7 +102,8 @@ namespace Jube.Test.Service.CaseDispatch
                 .Contain("\"Payment\" is not known here. The names known here are Abstraction, Activation,")
                 .And.Contain("Payload").And.NotContain("rowCount");
 
-            var sql = () => DatasourceTemplate.CompileForm("<p>[@ Case.Id @]</p><input name=\"a\">", TemplateDialect.FormSql);
+            var sql = () =>
+                DatasourceTemplate.CompileForm("<p>[@ Case.Id @]</p><input name=\"a\">", TemplateDialect.FormSql);
 
             sql.Should().Throw<DatasourceChartException>().Which.Message.Should()
                 .Contain("The names known here are columns, Form, rowCount, rows, truncated.");
@@ -108,7 +112,8 @@ namespace Jube.Test.Service.CaseDispatch
         [Fact]
         public void DrawsAFormFromTheRowsInTheSqlDialect()
         {
-            var render = DatasourceTemplate.RenderForm("<p>[@ rows[0].name @]</p><input name=\"a\" value=\"[@ rows[0].id @]\">", roots,
+            var render = DatasourceTemplate.RenderForm(
+                "<p>[@ rows[0].name @]</p><input name=\"a\" value=\"[@ rows[0].id @]\">", roots,
                 new Dictionary<string, string?>(), false, TemplateDialect.FormSql);
 
             render.Html.Should().Contain("<p>A &lt;b&gt;&amp;&lt;/b&gt; B</p>").And.Contain("value=\"x y/z\"");

@@ -98,6 +98,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 {
                     var sum = 0d;
 
+                    // ReSharper disable once LoopCanBeConvertedToQuery
                     foreach (var r in rows)
                     {
                         sum += (r[i] - centre[i]) * (r[j] - centre[j]);
@@ -186,7 +187,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             if (largest.Value < 0)
             {
-                vector = vector.Select(v => -v).ToArray();
+                vector = [.. vector.Select(v => -v)];
             }
 
             return (vector, Math.Max(0, Rayleigh(covariance, vector)));
@@ -198,6 +199,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
             for (var i = 0; i < vector.Length; i++)
             {
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var j = 0; j < vector.Length; j++)
                 {
                     sum += vector[i] * matrix[i][j] * vector[j];
@@ -228,6 +230,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
         {
             var sum = 0d;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             for (var i = 0; i < row.Length; i++)
             {
                 sum += (row[i] - centre[i]) * axis[i];
@@ -262,7 +265,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
 
         public static string Kernel(string? kernel, double? gamma, int? degree)
         {
-            var name = kernel is { Length: > 0 and <= 24 } k && k.All(char.IsAsciiLetterOrDigit) ? k : "custom";
+            var name = kernel is { Length: > 0 and <= 24 } && kernel.All(char.IsAsciiLetterOrDigit) ? kernel : "custom";
             var parts = new List<string> { name + " kernel" };
 
             if (gamma is { } g && double.IsFinite(g))

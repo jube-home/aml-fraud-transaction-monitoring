@@ -128,9 +128,9 @@ namespace Accord.Statistics.Distributions.DensityKernels
         public double Function(double[] x)
         {
             var norm = 0.0;
-            for (var i = 0; i < x.Length; i++)
+            foreach (var xi in x)
             {
-                norm += x[i] * x[i];
+                norm += xi * xi;
             }
 
             return constant * System.Math.Exp(-0.5 * norm * norm);

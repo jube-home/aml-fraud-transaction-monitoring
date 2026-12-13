@@ -32,30 +32,37 @@ namespace Jube.Service.Charts
             ArgumentNullException.ThrowIfNull(request);
 
             if (request.Rules is null || request.Rules.Count is < 1 or > MaximumRules ||
-                request.Rules.Any(r => r is null || r.Name is null || r.Frequency < 0 || !double.IsFinite(r.Aggregate)))
+                request.Rules.Any(r => r?.Name is null || r.Frequency < 0 || !double.IsFinite(r.Aggregate)))
             {
                 throw new ArgumentException("The summary needs between 1 and " + MaximumRules +
                                             " activation rules with finite figures.");
             }
 
-            var names = request.Rules.Select(r =>
+            var rules = request.Rules.OfType<WatcherSummaryRule>().ToList();
+
+            var names = rules.Select(r =>
                 r.Name.Length > MaximumNameLength ? r.Name[..MaximumNameLength] : r.Name);
 
             try
             {
                 return Chart.Combo().ExternalStyles()
                     .Title(ChartText.Of(strings, WatcherSummaryChartResources.Title, "Activations by rule"))
-                    .Subtitle(ChartText.Of(strings, WatcherSummaryChartResources.Subtitle, "How often each activation rule fired, and the response elevation it added"))
+                    .Subtitle(ChartText.Of(strings, WatcherSummaryChartResources.Subtitle,
+                        "How often each activation rule fired, and the response elevation it added"))
                     .XAxisTitle(ChartText.Of(strings, WatcherSummaryChartResources.ActivationRule, "Activation rule"))
                     .YAxisTitle(ChartText.Of(strings, WatcherSummaryChartResources.Activations, "Activations"))
-                    .SecondaryYAxisTitle(ChartText.Of(strings, WatcherSummaryChartResources.AggregateElevation, "Aggregate response elevation"))
+                    .SecondaryYAxisTitle(ChartText.Of(strings, WatcherSummaryChartResources.AggregateElevation,
+                        "Aggregate response elevation"))
                     .Size(900, 320)
                     .Legend(LegendPosition.Top)
                     .Theme(request.Dark ? ThemeMode.Dark : ThemeMode.Light)
                     .Categories(names)
-                    .Columns(ChartText.Of(strings, WatcherSummaryChartResources.Activations, "Activations"), request.Rules.Select(r => (double)r.Frequency),
+                    .Columns(ChartText.Of(strings, WatcherSummaryChartResources.Activations, "Activations"),
+                        rules.Select(r => (double)r.Frequency),
                         string.IsNullOrWhiteSpace(request.ColumnColour) ? null : request.ColumnColour)
-                    .Line(ChartText.Of(strings, WatcherSummaryChartResources.AggregateElevation, "Aggregate response elevation"), request.Rules.Select(r => r.Aggregate),
+                    .Line(
+                        ChartText.Of(strings, WatcherSummaryChartResources.AggregateElevation,
+                            "Aggregate response elevation"), rules.Select(r => r.Aggregate),
                         string.IsNullOrWhiteSpace(request.LineColour) ? null : request.LineColour, true)
                     .Render();
             }

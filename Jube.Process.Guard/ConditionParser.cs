@@ -131,6 +131,7 @@ namespace Jube.Process.Guard
 
             var token = tokens[position++];
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (token.Kind)
             {
                 case ExpressionTokenKind.Text:

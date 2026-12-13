@@ -147,11 +147,13 @@ namespace Jube.AskJooby.Agents.Basic
                     yield return new AgentStreamItem(AgentStreamItemKind.Thinking, reasoning);
                 }
 
-                if (!string.IsNullOrEmpty(update.Text))
+                if (string.IsNullOrEmpty(update.Text))
                 {
-                    replyText.Append(update.Text);
-                    yield return new AgentStreamItem(AgentStreamItemKind.Text, update.Text);
+                    continue;
                 }
+
+                replyText.Append(update.Text);
+                yield return new AgentStreamItem(AgentStreamItemKind.Text, update.Text);
             }
 
             await CompleteAsync("Completed", replyText.ToString(), stopwatch.ElapsedMilliseconds, token);

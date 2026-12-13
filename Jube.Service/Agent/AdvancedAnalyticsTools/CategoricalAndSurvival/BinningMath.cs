@@ -52,7 +52,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 }
             }
 
-            return cuts.Where(c => c > sorted[0] && c <= sorted[^1]).ToArray();
+            return [.. cuts.Where(c => c > sorted[0] && c <= sorted[^1])];
         }
 
         public static int Assign(double value, double[] cuts)
@@ -91,7 +91,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 throw new ArgumentException(
                     "Information value needs at least one event and one non-event among the usable rows; the outcome is constant.",
-                    "labels");
+                    nameof(labels));
             }
 
             var bins = labels.Length;
@@ -151,16 +151,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new InformationValueResult
             {
-                Bins = result.ToArray(),
+                Bins = [.. result],
                 TotalInformationValue = total,
                 Strength = strength,
                 TotalEvents = totalEvents,
                 TotalNonEvents = totalNonEvents,
                 OverallEventRate = totalEvents / (double)(totalEvents + totalNonEvents),
                 SmoothingApplied = zeroCell && smoothing > 0d,
-                WeightOfEvidenceIsMonotonic = IsMonotonic(result
-                    .Where(b => b.Count > 0 && !double.IsNaN(b.WeightOfEvidence))
-                    .Select(b => b.WeightOfEvidence).ToArray()),
+                WeightOfEvidenceIsMonotonic = IsMonotonic([
+                    .. result
+                        .Where(b => b.Count > 0 && !double.IsNaN(b.WeightOfEvidence))
+                        .Select(b => b.WeightOfEvidence)
+                ]),
                 SkippedRows = skipped
             };
         }
@@ -221,7 +223,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new PopulationStabilityResult
             {
-                Bins = bins.ToArray(),
+                Bins = [.. bins],
                 PopulationStabilityIndex = psi,
                 Interpretation = psi < 0.1
                     ? "stable: no meaningful shift"

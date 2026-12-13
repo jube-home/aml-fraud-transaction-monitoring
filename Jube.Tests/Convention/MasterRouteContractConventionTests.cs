@@ -41,8 +41,13 @@ namespace Jube.Test.Convention
 
         private static string[] Routes(string group)
         {
-            return Regex.Matches(Source(group), @"\.Map(?:Get|Post|Put|Delete|Patch)\(\s*""(?<route>[^""]*)""")
-                .Select(m => m.Groups["route"].Value).ToArray();
+            return
+            [
+                .. Regex.Matches(Source(group), """
+                                                \.Map(?:Get|Post|Put|Delete|Patch)\(\s*"(?<route>[^"]*)"
+                                                """)
+                    .Select(m => m.Groups["route"].Value)
+            ];
         }
 
         [Theory]
@@ -102,7 +107,7 @@ namespace Jube.Test.Convention
             var offenders = groups.SelectMany(group => Routes(group)
                 .Where(route => Regex.IsMatch(route, @"^ByCaseWorkflow(Guid|Id)(ActiveOnly(Drill)?)?(/|$)")
                                 && !(group == "CaseWorkflowStatus" && route.StartsWith("ByCaseWorkflow")
-                                     && !route.Contains("ActiveOnly")))
+                                                                   && !route.Contains("ActiveOnly")))
                 .Select(route => group + "/" + route)).ToList();
 
             offenders.Should().BeEmpty("master's routes are contracts for API-key clients and keep their spelling");

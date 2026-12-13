@@ -92,19 +92,19 @@ namespace Jube.Service.RespSentinel
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (!permissionValidation.Landlord)
+            if (permissionValidation.Landlord)
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn($"RespSentinelAdministrator.Create: permission denied (landlord only) user={userName}");
-                }
-
-                throw new ForbiddenException(strings[RespSentinelAdministratorResources.PermissionDenied],
-                    permissions);
+                return new RespSentinelAdministratorService(dynamicEnvironment, userName,
+                    resolvedTenantRegistryId.Value, log, auditLog, serviceChangeBus);
             }
 
-            return new RespSentinelAdministratorService(dynamicEnvironment, userName,
-                resolvedTenantRegistryId.Value, log, auditLog, serviceChangeBus);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn($"RespSentinelAdministrator.Create: permission denied (landlord only) user={userName}");
+            }
+
+            throw new ForbiddenException(strings[RespSentinelAdministratorResources.PermissionDenied],
+                permissions);
         }
 
         [Description("Reads every master/slave/sentinel Sentinel currently reports RIGHT NOW (SENTINEL " +

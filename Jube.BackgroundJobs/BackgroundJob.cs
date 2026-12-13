@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Diagnostics;
 using Jube.BackgroundJobs.Interfaces;
 using Jube.BackgroundJobs.Models;
@@ -89,7 +88,8 @@ namespace Jube.BackgroundJobs
                 else if (unexpected)
                 {
                     describedError = Record(
-                        new InvalidOperationException("The job ended without being cancelled and will not be restarted."),
+                        new InvalidOperationException(
+                            "The job ended without being cancelled and will not be restarted."),
                         BackgroundJobErrorCategory.EndedUnexpectedly);
                 }
 
@@ -107,16 +107,19 @@ namespace Jube.BackgroundJobs
                         unexpectedEnds++;
                     }
 
-                    if ((exception != null && !cancelled) || unexpected)
+                    if ((exception == null || cancelled) && !unexpected)
                     {
-                        lastFailedDate = DateTime.UtcNow;
-                        lastError = describedError;
+                        return;
                     }
+
+                    lastFailedDate = DateTime.UtcNow;
+                    lastError = describedError;
                 }
             }
             catch (Exception ex)
             {
-                registry.ReportInstrumentationFailure($"Background job {Name} instrumentation failed while ending the job.", ex);
+                registry.ReportInstrumentationFailure(
+                    $"Background job {Name} instrumentation failed while ending the job.", ex);
             }
         }
 
@@ -134,7 +137,8 @@ namespace Jube.BackgroundJobs
             }
             catch (Exception ex)
             {
-                registry.ReportInstrumentationFailure($"Background job {Name} instrumentation failed while starting a run of the job.", ex);
+                registry.ReportInstrumentationFailure(
+                    $"Background job {Name} instrumentation failed while starting a run of the job.", ex);
             }
 
             return run;
@@ -205,7 +209,8 @@ namespace Jube.BackgroundJobs
             }
             catch (Exception ex)
             {
-                registry.ReportInstrumentationFailure($"Background job {Name} instrumentation failed while completing a run of the job.", ex);
+                registry.ReportInstrumentationFailure(
+                    $"Background job {Name} instrumentation failed while completing a run of the job.", ex);
             }
         }
 
@@ -246,7 +251,8 @@ namespace Jube.BackgroundJobs
             }
             catch (Exception ex)
             {
-                registry.ReportInstrumentationFailure($"Background job {Name} instrumentation failed while recording an error.", ex);
+                registry.ReportInstrumentationFailure(
+                    $"Background job {Name} instrumentation failed while recording an error.", ex);
             }
 
             return BackgroundJobErrors.Format(category, reference);

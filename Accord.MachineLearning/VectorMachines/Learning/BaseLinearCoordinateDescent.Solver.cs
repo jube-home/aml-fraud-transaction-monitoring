@@ -219,19 +219,16 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
             private bool UpdateCoordinate(int s)
             {
-                double d, G_loss, G, H;
+                double d;
 
                 var j = index[s];
 
-                ComputeLossDerivatives(j, out G_loss, out H);
+                ComputeLossDerivatives(j, out var G_loss, out var H);
 
-                G = G_loss;
+                var Gp = G_loss + 1;
+                var Gn = G_loss - 1;
 
-                var Gp = G + 1;
-                var Gn = G - 1;
-                double violation;
-
-                if (!TryComputeViolation(j, s, Gp, Gn, out violation))
+                if (!TryComputeViolation(j, s, Gp, Gn, out var violation))
                 {
                     return true;
                 }
@@ -258,7 +255,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                     return false;
                 }
 
-                var num_linesearch = LineSearch(j, ref d, G, G_loss);
+                var num_linesearch = LineSearch(j, ref d, G_loss, G_loss);
 
                 w[j] += d;
 

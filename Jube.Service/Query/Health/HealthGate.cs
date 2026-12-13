@@ -171,7 +171,7 @@ namespace Jube.Service.Query.Health
             var now = DateTime.UtcNow;
             var window = new FirstResponderWindow(now.AddMinutes(-windowMinutes), now);
 
-            IReadOnlyList<IFirstResponderCheckSource> selected = families.Count == 0
+            var selected = families.Count == 0
                 ? sources
                 : [.. sources.Where(w => w.Checks.Any(c => families.Contains((int)c.Family)))];
 

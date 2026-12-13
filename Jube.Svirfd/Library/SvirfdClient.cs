@@ -907,6 +907,7 @@ namespace Svirfd
             {
                 using var res = await http.SendAsync(Request(HttpMethod.Get, $"/feed/changes?since={current.LastSeq}"),
                     ct);
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (res.StatusCode)
                 {
                     case HttpStatusCode.NoContent:

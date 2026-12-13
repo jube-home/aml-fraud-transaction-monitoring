@@ -223,6 +223,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                 var liveChange = model.Active != (existing.Active == 1)
                                  || model.ResponsePayload != (existing.ResponsePayload == 1)
                                  || model.ReportTable != (existing.ReportTable == 1)
+                                 // ReSharper disable once CompareOfFloatsByEqualityOperator
                                  || model.MonitoringThreshold != existing.MonitoringThreshold;
 
                 if (liveChange && !runner.Has(AdvancedAnalyticsPermissionSpecifications.promoteModelOnly))

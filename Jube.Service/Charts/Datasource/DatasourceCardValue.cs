@@ -20,33 +20,24 @@ namespace Jube.Service.Charts.Datasource
     {
         public static object? Normalise(object? value)
         {
-            switch (value)
+            return value switch
             {
-                case null:
-                    return null;
-                case double d:
-                    return double.IsFinite(d) ? d : null;
-                case float f:
-                    return float.IsFinite(f) ? f : null;
-                case DateTime t:
-                    return DateTime.SpecifyKind(t, t.Kind == DateTimeKind.Local ? DateTimeKind.Local : DateTimeKind.Utc)
-                        .ToUniversalTime()
-                        .ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'", CultureInfo.InvariantCulture);
-                case DateTimeOffset o:
-                    return o.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'", CultureInfo.InvariantCulture);
-                case TimeSpan span:
-                    return span.ToString("c", CultureInfo.InvariantCulture);
-                case Guid guid:
-                    return guid.ToString();
-                case byte[]:
-                    return null;
-                case string or bool or byte or sbyte or short or ushort or int or uint or long or ulong or decimal:
-                    return value;
-                case IEnumerable items:
-                    return items.Cast<object?>().Select(Normalise).ToList();
-                default:
-                    return Convert.ToString(value, CultureInfo.InvariantCulture);
-            }
+                null => null,
+                double d => double.IsFinite(d) ? d : null,
+                float f => float.IsFinite(f) ? f : null,
+                DateTime t => DateTime
+                    .SpecifyKind(t, t.Kind == DateTimeKind.Local ? DateTimeKind.Local : DateTimeKind.Utc)
+                    .ToUniversalTime()
+                    .ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'", CultureInfo.InvariantCulture),
+                DateTimeOffset o => o.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'",
+                    CultureInfo.InvariantCulture),
+                TimeSpan span => span.ToString("c", CultureInfo.InvariantCulture),
+                Guid guid => guid.ToString(),
+                byte[] => null,
+                string or bool or byte or sbyte or short or ushort or int or uint or long or ulong or decimal => value,
+                IEnumerable items => items.Cast<object?>().Select(Normalise).ToList(),
+                _ => Convert.ToString(value, CultureInfo.InvariantCulture)
+            };
         }
     }
 }

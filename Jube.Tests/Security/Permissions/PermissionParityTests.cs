@@ -119,7 +119,7 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
     private static bool Denied(PenTestResponse response) =>
         response.Status is 401 or 403 or >= 300 and < 400;
 
-    private async Task AssertAllowedAsync(PenTestClient client, string method, string target, string what)
+    private static async Task AssertAllowedAsync(PenTestClient client, string method, string target, string what)
     {
         var response = await client.SendAsync(method, target);
         Denied(response).Should().BeFalse($"{what}: {method} {target} => {response}");
@@ -138,7 +138,7 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
         }
     }
 
-    private async Task AssertDeniedAsync(PenTestClient client, string method, string target, string what)
+    private static async Task AssertDeniedAsync(PenTestClient client, string method, string target, string what)
     {
         var response = await client.SendAsync(method, target);
         (response.Status is 401 or 403).Should().BeTrue($"{what}: {method} {target} => {response}");
@@ -268,7 +268,8 @@ public sealed class PermissionParityTests(DatabaseFixture fx, ITestOutputHelper 
         var none = Anonymous.WithBearer(Host.TokenForName(Fx.Seed.UserWithoutPermission));
 
         foreach (var (page, target) in LegacyPageRedirects.Targets.Where(w => w.Key != "/Account/Login"
-                     && w.Key != "/Case/Case" && w.Key != "/Visualisation/Visualisation"))
+                                                                              && w.Key != "/Case/Case" &&
+                                                                              w.Key != "/Visualisation/Visualisation"))
         {
             await AssertLegacyPageRedirectsAsync(page, target, withPermission, none);
         }

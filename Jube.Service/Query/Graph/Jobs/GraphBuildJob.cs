@@ -143,6 +143,7 @@ namespace Jube.Service.Query.Graph.Jobs
         {
             var batches = 0;
 
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var definition in await GraphCaseEdge.EnsureAsync(dbContext, tenant, token).ConfigureAwait(false))
             {
                 batches += await BuildCaseNodesAsync(dbContext, tenant, definition.Guid, token).ConfigureAwait(false);

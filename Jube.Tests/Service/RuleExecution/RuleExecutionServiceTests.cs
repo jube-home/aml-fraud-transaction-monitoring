@@ -155,7 +155,8 @@ namespace Jube.Test.Service.RuleExecution
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new() { ["Payload.Amount"] = amount });
+            var context = await ContextAsync(dbContext, modelId,
+                new Dictionary<string, string?> { ["Payload.Amount"] = amount });
             var service = await GatewayServiceAsync(dbContext);
 
             var result = await service.ExecuteAsync(
@@ -173,7 +174,8 @@ namespace Jube.Test.Service.RuleExecution
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new() { ["Payload.Country"] = "IR" });
+            var context = await ContextAsync(dbContext, modelId,
+                new Dictionary<string, string?> { ["Payload.Country"] = "IR" });
             var service = await GatewayServiceAsync(dbContext);
 
             var result = await service.ExecuteAsync(Gateway(modelId,
@@ -189,7 +191,7 @@ namespace Jube.Test.Service.RuleExecution
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new());
+            var context = await ContextAsync(dbContext, modelId, new Dictionary<string, string?>());
             var service = await GatewayServiceAsync(dbContext);
 
             var result = await service.ExecuteAsync(
@@ -208,7 +210,7 @@ namespace Jube.Test.Service.RuleExecution
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext);
             var otherModelId = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, otherModelId, new());
+            var context = await ContextAsync(dbContext, otherModelId, new Dictionary<string, string?>());
             var service = await GatewayServiceAsync(dbContext);
 
             var result = await service.ExecuteAsync(Gateway(modelId, "Return True"), context);
@@ -223,7 +225,7 @@ namespace Jube.Test.Service.RuleExecution
             var modelId = await CreateModelAsync(dbContext);
 
             var context = await ContextAsync(dbContext, modelId,
-                new() { ["Payload.Amount"] = "21", ["Payload.Country"] = "FR" });
+                new Dictionary<string, string?> { ["Payload.Amount"] = "21", ["Payload.Country"] = "FR" });
 
             var calculations = await EntityAnalysisModelAbstractionCalculationService.CreateAsync(dbContext,
                 fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus());
@@ -257,7 +259,7 @@ namespace Jube.Test.Service.RuleExecution
             var execute = service.GetMethod("ExecuteAsync");
 
             execute.Should().NotBeNull();
-            execute!.ReturnType.Should().Be(typeof(Task<RuleExecutionResultDto>));
+            execute!.ReturnType.Should().Be<Task<RuleExecutionResultDto>>();
             var attribute = execute.GetCustomAttribute<ServiceOperationAttribute>()!;
             attribute.Name.Should().Be(area + "Execute");
             attribute.Kind.Should().Be(OperationKind.Read);
@@ -269,7 +271,7 @@ namespace Jube.Test.Service.RuleExecution
         {
             await using var dbContext = fx.GetDbContext();
             var modelId = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new());
+            var context = await ContextAsync(dbContext, modelId, new Dictionary<string, string?>());
 
             var service = await EntityAnalysisModelInlineScriptService.CreateAsync(dbContext,
                 fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus());

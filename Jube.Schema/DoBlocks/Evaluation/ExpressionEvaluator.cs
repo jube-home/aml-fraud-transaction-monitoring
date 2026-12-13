@@ -270,6 +270,7 @@ namespace Jube.Schema.DoBlocks.Evaluation
             };
         }
 
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         private static object? Strict(List<object?> arguments, int count, Func<object?[], object?> body)
         {
             if (arguments.Count != count)
@@ -513,8 +514,11 @@ namespace Jube.Schema.DoBlocks.Evaluation
                 (PlRegclass a, long b) => a.Oid == b,
                 (long a, PlRegclass b) => a == b.Oid,
                 (long a, long b) => a == b,
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (double a, double b) => a == b,
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (long a, double b) => a == b,
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (double a, long b) => a == b,
                 _ => throw new NotEvaluableException("Values of different kinds cannot be compared")
             };

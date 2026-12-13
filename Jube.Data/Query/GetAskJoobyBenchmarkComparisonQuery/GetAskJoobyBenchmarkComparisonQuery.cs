@@ -103,7 +103,10 @@ namespace Jube.Data.Query.GetAskJoobyBenchmarkComparisonQuery
 
         public async Task<GetAskJoobyBenchmarkComparisonQueryDto> ExecuteAsync(CancellationToken token = default)
         {
-            if (instanceIds.Count == 0) return new GetAskJoobyBenchmarkComparisonQueryDto();
+            if (instanceIds.Count == 0)
+            {
+                return new GetAskJoobyBenchmarkComparisonQueryDto();
+            }
 
             var list = string.Join(",", instanceIds.Select(s => s.ToString(CultureInfo.InvariantCulture)));
 

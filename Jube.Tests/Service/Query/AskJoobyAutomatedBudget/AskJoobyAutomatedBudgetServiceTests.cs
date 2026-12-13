@@ -177,6 +177,7 @@ namespace Jube.Test.Service.Query.AskJoobyAutomatedBudget
             {
                 await job.RunNarrativesAsync();
 
+                // ReSharper disable once AccessToDisposedClosure
                 agent.Calls.Should().NotContain(c => c.PageContext.Contains(seed.CaseKeyValue));
             }
             finally
@@ -186,6 +187,7 @@ namespace Jube.Test.Service.Query.AskJoobyAutomatedBudget
 
             await job.RunNarrativesAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
             agent.Calls.Should().ContainSingle(c => c.PageContext.Contains(seed.CaseKeyValue));
         }
 

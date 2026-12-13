@@ -46,7 +46,7 @@ namespace Jube.Service.EntityAnalysisModelOverride
 
         public static List<EntityAnalysisModelOverrideDto> ToDto(IEnumerable<OverridePoco>? source)
         {
-            return (source ?? Enumerable.Empty<OverridePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static OverridePoco ToPoco(EntityAnalysisModelOverrideDto dto)

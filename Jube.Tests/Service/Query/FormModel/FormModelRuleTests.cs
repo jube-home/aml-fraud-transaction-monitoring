@@ -236,43 +236,30 @@ namespace Jube.Test.Service.Query.FormModel
 
             var dto = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
-            var dropped = new List<string>();
-
-            foreach (var validator in typeof(EntityAnalysisModelTagDtoValidator).Assembly.GetTypes()
-                         .Where(type => type is { IsAbstract: false, IsClass: true, IsGenericTypeDefinition: false } &&
-                                        type.BaseType is { IsGenericType: true } baseType &&
-                                        baseType.GetGenericTypeDefinition() == typeof(AbstractValidator<>) &&
-                                        baseType.GetGenericArguments()[0] == dto))
-            {
-                var descriptor = ValidatorBuilder.Build(validator).CreateDescriptor();
-
-                foreach (var member in descriptor.GetMembersWithValidators())
-                {
-                    if (string.IsNullOrEmpty(member.Key))
-                    {
-                        continue;
-                    }
-
-                    var field = model!.Fields.SingleOrDefault(candidate => string.Equals(candidate.Name,
-                        char.ToLowerInvariant(member.Key[0]) + member.Key[1..], StringComparison.Ordinal));
-
-                    if (field == null)
-                    {
-                        continue;
-                    }
-
-                    foreach (var regular in member.Select(pair => pair.Validator)
-                                 .OfType<FluentValidation.Validators.IRegularExpressionValidator>())
-                    {
-                        var carried = WholeValuePattern.Translate(regular.Expression);
-
-                        if (carried == null || !field.Patterns.Contains(carried))
-                        {
-                            dropped.Add($"{member.Key}: {regular.Expression}");
-                        }
-                    }
-                }
-            }
+            List<string> dropped =
+            [
+                .. typeof(EntityAnalysisModelTagDtoValidator).Assembly.GetTypes()
+                    .Where(type => type is
+                                   {
+                                       IsAbstract: false, IsClass: true, IsGenericTypeDefinition: false,
+                                       BaseType: { IsGenericType: true } baseType
+                                   } &&
+                                   baseType.GetGenericTypeDefinition() == typeof(AbstractValidator<>) &&
+                                   baseType.GetGenericArguments()[0] == dto)
+                    .SelectMany(validator =>
+                        ValidatorBuilder.Build(validator).CreateDescriptor().GetMembersWithValidators())
+                    .Where(member => !string.IsNullOrEmpty(member.Key))
+                    .Select(member => (Member: member, Field: model!.Fields.SingleOrDefault(candidate =>
+                        string.Equals(candidate.Name, char.ToLowerInvariant(member.Key[0]) + member.Key[1..],
+                            StringComparison.Ordinal))))
+                    .Where(pair => pair.Field != null)
+                    .SelectMany(pair => pair.Member.Select(validatorPair => validatorPair.Validator)
+                            .OfType<FluentValidation.Validators.IRegularExpressionValidator>(),
+                        (pair, regular) => (pair.Member.Key, pair.Field, Regular: regular))
+                    .Where(entry => WholeValuePattern.Translate(entry.Regular.Expression) is not { } carried ||
+                                    entry.Field?.Patterns.Contains(carried) != true)
+                    .Select(entry => $"{entry.Key}: {entry.Regular.Expression}")
+            ];
 
             dropped.Should().BeEmpty(
                 $"{area} must write each regular expression as an anchored whole-value pattern the model can carry");
@@ -287,31 +274,21 @@ namespace Jube.Test.Service.Query.FormModel
             var dto = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
             var validators = typeof(EntityAnalysisModelTagDtoValidator).Assembly.GetTypes()
-                .Where(type => type is { IsAbstract: false, IsClass: true } &&
-                               type.BaseType is { IsGenericType: true } baseType &&
-                               baseType.GetGenericTypeDefinition() == typeof(AbstractValidator<>) &&
-                               baseType.GetGenericArguments()[0] == dto)
+                .Where(type =>
+                    type is { IsAbstract: false, IsClass: true, BaseType: { IsGenericType: true } baseType } &&
+                    baseType.GetGenericTypeDefinition() == typeof(AbstractValidator<>) &&
+                    baseType.GetGenericArguments()[0] == dto)
                 .ToList();
 
-            var undeclared = new List<string>();
-
-            foreach (var validator in validators)
-            {
-                var instance = ValidatorBuilder.Build(validator);
-
-                foreach (var (member, rules) in ValidatorRules.Analyse(instance))
-                {
-                    var field = model!.Fields.SingleOrDefault(candidate =>
-                        string.Equals(candidate.Name, char.ToLowerInvariant(member[0]) + member[1..],
-                            StringComparison.Ordinal));
-
-                    if (field != null && rules.RequiredWhenConditional && !field.Required &&
-                        field.RequiredWhen.Count == 0)
-                    {
-                        undeclared.Add(member);
-                    }
-                }
-            }
+            var undeclared = validators
+                .SelectMany(validator => ValidatorRules.Analyse(ValidatorBuilder.Build(validator)))
+                .Where(analysed => model!.Fields.SingleOrDefault(candidate =>
+                                       string.Equals(candidate.Name,
+                                           char.ToLowerInvariant(analysed.Key[0]) + analysed.Key[1..],
+                                           StringComparison.Ordinal)) is { Required: false, RequiredWhen.Count: 0 } &&
+                                   analysed.Value.RequiredWhenConditional)
+                .Select(analysed => analysed.Key)
+                .ToList();
 
             undeclared.Should().BeEmpty(
                 $"{area} validators require these only under a condition, which the DTO must declare as RequiredWhen");

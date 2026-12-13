@@ -56,14 +56,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                     Id = 999,
                     TenantRegistryId = 7,
                     Guid = Guid.NewGuid()
+                },
+                Services =
+                {
+                    CacheService = cacheService,
+                    Log = TestLog.NoOp,
+                    JubeEnvironment = TestDynamicEnvironment.Create(
+                        new Dictionary<string, string> { ["InvokeIdempotency"] = enabled })
                 }
             };
-
-            entityAnalysisModel.Services.CacheService = cacheService;
-            entityAnalysisModel.Services.Log = TestLog.NoOp;
-
-            entityAnalysisModel.Services.JubeEnvironment = TestDynamicEnvironment.Create(
-                new Dictionary<string, string> { ["InvokeIdempotency"] = enabled });
 
             return entityAnalysisModel;
         }
@@ -199,11 +200,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
         [Theory]
         [InlineData("application/json", "{\"A\":1}", "{\"A\":1,\"IdempotentReplayed\":true}")]
-        [InlineData("application/json; charset=utf-8", " {\"A\":{\"B\":2}} ", " {\"A\":{\"B\":2},\"IdempotentReplayed\":true} ")]
+        [InlineData("application/json; charset=utf-8", " {\"A\":{\"B\":2}} ",
+            " {\"A\":{\"B\":2},\"IdempotentReplayed\":true} ")]
         [InlineData("application/vnd.vendor+json", "{}", "{\"IdempotentReplayed\":true}")]
         [InlineData("application/json", "[1,2]", "[1,2]")]
         [InlineData("application/json", "\"text\"", "\"text\"")]
-        [InlineData("application/xml", "<R><A>1</A></R>", "<R><A>1</A><IdempotentReplayed>true</IdempotentReplayed></R>")]
+        [InlineData("application/xml", "<R><A>1</A></R>",
+            "<R><A>1</A><IdempotentReplayed>true</IdempotentReplayed></R>")]
         [InlineData("text/plain", "{\"A\":1}", "{\"A\":1}")]
         [InlineData(null, "{\"A\":1}", "{\"A\":1}")]
         public void AReplayedResponseIsMarkedInItsBodyWhereTheFormatAllows(string contentType, string body,

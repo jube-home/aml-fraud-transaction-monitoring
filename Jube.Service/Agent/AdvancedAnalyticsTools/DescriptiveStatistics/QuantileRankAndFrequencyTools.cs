@@ -70,7 +70,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (probabilities == null || probabilities.Length == 0)
             {
                 throw new ArgumentException(
-                    "probabilities is empty. Supply values between 0 and 1 such as 0.25, 0.5, 0.75.", "probabilities");
+                    "probabilities is empty. Supply values between 0 and 1 such as 0.25, 0.5, 0.75.",
+                    nameof(probabilities));
             }
 
             foreach (var p in probabilities)
@@ -106,10 +107,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 percentLevels.Any(p => double.IsNaN(p) || p < 0 || p > 100))
             {
                 throw new ArgumentException("percentLevels must be a non-empty list of numbers between 0 and 100.",
-                    "percentLevels");
+                    nameof(percentLevels));
             }
 
-            return Quantiles(values, percentLevels.Select(p => p / 100.0).ToArray(), interpolation, ignoreMissing);
+            return Quantiles(values, [.. percentLevels.Select(p => p / 100.0)], interpolation, ignoreMissing);
         }
 
         [AdvancedAnalyticsTool("EqualProbabilityCutPoints")]
@@ -125,10 +126,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 DescriptiveQuantileInterpolation.Linear,
             [Description(IgnoreMissingText)] bool ignoreMissing = false)
         {
-            if (parts < 2 || parts > 1000)
+            if (parts is < 2 or > 1000)
             {
                 throw new ArgumentException(
-                    "parts must be between 2 and 1000, for example 4 for quartiles or 10 for deciles.", "parts");
+                    "parts must be between 2 and 1000, for example 4 for quartiles or 10 for deciles.", nameof(parts));
             }
 
             var probabilities = Enumerable.Range(1, parts - 1).Select(i => (double)i / parts).ToArray();
@@ -156,12 +157,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 throw new ArgumentException(
                     "lowerPercent and upperPercent must satisfy 0 <= lowerPercent < upperPercent <= 100.",
-                    "upperPercent");
+                    nameof(upperPercent));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
 
-            var q = v.Quantiles(new[] { lowerPercent / 100.0, upperPercent / 100.0 }, false,
+            var q = v.Quantiles([lowerPercent / 100.0, upperPercent / 100.0], false,
                 DescriptiveInput.Map(interpolation));
 
             return DescriptiveInput.Scalar(q[1] - q[0], v.Length, missing);
@@ -179,7 +180,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             [Description(IgnoreMissingText)] bool ignoreMissing = false)
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
-            var q = v.Quantiles(new[] { 0.25, 0.5, 0.75 }, false, DescriptiveInput.Map(interpolation));
+            var q = v.Quantiles([0.25, 0.5, 0.75], false, DescriptiveInput.Map(interpolation));
             var iqr = q[2] - q[0];
 
             return new DescriptiveFiveNumberSummaryResult
@@ -214,7 +215,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (double.IsNaN(score))
             {
-                throw new ArgumentException("score must be a number, not NaN.", "score");
+                throw new ArgumentException("score must be a number, not NaN.", nameof(score));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -234,7 +235,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply an array of numbers.", nameof(values));
             }
 
             var reference = DescriptiveInput.NonMissing(values);
@@ -242,7 +243,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (reference.Length == 0)
             {
                 throw new ArgumentException("values has no usable values. Supply at least one non-missing number.",
-                    "values");
+                    nameof(values));
             }
 
             var sorted = DescriptiveInput.Sorted(reference);
@@ -266,7 +267,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply an array of numbers.", nameof(values));
             }
 
             var positions = new List<int>();
@@ -295,6 +296,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 {
                     var end = start;
 
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     while (end + 1 < order.Length && keys[order[end + 1]] == keys[order[start]])
                     {
                         end++;
@@ -312,7 +314,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                             DescriptiveRankTieMethod.Dense => dense,
                             DescriptiveRankTieMethod.Ordinal => k + 1,
                             _ => throw new ArgumentException(
-                                "Unknown tie method. Use Average, Minimum, Maximum, Dense or Ordinal.", "ties")
+                                "Unknown tie method. Use Average, Minimum, Maximum, Dense or Ordinal.", nameof(ties))
                         };
                     }
 
@@ -347,7 +349,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (double.IsNaN(threshold))
             {
-                throw new ArgumentException("threshold must be a number, not NaN.", "threshold");
+                throw new ArgumentException("threshold must be a number, not NaN.", nameof(threshold));
             }
 
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
@@ -433,20 +435,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply a series of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply a series of numbers.", nameof(values));
             }
 
             if (window < 1 || window > values.Length)
             {
                 throw new ArgumentException($"window must be between 1 and the series length ({values.Length}).",
-                    "window");
+                    nameof(window));
             }
 
             if ((long)values.Length * window > MaximumWindowWork)
             {
                 throw new ArgumentException(
                     "The series and window are too large to compute in one call; use a shorter window or a sample.",
-                    "window");
+                    nameof(window));
             }
 
             var required = minPeriods <= 0 ? window : Math.Min(minPeriods, window);
@@ -464,7 +466,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     }
                 }
 
-                output[i] = buffer.Count >= required ? Evaluate(buffer.ToArray(), statistic) : double.NaN;
+                output[i] = buffer.Count >= required ? Evaluate([.. buffer], statistic) : double.NaN;
             }
 
             return new DescriptiveSeriesResult
@@ -485,14 +487,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply a series of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply a series of numbers.", nameof(values));
             }
 
             if (values.Length > 20000)
             {
                 throw new ArgumentException(
                     "ExpandingStatistic accepts at most 20000 observations; use CumulativeSum, or RollingStatistic with a window.",
-                    "values");
+                    nameof(values));
             }
 
             var buffer = new List<double>(values.Length);
@@ -506,7 +508,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     buffer.Add(values[i]);
                 }
 
-                output[i] = buffer.Count >= required ? Evaluate(buffer.ToArray(), statistic) : double.NaN;
+                output[i] = buffer.Count >= required ? Evaluate([.. buffer], statistic) : double.NaN;
             }
 
             return new DescriptiveSeriesResult
@@ -525,12 +527,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply a series of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply a series of numbers.", nameof(values));
             }
 
             if (double.IsNaN(alpha) || alpha <= 0 || alpha > 1)
             {
-                throw new ArgumentException("alpha must be greater than 0 and at most 1.", "alpha");
+                throw new ArgumentException("alpha must be greater than 0 and at most 1.", nameof(alpha));
             }
 
             var output = new double[values.Length];
@@ -568,7 +570,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             var v = DescriptiveInput.CleanLabels(values, "values", ignoreMissing, out var missing);
 
-            return BuildTable(v.Select((label, index) => (label, index)).ToArray(), order, maxRows, missing);
+            return BuildTable([.. v.Select((label, index) => (label, index))], order, maxRows, missing);
         }
 
         [AdvancedAnalyticsTool("FrequencyTableOfIntegers")]
@@ -585,10 +587,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply an array of integers.", "values");
+                throw new ArgumentException("values is empty. Supply an array of integers.", nameof(values));
             }
 
-            return BuildTable(values.Select((x, index) => (x.ToString(CultureInfo.InvariantCulture), index)).ToArray(),
+            return BuildTable([.. values.Select((x, index) => (x.ToString(CultureInfo.InvariantCulture), index))],
                 order, maxRows, 0,
                 order == DescriptiveFrequencyOrder.ByValueAscending
                     ? (a, b) => int.Parse(a, CultureInfo.InvariantCulture)
@@ -611,7 +613,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             var v = DescriptiveInput.Clean(values, "values", ignoreMissing, 1, out var missing);
 
-            return BuildTable(v.Select((x, index) => (x.ToString("R", CultureInfo.InvariantCulture), index)).ToArray(),
+            return BuildTable([.. v.Select((x, index) => (x.ToString("R", CultureInfo.InvariantCulture), index))],
                 order, maxRows, missing,
                 order == DescriptiveFrequencyOrder.ByValueAscending
                     ? (a, b) => double.Parse(a, CultureInfo.InvariantCulture)
@@ -673,7 +675,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (maxRows < 1)
             {
-                throw new ArgumentException("maxRows must be at least 1.", "maxRows");
+                throw new ArgumentException("maxRows must be at least 1.", nameof(maxRows));
             }
 
             var groups = items.GroupBy(x => x.label, StringComparer.Ordinal)
@@ -682,20 +684,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             switch (order)
             {
                 case DescriptiveFrequencyOrder.ByCountDescending:
-                    groups = groups.OrderByDescending(g => g.Count).ThenBy(g => g.First).ToList();
+                    groups = [.. groups.OrderByDescending(g => g.Count).ThenBy(g => g.First)];
                     break;
                 case DescriptiveFrequencyOrder.ByValueAscending:
-                    groups.Sort((a, b) => valueComparison != null
-                        ? valueComparison(a.Key, b.Key)
-                        : string.CompareOrdinal(a.Key, b.Key));
+                    groups.Sort((a, b) => valueComparison?.Invoke(a.Key, b.Key) ?? string.CompareOrdinal(a.Key, b.Key));
 
                     break;
                 case DescriptiveFrequencyOrder.ByFirstAppearance:
-                    groups = groups.OrderBy(g => g.First).ToList();
+                    groups = [.. groups.OrderBy(g => g.First)];
                     break;
                 default:
                     throw new ArgumentException(
-                        "Unknown order. Use ByCountDescending, ByValueAscending or ByFirstAppearance.", "order");
+                        "Unknown order. Use ByCountDescending, ByValueAscending or ByFirstAppearance.", nameof(order));
             }
 
             var total = items.Length;
@@ -719,7 +719,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             return new DescriptiveFrequencyTableResult
             {
-                Rows = rows.ToArray(), Total = total, Distinct = groups.Count, MissingCount = missing,
+                Rows = [.. rows], Total = total, Distinct = groups.Count, MissingCount = missing,
                 RowsOmitted = groups.Count - rows.Count
             };
         }
@@ -754,7 +754,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 DescriptivePercentileRankKind.Weak => 100.0 * atOrBelow / n,
                 DescriptivePercentileRankKind.Strict => 100.0 * below / n,
                 DescriptivePercentileRankKind.Mean => 50.0 * (below + atOrBelow) / n,
-                _ => throw new ArgumentException("Unknown kind. Use Weak, Strict or Mean.", "kind")
+                _ => throw new ArgumentException("Unknown kind. Use Weak, Strict or Mean.", nameof(kind))
             };
         }
 
@@ -762,7 +762,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply a series of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply a series of numbers.", nameof(values));
             }
 
             var positions = new List<int>();
@@ -777,18 +777,25 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             var output = Enumerable.Repeat(double.NaN, values.Length).ToArray();
 
-            if (positions.Count > 0)
+            if (positions.Count == 0)
             {
-                var result = accumulate(positions.Select(p => values[p]).ToArray());
-
-                for (var i = 0; i < positions.Count; i++)
-                {
-                    output[positions[i]] = result[i];
-                }
+                return Build();
             }
 
-            return new DescriptiveSeriesResult
-                { Values = output, Count = positions.Count, MissingCount = values.Length - positions.Count };
+            var result = accumulate([.. positions.Select(p => values[p])]);
+
+            for (var i = 0; i < positions.Count; i++)
+            {
+                output[positions[i]] = result[i];
+            }
+
+            return Build();
+
+            DescriptiveSeriesResult Build()
+            {
+                return new DescriptiveSeriesResult
+                    { Values = output, Count = positions.Count, MissingCount = values.Length - positions.Count };
+            }
         }
 
         private static double[] RunningExtreme(double[] values, bool maximum)
@@ -821,7 +828,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     : double.NaN,
                 DescriptiveWindowStatistic.Variance => window.Length >= 2 ? window.Variance(true) : double.NaN,
                 DescriptiveWindowStatistic.Skewness => window.Length >= 3 ? window.Skewness() : double.NaN,
-                _ => throw new ArgumentException("Unknown statistic.", "statistic")
+                _ => throw new ArgumentException("Unknown statistic.", nameof(statistic))
             };
         }
     }

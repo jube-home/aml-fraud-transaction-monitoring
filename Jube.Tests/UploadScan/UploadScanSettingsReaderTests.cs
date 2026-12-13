@@ -80,10 +80,9 @@ namespace Jube.Test.UploadScan
         {
             var values = new Dictionary<string, string>
             {
-                ["EnableUploadScan"] = "True", ["UploadScanHost"] = "scanner", ["UploadScanProvider"] = "Icap"
+                ["EnableUploadScan"] = "True", ["UploadScanHost"] = "scanner", ["UploadScanProvider"] = "Icap",
+                [key] = value
             };
-
-            values[key] = value;
 
             if (key == "UploadScanIcapHeaderValue")
             {

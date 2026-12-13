@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,18 +31,23 @@ namespace Jube.Test.Convention
                 .Where(w => w.Namespace == "Jube.Data.Poco")
                 .ToDictionary(k => k.Name, v => v, StringComparer.OrdinalIgnoreCase);
 
-            return dtoAssembly.GetTypes().Concat(typeof(global::Jube.Service.Repository.AskJoobyAnalyticsInstance.Models.AskJoobyAnalyticsInstanceDto).Assembly.GetTypes())
-                .Where(w => w.IsClass && w.Name.EndsWith("Dto", StringComparison.Ordinal)
-                            && w.GetCustomAttribute<FormEndpointAttribute>() != null)
-                .Select(s =>
-                {
-                    var name = s.Name[..^3];
-                    pocos.TryGetValue(name, out var poco);
-                    pocos.TryGetValue(name + "Version", out var version);
-                    return new ConfigurableArea(name, s, poco, version);
-                })
-                .OrderBy(o => o.Name, StringComparer.Ordinal)
-                .ToList();
+            return
+            [
+                .. dtoAssembly.GetTypes()
+                    .Concat(
+                        typeof(global::Jube.Service.Repository.AskJoobyAnalyticsInstance.Models.
+                            AskJoobyAnalyticsInstanceDto).Assembly.GetTypes())
+                    .Where(w => w.IsClass && w.Name.EndsWith("Dto", StringComparison.Ordinal)
+                                          && w.GetCustomAttribute<FormEndpointAttribute>() != null)
+                    .Select(s =>
+                    {
+                        var name = s.Name[..^3];
+                        pocos.TryGetValue(name, out var poco);
+                        pocos.TryGetValue(name + "Version", out var version);
+                        return new ConfigurableArea(name, s, poco, version);
+                    })
+                    .OrderBy(o => o.Name, StringComparer.Ordinal)
+            ];
         }
 
         public static HashSet<string> ColumnNames(Type poco)

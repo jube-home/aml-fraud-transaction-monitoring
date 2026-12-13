@@ -99,7 +99,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         [Fact]
         public void TransformedVariableCountLabelCountsOnlyRowsWithATransformationOtherThanNone()
         {
-            var json =
+            const string json =
                 "[{\"name\":\"A\",\"processingTypeId\":1,\"transformationId\":\"log\"}," +
                 "{\"name\":\"B\",\"processingTypeId\":1,\"transformationId\":\"none\"}," +
                 "{\"name\":\"C\",\"processingTypeId\":1,\"transformationId\":\"zScoreStandard\"}]";
@@ -120,7 +120,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
         [Fact]
         public void TransformedVariableCountLabelAllVariablesTransformedIsReportedInFull()
         {
-            var json =
+            const string json =
                 "[{\"name\":\"A\",\"processingTypeId\":1,\"transformationId\":\"log\"}," +
                 "{\"name\":\"B\",\"processingTypeId\":1,\"transformationId\":\"minMax\"}]";
 

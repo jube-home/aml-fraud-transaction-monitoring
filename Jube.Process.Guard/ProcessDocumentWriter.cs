@@ -67,6 +67,7 @@ namespace Jube.Process.Guard
 
                 while (reader.Read())
                 {
+                    // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                     switch (reader.NodeType)
                     {
                         case XmlNodeType.Element:
@@ -186,6 +187,7 @@ namespace Jube.Process.Guard
 
             while (reader.Read())
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (reader.NodeType)
                 {
                     case XmlNodeType.Element:

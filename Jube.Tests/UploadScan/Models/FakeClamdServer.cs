@@ -112,12 +112,14 @@ namespace Jube.Test.UploadScan.Models
                 await stream.ReadExactlyAsync(chunk, token);
                 content.Write(chunk);
 
-                if (StreamLimit is { } limit && content.Length > limit)
+                if (StreamLimit is not { } limit || content.Length <= limit)
                 {
-                    await stream.WriteAsync("INSTREAM size limit exceeded. ERROR\0"u8.ToArray(), token);
-
-                    return false;
+                    continue;
                 }
+
+                await stream.WriteAsync("INSTREAM size limit exceeded. ERROR\0"u8.ToArray(), token);
+
+                return false;
             }
 
             Content = content.ToArray();

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -23,7 +24,7 @@ using Xunit;
 namespace Jube.Test.Process
 {
     [Trait("Category", "Unit")]
-    public sealed class ProcessTaskEmailResourcesTests
+    public sealed partial class ProcessTaskEmailResourcesTests
     {
         private static readonly ResourceManager strings = new(typeof(ProcessTaskEmailResources));
 
@@ -34,7 +35,10 @@ namespace Jube.Test.Process
         ];
 
         private static string[] Placeholders(string text) =>
-            [.. Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).OrderBy(v => v)];
+            [.. PlaceholderPattern().Matches(text).Select(m => m.Value).OrderBy(v => v, StringComparer.Ordinal)];
+
+        [GeneratedRegex(@"\{\d+\}")]
+        private static partial Regex PlaceholderPattern();
 
         [Theory]
         [InlineData("pl")]
@@ -56,7 +60,8 @@ namespace Jube.Test.Process
 
                 translated.Should().NotBeNullOrWhiteSpace($"{culture} has no {key}");
                 translated.Should().NotBe(english, $"{culture} {key} is still the English text");
-                Placeholders(translated!).Should().Equal(Placeholders(english), $"{culture} {key} changed the placeholders");
+                Placeholders(translated!).Should()
+                    .Equal(Placeholders(english), $"{culture} {key} changed the placeholders");
             }
 
             set.Cast<System.Collections.DictionaryEntry>().Select(e => (string)e.Key).Should()

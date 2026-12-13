@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Threading;
 using Jube.Data.Repository.Models;
 using System.Linq;
 using System.Threading.Tasks;
@@ -73,7 +74,7 @@ namespace Jube.Test.AdvancedAnalytics.Service
                 LogManager.GetLogger("Test"));
 
             var executed = await executor.ExecuteAsync(pendingRun, arguments,
-                _ => Task.FromResult((arguments.Inputs!, arguments.Labels!)), default);
+                _ => Task.FromResult((arguments.Inputs!, arguments.Labels!)), CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Version.Should().NotBeNull();

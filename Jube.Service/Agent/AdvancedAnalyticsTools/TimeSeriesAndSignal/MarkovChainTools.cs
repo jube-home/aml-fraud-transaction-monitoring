@@ -26,7 +26,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             if (sequence == null || sequence.Length < minimum)
             {
                 throw new ArgumentException(
-                    $"{name} needs at least {minimum} state labels in time order but has {(sequence == null ? 0 : sequence.Length)}.",
+                    $"{name} needs at least {minimum} state labels in time order but has {sequence?.Length ?? 0}.",
                     name);
             }
 
@@ -105,12 +105,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < states.Length; i++)
             {
-                if (counts[i].Sum() == 0 && smoothing == 0)
+                if (counts[i].Sum() != 0 || smoothing != 0)
                 {
-                    noExit.Add(states[i]);
-                    probabilities[i] = new double[states.Length];
-                    probabilities[i][i] = 1;
+                    continue;
                 }
+
+                noExit.Add(states[i]);
+                probabilities[i] = new double[states.Length];
+                probabilities[i][i] = 1;
             }
 
             var stationary =
@@ -137,11 +139,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 probabilities,
                 stationary,
                 unique,
-                stationary.Select(x => x > 0 ? 1 / x : double.PositiveInfinity).ToArray(),
-                probabilities.Select(row => states[Array.IndexOf(row, row.Max())]).ToArray(),
+                [.. stationary.Select(x => x > 0 ? 1 / x : double.PositiveInfinity)],
+                [.. probabilities.Select(row => states[Array.IndexOf(row, row.Max())])],
                 entropy,
-                absorbing.Select(i => states[i]).ToArray(),
-                noExit.ToArray(),
+                [.. absorbing.Select(i => states[i])],
+                [.. noExit],
                 seq.Length - 1);
         }
 
@@ -162,7 +164,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
                 out var note);
 
             return new MarkovStationaryResult(stationary, unique, classes, transient, absorbing,
-                stationary.Select(x => x > 0 ? 1 / x : double.PositiveInfinity).ToArray(), note);
+                [.. stationary.Select(x => x > 0 ? 1 / x : double.PositiveInfinity)], note);
         }
 
         [AdvancedAnalyticsTool("MarkovChainMultiStepProbabilities")]
@@ -185,14 +187,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
             var p = MarkovMath.Matrix(transitionMatrix, nameof(transitionMatrix));
             var n = p.Length;
 
-            if (steps < 0 || steps > 1_000_000)
+            if (steps is < 0 or > 1_000_000)
             {
                 throw new ArgumentException($"steps must be between 0 and 1000000 but was {steps}.", nameof(steps));
             }
 
             double[] start;
 
-            if (startDistribution != null && startDistribution.Length > 0)
+            if (startDistribution is { Length: > 0 })
             {
                 if (startState >= 0)
                 {
@@ -315,7 +317,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             for (var i = 0; i < n; i++)
             {
-                result[i] = Enumerable.Repeat(double.PositiveInfinity, n).ToArray();
+                result[i] = [.. Enumerable.Repeat(double.PositiveInfinity, n)];
             }
 
             for (var target = 0; target < n; target++)
@@ -339,11 +341,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                         for (var j = 0; j < n; j++)
                         {
-                            if (p[current][j] > 0 && !reach[i, j])
+                            if (!(p[current][j] > 0) || reach[i, j])
                             {
-                                reach[i, j] = true;
-                                stack.Push(j);
+                                continue;
                             }
+
+                            reach[i, j] = true;
+                            stack.Push(j);
                         }
                     }
                 }
@@ -425,11 +429,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
                 for (var j = 0; j < n; j++)
                 {
-                    if (p[current][j] > 0 && !seen[j])
+                    if (!(p[current][j] > 0) || seen[j])
                     {
-                        seen[j] = true;
-                        stack.Push(j);
+                        continue;
                     }
+
+                    seen[j] = true;
+                    stack.Push(j);
                 }
             }
 
@@ -466,8 +472,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.TimeSeriesAndSignal
 
             if (transient.Length == 0)
             {
-                return new MarkovAbsorptionResult(transient, absorbing, Array.Empty<double>(), Array.Empty<double[]>(),
-                    Array.Empty<double[]>());
+                return new MarkovAbsorptionResult(transient, absorbing, [], [],
+                    []);
             }
 
             var t = transient.Length;

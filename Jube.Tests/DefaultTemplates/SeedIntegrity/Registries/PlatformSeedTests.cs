@@ -16,13 +16,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class PlatformSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void FailuresAndSlowestDatasourcesExcludeLogicallyDeletedDatasourcesAndRegistries()
@@ -31,8 +31,9 @@ public sealed class PlatformSeedTests
         {
             var command = library.Datasource("Platform: Reporting Usage", name).Command;
 
-            Regex.Count(command, @"""Deleted""\s*=\s*0").Should().BeGreaterThanOrEqualTo(2, name);
+            Regex.Count(command, """
+                                 "Deleted"\s*=\s*0
+                                 """).Should().BeGreaterThanOrEqualTo(2, name);
         }
     }
-
 }

@@ -43,7 +43,8 @@ namespace Jube.Test.CaseServiceLevel
             await dbContext.UserNotification.Where(w => w.CaseId != null && seeder.CaseIds.Contains(w.CaseId.Value))
                 .DeleteAsync();
             await dbContext.CaseServiceLevelBreach.Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -72,7 +73,7 @@ namespace Jube.Test.CaseServiceLevel
         }
 
         private static Task<int> SweepAsync(DbContext dbContext) =>
-            CaseServiceLevelSweep.RunAsync(dbContext, 1000, default);
+            CaseServiceLevelSweep.RunAsync(dbContext, 1000, System.Threading.CancellationToken.None);
 
         [Fact]
         public async Task AResolutionBreachIsRecordedOnceAndNotifiesTheHolderAtHighPriorityAsync()

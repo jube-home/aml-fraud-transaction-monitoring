@@ -102,20 +102,22 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 }
             }
 
-            if (symmetric)
+            if (!symmetric)
             {
-                for (var i = 0; i < n; i++)
-                {
-                    for (var j = i + 1; j < n; j++)
-                    {
-                        var tolerance = 1e-8 * Math.Max(1.0, Math.Max(Math.Abs(result[i, j]), Math.Abs(result[j, i])));
+                return result;
+            }
 
-                        if (Math.Abs(result[i, j] - result[j, i]) > tolerance)
-                        {
-                            throw new ArgumentException(
-                                $"{name} must be symmetric but [{i}][{j}] = {result[i, j]} differs from [{j}][{i}] = {result[j, i]}.",
-                                name);
-                        }
+            for (var i = 0; i < n; i++)
+            {
+                for (var j = i + 1; j < n; j++)
+                {
+                    var tolerance = 1e-8 * Math.Max(1.0, Math.Max(Math.Abs(result[i, j]), Math.Abs(result[j, i])));
+
+                    if (Math.Abs(result[i, j] - result[j, i]) > tolerance)
+                    {
+                        throw new ArgumentException(
+                            $"{name} must be symmetric but [{i}][{j}] = {result[i, j]} differs from [{j}][{i}] = {result[j, i]}.",
+                            name);
                     }
                 }
             }
@@ -150,7 +152,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"mean has {mean.Length} entries but covariance is {cov.GetLength(0)} by {cov.GetLength(0)}; they must match.",
-                    "mean");
+                    nameof(mean));
             }
 
             var chol = new CholeskyDecomposition(cov);
@@ -159,7 +161,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     "covariance is not positive definite (some variable is constant or perfectly correlated with others). Remove redundant variables or add a small value to the diagonal.",
-                    "covariance");
+                    nameof(covariance));
             }
 
             return new MultivariateNormalDistribution(mean, cov);
@@ -206,7 +208,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 tail[i] = chi.ComplementaryDistributionFunction(squared[i]);
             }
 
-            return new MahalanobisResult(squared.Select(Math.Sqrt).ToArray(), squared, tail, dimension);
+            return new MahalanobisResult([.. squared.Select(Math.Sqrt)], squared, tail, dimension);
         }
 
         public static (MultivariateNormalDistribution Distribution, double[] Mean, double[][] Covariance) Estimate(
@@ -246,12 +248,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 }
             }
 
-            var ll = 0.0;
-
-            foreach (var row in data)
-            {
-                ll += d.LogProbabilityDensityFunction(row);
-            }
+            var ll = data.Sum(row => d.LogProbabilityDensityFunction(row));
 
             return new MultivariateNormalFitResult(n, p, mean, cov, corr, sd, ll);
         }
@@ -307,7 +304,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 if (!(concentrations[i] > 0))
                 {
                     throw new ArgumentException(
-                        $"concentrations[{i}] = {concentrations[i]} must be greater than 0.", "concentrations");
+                        $"concentrations[{i}] = {concentrations[i]} must be greater than 0.", nameof(concentrations));
                 }
             }
 
@@ -330,7 +327,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 var sum = points[i].Sum();
 
-                if (Math.Abs(sum - 1.0) > 1e-6 || points[i].Any(v => !(v > 0) || v >= 1 + 1e-9))
+                if (Math.Abs(sum - 1.0) > 1e-6 || points[i].Any(v => v is not (> 0 and < 1 + 1e-9)))
                 {
                     throw new ArgumentException(
                         $"{name}[{i}] must be a point on the simplex: every entry strictly between 0 and 1 and the entries summing to 1 (sum is {sum}).",
@@ -343,24 +340,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             var d = Dirichlet(concentrations);
             CheckSimplex(points, concentrations.Length, "points");
-            var values = points.Select(p => d.ProbabilityDensityFunction(p)).ToArray();
+            var values = points.Select(d.ProbabilityDensityFunction).ToArray();
 
             return new DistributionEvaluation("Dirichlet", "ProbabilityDensity", concentrations,
-                points.Select(p => p[0]).ToArray(), DistributionGuard.N(values));
+                [.. points.Select(p => p[0])], DistributionGuard.N(values));
         }
 
         public static DirichletFitResult FitDirichlet(double[][] data)
         {
             var k = data[0].Length;
 
-            if (k < 2 || k > 12)
+            if (k is < 2 or > 12)
             {
-                throw new ArgumentException($"data rows must have between 2 and 12 components, got {k}.", "data");
+                throw new ArgumentException($"data rows must have between 2 and 12 components, got {k}.", nameof(data));
             }
 
             if (data.Length < k)
             {
-                throw new ArgumentException($"data needs at least {k} rows to fit {k} concentrations.", "data");
+                throw new ArgumentException($"data needs at least {k} rows to fit {k} concentrations.", nameof(data));
             }
 
             CheckSimplex(data, k, "data");
@@ -375,28 +372,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             }
 
             var start = means.Select(m => Math.Log(Math.Max(m * alpha0, 1e-3))).ToArray();
-
-            double Objective(double[] z)
-            {
-                var a = z.Select(v => Math.Exp(Math.Clamp(v, -20, 20))).ToArray();
-
-                try
-                {
-                    var d = new DirichletDistribution(a);
-                    var sum = 0.0;
-
-                    foreach (var row in data)
-                    {
-                        sum += d.LogProbabilityDensityFunction(row);
-                    }
-
-                    return double.IsFinite(sum) ? -sum : 1e300;
-                }
-                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
-                {
-                    return 1e300;
-                }
-            }
 
             var best = start;
             var bestValue = Objective(best);
@@ -416,24 +391,43 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 nm.Convergence.RelativeParameterTolerance = 1e-10;
                 nm.Minimize((double[])best.Clone());
 
-                if (nm.Value < bestValue)
+                if (!(nm.Value < bestValue))
                 {
-                    bestValue = nm.Value;
-                    best = (double[])nm.Solution.Clone();
+                    continue;
                 }
+
+                bestValue = nm.Value;
+                best = (double[])nm.Solution.Clone();
             }
 
             if (bestValue >= 1e300)
             {
                 throw new ArgumentException("The Dirichlet concentrations could not be estimated from these rows.",
-                    "data");
+                    nameof(data));
             }
 
             var alphas = best.Select(v => Math.Exp(Math.Clamp(v, -20, 20))).ToArray();
             var total = alphas.Sum();
 
-            return new DirichletFitResult(data.Length, alphas, alphas.Select(a => a / total).ToArray(), total,
+            return new DirichletFitResult(data.Length, alphas, [.. alphas.Select(a => a / total)], total,
                 -bestValue);
+
+            double Objective(double[] z)
+            {
+                var a = z.Select(v => Math.Exp(Math.Clamp(v, -20, 20))).ToArray();
+
+                try
+                {
+                    var d = new DirichletDistribution(a);
+                    var sum = data.Sum(d.LogProbabilityDensityFunction);
+
+                    return double.IsFinite(sum) ? -sum : 1e300;
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+                {
+                    return 1e300;
+                }
+            }
         }
 
         public static MultivariateSampleResult SampleDirichlet(double[] concentrations, int count, int seed)
@@ -469,16 +463,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
         {
             if (trials < 1)
             {
-                throw new ArgumentException($"trials must be at least 1, got {trials}.", "trials");
+                throw new ArgumentException($"trials must be at least 1, got {trials}.", nameof(trials));
             }
 
             DistributionGuard.Values(probabilities, "probabilities", 2);
 
-            if (probabilities.Any(p => p < 0 || p > 1) || Math.Abs(probabilities.Sum() - 1.0) > 1e-6)
+            if (probabilities.Any(p => p is < 0 or > 1) || Math.Abs(probabilities.Sum() - 1.0) > 1e-6)
             {
                 throw new ArgumentException(
                     $"probabilities must each be between 0 and 1 and sum to 1 (they sum to {probabilities.Sum()}).",
-                    "probabilities");
+                    nameof(probabilities));
             }
 
             return new MultinomialDistribution(trials, probabilities);
@@ -505,7 +499,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 {
                     if (counts[i][j] < 0 || Math.Abs(counts[i][j] - Math.Round(counts[i][j])) > 1e-9)
                     {
-                        throw new ArgumentException($"counts[{i}][{j}] must be a whole number of 0 or more.", "counts");
+                        throw new ArgumentException($"counts[{i}][{j}] must be a whole number of 0 or more.",
+                            nameof(counts));
                     }
                 }
 
@@ -559,23 +554,21 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             return new MultivariateSampleResult(seed, rows, MeanOf(rows));
         }
 
-        public static WishartDistribution Wishart(int degrees, double[][] scale)
+        public static WishartDistribution Wishart(int degreesOfFreedom, double[][] scale)
         {
             var s = Square(scale, "scale", true);
             var p = s.GetLength(0);
 
-            if (degrees < p)
+            if (degreesOfFreedom < p)
             {
                 throw new ArgumentException(
-                    $"degreesOfFreedom ({degrees}) must be at least the matrix size ({p}).", "degreesOfFreedom");
+                    $"degreesOfFreedom ({degreesOfFreedom}) must be at least the matrix size ({p}).",
+                    nameof(degreesOfFreedom));
             }
 
-            if (!new CholeskyDecomposition(s).IsPositiveDefinite)
-            {
-                throw new ArgumentException("scale must be positive definite.", "scale");
-            }
-
-            return new WishartDistribution(degrees, s);
+            return new CholeskyDecomposition(s).IsPositiveDefinite
+                ? new WishartDistribution(degreesOfFreedom, s)
+                : throw new ArgumentException("scale must be positive definite.", nameof(scale));
         }
 
         public static MatrixDistributionSummary WishartSummaryOf(int degrees, double[][] scale)
@@ -592,7 +585,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             if (x.GetLength(0) != scale.Length)
             {
-                throw new ArgumentException($"matrix must be {scale.Length} by {scale.Length} like scale.", "matrix");
+                throw new ArgumentException($"matrix must be {scale.Length} by {scale.Length} like scale.",
+                    nameof(matrix));
             }
 
             if (!new CholeskyDecomposition(x).IsPositiveDefinite)
@@ -621,27 +615,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 }
             }
 
-            return new MatrixSampleResult("Wishart", seed, samples.Select(ToJagged).ToArray(), mean);
+            return new MatrixSampleResult("Wishart", seed, [.. samples.Select(ToJagged)], mean);
         }
 
-        public static InverseWishartDistribution InverseWishart(double degrees, double[][] inverseScale)
+        public static InverseWishartDistribution InverseWishart(double degreesOfFreedom, double[][] inverseScale)
         {
             var s = Square(inverseScale, "inverseScale", true);
             var p = s.GetLength(0);
 
-            if (degrees <= p + 1)
+            if (degreesOfFreedom <= p + 1)
             {
                 throw new ArgumentException(
-                    $"degreesOfFreedom ({degrees}) must exceed the matrix size plus 1 ({p + 1}) so the mean exists.",
-                    "degreesOfFreedom");
+                    $"degreesOfFreedom ({degreesOfFreedom}) must exceed the matrix size plus 1 ({p + 1}) so the mean exists.",
+                    nameof(degreesOfFreedom));
             }
 
-            if (!new CholeskyDecomposition(s).IsPositiveDefinite)
-            {
-                throw new ArgumentException("inverseScale must be positive definite.", "inverseScale");
-            }
-
-            return new InverseWishartDistribution(degrees, s);
+            return new CholeskyDecomposition(s).IsPositiveDefinite
+                ? new InverseWishartDistribution(degreesOfFreedom, s)
+                : throw new ArgumentException("inverseScale must be positive definite.", nameof(inverseScale));
         }
 
         public static MatrixDistributionSummary InverseWishartSummaryOf(double degrees, double[][] inverseScale)
@@ -661,7 +652,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             {
                 throw new ArgumentException(
                     $"matrix must be {inverseScale.Length} by {inverseScale.Length} like inverseScale.",
-                    "matrix");
+                    nameof(matrix));
             }
 
             if (!new CholeskyDecomposition(x).IsPositiveDefinite)
@@ -673,58 +664,58 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
                 DistributionGuard.N(d.LogProbabilityDensityFunction(x)));
         }
 
-        public static double[] UnitDirection(double[] direction)
+        public static double[] UnitDirection(double[] meanDirection)
         {
-            DistributionGuard.Values(direction, "meanDirection", 2);
-            var norm = Math.Sqrt(direction.Sum(v => v * v));
+            DistributionGuard.Values(meanDirection, nameof(meanDirection), 2);
+            var norm = Math.Sqrt(meanDirection.Sum(v => v * v));
 
-            if (!(norm > 0))
-            {
-                throw new ArgumentException("meanDirection must not be the zero vector.", "meanDirection");
-            }
-
-            return direction.Select(v => v / norm).ToArray();
+            return norm > 0
+                ? [.. meanDirection.Select(v => v / norm)]
+                : throw new ArgumentException("meanDirection must not be the zero vector.", nameof(meanDirection));
         }
 
-        public static DirectionalEvaluation VonMisesFisherDensity(double[] direction, double concentration,
+        public static DirectionalEvaluation VonMisesFisherDensity(double[] meanDirection, double concentration,
             double[][] points)
         {
-            var mu = UnitDirection(direction);
+            var mu = UnitDirection(meanDirection);
 
             if (!(concentration >= 0) || !double.IsFinite(concentration))
             {
-                throw new ArgumentException($"concentration must be 0 or more, got {concentration}.", "concentration");
+                throw new ArgumentException($"concentration must be 0 or more, got {concentration}.",
+                    nameof(concentration));
             }
 
             if (mu.Length % 2 != 0)
             {
                 throw new ArgumentException(
                     $"The density is only supported for an even number of dimensions (2, 4, 6 and so on); meanDirection has {mu.Length}. Use VonMisesFisherRandomSample for other dimensions.",
-                    "meanDirection");
+                    nameof(meanDirection));
             }
 
             Rows(points, "points", 1, mu.Length);
             var d = new VonMisesFisherDistribution(mu, concentration);
-            var values = points.Select(p => d.ProbabilityDensityFunction(p)).ToArray();
+            var values = points.Select(d.ProbabilityDensityFunction).ToArray();
 
             return new DirectionalEvaluation(mu, concentration, DistributionGuard.N(values));
         }
 
-        public static MultivariateSampleResult SampleVonMisesFisher(double[] direction, double concentration, int count,
+        public static MultivariateSampleResult SampleVonMisesFisher(double[] meanDirection, double concentration,
+            int count,
             int seed)
         {
-            var mu = UnitDirection(direction);
+            var mu = UnitDirection(meanDirection);
 
             if (mu.Length < 3)
             {
                 throw new ArgumentException(
                     "Sampling needs at least 3 dimensions. For angles on a circle use DistributionRandomSample with VonMises.",
-                    "meanDirection");
+                    nameof(meanDirection));
             }
 
             if (!(concentration >= 0) || !double.IsFinite(concentration))
             {
-                throw new ArgumentException($"concentration must be 0 or more, got {concentration}.", "concentration");
+                throw new ArgumentException($"concentration must be 0 or more, got {concentration}.",
+                    nameof(concentration));
             }
 
             var d = new VonMisesFisherDistribution(mu, concentration);
@@ -739,11 +730,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             if (!(radius > 0) || !double.IsFinite(radius))
             {
-                throw new ArgumentException($"radius must be greater than 0, got {radius}.", "radius");
+                throw new ArgumentException($"radius must be greater than 0, got {radius}.", nameof(radius));
             }
 
             var rows = UniformSphereDistribution.Random(count, center, radius,
-                Enumerable.Range(0, count).Select(_ => new double[center.Length]).ToArray(), new Random(seed));
+                [.. Enumerable.Range(0, count).Select(_ => new double[center.Length])], new Random(seed));
 
             return new MultivariateSampleResult(seed, rows, MeanOf(rows));
         }
@@ -754,7 +745,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
 
             if (!(radius > 0) || !double.IsFinite(radius))
             {
-                throw new ArgumentException($"radius must be greater than 0, got {radius}.", "radius");
+                throw new ArgumentException($"radius must be greater than 0, got {radius}.", nameof(radius));
             }
 
             var d = new UniformBallDistribution(center, radius);

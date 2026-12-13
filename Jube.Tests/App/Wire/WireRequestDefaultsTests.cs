@@ -67,7 +67,8 @@ namespace Jube.Test.App.Wire
             var (schema, requestTypes) = Build();
             var mismatches = new List<string>();
 
-            foreach (var type in requestTypes.Where(type => !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) != null))
+            foreach (var type in requestTypes.Where(type =>
+                         !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) != null))
             {
                 var buffer = new ArrayBufferWriter<byte>();
                 var writer = new MessagePackWriter(buffer);
@@ -84,12 +85,15 @@ namespace Jube.Test.App.Wire
                         continue;
                     }
 
-                    var overMessagePack = JsonSerializer.Serialize(property.GetValue(decoded), property.PropertyType, comparison);
-                    var overJson = JsonSerializer.Serialize(property.GetValue(constructed), property.PropertyType, comparison);
+                    var overMessagePack =
+                        JsonSerializer.Serialize(property.GetValue(decoded), property.PropertyType, comparison);
+                    var overJson = JsonSerializer.Serialize(property.GetValue(constructed), property.PropertyType,
+                        comparison);
 
                     if (overMessagePack != overJson)
                     {
-                        mismatches.Add($"{type.FullName}.{property.Name}: MessagePack {overMessagePack}, JSON {overJson}");
+                        mismatches.Add(
+                            $"{type.FullName}.{property.Name}: MessagePack {overMessagePack}, JSON {overJson}");
                     }
                 }
             }
@@ -161,36 +165,45 @@ namespace Jube.Test.App.Wire
 
         private static void Collect(Type type, HashSet<Type> found)
         {
-            type = Nullable.GetUnderlyingType(type) ?? type;
-
-            if (type.GetCustomAttribute<MessagePackObjectAttribute>() == null)
+            while (true)
             {
-                if (type.IsArray)
+                type = Nullable.GetUnderlyingType(type) ?? type;
+
+                if (type.GetCustomAttribute<MessagePackObjectAttribute>() == null)
                 {
-                    Collect(type.GetElementType()!, found);
-                }
-                else if (type != typeof(string) && typeof(IEnumerable).IsAssignableFrom(type) && type.IsGenericType)
-                {
+                    if (type.IsArray)
+                    {
+                        type = type.GetElementType()!;
+                        continue;
+                    }
+
+                    if (type == typeof(string) || !typeof(IEnumerable).IsAssignableFrom(type) || !type.IsGenericType)
+                    {
+                        return;
+                    }
+
                     foreach (var argument in type.GetGenericArguments())
                     {
                         Collect(argument, found);
                     }
+
+                    return;
                 }
 
-                return;
-            }
-
-            if (!found.Add(type))
-            {
-                return;
-            }
-
-            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
-            {
-                if (property.GetCustomAttribute<KeyAttribute>() != null)
+                if (!found.Add(type))
                 {
-                    Collect(property.PropertyType, found);
+                    return;
                 }
+
+                foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (property.GetCustomAttribute<KeyAttribute>() != null)
+                    {
+                        Collect(property.PropertyType, found);
+                    }
+                }
+
+                return;
             }
         }
 

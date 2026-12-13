@@ -92,7 +92,8 @@ namespace Jube.Test.Validations
                 new EntityAnalysisModelRequestXPathDto { EntityAnalysisModelId = modelId, XPath = path },
                 options => options.IncludeProperties(x => x.XPath));
 
-            return result.Errors.Select(e => e.ErrorCode).Distinct().OrderBy(c => c).ToArray();
+            return
+                [.. result.Errors.Select(e => e.ErrorCode).Distinct().OrderBy(c => c, StringComparer.CurrentCulture)];
         }
 
         [Theory]

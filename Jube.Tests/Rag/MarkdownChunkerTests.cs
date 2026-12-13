@@ -475,7 +475,8 @@ namespace Jube.Test.Rag
             parts.Should().OnlyContain(p => p.IsMatchTarget);
 
             var container = chunks.Single(c => c is { Kind: "Section", Name: "Topic One" });
-            container.IsMatchTarget.Should().BeFalse("the container is read, not searched, same as the generic over-length path");
+            container.IsMatchTarget.Should()
+                .BeFalse("the container is read, not searched, same as the generic over-length path");
             parts.Should().OnlyContain(p => p.ParentHash == container.Hash);
         }
 

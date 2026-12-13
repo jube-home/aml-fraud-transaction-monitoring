@@ -45,29 +45,33 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceListQuery
                 return null;
             }
 
-            JsonElement? evidence = null;
-
-            if (!string.IsNullOrWhiteSpace(source.MetricsJson))
-            {
-                try
-                {
-                    using var document = JsonDocument.Parse(source.MetricsJson);
-                    evidence = document.RootElement.Clone();
-                }
-                catch (JsonException)
-                {
-                    evidence = null;
-                }
-            }
-
             return new ExhaustiveSearchInstanceTrialInstanceDetailDto
             {
                 Id = source.Id,
                 Kind = source.KindId?.ToString(),
                 Score = Finite(source.Score),
                 HasDiagram = !string.IsNullOrWhiteSpace(source.Json),
-                Evidence = evidence
+                Evidence = Evidence(source.MetricsJson)
             };
+        }
+
+        private static JsonElement? Evidence(string? metricsJson)
+        {
+            if (string.IsNullOrWhiteSpace(metricsJson))
+            {
+                return null;
+            }
+
+            try
+            {
+                using var document = JsonDocument.Parse(metricsJson);
+
+                return document.RootElement.Clone();
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
         }
     }
 }

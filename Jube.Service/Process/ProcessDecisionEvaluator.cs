@@ -21,7 +21,10 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessDecisionEvaluator(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log)
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        ILog log)
     {
         public static readonly TimeSpan Skew = TimeSpan.FromSeconds(5);
 
@@ -45,12 +48,15 @@ namespace Jube.Service.Process
 
             foreach (var candidate in history.Where(w => w.ProcessInstanceId is null))
             {
-                if (await repository.GetByEngineDecisionInstanceIdAsync(candidate.Id, token).ConfigureAwait(false) is null)
+                if (await repository.GetByEngineDecisionInstanceIdAsync(candidate.Id, token)
+                        .ConfigureAwait(false) is not null)
                 {
-                    claimed = candidate;
-
-                    break;
+                    continue;
                 }
+
+                claimed = candidate;
+
+                break;
             }
 
             var attribution = new ProcessDecisionAttribution(caseId, caseKeyValue, null, null, evaluatedUser);
@@ -80,8 +86,10 @@ namespace Jube.Service.Process
         {
             return new DecisionEvaluation(string.Empty, decisionKey, 0, null, null, null, DateTimeOffset.UtcNow, null,
                 [.. variables.Select(v => new DecisionInput(v.Key, v.Value.Type.ToString(), v.Value.Raw))],
-                [.. result.SelectMany((row, index) => row.Select(v => new DecisionOutput(
-                    $"row{index + 1}", v.Key, v.Value.Type.ToString(), v.Value.Raw)))]);
+                [
+                    .. result.SelectMany((row, index) => row.Select(v => new DecisionOutput(
+                        $"row{index + 1}", v.Key, v.Value.Type.ToString(), v.Value.Raw)))
+                ]);
         }
     }
 }

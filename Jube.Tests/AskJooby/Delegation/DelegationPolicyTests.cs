@@ -28,8 +28,10 @@ namespace Jube.Test.AskJooby.Delegation
 
         private static PlanSnapshot Plan(params (PlanStepStatus Status, string? Specialist, string? Stable)[] steps)
         {
-            return new PlanSnapshot(1, steps.Select((s, i) =>
-                new PlanStepState(i + 1, $"Step {i + 1}", s.Specialist, s.Stable, "seen", s.Status)).ToList(), null);
+            return new PlanSnapshot(1, [
+                .. steps.Select((s, i) =>
+                    new PlanStepState(i + 1, $"Step {i + 1}", s.Specialist, s.Stable, "seen", s.Status))
+            ], null);
         }
 
         private static DelegationPolicy Policy(double overlap = 0.8, int cap = 6)
@@ -58,7 +60,8 @@ namespace Jube.Test.AskJooby.Delegation
 
             first.Admitted.Should().BeTrue();
 
-            policy.RecordReport(first.Ticket, "Two counters found.\nTTL-A and TTL-B.\n\n[Turn so far: 1 Joobrik(s) sent out]");
+            policy.RecordReport(first.Ticket,
+                "Two counters found.\nTTL-A and TTL-B.\n\n[Turn so far: 1 Joobrik(s) sent out]");
 
             var second = policy.Admit("1", 0, Stable, Task + " now", null);
 
@@ -148,7 +151,8 @@ namespace Jube.Test.AskJooby.Delegation
         [Fact]
         public void AnExactSpecialistMatchBeatsAStableMatchAndAnInProgressStepBeatsAPendingOne()
         {
-            var plan = Plan((PlanStepStatus.Pending, null, Stable), (PlanStepStatus.Pending, "assistant-admin-rules", Stable),
+            var plan = Plan((PlanStepStatus.Pending, null, Stable),
+                (PlanStepStatus.Pending, "assistant-admin-rules", Stable),
                 (PlanStepStatus.InProgress, null, Stable));
 
             Policy().Admit("1", 0, "assistant-admin-rules", Task, plan).PlanStepNumber.Should().Be(2);
@@ -247,8 +251,11 @@ namespace Jube.Test.AskJooby.Delegation
 
         private static List<string> GeneralPromptLabels()
         {
-            return Jube.AskJooby.Agents.Basic.GeneralPrompt.Text.Split("\n\n")
-                .Select(p => p[1..p.IndexOf(']')]).ToList();
+            return
+            [
+                .. Jube.AskJooby.Agents.Basic.GeneralPrompt.Text.Split("\n\n")
+                    .Select(p => p[1..p.IndexOf(']')])
+            ];
         }
     }
 }

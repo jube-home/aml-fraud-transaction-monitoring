@@ -47,7 +47,7 @@ namespace Jube.Service.ModelDiagrams.Adapters
                 groups.Add(new GaussianGroup(
                     "Cluster " + (index + 1) + " (" + ModelJson.Format(Math.Round(weight * 100, 1)) + "%)",
                     weight, mean,
-                    GaussianPanels.Deviations(covariance.Select((r, i) => r[i]).ToArray(), "the component variances")));
+                    GaussianPanels.Deviations([.. covariance.Select((r, i) => r[i])], "the component variances")));
             }
 
             var dimension = groups[0].Means.Length;

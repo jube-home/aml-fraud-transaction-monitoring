@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -28,7 +29,8 @@ namespace Jube.Data.Query.GetRolesWithUsersByPermissionSpecificationIdQuery
                     join grant in dbContext.RoleRegistryPermission on role.Id equals grant.RoleRegistryId
                     where role.TenantRegistryId == tenantRegistryId && (role.Deleted == 0 || role.Deleted == null)
                                                                     && role.Active == 1
-                                                                    && grant.PermissionSpecificationId == permissionSpecificationId
+                                                                    && grant.PermissionSpecificationId ==
+                                                                    permissionSpecificationId
                                                                     && (grant.Deleted == 0 || grant.Deleted == null)
                                                                     && grant.Active == 1
                     select new GetRolesWithUsersByPermissionSpecificationIdQueryDto
@@ -41,13 +43,17 @@ namespace Jube.Data.Query.GetRolesWithUsersByPermissionSpecificationIdQuery
 
             foreach (var role in roles)
             {
-                role.PermissionSpecificationIds = (await dbContext.RoleRegistryPermission
-                        .Where(w => w.RoleRegistryId == role.Id && (w.Deleted == 0 || w.Deleted == null) && w.Active == 1)
-                        .Select(s => s.PermissionSpecificationId).ToListAsync(token).ConfigureAwait(false))
-                    .ToHashSet();
+                role.PermissionSpecificationIds =
+                [
+                    .. await dbContext.RoleRegistryPermission
+                        .Where(w => w.RoleRegistryId == role.Id && (w.Deleted == 0 || w.Deleted == null) &&
+                                    w.Active == 1)
+                        .Select(s => s.PermissionSpecificationId).ToListAsync(token).ConfigureAwait(false)
+                ];
 
                 role.UserNames = await dbContext.UserRegistry
-                    .Where(w => w.RoleRegistryGuid == role.Guid && (w.Deleted == 0 || w.Deleted == null) && w.Active == 1)
+                    .Where(w => w.RoleRegistryGuid == role.Guid && (w.Deleted == 0 || w.Deleted == null) &&
+                                w.Active == 1)
                     .Select(s => s.Name).ToListAsync(token).ConfigureAwait(false);
             }
 

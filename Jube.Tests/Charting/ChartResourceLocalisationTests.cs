@@ -34,8 +34,11 @@ using static Jube.Test.CaseRisk.Journal.JournalEvents;
 namespace Jube.Test.Charting
 {
     [Trait("Category", "Unit")]
-    public sealed class ChartResourceLocalisationTests
+    public sealed partial class ChartResourceLocalisationTests
     {
+        [GeneratedRegex(@"\{\d\}")]
+        private static partial Regex PlaceholderToken();
+
         private static readonly string[] cultures = ["fr", "pl", "sv", "id", "ka", "ar", "ur", "hi"];
 
         public static IEnumerable<object[]> Resources()
@@ -90,7 +93,7 @@ namespace Jube.Test.Charting
 
         private static List<string> Placeholders(string text)
         {
-            return Regex.Matches(text, @"\{\d\}").Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            return [.. PlaceholderToken().Matches(text).Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal)];
         }
 
         [Theory]
@@ -162,8 +165,11 @@ namespace Jube.Test.Charting
             var matrix = new CaseRiskMatrixDto
             {
                 Total = 5,
-                Cells = [new CaseRiskMatrixCellDto { LikelihoodBand = 4, Impact = 5, Cases = 2 },
-                    new CaseRiskMatrixCellDto { LikelihoodBand = 0, Impact = 0, Cases = 3 }]
+                Cells =
+                [
+                    new CaseRiskMatrixCellDto { LikelihoodBand = 4, Impact = 5, Cases = 2 },
+                    new CaseRiskMatrixCellDto { LikelihoodBand = 0, Impact = 0, Cases = 3 }
+                ]
             };
             var previous = CultureInfo.CurrentUICulture;
 

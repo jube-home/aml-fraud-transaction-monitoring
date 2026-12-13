@@ -19,8 +19,8 @@ namespace Jube.Service.Concurrency
     {
         private const int Stripes = 256;
 
-        private static readonly SemaphoreSlim[] gates = Enumerable.Range(0, Stripes)
-            .Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+        private static readonly SemaphoreSlim[] gates =
+            [.. Enumerable.Range(0, Stripes).Select(_ => new SemaphoreSlim(1, 1))];
 
         public static async Task<IDisposable> EnterAsync(string key, CancellationToken token = default)
         {

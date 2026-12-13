@@ -370,6 +370,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                     "the second rule of the first transaction does not take the first rule as where the entity was before");
 
             (await WatchersAsync(secondContext)).Should().HaveCount(2)
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 .And.OnlyContain(w => w.PreviousLatitude == 51.5 && w.PreviousLongitude == -0.12,
                     "both rules of the second transaction show the journey from the first");
         }
@@ -396,7 +399,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             var cacheService = TestCacheService.Create(out var resp);
             var rule = NewRule();
 
-            await LocatedContext(51.5, -0.12, "ACC-1").ActivationRuleActivationWatcherAsync(rule, false, cacheService);
+            await LocatedContext(51.5, -0.12).ActivationRuleActivationWatcherAsync(rule, false, cacheService);
             await LocatedContext(0, 0, "ACC-2").ActivationRuleActivationWatcherAsync(rule, false, cacheService);
 
             var other = LocatedContext(40.7, -74, "ACC-2");

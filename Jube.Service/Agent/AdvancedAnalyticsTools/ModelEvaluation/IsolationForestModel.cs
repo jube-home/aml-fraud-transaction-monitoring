@@ -69,17 +69,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         private static double AveragePath(int n)
         {
-            if (n <= 1)
+            return n switch
             {
-                return 0d;
-            }
-
-            if (n == 2)
-            {
-                return 1d;
-            }
-
-            return 2d * (Math.Log(n - 1) + 0.5772156649015329) - 2d * (n - 1) / n;
+                <= 1 => 0d,
+                2 => 1d,
+                _ => 2d * (Math.Log(n - 1) + 0.5772156649015329) - 2d * (n - 1) / n
+            };
         }
 
         private static Node Build(double[][] x, int[] rows, int depth, int limit, Random random)

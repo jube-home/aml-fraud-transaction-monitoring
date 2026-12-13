@@ -76,7 +76,8 @@ namespace Jube.Test.App.Wire
             builder.Services.AddSingleton(new WireOptions(WireMode.MessagePack, cipher.PublicKey, WireCompression.Lz4));
             builder.Services.AddSingleton<WireTypeRegistry>();
             builder.Services.AddSingleton(cipher);
-            builder.Services.AddSingleton<ICacheWireReplayRepository>(new CacheWireReplayRepository(resp, TestLog.NoOp));
+            builder.Services.AddSingleton<ICacheWireReplayRepository>(
+                new CacheWireReplayRepository(resp, TestLog.NoOp));
             builder.Services.AddSingleton<TimeProvider>(time);
             builder.Services.AddAuthentication("Test")
                 .AddScheme<AuthenticationSchemeOptions, WireEncryptionEndToEndAllowEveryone>("Test", _ => { });
@@ -166,7 +167,8 @@ namespace Jube.Test.App.Wire
             return (await client.SendAsync(request), new WireEncryptionEndToEndEnvelope(key, stamp, inner));
         }
 
-        private static async Task<byte[]> OpenAsync(HttpResponseMessage response, WireEncryptionEndToEndEnvelope envelope)
+        private static async Task<byte[]> OpenAsync(HttpResponseMessage response,
+            WireEncryptionEndToEndEnvelope envelope)
         {
             response.Content.Headers.ContentType!.MediaType.Should().Be(WireMediaType.Encrypted);
 
@@ -193,7 +195,8 @@ namespace Jube.Test.App.Wire
             Encoding.UTF8.GetString(raw).Should().NotContain("visible-only-inside");
 
             var plain = await OpenAsync(response, envelope);
-            response.Headers.GetValues(WireMediaType.InnerHeader).Single().Should().StartWith(WireMediaType.MessagePack);
+            response.Headers.GetValues(WireMediaType.InnerHeader).Single().Should()
+                .StartWith(WireMediaType.MessagePack);
             MessagePackSerializer.Deserialize<WireRouteDto>(plain, WireSerializer.Options).Template
                 .Should().Be("visible-only-inside");
         }
@@ -293,6 +296,11 @@ namespace Jube.Test.App.Wire
             var wrapped = Convert.ToBase64String(serverKey.Encrypt(key, RSAEncryptionPadding.OaepSHA256));
             var stamp = time.Now.ToUnixTimeMilliseconds().ToString();
 
+            (await client.SendAsync(Build())).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await client.SendAsync(Build())).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            return;
+
             HttpRequestMessage Build()
             {
                 var request = new HttpRequestMessage(HttpMethod.Get, "/api/Rows");
@@ -301,9 +309,6 @@ namespace Jube.Test.App.Wire
 
                 return request;
             }
-
-            (await client.SendAsync(Build())).StatusCode.Should().Be(HttpStatusCode.OK);
-            (await client.SendAsync(Build())).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
         [Fact]
@@ -312,6 +317,14 @@ namespace Jube.Test.App.Wire
             var key = RandomNumberGenerator.GetBytes(WireCipher.KeySize);
             var wrapped = serverKey.Encrypt(key, RSAEncryptionPadding.OaepSHA256);
             var stamp = time.Now.ToUnixTimeMilliseconds().ToString();
+
+            var nodeA = new CacheWireReplayRepository(resp, TestLog.NoOp);
+            var nodeB = new CacheWireReplayRepository(resp, TestLog.NoOp);
+
+            (await ThroughAsync(nodeA)).Should().Be(StatusCodes.Status200OK);
+            (await ThroughAsync(nodeB)).Should().Be(StatusCodes.Status400BadRequest);
+
+            return;
 
             async Task<int> ThroughAsync(ICacheWireReplayRepository repository)
             {
@@ -328,12 +341,6 @@ namespace Jube.Test.App.Wire
 
                 return context.Response.StatusCode;
             }
-
-            var nodeA = new CacheWireReplayRepository(resp, TestLog.NoOp);
-            var nodeB = new CacheWireReplayRepository(resp, TestLog.NoOp);
-
-            (await ThroughAsync(nodeA)).Should().Be(StatusCodes.Status200OK);
-            (await ThroughAsync(nodeB)).Should().Be(StatusCodes.Status400BadRequest);
         }
 
         [Fact]
@@ -444,6 +451,7 @@ namespace Jube.Test.App.Wire
             using var other = RSA.Create(2048);
 
             var act = () => new WireCipher(Pem(serverKey.ExportPkcs8PrivateKeyPem()),
+                // ReSharper disable once AccessToDisposedClosure
                 Pem(other.ExportSubjectPublicKeyInfoPem()));
 
             act.Should().Throw<InvalidOperationException>();
@@ -454,7 +462,9 @@ namespace Jube.Test.App.Wire
         {
             using var weak = RSA.Create(1024);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => new WireCipher(Pem(weak.ExportPkcs8PrivateKeyPem()),
+                // ReSharper disable once AccessToDisposedClosure
                 Pem(weak.ExportSubjectPublicKeyInfoPem()));
 
             act.Should().Throw<InvalidOperationException>();

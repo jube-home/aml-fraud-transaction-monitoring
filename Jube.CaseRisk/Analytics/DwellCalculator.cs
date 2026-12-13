@@ -20,21 +20,24 @@ namespace Jube.CaseRisk.Analytics
         public static List<StatusDwell> ByStatus(IReadOnlyCollection<StayFact> stays, DateTime now,
             IReadOnlyDictionary<Guid, int?> maxDwellMinutes)
         {
-            double Minutes(StayFact s) => Math.Max(0, ((s.ExitedDate ?? now) - s.EnteredDate).TotalMinutes);
-
             var total = stays.Sum(Minutes);
 
-            return stays.GroupBy(s => s.CaseWorkflowStatusGuid).Select(g =>
-            {
-                var completed = g.Where(s => s.ExitedDate.HasValue).Select(Minutes).ToList();
-                var current = g.Where(s => !s.ExitedDate.HasValue).Select(Minutes).ToList();
-                var sum = g.Sum(Minutes);
-                var max = maxDwellMinutes.TryGetValue(g.Key, out var m) ? m : null;
+            return
+            [
+                .. stays.GroupBy(s => s.CaseWorkflowStatusGuid).Select(g =>
+                {
+                    var completed = g.Where(s => s.ExitedDate.HasValue).Select(Minutes).ToList();
+                    var current = g.Where(s => !s.ExitedDate.HasValue).Select(Minutes).ToList();
+                    var sum = g.Sum(Minutes);
+                    var max = maxDwellMinutes.GetValueOrDefault(g.Key);
 
-                return new StatusDwell(g.Key, g.Count(), current.Count, DistributionStats.Of(completed),
-                    DistributionStats.Of(current), sum, total > 0 ? sum / total : 0, max,
-                    max is > 0 ? g.Count(s => Minutes(s) > max.Value) : 0);
-            }).OrderByDescending(d => d.TotalMinutes).ToList();
+                    return new StatusDwell(g.Key, g.Count(), current.Count, DistributionStats.Of(completed),
+                        DistributionStats.Of(current), sum, total > 0 ? sum / total : 0, max,
+                        max is > 0 ? g.Count(s => Minutes(s) > max.Value) : 0);
+                }).OrderByDescending(d => d.TotalMinutes)
+            ];
+
+            double Minutes(StayFact s) => Math.Max(0, ((s.ExitedDate ?? now) - s.EnteredDate).TotalMinutes);
         }
     }
 }

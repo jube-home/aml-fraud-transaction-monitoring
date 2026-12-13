@@ -61,12 +61,12 @@ namespace Jube.Dictionary
 
         public ICollection<TKey> Keys
         {
-            get { return keys.Where((_, i) => hashes[i] != 0).ToArray(); }
+            get { return [.. keys.Where((_, i) => hashes[i] != 0)]; }
         }
 
         public ICollection<TValue> Values
         {
-            get { return values.Where((_, i) => hashes[i] != 0).ToArray(); }
+            get { return [.. values.Where((_, i) => hashes[i] != 0)]; }
         }
 
         public TValue this[TKey key]

@@ -74,7 +74,8 @@ namespace Jube.Service.Repository.CaseReport
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<CaseReportProfileService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<CaseReportProfileService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -106,7 +107,8 @@ namespace Jube.Service.Repository.CaseReport
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseReportProfileService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new CaseReportProfileService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -124,7 +126,8 @@ namespace Jube.Service.Repository.CaseReport
 
                 return
                 [
-                    .. (await new CaseReportProfileRepository(dbContext, tenantRegistryId).GetLastOrderByNameAsync(token)
+                    .. (await new CaseReportProfileRepository(dbContext, tenantRegistryId)
+                        .GetLastOrderByNameAsync(token)
                         .ConfigureAwait(false))
                     .Select(p => new CaseReportProfileSummaryDto
                         { Name = p.Name, Version = p.Version, Description = p.Description })
@@ -165,7 +168,8 @@ namespace Jube.Service.Repository.CaseReport
 
                 var row = string.IsNullOrWhiteSpace(name)
                     ? null
-                    : await new CaseReportProfileRepository(dbContext, tenantRegistryId).GetLastByNameAsync(name.Trim(), token)
+                    : await new CaseReportProfileRepository(dbContext, tenantRegistryId)
+                        .GetLastByNameAsync(name.Trim(), token)
                         .ConfigureAwait(false);
 
                 if (row is null)
@@ -179,7 +183,8 @@ namespace Jube.Service.Repository.CaseReport
                     Version = row.Version,
                     Description = row.Description,
                     TemplateXml = row.TemplateXml,
-                    SchemaDocuments = JsonSerializer.Deserialize<Dictionary<string, string>>(row.SchemaDocumentsJson) ?? [],
+                    SchemaDocuments =
+                        JsonSerializer.Deserialize<Dictionary<string, string?>>(row.SchemaDocumentsJson) ?? [],
                     CodeLists = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
                         row.CodeListsJson) ?? [],
                     CreatedUser = row.CreatedUser,
@@ -214,7 +219,8 @@ namespace Jube.Service.Repository.CaseReport
                      "started on them.")]
         [ServiceOperation("CaseReportProfileImport", OperationKind.Write)]
         public async Task<CaseReportProfileResultDto> ImportAsync(
-            [Description("The profile: its name (at most 100 characters), description, template XML, the schema documents as file name to XSD text (at least one) and the code lists.")]
+            [Description(
+                "The profile: its name (at most 100 characters), description, template XML, the schema documents as file name to XSD text (at least one) and the code lists.")]
             CaseReportProfileDto? model,
             CancellationToken token = default)
         {
@@ -246,14 +252,15 @@ namespace Jube.Service.Repository.CaseReport
                 }
 
                 if (model.SchemaDocuments is null || model.SchemaDocuments.Count is 0 or > MaximumDocuments
-                    || model.SchemaDocuments.Values.Any(a => a is null || a.Length > MaximumDocumentCharacters))
+                                                  || model.SchemaDocuments.Values.Any(a =>
+                                                      a is null || a.Length > MaximumDocumentCharacters))
                 {
                     throw Invalid("CaseReportProfile.Import", nameof(CaseReportProfileDto.SchemaDocuments),
                         CaseReportProfileResources.ProfileInvalid, "SchemaDocumentsInvalid");
                 }
 
                 var profile = new ReportProfile(model.Name.Trim(), model.TemplateXml,
-                    model.SchemaDocuments.ToDictionary(k => k.Key, v => v.Value),
+                    model.SchemaDocuments.ToDictionary(k => k.Key, v => v.Value ?? string.Empty),
                     model.CodeLists.ToDictionary(k => k.Key, IReadOnlyDictionary<string, string> (v) => v.Value),
                     model.Description);
 

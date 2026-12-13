@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Models;
 
@@ -29,6 +28,18 @@ namespace Jube.Service.Query.AskJoobyBenchmark
 
         public static RoleVerdict Of(IReadOnlyDictionary<AskJoobyCompatibilityProbe, AskJoobyProbeOutcome> outcomes)
         {
+            return new RoleVerdict(
+                mainChat.All(Passed),
+                Passed(AskJoobyCompatibilityProbe.EndpointReachable) && Exactly(AskJoobyCompatibilityProbe
+                                                                         .ValidatorFormat)
+                                                                     && Exactly(AskJoobyCompatibilityProbe
+                                                                         .TopicBoundaryFormat)
+                                                                     && NotFailed(AskJoobyCompatibilityProbe
+                                                                         .TemperatureZero),
+                Passed(AskJoobyCompatibilityProbe.EndpointReachable) &&
+                Exactly(AskJoobyCompatibilityProbe.UtilityFormats),
+                Passed(AskJoobyCompatibilityProbe.EndpointReachable) && Exactly(AskJoobyCompatibilityProbe.JsonMode));
+
             bool Passed(AskJoobyCompatibilityProbe probe)
             {
                 return outcomes.TryGetValue(probe, out var outcome) && outcome is AskJoobyProbeOutcome.Passed
@@ -45,14 +56,6 @@ namespace Jube.Service.Query.AskJoobyBenchmark
                 return !outcomes.TryGetValue(probe, out var outcome)
                        || outcome is not (AskJoobyProbeOutcome.Failed or AskJoobyProbeOutcome.Errored);
             }
-
-            return new RoleVerdict(
-                mainChat.All(Passed),
-                Passed(AskJoobyCompatibilityProbe.EndpointReachable) && Exactly(AskJoobyCompatibilityProbe.ValidatorFormat)
-                                                                     && Exactly(AskJoobyCompatibilityProbe.TopicBoundaryFormat)
-                                                                     && NotFailed(AskJoobyCompatibilityProbe.TemperatureZero),
-                Passed(AskJoobyCompatibilityProbe.EndpointReachable) && Exactly(AskJoobyCompatibilityProbe.UtilityFormats),
-                Passed(AskJoobyCompatibilityProbe.EndpointReachable) && Exactly(AskJoobyCompatibilityProbe.JsonMode));
         }
     }
 }

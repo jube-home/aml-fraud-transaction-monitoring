@@ -81,11 +81,11 @@ namespace Accord.MachineLearning
             if (folds > size)
             {
                 throw new ArgumentException("The number of folds can not exceed "
-                                            + "the total number of samples in the data set", "folds");
+                                            + "the total number of samples in the data set", nameof(folds));
             }
 
             Samples = size;
-            this.Folds = new int[folds][];
+            Folds = new int[folds][];
 
             Indices = CrossValidation.Splittings(size, folds);
 
@@ -93,7 +93,7 @@ namespace Accord.MachineLearning
             for (var i = 0; i < folds; i++)
             {
                 var fold = i;
-                this.Folds[i] = Indices.Find(x => x == fold);
+                Folds[i] = Indices.Find(x => x == fold);
             }
         }
 
@@ -108,11 +108,11 @@ namespace Accord.MachineLearning
             if (folds > labels.Length)
             {
                 throw new ArgumentException("The number of folds can not exceed "
-                                            + "the total number of samples in the data set", "folds");
+                                            + "the total number of samples in the data set", nameof(folds));
             }
 
             Samples = labels.Length;
-            this.Folds = new int[folds][];
+            Folds = new int[folds][];
 
             Indices = CrossValidation.Splittings(labels, classes, folds);
 
@@ -120,7 +120,7 @@ namespace Accord.MachineLearning
             for (var i = 0; i < folds; i++)
             {
                 var fold = i;
-                this.Folds[i] = Indices.Find(x => x == fold);
+                Folds[i] = Indices.Find(x => x == fold);
             }
         }
 
@@ -132,14 +132,14 @@ namespace Accord.MachineLearning
         public CrossValidation(int[] indices, int folds)
         {
             Samples = indices.Length;
-            this.Folds = new int[folds][];
-            this.Indices = indices;
+            Folds = new int[folds][];
+            Indices = indices;
 
             // Create foldings
             for (var i = 0; i < folds; i++)
             {
                 var fold = i;
-                this.Folds[i] = indices.Find(x => x == fold);
+                Folds[i] = indices.Find(x => x == fold);
             }
         }
 
@@ -201,7 +201,7 @@ namespace Accord.MachineLearning
         {
             if (validationFoldIndex < 0 || validationFoldIndex >= Folds.Length)
             {
-                throw new ArgumentOutOfRangeException("validationFoldIndex");
+                throw new ArgumentOutOfRangeException(nameof(validationFoldIndex));
             }
 
             // Create indices for the foldings
@@ -235,7 +235,7 @@ namespace Accord.MachineLearning
         {
             if (validationFoldIndex < 0 || validationFoldIndex >= Folds.Length)
             {
-                throw new ArgumentOutOfRangeException("validationFoldIndex");
+                throw new ArgumentOutOfRangeException(nameof(validationFoldIndex));
             }
 
             trainingCount = 0;
@@ -268,10 +268,8 @@ namespace Accord.MachineLearning
             {
                 Parallel.For(0, Folds.Length, i =>
                 {
-                    int[] trainingSet, validationSet;
-
                     // Create training and validation sets
-                    CreatePartitions(i, out trainingSet, out validationSet);
+                    CreatePartitions(i, out var trainingSet, out var validationSet);
 
                     // Fit and evaluate the model
                     models[i] = fitting(i, trainingSet, validationSet);
@@ -281,10 +279,8 @@ namespace Accord.MachineLearning
             {
                 for (var i = 0; i < Folds.Length; i++)
                 {
-                    int[] trainingSet, validationSet;
-
                     // Create training and validation sets
-                    CreatePartitions(i, out trainingSet, out validationSet);
+                    CreatePartitions(i, out var trainingSet, out var validationSet);
 
                     // Fit and evaluate the model
                     models[i] = fitting(i, trainingSet, validationSet);

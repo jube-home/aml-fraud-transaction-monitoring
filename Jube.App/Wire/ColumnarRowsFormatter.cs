@@ -12,6 +12,7 @@
  */
 
 using System.Collections.Generic;
+using System.Linq;
 using Jube.Dto.Wire;
 using MessagePack;
 using MessagePack.Formatters;
@@ -46,13 +47,7 @@ namespace Jube.App.Wire
                     continue;
                 }
 
-                foreach (var key in value[row].Keys)
-                {
-                    if (seen.Add(key))
-                    {
-                        keys.Add(key);
-                    }
-                }
+                keys.AddRange(value[row].Keys.Where(seen.Add));
             }
 
             var formatter = options.Resolver.GetFormatterWithVerify<TValue>();

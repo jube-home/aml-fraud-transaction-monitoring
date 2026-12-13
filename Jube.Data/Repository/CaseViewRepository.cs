@@ -47,15 +47,6 @@ namespace Jube.Data.Repository
         {
             var now = DateTime.UtcNow;
 
-            async Task<int> UpdateAsync()
-            {
-                return await dbContext.CaseView.Where(w => w.CaseId == caseId && w.User == userName)
-                    .Set(s => s.LastViewedDate, now)
-                    .Set(s => s.LastViewedCaseEventId, lastViewedCaseEventId)
-                    .Set(s => s.LastViewedRiskSequence, lastViewedRiskSequence)
-                    .UpdateAsync(token);
-            }
-
             if (await UpdateAsync() > 0)
             {
                 return;
@@ -75,6 +66,17 @@ namespace Jube.Data.Repository
             catch (Exception ex) when (UniqueViolationCheck.Is(ex))
             {
                 await UpdateAsync();
+            }
+
+            return;
+
+            async Task<int> UpdateAsync()
+            {
+                return await dbContext.CaseView.Where(w => w.CaseId == caseId && w.User == userName)
+                    .Set(s => s.LastViewedDate, now)
+                    .Set(s => s.LastViewedCaseEventId, lastViewedCaseEventId)
+                    .Set(s => s.LastViewedRiskSequence, lastViewedRiskSequence)
+                    .UpdateAsync(token);
             }
         }
     }

@@ -57,24 +57,25 @@ namespace Jube.App.Schema
             root = Path.GetFullPath(root);
 
             var total = System.Diagnostics.Stopwatch.StartNew();
-            Action<string> say = line => output($"{DateTime.Now:HH:mm:ss} {line}");
+            void Say(string line) => output($"{DateTime.Now:HH:mm:ss} {line}");
 
             var continuousIntegration = string.Equals(environment("CI"), "true", StringComparison.OrdinalIgnoreCase);
             var check = requested == CheckFlag || continuousIntegration;
             var strictCurrent = args.Contains(StrictCurrentFlag);
 
-            say(check ? "Schema constitution check starting." : "Schema constitution starting.");
-            say($"  Repository root: {root}");
-            say("  Inputs:          the mapped classes in Jube.Data/Poco; no migration is run and no database is read");
+            Say(check ? "Schema constitution check starting." : "Schema constitution starting.");
+            Say($"  Repository root: {root}");
+            Say("  Inputs:          the mapped classes in Jube.Data/Poco; no migration is run and no database is read");
 
             try
             {
                 var result = constitute();
 
-                say("Timings (ms): " + string.Join(", ",
+                Say("Timings (ms): " + string.Join(", ",
                     result.TimingsMilliseconds.Select(t => $"{t.Key} {t.Value:0}")) + ".");
 
-                say($"Constituted {result.Joined.Relations.Count(r => r.Relation.Kind != Jube.Schema.Fold.Models.RelationKind.Partition)} " +
+                Say(
+                    $"Constituted {result.Joined.Relations.Count(r => r.Relation.Kind != Jube.Schema.Fold.Models.RelationKind.Partition)} " +
                     $"relations into {result.Pages.Length} pages; {result.Joined.RelationsWithNoPoco.Length} " +
                     "have no mapped class.");
 
@@ -84,7 +85,8 @@ namespace Jube.App.Schema
 
                     if (stale.Count == 0)
                     {
-                        say($"The schema pages in {Path.Combine(root, "docs", "Schema")} are current ({result.Pages.Length} pages).");
+                        Say(
+                            $"The schema pages in {Path.Combine(root, "docs", "Schema")} are current ({result.Pages.Length} pages).");
 
                         return 0;
                     }
@@ -110,12 +112,13 @@ namespace Jube.App.Schema
 
                 var bytes = result.Pages.Sum(p => (long)System.Text.Encoding.UTF8.GetByteCount(p.Content));
 
-                say($"Schema pages: {result.Pages.Length} pages, {bytes / 1048576.0:0.0} MB: wrote {report.Written.Count}, " +
+                Say(
+                    $"Schema pages: {result.Pages.Length} pages, {bytes / 1048576.0:0.0} MB: wrote {report.Written.Count}, " +
                     $"left {report.Unchanged} unchanged, deleted {report.Deleted.Count} pages of tables that no longer exist" +
                     $"{(report.KeptHandWritten.Count > 0 ? $", kept {report.KeptHandWritten.Count} hand-written pages" : string.Empty)}; " +
                     $"total time {total.Elapsed:hh\\:mm\\:ss}.");
 
-                say(report.Written.Count == 0 && report.Deleted.Count == 0
+                Say(report.Written.Count == 0 && report.Deleted.Count == 0
                     ? "RESULT: the schema pages are current."
                     : "RESULT: the schema pages were regenerated; commit them with the change that caused it.");
 

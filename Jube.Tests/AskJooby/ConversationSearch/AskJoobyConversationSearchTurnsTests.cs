@@ -99,7 +99,8 @@ namespace Jube.Test.AskJooby.ConversationSearch
 
         private async Task<int> TurnAsync(int tenant, string user, int conversation, string ask,
             AskJoobyRunStatus status = AskJoobyRunStatus.Completed, byte? stop = 1, string agent = "general",
-            DateTime? created = null, DateTime? lastActivity = null, string? stamp = null, string? answer = "the answer")
+            DateTime? created = null, DateTime? lastActivity = null, string? stamp = null,
+            string? answer = "the answer")
         {
             var run = await seed.RunAsync(tenant, user, agent, ask, status, created ?? DateTime.UtcNow, stop: stop,
                 conversation: conversation, stamp: stamp, lastActivity: lastActivity, result: answer);
@@ -240,17 +241,6 @@ namespace Jube.Test.AskJooby.ConversationSearch
             var user = await seed.UserAsync(tenant, ReadTurns);
             var now = DateTime.UtcNow;
 
-            async Task<int> OneAsync(string name, AskJoobyRunStatus status, byte? stop, DateTime? created = null,
-                DateTime? lastActivity = null)
-            {
-                var conversation = await ConversationAsync(tenant, user, name);
-
-                await TurnAsync(tenant, user, conversation, name, status, stop, created: created,
-                    lastActivity: lastActivity);
-
-                return conversation;
-            }
-
             var live = await OneAsync("live", AskJoobyRunStatus.Running, null, now.AddHours(-3), now.AddSeconds(-5));
             var abandoned = await OneAsync("stale", AskJoobyRunStatus.Running, null, now.AddMinutes(-2),
                 now.AddMinutes(-1));
@@ -260,11 +250,6 @@ namespace Jube.Test.AskJooby.ConversationSearch
             var failed = await OneAsync("failed", AskJoobyRunStatus.Failed, 13);
 
             var service = await ServiceAsync(user);
-
-            Task<int[]> StateAsync(AskJoobyRunMonitorState state)
-            {
-                return IdsAsync(service, new AskJoobyConversationSearchFilter(TurnStateId: (int)state));
-            }
 
             (await StateAsync(AskJoobyRunMonitorState.Live)).Should().Equal(live);
             (await StateAsync(AskJoobyRunMonitorState.Abandoned)).Should().Equal(abandoned);
@@ -278,6 +263,24 @@ namespace Jube.Test.AskJooby.ConversationSearch
             all.LiveCount.Should().Be(1);
             all.Rows.Single(s => s.Id == live).LiveTurns.Should().Be(1);
             all.Rows.Single(s => s.Id == abandoned).LiveTurns.Should().Be(0);
+
+            return;
+
+            async Task<int> OneAsync(string name, AskJoobyRunStatus status, byte? stop, DateTime? created = null,
+                DateTime? lastActivity = null)
+            {
+                var conversation = await ConversationAsync(tenant, user, name);
+
+                await TurnAsync(tenant, user, conversation, name, status, stop, created: created,
+                    lastActivity: lastActivity);
+
+                return conversation;
+            }
+
+            Task<int[]> StateAsync(AskJoobyRunMonitorState state)
+            {
+                return IdsAsync(service, new AskJoobyConversationSearchFilter(TurnStateId: (int)state));
+            }
         }
 
         [Fact]
@@ -319,7 +322,7 @@ namespace Jube.Test.AskJooby.ConversationSearch
             (await IdsAsync(service, new AskJoobyConversationSearchFilter(
                 HealthEffortId: (int)TurnEffortGrade.Extreme))).Should().BeEmpty();
             (await IdsAsync(service, new AskJoobyConversationSearchFilter(
-                Agent: "general", StopReasonId: (int)TurnStopReason.WallClock))).Should()
+                    Agent: "general", StopReasonId: (int)TurnStopReason.WallClock))).Should()
                 .BeEmpty("the filters are met by one run, not by two different runs between them");
 
             var row = (await service.ListAsync(null)).Rows.Single(s => s.Id == loud);

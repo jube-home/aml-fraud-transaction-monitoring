@@ -27,9 +27,9 @@ namespace Jube.Test.Graph
         {
             var graph = CompressedGraphBuilder.FromEdges(
             [
-                (1L, 2L, 1f, (byte)0), (2L, 3L, 1f, (byte)0), (3L, 1L, 1f, (byte)0),
-                (3L, 7L, 1f, (byte)0), (7L, 4L, 1f, (byte)0),
-                (4L, 5L, 1f, (byte)0), (5L, 6L, 1f, (byte)0), (6L, 4L, 1f, (byte)0)
+                (1L, 2L, 1f, 0), (2L, 3L, 1f, 0), (3L, 1L, 1f, 0),
+                (3L, 7L, 1f, 0), (7L, 4L, 1f, 0),
+                (4L, 5L, 1f, 0), (5L, 6L, 1f, 0), (6L, 4L, 1f, 0)
             ], true);
 
             var (triangles, clustering) = Triangles.Count(graph);
@@ -45,11 +45,12 @@ namespace Jube.Test.Graph
         public void DirectedEdgesAreTreatedAsUndirectedForTriangles()
         {
             var graph = CompressedGraphBuilder.FromEdges(
-                [(1L, 2L, 1f, (byte)0), (2L, 3L, 1f, (byte)0), (1L, 3L, 1f, (byte)0)], false);
+                [(1L, 2L, 1f, 0), (2L, 3L, 1f, 0), (1L, 3L, 1f, 0)], false);
 
             var (triangles, clustering) = Triangles.Count(graph);
 
             triangles.Should().Equal(1, 1, 1);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             clustering.Should().OnlyContain(c => c == 1d);
         }
     }

@@ -13,8 +13,16 @@
 
 namespace Jube.Graph.Algorithms
 {
-    public sealed record Moments(int Count, double Sum, double Mean, double Min, double Max, double Median,
-        double Variance, double Skewness, double Kurtosis)
+    public sealed record Moments(
+        int Count,
+        double Sum,
+        double Mean,
+        double Min,
+        double Max,
+        double Median,
+        double Variance,
+        double Skewness,
+        double Kurtosis)
     {
         public static readonly Moments Empty = new(0, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d);
 
@@ -31,12 +39,7 @@ namespace Jube.Graph.Algorithms
 
             var sorted = values.ToArray();
             Array.Sort(sorted);
-            var sum = 0d;
-
-            foreach (var v in sorted)
-            {
-                sum += v;
-            }
+            var sum = sorted.Aggregate(0d, (current, v) => current + v);
 
             var mean = sum / n;
             var m2 = 0d;

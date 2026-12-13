@@ -209,9 +209,9 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         public void RelocateTableColumnsMovesIntoTheMiddle()
         {
             var table = Table([1.0, 2.0, 3.0, 4.0]);
-            var names = new[] { "a", "b", "c", "d" };
+            var columnNames = new[] { "a", "b", "c", "d" };
 
-            var result = shaping.RelocateTableColumns(table, names, ["d"], "b");
+            var result = shaping.RelocateTableColumns(table, columnNames, ["d"], "b");
 
             result.ColumnNames.Should().Equal("a", "b", "d", "c");
             result.Table[0].Should().Equal(1.0, 2.0, 4.0, 3.0);

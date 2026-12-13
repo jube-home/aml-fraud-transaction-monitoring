@@ -141,9 +141,9 @@ namespace Accord.Statistics.Distributions.DensityKernels
         public double Function(params double[] x)
         {
             var sum = 0.0;
-            for (var i = 0; i < x.Length; i++)
+            foreach (var item in x)
             {
-                sum += x[i] * x[i];
+                sum += item * item;
             }
 
             if (sum < 1)

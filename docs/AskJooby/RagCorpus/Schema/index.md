@@ -53,11 +53,11 @@ The rest of this page describes that path first (it is the proof that the classe
 
 ## Recording the migrations without a connection
 
-`Jube.Schema/Recording` loads every class of `Jube.Migrations` that carries a `[Migration]` attribute (576 at the time of writing), creates it with stub services, and runs its `Up()` against a recording processor in place of a database. FluentMigrator turns each expression into the SQL text its PostgreSQL generator would send; the processor keeps that text instead of sending it. The migrations are recorded in version order. Each migration is recorded twice, a little over a second apart, and the two recordings are compared: a statement whose text differs between the two passes depends on the clock or on chance and is marked volatile; `RecordingDeterminismTests` proves that every statement that differs between two recordings is flagged, and that only data statements are ever volatile, never schema statements.
+`Jube.Schema/Recording` loads every class of `Jube.Migrations` that carries a `[Migration]` attribute (318 at the time of writing), creates it with stub services, and runs its `Up()` against a recording processor in place of a database. FluentMigrator turns each expression into the SQL text its PostgreSQL generator would send; the processor keeps that text instead of sending it. The migrations are recorded in version order. Each migration is recorded twice, a little over a second apart, and the two recordings are compared: a statement whose text differs between the two passes depends on the clock or on chance and is marked volatile; `RecordingDeterminismTests` proves that every statement that differs between two recordings is flagged, and that only data statements are ever volatile, never schema statements.
 
 While recording, the fold is itself the answer to a migration that asks the schema a question (does this table, column, constraint or index exist yet): the recorder is given the fold as its existence oracle and tells it each migration's statements as they are recorded.
 
-Not everything can be recorded. A migration that runs a delegate with a database connection, queries the live schema with no oracle to answer, or touches no schema at all is classified rather than guessed at. `RealMigrationClassificationTests` pins the list, so a new migration of this kind fails the test until it is classified there. At the time of writing eight of 576 migrations are not recorded in full:
+Not everything can be recorded. A migration that runs a delegate with a database connection, queries the live schema with no oracle to answer, or touches no schema at all is classified rather than guessed at. `RealMigrationClassificationTests` pins the list, so a new migration of this kind fails the test until it is classified there. At the time of writing nine of 318 migrations are not recorded in full:
 
 | Version | Migration (folder) | Status | Why |
 |---|---|---|---|
@@ -66,8 +66,10 @@ Not everything can be recorded. A migration that runs a delegate with a database
 | 20260917140000 | `AddDynamicSqlMissingTenantForeignKeys` (AskJooby) | partial | Reads orphan counts through a connection delegate to refuse the foreign keys that follow, and writes nothing; the foreign keys are recorded. |
 | 20260921130000 | `ConvertArithmeticAbstractionCalculationsToCoder` (AbstractionCalculationCoderOnly) | partial | Rewrites rows of two tables through a connection delegate, which is data only; the column drops that follow are recorded. |
 | 20260928065900 | `HttpResponseHeaders` (GitHubIssueBranch139) | none | Queries the schema with no oracle available, which a recording cannot answer; classified as a schema query. |
+| 2026120212000000 | `DatabaseMigration` (VueVapor) | partial | Names the model source of existing Case Workflow XPath rows from their free text path, and stores the names that rule code and the response use as tokens, through connection delegates; data only. The schema statements are recorded. |
 | 2026120212000100 | `SeedDemonstration` (VueVapor) | partial | Runs one large seed script, and the two scripts that write the seeded users with password hashes nobody knows, through a connection delegate; data only. The other seed scripts are recorded. |
 | 2026120212000200 | `WriteArchiveKeyHistoryAndMakeKeysUnique` (VueVapor) | partial | The ArchiveKey upgrade runner: its schema statements are recorded from the worker statement lists the runner also executes; the row rewrites, the duplicate clean-up and the expression indexes dropped from `Archive` depend on the data and are not recorded. |
+| 2026120212000300 | `BuildIndexesConcurrently` (VueVapor) | partial | Rebuilds an index an interrupted concurrent build left invalid through a connection delegate; every index it can rebuild is recorded from the statements that follow. |
 
 The live-catalogue guard (below) is what proves that none of these changes the constituted schema where it should.
 

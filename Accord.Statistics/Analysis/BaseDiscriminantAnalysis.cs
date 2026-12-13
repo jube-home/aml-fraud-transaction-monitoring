@@ -107,9 +107,9 @@ namespace Accord.Statistics.Analysis
             get => threshold;
             set
             {
-                if (value < 0 || value > 1)
+                if (value is < 0 or > 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Value must be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Value must be between 0 and 1.");
                 }
 
                 threshold = value;
@@ -207,17 +207,7 @@ namespace Accord.Statistics.Analysis
         /// </summary>
         [Obsolete("Please use DiscriminantVectors.Transpose() instead.")]
         public double[,] DiscriminantMatrix
-        {
-            get
-            {
-                if (eigenvectors == null)
-                {
-                    return null;
-                }
-
-                return eigenvectors.Transpose().ToMatrix();
-            }
-        }
+            => eigenvectors?.Transpose().ToMatrix();
 
         /// <summary>
         ///     Gets the Eigenvectors obtained during the analysis,
@@ -441,9 +431,9 @@ namespace Accord.Statistics.Analysis
         /// <returns>The minimal number of dimensions required.</returns>
         public int GetNumberOfDimensions(double threshold)
         {
-            if (threshold < 0 || threshold > 1.0)
+            if (threshold is < 0 or > 1.0)
             {
-                throw new ArgumentException("Threshold should be a value between 0 and 1", "threshold");
+                throw new ArgumentException("Threshold should be a value between 0 and 1", nameof(threshold));
             }
 
             for (var i = 0; i < CumulativeProportions.Length; i++)
@@ -465,9 +455,9 @@ namespace Accord.Statistics.Analysis
         {
             // Calculate proportions
             var sum = 0.0;
-            for (var i = 0; i < evals.Length; i++)
+            foreach (var eval in evals)
             {
-                sum += System.Math.Abs(evals[i]);
+                sum += System.Math.Abs(eval);
             }
 
             sum = sum == 0 ? 0 : 1.0 / sum;

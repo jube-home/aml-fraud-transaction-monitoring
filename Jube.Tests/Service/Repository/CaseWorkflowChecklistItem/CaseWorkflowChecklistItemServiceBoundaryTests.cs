@@ -38,10 +38,12 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static Task<CaseWorkflowChecklistItemService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
+        private static Task<CaseWorkflowChecklistItemService> BuildServiceAsync(DbContext dbContext, string? userName,
+            ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return CaseWorkflowChecklistItemService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(), TestDynamicEnvironment.Create(), auditLog ?? TestLog.NoOp);
+            return CaseWorkflowChecklistItemService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(), TestDynamicEnvironment.Create(), auditLog ?? TestLog.NoOp);
         }
 
         [Theory]
@@ -99,7 +101,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             var bus = new RecordingServiceChangeBus();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, auditLog: auditLog, bus: bus);
 
-            await service.GetAsync(default);
+            await service.GetAsync(CancellationToken.None);
 
             auditLog.Entries.Should().ContainSingle();
             auditLog.Entries[0].Message.Should().Contain("op=List");

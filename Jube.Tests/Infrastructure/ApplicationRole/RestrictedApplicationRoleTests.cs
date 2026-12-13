@@ -33,6 +33,7 @@ namespace Jube.Test.Infrastructure.ApplicationRole
         {
             await using var dbContext = fx.GetApplicationDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => dbContext.ProcessOffer.Where(w => w.Id == -1).DeleteAsync();
 
             var thrown = (await act.Should().ThrowAsync<Exception>()).Which;

@@ -42,22 +42,22 @@ namespace Jube.Test.App.Wire
                     {
                         Fields =
                         [
-                            new() { Index = 0, Name = "index", Type = "int" },
-                            new() { Index = 1, Name = "my-name", Type = "string" },
-                            new() { Index = 2, Name = "__proto__", Type = "string" }
+                            new WireFieldDto { Index = 0, Name = "index", Type = "int" },
+                            new WireFieldDto { Index = 1, Name = "my-name", Type = "string" },
+                            new WireFieldDto { Index = 2, Name = "__proto__", Type = "string" }
                         ]
                     },
                     [Type] = new()
                     {
                         Fields =
                         [
-                            new() { Index = 0, Name = "fields", Type = Field + "[]" },
-                            new() { Index = 1, Name = "byName", Type = Field + "{}" },
-                            new() { Index = 2, Name = "grid", Type = "any{}#" },
-                            new() { Index = 3, Name = "matrix", Type = Field + "[][]" },
-                            new() { Index = 4, Name = "plain", Type = "int[]" },
-                            new() { Index = 5, Name = "first", Type = Field + "?" },
-                            new() { Index = 7, Name = "later", Type = "date" }
+                            new WireFieldDto { Index = 0, Name = "fields", Type = Field + "[]" },
+                            new WireFieldDto { Index = 1, Name = "byName", Type = Field + "{}" },
+                            new WireFieldDto { Index = 2, Name = "grid", Type = "any{}#" },
+                            new WireFieldDto { Index = 3, Name = "matrix", Type = Field + "[][]" },
+                            new WireFieldDto { Index = 4, Name = "plain", Type = "int[]" },
+                            new WireFieldDto { Index = 5, Name = "first", Type = Field + "?" },
+                            new WireFieldDto { Index = 7, Name = "later", Type = "date" }
                         ]
                     },
                     ["Some.Other.Assembly.Type"] = new() { Fields = [] }

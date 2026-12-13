@@ -112,16 +112,14 @@ namespace Jube.Test.Infrastructure
 
             var existed = hash.ContainsKey(field);
 
-            switch (when)
+            if (when == When.Exists && !existed)
             {
-                case When.NotExists when existed:
-                case When.Exists when !existed:
-                    return Task.FromResult(false);
-                default:
-                    hash[field] = value;
-
-                    return Task.FromResult(!existed);
+                return Task.FromResult(false);
             }
+
+            hash[field] = value;
+
+            return Task.FromResult(!existed);
         }
 
         public void HashSet(RedisKey key, RedisValue field, RedisValue value, When when = When.Always,
@@ -257,6 +255,7 @@ namespace Jube.Test.Infrastructure
             MaybeThrow();
             RedisKey fieldKey = $"{key}:{field}";
 
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (when == When.NotExists)
             {
                 return Task.FromResult(strings.TryAdd(fieldKey, value));
@@ -628,8 +627,9 @@ namespace Jube.Test.Infrastructure
             IEnumerable<KeyValuePair<RedisValue, double>> entries, Order order)
         {
             return order == Order.Descending
-                ? entries.OrderByDescending(kv => kv.Value).ThenByDescending(kv => kv.Key.ToString())
-                : entries.OrderBy(kv => kv.Value).ThenBy(kv => kv.Key.ToString());
+                ? entries.OrderByDescending(kv => kv.Value)
+                    .ThenByDescending(kv => kv.Key.ToString(), StringComparer.CurrentCulture)
+                : entries.OrderBy(kv => kv.Value).ThenBy(kv => kv.Key.ToString(), StringComparer.CurrentCulture);
         }
     }
 }

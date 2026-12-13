@@ -59,11 +59,30 @@ namespace Jube.Test.Service.Query.FormModel
             var route = model!.Endpoint;
             var missing = new List<string>();
 
-            if (model.Operations.Contains("list") && !catalogue.Has("GET", route)) missing.Add($"GET {route}");
-            if (model.Operations.Contains("read") && !catalogue.HasUnder("GET", route)) missing.Add($"GET {route}/...");
-            if (model.Operations.Contains("create") && !catalogue.Has("POST", route)) missing.Add($"POST {route}");
-            if (model.Operations.Contains("update") && !catalogue.Has("PUT", route)) missing.Add($"PUT {route}");
-            if (model.Operations.Contains("delete") && !catalogue.HasUnder("DELETE", route)) missing.Add($"DELETE {route}");
+            if (model.Operations.Contains("list") && !catalogue.Has("GET", route))
+            {
+                missing.Add($"GET {route}");
+            }
+
+            if (model.Operations.Contains("read") && !catalogue.HasUnder("GET", route))
+            {
+                missing.Add($"GET {route}/...");
+            }
+
+            if (model.Operations.Contains("create") && !catalogue.Has("POST", route))
+            {
+                missing.Add($"POST {route}");
+            }
+
+            if (model.Operations.Contains("update") && !catalogue.Has("PUT", route))
+            {
+                missing.Add($"PUT {route}");
+            }
+
+            if (model.Operations.Contains("delete") && !catalogue.HasUnder("DELETE", route))
+            {
+                missing.Add($"DELETE {route}");
+            }
 
             missing.Should().BeEmpty($"{area} must expose a route for every operation it declares");
         }

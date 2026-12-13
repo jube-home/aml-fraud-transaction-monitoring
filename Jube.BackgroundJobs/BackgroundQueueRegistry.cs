@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Diagnostics;
 using System.Collections.Concurrent;
 using Jube.BackgroundJobs.Interfaces;
@@ -27,7 +26,7 @@ namespace Jube.BackgroundJobs
 
         private readonly TimeSpan samplerFailureWarnInterval = TimeSpan.FromMinutes(15);
 
-        public IReadOnlyCollection<string> Names => samplers.Keys.OrderBy(name => name, StringComparer.Ordinal).ToList();
+        public IReadOnlyCollection<string> Names => [.. samplers.Keys.OrderBy(name => name, StringComparer.Ordinal)];
 
         public void Register(string name, Func<BackgroundQueueSample> sampler)
         {
@@ -71,7 +70,8 @@ namespace Jube.BackgroundJobs
                     }
                     catch (Exception logFailure)
                     {
-                        Trace.TraceError($"Background queue sampler {pair.Key} failure could not be logged: {logFailure.GetType().Name}.");
+                        Trace.TraceError(
+                            $"Background queue sampler {pair.Key} failure could not be logged: {logFailure.GetType().Name}.");
                     }
                 }
             }

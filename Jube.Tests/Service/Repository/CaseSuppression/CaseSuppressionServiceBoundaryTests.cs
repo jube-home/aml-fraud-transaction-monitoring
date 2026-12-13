@@ -42,7 +42,8 @@ namespace Jube.Test.Service.Repository.CaseSuppression
         private Task<CaseSuppressionService> BuildServiceAsync(DbContext dbContext, string? userName, ILog? log = null,
             ILog? auditLog = null, IServiceChangeBus? bus = null)
         {
-            return CaseSuppressionService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers, bus ?? new NullServiceChangeBus(),
+            return CaseSuppressionService.CreateAsync(dbContext, userName, log ?? TestLog.NoOp, localizers,
+                bus ?? new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
                     ["ConnectionString"] = fx.ConnectionString, ["ReportConnectionString"] = fx.ConnectionString
@@ -104,7 +105,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var bus = new RecordingServiceChangeBus();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission, auditLog: auditLog, bus: bus);
 
-            await service.ListAwaitingAsync(10, default);
+            await service.ListAwaitingAsync(10, CancellationToken.None);
 
             auditLog.Entries.Should().ContainSingle();
             auditLog.Entries[0].Message.Should().Contain("op=ListAwaiting");

@@ -52,8 +52,8 @@ namespace Jube.Test.Service.Security
         private const int HeldPermission = 1;
         private const int OtherPermission = 2;
 
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly Dictionary<string, string> hmacKey =
@@ -97,24 +97,24 @@ namespace Jube.Test.Service.Security
         private static string Expected<T>(string key) =>
             localizers.Create(typeof(T))[key].Value;
 
-        private Task<GrantService> GrantServiceAsync(DbContext dbContext, string userName) =>
+        private static Task<GrantService> GrantServiceAsync(DbContext dbContext, string userName) =>
             GrantService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestLog.NoOp);
 
-        private Task<UserService> UserServiceAsync(DbContext dbContext, string userName) =>
+        private static Task<UserService> UserServiceAsync(DbContext dbContext, string userName) =>
             UserService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp);
 
-        private Task<RoleService> RoleServiceAsync(DbContext dbContext, string userName) =>
+        private static Task<RoleService> RoleServiceAsync(DbContext dbContext, string userName) =>
             RoleService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestLog.NoOp);
 
-        private Task<ApiKeyService> ApiKeyServiceAsync(DbContext dbContext, string userName) =>
+        private static Task<ApiKeyService> ApiKeyServiceAsync(DbContext dbContext, string userName) =>
             ApiKeyService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(hmacKey), NullUserRegistryApiKeyCacheInvalidator.Instance,
                 TestLog.NoOp);
 
-        private Task<int> TenantOfAsync(DbContext dbContext, string userName) =>
+        private static Task<int> TenantOfAsync(DbContext dbContext, string userName) =>
             dbContext.UserInTenant.Where(w => w.User == userName).Select(w => w.TenantRegistryId).FirstAsync();
 
         private async Task<(int Id, Guid Guid)> CreateRoleAsync(DbContext dbContext, int tenantRegistryId,
@@ -177,7 +177,8 @@ namespace Jube.Test.Service.Security
                 CreatedDate = DateTime.UtcNow
             });
 
-            await dbContext.InsertAsync(new Data.Poco.UserInTenant { User = name, TenantRegistryId = tenantRegistryId });
+            await dbContext.InsertAsync(new Data.Poco.UserInTenant
+                { User = name, TenantRegistryId = tenantRegistryId });
 
             createdUserIds.Add(userId);
             createdActorNames.Add(name);
@@ -283,7 +284,7 @@ namespace Jube.Test.Service.Security
             await Assert.ThrowsAsync<GrantForbiddenException>(() => service.DeleteAsync(existing.Id));
 
             (await dbContext.RoleRegistryPermission.FirstAsync(w => w.Id == existing.Id)).Deleted
-                .Should().NotBe((byte)1);
+                .Should().NotBe(1);
         }
 
         [Fact]
@@ -378,7 +379,8 @@ namespace Jube.Test.Service.Security
             var created = await service.InsertAsync(UserDto(lower.Guid, UniqueName("EscMove")));
             createdUserIds.Add(created.Id);
 
-            var dto = UserDto(higher.Guid, created.Name ?? throw new InvalidOperationException("The created user has no name."));
+            var dto = UserDto(higher.Guid,
+                created.Name ?? throw new InvalidOperationException("The created user has no name."));
             dto.Id = created.Id;
 
             await Assert.ThrowsAsync<UserForbiddenException>(() => service.UpdateAsync(dto));
@@ -399,7 +401,8 @@ namespace Jube.Test.Service.Security
             var created = await service.InsertAsync(UserDto(start.Guid, UniqueName("EscMoveOk")));
             createdUserIds.Add(created.Id);
 
-            var dto = UserDto(lower.Guid, created.Name ?? throw new InvalidOperationException("The created user has no name."));
+            var dto = UserDto(lower.Guid,
+                created.Name ?? throw new InvalidOperationException("The created user has no name."));
             dto.Id = created.Id;
 
             var saved = await service.UpdateAsync(dto);
@@ -596,7 +599,7 @@ namespace Jube.Test.Service.Security
             await Assert.ThrowsAsync<UserForbiddenException>(() => service.DeleteAsync(victim.UserId));
             await Assert.ThrowsAsync<UserForbiddenException>(() => service.RevokeTokensAsync(victim.UserId));
 
-            (await dbContext.UserRegistry.FirstAsync(w => w.Id == victim.UserId)).Deleted.Should().NotBe((byte)1);
+            (await dbContext.UserRegistry.FirstAsync(w => w.Id == victim.UserId)).Deleted.Should().NotBe(1);
         }
 
         [Fact]
@@ -643,7 +646,7 @@ namespace Jube.Test.Service.Security
             await Assert.ThrowsAsync<ApiKeyForbiddenException>(() => service.DeleteAsync(higherKey));
             await service.DeleteAsync(lowerKey);
 
-            (await dbContext.UserRegistryApiKey.FirstAsync(w => w.Id == higherKey)).Deleted.Should().NotBe((byte)1);
+            (await dbContext.UserRegistryApiKey.FirstAsync(w => w.Id == higherKey)).Deleted.Should().NotBe(1);
         }
 
         [Fact]
@@ -667,7 +670,7 @@ namespace Jube.Test.Service.Security
             var after = await dbContext.RoleRegistry.FirstAsync(w => w.Id == higher.Id);
             after.Name.Should().Be(before.Name);
             after.Active.Should().Be(1);
-            after.Deleted.Should().NotBe((byte)1);
+            after.Deleted.Should().NotBe(1);
         }
 
         [Fact]
@@ -675,13 +678,13 @@ namespace Jube.Test.Service.Security
         {
             await using var dbContext = fx.GetDbContext();
             var tenant = await TenantOfAsync(dbContext, fx.Seed.UserWithPermission);
-            var actor = await CreateActorAsync(dbContext, tenant, RolesPermission, RolePermissionsPermission,
+            var (actorName, _, own, _) = await CreateActorAsync(dbContext, tenant, RolesPermission,
+                RolePermissionsPermission,
                 HeldPermission);
             var lower = await CreateRoleAsync(dbContext, tenant, HeldPermission);
-            var own = actor.RoleId;
             var landlordTenant = await TenantOfAsync(dbContext, fx.Seed.LandlordUser);
             var high = await CreateRoleAsync(dbContext, landlordTenant, RolePermissionsPermission, UsersPermission);
-            var service = await RoleServiceAsync(dbContext, actor.Name);
+            var service = await RoleServiceAsync(dbContext, actorName);
 
             await service.UpdateAsync(new Jube.Dto.Repository.RoleRegistry.RoleRegistryDto
             {

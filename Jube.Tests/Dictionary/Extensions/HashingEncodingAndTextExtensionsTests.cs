@@ -68,7 +68,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void RemoveControlCharactersKeepsLineBreaksAndTabs()
         {
-            "a\u0000b\u0007c\td\ne".RemoveControlCharacters().Should().Be("abc\td\ne");
+            "a\0b\ac\td\ne".RemoveControlCharacters().Should().Be("abc\td\ne");
         }
 
         [Fact]

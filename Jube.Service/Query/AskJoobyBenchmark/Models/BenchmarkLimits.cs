@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.DynamicEnvironment;
 using log4net;
 
@@ -32,11 +31,6 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Models
     {
         public static BenchmarkLimits From(DynamicEnvironment.DynamicEnvironment environment, ILog log)
         {
-            int Number(string name, long fallback)
-            {
-                return (int)Math.Min(int.MaxValue, DynamicEnvironmentNumber.NonNegative(environment, log, name, fallback));
-            }
-
             var bar = double.TryParse(environment.AppSettings("ModelBenchmarkMainPassRateBar"),
                 System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture,
                 out var parsed) && parsed is > 0 and <= 1
@@ -53,6 +47,12 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Models
                 Math.Max(1, Number("ModelBenchmarkConsecutiveErrorStop", 5)),
                 Number("ModelBenchmarkRetryBackoffSeconds", 20),
                 Math.Max(1, Number("ModelBenchmarkMaxPending", 20)), bar);
+
+            int Number(string name, long fallback)
+            {
+                return (int)Math.Min(int.MaxValue,
+                    DynamicEnvironmentNumber.NonNegative(environment, log, name, fallback));
+            }
         }
     }
 }

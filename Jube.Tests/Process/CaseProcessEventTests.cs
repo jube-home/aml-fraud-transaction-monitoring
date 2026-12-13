@@ -119,7 +119,8 @@ namespace Jube.Test.Process
             await repository.EnterAsync(world.CaseId, world.WorkflowGuid, world.ReviewGuid,
                 CaseTransitionEnterReason.StatusChanged, null, start.AddMinutes(3));
 
-            var changes = (await OutboxAsync(world)).Where(r => r.EventKindId == (short)ProcessEventKind.CaseStatusChanged)
+            var changes = (await OutboxAsync(world))
+                .Where(r => r.EventKindId == (short)ProcessEventKind.CaseStatusChanged)
                 .OrderBy(r => r.Id).Select(r => JObject.Parse(r.VariablesJson)).ToList();
 
             changes.Should().HaveCount(3);
@@ -309,12 +310,14 @@ namespace Jube.Test.Process
             var repository = new CaseChecklistItemRepository(repositoryContext, world.TenantId);
 
             await using var read = fx.GetDbContext();
-            var itemId = await read.CaseChecklistItem.Where(w => w.CaseId == world.CaseId).Select(s => s.Id).SingleAsync();
+            var itemId = await read.CaseChecklistItem.Where(w => w.CaseId == world.CaseId).Select(s => s.Id)
+                .SingleAsync();
 
             (await repository.TryRecordSlaBreachAsync(itemId, world.CaseId, due.AddMinutes(1))).Should().BeTrue();
             (await repository.TryRecordSlaBreachAsync(itemId, world.CaseId, due.AddMinutes(2))).Should().BeFalse();
 
-            var row = (await OutboxAsync(world)).Should().ContainSingle(r => r.EventKindId == (short)ProcessEventKind.CaseChecklistBreached).Which;
+            var row = (await OutboxAsync(world)).Should()
+                .ContainSingle(r => r.EventKindId == (short)ProcessEventKind.CaseChecklistBreached).Which;
             var variables = JObject.Parse(row.VariablesJson);
 
             row.ScopeId.Should().Be(world.WorkflowId);
@@ -368,7 +371,8 @@ namespace Jube.Test.Process
             await using var dbContext = fx.GetDbContext();
 
             var skipped = await dbContext.ProcessEmission
-                .Where(w => w.BusinessKey == world.CaseId.ToString() && w.StatusId == (short)ProcessEmissionStatus.Skipped)
+                .Where(w => w.BusinessKey == world.CaseId.ToString() &&
+                            w.StatusId == (short)ProcessEmissionStatus.Skipped)
                 .ToListAsync();
 
             skipped.Should().ContainSingle().Which.ReasonCode.Should().Be("TenantUnresolved");
@@ -387,12 +391,17 @@ namespace Jube.Test.Process
             var emitted = new (ProcessEventKind Kind, Dictionary<string, object> Extra)[]
             {
                 (ProcessEventKind.CaseResearchRecorded,
-                    new() { ["researchId"] = 4L, ["source"] = "User", ["undeclared"] = "no" }),
-                (ProcessEventKind.CaseDiaryChanged, new() { ["diaryDate"] = "2026-11-20T00:00:00Z", ["cleared"] = false }),
-                (ProcessEventKind.CaseHoldDecided, new() { ["decision"] = "released", ["holdState"] = 2L }),
-                (ProcessEventKind.CaseMacroRun, new() { ["macroId"] = 3L, ["macroName"] = "Notify" }),
-                (ProcessEventKind.CaseOverrideRequested, new() { ["overrideId"] = 8L, ["overrideKey"] = "Card" }),
-                (ProcessEventKind.CaseOverrideDecided, new() { ["overrideId"] = 8L, ["decision"] = "approved" })
+                    new Dictionary<string, object> { ["researchId"] = 4L, ["source"] = "User", ["undeclared"] = "no" }),
+                (ProcessEventKind.CaseDiaryChanged,
+                    new Dictionary<string, object> { ["diaryDate"] = "2026-11-20T00:00:00Z", ["cleared"] = false }),
+                (ProcessEventKind.CaseHoldDecided,
+                    new Dictionary<string, object> { ["decision"] = "released", ["holdState"] = 2L }),
+                (ProcessEventKind.CaseMacroRun,
+                    new Dictionary<string, object> { ["macroId"] = 3L, ["macroName"] = "Notify" }),
+                (ProcessEventKind.CaseOverrideRequested,
+                    new Dictionary<string, object> { ["overrideId"] = 8L, ["overrideKey"] = "Card" }),
+                (ProcessEventKind.CaseOverrideDecided,
+                    new Dictionary<string, object> { ["overrideId"] = 8L, ["decision"] = "approved" })
             };
 
             foreach (var (kind, extra) in emitted)
@@ -484,26 +493,6 @@ namespace Jube.Test.Process
 
             workflowIds.Add(workflowId);
 
-            async Task<Guid> StatusAsync(string name, byte priority)
-            {
-                var guid = Guid.NewGuid();
-
-                statusIds.Add(await dbContext.InsertWithInt32IdentityAsync(new CaseWorkflowStatus
-                {
-                    Guid = guid,
-                    CaseWorkflowId = workflowId,
-                    Name = name,
-                    Active = 1,
-                    Locked = 0,
-                    Deleted = 0,
-                    Priority = priority,
-                    CreatedDate = DateTime.UtcNow,
-                    CreatedUser = DatabaseFixture.Prefix
-                }));
-
-                return guid;
-            }
-
             var open = await StatusAsync("Open", 3);
             var review = await StatusAsync("Review", 2);
 
@@ -526,6 +515,27 @@ namespace Jube.Test.Process
             caseIds.Add(caseId);
 
             return new CaseProcessEventWorld(tenantId, workflowId, workflowGuid, open, review, caseId);
+
+            async Task<Guid> StatusAsync(string name, byte priority)
+            {
+                var guid = Guid.NewGuid();
+
+                // ReSharper disable once AccessToDisposedClosure
+                statusIds.Add(await dbContext.InsertWithInt32IdentityAsync(new CaseWorkflowStatus
+                {
+                    Guid = guid,
+                    CaseWorkflowId = workflowId,
+                    Name = name,
+                    Active = 1,
+                    Locked = 0,
+                    Deleted = 0,
+                    Priority = priority,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix
+                }));
+
+                return guid;
+            }
         }
     }
 }

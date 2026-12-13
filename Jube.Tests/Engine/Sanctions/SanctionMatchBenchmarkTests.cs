@@ -12,7 +12,6 @@
  */
 
 using System.Collections.Concurrent;
-using System.Linq;
 using FluentAssertions;
 using Jube.Engine.Sanctions;
 using Jube.Engine.Sanctions.Models;
@@ -42,29 +41,34 @@ namespace Jube.Test.Engine.Sanctions
 
         private static readonly ConcurrentDictionary<string, byte> noStopTokens = new();
 
-        private (int Tp, int Fp, int Fn) Score(SanctionMatchOptions options, int distance)
+        private static (int Tp, int Fp, int Fn) Score(SanctionMatchOptions options, int distance)
         {
             int tp = 0, fp = 0, fn = 0;
 
             foreach (var (input, listed, same) in pairs)
             {
-                var entries = new ConcurrentDictionary<int, SanctionEntry>();
-                entries[1] = new SanctionEntry { SanctionEntryId = 1, SanctionElementValue = [listed] };
+                var entries = new ConcurrentDictionary<int, SanctionEntry>
+                {
+                    [1] = new() { SanctionEntryId = 1, SanctionElementValue = [listed] }
+                };
 
                 var matched = new LevenshteinDistance(null, null, options)
-                    .CheckMultipartString(input, distance, entries, noStopTokens).Any();
+                    .CheckMultipartString(input, distance, entries, noStopTokens).Count > 0;
 
-                if (matched && same)
+                switch (matched, same)
                 {
-                    tp++;
-                }
-                else if (matched)
-                {
-                    fp++;
-                }
-                else if (same)
-                {
-                    fn++;
+                    case (true, true):
+                        tp++;
+
+                        break;
+                    case (true, false):
+                        fp++;
+
+                        break;
+                    case (false, true):
+                        fn++;
+
+                        break;
                 }
             }
 
@@ -76,7 +80,8 @@ namespace Jube.Test.Engine.Sanctions
             var (tp, fp, fn) = Score(options, distance);
             var precision = tp + fp == 0 ? 1d : (double)tp / (tp + fp);
             var recall = tp + fn == 0 ? 1d : (double)tp / (tp + fn);
-            output.WriteLine($"{name}: true positives {tp}, false positives {fp}, missed {fn}, precision {precision:0.00}, recall {recall:0.00}");
+            output.WriteLine(
+                $"{name}: true positives {tp}, false positives {fp}, missed {fn}, precision {precision:0.00}, recall {recall:0.00}");
 
             return (precision, recall);
         }
@@ -86,7 +91,7 @@ namespace Jube.Test.Engine.Sanctions
         {
             var levenshtein = Report("Levenshtein distance 3", new SanctionMatchOptions(), 3);
             var jaroWinkler = Report("Jaro-Winkler 0.9 distance 3",
-                new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler, 0.9), 3);
+                new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler), 3);
             var strict = Report("Jaro-Winkler 0.95 distance 3",
                 new SanctionMatchOptions(SanctionMatchOptions.JaroWinkler, 0.95), 3);
             var tokenSet = Report("Token set 0.85 distance 3",

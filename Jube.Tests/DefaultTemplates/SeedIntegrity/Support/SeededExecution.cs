@@ -40,23 +40,20 @@ internal static class SeededExecution
             var name = p.Name.Replace(" ", "_");
             var text = p.DefaultValue;
 
-            switch (p.DataTypeId)
+            object? value = p.DataTypeId switch
             {
-                case 1:
-                    parameters[name] = text ?? string.Empty;
-                    break;
-                case 2 when int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i):
-                    parameters[name] = i;
-                    break;
-                case 3 when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d):
-                    parameters[name] = d;
-                    break;
-                case 4 when int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var days):
-                    parameters[name] = DateTime.UtcNow.AddDays(days * -1);
-                    break;
-                case 5 when byte.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var flag):
-                    parameters[name] = flag;
-                    break;
+                1 => text ?? string.Empty,
+                2 when int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) => i,
+                3 when double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) => d,
+                4 when int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var days) =>
+                    DateTime.UtcNow.AddDays(days * -1),
+                5 when byte.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var flag) => flag,
+                _ => null
+            };
+
+            if (value is not null)
+            {
+                parameters[name] = value;
             }
         }
 

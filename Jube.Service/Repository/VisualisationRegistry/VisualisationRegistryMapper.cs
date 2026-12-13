@@ -44,7 +44,7 @@ namespace Jube.Service.Repository.VisualisationRegistry
             };
 
         public static List<VisualisationRegistryDto> ToDto(IEnumerable<RegistryPoco> source) =>
-            source.Select(registryPoco => ToDto(registryPoco)).ToList();
+            [.. source.Select(registryPoco => ToDto(registryPoco))];
 
         public static RegistryPoco ToPoco(VisualisationRegistryDto dto) => new()
         {

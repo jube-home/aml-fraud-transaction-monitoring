@@ -33,7 +33,8 @@ namespace Jube.Service.Query.CaseSearch
             CaseKey = row.CaseKey,
             CaseKeyValue = row.CaseKeyValue,
             CreatedDate = Utc(row.CreatedDate),
-            AgeMinutes = Math.Max(0, ((row.ClosedStatusId == 3 ? row.ClosedDate : null) ?? now).Subtract(row.CreatedDate)
+            AgeMinutes = Math.Max(0, ((row.ClosedStatusId == 3 ? row.ClosedDate : null) ?? now)
+                .Subtract(row.CreatedDate)
                 .TotalMinutes),
             CaseWorkflowGuid = row.CaseWorkflowGuid,
             CaseWorkflowName = row.WorkflowName,
@@ -68,8 +69,11 @@ namespace Jube.Service.Query.CaseSearch
         };
 
         public static CaseRiskSnapshotDto Risk(GetCaseTriagePageQueryRowDto row) => row.RiskSequence is null
-            ? new CaseRiskSnapshotDto { Assessed = false, Lane = (int)CaseRiskLane.Standard,
-                LaneName = EnumText.Of<CaseRiskLane>((int)CaseRiskLane.Standard) }
+            ? new CaseRiskSnapshotDto
+            {
+                Assessed = false, Lane = (int)CaseRiskLane.Standard,
+                LaneName = EnumText.Of<CaseRiskLane>((int)CaseRiskLane.Standard)
+            }
             : new CaseRiskSnapshotDto
             {
                 Assessed = true,
@@ -97,44 +101,48 @@ namespace Jube.Service.Query.CaseSearch
         {
             var reasons = new List<CaseAttentionReasonDto>();
 
+            if (!row.Attention)
+            {
+                return Result();
+            }
+
+            if (row.AttReopened)
+            {
+                Add(CaseAttentionReason.Reopened, EnumText.Of<CaseAttentionReason>(1)!);
+            }
+
+            if (row.AttEscalated)
+            {
+                Add(CaseAttentionReason.Escalated, EnumText.Of<CaseAttentionReason>(2)!);
+            }
+
+            if (row.AttMoved)
+            {
+                Add(CaseAttentionReason.MovedByOther, EnumText.Of<CaseAttentionReason>(3)!);
+            }
+
+            if (row.AttDiaryDue)
+            {
+                Add(CaseAttentionReason.DiaryDue, EnumText.Of<CaseAttentionReason>(4)!);
+            }
+
+            if (row.PriorityRise >= RiseThreshold)
+            {
+                Add(CaseAttentionReason.RiskRose, $"Priority has risen by {row.PriorityRise} since you last looked");
+            }
+
+            if (row.EventsSince > 0)
+            {
+                Add(CaseAttentionReason.NewActivity,
+                    $"{row.EventsSince} change{(row.EventsSince == 1 ? string.Empty : "s")} by others since you last looked");
+            }
+
+            return Result();
+
             void Add(CaseAttentionReason reason, string text) =>
                 reasons.Add(new CaseAttentionReasonDto { Code = (int)reason, Text = text });
 
-            if (row.Attention)
-            {
-                if (row.AttReopened)
-                {
-                    Add(CaseAttentionReason.Reopened, EnumText.Of<CaseAttentionReason>(1)!);
-                }
-
-                if (row.AttEscalated)
-                {
-                    Add(CaseAttentionReason.Escalated, EnumText.Of<CaseAttentionReason>(2)!);
-                }
-
-                if (row.AttMoved)
-                {
-                    Add(CaseAttentionReason.MovedByOther, EnumText.Of<CaseAttentionReason>(3)!);
-                }
-
-                if (row.AttDiaryDue)
-                {
-                    Add(CaseAttentionReason.DiaryDue, EnumText.Of<CaseAttentionReason>(4)!);
-                }
-
-                if (row.PriorityRise >= RiseThreshold)
-                {
-                    Add(CaseAttentionReason.RiskRose, $"Priority has risen by {row.PriorityRise} since you last looked");
-                }
-
-                if (row.EventsSince > 0)
-                {
-                    Add(CaseAttentionReason.NewActivity,
-                        $"{row.EventsSince} change{(row.EventsSince == 1 ? string.Empty : "s")} by others since you last looked");
-                }
-            }
-
-            return new CaseAttentionDto
+            CaseAttentionDto Result() => new()
             {
                 Needed = row.Attention,
                 Reasons = reasons,
@@ -157,7 +165,7 @@ namespace Jube.Service.Query.CaseSearch
                 State = (int)assessment.State,
                 StateName = StateName(assessment.State),
                 Worst = assessment.Worst is null ? null : Measure(assessment.Worst),
-                Measures = assessment.Measures.Select(Measure).ToList()
+                Measures = [.. assessment.Measures.Select(Measure)]
             };
         }
 

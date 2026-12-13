@@ -89,6 +89,7 @@ namespace Jube.Test.Exhaustive
             await using var db = fx.GetDbContext();
             db.CommandTimeout = 1800;
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var modelId in modelIds)
             {
                 var parameter = new DataParameter("m", modelId);

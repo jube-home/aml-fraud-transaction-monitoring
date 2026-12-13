@@ -60,36 +60,43 @@ namespace Jube.Parser.Compiler
             var peStream = new MemoryStream();
             EmitResult result = null;
 
-            if (language == Language.Vb)
+            switch (language)
             {
-                var compilation = VisualBasicCompilationConfig(code, log, refs, assemblyGuid);
-
-                if (log.IsInfoEnabled)
+                case Language.Vb:
                 {
-                    log.Info(
-                        "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    var compilation = VisualBasicCompilationConfig(code, log, refs, assemblyGuid);
+
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    }
+
+                    result = compilation.Emit(peStream);
+                    break;
                 }
-
-                result = compilation.Emit(peStream);
-            }
-            else if (language == Language.CSharp)
-            {
-                var compilation = CSharpCompilationConfig(code, log, refs, assemblyGuid);
-
-                if (log.IsInfoEnabled)
+                case Language.CSharp:
                 {
-                    log.Info(
-                        "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    var compilation = CSharpCompilationConfig(code, log, refs, assemblyGuid);
+
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            "Roslyn Compilation in VB.net: Has configured the compiler and will now proceed to compile the code.");
+                    }
+
+                    result = compilation.Emit(peStream);
+                    break;
                 }
-
-                result = compilation.Emit(peStream);
-            }
-            else
-            {
-                if (log.IsInfoEnabled)
+                default:
                 {
-                    log.Info(
-                        "Roslyn Compilation in VB.net: Invalid language.");
+                    if (log.IsInfoEnabled)
+                    {
+                        log.Info(
+                            "Roslyn Compilation in VB.net: Invalid language.");
+                    }
+
+                    break;
                 }
             }
 
@@ -104,7 +111,7 @@ namespace Jube.Parser.Compiler
                 var failures = result.Diagnostics.Where(diagnostic =>
                     diagnostic.IsWarningAsError || diagnostic.Severity == DiagnosticSeverity.Error);
 
-                IEnumerable<Diagnostic> diagnostics = failures as Diagnostic[] ?? failures.ToArray();
+                IEnumerable<Diagnostic> diagnostics = failures as Diagnostic[] ?? [.. failures];
                 Errors = diagnostics;
                 Success = false;
             }
@@ -130,18 +137,18 @@ namespace Jube.Parser.Compiler
             return referenceCache.GetOrAdd(path, p => MetadataReference.CreateFromFile(p));
         }
 
-        private void CaptureBinary(Stream peStream)
+        private void CaptureBinary(MemoryStream peStream)
         {
             peStream.Position = 0;
             CompiledAssemblyBytes = peStream.Length;
-            CompiledAssemblyBinary = ((MemoryStream)peStream).ToArray();
+            CompiledAssemblyBinary = peStream.ToArray();
         }
 
-        private void HandleCompile(ILog log, Stream peStream)
+        private void HandleCompile(ILog log, MemoryStream peStream)
         {
             peStream.Position = 0;
             CompiledAssemblyBytes = peStream.Length;
-            CompiledAssemblyBinary = ((MemoryStream)peStream).ToArray();
+            CompiledAssemblyBinary = peStream.ToArray();
 
             if (log.IsInfoEnabled)
             {
@@ -166,7 +173,7 @@ namespace Jube.Parser.Compiler
             }
         }
 
-        private static Compilation VisualBasicCompilationConfig(string code, ILog log,
+        private static VisualBasicCompilation VisualBasicCompilationConfig(string code, ILog log,
             IReadOnlyList<string> refs,
             string assemblyGuid)
         {
@@ -184,7 +191,7 @@ namespace Jube.Parser.Compiler
             return compilation;
         }
 
-        private static Compilation CSharpCompilationConfig(string code, ILog log,
+        private static CSharpCompilation CSharpCompilationConfig(string code, ILog log,
             IReadOnlyList<string> refs,
             string assemblyGuid)
         {

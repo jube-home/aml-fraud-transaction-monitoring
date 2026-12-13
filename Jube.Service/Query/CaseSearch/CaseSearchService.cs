@@ -77,7 +77,8 @@ namespace Jube.Service.Query.CaseSearch
 
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
                                      ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
-                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
+                                     ?? throw new InvalidOperationException(
+                                         "No report or primary connection string is available.");
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
@@ -117,15 +118,16 @@ namespace Jube.Service.Query.CaseSearch
                 log, auditLog, serviceChangeBus, strings, dynamicEnvironment);
         }
 
-        [Description("Lists the cases of a Case Workflow for triage, one page at a time. Each case carries its latest " +
-                     "risk (lane, likelihood, impact, Priority and the top driver), why it needs the caller again " +
-                     "when it does (reopened, escalated, moved or changed by someone else, diary due, risk rose), " +
-                     "and where it stands against its service levels. The default order puts live money and " +
-                     "mandatory cases first, then cases returned to the caller, then everything else by lane and " +
-                     "Priority. When the request names a Case Workflow Filter or a saved search that stores columns, those columns " +
-                     "are returned after each case, and Sort 7 (As the filter) applies the sort it stores, rule " +
-                     "by rule, with the case id breaking ties so paging is stable. Only cases the caller's roles " +
-                     "may see are listed.")]
+        [Description(
+            "Lists the cases of a Case Workflow for triage, one page at a time. Each case carries its latest " +
+            "risk (lane, likelihood, impact, Priority and the top driver), why it needs the caller again " +
+            "when it does (reopened, escalated, moved or changed by someone else, diary due, risk rose), " +
+            "and where it stands against its service levels. The default order puts live money and " +
+            "mandatory cases first, then cases returned to the caller, then everything else by lane and " +
+            "Priority. When the request names a Case Workflow Filter or a saved search that stores columns, those columns " +
+            "are returned after each case, and Sort 7 (As the filter) applies the sort it stores, rule " +
+            "by rule, with the case id breaking ties so paging is stable. Only cases the caller's roles " +
+            "may see are listed.")]
         [ServiceOperation("CaseSearchRun", OperationKind.Read, Idempotent = true)]
         public async Task<CaseSearchPageDto> RunAsync(CaseSearchRequestDto? request,
             CancellationToken token = default)
@@ -143,8 +145,10 @@ namespace Jube.Service.Query.CaseSearch
                 if (take is < 1 or > MaxTake)
                 {
                     throw new DtoValidationException(new FluentValidation.Results.ValidationResult(
-                        [new FluentValidation.Results.ValidationFailure(nameof(request.Take),
-                            strings[CaseSearchResources.TakeInvalid]) { ErrorCode = "TakeInvalid" }]));
+                    [
+                        new FluentValidation.Results.ValidationFailure(nameof(request.Take),
+                            strings[CaseSearchResources.TakeInvalid]) { ErrorCode = "TakeInvalid" }
+                    ]));
                 }
 
                 var scope = await ResolveAsync(request, token).ConfigureAwait(false);
@@ -155,8 +159,8 @@ namespace Jube.Service.Query.CaseSearch
                     : request.Sort;
 
                 var page = await new GetCaseTriagePageQuery(reportConnectionString, log).ExecuteAsync(scope.WhereSql,
-                    scope.Tokens, scope.ExtraCondition, userName, sort, take, skip,
-                    [.. columns.Select(c => new CaseTriageTerm(c.SelectSql, c.Descending))], token)
+                        scope.Tokens, scope.ExtraCondition, userName, sort, take, skip,
+                        [.. columns.Select(c => new CaseTriageTerm(c.SelectSql, c.Descending))], token)
                     .ConfigureAwait(false);
 
                 var enrichment = await new GetCaseTriageEnrichmentQuery(reportConnectionString, log)
@@ -227,7 +231,8 @@ namespace Jube.Service.Query.CaseSearch
                 foreach (var filter in await caseWorkflowFilterRepository
                              .GetByCasesWorkflowGuidActiveOnlyAsync(caseWorkflowGuid, token).ConfigureAwait(false))
                 {
-                    counts.Add(await CountFilterAsync(CaseSearchCountKind.Workflow, filter.Guid, filter.Name, false, caseWorkflowGuid,
+                    counts.Add(await CountFilterAsync(CaseSearchCountKind.Workflow, filter.Guid, filter.Name, false,
+                        caseWorkflowGuid,
                         filter.SelectJson, filter.FilterJson, token).ConfigureAwait(false));
                 }
 
@@ -235,7 +240,8 @@ namespace Jube.Service.Query.CaseSearch
                              .ConfigureAwait(false))
                 {
                     counts.Add(await CountFilterAsync(CaseSearchCountKind.Own, filter.Guid, filter.Name,
-                        filter.CreatedUser == userName, caseWorkflowGuid, filter.SelectJson, filter.FilterJson, token)
+                            filter.CreatedUser == userName, caseWorkflowGuid, filter.SelectJson, filter.FilterJson,
+                            token)
                         .ConfigureAwait(false));
                 }
 
@@ -311,13 +317,14 @@ namespace Jube.Service.Query.CaseSearch
                 var extra = Combine(scope.ExtraCondition, CaseSearchViewSql.Skimmable);
 
                 var page = await new GetCaseTriagePageQuery(reportConnectionString, log).ExecuteAsync(scope.WhereSql,
-                    scope.Tokens, extra, userName, CaseSearchSort.Triage, SkimCandidates, 0, [], token)
+                        scope.Tokens, extra, userName, CaseSearchSort.Triage, SkimCandidates, 0, [], token)
                     .ConfigureAwait(false);
 
                 foreach (var candidate in page.Rows)
                 {
                     var locked = await new CaseRepository(dbContext)
-                        .UpdateLockIfFreeOrHeldAsync(candidate.CaseId, userName, DateTime.UtcNow, token).ConfigureAwait(false);
+                        .UpdateLockIfFreeOrHeldAsync(candidate.CaseId, userName, DateTime.UtcNow, token)
+                        .ConfigureAwait(false);
 
                     if (locked == 0)
                     {
@@ -396,7 +403,7 @@ namespace Jube.Service.Query.CaseSearch
                 "\"Case\".\"Id\" = " + caseId, token).ConfigureAwait(false);
 
             var page = await new GetCaseTriagePageQuery(reportConnectionString, log).ExecuteAsync(everything.WhereSql,
-                everything.Tokens, everything.ExtraCondition, userName, CaseSearchSort.Triage, 1, 0, [], token)
+                    everything.Tokens, everything.ExtraCondition, userName, CaseSearchSort.Triage, 1, 0, [], token)
                 .ConfigureAwait(false);
 
             var row = page.Rows.FirstOrDefault();
@@ -423,7 +430,8 @@ namespace Jube.Service.Query.CaseSearch
             return (scope.WhereSql, scope.Tokens);
         }
 
-        private async Task<CaseSearchCountDto> CountFilterAsync(CaseSearchCountKind kind, Guid guid, string name, bool mine,
+        private async Task<CaseSearchCountDto> CountFilterAsync(CaseSearchCountKind kind, Guid guid, string name,
+            bool mine,
             Guid caseWorkflowGuid, string selectJson, string filterJson, CancellationToken token)
         {
             var dto = new CaseSearchCountDto { KindId = (int)kind, Key = guid.ToString(), Name = name, Mine = mine };
@@ -441,7 +449,8 @@ namespace Jube.Service.Query.CaseSearch
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"CaseSearch.Counts: {kind} entry {guid} could not be counted user={userName}: {ex.Message}");
+                    log.Warn(
+                        $"CaseSearch.Counts: {kind} entry {guid} could not be counted user={userName}: {ex.Message}");
                 }
             }
 
@@ -464,14 +473,16 @@ namespace Jube.Service.Query.CaseSearch
             try
             {
                 compiled = await SessionCaseSearchCompiler.CompileAsync(dbContext, caseWorkflowGuid, null,
-                    EmptyRules, filterJson, userName, log, reportConnectionString, false, false, token)
+                        EmptyRules, filterJson, userName, log, reportConnectionString, false, false, token)
                     .ConfigureAwait(false);
             }
             catch (InvalidOperationException)
             {
                 throw new DtoValidationException(new FluentValidation.Results.ValidationResult(
-                    [new FluentValidation.Results.ValidationFailure(nameof(CaseSearchRequestDto.CaseSearchFilterGuid),
-                        strings[CaseSearchResources.SearchInvalid]) { ErrorCode = "SearchInvalid" }]));
+                [
+                    new FluentValidation.Results.ValidationFailure(nameof(CaseSearchRequestDto.CaseSearchFilterGuid),
+                        strings[CaseSearchResources.SearchInvalid]) { ErrorCode = "SearchInvalid" }
+                ]));
             }
 
             return new CaseSearchScope(compiled.WhereSql,
@@ -516,6 +527,7 @@ namespace Jube.Service.Query.CaseSearch
                 ? []
                 : await FieldNamesAsync(request.CaseWorkflowGuid, token).ConfigureAwait(false);
 
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var term in query.Terms)
             {
                 var named = CaseSearchText.Named(term, known);
@@ -539,8 +551,8 @@ namespace Jube.Service.Query.CaseSearch
             return
             [
                 .. (await new CaseWorkflowXPathRepository(dbContext, tenantRegistryId)
-                        .GetByCaseWorkflowIdAllTenantsAsync(workflowId.Value, token).ConfigureAwait(false))
-                    .Where(x => x.Name != null).Select(x => x.Name).Distinct()
+                    .GetByCaseWorkflowIdAllTenantsAsync(workflowId.Value, token).ConfigureAwait(false))
+                .Where(x => x.Name != null).Select(x => x.Name).Distinct()
             ];
         }
 
@@ -554,8 +566,11 @@ namespace Jube.Service.Query.CaseSearch
 
         private async Task<CaseSearchScope> ResolveScopeAsync(CaseSearchRequestDto request, CancellationToken token)
         {
-            var chosen = new object?[] { request.View, request.CaseWorkflowFilterGuid, request.CaseSearchFilterGuid,
-                request.SessionGuid }.Count(c => c != null);
+            var chosen = new object?[]
+            {
+                request.View, request.CaseWorkflowFilterGuid, request.CaseSearchFilterGuid,
+                request.SessionGuid
+            }.Count(c => c != null);
 
             if (chosen > 1)
             {

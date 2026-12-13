@@ -33,6 +33,6 @@ namespace Jube.Service.Query.CaseEventByCaseKeyValue
         public static List<CaseEventByCaseKeyValueDto> ToDto(
             IEnumerable<global::Jube.Data.Query.GetCaseEventByCaseKeyValueQuery.GetCaseEventByCaseKeyValueQueryDto>
                 source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
     }
 }

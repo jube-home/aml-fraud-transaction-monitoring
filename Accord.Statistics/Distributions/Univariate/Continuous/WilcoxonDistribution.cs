@@ -220,15 +220,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </value>
         public override DoubleRange Support
         {
-            get
-            {
-                if (Exact)
-                {
-                    return new DoubleRange(0, double.PositiveInfinity);
-                }
-
-                return approximation.Support;
-            }
+            get => Exact ? new DoubleRange(0, double.PositiveInfinity) : approximation.Support;
             set { } //Not Implemented.
         }
 
@@ -246,10 +238,10 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (n <= 0)
             {
-                throw new ArgumentOutOfRangeException("n", "The number of samples must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(n), "The number of samples must be positive.");
             }
 
-            this.NumberOfSamples = n;
+            NumberOfSamples = n;
 
             var mean = n * (n + 1.0) / 4.0;
             var stdDev = System.Math.Sqrt(n * (n + 1.0) * (2.0 * n + 1.0) / 24.0);
@@ -257,21 +249,22 @@ namespace Accord.Statistics.Distributions.Univariate
             var hasVectors = ranks != null;
 
             // For small samples (< 12) the distribution can be exact
-            this.Exact = hasVectors && n <= 12;
+            Exact = hasVectors && n <= 12;
 
             if (exact.HasValue)
             {
                 if (exact.Value && !hasVectors)
                 {
-                    throw new ArgumentException("Cannot use exact method if rank vectors are not specified.", "exact");
+                    throw new ArgumentException("Cannot use exact method if rank vectors are not specified.",
+                        nameof(exact));
                 }
 
-                this.Exact = exact.Value; // force
+                Exact = exact.Value; // force
             }
 
             if (hasVectors)
             {
-                if (this.Exact)
+                if (Exact)
                 {
                     initExactMethod(ranks);
                 }
@@ -391,11 +384,13 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override object Clone()
         {
-            var clone = new WilcoxonDistribution(NumberOfSamples);
-            clone.Exact = Exact;
-            clone.Table = Table;
-            clone.NumberOfSamples = NumberOfSamples;
-            clone.approximation = (NormalDistribution)approximation.Clone();
+            var clone = new WilcoxonDistribution(NumberOfSamples)
+            {
+                Exact = Exact,
+                Table = Table,
+                NumberOfSamples = NumberOfSamples,
+                approximation = (NormalDistribution)approximation.Clone()
+            };
             return clone;
         }
 
@@ -419,16 +414,16 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 if (x > Mean)
                 {
-                    x = x - 0.5;
+                    x -= 0.5;
                 }
                 else
                 {
-                    x = x + 0.5;
+                    x += 0.5;
                 }
             }
             else if (Correction == ContinuityCorrection.KeepInside)
             {
-                x = x + 0.5;
+                x += 0.5;
             }
 
             return approximation.DistributionFunction(x);
@@ -457,16 +452,16 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 if (x > Mean)
                 {
-                    x = x - 0.5;
+                    x -= 0.5;
                 }
                 else
                 {
-                    x = x + 0.5;
+                    x += 0.5;
                 }
             }
             else if (Correction == ContinuityCorrection.KeepInside)
             {
-                x = x - 0.5;
+                x -= 0.5;
             }
 
             return approximation.ComplementaryDistributionFunction(x);
@@ -484,12 +479,9 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         protected internal override double InnerInverseDistributionFunction(double p)
         {
-            if (Exact)
-            {
-                return base.InnerInverseDistributionFunction(p);
-            }
-
-            return approximation.InverseDistributionFunction(p);
+            return Exact
+                ? base.InnerInverseDistributionFunction(p)
+                : approximation.InverseDistributionFunction(p);
         }
 
         /// <summary>
@@ -555,9 +547,9 @@ namespace Accord.Statistics.Distributions.Univariate
         {
 #if DEBUG
             var count = 0;
-            for (var i = 0; i < table.Length; i++)
+            foreach (var current in table)
             {
-                if (table[i] <= x)
+                if (current <= x)
                 {
                     count++;
                 }
@@ -588,9 +580,9 @@ namespace Accord.Statistics.Distributions.Univariate
         {
 #if DEBUG
             var count = 0;
-            for (var i = 0; i < table.Length; i++)
+            foreach (var entry in table)
             {
-                if (table[i] >= x)
+                if (entry >= x)
                 {
                     count++;
                 }
@@ -622,9 +614,9 @@ namespace Accord.Statistics.Distributions.Univariate
             // of them are equal to the requested value.
 
             var count = 0;
-            for (var i = 0; i < table.Length; i++)
+            foreach (var element in table)
             {
-                if (table[i] == x)
+                if (element == x)
                 {
                     count++;
                 }

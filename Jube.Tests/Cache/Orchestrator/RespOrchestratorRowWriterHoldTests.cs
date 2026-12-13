@@ -46,6 +46,7 @@ namespace Jube.Test.Cache.Orchestrator
             var reads = 0;
             var writer = new RespOrchestratorRowWriter(() =>
                 {
+                    // ReSharper disable once AccessToModifiedClosure
                     Interlocked.Increment(ref reads);
 
                     return null!;

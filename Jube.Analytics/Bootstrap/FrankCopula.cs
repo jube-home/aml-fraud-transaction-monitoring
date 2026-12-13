@@ -27,33 +27,30 @@ namespace Jube.Analytics.Bootstrap
 
         public double LogDensity(double u, double v)
         {
-            var t = Parameter;
-            var numerator = t * (1d - Math.Exp(-t)) * Math.Exp(-t * (u + v));
-            var bracket = 1d - Math.Exp(-t) - (1d - Math.Exp(-t * u)) * (1d - Math.Exp(-t * v));
+            var numerator = Parameter * (1d - Math.Exp(-Parameter)) * Math.Exp(-Parameter * (u + v));
+            var bracket = 1d - Math.Exp(-Parameter) - (1d - Math.Exp(-Parameter * u)) * (1d - Math.Exp(-Parameter * v));
 
             return Math.Log(numerator) - 2d * Math.Log(Math.Abs(bracket));
         }
 
         public double ConditionalCdf(double u, double v)
         {
-            var t = Parameter;
-            var p = Math.Exp(-t * u) - 1d;
-            var q = Math.Exp(-t * v) - 1d;
-            var d = Math.Exp(-t) - 1d;
+            var p = Math.Exp(-Parameter * u) - 1d;
+            var q = Math.Exp(-Parameter * v) - 1d;
+            var d = Math.Exp(-Parameter) - 1d;
 
-            return Math.Exp(-t * u) * q / (d + p * q);
+            return Math.Exp(-Parameter * u) * q / (d + p * q);
         }
 
         public double InverseConditionalCdf(double u, double w)
         {
-            var t = Parameter;
-            var p = Math.Exp(-t * u) - 1d;
-            var d = Math.Exp(-t) - 1d;
-            var expNegTu = Math.Exp(-t * u);
+            var p = Math.Exp(-Parameter * u) - 1d;
+            var d = Math.Exp(-Parameter) - 1d;
+            var expNegTu = Math.Exp(-Parameter * u);
 
             var q = w * d / (expNegTu - w * p);
 
-            return -1d / t * Math.Log(1d + q);
+            return -1d / Parameter * Math.Log(1d + q);
         }
 
         public static FittedCopula Fit(double[] u, double[] v, double tau)
@@ -65,11 +62,20 @@ namespace Jube.Analytics.Bootstrap
                 start = tau >= 0 ? 0.5 : -0.5;
             }
 
+            var lower = start - 15d;
+            var upper = start + 15d;
+            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
+            var logLikelihood = LogLikelihood(fitted);
+
+            return new FittedCopula(new FrankCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
+
             double LogLikelihood(double theta)
             {
                 var copula = new FrankCopula(theta);
+
                 var total = 0d;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var i = 0; i < u.Length; i++)
                 {
                     total += copula.LogDensity(u[i], v[i]);
@@ -77,13 +83,6 @@ namespace Jube.Analytics.Bootstrap
 
                 return total;
             }
-
-            var lower = start - 15d;
-            var upper = start + 15d;
-            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
-            var logLikelihood = LogLikelihood(fitted);
-
-            return new FittedCopula(new FrankCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
         }
     }
 }

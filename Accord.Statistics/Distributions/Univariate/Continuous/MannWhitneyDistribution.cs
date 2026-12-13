@@ -261,13 +261,13 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (n1 <= 0)
             {
-                throw new ArgumentOutOfRangeException("n1",
+                throw new ArgumentOutOfRangeException(nameof(n1),
                     "The number of observations in the first sample (n1) must be higher than zero.");
             }
 
             if (n2 <= 0)
             {
-                throw new ArgumentOutOfRangeException("n2",
+                throw new ArgumentOutOfRangeException(nameof(n2),
                     "The number of observations in the second sample (n2) must be higher than zero.");
             }
 
@@ -281,22 +281,22 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 if (ranks.Length <= 1)
                 {
-                    throw new ArgumentOutOfRangeException("ranks",
+                    throw new ArgumentOutOfRangeException(nameof(ranks),
                         "The rank vector must contain a minimum of 2 elements.");
                 }
 
-                for (var i = 0; i < ranks.Length; i++)
+                foreach (var rank in ranks)
                 {
-                    if (ranks[i] < 0)
+                    if (rank < 0)
                     {
-                        throw new ArgumentOutOfRangeException("ranks", "The rank values cannot be negative.");
+                        throw new ArgumentOutOfRangeException(nameof(ranks), "The rank values cannot be negative.");
                     }
                 }
             }
 
             var n = n1 + n2;
-            this.NumberOfSamples1 = n1;
-            this.NumberOfSamples2 = n2;
+            NumberOfSamples1 = n1;
+            NumberOfSamples2 = n2;
 
             // From https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test: For large samples, U 
             // is approximately normally distributed. In that case, the standardized value is given 
@@ -307,16 +307,17 @@ namespace Accord.Statistics.Distributions.Univariate
             var hasVectors = ranks != null;
 
             // For small samples (< 30) the distribution can be exact
-            this.Exact = hasVectors && n1 <= 30 && n2 <= 30;
+            Exact = hasVectors && n1 <= 30 && n2 <= 30;
 
             if (exact.HasValue)
             {
                 if (exact.Value && !hasVectors)
                 {
-                    throw new ArgumentException("Cannot use exact method if rank vectors are not specified.", "exact");
+                    throw new ArgumentException("Cannot use exact method if rank vectors are not specified.",
+                        nameof(exact));
                 }
 
-                this.Exact = exact.Value; // force
+                Exact = exact.Value; // force
             }
 
             if (hasVectors)
@@ -327,7 +328,7 @@ namespace Accord.Statistics.Distributions.Univariate
                 var b = n + 1.0 - correction;
                 stdDev = System.Math.Sqrt(a * b);
 
-                if (this.Exact)
+                if (Exact)
                 {
                     initExactMethod(ranks);
                 }
@@ -345,17 +346,17 @@ namespace Accord.Statistics.Distributions.Univariate
 
             if (n <= 1)
             {
-                throw new ArgumentOutOfRangeException("ranks");
+                throw new ArgumentOutOfRangeException(nameof(ranks));
             }
 
             // Compute number of ties
             var ties = ranks.Ties();
 
             double sum = 0;
-            for (var i = 0; i < ties.Length; i++)
+            foreach (var tie in ties)
             {
-                var t3 = (double)ties[i] * ties[i] * ties[i];
-                sum += t3 - ties[i];
+                var t3 = (double)tie * tie * tie;
+                sum += t3 - tie;
             }
 
             return sum / ((double)n * (n - 1));
@@ -440,16 +441,16 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 if (x > Mean)
                 {
-                    x = x - 0.5;
+                    x -= 0.5;
                 }
                 else
                 {
-                    x = x + 0.5;
+                    x += 0.5;
                 }
             }
             else if (Correction == ContinuityCorrection.KeepInside)
             {
-                x = x + 0.5;
+                x += 0.5;
             }
 
             return approximation.DistributionFunction(x);
@@ -468,16 +469,16 @@ namespace Accord.Statistics.Distributions.Univariate
             {
                 if (x > Mean)
                 {
-                    x = x - 0.5;
+                    x -= 0.5;
                 }
                 else
                 {
-                    x = x + 0.5;
+                    x += 0.5;
                 }
             }
             else if (Correction == ContinuityCorrection.KeepInside)
             {
-                x = x - 0.5;
+                x -= 0.5;
             }
 
             return approximation.ComplementaryDistributionFunction(x);
@@ -502,13 +503,15 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override object Clone()
         {
-            var clone = new MannWhitneyDistribution(NumberOfSamples1, NumberOfSamples2);
-            clone.Exact = Exact;
-            clone.Table = Table;
-            clone.NumberOfSamples1 = NumberOfSamples1;
-            clone.NumberOfSamples2 = NumberOfSamples2;
-            clone.Correction = Correction;
-            clone.approximation = (NormalDistribution)approximation.Clone();
+            var clone = new MannWhitneyDistribution(NumberOfSamples1, NumberOfSamples2)
+            {
+                Exact = Exact,
+                Table = Table,
+                NumberOfSamples1 = NumberOfSamples1,
+                NumberOfSamples2 = NumberOfSamples2,
+                Correction = Correction,
+                approximation = (NormalDistribution)approximation.Clone()
+            };
             return clone;
         }
 

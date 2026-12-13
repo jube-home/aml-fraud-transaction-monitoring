@@ -51,7 +51,7 @@ namespace Jube.Data.Helpers
 
                         value[prop.Identifier.Text] = new SyntaxTreeProperty
                         {
-                            DataTypeId = typeSyntax.ToString().ToLower() switch
+                            DataTypeId = typeSyntax.ToString().ToLowerInvariant() switch
                             {
                                 "string" => 1,
                                 "int" or "int32" => 2,
@@ -97,7 +97,7 @@ namespace Jube.Data.Helpers
 
                         value[prop.Identifier.Text] = new SyntaxTreeProperty
                         {
-                            DataTypeId = typeSyntax?.ToString().ToLower() switch
+                            DataTypeId = typeSyntax?.ToString().ToLowerInvariant() switch
                             {
                                 "string" => 1,
                                 "integer" => 2,

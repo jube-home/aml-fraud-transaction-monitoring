@@ -52,9 +52,11 @@ namespace Jube.Service.Repository.CrossCutScriptExecution
             return new RServerPackagesResult
             {
                 Count = result.Count,
-                Packages = result.Packages
-                    .Select(package => new RServerPackageInfo { Name = package.Name, Version = package.Version })
-                    .ToList(),
+                Packages =
+                [
+                    .. result.Packages
+                        .Select(package => new RServerPackageInfo { Name = package.Name, Version = package.Version })
+                ],
                 Note = result.Note
             };
         }

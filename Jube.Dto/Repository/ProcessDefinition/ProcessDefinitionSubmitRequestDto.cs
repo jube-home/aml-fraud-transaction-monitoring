@@ -31,6 +31,6 @@ namespace Jube.Dto.Repository.ProcessDefinition
 
         [Description("Permission ids a user must all hold to start the process or see its instances.")]
         [Key(1)]
-        public List<int> RequiredPermissions { get; set; } = [];
+        public List<int>? RequiredPermissions { get; set; } = [];
     }
 }

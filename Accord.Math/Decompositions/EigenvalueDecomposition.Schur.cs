@@ -101,7 +101,7 @@ namespace Accord.Math.Decompositions
                 norm = 0;
                 for (var i = 0; i < nn; i++)
                 {
-                    if ((i < low) || (i > high))
+                    if (i < low || i > high)
                     {
                         d[i] = H[i, i];
                         e[i] = 0;
@@ -109,7 +109,7 @@ namespace Accord.Math.Decompositions
 
                     for (var j = System.Math.Max(i - 1, 0); j < nn; j++)
                     {
-                        norm = norm + System.Math.Abs(H[i, j]);
+                        norm += System.Math.Abs(H[i, j]);
                     }
                 }
             }
@@ -170,7 +170,7 @@ namespace Accord.Math.Decompositions
             private void OneRootFound()
             {
                 // One root found
-                H[n, n] = H[n, n] + exshift;
+                H[n, n] += exshift;
                 d[n] = H[n, n];
                 e[n] = 0;
                 n--;
@@ -184,8 +184,8 @@ namespace Accord.Math.Decompositions
                 p = (H[n - 1, n - 1] - H[n, n]) / 2;
                 q = p * p + w;
                 z = System.Math.Sqrt(System.Math.Abs(q));
-                H[n, n] = H[n, n] + exshift;
-                H[n - 1, n - 1] = H[n - 1, n - 1] + exshift;
+                H[n, n] += exshift;
+                H[n - 1, n - 1] += exshift;
                 x = H[n, n];
 
 
@@ -202,7 +202,7 @@ namespace Accord.Math.Decompositions
                     e[n] = -z;
                 }
 
-                n = n - 2;
+                n -= 2;
                 iter = 0;
             }
 
@@ -224,8 +224,8 @@ namespace Accord.Math.Decompositions
                 p = x / s;
                 q = z / s;
                 r = System.Math.Sqrt(p * p + q * q);
-                p = p / r;
-                q = q / r;
+                p /= r;
+                q /= r;
 
 
                 RotateRealPair();
@@ -274,7 +274,7 @@ namespace Accord.Math.Decompositions
 
                 ApplyExceptionalShifts();
 
-                iter = iter + 1;
+                iter += 1;
 
 
                 var m = FindTwoSmallSubdiagonals(l);
@@ -338,9 +338,9 @@ namespace Accord.Math.Decompositions
                     q = H[m + 1, m + 1] - z - r - s;
                     r = H[m + 2, m + 1];
                     s = System.Math.Abs(p) + System.Math.Abs(q) + System.Math.Abs(r);
-                    p = p / s;
-                    q = q / s;
-                    r = r / s;
+                    p /= s;
+                    q /= s;
+                    r /= s;
                     if (m == l)
                     {
                         break;
@@ -385,9 +385,9 @@ namespace Accord.Math.Decompositions
                         x = System.Math.Abs(p) + System.Math.Abs(q) + System.Math.Abs(r);
                         if (x != 0)
                         {
-                            p = p / x;
-                            q = q / x;
-                            r = r / x;
+                            p /= x;
+                            q /= x;
+                            r /= x;
                         }
                     }
 
@@ -413,12 +413,12 @@ namespace Accord.Math.Decompositions
                             H[k, k - 1] = -H[k, k - 1];
                         }
 
-                        p = p + s;
+                        p += s;
                         x = p / s;
                         y = q / s;
                         z = r / s;
-                        q = q / p;
-                        r = r / p;
+                        q /= p;
+                        r /= p;
 
                         RowModification(k, notlast);
 
@@ -432,7 +432,6 @@ namespace Accord.Math.Decompositions
             private void RowModification(int k, bool notlast)
             {
                 var H = this.H;
-                var nn = this.nn;
                 var q = this.q;
                 var r = this.r;
                 var x = this.x;
@@ -446,12 +445,12 @@ namespace Accord.Math.Decompositions
                     p = H[k, j] + q * H[k + 1, j];
                     if (notlast)
                     {
-                        p = p + r * H[k + 2, j];
-                        H[k + 2, j] = H[k + 2, j] - p * z;
+                        p += r * H[k + 2, j];
+                        H[k + 2, j] -= p * z;
                     }
 
-                    H[k, j] = H[k, j] - p * x;
-                    H[k + 1, j] = H[k + 1, j] - p * y;
+                    H[k, j] -= p * x;
+                    H[k + 1, j] -= p * y;
                 }
 
                 this.p = p;
@@ -474,12 +473,12 @@ namespace Accord.Math.Decompositions
                     p = x * H[i, k] + y * H[i, k + 1];
                     if (notlast)
                     {
-                        p = p + z * H[i, k + 2];
-                        H[i, k + 2] = H[i, k + 2] - p * r;
+                        p += z * H[i, k + 2];
+                        H[i, k + 2] -= p * r;
                     }
 
-                    H[i, k] = H[i, k] - p;
-                    H[i, k + 1] = H[i, k + 1] - p * q;
+                    H[i, k] -= p;
+                    H[i, k + 1] -= p * q;
                 }
 
                 this.p = p;
@@ -488,8 +487,6 @@ namespace Accord.Math.Decompositions
             private void AccumulateTransformations(int k, bool notlast)
             {
                 var V = this.V;
-                var low = this.low;
-                var high = this.high;
                 var q = this.q;
                 var r = this.r;
                 var x = this.x;
@@ -503,12 +500,12 @@ namespace Accord.Math.Decompositions
                     p = x * V[i, k] + y * V[i, k + 1];
                     if (notlast)
                     {
-                        p = p + z * V[i, k + 2];
-                        V[i, k + 2] = V[i, k + 2] - p * r;
+                        p += z * V[i, k + 2];
+                        V[i, k + 2] -= p * r;
                     }
 
-                    V[i, k] = V[i, k] - p;
-                    V[i, k + 1] = V[i, k + 1] - p * q;
+                    V[i, k] -= p;
+                    V[i, k + 1] -= p * q;
                 }
 
                 this.p = p;
@@ -550,7 +547,7 @@ namespace Accord.Math.Decompositions
                 r = 0;
                 for (var j = l; j <= n; j++)
                 {
-                    r = r + H[i, j] * H[j, n];
+                    r += H[i, j] * H[j, n];
                 }
 
                 if (e[i] < 0)
@@ -582,7 +579,7 @@ namespace Accord.Math.Decompositions
                     {
                         for (var j = i; j <= n; j++)
                         {
-                            H[j, n] = H[j, n] / t;
+                            H[j, n] /= t;
                         }
                     }
                 }
@@ -618,8 +615,8 @@ namespace Accord.Math.Decompositions
                 double sa = 0;
                 for (var j = l; j <= n; j++)
                 {
-                    ra = ra + H[i, j] * H[j, n - 1];
-                    sa = sa + H[i, j] * H[j, n];
+                    ra += H[i, j] * H[j, n - 1];
+                    sa += H[i, j] * H[j, n];
                 }
 
                 w = H[i, i] - p;
@@ -644,7 +641,7 @@ namespace Accord.Math.Decompositions
                         y = H[i + 1, i];
                         var vr = (d[i] - p) * (d[i] - p) + e[i] * e[i] - q * q;
                         var vi = (d[i] - p) * 2 * q;
-                        if ((vr == 0) && (vi == 0))
+                        if (vr == 0 && vi == 0)
                         {
                             vr = schurEps * norm *
                                  (System.Math.Abs(w) + System.Math.Abs(q) + System.Math.Abs(x) + System.Math.Abs(y) +
@@ -669,8 +666,8 @@ namespace Accord.Math.Decompositions
                     {
                         for (var j = i; j <= n; j++)
                         {
-                            H[j, n - 1] = H[j, n - 1] / t;
-                            H[j, n] = H[j, n] / t;
+                            H[j, n - 1] /= t;
+                            H[j, n] /= t;
                         }
                     }
                 }
@@ -681,7 +678,7 @@ namespace Accord.Math.Decompositions
                 // Vectors of isolated roots
                 for (var i = 0; i < nn; i++)
                 {
-                    if ((i < low) || (i > high))
+                    if (i < low || i > high)
                     {
                         for (var j = i; j < nn; j++)
                         {
@@ -695,8 +692,6 @@ namespace Accord.Math.Decompositions
             {
                 var H = this.H;
                 var V = this.V;
-                var low = this.low;
-                var high = this.high;
                 var z = this.z;
 
                 // Back transformation to get eigenvectors of original matrix
@@ -707,7 +702,7 @@ namespace Accord.Math.Decompositions
                         z = 0;
                         for (var k = low; k <= System.Math.Min(j, high); k++)
                         {
-                            z = z + V[i, k] * H[k, j];
+                            z += V[i, k] * H[k, j];
                         }
 
                         V[i, j] = z;

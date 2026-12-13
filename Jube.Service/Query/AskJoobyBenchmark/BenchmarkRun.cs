@@ -11,12 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Jube.AskJooby.Health.Models;
 using Jube.AskJooby.Routing;
 using Jube.BackgroundJobs;
@@ -193,7 +188,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
         }
 
         private async Task<AskAttempt?> RunAskAsync(DbContext dbContext, GoldenAsk ask,
-            Jube.AskJooby.Settings.AskJoobySettingsSnapshot snapshot, ExemplarEmbeddingCache cache, string ragBuild,
+            AskJooby.Settings.AskJoobySettingsSnapshot snapshot, ExemplarEmbeddingCache cache, string ragBuild,
             CancellationToken token)
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -276,7 +271,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark
             return Enum.TryParse<T>(name, out var value) ? (short)Convert.ToInt32(value) : null;
         }
 
-        private static IEnumerable<string> Split(string? list)
+        private static string[] Split(string? list)
         {
             return string.IsNullOrWhiteSpace(list)
                 ? []

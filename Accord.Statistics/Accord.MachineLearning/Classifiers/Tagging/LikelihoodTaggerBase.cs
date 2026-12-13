@@ -78,7 +78,7 @@ namespace Accord.MachineLearning
         /// </summary>
         public double Probability(TInput[] sequence)
         {
-            return Probability(new[] { sequence })[0];
+            return Probability([sequence])[0];
         }
 
         /// <summary>
@@ -88,7 +88,7 @@ namespace Accord.MachineLearning
         public double Probability(TInput[] sequence, ref int[] decision)
         {
             var d = new[] { decision };
-            var p = Probability(new[] { sequence }, ref d)[0];
+            var p = Probability([sequence], ref d)[0];
             decision = d[0];
             return p;
         }
@@ -137,7 +137,7 @@ namespace Accord.MachineLearning
         /// </summary>
         public double LogLikelihood(TInput[] sequence)
         {
-            return LogLikelihood(new[] { sequence })[0];
+            return LogLikelihood([sequence])[0];
         }
 
         /// <summary>
@@ -147,7 +147,7 @@ namespace Accord.MachineLearning
         public double LogLikelihood(TInput[] sequence, ref int[] decision)
         {
             var d = new[] { decision };
-            var l = LogLikelihood(new[] { sequence }, ref d)[0];
+            var l = LogLikelihood([sequence], ref d)[0];
             decision = d[0];
             return l;
         }
@@ -250,9 +250,9 @@ namespace Accord.MachineLearning
         public virtual double[][][] Probabilities(TInput[][] sequences, double[][][] result)
         {
             LogLikelihoods(sequences, result);
-            for (var i = 0; i < result.Length; i++)
+            foreach (var item in result)
             {
-                result[i].Exp(result[i]);
+                item.Exp(item);
             }
 
             return result;
@@ -276,9 +276,9 @@ namespace Accord.MachineLearning
         public virtual double[][][] Probabilities(TInput[][] sequences, ref int[][] decision, double[][][] result)
         {
             LogLikelihoods(sequences, ref decision, result);
-            for (var i = 0; i < result.Length; i++)
+            foreach (var item in result)
             {
-                result[i].Exp(result[i]);
+                item.Exp(item);
             }
 
             return result;

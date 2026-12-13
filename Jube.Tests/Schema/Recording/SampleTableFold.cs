@@ -50,12 +50,9 @@ namespace Jube.Test.Schema.Recording
                 }
             }
 
-            foreach (var name in columns.Keys)
+            foreach (var name in columns.Keys.Where(n => doBlocks.Any(b => Mentions(b, n))))
             {
-                if (doBlocks.Any(b => Mentions(b, name)))
-                {
-                    complex.Add(name);
-                }
+                complex.Add(name);
             }
 
             return new SampleTables(columns, complex);
@@ -75,6 +72,7 @@ namespace Jube.Test.Schema.Recording
         private static void Apply(Node node, string text, Dictionary<string, List<SampleColumn>> columns,
             HashSet<string> complex, List<string> doBlocks)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (node.NodeCase)
             {
                 case Node.NodeOneofCase.CreateStmt:
@@ -128,15 +126,11 @@ namespace Jube.Test.Schema.Recording
                 complex.Add(name);
             }
 
-            var list = new List<SampleColumn>();
-
-            foreach (var element in create.TableElts)
-            {
-                if (element.NodeCase == Node.NodeOneofCase.ColumnDef)
-                {
-                    list.Add(Column(element.ColumnDef));
-                }
-            }
+            List<SampleColumn> list =
+            [
+                .. create.TableElts.Where(e => e.NodeCase == Node.NodeOneofCase.ColumnDef)
+                    .Select(e => Column(e.ColumnDef))
+            ];
 
             foreach (var element in create.TableElts.Where(e => e.NodeCase == Node.NodeOneofCase.Constraint))
             {
@@ -160,6 +154,7 @@ namespace Jube.Test.Schema.Recording
                     continue;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (command.Subtype)
                 {
                     case AlterTableType.AtAddColumn:
@@ -198,7 +193,7 @@ namespace Jube.Test.Schema.Recording
             return new SampleColumn(definition.Colname, type, length, notNull);
         }
 
-        private static void MarkPrimaryKey(Constraint constraint, List<SampleColumn> list)
+        private static void MarkPrimaryKey(Constraint? constraint, List<SampleColumn> list)
         {
             if (constraint?.Contype != ConstrType.ConstrPrimary)
             {

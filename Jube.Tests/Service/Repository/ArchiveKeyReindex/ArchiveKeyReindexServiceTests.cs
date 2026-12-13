@@ -38,6 +38,9 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             await using var scenario = await ArchiveKeyReindexServiceScenario.CreateAsync(fx);
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => scenario.ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -49,6 +52,9 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             await using var scenario = await ArchiveKeyReindexServiceScenario.CreateAsync(fx);
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => scenario.ServiceAsync(dbContext, fx.Seed.UserNoTenant);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -91,6 +97,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             await ((Func<Task>)(() => service.ListAsync())).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.GetAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.GetByFieldAsync(6, Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.GetByModelAsync(scenario.A.Guid))).Should().ThrowAsync<ForbiddenException>();
         }
 
@@ -117,6 +124,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
 
             await using var verify = fx.GetDbContext();
 
+            // ReSharper disable once MethodSupportsCancellation
             (await (await scenario.ServiceAsync(verify, fx.Seed.LandlordUser)).GetAsync(record.Guid)).StatusId
                 .Should().Be((int)ArchiveKeyReindexStatus.Indexed);
         }
@@ -276,6 +284,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
             {
                 await Task.Delay(1500);
 
+                // ReSharper disable once AccessToDisposedClosure
                 await scenario.ExecuteAsync(
                     "UPDATE \"ArchiveKeyReindex\" SET \"StatusId\" = 4, \"ClaimedBy\" = NULL, \"LastArchiveId\" = 100, \"CompletedDate\" = now() at time zone 'utc' WHERE \"Guid\" = @guid",
                     ("guid", row.Guid));
@@ -412,6 +421,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
 
             var tenantA = await scenario.ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
+            // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => tenantA.GetByModelAsync(scenario.B.Guid))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => tenantA.GetByModelAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
 

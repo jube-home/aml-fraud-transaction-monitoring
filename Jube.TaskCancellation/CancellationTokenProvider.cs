@@ -17,15 +17,9 @@ namespace Jube.TaskCancellation
 
     public class CancellationTokenProvider : ICancellationTokenProvider
     {
-        private readonly CancellationTokenSource cts = new CancellationTokenSource();
+        private readonly CancellationTokenSource cts = new();
 
-        public CancellationToken Token
-        {
-            get
-            {
-                return cts.Token;
-            }
-        }
+        public CancellationToken Token => cts.Token;
 
         public void Cancel()
         {

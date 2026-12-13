@@ -54,7 +54,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             }
 
             var total = separation.Sum();
-            var importance = total > 0 ? separation.Select(s => s / total).ToArray() : separation;
+            var importance = total > 0 ? [.. separation.Select(s => s / total)] : separation;
 
             return new ModelDescription(
                 "Gaussian naive Bayes: each predictor is modelled as a normal distribution within each class and treated as independent given the class; the score is the class log-odds, calibrated afterwards. Importance is the standardised distance between the class means.",
@@ -73,7 +73,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var means = new[] { new double[p], new double[p] };
             var variances = new[] { new double[p], new double[p] };
             var totals = new double[2];
-            var weights = w ?? Enumerable.Repeat(1d, x.Length).ToArray();
+            var weights = w ?? [.. Enumerable.Repeat(1d, x.Length)];
 
             for (var i = 0; i < x.Length; i++)
             {
@@ -107,12 +107,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             for (var j = 0; j < p; j++)
             {
                 var grand = (totals[0] * means[0][j] + totals[1] * means[1][j]) / (totals[0] + totals[1]);
-                var v = 0d;
-
-                for (var i = 0; i < x.Length; i++)
-                {
-                    v += weights[i] * (x[i][j] - grand) * (x[i][j] - grand);
-                }
+                var v = Enumerable.Range(0, x.Length)
+                    .Aggregate(0d, (current, i) => current + weights[i] * (x[i][j] - grand) * (x[i][j] - grand));
 
                 overall = Math.Max(overall, v / (totals[0] + totals[1]));
             }
@@ -135,15 +131,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         private double LogLikelihood(double[] row, int c)
         {
-            var sum = logPriors[c];
-
-            for (var j = 0; j < row.Length; j++)
+            return row.Select((value, j) =>
             {
-                var d = row[j] - means[c][j];
-                sum += -0.5 * (Math.Log(2d * Math.PI * variances[c][j]) + d * d / variances[c][j]);
-            }
+                var d = value - means[c][j];
 
-            return sum;
+                return -0.5 * (Math.Log(2d * Math.PI * variances[c][j]) + d * d / variances[c][j]);
+            }).Aggregate(logPriors[c], (sum, term) => sum + term);
         }
     }
 }

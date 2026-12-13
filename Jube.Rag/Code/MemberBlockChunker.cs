@@ -19,7 +19,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Jube.Rag.Code
 {
-    internal static class MemberBlockChunker
+    internal static partial class MemberBlockChunker
     {
         private const int MinSplitChars = 1200;
 
@@ -30,8 +30,6 @@ namespace Jube.Rag.Code
         private const int MaxDepth = 3;
 
         private const int MaxLabelChars = 60;
-
-        private static readonly Regex whitespace = new(@"\s+", RegexOptions.Compiled);
 
         public static IReadOnlyList<MemberBlock> Split(SyntaxNode member)
         {
@@ -51,7 +49,7 @@ namespace Jube.Rag.Code
             _ => null
         };
 
-        private static IReadOnlyList<MemberBlock> SplitStatements(
+        private static List<MemberBlock> SplitStatements(
             IReadOnlyList<StatementSyntax> statements, int depth, bool allowSingle)
         {
             if (depth > MaxDepth || statements.Count == 0)
@@ -84,7 +82,7 @@ namespace Jube.Rag.Code
         private static List<MemberBlock> DescendInto(StatementSyntax statement, int depth)
         {
             var lists = InnerStatementLists(statement).Where(list => list.Count > 0).ToList();
-            return [..lists.SelectMany(list => SplitStatements(list, depth, allowSingle: lists.Count > 1))];
+            return [.. lists.SelectMany(list => SplitStatements(list, depth, allowSingle: lists.Count > 1))];
         }
 
         private static IEnumerable<IReadOnlyList<StatementSyntax>> InnerStatementLists(StatementSyntax statement)
@@ -212,18 +210,18 @@ namespace Jube.Rag.Code
             text = text.StartsWith("//", StringComparison.Ordinal) ? text[2..] : text;
             text = text.StartsWith("/*", StringComparison.Ordinal) ? text[2..] : text;
             text = text.EndsWith("*/", StringComparison.Ordinal) ? text[..^2] : text;
-            return whitespace.Replace(text.Replace("*", " "), " ").Trim();
+            return Whitespace().Replace(text.Replace("*", " "), " ").Trim();
         }
 
         private static string OpeningLine(StatementSyntax statement)
         {
             var line = statement.ToString().Replace("\r\n", "\n").Split('\n')[0].Trim();
-            return whitespace.Replace(line.TrimEnd('{', ' '), " ").Trim();
+            return Whitespace().Replace(line.TrimEnd('{', ' '), " ").Trim();
         }
 
         private static string Shorten(string text)
         {
-            var clean = whitespace.Replace(text.Replace("`", ""), " ").Trim();
+            var clean = Whitespace().Replace(text.Replace("`", ""), " ").Trim();
             if (clean.Length <= MaxLabelChars)
             {
                 return clean;
@@ -233,5 +231,8 @@ namespace Jube.Rag.Code
             var lastSpace = cut.LastIndexOf(' ');
             return (lastSpace > MaxLabelChars / 2 ? cut[..lastSpace] : cut).TrimEnd() + "...";
         }
+
+        [GeneratedRegex(@"\s+")]
+        private static partial Regex Whitespace();
     }
 }

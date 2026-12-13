@@ -80,9 +80,9 @@ namespace Accord.MachineLearning
             get => epsilon;
             set
             {
-                if (value < 0 || value > 1.0)
+                if (value is < 0 or > 1.0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Epsilon should be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Epsilon should be between 0 and 1.");
                 }
 
                 epsilon = value;
@@ -101,10 +101,7 @@ namespace Accord.MachineLearning
         /// </remarks>
         public int ChooseAction(double[] actionEstimates)
         {
-            if (actionEstimates == null)
-            {
-                throw new ArgumentNullException("actionEstimates");
-            }
+            ArgumentNullException.ThrowIfNull(actionEstimates);
 
             // actions count
             var actionsCount = actionEstimates.Length;

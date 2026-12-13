@@ -140,7 +140,8 @@ namespace Jube.Test.AskJooby.ConversationSearch
 
             var asked = await ConversationAsync(tenant, user, "asked");
             var before = await ConversationAsync(tenant, user, "before", null);
-            var narrative = await ConversationAsync(tenant, user, "narrative", AskJoobyConversationOrigin.CaseNarrative);
+            var narrative =
+                await ConversationAsync(tenant, user, "narrative", AskJoobyConversationOrigin.CaseNarrative);
             var triage = await ConversationAsync(tenant, user, "triage", AskJoobyConversationOrigin.CaseTriage);
             var step = await ConversationAsync(tenant, user, "step", AskJoobyConversationOrigin.ProcessStep);
             var gone = await ConversationAsync(tenant, user, "gone", deleted: true);
@@ -161,7 +162,9 @@ namespace Jube.Test.AskJooby.ConversationSearch
 
             for (var i = 0; i < 23; i++)
             {
+                // ReSharper disable once PossibleLossOfFraction
                 expected.Add(await ConversationAsync(tenant, user, $"c{i}", created: start.AddMinutes(i / 4),
+                    // ReSharper disable once PossibleLossOfFraction
                     updated: i % 3 == 0 ? start.AddHours(1).AddMinutes(i / 6) : null));
             }
 
@@ -231,7 +234,8 @@ namespace Jube.Test.AskJooby.ConversationSearch
         }
 
         [Fact]
-        public async Task AConversationAPersonStartsIsStampedUserAndOneAJobStartsCarriesItsOriginAndStaysOutOfTheListAsync()
+        public async Task
+            AConversationAPersonStartsIsStampedUserAndOneAJobStartsCarriesItsOriginAndStaysOutOfTheListAsync()
         {
             var tenant = await seed.TenantAsync();
             var user = await seed.UserAsync(tenant, AskJoobyPermissions.Access);
@@ -449,11 +453,6 @@ namespace Jube.Test.AskJooby.ConversationSearch
 
             var service = await ServiceAsync(admin);
 
-            async Task<List<int>> IdsAsync(AskJoobyConversationSearchFilter filter)
-            {
-                return [.. (await service.ListAsync(filter)).Rows.Select(s => s.Id)];
-            }
-
             (await IdsAsync(new AskJoobyConversationSearchFilter())).Should().Equal(step, triage, narrative, asked);
             (await IdsAsync(new AskJoobyConversationSearchFilter(State: "Deleted"))).Should().Equal(gone);
             (await IdsAsync(new AskJoobyConversationSearchFilter(State: "Both"))).Should()
@@ -462,12 +461,15 @@ namespace Jube.Test.AskJooby.ConversationSearch
             (await IdsAsync(new AskJoobyConversationSearchFilter(Origin: "CaseTriage"))).Should().Equal(triage);
             (await IdsAsync(new AskJoobyConversationSearchFilter(Origin: "ProcessStep"))).Should().Equal(step);
             (await IdsAsync(new AskJoobyConversationSearchFilter(Origin: "User"))).Should().Equal(asked);
-            (await IdsAsync(new AskJoobyConversationSearchFilter(User: alice.ToUpperInvariant()))).Should().Equal(asked);
-            (await IdsAsync(new AskJoobyConversationSearchFilter(User: "askjooby"))).Should().Equal(step, triage, narrative);
+            (await IdsAsync(new AskJoobyConversationSearchFilter(User: alice.ToUpperInvariant()))).Should()
+                .Equal(asked);
+            (await IdsAsync(new AskJoobyConversationSearchFilter(User: "askjooby"))).Should()
+                .Equal(step, triage, narrative);
             (await IdsAsync(new AskJoobyConversationSearchFilter(User: job))).Should()
                 .BeEmpty("a conversation a job started belongs to AskJooby, not to the user the job ran as");
 
-            var automatic = (await service.ListAsync(new AskJoobyConversationSearchFilter(Origin: "CaseNarrative"))).Rows.Single();
+            var automatic = (await service.ListAsync(new AskJoobyConversationSearchFilter(Origin: "CaseNarrative")))
+                .Rows.Single();
 
             automatic.CreatedUser.Should().Be(AskJoobyConversationSearchService.AutomatedUser);
             automatic.RunAsUser.Should().Be(job);
@@ -488,11 +490,19 @@ namespace Jube.Test.AskJooby.ConversationSearch
             matched.Flagged.Should().BeTrue();
             matched.Turns.Should().Be(1);
 
-            var deleted = (await service.ListAsync(new AskJoobyConversationSearchFilter(State: "Deleted"))).Rows.Single();
+            var deleted =
+                (await service.ListAsync(new AskJoobyConversationSearchFilter(State: "Deleted"))).Rows.Single();
 
             deleted.Deleted.Should().BeTrue();
             deleted.DeletedUser.Should().Be(alice);
             deleted.DeletedDate.Should().NotBeNull();
+
+            return;
+
+            async Task<List<int>> IdsAsync(AskJoobyConversationSearchFilter filter)
+            {
+                return [.. (await service.ListAsync(filter)).Rows.Select(s => s.Id)];
+            }
         }
 
         [Theory]
@@ -532,8 +542,10 @@ namespace Jube.Test.AskJooby.ConversationSearch
 
             var service = await ServiceAsync(admin);
             var first = await service.ListAsync(new AskJoobyConversationSearchFilter(PageSize: 3));
-            var second = await service.ListAsync(new AskJoobyConversationSearchFilter(PageSize: 3, AfterId: first.NextAfterId));
-            var third = await service.ListAsync(new AskJoobyConversationSearchFilter(PageSize: 3, AfterId: second.NextAfterId));
+            var second =
+                await service.ListAsync(new AskJoobyConversationSearchFilter(PageSize: 3, AfterId: first.NextAfterId));
+            var third = await service.ListAsync(
+                new AskJoobyConversationSearchFilter(PageSize: 3, AfterId: second.NextAfterId));
 
             first.HasMore.Should().BeTrue();
             second.HasMore.Should().BeTrue();
@@ -557,7 +569,8 @@ namespace Jube.Test.AskJooby.ConversationSearch
             var audit = new TestLog();
             var service = await ServiceAsync(admin, audit);
 
-            (await service.ListAsync(new AskJoobyConversationSearchFilter(State: "Both"))).Rows.Should().ContainSingle();
+            (await service.ListAsync(new AskJoobyConversationSearchFilter(State: "Both"))).Rows.Should()
+                .ContainSingle();
             audit.Entries.Should().BeEmpty("listing shows excerpts only and is not a transcript read");
 
             var detail = await service.GetAsync(id);

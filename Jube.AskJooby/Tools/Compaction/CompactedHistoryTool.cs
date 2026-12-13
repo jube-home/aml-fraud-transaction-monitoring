@@ -60,11 +60,11 @@ namespace Jube.AskJooby.Tools.Compaction
                        + "of you -- re-read what you already have rather than asking again.";
             }
 
-            var screened = await AskJoobyHitScreen.ScreenAsync(found, entry => $"{entry.Title}\n{entry.Before}",
+            var (entries, withheld) = await AskJoobyHitScreen.ScreenAsync(found,
+                entry => $"{entry.Title}\n{entry.Before}",
                 ResultGuardPipelineName, "stretch", "stretches", guardRejectionLedger, agentGuardRules, token);
 
-            var withheldNote = AskJoobyHitScreen.WithheldNote(screened.Withheld, "stretch", "stretches");
-            var entries = screened.Clean;
+            var withheldNote = AskJoobyHitScreen.WithheldNote(withheld, "stretch", "stretches");
 
             if (entries.Count == 0)
             {

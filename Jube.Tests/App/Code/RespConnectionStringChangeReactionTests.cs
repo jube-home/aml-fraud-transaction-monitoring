@@ -232,6 +232,7 @@ namespace Jube.Test.App.Code
 
             var reaction = new RespConnectionStringChangeReaction(log, () => Secret, (_, _) =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 Interlocked.Increment(ref calls);
 
                 return Task.FromResult(RespReconnectOutcome.Failed);

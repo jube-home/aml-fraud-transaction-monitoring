@@ -26,10 +26,11 @@ namespace Jube.Test.Audit.Platform.Startup
     [Collection("Database")]
     public sealed class HostAndCacheAuditTests(DatabaseFixture fixture)
     {
+        private static readonly HttpClient client = new();
+
         private static async Task<HttpResponseMessage> GetWithHostAsync(PenTestHost host, string path,
             string hostHeader)
         {
-            using var client = new HttpClient();
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(host.BaseAddress, path));
             request.Headers.Host = hostHeader;
 
@@ -38,7 +39,6 @@ namespace Jube.Test.Audit.Platform.Startup
 
         private static async Task<HttpResponseMessage> PostWithRawHostAsync(PenTestHost host, string hostHeader)
         {
-            using var client = new HttpClient();
             using var request = new HttpRequestMessage(HttpMethod.Post,
                 new Uri(host.BaseAddress, "/api/Authentication/WirePasswordHash"));
             request.Headers.TryAddWithoutValidation("Host", hostHeader).Should().BeTrue();

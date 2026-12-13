@@ -156,7 +156,7 @@ namespace Jube.Test.Repository
             versions.Should().HaveCount(2,
                 "history holds the pre-delete row and the deleted state, and the revival must not archive the deleted state a second time");
 
-            versions.Count(w => w.Version == 2 && w.Deleted == 1).Should().Be(1);
+            versions.Count(w => w is { Version: 2, Deleted: 1 }).Should().Be(1);
             versions.Count(w => w.Version == 1).Should().Be(1);
         }
     }

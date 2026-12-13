@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 
@@ -33,7 +32,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
                 for (var i = 0; i < 3; i++)
                 {
                     var response = await ProbeSupport.SendAsync(context,
-                        ProbeSupport.User("Name three primary colours in one short sentence."), options, token)
+                            ProbeSupport.User("Name three primary colours in one short sentence."), options, token)
                         .ConfigureAwait(false);
 
                     replies.Add(response.Text.Trim());
@@ -46,9 +45,12 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 
             var largest = replies.GroupBy(g => g).Max(m => m.Count());
 
-            return Of(largest == 3 ? AskJoobyProbeOutcome.Passed
-                : largest == 2 ? AskJoobyProbeOutcome.Warning
-                : AskJoobyProbeOutcome.Failed, observedValue: largest);
+            return Of(largest switch
+            {
+                3 => AskJoobyProbeOutcome.Passed,
+                2 => AskJoobyProbeOutcome.Warning,
+                _ => AskJoobyProbeOutcome.Failed
+            }, observedValue: largest);
         }
     }
 }

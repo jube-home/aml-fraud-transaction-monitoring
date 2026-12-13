@@ -35,7 +35,7 @@ namespace Jube.Service.Repository.AskJoobyAnalyticsInstance
                 .WithErrorCode("EntityAnalysisModelIdInvalid");
 
             RuleFor(p => p.EntityAnalysisModelId)
-                .MustAsync((id, cancellation) => modelVisible(id, cancellation))
+                .MustAsync(modelVisible)
                 .WithMessage(_ => localiser[AskJoobyAnalyticsInstanceResources.ModelNotFound])
                 .WithErrorCode("EntityAnalysisModelIdNotFound")
                 .When(p => p.EntityAnalysisModelId > 0);

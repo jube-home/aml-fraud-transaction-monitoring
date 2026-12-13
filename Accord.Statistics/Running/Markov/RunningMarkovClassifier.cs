@@ -131,15 +131,12 @@ namespace Accord.Statistics.Running
         /// </summary>
         public void Clear()
         {
-            for (var i = 0; i < models.Length; i++)
+            foreach (var model in models)
             {
-                models[i].Clear();
+                model.Clear();
             }
 
-            if (threshold != null)
-            {
-                threshold.Clear();
-            }
+            threshold?.Clear();
 
             for (var i = 0; i < Responses.Length; i++)
             {

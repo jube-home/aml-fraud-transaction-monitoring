@@ -28,14 +28,18 @@ namespace Jube.Test.Service.Query.CaseTriage
         private static List<CaseAgentReplayRecommendation> Kinds(ReplayMetrics metrics, int awaiting = 0, int right = 0,
             ReplayThresholds? with = null)
         {
-            return ReplayRecommendation.Compute(metrics, with ?? thresholds, awaiting, right)
-                .Select(r => r.Recommendation).ToList();
+            return
+            [
+                .. ReplayRecommendation.Compute(metrics, with ?? thresholds, awaiting, right)
+                    .Select(r => r.Recommendation)
+            ];
         }
 
         [Fact]
         public void ARunInsideEveryThresholdSaysSoAndNothingElse()
         {
-            Kinds(new ReplayMetrics(100, 0, 90, 0, 5, 5)).Should().Equal(CaseAgentReplayRecommendation.WithinThresholds);
+            Kinds(new ReplayMetrics(100, 0, 90, 0, 5, 5)).Should()
+                .Equal(CaseAgentReplayRecommendation.WithinThresholds);
         }
 
         [Fact]
@@ -60,13 +64,18 @@ namespace Jube.Test.Service.Query.CaseTriage
         [Fact]
         public void EachRateIsHeldAgainstItsOwnThresholdAndAFigureOnTheThresholdPasses()
         {
-            Kinds(new ReplayMetrics(100, 0, 80, 0, 20, 0)).Should().Equal(CaseAgentReplayRecommendation.WithinThresholds);
-            Kinds(new ReplayMetrics(100, 0, 80, 0, 21, 0)).Should().Contain(CaseAgentReplayRecommendation.OverEscalation);
-            Kinds(new ReplayMetrics(100, 0, 80, 0, 0, 25)).Should().NotContain(CaseAgentReplayRecommendation.Inconclusive);
+            Kinds(new ReplayMetrics(100, 0, 80, 0, 20, 0)).Should()
+                .Equal(CaseAgentReplayRecommendation.WithinThresholds);
+            Kinds(new ReplayMetrics(100, 0, 80, 0, 21, 0)).Should()
+                .Contain(CaseAgentReplayRecommendation.OverEscalation);
+            Kinds(new ReplayMetrics(100, 0, 80, 0, 0, 25)).Should()
+                .NotContain(CaseAgentReplayRecommendation.Inconclusive);
             Kinds(new ReplayMetrics(100, 0, 80, 0, 0, 26)).Should().Contain(CaseAgentReplayRecommendation.Inconclusive);
             Kinds(new ReplayMetrics(100, 0, 79, 0, 0, 0)).Should().Contain(CaseAgentReplayRecommendation.LowAgreement);
-            Kinds(new ReplayMetrics(90, 10, 90, 0, 0, 0)).Should().NotContain(CaseAgentReplayRecommendation.UnusableAnswers);
-            Kinds(new ReplayMetrics(89, 11, 89, 0, 0, 0)).Should().Contain(CaseAgentReplayRecommendation.UnusableAnswers);
+            Kinds(new ReplayMetrics(90, 10, 90, 0, 0, 0)).Should()
+                .NotContain(CaseAgentReplayRecommendation.UnusableAnswers);
+            Kinds(new ReplayMetrics(89, 11, 89, 0, 0, 0)).Should()
+                .Contain(CaseAgentReplayRecommendation.UnusableAnswers);
         }
 
         [Fact]

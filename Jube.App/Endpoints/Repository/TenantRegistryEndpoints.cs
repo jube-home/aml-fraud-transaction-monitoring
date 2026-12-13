@@ -15,6 +15,7 @@ using Jube.App.Code.Authorization;
 using Jube.Data.Helpers.Exceptions;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -134,7 +135,8 @@ namespace Jube.App.Endpoints.Repository
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
-            var filter = httpContext.Request.Query["filter[filters][0][value]"].ToString().ToLower();
+            var filter = httpContext.Request.Query["filter[filters][0][value]"].ToString()
+                .ToLower(CultureInfo.CurrentCulture);
 
             if (log.IsDebugEnabled)
             {

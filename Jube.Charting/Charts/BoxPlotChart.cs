@@ -39,8 +39,7 @@ namespace Jube.Charting.Charts
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var boxes = s.Boxes;
+            var boxes = Spec.Boxes;
             ChartLimits.Categories(boxes.Count);
             ChartLimits.Points(boxes.Sum(b => 5L + (b.Outliers?.Count ?? 0)));
             var extent = new Extent();
@@ -63,9 +62,9 @@ namespace Jube.Charting.Charts
                               TextMetrics.Truncate(b.Label, 120, 12) + " median " +
                               NumberFormat.Value(b.Median))) + ".";
 
-            var canvas = new ChartCanvas(s.Options, id, summary, [], 1, colours);
+            var canvas = new ChartCanvas(Spec.Options, id, summary, [], 1, colours);
             canvas.LimitInteractive(boxes.Count);
-            var layout = CategoryLayout.Vertical(canvas, extent, boxes.Count, s.ValueFormat);
+            var layout = CategoryLayout.Vertical(canvas, extent, boxes.Count, Spec.ValueFormat);
             canvas.Begin();
             layout.DrawAxes(canvas, [.. boxes.Select(b => b.Label)], false);
             var y = layout.Value;

@@ -199,15 +199,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Backtest
         {
             var calls = 0;
 
-            await using (new BacktestHeartbeat(() =>
-                         {
-                             if (++calls == 1)
-                             {
-                                 throw new InvalidOperationException("database unavailable");
-                             }
-
-                             return fx.GetDbContext();
-                         }, instanceId, interval, TestLog.NoOp, new BackgroundJobRegistry()))
+            await using (new BacktestHeartbeat(() => ++calls == 1
+                             ? throw new InvalidOperationException("database unavailable")
+                             : fx.GetDbContext(), instanceId, interval, TestLog.NoOp, new BackgroundJobRegistry()))
             {
                 await Task.Delay(interval * 3);
             }

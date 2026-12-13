@@ -105,7 +105,7 @@ namespace Jube.Service.Query.ModelDrift
                             && approved.AddDays(options.BaselineDays) <= recentFrom)
                         {
                             var scores = await scoresQuery.ExecuteAsync(model.ModelId, source, series, approved,
-                                approved.AddDays(options.BaselineDays), options.MaximumSamples, token)
+                                    approved.AddDays(options.BaselineDays), options.MaximumSamples, token)
                                 .ConfigureAwait(false);
 
                             if (scores.Count >= options.MinimumSamples)
@@ -122,11 +122,11 @@ namespace Jube.Service.Query.ModelDrift
 
                         var reference = slidingAvailable || fixedBaseline == null ? baseline : fixedBaseline;
 
-                        var psi = Stability(reference);
+                        var psi = Stability(reference, current, binary, options.Bins);
                         var status = PopulationStability.Status(psi);
                         double? fixedPsi = fixedBaseline == null
                             ? null
-                            : Stability(fixedBaseline);
+                            : Stability(fixedBaseline, current, binary, options.Bins);
                         short? fixedStatus = fixedPsi == null ? null : PopulationStability.Status(fixedPsi.Value);
 
                         var last = identity == null || binary
@@ -195,15 +195,19 @@ namespace Jube.Service.Query.ModelDrift
                                 notified++;
                             }
                         }
-
-                        double Stability(List<double> against) => binary
-                            ? PopulationStability.ComputeBinary(against, current)
-                            : PopulationStability.Compute(against, current, options.Bins);
                     }
                 }
             }
 
             return new ModelDriftResult(observed, significant, notified);
+        }
+
+        private static double Stability(IReadOnlyList<double> against, IReadOnlyList<double> current, bool binary,
+            int bins)
+        {
+            return binary
+                ? PopulationStability.ComputeBinary(against, current)
+                : PopulationStability.Compute(against, current, bins);
         }
     }
 }

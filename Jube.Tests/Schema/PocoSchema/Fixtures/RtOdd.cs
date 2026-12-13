@@ -23,12 +23,25 @@ namespace Jube.Test.Schema.PocoSchema.Fixtures
     [TableIndex("IX ''odd'' \"idx\"", ["\"c\"\"d\" DESC", "\"e(f)\"", "(lower || 'x')"])]
     public class RtOdd
     {
-        [Column(Name = "A b", Order = 1)] [ColumnType("integer")] [PrimaryKey] [ColumnComment("odd column")] public int AB { get; set; }
+        [Column(Name = "A b", Order = 1)]
+        [ColumnType("integer")]
+        [PrimaryKey]
+        [ColumnComment("odd column")]
+        public int Ab { get; set; }
 
-        [Column(Name = "c\"d", Order = 2)] [ColumnType("text")] [Nullable] public string CD { get; set; }
+        [Column(Name = "c\"d", Order = 2)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Cd { get; set; }
 
-        [Column(Name = "e(f)", Order = 3)] [ColumnType("text")] [Nullable] public string EF { get; set; }
+        [Column(Name = "e(f)", Order = 3)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Ef { get; set; }
 
-        [Column(Name = "lower", Order = 4)] [ColumnType("text")] [Nullable] public string Lower { get; set; }
+        [Column(Name = "lower", Order = 4)]
+        [ColumnType("text")]
+        [Nullable]
+        public string Lower { get; set; }
     }
 }

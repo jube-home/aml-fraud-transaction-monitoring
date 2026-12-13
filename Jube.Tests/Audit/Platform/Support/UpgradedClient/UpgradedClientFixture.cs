@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure.SeedStateDatabase;
@@ -162,7 +161,7 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
                                                         and coalesce(x."Deleted", 0) = 0 and x."Active" = 1 order by 1
                                                       """);
 
-            return rows.ToList();
+            return [.. rows];
         }
     }
 }

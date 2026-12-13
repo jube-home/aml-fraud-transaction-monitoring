@@ -127,7 +127,8 @@ namespace Jube.Test.Service.Invoke
                 seen.Add(kind);
 
                 var token = archive.SelectToken(string.Join(".", declared.JsonPath));
-                Assert.True(token != null, $"{kind} {declared.Key} did not resolve at {string.Join(".", declared.JsonPath)}.");
+                Assert.True(token != null,
+                    $"{kind} {declared.Key} did not resolve at {string.Join(".", declared.JsonPath)}.");
 
                 var row = await KeyRowAsync(entryGuid, declared.ProcessingTypeId, declared.Key);
 
@@ -147,6 +148,8 @@ namespace Jube.Test.Service.Invoke
                     case ArchiveKeyValueColumn.Long:
                         Assert.NotNull(row["KeyValueLong"]);
                         break;
+                    case ArchiveKeyValueColumn.Integer:
+                    case ArchiveKeyValueColumn.Date:
                     default:
                         throw new InvalidOperationException($"Unexpected column for {declared.Key}.");
                 }

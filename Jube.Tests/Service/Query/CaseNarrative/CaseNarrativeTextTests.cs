@@ -24,7 +24,9 @@ namespace Jube.Test.Service.Query.CaseNarrative
         [Fact]
         public void CleanRemovesHeadingsRulesAndBoldAndKeepsTheWords()
         {
-            var cleaned = CaseNarrativeText.Clean("# Case narrative\r\n\r\n---\r\n\r\n**Who.** The account is held by a private customer.\n\n\n\n__When.__ In March.");
+            var cleaned =
+                CaseNarrativeText.Clean(
+                    "# Case narrative\r\n\r\n---\r\n\r\n**Who.** The account is held by a private customer.\n\n\n\n__When.__ In March.");
 
             cleaned.Should().Be("Case narrative\n\nWho. The account is held by a private customer.\n\nWhen. In March.");
         }
@@ -62,7 +64,9 @@ namespace Jube.Test.Service.Query.CaseNarrative
         [Fact]
         public void TheWordIInsideAnotherWordAndAnAnalystWhoReviewedTheCaseAreAccepted()
         {
-            CaseNarrativeText.Problems("In Italy an analyst reviewed the case. The Imperial Bank was the recipient. No files were found for the account.")
+            CaseNarrativeText
+                .Problems(
+                    "In Italy an analyst reviewed the case. The Imperial Bank was the recipient. No files were found for the account.")
                 .Should().BeEmpty();
         }
 
@@ -88,7 +92,8 @@ namespace Jube.Test.Service.Query.CaseNarrative
         [InlineData("The tool returned an error.")]
         public void FirstPersonAndAgentTalkInOtherFormsIsStillRefused(string text)
         {
-            CaseNarrativeText.Problems(text).Should().Contain(p => p.Contains("first person") || p.Contains("greeting"));
+            CaseNarrativeText.Problems(text).Should()
+                .Contain(p => p.Contains("first person") || p.Contains("greeting"));
         }
 
         [Theory]
@@ -118,9 +123,9 @@ namespace Jube.Test.Service.Query.CaseNarrative
         {
             CaseNarrativeText.AllowedWords(0.2).Should().Be(420);
 
-            CaseNarrativeText.Problems(Words(CaseNarrativeText.TargetWords + 1), 0.2).Should().BeEmpty();
-            CaseNarrativeText.Problems(Words(420), 0.2).Should().BeEmpty();
-            CaseNarrativeText.Problems(Words(421), 0.2).Should().ContainSingle()
+            CaseNarrativeText.Problems(Words(CaseNarrativeText.TargetWords + 1)).Should().BeEmpty();
+            CaseNarrativeText.Problems(Words(420)).Should().BeEmpty();
+            CaseNarrativeText.Problems(Words(421)).Should().ContainSingle()
                 .Which.Should().Be("it ran to 421 words where under 350 were asked for");
         }
 
@@ -160,7 +165,8 @@ namespace Jube.Test.Service.Query.CaseNarrative
         {
             var prompt = CaseNarrativePrompt.Retry(["it used bullet points or numbered lists"]);
 
-            prompt.Should().StartWith(CaseNarrativePrompt.Narrative).And.Contain("rejected because it used bullet points");
+            prompt.Should().StartWith(CaseNarrativePrompt.Narrative).And
+                .Contain("rejected because it used bullet points");
         }
     }
 }

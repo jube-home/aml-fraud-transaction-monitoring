@@ -58,7 +58,8 @@ namespace Jube.Test.Reporting.Check
         {
             await using var connection = new NpgsqlConnection(connectionString);
             await connection.OpenAsync();
-            await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 10 };
+            await using var command = new NpgsqlCommand(sql, connection);
+            command.CommandTimeout = 10;
 
             try
             {
@@ -103,20 +104,15 @@ namespace Jube.Test.Reporting.Check
         [Fact]
         public async Task EveryGoodStatementPassesTheCheckerAndTheDatabaseAcceptsItAsync()
         {
-            var problems = new List<string>();
-
-            foreach (var allowed in Modes())
-            {
-                foreach (var sql in SqlCheckCorpus.Good)
-                {
-                    var findings = SqlPreflight.Check(sql, snapshot, allowed);
-
-                    if (findings.Count > 0)
-                    {
-                        problems.Add($"[over-strict, allowed={allowed != null}] {sql} => {string.Join("; ", findings.Select(f => f.Code + ":" + f.English))}");
-                    }
-                }
-            }
+            List<string> problems =
+            [
+                .. Modes()
+                    .SelectMany(allowed => SqlCheckCorpus.Good.Select(sql => (allowed, sql,
+                        findings: SqlPreflight.Check(sql, snapshot, allowed))))
+                    .Where(w => w.findings.Count > 0)
+                    .Select(w =>
+                        $"[over-strict, allowed={w.allowed != null}] {w.sql} => {string.Join("; ", w.findings.Select(f => f.Code + ":" + f.English))}")
+            ];
 
             foreach (var sql in SqlCheckCorpus.Good)
             {
@@ -148,7 +144,8 @@ namespace Jube.Test.Reporting.Check
                     }
                     else if (findings.All(f => !Matches(f.Code, code)))
                     {
-                        gaps.Add($"[wrong code, allowed={allowed != null}, expected {code}] {sql} => {string.Join("; ", findings.Select(f => f.Code))}");
+                        gaps.Add(
+                            $"[wrong code, allowed={allowed != null}, expected {code}] {sql} => {string.Join("; ", findings.Select(f => f.Code))}");
                     }
                 }
             }

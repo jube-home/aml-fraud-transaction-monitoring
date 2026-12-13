@@ -37,22 +37,26 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
         }
 
-        private async Task<List<(string Status, string Checklist, int ChecklistPriority, Data.Poco.CaseWorkflowChecklistItem Item)>>
+        private async Task<List<(string Status, string Checklist, int ChecklistPriority,
+                Data.Poco.CaseWorkflowChecklistItem Item)>>
             SeededAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
             var rows = await (from w in dbContext.CaseWorkflow
                 join s in dbContext.CaseWorkflowStatus on w.Id equals s.CaseWorkflowId
-                join c in dbContext.GetTable<Data.Poco.CaseWorkflowChecklist>() on s.Guid equals c.CaseWorkflowStatusGuid
-                join i in dbContext.GetTable<Data.Poco.CaseWorkflowChecklistItem>() on c.Guid equals i.CaseWorkflowChecklistGuid
+                join c in dbContext.GetTable<Data.Poco.CaseWorkflowChecklist>() on s.Guid equals c
+                    .CaseWorkflowStatusGuid
+                join i in dbContext.GetTable<Data.Poco.CaseWorkflowChecklistItem>() on c.Guid equals i
+                    .CaseWorkflowChecklistGuid
                 where w.Name == WorkflowName && c.CreatedUser == "Administrator" && i.CreatedUser == "Administrator"
                 select new { Status = s.Name, Checklist = c.Name, c.Priority, Item = i }).ToListAsync();
 
-            return rows.Select(r => (r.Status, r.Checklist, r.Priority.GetValueOrDefault(), r.Item)).ToList();
+            return [.. rows.Select(r => (r.Status, r.Checklist, r.Priority.GetValueOrDefault(), r.Item))];
         }
 
         [Fact]

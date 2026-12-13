@@ -82,6 +82,7 @@ namespace Jube.Test.Engine.Helpers
 
                 if (parksInsideTheRun)
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     await PlatformHoldGate.WaitWithinRunAsync("ZzTestDrainInvoke", stopping.Token);
                 }
 

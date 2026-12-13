@@ -18,6 +18,7 @@ namespace Jube.Migrations.Branches.VueVapor
     using FluentMigrator;
     using Helpers;
     using Helpers.ExtractionSources;
+    using Helpers.TokenNames;
 
     [Migration(2026120212000000)]
     public class DatabaseMigration(DynamicEnvironment dynamicEnvironment) : AnnouncedMigration
@@ -31,6 +32,7 @@ namespace Jube.Migrations.Branches.VueVapor
             AddForeignKeys();
             AddPermissions();
             CarryExistingData();
+            StoreNamesAsTokens();
         }
 
         public override void Down()
@@ -174,6 +176,14 @@ namespace Jube.Migrations.Branches.VueVapor
             PlatformData.WorkOutBusyWorkerThreads(this);
             CaseWorkflowXPathSourceData.NameTheSourceOfExistingExtractions(this);
             DefaultTemplateData.Fill(this);
+        }
+
+        private void StoreNamesAsTokens()
+        {
+            Stage(
+                "storing the names of fields and rules as the tokens rule code uses, and the seeded gateway rule as a token.");
+
+            StoredTokenNameData.EscapeStoredNames(this);
         }
     }
 }

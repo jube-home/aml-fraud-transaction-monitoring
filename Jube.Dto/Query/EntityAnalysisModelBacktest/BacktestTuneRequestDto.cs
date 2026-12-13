@@ -35,6 +35,6 @@ namespace Jube.Dto.Query.EntityAnalysisModelBacktest
 
         [Description("The candidate values, each a plain number written with a full stop for the decimal point; at most 12.")]
         [Key(2)]
-        public List<string> Candidates { get; set; } = [];
+        public List<string?>? Candidates { get; set; } = [];
     }
 }

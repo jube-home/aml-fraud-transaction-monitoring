@@ -84,7 +84,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation
             {
                 if (!registries.TryGetValue(r.Key, out var row) || row.Guid != r.Guid || row.Name != r.Name ||
                     row.Description != r.Description || row.Columns != r.Columns || row.ColumnWidth != r.ColumnWidth ||
-                    row.RowHeight != r.RowHeight || row.ContextKindId != r.ContextKindId || row.SortOrder != r.SortOrder ||
+                    row.RowHeight != r.RowHeight || row.ContextKindId != r.ContextKindId ||
+                    row.SortOrder != r.SortOrder ||
                     row.CreatedUser != "Administrator" || row.Deleted != 0)
                 {
                     offenders.Add("registry " + r.Key);
@@ -104,7 +105,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation
                 foreach (var d in r.Datasources)
                 {
                     if (!datasources.TryGetValue(d.Key, out var dr) || dr.Guid != d.Guid || dr.Name != d.Name ||
-                        dr.Description != d.Description || !string.Equals(dr.Command, d.Command, StringComparison.Ordinal) ||
+                        dr.Description != d.Description ||
+                        !string.Equals(dr.Command, d.Command, StringComparison.Ordinal) ||
                         dr.Priority != d.Priority || dr.IncludeGrid != d.IncludeGrid || dr.ColumnSpan != d.ColumnSpan ||
                         dr.RowSpan != d.RowSpan || dr.ColumnStart != d.ColumnStart || dr.RowStart != d.RowStart ||
                         dr.DisplayKindId != d.DisplayKindId ||
@@ -143,7 +145,8 @@ namespace Jube.Test.DefaultTemplates.Visualisation
             await using (var connection = new NpgsqlConnection(fx.ConnectionString))
             {
                 await connection.OpenAsync();
-                await using var command = new NpgsqlCommand(text, connection) { CommandTimeout = 600 };
+                await using var command = new NpgsqlCommand(text, connection);
+                command.CommandTimeout = 600;
                 await command.ExecuteNonQueryAsync();
             }
 

@@ -408,7 +408,7 @@ namespace Jube.Test.AskJooby
 
         private static ChatResponse ResponseWithCall(string toolName, params (string Name, string Value)[] arguments)
         {
-            var args = arguments.ToDictionary(a => a.Name, a => (object?)a.Value);
+            var args = arguments.ToDictionary<(string Name, string Value), string, object?>(a => a.Name, a => a.Value);
 
             return new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call-1", toolName, args)]));

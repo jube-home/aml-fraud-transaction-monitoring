@@ -16,21 +16,28 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class SanctionsRoutingRules
+    public static partial class SanctionsRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("entity-analysis-model-sanction-author", new Regex(
-                @"\b(add|create|set up)\s+(a\s+|an\s+|the\s+)?sanctions?\s+checks?\b",
-                Options)),
-            new("sanctions-entry-source", new Regex(
-                @"\bsanctions? (lists?|sources?|entries)\b.*\b(screen|how many|count|entries|do we)\b|\bwhich sanctions lists\b|\bhow many entries\b",
-                Options)),
-            new("case-analyst", new Regex(
-                @"\bscreen\s+(the\s+)?(name|customer|account holder|[a-z]+\s+[a-z]+)\b.*\bsanctions?\b|\b(false|true) match\b|\bsanctions? hits?\b|\bexempt (him|her|them)\b",
-                Options))
+            new("entity-analysis-model-sanction-author", EntityAnalysisModelSanctionAuthor()),
+            new("sanctions-entry-source", SanctionsEntrySource()),
+            new("case-analyst", CaseAnalyst())
         ];
+
+        [GeneratedRegex(
+            @"\b(add|create|set up)\s+(a\s+|an\s+|the\s+)?sanctions?\s+checks?\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex EntityAnalysisModelSanctionAuthor();
+
+        [GeneratedRegex(
+            @"\bsanctions? (lists?|sources?|entries)\b.*\b(screen|how many|count|entries|do we)\b|\bwhich sanctions lists\b|\bhow many entries\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex SanctionsEntrySource();
+
+        [GeneratedRegex(
+            @"\bscreen\s+(the\s+)?(name|customer|account holder|[a-z]+\s+[a-z]+)\b.*\bsanctions?\b|\b(false|true) match\b|\bsanctions? hits?\b|\bexempt (him|her|them)\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex CaseAnalyst();
     }
 }

@@ -90,17 +90,15 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
                 offenders.Add("registry grant " + r.Name);
             }
 
-            foreach (var p in r.Parameters)
-            {
-                var pr = s.Parameters.SingleOrDefault(x => x.VisualisationRegistryId == row.Id && x.Name == p.Name);
-
-                if (pr is null || pr.DataTypeId != p.DataTypeId || pr.DefaultValue != p.DefaultValue ||
-                    pr.Required != p.Required ||
-                    pr.Description != p.Description || pr.Version != 1 || pr.Active != 1 || pr.Locked != 0)
-                {
-                    offenders.Add("parameter " + r.Name + " / " + p.Name);
-                }
-            }
+            offenders.AddRange(r.Parameters
+                .Select(p => (Parameter: p,
+                    Row: s.Parameters.SingleOrDefault(x => x.VisualisationRegistryId == row.Id && x.Name == p.Name)))
+                .Where(w => w.Row is null || w.Row.DataTypeId != w.Parameter.DataTypeId ||
+                            w.Row.DefaultValue != w.Parameter.DefaultValue ||
+                            w.Row.Required != w.Parameter.Required ||
+                            w.Row.Description != w.Parameter.Description || w.Row.Version != 1 ||
+                            w.Row.Active != 1 || w.Row.Locked != 0)
+                .Select(w => "parameter " + r.Name + " / " + w.Parameter.Name));
 
             foreach (var d in r.Datasources)
             {
@@ -112,6 +110,7 @@ public sealed class SeededVisualisationDatabaseTests(DatabaseFixture fx) : IAsyn
                     continue;
                 }
 
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (!string.Equals(dr.Command, d.Command, StringComparison.Ordinal) || dr.Priority != d.Priority ||
                     dr.IncludeGrid != d.IncludeGrid || dr.ColumnSpan != d.ColumnSpan || dr.RowSpan != d.RowSpan ||
                     dr.DisplayKindId != d.DisplayKindId ||

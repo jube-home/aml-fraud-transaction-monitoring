@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -34,13 +33,10 @@ namespace Jube.CaseRisk.Journal
 
             if (times.Length > 0)
             {
-                foreach (var hours in WindowHours)
-                {
-                    bursts.Add(Slide(times, hours));
-                }
+                bursts.AddRange(WindowHours.Select(hours => Slide(times, hours)));
             }
 
-            return new VelocityReport(grid.Select(row => (IReadOnlyList<int>)row.ToList()).ToList(), bursts);
+            return new VelocityReport([.. grid.Select(IReadOnlyList<int> (row) => [.. row])], bursts);
         }
 
         private static Burst Slide(DateTime[] times, double hours)
@@ -66,11 +62,13 @@ namespace Jube.CaseRisk.Journal
 
             for (var index = 0; index < counts.Length; index++)
             {
-                if (counts[index] > maximum)
+                if (counts[index] <= maximum)
                 {
-                    maximum = counts[index];
-                    at = times[index];
+                    continue;
                 }
+
+                maximum = counts[index];
+                at = times[index];
             }
 
             var median = RobustStatistics.Quantile(RobustStatistics.Sorted(counts.Select(count => (double)count)), 0.5);

@@ -26,7 +26,8 @@ namespace Jube.BackgroundJobs
             return (exception as DbException)?.SqlState;
         }
 
-        public static BackgroundJobErrorCategory Classify(Exception? exception, Func<Exception, string?>? sqlStateReader = null)
+        public static BackgroundJobErrorCategory Classify(Exception? exception,
+            Func<Exception, string?>? sqlStateReader = null)
         {
             try
             {
@@ -37,13 +38,8 @@ namespace Jube.BackgroundJobs
 
                 var chain = Flatten(exception);
 
-                foreach (var e in chain)
+                foreach (var e in chain.Where(IsDatabase))
                 {
-                    if (!IsDatabase(e))
-                    {
-                        continue;
-                    }
-
                     var state = ReadSqlState(e, sqlStateReader);
 
                     if (state != null)
@@ -66,12 +62,9 @@ namespace Jube.BackgroundJobs
                         return BackgroundJobErrorCategory.DatabaseTimeout;
                     }
 
-                    if (chain.Any(c => c is SocketException or IOException))
-                    {
-                        return BackgroundJobErrorCategory.DatabaseUnavailable;
-                    }
-
-                    return BackgroundJobErrorCategory.DatabaseError;
+                    return chain.Any(c => c is SocketException or IOException)
+                        ? BackgroundJobErrorCategory.DatabaseUnavailable
+                        : BackgroundJobErrorCategory.DatabaseError;
                 }
 
                 if (chain.Any(e => e is TimeoutException))
@@ -147,23 +140,32 @@ namespace Jube.BackgroundJobs
 
         private static void Add(Exception exception, List<Exception> list, int depth)
         {
-            if (depth > 10 || list.Count > 50)
+            while (true)
             {
-                return;
-            }
-
-            list.Add(exception);
-
-            if (exception is AggregateException aggregate)
-            {
-                foreach (var inner in aggregate.InnerExceptions)
+                if (depth > 10 || list.Count > 50)
                 {
-                    Add(inner, list, depth + 1);
+                    return;
                 }
-            }
-            else if (exception.InnerException != null)
-            {
-                Add(exception.InnerException, list, depth + 1);
+
+                list.Add(exception);
+
+                if (exception is AggregateException aggregate)
+                {
+                    foreach (var inner in aggregate.InnerExceptions)
+                    {
+                        Add(inner, list, depth + 1);
+                    }
+
+                    return;
+                }
+
+                if (exception.InnerException == null)
+                {
+                    return;
+                }
+
+                exception = exception.InnerException;
+                depth++;
             }
         }
     }

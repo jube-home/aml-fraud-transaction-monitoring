@@ -20,7 +20,7 @@ using Jube.Service.Process.Models;
 
 namespace Jube.Service.Process
 {
-    public static class ProcessTaskPolicies
+    public static partial class ProcessTaskPolicies
     {
         public const string DifferentPersonProperty = "jube.differentPerson";
         public const string DueProperty = "jube.due";
@@ -31,9 +31,14 @@ namespace Jube.Service.Process
         public const int MaximumOutcomes = 12;
         public const int MaximumLabelCharacters = 100;
 
-        private static readonly Regex tags = new("<[^>]*>", RegexOptions.Compiled);
-        private static readonly Regex whitespace = new("\\s+", RegexOptions.Compiled);
-        private static readonly Regex outcomeKey = new("^[a-z][a-z0-9-]{0,31}$", RegexOptions.Compiled);
+        [GeneratedRegex("<[^>]*>")]
+        private static partial Regex Tags();
+
+        [GeneratedRegex("\\s+")]
+        private static partial Regex Whitespace();
+
+        [GeneratedRegex("^[a-z][a-z0-9-]{0,31}$")]
+        private static partial Regex OutcomeKey();
 
         private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, TaskPolicy>> cache = new();
 
@@ -76,29 +81,32 @@ namespace Jube.Service.Process
                         var name = (string?)property.Attribute("name");
                         var value = (string?)property.Attribute("value");
 
-                        if (name == DifferentPersonProperty)
+                        switch (name)
                         {
-                            differentPerson = string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
-                        }
-                        else if (name == OutcomesProperty)
-                        {
-                            outcomes = value;
-                        }
-                        else if (name == ProcessFormVariables.Property)
-                        {
-                            formVariables = value;
-                        }
-                        else if (name == OutcomeNeedsReasonProperty)
-                        {
-                            needReason = value;
-                        }
-                        else if (name == DueProperty && value is not null)
-                        {
-                            due = Duration(value);
-                        }
-                        else if (name == DueBusinessProperty && value is not null)
-                        {
-                            dueBusiness = Duration(value);
+                            case DifferentPersonProperty:
+                                differentPerson = string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+
+                                break;
+                            case OutcomesProperty:
+                                outcomes = value;
+
+                                break;
+                            case ProcessFormVariables.Property:
+                                formVariables = value;
+
+                                break;
+                            case OutcomeNeedsReasonProperty:
+                                needReason = value;
+
+                                break;
+                            case DueProperty when value is not null:
+                                due = Duration(value);
+
+                                break;
+                            case DueBusinessProperty when value is not null:
+                                dueBusiness = Duration(value);
+
+                                break;
                         }
                     }
 
@@ -107,10 +115,12 @@ namespace Jube.Service.Process
 
                     var mappings = ProcessFormVariables.Parse(formVariables);
 
-                    if (differentPerson || due is not null || dueBusiness is not null || documentation is not null || declared.Count > 0
+                    if (differentPerson || due is not null || dueBusiness is not null || documentation is not null ||
+                        declared.Count > 0
                         || mappings.Count > 0)
                     {
-                        policies[key] = new TaskPolicy(differentPerson, due, documentation, declared, mappings, dueBusiness);
+                        policies[key] = new TaskPolicy(differentPerson, due, documentation, declared, mappings,
+                            dueBusiness);
                     }
                 }
             }
@@ -143,7 +153,7 @@ namespace Jube.Service.Process
                 return null;
             }
 
-            var text = WebUtility.HtmlDecode(whitespace.Replace(tags.Replace(element.Value, " "), " ")).Trim();
+            var text = WebUtility.HtmlDecode(Whitespace().Replace(Tags().Replace(element.Value, " "), " ")).Trim();
 
             if (text.Length == 0)
             {
@@ -168,7 +178,8 @@ namespace Jube.Service.Process
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .ToHashSet(StringComparer.Ordinal);
 
-            foreach (var part in declared.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var part in declared.Split('|',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var colon = part.IndexOf(':');
 
@@ -180,7 +191,7 @@ namespace Jube.Service.Process
                 var key = part[..colon].Trim();
                 var label = part[(colon + 1)..].Trim();
 
-                if (!outcomeKey.IsMatch(key) || label.Length == 0 || result.Any(r => r.Key == key))
+                if (!OutcomeKey().IsMatch(key) || label.Length == 0 || result.Any(r => r.Key == key))
                 {
                     continue;
                 }

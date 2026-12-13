@@ -26,7 +26,7 @@ namespace Jube.Service.Charts
     {
         public const int MaximumOutliers = 200;
 
-        public static string Render(StatisticsChartRequest request, IStringLocalizer? strings = null)
+        public static string Render(StatisticsChartRequest? request, IStringLocalizer? strings = null)
         {
             var statistics = request?.Statistics;
 
@@ -54,7 +54,8 @@ namespace Jube.Service.Charts
             {
                 return Chart.BoxPlot().ExternalStyles()
                     .Title(title)
-                    .Subtitle(Text(strings, StatisticsChartResources.BoxPlotSubtitle, "Quartiles, whiskers and outliers"))
+                    .Subtitle(Text(strings, StatisticsChartResources.BoxPlotSubtitle,
+                        "Quartiles, whiskers and outliers"))
                     .YAxisTitle(Text(strings, StatisticsChartResources.ValueAxis, "Value") + unit)
                     .Size(320, 320)
                     .Legend(LegendPosition.None)

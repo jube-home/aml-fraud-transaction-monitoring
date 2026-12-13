@@ -51,12 +51,15 @@ namespace Jube.Graph.Motifs
                     }
 
                     var slice = deposits.Skip(i).Take(count).ToArray();
-                    var members = new List<PatternMember> { new(node, "Account") };
-                    members.AddRange(slice.Select(e => e.From).Distinct().OrderBy(d => d)
-                        .Select(d => new PatternMember(d, "Depositor")));
+                    List<PatternMember> members =
+                    [
+                        new(node, "Account"),
+                        .. slice.Select(e => e.From).Distinct().OrderBy(d => d)
+                            .Select(d => new PatternMember(d, "Depositor"))
+                    ];
 
                     result.Add(new PatternInstance(PatternKind.StructuringWindow, node, members, TimeWindow.Of(slice),
-                        count, new SortedDictionary<string, double>
+                        count, new SortedDictionary<string, double>(StringComparer.Ordinal)
                         {
                             ["Threshold"] = p.Threshold,
                             ["Delta"] = p.Delta,

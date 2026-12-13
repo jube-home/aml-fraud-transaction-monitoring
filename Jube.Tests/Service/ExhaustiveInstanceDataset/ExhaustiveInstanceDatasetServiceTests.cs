@@ -54,8 +54,8 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
     [Collection("Database")]
     public sealed class ExhaustiveInstanceDatasetServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private static readonly string connectionString =
@@ -66,7 +66,6 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
 
         private readonly List<int> createdDatasetIds = [];
         private readonly List<int> createdInstanceIds = [];
-        private readonly List<int> createdModelIds = [];
 
         public Task InitializeAsync()
         {
@@ -159,7 +158,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                              "\",\"operator\":\"equal\",\"value\":\"" + value + "\"}]}";
         }
 
-        private async Task<int> ParentModelAsync(DbContext db, string user)
+        private static async Task<int> ParentModelAsync(DbContext db, string user)
         {
             var saved = await new EntityAnalysisModelRepository(db, user).InsertAsync(new Data.Poco.EntityAnalysisModel
             {
@@ -169,7 +168,6 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 Locked = 0,
                 Deleted = 0
             });
-            createdModelIds.Add(saved.Id);
 
             return saved.Id;
         }
@@ -280,7 +278,9 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 .StoredAsync(service);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
+            // ReSharper disable once MethodSupportsCancellation
             (await db.ExhaustiveInstanceCsv.CountAsync()).Should().Be(datasetsBefore);
+            // ReSharper disable once MethodSupportsCancellation
             (await db.ExhaustiveInstanceCsvRow.CountAsync()).Should().Be(rowsBefore);
         }
 
@@ -293,13 +293,13 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 DatasetLimits.Default with { MaxRows = 5, MaxColumns = 3, MaxBytes = 400 });
 
             (await FluentActions.Awaiting(() => service.UploadCsvAsync(Name("R"), "a.csv", "text/csv",
-                    Csv("A,B\n1,2\n3,4\n5,6\n7,8\n9,10\n11,12\n"))
-                        .StoredAsync(service)).Should().ThrowAsync<DatasetUploadNotStoredException>())
+                        Csv("A,B\n1,2\n3,4\n5,6\n7,8\n9,10\n11,12\n"))
+                    .StoredAsync(service)).Should().ThrowAsync<DatasetUploadNotStoredException>())
                 .Which.Upload.Errors[0].Code.Should().Be("TooManyRows");
 
             (await FluentActions.Awaiting(() => service.UploadCsvAsync(Name("C"), "a.csv", "text/csv",
-                    Csv("A,B,C,D\n1,2,3,4\n"))
-                        .StoredAsync(service)).Should().ThrowAsync<DatasetUploadNotStoredException>())
+                        Csv("A,B,C,D\n1,2,3,4\n"))
+                    .StoredAsync(service)).Should().ThrowAsync<DatasetUploadNotStoredException>())
                 .Which.Upload.Errors[0].Code.Should().Be("TooManyColumns");
 
             await FluentActions.Awaiting(() => service.UploadCsvAsync(Name("B"), "a.csv", "text/csv",
@@ -482,7 +482,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
                 .ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.UploadCsvAsync(Name("No"), "a.csv", "text/csv", Csv(SmallCsv()))
-                .StoredAsync(service))
+                    .StoredAsync(service))
                 .Should().ThrowAsync<ForbiddenException>();
 
             await FluentActions.Awaiting(() => service.ConfirmAsync(DatasetKind.Csv, ValidMapping(uploaded))).Should()
@@ -860,6 +860,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var data = await db.GetTable<ExhaustiveSearchInstanceData>()
                 .Where(w => w.ExhaustiveSearchInstanceId == saved.Id).ToListAsync();
             data.Should().NotBeEmpty();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             data.Count(d => d.Dependent == 1).Should().Be(data.Count(d => d.Dependent == 0));
             data.Should().OnlyContain(d => d.Independent.Length == 4);
 
@@ -989,6 +990,7 @@ namespace Jube.Test.Service.ExhaustiveInstanceDataset
             var data = await db.GetTable<ExhaustiveSearchInstanceData>()
                 .Where(w => w.ExhaustiveSearchInstanceId == saved.Id).ToListAsync();
             data.Should().NotBeEmpty();
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             data.Count(d => d.Dependent == 1).Should().Be(data.Count(d => d.Dependent == 0));
 
             var trials = await db.GetTable<ExhaustiveSearchInstanceTrialInstance>()

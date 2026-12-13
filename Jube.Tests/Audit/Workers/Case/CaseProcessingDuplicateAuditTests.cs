@@ -144,8 +144,10 @@ namespace Jube.Test.Audit.Workers.Case
             var sameValue = await WorkersCaseRun.CasesAsync(fx, "ZzTestWp3C1");
             sameValue.Should().HaveCount(3);
             sameValue.Select(r => r.CaseKey).Should().BeEquivalentTo("AccountId", "CustomerId", "AccountId");
-            sameValue.Select(r => r.CaseWorkflowGuid).Should().BeEquivalentTo(new[] { workflow.Guid, workflow.Guid,
-                otherWorkflow.Guid });
+            sameValue.Select(r => r.CaseWorkflowGuid).Should().BeEquivalentTo([
+                workflow.Guid, workflow.Guid,
+                otherWorkflow.Guid
+            ]);
             (await WorkersCaseRun.CasesAsync(fx, "ZzTestWp3C2")).Should().ContainSingle();
         }
     }

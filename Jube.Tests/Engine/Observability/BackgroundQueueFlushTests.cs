@@ -68,7 +68,8 @@ namespace Jube.Test.Engine.Observability
 
             await using var dbContext = fx.GetDbContext();
 
-            var rows = await BackgroundQueueFlush.FlushAsync(dbContext, Instance, DateTime.UtcNow, TestLog.NoOp, null, registry, 0,
+            var rows = await BackgroundQueueFlush.FlushAsync(dbContext, Instance, DateTime.UtcNow, TestLog.NoOp, null,
+                registry, 0,
                 CancellationToken.None);
 
             rows.Should().BeGreaterThanOrEqualTo(5, "two registered queues and the three outbox rows");
@@ -124,7 +125,8 @@ namespace Jube.Test.Engine.Observability
         public async Task TheOutboxBacklogIsCountedPerStatusWithTheAgeOfTheOldestRowAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var tenant = (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1"))
+            var tenant =
+                (await dbContext.QueryToListAsync<int>("SELECT \"Id\" FROM \"TenantRegistry\" ORDER BY \"Id\" LIMIT 1"))
                 .Single();
             var now = DateTime.UtcNow;
 
@@ -150,7 +152,8 @@ namespace Jube.Test.Engine.Observability
                 CancellationToken.None)).ToDictionary(s => s.Name, s => s.Sample);
 
             samples[BackgroundQueueFlush.OutboxPending].Depth.Should().BeGreaterThanOrEqualTo(2);
-            samples[BackgroundQueueFlush.OutboxPending].OldestMilliseconds.Should().BeGreaterThanOrEqualTo(20 * 60 * 1000);
+            samples[BackgroundQueueFlush.OutboxPending].OldestMilliseconds.Should()
+                .BeGreaterThanOrEqualTo(20 * 60 * 1000);
             samples[BackgroundQueueFlush.OutboxDead].Depth.Should().BeGreaterThanOrEqualTo(1);
             samples[BackgroundQueueFlush.OutboxDead].OldestMilliseconds.Should().BeGreaterThanOrEqualTo(90 * 60 * 1000);
             samples[BackgroundQueueFlush.OutboxProcessing].Depth.Should().BeGreaterThanOrEqualTo(0);
@@ -173,7 +176,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void ADeadOutboxRowAlwaysWarnsAndTheThresholdWarnsOnlyWhenSetAndReached()
         {
-            var log = new TestLog(true);
+            var log = new TestLog();
             var deep = "ZzTestDeep" + Guid.NewGuid().ToString("N");
             var off = "ZzTestOff" + Guid.NewGuid().ToString("N");
 
@@ -195,7 +198,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void ADroppingQueueWarnsAndAnAmqpQueueWithNoConsumerWarns()
         {
-            var log = new TestLog(true);
+            var log = new TestLog();
             var dropping = "ZzTestDropping" + Guid.NewGuid().ToString("N");
 
             BackgroundQueueFlush.Warn(log, "node", dropping, new BackgroundQueueSample(1, Dropped: 4), 0);
@@ -226,7 +229,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void AClosedAmqpConnectionIsAThrottledWarnAndNoRowsNeverAnException()
         {
-            var log = new TestLog(true);
+            var log = new TestLog();
             var connection = BackgroundQueueFlushConnectionStub.Create(false);
 
             var rows = BackgroundQueueFlush.SampleAmqp(connection, log);
@@ -238,7 +241,7 @@ namespace Jube.Test.Engine.Observability
         [Fact]
         public void AnAmqpConnectionThatCannotOpenAChannelIsContainedForEveryQueue()
         {
-            var log = new TestLog(true);
+            var log = new TestLog();
             var connection = BackgroundQueueFlushConnectionStub.Create(true);
 
             var act = () => BackgroundQueueFlush.SampleAmqp(connection, log);
@@ -274,9 +277,14 @@ namespace Jube.Test.Engine.Observability
             var queue = "ZzTestStarterQueue" + Guid.NewGuid().ToString("N");
             var cancellation = new CancellationTokenProvider();
             var log = new TestLog(false);
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = log;
-            context.Services.TaskCoordinator = new TaskCoordinator(cancellation, log);
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
+            {
+                Services =
+                {
+                    Log = log,
+                    TaskCoordinator = new TaskCoordinator(cancellation, log)
+                }
+            };
             context.Services.BackgroundJobs.Queues.Register(queue, () => new BackgroundQueueSample(3));
             context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
             {
@@ -323,15 +331,20 @@ namespace Jube.Test.Engine.Observability
                     { Instance = Instance, Queue = queue, CreatedDate = created });
             }
 
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = new TestLog(false);
-            context.Services.TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider());
-            context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
             {
-                ["ConnectionString"] = fx.ConnectionString,
-                ["InfrastructureHealthMetricsPurgeIntervalType"] = "d",
-                ["InfrastructureHealthMetricsPurgeIntervalValue"] = "300"
-            });
+                Services =
+                {
+                    Log = new TestLog(false),
+                    TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider()),
+                    DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+                    {
+                        ["ConnectionString"] = fx.ConnectionString,
+                        ["InfrastructureHealthMetricsPurgeIntervalType"] = "d",
+                        ["InfrastructureHealthMetricsPurgeIntervalValue"] = "300"
+                    })
+                }
+            };
 
             var starter = new InfrastructureHealthMetricsPurgeStarter(context);
             var purge = typeof(InfrastructureHealthMetricsPurgeStarter)

@@ -31,12 +31,12 @@ namespace Jube.Dto.Repository.ProcessDefinition
         [Description("A name for the definition: letters, digits, spaces, dots, underscores and hyphens, up to 100 " +
                      "characters. Used only when the process or decision id is new to the catalogue.")]
         [Key(1)]
-        public string Name { get; set; } = string.Empty;
+        public string? Name { get; set; } = string.Empty;
 
         [Description("The BPMN or DMN document as text. It is checked by the deployment guard before anything is " +
                      "stored.")]
         [Key(2)]
-        public string Content { get; set; } = string.Empty;
+        public string? Content { get; set; } = string.Empty;
 
         [Description("What the process is for: 1 case, 2 approval, 3 Ask Jooby, 4 transaction. Required for a new BPMN " +
                      "process. For an existing one it must be absent or equal to the stored type, or sets the type of " +

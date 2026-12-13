@@ -28,8 +28,12 @@ using log4net;
 namespace Jube.Service.Process
 {
     public sealed class ProcessOutboxDrainer(
-        DbContext dbContext, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog log,
-        ProcessChangeAnnouncer? announcer = null, ActivationRuleProcessLimits? activationRuleLimits = null)
+        DbContext dbContext,
+        IProcessEngine engine,
+        IProcessTenantMapper tenantMapper,
+        ILog log,
+        ProcessChangeAnnouncer? announcer = null,
+        ActivationRuleProcessLimits? activationRuleLimits = null)
     {
         public const int MaximumAttempts = 8;
         public static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
@@ -40,7 +44,9 @@ namespace Jube.Service.Process
 
         private static readonly ConcurrentDictionary<string, DateTime> deferralWarned = new();
 
-        private readonly ActivationRuleProcessLimits ruleLimits = activationRuleLimits ?? new ActivationRuleProcessLimits();
+        private readonly ActivationRuleProcessLimits ruleLimits =
+            activationRuleLimits ?? new ActivationRuleProcessLimits();
+
         private readonly ProcessOutboxRepository outbox = new(dbContext);
 
         public static TimeSpan BackOff(int attempts)
@@ -143,7 +149,8 @@ namespace Jube.Service.Process
             }
             catch (Exception ex)
             {
-                log.Error($"ProcessOutbox: the variables of event {row.Id} could not be read for its definition key.", ex);
+                log.Error($"ProcessOutbox: the variables of event {row.Id} could not be read for its definition key.",
+                    ex);
             }
 
             var now = DateTime.UtcNow;
@@ -200,7 +207,8 @@ namespace Jube.Service.Process
             ProcessOutbox row, CancellationToken token)
         {
             var hooks = await new ProcessHookRepository(dbContext, row.TenantRegistryId, "process-outbox")
-                .GetByEventKindIdScopeIdOrderByIdEnabledOnlyAsync(row.EventKindId, row.ScopeId, token).ConfigureAwait(false);
+                .GetByEventKindIdScopeIdOrderByIdEnabledOnlyAsync(row.EventKindId, row.ScopeId, token)
+                .ConfigureAwait(false);
 
             var kind = (ProcessEventKind)row.EventKindId;
             var available = ProcessEventVariables.Deserialise(row.VariablesJson);
@@ -212,7 +220,8 @@ namespace Jube.Service.Process
 
             foreach (var hook in hooks)
             {
-                if (hook.BindingId is not null && !await BindingMatchesAsync(hook, available, token).ConfigureAwait(false))
+                if (hook.BindingId is not null &&
+                    !await BindingMatchesAsync(hook, available, token).ConfigureAwait(false))
                 {
                     continue;
                 }
@@ -231,7 +240,7 @@ namespace Jube.Service.Process
                 if (hook.ModeId == (short)ProcessHookMode.Correlate)
                 {
                     var delivered = await engine.CorrelateMessageAsync(engineTenant, hook.MessageName ?? string.Empty,
-                        row.BusinessKey, ProcessEventVariables.ToProcessVariables(variables), token)
+                            row.BusinessKey, ProcessEventVariables.ToProcessVariables(variables), token)
                         .ConfigureAwait(false);
 
                     outcome = delivered ? HookOutcome.Fired : HookOutcome.Skipped;
@@ -239,7 +248,8 @@ namespace Jube.Service.Process
                     if (delivered)
                     {
                         JobWakeSignal.Signal(JobWakeNames.ProcessWorker);
-                        announcer?.AnnounceProcess(row.TenantRegistryId, ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
+                        announcer?.AnnounceProcess(row.TenantRegistryId,
+                            ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
                     }
                 }
                 else
@@ -283,8 +293,8 @@ namespace Jube.Service.Process
             else
             {
                 await starter.StartAsync(new StartProcessCommand(definitionKey, row.BusinessKey, ruleDedupKey,
-                    ProcessEventVariables.Map(null, kind, available), null, null,
-                    HookId: null, OutboxId: row.Id, StartedVia: ProcessInstanceService.ActivationRuleStartedVia),
+                        ProcessEventVariables.Map(null, kind, available), null, null,
+                        HookId: null, OutboxId: row.Id, StartedVia: ProcessInstanceService.ActivationRuleStartedVia),
                     token).ConfigureAwait(false);
 
                 fired++;
@@ -297,7 +307,7 @@ namespace Jube.Service.Process
             string definitionKey, ProcessInstanceRepository instances, string engineTenant, CancellationToken token)
         {
             var recent = await instances.CountStartedViaSinceAsync(definitionKey,
-                ProcessInstanceService.ActivationRuleStartedVia, DateTime.UtcNow.AddMinutes(-1), token)
+                    ProcessInstanceService.ActivationRuleStartedVia, DateTime.UtcNow.AddMinutes(-1), token)
                 .ConfigureAwait(false);
 
             if (recent >= ruleLimits.MaxStartsPerMinute)
@@ -312,7 +322,7 @@ namespace Jube.Service.Process
         }
 
         private async Task<bool> BindingMatchesAsync(
-            ProcessHook hook, IReadOnlyDictionary<string, object?> available, CancellationToken token)
+            ProcessHook hook, Dictionary<string, object?> available, CancellationToken token)
         {
             var binding = await new ProcessBindingRepository(dbContext, hook.TenantRegistryId, "process-outbox")
                 .GetByIdAsync(hook.BindingId!.Value, token).ConfigureAwait(false);

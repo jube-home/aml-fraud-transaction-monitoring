@@ -32,7 +32,8 @@ namespace Jube.Test.Schema.Fold
             return fold.Describe();
         }
 
-        public static SchemaDescription FoldMigrations(params (long Version, string Name, string[] Statements)[] migrations)
+        public static SchemaDescription FoldMigrations(
+            params (long Version, string Name, string[] Statements)[] migrations)
         {
             var fold = new SchemaFold();
 
@@ -57,14 +58,17 @@ namespace Jube.Test.Schema.Fold
             return description.Relations.Single(r => r.Schema == schema && r.Name == name);
         }
 
-        public static IReadOnlyList<string> ColumnNames(this RelationDescription relation)
+        extension(RelationDescription relation)
         {
-            return [.. relation.Columns.Select(c => c.Name)];
-        }
+            public IReadOnlyList<string> ColumnNames()
+            {
+                return [.. relation.Columns.Select(c => c.Name)];
+            }
 
-        public static ColumnDescription Column(this RelationDescription relation, string name)
-        {
-            return relation.Columns.Single(c => c.Name == name);
+            public ColumnDescription Column(string name)
+            {
+                return relation.Columns.Single(c => c.Name == name);
+            }
         }
     }
 }

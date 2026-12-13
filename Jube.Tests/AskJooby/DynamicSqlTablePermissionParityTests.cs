@@ -25,7 +25,7 @@ namespace Jube.Test.AskJooby
     [Trait("Category", "Unit")]
     public sealed class DynamicSqlTablePermissionParityTests
     {
-        private static IReadOnlyDictionary<string, int[]> ServicePermissions()
+        private static Dictionary<string, int[]> ServicePermissions()
         {
             var permissions = new Dictionary<string, int[]>();
 
@@ -34,7 +34,7 @@ namespace Jube.Test.AskJooby
             {
                 var field = type.GetField("permissions", BindingFlags.NonPublic | BindingFlags.Static);
 
-                if (field?.GetValue(null) is int[] declared && declared.Length > 0)
+                if (field?.GetValue(null) is int[] { Length: > 0 } declared)
                 {
                     permissions[type.Name[..^"Service".Length]] = declared;
                 }

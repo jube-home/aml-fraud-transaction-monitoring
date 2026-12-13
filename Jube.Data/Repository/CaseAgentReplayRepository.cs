@@ -28,11 +28,12 @@ namespace Jube.Data.Repository
     {
         public Task<int> CountPendingOrRunningAsync(CancellationToken token = default)
         {
-            var pending = (short)CaseAgentReplayStatus.Pending;
-            var running = (short)CaseAgentReplayStatus.Running;
+            const short pending = (short)CaseAgentReplayStatus.Pending;
+            const short running = (short)CaseAgentReplayStatus.Running;
 
             return dbContext.CaseAgentReplay.CountAsync(w => w.TenantRegistryId == tenantRegistryId
-                                                             && (w.StatusId == pending || w.StatusId == running), token);
+                                                             && (w.StatusId == pending || w.StatusId == running),
+                token);
         }
 
         public Task InsertAsync(CaseAgentReplay model, CancellationToken token = default)
@@ -52,9 +53,10 @@ namespace Jube.Data.Repository
                 .OrderByDescending(o => o.Id).Take(take).ToListAsync(token);
         }
 
-        public Task<List<CaseAgentReplay>> GetPendingOrderByIdAllTenantsAsync(int take, CancellationToken token = default)
+        public Task<List<CaseAgentReplay>> GetPendingOrderByIdAllTenantsAsync(int take,
+            CancellationToken token = default)
         {
-            var pending = (short)CaseAgentReplayStatus.Pending;
+            const short pending = (short)CaseAgentReplayStatus.Pending;
 
             return dbContext.CaseAgentReplay.Where(w => w.StatusId == pending).OrderBy(o => o.Id).Take(take)
                 .ToListAsync(token);
@@ -62,8 +64,8 @@ namespace Jube.Data.Repository
 
         public async Task<bool> ClaimAsync(Guid guid, CancellationToken token = default)
         {
-            var pending = (short)CaseAgentReplayStatus.Pending;
-            var running = (short)CaseAgentReplayStatus.Running;
+            const short pending = (short)CaseAgentReplayStatus.Pending;
+            const short running = (short)CaseAgentReplayStatus.Running;
 
             return await dbContext.CaseAgentReplay.Where(w => w.Guid == guid && w.StatusId == pending)
                 .Set(s => s.StatusId, running).Set(s => s.StartedDate, DateTime.UtcNow)

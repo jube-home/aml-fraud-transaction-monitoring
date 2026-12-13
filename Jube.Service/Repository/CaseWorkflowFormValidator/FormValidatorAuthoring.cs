@@ -61,7 +61,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
             if (field == null)
             {
-                failures.Add(Failure(nameof(model.FieldName), strings[CaseWorkflowFormValidatorResources.FieldNotInForm],
+                failures.Add(Failure(nameof(model.FieldName),
+                    strings[CaseWorkflowFormValidatorResources.FieldNotInForm],
                     "FieldNotInForm"));
 
                 return (schema, failures);
@@ -75,6 +76,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                     "KindNotForField"));
             }
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (kind)
             {
                 case CaseWorkflowFormValidatorKind.RequiredWhen:
@@ -102,7 +104,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
                     break;
                 case CaseWorkflowFormValidatorKind.Sql:
-                    await SqlAsync(model.Sql!, schema, authorTables ?? new Dictionary<string, string>(), failures, token)
+                    await SqlAsync(model.Sql!, schema, authorTables ?? new Dictionary<string, string>(), failures,
+                            token)
                         .ConfigureAwait(false);
 
                     break;
@@ -130,7 +133,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             if (schema.Fields.All(f => !string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
                 failures.Add(Failure(property,
-                    string.Format(strings[CaseWorkflowFormValidatorResources.OtherFieldNotInForm], name), "OtherFieldNotInForm"));
+                    string.Format(strings[CaseWorkflowFormValidatorResources.OtherFieldNotInForm], name),
+                    "OtherFieldNotInForm"));
             }
         }
 
@@ -140,15 +144,11 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
             var known = new HashSet<string>(builtInParameters.Concat(schema.Fields.Select(f => f.Name)),
                 StringComparer.OrdinalIgnoreCase);
 
-            foreach (var name in parameterPattern.Matches(sql).Select(m => m.Groups[1].Value).Distinct())
-            {
-                if (!known.Contains(name))
-                {
-                    failures.Add(Failure(nameof(CaseWorkflowFormValidatorDto.Sql),
-                        string.Format(strings[CaseWorkflowFormValidatorResources.SqlParameterUnknown], name),
-                        "SqlParameterUnknown"));
-                }
-            }
+            failures.AddRange(parameterPattern.Matches(sql).Select(m => m.Groups[1].Value).Distinct()
+                .Where(name => !known.Contains(name))
+                .Select(name => Failure(nameof(CaseWorkflowFormValidatorDto.Sql),
+                    string.Format(strings[CaseWorkflowFormValidatorResources.SqlParameterUnknown], name),
+                    "SqlParameterUnknown")));
 
             if (failures.Count > 0)
             {

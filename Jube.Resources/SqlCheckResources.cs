@@ -13,7 +13,5 @@
 
 namespace Jube.Resources
 {
-    public sealed class SqlCheckResources
-    {
-    }
+    public sealed class SqlCheckResources;
 }

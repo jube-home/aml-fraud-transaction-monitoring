@@ -71,25 +71,19 @@ namespace Jube.Test.Service.Reprocessing
 
         private static async Task<string> ReadAsync(IDatabase database, RedisKey key)
         {
-            switch (await database.KeyTypeAsync(key))
+            return await database.KeyTypeAsync(key) switch
             {
-                case RedisType.String:
-                    return (await database.StringGetAsync(key)).ToString();
-                case RedisType.Hash:
-                    return string.Join("|", (await database.HashGetAllAsync(key))
-                        .OrderBy(e => e.Name.ToString(), StringComparer.Ordinal)
-                        .Select(e => $"{e.Name}={e.Value}"));
-                case RedisType.Set:
-                    return string.Join("|", (await database.SetMembersAsync(key)).Select(m => m.ToString())
-                        .OrderBy(m => m, StringComparer.Ordinal));
-                case RedisType.SortedSet:
-                    return string.Join("|", (await database.SortedSetRangeByRankWithScoresAsync(key))
-                        .Select(e => $"{e.Element}={e.Score}").OrderBy(m => m, StringComparer.Ordinal));
-                case RedisType.List:
-                    return string.Join("|", (await database.ListRangeAsync(key)).Select(m => m.ToString()));
-                default:
-                    return string.Empty;
-            }
+                RedisType.String => (await database.StringGetAsync(key)).ToString(),
+                RedisType.Hash => string.Join("|", (await database.HashGetAllAsync(key))
+                    .OrderBy(e => e.Name.ToString(), StringComparer.Ordinal)
+                    .Select(e => $"{e.Name}={e.Value}")),
+                RedisType.Set => string.Join("|", (await database.SetMembersAsync(key)).Select(m => m.ToString())
+                    .OrderBy(m => m, StringComparer.Ordinal)),
+                RedisType.SortedSet => string.Join("|", (await database.SortedSetRangeByRankWithScoresAsync(key))
+                    .Select(e => $"{e.Element}={e.Score}").OrderBy(m => m, StringComparer.Ordinal)),
+                RedisType.List => string.Join("|", (await database.ListRangeAsync(key)).Select(m => m.ToString())),
+                _ => string.Empty
+            };
         }
     }
 }

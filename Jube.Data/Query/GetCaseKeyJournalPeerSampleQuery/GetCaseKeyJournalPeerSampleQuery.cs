@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 namespace Jube.Data.Query.GetCaseKeyJournalPeerSampleQuery
 {
     using System;
@@ -46,12 +45,15 @@ namespace Jube.Data.Query.GetCaseKeyJournalPeerSampleQuery
 
             var records = await postgres.ExecuteByOrderedParametersAsync(Sql, tokens, token).ConfigureAwait(false);
 
-            return records.Select(record => new GetCaseKeyJournalPeerSampleQueryDto
-            {
-                Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
-                KeyValue = record["KeyValue"] as string,
-                Json = record["Json"]?.ToString()
-            }).ToList();
+            return
+            [
+                .. records.Select(record => new GetCaseKeyJournalPeerSampleQueryDto
+                {
+                    Id = Convert.ToInt64(record["Id"], CultureInfo.InvariantCulture),
+                    KeyValue = record["KeyValue"] as string,
+                    Json = record["Json"]?.ToString()
+                })
+            ];
         }
     }
 }

@@ -58,7 +58,7 @@ namespace Jube.Service.ApplicationLogEntry
 
         private static string? Clip(string? text)
         {
-            return text is { } && text.Length > ApplicationLogEntryRepository.ListTextLimit
+            return text is { Length: > ApplicationLogEntryRepository.ListTextLimit }
                 ? text[..ApplicationLogEntryRepository.ListTextLimit] + "…"
                 : text;
         }

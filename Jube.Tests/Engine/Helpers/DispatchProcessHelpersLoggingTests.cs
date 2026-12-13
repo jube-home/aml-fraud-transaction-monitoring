@@ -28,10 +28,15 @@ namespace Jube.Test.Engine.Helpers
         public async Task AFailedDispatchIsLoggedAtErrorEvenWhenInfoLoggingIsOffAsync()
         {
             var log = new TestLog(false);
-            var context = new Context();
-            context.Services.Log = log;
-            context.Services.DynamicEnvironment = TestDynamicEnvironment.Create();
-            context.Services.TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider());
+            var context = new Context
+            {
+                Services =
+                {
+                    Log = log,
+                    DynamicEnvironment = TestDynamicEnvironment.Create(),
+                    TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider())
+                }
+            };
 
             log.IsInfoEnabled.Should().BeFalse();
 

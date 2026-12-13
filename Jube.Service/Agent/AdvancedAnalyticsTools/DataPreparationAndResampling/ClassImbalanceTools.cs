@@ -68,7 +68,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var weights = raw.Select(w => w / mean).ToArray();
             var lookup = classes.Select((c, k) => (c, k)).ToDictionary(x => x.c, x => weights[x.k]);
 
-            return new ClassWeightResult(classes, counts, weights, labels.Select(l => lookup[l]).ToArray());
+            return new ClassWeightResult(classes, counts, weights, [.. labels.Select(l => lookup[l])]);
         }
 
         [AdvancedAnalyticsTool("RandomUnderSample")]
@@ -101,7 +101,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var indices = kept.OrderBy(i => i).ToArray();
 
-            return new ResamplingIndexResult(indices, Counts(labels), Counts(indices.Select(i => labels[i]).ToArray()));
+            return new ResamplingIndexResult(indices, Counts(labels), Counts([.. indices.Select(i => labels[i])]));
         }
 
         [AdvancedAnalyticsTool("RandomOverSample")]
@@ -138,7 +138,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             var indices = result.OrderBy(i => i).ToArray();
 
-            return new ResamplingIndexResult(indices, Counts(labels), Counts(indices.Select(i => labels[i]).ToArray()));
+            return new ResamplingIndexResult(indices, Counts(labels), Counts([.. indices.Select(i => labels[i])]));
         }
 
         [AdvancedAnalyticsTool("GenerateSmoteSamples")]
@@ -229,7 +229,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                 var gap = random.NextDouble();
                 sources[s] = minority[pick];
                 partners[s] = partner;
-                synthetic[s] = data[minority[pick]].Select((v, j) => v + gap * (data[partner][j] - v)).ToArray();
+                synthetic[s] = [.. data[minority[pick]].Select((v, j) => v + gap * (data[partner][j] - v))];
             }
 
             var table = includeOriginalRows ? data.Concat(synthetic).ToArray() : Array.Empty<double[]>();
@@ -243,15 +243,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         private static double Distance(double[] a, double[] b, double[] scales)
         {
-            double sum = 0;
-
-            for (var j = 0; j < a.Length; j++)
+            return Enumerable.Range(0, a.Length).Aggregate(0d, (sum, j) =>
             {
                 var d = (a[j] - b[j]) / scales[j];
-                sum += d * d;
-            }
 
-            return sum;
+                return sum + d * d;
+            });
         }
 
         private static void Ratio(double targetRatio)
@@ -270,7 +267,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         private static ClassCount[] Counts(int[] labels)
         {
-            return labels.GroupBy(l => l).OrderBy(g => g.Key).Select(g => new ClassCount(g.Key, g.Count())).ToArray();
+            return [.. labels.GroupBy(l => l).OrderBy(g => g.Key).Select(g => new ClassCount(g.Key, g.Count()))];
         }
     }
 

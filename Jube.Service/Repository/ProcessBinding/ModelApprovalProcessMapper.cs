@@ -55,7 +55,7 @@ namespace Jube.Service.Repository.ProcessBinding
             {
                 Id = binding.Id,
                 EntityGuid = binding.EntityGuid,
-                DefinitionKey = binding.DefinitionKey,
+                DefinitionKey = binding.DefinitionKey ?? string.Empty,
                 Enabled = binding.Enabled,
                 RequiredApprovers = binding.RequiredApprovers,
                 AllowOutside = binding.AllowOutside,

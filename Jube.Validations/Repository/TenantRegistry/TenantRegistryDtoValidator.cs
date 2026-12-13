@@ -83,7 +83,7 @@ namespace Jube.Validations.Repository.TenantRegistry
                 .WithErrorCode("HttpAdaptationUrlMaximumLength");
 
             RuleFor(p => p.HttpAdaptationTimeoutMilliseconds)
-                .Must(m => m == 0 || m is >= MinHttpAdaptationTimeout and <= MaxHttpAdaptationTimeout)
+                .Must(m => m is 0 or >= MinHttpAdaptationTimeout and <= MaxHttpAdaptationTimeout)
                 .WithMessage(_ => localiser[TenantRegistryResources.HttpAdaptationTimeoutRange])
                 .WithErrorCode("HttpAdaptationTimeoutRange");
 
@@ -93,7 +93,8 @@ namespace Jube.Validations.Repository.TenantRegistry
                 .WithErrorCode("ProcessTaskEmailModeInvalid");
 
             RuleFor(p => p.ProcessTaskEmailLanguageId)
-                .InclusiveBetween((int)ProcessTaskEmailLanguage.UseInstallationDefault, (int)ProcessTaskEmailLanguage.French)
+                .InclusiveBetween((int)ProcessTaskEmailLanguage.UseInstallationDefault,
+                    (int)ProcessTaskEmailLanguage.French)
                 .WithMessage(_ => localiser[TenantRegistryResources.ProcessTaskEmailSettingInvalid])
                 .WithErrorCode("ProcessTaskEmailLanguageInvalid");
         }

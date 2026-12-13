@@ -48,6 +48,7 @@ namespace Jube.Test.AskJooby
             {
                 await chat.GetResponseAsync([new ChatMessage(ChatRole.User, "hi")]);
             }
+            // ReSharper disable once EmptyGeneralCatchClause
             catch (Exception)
             {
             }
@@ -67,6 +68,7 @@ namespace Jube.Test.AskJooby
                 await AskJoobyChatClients.BuildChatClient(openAi, "model")
                     .GetResponseAsync([new ChatMessage(ChatRole.User, "hi")]);
             }
+            // ReSharper disable once EmptyGeneralCatchClause
             catch (Exception)
             {
             }

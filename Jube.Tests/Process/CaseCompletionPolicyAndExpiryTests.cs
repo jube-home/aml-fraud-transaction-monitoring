@@ -60,7 +60,8 @@ namespace Jube.Test.Process
         public async Task AHookOrBindingCanHoldACaseOnlyWithAPolicyThatMakesSenseForItAsync()
         {
             var world = await SeedAsync(bind: false);
-            var hooks = await ProcessHookService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+            var hooks = await ProcessHookService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Administrator,
                 TestLog.NoOp, localizers, new NullServiceChangeBus());
 
             (await hooks.SaveAsync(Hook(1))).CompletionPolicy.Should().Be(1);
@@ -83,16 +84,20 @@ namespace Jube.Test.Process
 
             foreach (var hours in new[] { 0, 8761 })
             {
-                (await Record.ExceptionAsync(() => bindings.SaveAsync(Binding(workflow, world.WorkflowGuid, 1, 0, hours))))
+                (await Record.ExceptionAsync(() =>
+                        bindings.SaveAsync(Binding(workflow, world.WorkflowGuid, 1, 0, hours))))
                     .Should().BeOfType<DtoValidationException>($"{hours} hours");
             }
 
-            (await bindings.SaveAsync(Binding(workflow, world.WorkflowGuid, 1, 0, 24))).ExpireAfterHours.Should().Be(24);
+            (await bindings.SaveAsync(Binding(workflow, world.WorkflowGuid, 1, 0, 24))).ExpireAfterHours.Should()
+                .Be(24);
 
             await using var dbContext = Fixture.GetDbContext();
 
             (await dbContext.ProcessHook.Where(w => w.BindingId != null && w.TenantRegistryId == world.Tenant)
                 .Select(s => s.CompletionPolicyId).ToListAsync()).Should().Equal(2);
+
+            return;
 
             ProcessHookDto Hook(int policy, int mode = 1) => new()
             {
@@ -221,7 +226,8 @@ namespace Jube.Test.Process
 
             await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world));
 
-            (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3, "a leave-the-status policy never blocks a close");
+            (await ReadCaseAsync(world)).ClosedStatusId.Should()
+                .Be(3, "a leave-the-status policy never blocks a close");
 
             var elsewhere = await SeedAsync(bind: false);
             var elsewhereNext = await AddStatusAsync(elsewhere);
@@ -241,12 +247,14 @@ namespace Jube.Test.Process
             var instance = await RunningInstanceAsync(world, policy: 1);
             var tenantMapper = new ProcessTenantMapper();
 
-            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).CancelAsync(instance, "x")))
+            (await Record.ExceptionAsync(async () =>
+                    await (await ServiceAsync(world.Requester)).CancelAsync(instance, "x")))
                 .Should().BeOfType<ForbiddenException>("it needs permission 84");
 
             var admin = await ServiceAsync(world.Administrator);
 
-            (await Record.ExceptionAsync(() => admin.CancelAsync(instance, "  "))).Should().BeOfType<DtoValidationException>();
+            (await Record.ExceptionAsync(() => admin.CancelAsync(instance, "  "))).Should()
+                .BeOfType<DtoValidationException>();
 
             await admin.CancelAsync(instance, "Stuck on a removed task");
 
@@ -261,14 +269,18 @@ namespace Jube.Test.Process
                 row.EndedNote.Should().Be("Stuck on a removed task");
             }
 
-            (await Record.ExceptionAsync(() => admin.CancelAsync(instance, "again"))).Should().BeOfType<ConflictException>();
+            (await Record.ExceptionAsync(() => admin.CancelAsync(instance, "again"))).Should()
+                .BeOfType<ConflictException>();
 
             await (await CaseServiceAsync(world.Requester)).UpdateAsync(CloseModel(world));
 
             (await ReadCaseAsync(world)).ClosedStatusId.Should().Be(3);
 
+            return;
+
             async Task<ProcessInstanceService> ServiceAsync(string user) => await ProcessInstanceService.CreateAsync(
-                Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(), engine, tenantMapper);
+                Track(Fixture.GetApplicationDbContext()), user, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+                engine, tenantMapper);
         }
 
         [Fact]
@@ -401,7 +413,8 @@ namespace Jube.Test.Process
             var world = await SeedAsync();
             var mine = await RequestCloseAsync(world);
 
-            var own = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+            var own = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Requester,
                 TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
 
@@ -415,7 +428,8 @@ namespace Jube.Test.Process
             var other = await SeedAsync();
             var theirs = await RequestCloseAsync(other);
 
-            var admin = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()), other.Administrator,
+            var admin = await CaseDecisionRequestService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                other.Administrator,
                 TestLog.NoOp, localizers,
                 new NullServiceChangeBus());
 
@@ -441,7 +455,8 @@ namespace Jube.Test.Process
             return JObject.Parse(row.ArgumentsJson);
         }
 
-        private async Task<long> RunningInstanceAsync(GovernedDecisionWorld world, short policy, Guid? bindingStatus = null)
+        private async Task<long> RunningInstanceAsync(GovernedDecisionWorld world, short policy,
+            Guid? bindingStatus = null)
         {
             await using var dbContext = Fixture.GetDbContext();
 
@@ -486,6 +501,7 @@ namespace Jube.Test.Process
                 new ProcessTenantMapper().ToEngineTenantId(world.Tenant), "ACTIVE", DateTimeOffset.UtcNow, null, null));
 
             var version = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
                                                                  && d.TenantRegistryId == world.Tenant))
                 .Select(s => s.Id).FirstAsync();

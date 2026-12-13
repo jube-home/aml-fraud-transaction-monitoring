@@ -172,10 +172,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools
         private static bool HasFactory(Type type)
         {
             return type.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                .Any(method => method.Name == "CreateAsync"
-                               && method.ReturnType.IsGenericType
-                               && method.ReturnType.GetGenericTypeDefinition() == typeof(Task<>)
-                               && method.ReturnType.GetGenericArguments()[0] == type);
+                .Any(method => method is { Name: "CreateAsync", ReturnType: { IsGenericType: true } returnType }
+                               && returnType.GetGenericTypeDefinition() == typeof(Task<>)
+                               && returnType.GetGenericArguments()[0] == type);
         }
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -35,7 +34,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         private const string Good =
             "<ul><li v-for=\"row in rows\">[@ row.Region @]: [@ row.Total | number(1) @]</li></ul>";
 
-        private static VisualisationRegistryDatasourcePreviewRequestDto Preview(int registryId, string? template, bool grid = false)
+        private static VisualisationRegistryDatasourcePreviewRequestDto Preview(int registryId, string? template,
+            bool grid = false)
         {
             return new VisualisationRegistryDatasourcePreviewRequestDto
             {
@@ -195,7 +195,7 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             var (_, service, registryId) = await ArrangeAsync("TmplSave");
 
             var saved = await service.InsertAsync(NewDatasource(registryId, Good));
-            createdDatasourceIds.Add(saved.Id);
+            CreatedDatasourceIds.Add(saved.Id);
 
             var read = await service.GetByIdAsync(saved.Id);
 
@@ -224,7 +224,11 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("TmplMapping");
             var dto = NewDatasource(registryId, Good);
-            dto.Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Total"] }];
+            dto.Mapping =
+            [
+                new VisualisationRegistryDatasourceMappingEntryDto
+                    { RoleId = (int)DatasourceChartRole.Value, Columns = ["Total"] }
+            ];
 
             var act = () => service.InsertAsync(dto);
 

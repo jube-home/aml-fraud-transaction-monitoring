@@ -61,6 +61,7 @@ namespace Jube.Test.Monitoring
         {
             var log = new List<string>();
             var held = true;
+            // ReSharper disable once AccessToModifiedClosure
             var probe = Probe(_ => Task.FromResult(held), log);
 
             (await probe.IsHeldAsync(CancellationToken.None)).Should().BeTrue();
@@ -78,6 +79,7 @@ namespace Jube.Test.Monitoring
         {
             var log = new List<string>();
             var fail = false;
+            // ReSharper disable once AccessToModifiedClosure
             var probe = Probe(_ => fail ? throw new InvalidOperationException("away") : Task.FromResult(true), log);
 
             (await probe.IsHeldAsync(CancellationToken.None)).Should().BeTrue();
@@ -106,6 +108,7 @@ namespace Jube.Test.Monitoring
         {
             var log = new List<string>();
             var fail = true;
+            // ReSharper disable once AccessToModifiedClosure
             var probe = Probe(_ => fail ? throw new InvalidOperationException("away") : Task.FromResult(false), log);
 
             await probe.IsHeldAsync(CancellationToken.None);
@@ -122,6 +125,7 @@ namespace Jube.Test.Monitoring
         {
             var log = new List<string>();
             var missing = false;
+            // ReSharper disable once AccessToModifiedClosure
             var probe = Probe(_ => missing
                 ? throw new PostgresException("relation does not exist", "ERROR", "ERROR",
                     PostgresErrorCodes.UndefinedTable)
@@ -142,6 +146,7 @@ namespace Jube.Test.Monitoring
 
             var probe = Probe(Task.FromCanceled<bool>, []);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = async () => await probe.IsHeldAsync(source.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

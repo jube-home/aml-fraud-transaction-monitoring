@@ -64,6 +64,8 @@ namespace Jube.Test.Service.Query.FirstResponder
             Value("EtcdAndPatroni.EtcdDatabaseBytes", full).Should().Be(2147483648);
             Value("EtcdAndPatroni.EtcdDatabaseBytes", healthy).Should().Be(20971520);
 
+            return;
+
             double Value(string key, string subject)
             {
                 return observations.Single(s => s.CheckKey == key && s.Subject == subject).Value;

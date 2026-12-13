@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using System.Linq;
 using FluentAssertions;
 using Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation;
@@ -26,7 +27,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
         private static string Key(double[] row)
         {
-            return string.Join(",", row.Select(v => v.ToString("R")));
+            return string.Join(",", row.Select(v => v.ToString("R", CultureInfo.CurrentCulture)));
         }
 
         [Fact]

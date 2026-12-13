@@ -84,30 +84,37 @@ namespace Jube.Test.Engine.Archiving
 
         private static JToken Mask(JToken token)
         {
-            if (token is JObject jObject)
+            switch (token)
             {
-                var sorted = jObject.Properties().OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
-                jObject.RemoveAll();
-
-                foreach (var property in sorted)
+                case JObject jObject:
                 {
-                    jObject.Add(property);
+                    var sorted = jObject.Properties().OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
+                    jObject.RemoveAll();
 
-                    if (volatileMembers.Contains(property.Name))
+                    foreach (var property in sorted)
                     {
-                        property.Value = Masked;
+                        jObject.Add(property);
+
+                        if (volatileMembers.Contains(property.Name))
+                        {
+                            property.Value = Masked;
+                        }
+                        else
+                        {
+                            Mask(property.Value);
+                        }
                     }
-                    else
-                    {
-                        Mask(property.Value);
-                    }
+
+                    break;
                 }
-            }
-            else if (token is JArray array)
-            {
-                foreach (var item in array)
+                case JArray array:
                 {
-                    Mask(item);
+                    foreach (var item in array)
+                    {
+                        Mask(item);
+                    }
+
+                    break;
                 }
             }
 

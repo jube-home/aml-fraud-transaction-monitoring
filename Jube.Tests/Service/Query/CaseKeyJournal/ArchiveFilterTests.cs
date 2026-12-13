@@ -10,10 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Jube.Data.Query.GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery;
 using Jube.Service.Query.CaseKeyJournal;
 using Jube.Service.Query.CaseKeyJournal.Models;
 using Xunit;
@@ -58,7 +60,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void NestedGroupsBecomeParameterisedSqlInOrder()
         {
             var filter = ArchiveFilter.Parse(Group("AND", Rule("Payload.Name", "equal", "Acme"),
-                Group("OR", Rule("Payload.Amount", "greater", "100.5"), Rule("Payload.Count", "less_or_equal", "3"))),
+                    Group("OR", Rule("Payload.Amount", "greater", "100.5"),
+                        Rule("Payload.Count", "less_or_equal", "3"))),
                 fields)!;
 
             var tokens = new List<object> { 7, "me" };
@@ -137,7 +140,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         [InlineData("""{ "condition": "XOR", "rules": [] }""")]
         [InlineData("""{ "condition": "AND" }""")]
         [InlineData("""{ "condition": "AND", "rules": [ { "id": "Payload.Name", "operator": "equal" } ] }""")]
-        [InlineData("""{ "condition": "AND", "rules": [ { "id": "Payload.Name", "operator": "equal", "value": [1] } ] }""")]
+        [InlineData(
+            """{ "condition": "AND", "rules": [ { "id": "Payload.Name", "operator": "equal", "value": [1] } ] }""")]
         public void AShapeThatIsNotAFilterIsRefused(string json)
         {
             var act = () => ArchiveFilter.Parse(json, fields);
@@ -167,12 +171,13 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void ThePersistedTextKeepsOnlyWhatTheServerUnderstood()
         {
             var filter = ArchiveFilter.Parse("""
-                { "condition": "AND", "valid": true, "rules": [
-                  { "id": "Payload.Name", "field": "\"x\"", "type": "double", "operator": "equal", "value": "A", "extra": 1 }
-                ] }
-                """, fields)!;
+                                             { "condition": "AND", "valid": true, "rules": [
+                                               { "id": "Payload.Name", "field": "\"x\"", "type": "double", "operator": "equal", "value": "A", "extra": 1 }
+                                             ] }
+                                             """, fields)!;
 
-            filter.Text.Should().Be("""{"condition":"AND","rules":[{"id":"Payload.Name","operator":"equal","value":"A"}]}""");
+            filter.Text.Should()
+                .Be("""{"condition":"AND","rules":[{"id":"Payload.Name","operator":"equal","value":"A"}]}""");
             ArchiveFilter.Parse(filter.Text, fields)!.Text.Should().Be(filter.Text);
         }
 
@@ -181,11 +186,16 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var usable = ArchiveFilterFields.From(
             [
-                new() { Name = "Payload.A", ValueSqlPath = "x", JQueryBuilderDataType = "string" },
-                new() { Name = "Payload.A", ValueSqlPath = "y", JQueryBuilderDataType = "string" },
-                new() { Name = "Payload.B", ValueSqlPath = "", JQueryBuilderDataType = "string" },
-                new() { Name = "Payload.C", ValueSqlPath = "z", JQueryBuilderDataType = "array" },
-                new() { Name = "Payload.D", ValueSqlPath = "w", JQueryBuilderDataType = null }
+                new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto
+                    { Name = "Payload.A", ValueSqlPath = "x", JQueryBuilderDataType = "string" },
+                new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto
+                    { Name = "Payload.A", ValueSqlPath = "y", JQueryBuilderDataType = "string" },
+                new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto
+                    { Name = "Payload.B", ValueSqlPath = "", JQueryBuilderDataType = "string" },
+                new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto
+                    { Name = "Payload.C", ValueSqlPath = "z", JQueryBuilderDataType = "array" },
+                new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQueryDto
+                    { Name = "Payload.D", ValueSqlPath = "w", JQueryBuilderDataType = null }
             ]);
 
             usable.Keys.Should().Equal("Payload.A");

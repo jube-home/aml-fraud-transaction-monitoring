@@ -73,11 +73,13 @@ namespace Jube.Mfa.Totp
 
                 var equal = CryptographicOperations.FixedTimeEquals(expected, presented);
 
-                if (equal && candidate > lastAcceptedStep && (!accepted || candidate > matched))
+                if (!equal || candidate <= lastAcceptedStep || (accepted && candidate <= matched))
                 {
-                    accepted = true;
-                    matched = candidate;
+                    continue;
                 }
+
+                accepted = true;
+                matched = candidate;
             }
 
             step = accepted ? matched : 0;

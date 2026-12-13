@@ -376,17 +376,17 @@ namespace Accord.Math.Optimization
             // perform some basic validation checks and allow these to throw
             if (double.IsInfinity(lowerBound))
             {
-                throw new ArgumentOutOfRangeException("lowerBound", "Bounds must be finite");
+                throw new ArgumentOutOfRangeException(nameof(lowerBound), "Bounds must be finite");
             }
 
             if (double.IsInfinity(upperBound))
             {
-                throw new ArgumentOutOfRangeException("upperBound", "Bounds must be finite");
+                throw new ArgumentOutOfRangeException(nameof(upperBound), "Bounds must be finite");
             }
 
             if (tol < 0)
             {
-                throw new ArgumentOutOfRangeException("tol", "Tolerance must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(tol), "Tolerance must be positive.");
             }
 
             if (maxIterations == 0)
@@ -546,17 +546,17 @@ namespace Accord.Math.Optimization
             // perform some basic validation checks and allow these to throw
             if (double.IsInfinity(lowerBound))
             {
-                throw new ArgumentOutOfRangeException("lowerBound", "Bounds must be finite");
+                throw new ArgumentOutOfRangeException(nameof(lowerBound), "Bounds must be finite");
             }
 
             if (double.IsInfinity(upperBound))
             {
-                throw new ArgumentOutOfRangeException("upperBound", "Bounds must be finite");
+                throw new ArgumentOutOfRangeException(nameof(upperBound), "Bounds must be finite");
             }
 
             if (tol < 0)
             {
-                throw new ArgumentOutOfRangeException("tol", "Tolerance must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(tol), "Tolerance must be positive.");
             }
 
             var fa = function(lowerBound); // f(a)

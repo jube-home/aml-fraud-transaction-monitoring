@@ -51,7 +51,7 @@ namespace Jube.Service.EntityAnalysisModelAbstractionCalculation
         public static List<EntityAnalysisModelAbstractionCalculationDto> ToDto(
             IEnumerable<AbstractionCalculationPoco>? source)
         {
-            return (source ?? Enumerable.Empty<AbstractionCalculationPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static AbstractionCalculationPoco ToPoco(EntityAnalysisModelAbstractionCalculationDto dto)

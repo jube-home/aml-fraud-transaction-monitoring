@@ -27,8 +27,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
     {
         private const string PlatformJson = "{\"Payload\":{\"AccountId\":\"A1\",\"Amount\":12.5}}";
 
-        private static Context NewContext(PayloadFormat format, string responseJson = PlatformJson,
-            string archiveJson = "{\"Archive\":true}")
+        private static Context NewContext(PayloadFormat format, string? responseJson = PlatformJson,
+            string? archiveJson = "{\"Archive\":true}")
         {
             return new Context
             {
@@ -66,7 +66,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
             ResponseFinaliser.Apply(context);
 
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
-            Text(payload.ResponseBody).Should().Contain("<Response><Payload><AccountId>A1</AccountId><Amount>12.5</Amount></Payload></Response>");
+            Text(payload.ResponseBody).Should()
+                .Contain("<Response><Payload><AccountId>A1</AccountId><Amount>12.5</Amount></Payload></Response>");
             payload.ResponseContentType.Should().Be("application/xml");
         }
 
@@ -105,7 +106,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
             ResponseFinaliser.Apply(context);
 
             Text(context.EntityAnalysisModelInstanceEntryPayload.ResponseBody).Should()
-                .Contain(format == PayloadFormat.Xml ? "<Response><Archive>true</Archive></Response>" : "{\"Archive\":true}");
+                .Contain(format == PayloadFormat.Xml
+                    ? "<Response><Archive>true</Archive></Response>"
+                    : "{\"Archive\":true}");
         }
 
         [Fact]
@@ -137,7 +140,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
             var context = NewContext(PayloadFormat.Xml);
             ResponseFinaliser.Apply(context);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseBody = Encoding.UTF8.GetBytes("<Response>timeout</Response>");
+            context.ImplicitAsyncTimeoutResponseBody = [.. "<Response>timeout</Response>"u8];
 
             var (body, contentType) = ResponseFinaliser.Resolve(context);
 
@@ -150,7 +153,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var context = NewContext(PayloadFormat.Xml);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseJson = Encoding.UTF8.GetBytes("{\"ImplicitAsyncTimedOut\":true}");
+            context.ImplicitAsyncTimeoutResponseJson = [.. "{\"ImplicitAsyncTimedOut\":true}"u8];
 
             var (body, _) = ResponseFinaliser.Resolve(context);
 
@@ -162,7 +165,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var context = NewContext(PayloadFormat.Json);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseJson = Encoding.UTF8.GetBytes("{\"ImplicitAsyncTimedOut\":true}");
+            context.ImplicitAsyncTimeoutResponseJson = [.. "{\"ImplicitAsyncTimedOut\":true}"u8];
 
             var (body, contentType) = ResponseFinaliser.Resolve(context);
 
@@ -175,9 +178,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var context = NewContext(PayloadFormat.Xml);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseBody = Encoding.UTF8.GetBytes("<Response>timeout</Response>");
+            context.ImplicitAsyncTimeoutResponseBody = [.. "<Response>timeout</Response>"u8];
 
-            context.EntityAnalysisModelInstanceEntryPayload.ResponseJson = Encoding.UTF8.GetBytes("{\"Late\":1}");
+            context.EntityAnalysisModelInstanceEntryPayload.ResponseJson = [.. "{\"Late\":1}"u8];
             ResponseFinaliser.Apply(context);
 
             Text(ResponseFinaliser.Resolve(context).Body).Should().Be("<Response>timeout</Response>");
@@ -188,7 +191,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var context = NewContext(PayloadFormat.Json);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseBody = Encoding.UTF8.GetBytes("{\"ImplicitAsyncTimedOut\":true}");
+            context.ImplicitAsyncTimeoutResponseBody = [.. "{\"ImplicitAsyncTimedOut\":true}"u8];
             ResponseFinaliser.Apply(context);
 
             var (placeholder, _) = ResponseFinaliser.Resolve(context);
@@ -204,7 +207,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             var context = NewContext(PayloadFormat.Xml);
             context.ImplicitAsyncTimedOut = true;
-            context.ImplicitAsyncTimeoutResponseBody = Encoding.UTF8.GetBytes("<Response>timeout</Response>");
+            context.ImplicitAsyncTimeoutResponseBody = [.. "<Response>timeout</Response>"u8];
             ResponseFinaliser.Apply(context);
 
             var (body, contentType) = ResponseFinaliser.ResolveCompleted(context);
@@ -239,7 +242,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void TheAsynchronousCallbackTokenResponseIsTranscodedLikeAnyOther()
         {
-            var context = NewContext(PayloadFormat.Xml, "{\"EntityAnalysisModelInstanceEntryGuid\":\"8b3f1c4e-0000-4000-8000-0000000000aa\"}");
+            var context = NewContext(PayloadFormat.Xml,
+                "{\"EntityAnalysisModelInstanceEntryGuid\":\"8b3f1c4e-0000-4000-8000-0000000000aa\"}");
 
             ResponseFinaliser.Apply(context);
 

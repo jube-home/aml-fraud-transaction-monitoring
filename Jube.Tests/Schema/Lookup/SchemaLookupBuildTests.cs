@@ -36,6 +36,7 @@ namespace Jube.Test.Schema.Lookup
 
             var tasks = Enumerable.Range(0, 64).Select(_ => Task.Run(() =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 gate.Wait();
 
                 return SchemaLookup.Shared;

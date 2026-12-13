@@ -58,8 +58,8 @@ namespace Accord.Math.Random
         /// <param name="seed">Seed value to initialize random numbers generator.</param>
         public GaussianGenerator(float mean, float stdDev, int seed)
         {
-            this.Mean = mean;
-            this.StdDev = stdDev;
+            Mean = mean;
+            StdDev = stdDev;
 
             rand = new StandardGenerator(seed);
         }

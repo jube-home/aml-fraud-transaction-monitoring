@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Jube.Dto.Wire;
 using MessagePack;
 using MessagePack.Formatters;
@@ -34,7 +33,7 @@ namespace Jube.App.Wire
                 return;
             }
 
-            var pairs = value as ICollection<KeyValuePair<TKey, TValue>> ?? value.ToList();
+            var pairs = value as ICollection<KeyValuePair<TKey, TValue>> ?? [.. value];
             var formatter = options.Resolver.GetFormatterWithVerify<TValue>();
 
             writer.WriteMapHeader(pairs.Count);
@@ -69,7 +68,8 @@ namespace Jube.App.Wire
 
                     if (text == null || !TKey.TryParse(text, CultureInfo.InvariantCulture, out var key))
                     {
-                        throw new MessagePackSerializationException("A map key is not a valid " + typeof(TKey).Name + ".");
+                        throw new MessagePackSerializationException("A map key is not a valid " + typeof(TKey).Name +
+                                                                    ".");
                     }
 
                     result[key] = formatter.Deserialize(ref reader, options);

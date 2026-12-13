@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,7 +66,7 @@ namespace Jube.Test.CaseRisk
         public void EvidenceCountsTheClosedCasesOfTheSameBandInOneOverlapGroup()
         {
             var history = CaseModelScoreEvidence.History(Enumerable.Range(1, 8).Select(i =>
-                ((IReadOnlyList<CaseScore>)new[] { new CaseScore(1, "A", i), new CaseScore(2, "B", i) }, i > 6)));
+                ((IReadOnlyList<CaseScore>)[new CaseScore(1, "A", i), new CaseScore(2, "B", i)], i > 6)));
 
             var evidence = CaseModelScoreEvidence.Build([new CaseScore(1, "A", 8), new CaseScore(2, "B", 1)], history);
 

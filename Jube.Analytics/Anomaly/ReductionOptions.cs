@@ -39,7 +39,7 @@ namespace Jube.Analytics.Anomaly
 
         public void Validate()
         {
-            if (!(MissingRateThreshold > 0 && MissingRateThreshold <= 1))
+            if (MissingRateThreshold is not (> 0 and <= 1))
             {
                 throw new ArgumentOutOfRangeException(nameof(MissingRateThreshold), "Must be in (0, 1].");
             }
@@ -49,17 +49,17 @@ namespace Jube.Analytics.Anomaly
                 throw new ArgumentOutOfRangeException(nameof(FrequencyRatioCutoff), "Must be at least 1.");
             }
 
-            if (!(UniqueValuePercentCutoff > 0 && UniqueValuePercentCutoff <= 100))
+            if (UniqueValuePercentCutoff is not (> 0 and <= 100))
             {
                 throw new ArgumentOutOfRangeException(nameof(UniqueValuePercentCutoff), "Must be in (0, 100].");
             }
 
-            if (CorrelationThreshold is { } c && !(c > 0 && c <= 1))
+            if (CorrelationThreshold is { } and not (> 0 and <= 1))
             {
                 throw new ArgumentOutOfRangeException(nameof(CorrelationThreshold), "Must be in (0, 1].");
             }
 
-            if (!(ExplainedVariance > 0 && ExplainedVariance <= 1))
+            if (ExplainedVariance is not (> 0 and <= 1))
             {
                 throw new ArgumentOutOfRangeException(nameof(ExplainedVariance), "Must be in (0, 1].");
             }

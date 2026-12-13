@@ -266,12 +266,14 @@ namespace Accord.Neuro.Learning
                     numberOfNetworksWeights);
 
                 // create population ...
-                population = new Population(populationSize, chromosomeExample,
-                    new EvolutionaryFitness(network, input, output), selectionMethod);
                 // ... and configure it
-                population.CrossoverRate = crossOverRate;
-                population.MutationRate = mutationRate;
-                population.RandomSelectionPortion = randomSelectionRate;
+                population = new Population(populationSize, chromosomeExample,
+                    new EvolutionaryFitness(network, input, output), selectionMethod)
+                {
+                    CrossoverRate = crossOverRate,
+                    MutationRate = mutationRate,
+                    RandomSelectionPortion = randomSelectionRate
+                };
             }
 
             // run genetic epoch
@@ -284,13 +286,11 @@ namespace Accord.Neuro.Learning
             // put best chromosome's value into neural network's weights
             var v = 0;
 
-            for (var i = 0; i < network.Layers.Length; i++)
+            foreach (var layer in network.Layers)
             {
-                var layer = network.Layers[i];
-
-                for (var j = 0; j < layer.Neurons.Length; j++)
+                foreach (var layerNeuron in layer.Neurons)
                 {
-                    var neuron = layer.Neurons[j] as ActivationNeuron;
+                    var neuron = layerNeuron as ActivationNeuron;
 
                     for (var k = 0; k < neuron.Weights.Length; k++)
                     {
@@ -312,14 +312,12 @@ namespace Accord.Neuro.Learning
             // caclculate total amount of weight in neural network
             var networkSize = 0;
 
-            for (var i = 0; i < activationNetwork.Layers.Length; i++)
+            foreach (var layer in activationNetwork.Layers)
             {
-                var layer = activationNetwork.Layers[i];
-
-                for (var j = 0; j < layer.Neurons.Length; j++)
+                foreach (var neuron in layer.Neurons)
                 {
                     // sum all weights and threshold
-                    networkSize += layer.Neurons[j].Weights.Length + 1;
+                    networkSize += neuron.Weights.Length + 1;
                 }
             }
 

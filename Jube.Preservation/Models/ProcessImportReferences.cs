@@ -25,7 +25,7 @@ namespace Jube.Preservation.Models
                 return null;
             }
 
-            return rekeys.TryGetValue(oldGuid, out var rekeyed) ? rekeyed : oldGuid;
+            return rekeys.GetValueOrDefault(oldGuid, oldGuid);
         }
 
         public int? ResolveCaseWorkflowId(int oldId)

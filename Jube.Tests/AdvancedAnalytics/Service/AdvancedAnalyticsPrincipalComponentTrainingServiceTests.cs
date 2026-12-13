@@ -157,13 +157,13 @@ namespace Jube.Test.AdvancedAnalytics.Service
 
             var status = await tools.GetPrincipalComponentTrainingRunStatusAsync(submission.RunId);
             status.Finished.Should().BeTrue();
-            status.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded.ToString());
+            status.Status.Should().Be(nameof(AdvancedAnalyticsStatus.Succeeded));
 
             var result = await tools.GetPrincipalComponentTrainingRunResultAsync(submission.RunId);
             result.TrainedModelVersionId.Should().NotBeNull();
 
             var cancelled = await tools.CancelPrincipalComponentTrainingRunAsync(submission.RunId);
-            cancelled.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded.ToString());
+            cancelled.Status.Should().Be(nameof(AdvancedAnalyticsStatus.Succeeded));
         }
     }
 }

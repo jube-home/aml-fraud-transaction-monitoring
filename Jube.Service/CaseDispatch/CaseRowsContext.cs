@@ -25,7 +25,7 @@ namespace Jube.Service.CaseDispatch
             return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
                 ["rows"] = rows.Rows.Cast<object?>().ToList(),
-                ["columns"] = rows.Columns.Select((c, i) => (object?)new Dictionary<string, object?>
+                ["columns"] = rows.Columns.Select(object? (c, i) => new Dictionary<string, object?>
                 {
                     ["name"] = c.Name, ["ordinal"] = i + 1, ["type"] = c.DataType
                 }).ToList(),
@@ -87,7 +87,7 @@ namespace Jube.Service.CaseDispatch
 
         public static IReadOnlyList<IReadOnlyDictionary<string, object?>> AsList(IEnumerable rows)
         {
-            return rows.Cast<IReadOnlyDictionary<string, object?>>().ToList();
+            return [.. rows.Cast<IReadOnlyDictionary<string, object?>>()];
         }
     }
 }

@@ -36,7 +36,7 @@ namespace Jube.Data.Repository
         public Task<List<EntityRiskRatingRequest>> GetPendingOrderByIdAsync(int take,
             CancellationToken token = default)
         {
-            var pending = (short)EntityRiskRequestState.Pending;
+            const short pending = (short)EntityRiskRequestState.Pending;
 
             return dbContext.EntityRiskRatingRequest
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.StateId == pending)
@@ -46,7 +46,7 @@ namespace Jube.Data.Repository
         public Task<int> CountByKeyNameKeyValuePendingOnlyAsync(string keyName, string keyValue,
             CancellationToken token = default)
         {
-            var pending = (short)EntityRiskRequestState.Pending;
+            const short pending = (short)EntityRiskRequestState.Pending;
 
             return dbContext.EntityRiskRatingRequest.CountAsync(w => w.TenantRegistryId == tenantRegistryId
                                                                      && w.KeyName == keyName
@@ -67,17 +67,17 @@ namespace Jube.Data.Repository
         public Task<int> SetResultingVersionAsync(long id, int version, CancellationToken token = default)
         {
             return dbContext.EntityRiskRatingRequest.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id)
-                .Set(s => s.ResultingVersion, (int?)version).UpdateAsync(token);
+                                                                && w.Id == id)
+                .Set(s => s.ResultingVersion, version).UpdateAsync(token);
         }
 
         public Task<int> DecideAsync(long id, EntityRiskRequestState to, string user, string note,
             int? resultingVersion, CancellationToken token = default)
         {
-            var pending = (short)EntityRiskRequestState.Pending;
+            const short pending = (short)EntityRiskRequestState.Pending;
 
             return dbContext.EntityRiskRatingRequest.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id && w.StateId == pending)
+                                                                && w.Id == id && w.StateId == pending)
                 .Set(s => s.StateId, (short)to)
                 .Set(s => s.DecidedUser, user)
                 .Set(s => s.DecidedDate, DateTime.UtcNow)

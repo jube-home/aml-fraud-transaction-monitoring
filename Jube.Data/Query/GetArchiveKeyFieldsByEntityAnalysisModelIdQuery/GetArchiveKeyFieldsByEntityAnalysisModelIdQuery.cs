@@ -33,7 +33,8 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             var requestXPaths = await dbContext.EntityAnalysisModelRequestXpath
                 .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                            && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                                                                             && (x.Deleted == null || x.Deleted == 0) &&
+                                                                             x.Name != null)
                 .OrderBy(x => x.Id)
                 .Select(x => new { x.Guid, x.Name, x.DataTypeId, x.ReportTable, x.EncryptionId })
                 .ToListAsync(token).ConfigureAwait(false);
@@ -61,9 +62,10 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
                 taken.Add(model.ReferenceDateName);
             }
 
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var inlineFunction in await dbContext.EntityAnalysisModelInlineFunction
                          .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                     && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                             && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                          .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReturnDataTypeId, x.ReportTable })
                          .ToListAsync(token).ConfigureAwait(false))
             {
@@ -77,7 +79,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             var inlineScripts = await dbContext.EntityAnalysisModelInlineScript
                 .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                            && (x.Deleted == null || x.Deleted == 0))
+                                                                             && (x.Deleted == null || x.Deleted == 0))
                 .OrderBy(x => x.Id)
                 .Select(x => new
                 {
@@ -101,7 +103,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             fields.AddRange((await dbContext.EntityAnalysisModelAbstractionRule
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                        && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
                 .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelAbstractionRule, x.Guid,
@@ -109,7 +111,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             fields.AddRange((await dbContext.EntityAnalysisModelTtlCounter
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                        && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
                 .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelTtlCounter, x.Guid,
@@ -117,7 +119,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             fields.AddRange((await dbContext.EntityAnalysisModelAbstractionCalculation
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                        && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
                 .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelAbstractionCalculation,
@@ -125,7 +127,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             fields.AddRange((await dbContext.EntityAnalysisModelHttpAdaptation
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                        && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
                 .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelHttpAdaptation, x.Guid,
@@ -133,7 +135,7 @@ namespace Jube.Data.Query.GetArchiveKeyFieldsByEntityAnalysisModelIdQuery
 
             fields.AddRange((await dbContext.EntityAnalysisModelActivationRule
                     .Where(x => x.EntityAnalysisModelId == entityAnalysisModelId && x.Active == 1
-                                && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
+                        && (x.Deleted == null || x.Deleted == 0) && x.Name != null)
                     .OrderBy(x => x.Id).Select(x => new { x.Guid, x.Name, x.ReportTable })
                     .ToListAsync(token).ConfigureAwait(false))
                 .Select(x => ArchiveKeyField.Of(ArchiveKeySourceKind.EntityAnalysisModelActivationRule, x.Guid,

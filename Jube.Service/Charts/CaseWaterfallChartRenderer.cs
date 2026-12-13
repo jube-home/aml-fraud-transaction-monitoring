@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.Charting;
 using Jube.Charting.Core.Models;
 using Jube.Dto.Query.CaseSummary;
@@ -21,7 +22,8 @@ namespace Jube.Service.Charts
     {
         private const double Edge = 1e-6;
 
-        public static string Render(double baseRate, double likelihood, IReadOnlyList<CaseContributionDto> contributions,
+        public static string Render(double baseRate, double likelihood,
+            IReadOnlyList<CaseContributionDto> contributions,
             bool dark)
         {
             ArgumentNullException.ThrowIfNull(contributions);
@@ -36,15 +38,13 @@ namespace Jube.Service.Charts
                 .Subtitle($"From the base rate of {baseRate:P0} to a likelihood of {likelihood:P0}, in log odds")
                 .Size(520, 40 + 34 * (contributions.Count + 2))
                 .Theme(dark ? ThemeMode.Dark : ThemeMode.Light)
-                .ValueFormat(value => value.ToString("+0.00;-0.00;0.00"))
+                .ValueFormat(value => value.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture))
                 .Step("Base rate", LogOdds(baseRate));
 
-            foreach (var contribution in contributions)
-            {
-                builder = builder.Step(contribution.Label ?? contribution.Family ?? "Evidence", contribution.LogOdds);
-            }
-
-            return builder.Total("Likelihood").Render();
+            return contributions.Aggregate(builder,
+                    (current, contribution) => current.Step(contribution.Label ?? contribution.Family ?? "Evidence",
+                        contribution.LogOdds))
+                .Total("Likelihood").Render();
         }
 
         private static double LogOdds(double probability)

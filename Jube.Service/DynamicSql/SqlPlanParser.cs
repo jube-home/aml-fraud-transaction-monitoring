@@ -61,7 +61,7 @@ namespace Jube.Service.DynamicSql
             return new SqlPlanSummary(totalCost, startupCost, estimatedRows, sequential, indexed, lines);
         }
 
-        private static void Add(ICollection<string> names, string name)
+        private static void Add(List<string> names, string name)
         {
             var trimmed = name.Trim().Trim('"');
 
@@ -81,13 +81,13 @@ namespace Jube.Service.DynamicSql
         [GeneratedRegex(@"\(cost=([0-9.]+)\.\.([0-9.]+)\s+rows=([0-9.]+)")]
         private static partial Regex CostPattern();
 
-        [GeneratedRegex(@"Seq Scan on (""[^""]+""|[A-Za-z0-9_]+)")]
+        [GeneratedRegex("""Seq Scan on ("[^"]+"|[A-Za-z0-9_]+)""")]
         private static partial Regex SequentialScanPattern();
 
-        [GeneratedRegex(@"Index(?: Only)? Scan(?: Backward)? using [^ ]+ on (""[^""]+""|[A-Za-z0-9_]+)")]
+        [GeneratedRegex("""Index(?: Only)? Scan(?: Backward)? using [^ ]+ on ("[^"]+"|[A-Za-z0-9_]+)""")]
         private static partial Regex IndexScanPattern();
 
-        [GeneratedRegex(@"Bitmap Index Scan on (""[^""]+""|[A-Za-z0-9_]+)")]
+        [GeneratedRegex("""Bitmap Index Scan on ("[^"]+"|[A-Za-z0-9_]+)""")]
         private static partial Regex BitmapIndexScanPattern();
     }
 }

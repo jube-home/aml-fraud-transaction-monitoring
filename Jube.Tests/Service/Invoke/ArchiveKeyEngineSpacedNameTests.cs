@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Query.ArchiveKeyLookup;
@@ -154,7 +154,7 @@ namespace Jube.Test.Service.Invoke
             }
 
             await using var session = new ArchiveKeyUpgradeSession(ModelScaffold.ConnectionString, 100, _ => { },
-                _ => { }, default);
+                _ => { }, CancellationToken.None);
 
             await session.OpenAsync();
             await new ArchiveKeyUpgradeBackfill(session).SeedAsync();
@@ -178,7 +178,8 @@ namespace Jube.Test.Service.Invoke
                                                                           && w.Deleted == 0).ToListAsync();
 
             reconciled.Should().OnlyContain(c => c.RequestKindId == (short)ArchiveKeyReindexRequestKind.Upgrade
-                                                  || c.RequestKindId == (short)ArchiveKeyReindexRequestKind.FlagApproved);
+                                                 || c.RequestKindId ==
+                                                 (short)ArchiveKeyReindexRequestKind.FlagApproved);
             reconciled.Where(w => w.SourceGuid == declaredRequest.SourceGuid
                                   || w.SourceGuid == declaredFunction.SourceGuid)
                 .Should().OnlyContain(c => c.RequestKindId == (short)ArchiveKeyReindexRequestKind.Upgrade);

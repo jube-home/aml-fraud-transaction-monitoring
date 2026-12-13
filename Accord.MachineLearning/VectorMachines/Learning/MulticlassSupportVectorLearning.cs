@@ -166,8 +166,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
                 var r = conf(machine, parameters.Inputs, y, parameters.Pair.Class1,
                     parameters.Pair.Class2);
 
-                var c = r as InnerLearning;
-                if (c != null)
+                if (r is InnerLearning c)
                 {
                     return c;
                 }
@@ -175,10 +174,9 @@ namespace Accord.MachineLearning.VectorMachines.Learning
 
                 // TODO: The following checks exist only to provide support to previous way of using
                 // the library and should be removed after a few releases.
-                var svc = r;
-                if (svc != null)
+                if (r != null)
                 {
-                    svc.Run();
+                    r.Run();
                     return null;
                 }
 

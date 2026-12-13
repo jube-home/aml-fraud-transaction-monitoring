@@ -46,14 +46,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
     public sealed record NumericsVectorResult
     {
-        public double[] Values { get; init; } = Array.Empty<double>();
+        public double[] Values { get; init; } = [];
         public int Count { get; init; }
         public int NonFiniteCount { get; init; }
     }
 
     public sealed record NumericsMatrixResult
     {
-        public double[][] Matrix { get; init; } = Array.Empty<double[]>();
+        public double[][] Matrix { get; init; } = [];
         public int Rows { get; init; }
         public int Columns { get; init; }
     }
@@ -68,7 +68,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         public static Func<double, double> Univariate(NumericsUnivariateFunction function, double[]? parameters,
             string parameterName)
         {
-            var p = parameters ?? Array.Empty<double>();
+            var p = parameters ?? (double[])[];
 
             if (function == NumericsUnivariateFunction.Polynomial)
             {
@@ -139,6 +139,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                     b = Parameter(p, 1, 0);
 
                     return x => a * Math.Abs(x - b) + c;
+                case NumericsUnivariateFunction.Polynomial:
                 default:
                     throw new ArgumentException($"Unknown function family {function}.", nameof(function));
             }
@@ -233,7 +234,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
             switch (family)
             {
                 case NumericsObjectiveFunction.Sphere:
-                    return x => x.Select(v => 2 * v).ToArray();
+                    return x => [.. x.Select(v => 2 * v)];
                 case NumericsObjectiveFunction.Rosenbrock:
                     return x =>
                     {
@@ -248,14 +249,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                         return g;
                     };
                 case NumericsObjectiveFunction.Rastrigin:
-                    return x => x.Select(v => 2 * v + 20 * Math.PI * Math.Sin(2 * Math.PI * v)).ToArray();
+                    return x => [.. x.Select(v => 2 * v + 20 * Math.PI * Math.Sin(2 * Math.PI * v))];
                 case NumericsObjectiveFunction.Himmelblau:
                     return x =>
                     {
                         var u = x[0] * x[0] + x[1] - 11;
                         var v = x[0] + x[1] * x[1] - 7;
 
-                        return new[] { 4 * x[0] * u + 2 * v, 2 * u + 4 * x[1] * v };
+                        return [4 * x[0] * u + 2 * v, 2 * u + 4 * x[1] * v];
                     };
                 case NumericsObjectiveFunction.Booth:
                     return x =>
@@ -263,7 +264,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                         var u = x[0] + 2 * x[1] - 7;
                         var v = 2 * x[0] + x[1] - 5;
 
-                        return new[] { 2 * u + 4 * v, 4 * u + 2 * v };
+                        return [2 * u + 4 * v, 4 * u + 2 * v];
                     };
                 case NumericsObjectiveFunction.Beale:
                     return x =>
@@ -272,16 +273,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
                         var b = 2.25 - x[0] + x[0] * x[1] * x[1];
                         var c = 2.625 - x[0] + x[0] * x[1] * x[1] * x[1];
 
-                        return new[]
-                        {
+                        return
+                        [
                             2 * a * (x[1] - 1) + 2 * b * (x[1] * x[1] - 1) + 2 * c * (x[1] * x[1] * x[1] - 1),
                             2 * a * x[0] + 2 * b * 2 * x[0] * x[1] + 2 * c * 3 * x[0] * x[1] * x[1]
-                        };
+                        ];
                     };
                 case NumericsObjectiveFunction.Matyas:
-                    return x => new[] { 0.52 * x[0] - 0.48 * x[1], 0.52 * x[1] - 0.48 * x[0] };
+                    return x => [0.52 * x[0] - 0.48 * x[1], 0.52 * x[1] - 0.48 * x[0]];
                 case NumericsObjectiveFunction.StyblinskiTang:
-                    return x => x.Select(v => 0.5 * (4 * v * v * v - 32 * v + 5)).ToArray();
+                    return x => [.. x.Select(v => 0.5 * (4 * v * v * v - 32 * v + 5))];
                 case NumericsObjectiveFunction.Griewank:
                     return x =>
                     {
@@ -331,6 +332,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
                         return g;
                     };
+                case NumericsObjectiveFunction.Ackley:
                 default:
                     return null;
             }
@@ -338,21 +340,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
         public static int ParameterCount(NumericsUnivariateFunction family, int polynomialCoefficients)
         {
-            switch (family)
+            return family switch
             {
-                case NumericsUnivariateFunction.Polynomial:
-                    return polynomialCoefficients;
-                case NumericsUnivariateFunction.Sine:
-                case NumericsUnivariateFunction.Cosine:
-                case NumericsUnivariateFunction.Logistic:
-                case NumericsUnivariateFunction.HyperbolicTangent:
-                    return 4;
-                case NumericsUnivariateFunction.NaturalLog:
-                case NumericsUnivariateFunction.SquareRoot:
-                    return 2;
-                default:
-                    return 3;
-            }
+                NumericsUnivariateFunction.Polynomial => polynomialCoefficients,
+                NumericsUnivariateFunction.Sine or NumericsUnivariateFunction.Cosine
+                    or NumericsUnivariateFunction.Logistic or NumericsUnivariateFunction.HyperbolicTangent => 4,
+                NumericsUnivariateFunction.NaturalLog or NumericsUnivariateFunction.SquareRoot => 2,
+                _ => 3
+            };
         }
 
         public static double[] PartialDerivatives(NumericsUnivariateFunction family, double[] p, double x)
@@ -371,50 +366,51 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
 
                     return powers;
                 case NumericsUnivariateFunction.Sine:
-                    return new[]
-                    {
+                    return
+                    [
                         Math.Sin(p[1] * x + p[2]), p[0] * x * Math.Cos(p[1] * x + p[2]),
                         p[0] * Math.Cos(p[1] * x + p[2]), 1
-                    };
+                    ];
                 case NumericsUnivariateFunction.Cosine:
-                    return new[]
-                    {
+                    return
+                    [
                         Math.Cos(p[1] * x + p[2]), -p[0] * x * Math.Sin(p[1] * x + p[2]),
                         -p[0] * Math.Sin(p[1] * x + p[2]),
                         1
-                    };
+                    ];
                 case NumericsUnivariateFunction.Exponential:
                     var e = Math.Exp(p[1] * x);
 
-                    return new[] { e, p[0] * x * e, 1 };
+                    return [e, p[0] * x * e, 1];
                 case NumericsUnivariateFunction.NaturalLog:
-                    return new[] { Math.Log(x), 1 };
+                    return [Math.Log(x), 1];
                 case NumericsUnivariateFunction.SquareRoot:
-                    return new[] { Math.Sqrt(x), 1 };
+                    return [Math.Sqrt(x), 1];
                 case NumericsUnivariateFunction.Power:
                     var xb = Math.Pow(x, p[1]);
 
-                    return new[] { xb, p[0] * xb * Math.Log(x), 1 };
+                    return [xb, p[0] * xb * Math.Log(x), 1];
                 case NumericsUnivariateFunction.Reciprocal:
-                    return new[] { 1 / (x - p[1]), p[0] / ((x - p[1]) * (x - p[1])), 1 };
+                    return [1 / (x - p[1]), p[0] / ((x - p[1]) * (x - p[1])), 1];
                 case NumericsUnivariateFunction.Gaussian:
                     var g = Math.Exp(-((x - p[1]) * (x - p[1])) / (2 * p[2] * p[2]));
 
-                    return new[]
-                    {
+                    return
+                    [
                         g, p[0] * g * (x - p[1]) / (p[2] * p[2]),
                         p[0] * g * (x - p[1]) * (x - p[1]) / (p[2] * p[2] * p[2])
-                    };
+                    ];
                 case NumericsUnivariateFunction.Logistic:
                     var s = 1 / (1 + Math.Exp(-p[1] * (x - p[2])));
 
-                    return new[] { s, p[0] * s * (1 - s) * (x - p[2]), -p[0] * s * (1 - s) * p[1], 1 };
+                    return [s, p[0] * s * (1 - s) * (x - p[2]), -p[0] * s * (1 - s) * p[1], 1];
                 case NumericsUnivariateFunction.HyperbolicTangent:
                     var t = Math.Tanh(p[1] * x + p[2]);
 
-                    return new[] { t, p[0] * (1 - t * t) * x, p[0] * (1 - t * t), 1 };
+                    return [t, p[0] * (1 - t * t) * x, p[0] * (1 - t * t), 1];
+                case NumericsUnivariateFunction.AbsoluteValue:
                 default:
-                    return new[] { Math.Abs(x - p[1]), -p[0] * Math.Sign(x - p[1]), 1 };
+                    return [Math.Abs(x - p[1]), -p[0] * Math.Sign(x - p[1]), 1];
             }
         }
 
@@ -447,6 +443,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.NumericsAndOptimisation
         {
             NumericsGuard.RequireInRange(dimension, parameterName, 1, NumericsGuard.MaxVariables);
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (family)
             {
                 case NumericsObjectiveFunction.Himmelblau:

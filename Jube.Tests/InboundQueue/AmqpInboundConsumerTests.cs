@@ -45,6 +45,7 @@ namespace Jube.Test.InboundQueue
                 using var channel = connection.CreateModel();
                 channel.QueueDelete(queue);
             }
+            // ReSharper disable once EmptyGeneralCatchClause
             catch (Exception)
             {
             }
@@ -55,6 +56,7 @@ namespace Jube.Test.InboundQueue
                 {
                     connection.Dispose();
                 }
+                // ReSharper disable once EmptyGeneralCatchClause
                 catch (Exception)
                 {
                 }
@@ -168,6 +170,7 @@ namespace Jube.Test.InboundQueue
             consumer.Received += (_, ea) =>
             {
                 redelivered.TrySetResult(ea.Redelivered);
+                // ReSharper disable once AccessToDisposedClosure
                 channel.BasicAck(ea.DeliveryTag, false);
             };
             channel.BasicConsume(queue, false, consumer);
@@ -183,6 +186,7 @@ namespace Jube.Test.InboundQueue
 
             Start((_, _, _) =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 Interlocked.Increment(ref calls);
 
                 return Task.FromResult(false);
@@ -206,6 +210,7 @@ namespace Jube.Test.InboundQueue
                 seen.Add(Encoding.UTF8.GetString(bytes));
 
                 return Task.FromResult(true);
+            // ReSharper disable once AccessToModifiedClosure
             }, loaded: () => Volatile.Read(ref ready));
 
             await Task.Delay(600);
@@ -232,6 +237,7 @@ namespace Jube.Test.InboundQueue
 
                 int seenPeak;
 
+                // ReSharper disable once AccessToModifiedClosure
                 while (now > (seenPeak = Volatile.Read(ref peak)))
                 {
                     Interlocked.CompareExchange(ref peak, now, seenPeak);
@@ -262,6 +268,7 @@ namespace Jube.Test.InboundQueue
 
             Start((_, _, _) =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 Interlocked.Increment(ref calls);
 
                 return Task.FromResult(true);
@@ -279,6 +286,7 @@ namespace Jube.Test.InboundQueue
 
             Start((_, _, _) =>
             {
+                // ReSharper disable once AccessToModifiedClosure
                 Interlocked.Increment(ref calls);
 
                 return Task.FromResult(true);

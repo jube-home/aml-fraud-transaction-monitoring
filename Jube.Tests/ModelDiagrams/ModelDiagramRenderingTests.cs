@@ -38,7 +38,7 @@ namespace Jube.Test.ModelDiagrams
             "url(http://evil.example)",
             "&#x3c;script&#x3e;",
             "‮evil‬",
-            "line\nbreak\u0000nul",
+            "line\nbreak\0nul",
             "😀 emoji",
             "@import 'x'"
         ];

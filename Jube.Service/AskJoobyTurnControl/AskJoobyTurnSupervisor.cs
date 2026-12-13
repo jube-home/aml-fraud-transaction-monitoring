@@ -201,7 +201,7 @@ namespace Jube.Service.AskJoobyTurnControl
                     break;
                 }
 
-                using var run = owner.job.Start();
+                var run = owner.job.Start();
 
                 try
                 {
@@ -220,7 +220,8 @@ namespace Jube.Service.AskJoobyTurnControl
 
                     if (Volatile.Read(ref owner.live) is { } turn)
                     {
-                        foreach (var command in await commands.GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(owner.conversationId, token)
+                        foreach (var command in await commands
+                                     .GetByAskJoobyConversationIdOrderByIdPendingOnlyAsync(owner.conversationId, token)
                                      .ConfigureAwait(false))
                         {
                             await applier.ApplyAsync(command, turn, token).ConfigureAwait(false);
@@ -238,8 +239,10 @@ namespace Jube.Service.AskJoobyTurnControl
                             ex);
                     }
                 }
-
-                run.Dispose();
+                finally
+                {
+                    run.Dispose();
+                }
 
                 await db.CloseAsync().ConfigureAwait(false);
 

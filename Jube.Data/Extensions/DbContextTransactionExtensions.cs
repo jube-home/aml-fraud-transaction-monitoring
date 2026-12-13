@@ -21,38 +21,41 @@ namespace Jube.Data.Extensions
 
     public static class DbContextTransactionExtensions
     {
-        public static Task InTransactionAsync(this DbContext dbContext, Func<Task> work,
-            CancellationToken token = default)
+        extension(DbContext dbContext)
         {
-            return dbContext.InTransactionAsync(async () =>
+            public Task InTransactionAsync(Func<Task> work,
+                CancellationToken token = default)
             {
-                await work().ConfigureAwait(false);
+                return dbContext.InTransactionAsync(async () =>
+                {
+                    await work().ConfigureAwait(false);
 
-                return true;
-            }, token);
-        }
-
-        public static async Task<T> InTransactionAsync<T>(this DbContext dbContext, Func<Task<T>> work,
-            CancellationToken token = default)
-        {
-            if (dbContext.Transaction is not null)
-            {
-                return await work().ConfigureAwait(false);
+                    return true;
+                }, token);
             }
 
-            await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
-
-            try
+            public async Task<T> InTransactionAsync<T>(Func<Task<T>> work,
+                CancellationToken token = default)
             {
-                var result = await work().ConfigureAwait(false);
-                await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+                if (dbContext.Transaction is not null)
+                {
+                    return await work().ConfigureAwait(false);
+                }
 
-                return result;
-            }
-            catch
-            {
-                await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
-                throw;
+                await dbContext.BeginTransactionAsync(token).ConfigureAwait(false);
+
+                try
+                {
+                    var result = await work().ConfigureAwait(false);
+                    await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
+
+                    return result;
+                }
+                catch
+                {
+                    await dbContext.RollbackTransactionAsync(CancellationToken.None).ConfigureAwait(false);
+                    throw;
+                }
             }
         }
     }

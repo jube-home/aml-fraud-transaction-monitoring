@@ -27,7 +27,10 @@ using log4net;
 
 namespace Jube.Service.Query.CaseChecklist
 {
-    public sealed class CaseChecklistReconciler(DbContext dbContext, IFormSqlRunner sqlRunner, TimeProvider clock,
+    public sealed class CaseChecklistReconciler(
+        DbContext dbContext,
+        IFormSqlRunner sqlRunner,
+        TimeProvider clock,
         ILog log) : ICaseChecklistReconciler
     {
         private const int AdvisoryLockNamespace = 20263108;
@@ -147,8 +150,10 @@ namespace Jube.Service.Query.CaseChecklist
             }
 
             var operations = CaseChecklistReconcilePlan.Compute(caseRow.CaseWorkflowStatusGuid, planDefinitions,
-                existing.Select(e => new ChecklistPlanExisting(e.Id, e.CaseWorkflowChecklistItemGuid,
-                    e.CaseWorkflowStatusGuid, e.ItemName, (CaseChecklistItemState)e.StateId)).ToList(), now);
+            [
+                .. existing.Select(e => new ChecklistPlanExisting(e.Id, e.CaseWorkflowChecklistItemGuid,
+                    e.CaseWorkflowStatusGuid, e.ItemName, (CaseChecklistItemState)e.StateId))
+            ], now);
 
             var rowsById = existing.ToDictionary(e => e.Id);
 
@@ -272,6 +277,7 @@ namespace Jube.Service.Query.CaseChecklist
                     action = CaseChecklistAction.Shown;
                     detail = ShownDetail(trigger, operation.Definition?.Conditional ?? false);
                     break;
+                case ChecklistPlanOperationKind.Hide:
                 default:
                     row = rowsById[operation.ExistingId!.Value];
                     row.StateId = (byte)CaseChecklistItemState.Hidden;

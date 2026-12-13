@@ -16,21 +16,28 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class GraphRoutingRules
+    public static partial class GraphRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("case-network", new Regex(
-                @"\bnetwork around\b|\bis there a path between\b|\bfollow the money\b|\bwho else used (this|the) device\b",
-                Options)),
-            new("graph-edge-author", new Regex(
-                @"\b(add|create|define|set up)\s+(a\s+|an\s+|the\s+)?graph (edge|registry)\b",
-                Options)),
-            new("graph-patterns", new Regex(
-                @"\bdetected patterns?\b|\bnot a hub\b|\bhub override\b|\bmoney.flow patterns?\b|\bgraph communit(y|ies)\b|\bconfirm the top\b",
-                Options))
+            new("case-network", CaseNetwork()),
+            new("graph-edge-author", GraphEdgeAuthor()),
+            new("graph-patterns", GraphPatterns())
         ];
+
+        [GeneratedRegex(
+            @"\bnetwork around\b|\bis there a path between\b|\bfollow the money\b|\bwho else used (this|the) device\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex CaseNetwork();
+
+        [GeneratedRegex(
+            @"\b(add|create|define|set up)\s+(a\s+|an\s+|the\s+)?graph (edge|registry)\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex GraphEdgeAuthor();
+
+        [GeneratedRegex(
+            @"\bdetected patterns?\b|\bnot a hub\b|\bhub override\b|\bmoney.flow patterns?\b|\bgraph communit(y|ies)\b|\bconfirm the top\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex GraphPatterns();
     }
 }

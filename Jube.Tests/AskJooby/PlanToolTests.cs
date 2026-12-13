@@ -120,7 +120,7 @@ namespace Jube.Test.AskJooby
             reply.Should()
                 .Contain("1. [ ] Check the model -> model-risk stable, advanced-analytics-model-inspector. Check:");
 
-            turn.PlannedStables.Should().BeEquivalentTo(new[] { "model-risk" });
+            turn.PlannedStables.Should().BeEquivalentTo("model-risk");
         }
 
         [Fact]
@@ -165,7 +165,8 @@ namespace Jube.Test.AskJooby
                 new PlanStep("Count the cases", "case-analyst-trend", "A count comes back")
             ]);
 
-            await act.Should().ThrowAsync<ArgumentException>().WithMessage("*not one of this stable's own specialists*");
+            await act.Should().ThrowAsync<ArgumentException>()
+                .WithMessage("*not one of this stable's own specialists*");
             turn.HasStablePlan("model-risk").Should().BeFalse();
         }
 

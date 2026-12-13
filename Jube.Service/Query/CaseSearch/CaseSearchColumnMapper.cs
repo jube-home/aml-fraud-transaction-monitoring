@@ -20,10 +20,12 @@ namespace Jube.Service.Query.CaseSearch
 {
     internal static class CaseSearchColumnMapper
     {
-        public static List<CaseSearchColumnDto> Columns(IReadOnlyList<CaseSearchColumn> columns) => columns
-            .Where(c => c.Shown)
-            .Select(c => new CaseSearchColumnDto { Field = c.Field, Label = c.Label, KindId = (int)c.Kind })
-            .ToList();
+        public static List<CaseSearchColumnDto> Columns(IReadOnlyList<CaseSearchColumn> columns) =>
+        [
+            .. columns
+                .Where(c => c.Shown)
+                .Select(c => new CaseSearchColumnDto { Field = c.Field, Label = c.Label, KindId = (int)c.Kind })
+        ];
 
         public static List<object?> Values(IReadOnlyList<CaseSearchColumn> columns, IReadOnlyList<object> raw)
         {

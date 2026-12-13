@@ -149,15 +149,15 @@ namespace Jube.Service.PostgresTableStatistics
 
                 var statistics = SummaryStatistics.Build(new Dictionary<string, double[]>
                 {
-                    ["sequentialScans"] = dtos.Select(s => (double)s.SequentialScans).ToArray(),
-                    ["sequentialTuplesRead"] = dtos.Select(s => (double)s.SequentialTuplesRead).ToArray(),
-                    ["indexScans"] = dtos.Select(s => (double)s.IndexScans).ToArray(),
-                    ["indexTuplesFetched"] = dtos.Select(s => (double)s.IndexTuplesFetched).ToArray(),
-                    ["liveTupleCount"] = dtos.Select(s => (double)s.LiveTupleCount).ToArray(),
-                    ["deadTupleCount"] = dtos.Select(s => (double)s.DeadTupleCount).ToArray(),
-                    ["tableSizeBytes"] = dtos.Select(s => (double)s.TableSizeBytes).ToArray(),
-                    ["indexesSizeBytes"] = dtos.Select(s => (double)s.IndexesSizeBytes).ToArray(),
-                    ["totalSizeBytes"] = dtos.Select(s => (double)s.TotalSizeBytes).ToArray()
+                    ["sequentialScans"] = [.. dtos.Select(s => (double)s.SequentialScans)],
+                    ["sequentialTuplesRead"] = [.. dtos.Select(s => (double)s.SequentialTuplesRead)],
+                    ["indexScans"] = [.. dtos.Select(s => (double)s.IndexScans)],
+                    ["indexTuplesFetched"] = [.. dtos.Select(s => (double)s.IndexTuplesFetched)],
+                    ["liveTupleCount"] = [.. dtos.Select(s => (double)s.LiveTupleCount)],
+                    ["deadTupleCount"] = [.. dtos.Select(s => (double)s.DeadTupleCount)],
+                    ["tableSizeBytes"] = [.. dtos.Select(s => (double)s.TableSizeBytes)],
+                    ["indexesSizeBytes"] = [.. dtos.Select(s => (double)s.IndexesSizeBytes)],
+                    ["totalSizeBytes"] = [.. dtos.Select(s => (double)s.TotalSizeBytes)]
                 });
 
                 op.Rows(dtos.Count);
@@ -224,7 +224,7 @@ namespace Jube.Service.PostgresTableStatistics
                 _ => dtos
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresTableStatisticsDto> OrderBy<TKey>(

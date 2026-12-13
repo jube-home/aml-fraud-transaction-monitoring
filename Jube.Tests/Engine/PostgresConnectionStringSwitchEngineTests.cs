@@ -52,8 +52,7 @@ namespace Jube.Test.Engine
             PlatformHoldGate.Reset();
             PlatformHoldShutdown.Reset();
 
-            var builder = new NpgsqlConnectionStringBuilder(connectionA) { Pooling = false };
-            builder.Database = databaseB;
+            var builder = new NpgsqlConnectionStringBuilder(connectionA) { Pooling = false, Database = databaseB };
             connectionB = builder.ConnectionString;
 
             rowLock = await PlatformHoldRowLock.EnterAsync(connectionA);
@@ -69,7 +68,8 @@ namespace Jube.Test.Engine
             await using (var admin = new NpgsqlConnection(AdminConnectionString()))
             {
                 await admin.OpenAsync();
-                await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseB}\" WITH (FORCE)", admin);
+                await using var drop =
+                    new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseB}\" WITH (FORCE)", admin);
                 await drop.ExecuteNonQueryAsync();
             }
 
@@ -218,10 +218,12 @@ namespace Jube.Test.Engine
             var invalidations = 0;
 
             var reaction = new ConnectionStringChangeReaction(host.Log, () =>
-            {
-                Interlocked.Increment(ref clears);
-                NpgsqlConnection.ClearAllPools();
-            }, () => ApplicationSchemaStartup.Refresh(host.Environment), () => Interlocked.Increment(ref invalidations));
+                {
+                    Interlocked.Increment(ref clears);
+                    NpgsqlConnection.ClearAllPools();
+                    // ReSharper disable once AccessToDisposedClosure
+                }, () => ApplicationSchemaStartup.Refresh(host.Environment),
+                () => Interlocked.Increment(ref invalidations));
 
             host.Environment.Changed += reaction.OnChanged;
 
@@ -306,8 +308,10 @@ namespace Jube.Test.Engine
             await WaitUntilAsync(async () => await ArchiveRowsAsync(connectionB, after) == after.Count,
                 "the later transactions to be archived in the second database");
 
-            (await ArchiveRowsAsync(connectionA, after)).Should().Be(0, "nothing after the switch lands in the first one");
-            (await ArchiveRowsAsync(connectionB, before)).Should().Be(before.Count, "the copy carried the earlier rows");
+            (await ArchiveRowsAsync(connectionA, after)).Should()
+                .Be(0, "nothing after the switch lands in the first one");
+            (await ArchiveRowsAsync(connectionB, before)).Should()
+                .Be(before.Count, "the copy carried the earlier rows");
 
             var synchronisedA = await SynchronisedDateAsync(connectionA, scaffold.TenantRegistryId);
             var synchronisedB = await SynchronisedDateAsync(connectionB, scaffold.TenantRegistryId);
@@ -326,8 +330,9 @@ namespace Jube.Test.Engine
                 });
             }
 
-            await WaitUntilAsync(async () => await SynchronisedDateAsync(connectionB, scaffold.TenantRegistryId) is { } date
-                                              && (synchronisedB == null || date > synchronisedB),
+            await WaitUntilAsync(async () =>
+                    await SynchronisedDateAsync(connectionB, scaffold.TenantRegistryId) is { } date
+                    && (synchronisedB == null || date > synchronisedB),
                 "a synchronisation pass to read a schedule row that exists only in the second database");
 
             (await SynchronisedDateAsync(connectionA, scaffold.TenantRegistryId)).Should()

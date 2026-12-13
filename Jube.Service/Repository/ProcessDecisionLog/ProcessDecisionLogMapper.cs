@@ -21,7 +21,7 @@ namespace Jube.Service.Repository.ProcessDecisionLog
     {
         public static List<ProcessDecisionLogDto> ToDto(IEnumerable<ProcessDecisionLogPoco> rows)
         {
-            return rows.Select(ToDto).ToList();
+            return [.. rows.Select(ToDto)];
         }
 
         public static ProcessDecisionLogDto ToDto(ProcessDecisionLogPoco row)

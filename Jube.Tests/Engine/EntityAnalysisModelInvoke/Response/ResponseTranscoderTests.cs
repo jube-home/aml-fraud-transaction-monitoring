@@ -236,7 +236,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         {
             const string json = "{\"a b\":\"1\",\"1x\":\"2\",\"c:d\":\"3\",\"\":\"4\"}";
 
-            var names = Xml(json).Root!.Elements().Select(e => System.Xml.XmlConvert.DecodeName(e.Name.LocalName)).ToArray();
+            var names = Xml(json).Root!.Elements().Select(e => System.Xml.XmlConvert.DecodeName(e.Name.LocalName))
+                .ToArray();
 
             names.Should().Equal("a b", "1x", "c:d", "_");
         }
@@ -261,10 +262,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void TheDocumentCarriesAnXmlDeclarationAndNoByteOrderMark()
         {
-            var bytes = ResponseTranscoder.JsonToXml(Encoding.UTF8.GetBytes("{\"A\":\"1\"}"));
+            var bytes = ResponseTranscoder.JsonToXml([.. "{\"A\":\"1\"}"u8]);
             var text = Encoding.UTF8.GetString(bytes);
 
-            bytes.Take(3).Should().NotEqual(new byte[] { 0xEF, 0xBB, 0xBF });
+            bytes.Take(3).Should().NotEqual([0xEF, 0xBB, 0xBF]);
             text.Should().StartWith("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
         }
 
@@ -284,7 +285,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void MalformedJsonInputThrowsAJsonExceptionAndIsNeverSwallowed()
         {
-            var act = () => ResponseTranscoder.JsonToXml(Encoding.UTF8.GetBytes("{\"A\":"));
+            var act = () => ResponseTranscoder.JsonToXml([.. "{\"A\":"u8]);
 
             act.Should().Throw<Newtonsoft.Json.JsonException>();
         }
@@ -306,7 +307,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         public void ValueToXmlOfAnObjectMatchesTranscodingItsJson()
         {
             var value = new { Message = "x", Count = 2 };
-            var viaJson = ResponseTranscoder.JsonToXml(Encoding.UTF8.GetBytes(Newtonsoft.Json.JsonConvert.SerializeObject(value)));
+            var viaJson =
+                ResponseTranscoder.JsonToXml(
+                    Encoding.UTF8.GetBytes(Newtonsoft.Json.JsonConvert.SerializeObject(value)));
 
             ResponseTranscoder.ValueToXml(value).Should().Equal(viaJson);
         }
@@ -336,7 +339,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void ALargeResponseOfFiftyThousandElementsTranscodesToWellFormedXml()
         {
-            var json = new JObject { ["Items"] = new JArray(Enumerable.Range(0, 50_000).Select(i => new JObject { ["I"] = i })) }.ToString();
+            var json = new JObject
+                    { ["Items"] = new JArray(Enumerable.Range(0, 50_000).Select(i => new JObject { ["I"] = i })) }
+                .ToString();
 
             Xml(json).Root!.Elements("Items").Count().Should().Be(50_000);
         }
@@ -344,7 +349,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void AResponseNestedWithinTheReaderDepthLimitTranscodes()
         {
-            var json = string.Concat(Enumerable.Range(0, 60).Select(i => "{\"n\":")) + "1" + new string('}', 60);
+            var json = string.Concat(Enumerable.Range(0, 60).Select(_ => "{\"n\":")) + "1" + new string('}', 60);
 
             Xml(json).Descendants("n").Count().Should().Be(60);
         }
@@ -352,7 +357,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
         [Fact]
         public void AResponseNestedBeyondTheReaderDepthLimitIsRefusedInsteadOfOverflowingTheStack()
         {
-            var json = string.Concat(Enumerable.Range(0, 200).Select(i => "{\"n\":")) + "1" + new string('}', 200);
+            var json = string.Concat(Enumerable.Range(0, 200).Select(_ => "{\"n\":")) + "1" + new string('}', 200);
 
             var act = () => Xml(json);
 

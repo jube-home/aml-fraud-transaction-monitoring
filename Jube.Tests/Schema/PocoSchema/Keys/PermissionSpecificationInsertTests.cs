@@ -59,6 +59,7 @@ namespace Jube.Test.Schema.PocoSchema.Keys
 
             try
             {
+                // ReSharper disable once AccessToDisposedClosure
                 var act = async () => await db.ExecuteAsync("INSERT INTO \"PermissionSpecification\" (\"Name\") VALUES ('Probe')");
 
                 (await act.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be("23502");

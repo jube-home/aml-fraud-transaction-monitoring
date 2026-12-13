@@ -65,9 +65,9 @@ namespace Jube.Validations.Repository.CaseDecisionRequest
             }
         }
 
-        private static bool IsJsonObject(string payload)
+        private static bool IsJsonObject(string? payload)
         {
-            return JToken.Parse(payload) is JObject;
+            return JToken.Parse(payload ?? string.Empty) is JObject;
         }
     }
 }

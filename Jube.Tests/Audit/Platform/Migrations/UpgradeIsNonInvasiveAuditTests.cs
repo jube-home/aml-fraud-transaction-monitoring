@@ -30,7 +30,7 @@ namespace Jube.Test.Audit.Platform.Migrations
     [Trait("Category", "SeedState")]
     public sealed class UpgradeIsNonInvasiveAuditTests
     {
-        private static readonly string[] KindTables =
+        private static readonly string[] kindTables =
         [
             "EntityAnalysisModel", "EntityAnalysisModelList", "EntityAnalysisModelListValue",
             "EntityAnalysisModelDictionary",
@@ -122,9 +122,9 @@ namespace Jube.Test.Audit.Platform.Migrations
             await using var connection = new NpgsqlConnection(database.ConnectionString);
             await connection.OpenAsync();
 
-            for (var kind = 1; kind <= KindTables.Length; kind++)
+            for (var kind = 1; kind <= kindTables.Length; kind++)
             {
-                var table = KindTables[kind - 1];
+                var table = kindTables[kind - 1];
 
                 var current = new Dictionary<int, int>();
 
@@ -160,7 +160,7 @@ namespace Jube.Test.Audit.Platform.Migrations
                     {
                         rows.Add(new EntityApprovalRow(reader.GetInt32(0), reader.GetInt32(1),
                             (EntityApprovalState)reader.GetInt32(2), reader.GetString(3), string.Empty, string.Empty,
-                            (await reader.IsDBNullAsync(4)) ? null : reader.GetInt32(4)));
+                            await reader.IsDBNullAsync(4) ? null : reader.GetInt32(4)));
                     }
                 }
 

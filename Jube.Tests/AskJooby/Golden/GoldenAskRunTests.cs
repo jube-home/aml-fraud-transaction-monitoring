@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -81,7 +82,7 @@ namespace Jube.Test.AskJooby.Golden
             return (tenant, await scenario.SeedUserAsync(tenant, [.. permissions]));
         }
 
-        private async Task<GoldenRunRecord> RunAsync(GoldenAsk ask, IChatClient client, string mode, int tenantId,
+        private async Task<GoldenRunRecord> RunAsync(GoldenAsk ask, IChatClient client, string mode,
             string userName, IEmbeddingGenerator<string, Embedding<float>>? embedder = null,
             ExemplarEmbeddingCache? exemplarCache = null)
         {
@@ -128,7 +129,8 @@ namespace Jube.Test.AskJooby.Golden
             return (await new GetRagBuildStampQuery(db).ExecuteAsync()).Stamp;
         }
 
-        private static readonly string runStamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+        private static readonly string runStamp =
+            DateTime.UtcNow.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
 
         private static void Write(GoldenResultsFile results, string mode)
         {
@@ -150,7 +152,7 @@ namespace Jube.Test.AskJooby.Golden
         {
             var engineBefore = Jube.Service.Process.ProcessServiceRegistry.Engine;
             var corpus = GoldenCorpus.Load();
-            var (tenant, user) = await UserAsync();
+            var (_, user) = await UserAsync();
 
             var results = new GoldenResultsFile
             {
@@ -161,7 +163,7 @@ namespace Jube.Test.AskJooby.Golden
             foreach (var ask in corpus.Asks.Where(a => a.Script is not null))
             {
                 AskJoobyRateLimiter.Reset();
-                results.Runs.Add(await RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, user));
+                results.Runs.Add(await RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", user));
             }
 
             Write(results, "scripted");
@@ -182,7 +184,6 @@ namespace Jube.Test.AskJooby.Golden
         public async Task CaptureTheScriptedSeedAsksAsSeedCapturesAsync()
         {
             var directory = Environment.GetEnvironmentVariable(FactIfGoldenCaptureAttribute.Variable)!;
-            var tenant = int.Parse(Environment.GetEnvironmentVariable(DemoTenantVariable) ?? "1");
             var ragBuild = await RagBuildAsync();
 
             Directory.CreateDirectory(directory);
@@ -190,7 +191,7 @@ namespace Jube.Test.AskJooby.Golden
             foreach (var ask in GoldenCorpus.Load().Asks.Where(a => a.Seed is not null && a.Script is not null))
             {
                 AskJoobyRateLimiter.Reset();
-                var record = await RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", tenant, DemoUser);
+                var record = await RunAsync(ask, GoldenScriptedClient.Build(ask), "scripted", DemoUser);
 
                 record.ConversationId.Should().NotBeNull(ask.Id);
 
@@ -213,7 +214,7 @@ namespace Jube.Test.AskJooby.Golden
 
             if (tenant == 0)
             {
-                (tenant, user) = await UserAsync();
+                (_, user) = await UserAsync();
             }
 
             var client = GoldenLiveClient.BuildOrNull()!;
@@ -243,7 +244,7 @@ namespace Jube.Test.AskJooby.Golden
 
                 turns++;
 
-                var record = await RunAsync(ask, client, "live", tenant, user, embedder, exemplarCache);
+                var record = await RunAsync(ask, client, "live", user, embedder, exemplarCache);
 
                 results.Runs.Add(record);
 
@@ -251,13 +252,15 @@ namespace Jube.Test.AskJooby.Golden
                 {
                     Directory.CreateDirectory(captureDirectory);
 
-                    var seed = new GoldenSeed { Key = "live." + ask.Id.ToLowerInvariant(), Title = ask.Ask, Area = ask.Area };
+                    var seed = new GoldenSeed
+                        { Key = "live." + ask.Id.ToLowerInvariant(), Title = ask.Ask, Area = ask.Area };
 
                     var capture = await GoldenCaptureWriter.CaptureAsync(fx, conversationId, seed, "live", ragBuild,
-                        ask.Id, $"Live: {GoldenLiveClient.Model} through the configured endpoint, real tools against the demonstration data. "
-                                + $"Captured {DateTime.UtcNow:yyyy-MM-dd} with a documentation corpus that was not up to date. "
-                                + $"Result: {(record.Passed ? "passed" : "failed: " + string.Join("; ", record.Failures))}. "
-                                + $"Peak health {record.PeakHealthLevel}, effort {record.PeakHealthEffort}.");
+                        ask.Id,
+                        $"Live: {GoldenLiveClient.Model} through the configured endpoint, real tools against the demonstration data. "
+                        + $"Captured {DateTime.UtcNow:yyyy-MM-dd} with a documentation corpus that was not up to date. "
+                        + $"Result: {(record.Passed ? "passed" : "failed: " + string.Join("; ", record.Failures))}. "
+                        + $"Peak health {record.PeakHealthLevel}, effort {record.PeakHealthEffort}.");
 
                     await File.WriteAllTextAsync(Path.Combine(captureDirectory, seed.Key + ".json"),
                         capture.ToString(Formatting.Indented));

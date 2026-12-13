@@ -12,6 +12,7 @@
  */
 
 using System.ComponentModel;
+using System.Globalization;
 using Jube.Data.Context;
 using Jube.Data.Helpers;
 using Jube.Data.Query.GetPostgresLocksQuery;
@@ -135,16 +136,22 @@ namespace Jube.Service.PostgresLock
 
                 await using var query = new GetPostgresLocksQuery(connectionString);
                 var rows = await query.ExecuteAsync(token).ConfigureAwait(false);
-                rows = rows.Select(r => r with { Query = SensitiveTextRedactor.Redact(r.Query) }).ToList();
+                rows = [.. rows.Select(r => r with { Query = SensitiveTextRedactor.Redact(r.Query) })];
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var lowerSearch = search.ToLower();
+                    var lowerSearch = search.ToLower(CultureInfo.CurrentCulture);
 
-                    rows = rows.Where(r =>
-                        (r.UserName != null && r.UserName.ToLower().Contains(lowerSearch)) ||
-                        (r.Query != null && r.Query.ToLower().Contains(lowerSearch)) ||
-                        (r.RelationName != null && r.RelationName.ToLower().Contains(lowerSearch))).ToList();
+                    rows =
+                    [
+                        .. rows.Where(r =>
+                            (r.UserName != null && r.UserName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.Query != null && r.Query.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)) ||
+                            (r.RelationName != null && r.RelationName.ToLower(CultureInfo.CurrentCulture)
+                                .Contains(lowerSearch, StringComparison.Ordinal)))
+                    ];
                 }
 
                 var dtos = rows.Select(r => new PostgresLockDto(
@@ -160,7 +167,8 @@ namespace Jube.Service.PostgresLock
                     log.Debug($"PostgresLock.List: {dtos.Count} rows user={userName}");
                 }
 
-                return new PayloadResult<PostgresLockDto>(dtos, dtos.Count, new PayloadStatistics(new()));
+                return new PayloadResult<PostgresLockDto>(dtos, dtos.Count,
+                    new PayloadStatistics(new Dictionary<string, ColumnStatistics>()));
             }
             catch (ForbiddenException)
             {
@@ -191,7 +199,7 @@ namespace Jube.Service.PostgresLock
         {
             if (string.IsNullOrWhiteSpace(sortField))
             {
-                return dtos.OrderBy(d => d.Granted).ThenBy(d => d.Pid).ToList();
+                return [.. dtos.OrderBy(d => d.Granted).ThenBy(d => d.Pid)];
             }
 
             var descending = !string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase);
@@ -210,7 +218,7 @@ namespace Jube.Service.PostgresLock
                 _ => dtos
             };
 
-            return sorted.ToList();
+            return [.. sorted];
         }
 
         private static IOrderedEnumerable<PostgresLockDto> OrderBy<TKey>(List<PostgresLockDto> dtos,

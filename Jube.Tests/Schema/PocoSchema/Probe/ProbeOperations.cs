@@ -49,6 +49,41 @@ namespace Jube.Test.Schema.PocoSchema.Probe
 
             using var database = new ProbeDatabase();
 
+            Step("Insert", c => c.Insert(Entity<T>()));
+            Step("InsertWithInt32Identity", c => c.InsertWithInt32Identity(Entity<T>()));
+            Step("Update", c => c.Update(Entity<T>()));
+            Step("SelectAll", c => _ = c.GetTable<T>().ToList());
+            Step("SelectById", c =>
+            {
+                var id = 1;
+                _ = c.GetTable<T>().Where(x => Sql.Property<int>(x, "Id") == id).ToList();
+            });
+            Step("SelectByName", c =>
+            {
+                var name = "n";
+                _ = c.GetTable<T>().Where(x => Sql.Property<string>(x, "Name") == name).ToList();
+            });
+            Step("SelectByNoteNull", c =>
+            {
+                string? note = null;
+                _ = c.GetTable<T>().Where(x => Sql.Property<string>(x, "Note") == note).ToList();
+            });
+            Step("SelectByFlag", c =>
+            {
+                short flag = 1;
+                _ = c.GetTable<T>().Where(x => Sql.Property<short>(x, "Flag") == flag).ToList();
+            });
+            Step("BulkCopy", c => c.BulkCopy([Entity<T>()]));
+            Step("BulkCopyMultipleRows",
+                c => c.BulkCopy(new BulkCopyOptions { BulkCopyType = BulkCopyType.MultipleRows }, [Entity<T>()]));
+            Step("CreateTable", c =>
+            {
+                c.CreateTable<T>("ProbeCreated");
+                c.DropTable<T>("ProbeCreated");
+            });
+
+            return results;
+
             void Step(string name, Action<DataConnection> action)
             {
                 var log = new List<string>();
@@ -66,20 +101,6 @@ namespace Jube.Test.Schema.PocoSchema.Probe
 
                 results[name] = literal.Replace(string.Join("\n", log), "'L'");
             }
-
-            Step("Insert", c => c.Insert(Entity<T>()));
-            Step("InsertWithInt32Identity", c => c.InsertWithInt32Identity(Entity<T>()));
-            Step("Update", c => c.Update(Entity<T>()));
-            Step("SelectAll", c => c.GetTable<T>().ToList());
-            Step("SelectById", c => { var id = 1; c.GetTable<T>().Where(x => Sql.Property<int>(x, "Id") == id).ToList(); });
-            Step("SelectByName", c => { var name = "n"; c.GetTable<T>().Where(x => Sql.Property<string>(x, "Name") == name).ToList(); });
-            Step("SelectByNoteNull", c => { string? note = null; c.GetTable<T>().Where(x => Sql.Property<string>(x, "Note") == note).ToList(); });
-            Step("SelectByFlag", c => { short flag = 1; c.GetTable<T>().Where(x => Sql.Property<short>(x, "Flag") == flag).ToList(); });
-            Step("BulkCopy", c => c.BulkCopy(new[] { Entity<T>() }));
-            Step("BulkCopyMultipleRows", c => c.BulkCopy(new BulkCopyOptions { BulkCopyType = BulkCopyType.MultipleRows }, new[] { Entity<T>() }));
-            Step("CreateTable", c => { c.CreateTable<T>("ProbeCreated"); c.DropTable<T>("ProbeCreated"); });
-
-            return results;
         }
 
         private static void Set(object entity, string property, object value)

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -25,7 +24,9 @@ namespace Jube.Test.Audit.Platform.Convention
     [Trait("Category", "Unit")]
     public sealed class MasterRouteInventoryParityTests
     {
-        private static readonly Regex mapping = new(@"\.Map(Get|Post|Put|Delete|Patch)\(\s*""([^""]*)""",
+        private static readonly Regex mapping = new("""
+                                                    \.Map(Get|Post|Put|Delete|Patch)\(\s*"([^"]*)"
+                                                    """,
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private static readonly (string File, string Verb, string Route)[] replacedOrRetired =
@@ -33,7 +34,8 @@ namespace Jube.Test.Audit.Platform.Convention
             ("CaseFileEndpoints", "POST", "Remove"),
             ("PreservationEndpoints", "GET", "ExportPeek"),
             ("VersionHistoryEndpointMapper", "GET", "Compare"),
-            ("VisualisationRegistryDatasourceRoleEndpoints", "GET", "ByVisualisationRegistryDatasourceGuid/{guid:guid}"),
+            ("VisualisationRegistryDatasourceRoleEndpoints", "GET",
+                "ByVisualisationRegistryDatasourceGuid/{guid:guid}"),
             ("VisualisationRegistryParameterRoleEndpoints", "GET", "ByVisualisationRegistryParameterGuid/{guid:guid}")
         ];
 
@@ -41,10 +43,13 @@ namespace Jube.Test.Audit.Platform.Convention
         {
             var directory = Path.Combine(SqlScriptSteps.SolutionDirectory(), "Jube.App", "Endpoints");
 
-            return [.. Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
-                .SelectMany(file => mapping.Matches(File.ReadAllText(file)))
-                .Select(m => (m.Groups[1].Value.ToUpperInvariant(), m.Groups[2].Value.ToLowerInvariant()))
-                .Distinct()];
+            return
+            [
+                .. Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
+                    .SelectMany(file => mapping.Matches(File.ReadAllText(file)))
+                    .Select(m => (m.Groups[1].Value.ToUpperInvariant(), m.Groups[2].Value.ToLowerInvariant()))
+                    .Distinct()
+            ];
         }
 
         [Fact]

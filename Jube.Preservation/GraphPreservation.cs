@@ -37,8 +37,11 @@ namespace Jube.Preservation
 
             foreach (var registry in registries)
             {
-                registry.GraphRegistryEdge = (await edgeRepository
-                    .GetByGraphRegistryIdOrderByIdAsync(registry.Id, token).ConfigureAwait(false)).ToList();
+                registry.GraphRegistryEdge =
+                [
+                    .. await edgeRepository
+                        .GetByGraphRegistryIdOrderByIdAsync(registry.Id, token).ConfigureAwait(false)
+                ];
             }
 
             DateTimeKinds.MarkUtc(registries);
@@ -129,7 +132,7 @@ namespace Jube.Preservation
             }
 
             await new GraphBuildStateRepository(dbContext, tenantRegistryId)
-                .ResetAsync([..resettable.Distinct()], token).ConfigureAwait(false);
+                .ResetAsync([.. resettable.Distinct()], token).ConfigureAwait(false);
         }
 
         public async Task RemapModelsAsync(IReadOnlyDictionary<Guid, Guid> modelRekey, int importId,

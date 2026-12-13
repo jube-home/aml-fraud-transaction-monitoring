@@ -53,8 +53,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             return await dbContext.CaseFile.Where(w
-                => (tenantRegistryId.HasValue
-                    && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
+                => tenantRegistryId.HasValue
+                   && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                    && (w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == 0 ||
                        w.Case.CaseWorkflow.EntityAnalysisModel.Deleted == null)
                    && (w.Case.CaseWorkflow.Deleted == 0 || w.Case.CaseWorkflow.Deleted == null)
@@ -66,14 +66,15 @@ namespace Jube.Data.Repository
                                                           || dbContext.CaseWorkflowActionRole
                                                               .Where(r => dbContext.CaseWorkflowAction
                                                                               .Any(a => a.Id == n.ActionId
-                                                                                        && a.Guid == r.CaseWorkflowActionGuid)
+                                                                                  && a.Guid == r.CaseWorkflowActionGuid)
                                                                           && (r.Deleted == 0 || r.Deleted == null))
                                                               .Any(r => dbContext.RoleRegistry
                                                                   .Where(rr => rr.Guid == r.RoleRegistryGuid
-                                                                               && (rr.Deleted == 0 || rr.Deleted == null))
+                                                                               && (rr.Deleted == 0 ||
+                                                                                   rr.Deleted == null))
                                                                   .Any(rr => dbContext.UserRegistry
                                                                       .Any(u => u.RoleRegistryGuid == rr.Guid
-                                                                                && u.Name == userName))))))
+                                                                          && u.Name == userName))))))
                    && dbContext.CaseWorkflowRole
                        .Where(r => r.CaseWorkflowGuid == w.Case.CaseWorkflow.Guid
                                    && (r.Deleted == 0 || r.Deleted == null))
@@ -94,8 +95,8 @@ namespace Jube.Data.Repository
         public Task<CaseFile> GetByIdAsync(int id, CancellationToken token = default)
         {
             return dbContext.CaseFile.FirstOrDefaultAsync(w
-                => (tenantRegistryId.HasValue
-                    && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId)
+                => tenantRegistryId.HasValue
+                   && w.Case.CaseWorkflow.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
                    && w.Id == id && (w.Deleted == 0 || w.Deleted == null), token);
         }
 

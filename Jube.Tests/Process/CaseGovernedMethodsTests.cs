@@ -18,7 +18,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Helpers;
-using Jube.Data.Repository.Models.Hold;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseHold;
@@ -26,7 +25,6 @@ using Jube.Dto.Query.CaseWorkflowMacroExecution;
 using Jube.Dto.Repository.Case;
 using Jube.Dto.Repository.CaseWorkflowFormEntry;
 using Jube.Dto.Repository.ProcessBinding;
-using Jube.Process.Abstractions;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Exceptions.Repository.Case;
 using Jube.Service.Query.CaseHold;
@@ -37,9 +35,6 @@ using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB;
 using LinqToDB.Async;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -217,7 +212,8 @@ namespace Jube.Test.Process
                 Reason = "Not a genuine payment"
             };
 
-            var service = await CaseHoldService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester, TestLog.NoOp,
+            var service = await CaseHoldService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+                TestLog.NoOp,
                 localizers, new NullServiceChangeBus(), TestDynamicEnvironment.Create(
                     new Dictionary<string, string> { ["ConnectionString"] = Fixture.ConnectionString }), TestLog.NoOp);
 
@@ -276,21 +272,13 @@ namespace Jube.Test.Process
 
             await BindAsync(world, CaseDecisionKind.Form, formGuid);
 
-            var service = await CaseWorkflowFormEntryService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Requester,
+            var service = await CaseWorkflowFormEntryService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Requester,
                 TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
                     ["ConnectionString"] = Fixture.ConnectionString
                 }), jsonHelper);
-
-            CaseWorkflowFormEntryDto Entry() => new()
-            {
-                Payload = new Dictionary<string, object?> { ["field"] = "value" },
-                CaseId = world.CaseId,
-                CaseWorkflowFormId = formId,
-                CaseKey = "AccountId",
-                CaseKeyValue = "unused"
-            };
 
             (await Record.ExceptionAsync(() => service.InsertAsync(Entry())))
                 .Should().BeOfType<DecisionPendingException>().Which.Kind.Should().Be((int)CaseDecisionKind.Form);
@@ -312,6 +300,17 @@ namespace Jube.Test.Process
 
             (await ApplyAsync(world, request)).Kind.Should().Be(StepOutcomeKind.Completed);
             (await EntryCountAsync(world)).Should().Be(2);
+
+            return;
+
+            CaseWorkflowFormEntryDto Entry() => new()
+            {
+                Payload = new Dictionary<string, object?> { ["field"] = "value" },
+                CaseId = world.CaseId,
+                CaseWorkflowFormId = formId,
+                CaseKey = "AccountId",
+                CaseKeyValue = "unused"
+            };
         }
 
         [Fact]
@@ -320,23 +319,13 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var (actionId, actionGuid) = await AddActionAsync(world);
 
-            var service = await Jube.Service.Repository.CaseNote.CaseNoteService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+            var service = await Jube.Service.Repository.CaseNote.CaseNoteService.CreateAsync(
+                Track(Fixture.GetApplicationDbContext()),
                 world.Requester, TestLog.NoOp, localizers, new NullServiceChangeBus(),
                 TestDynamicEnvironment.Create(new Dictionary<string, string>
                 {
                     ["ConnectionString"] = Fixture.ConnectionString
                 }), jsonHelper);
-
-            Jube.Dto.Repository.CaseNote.CaseNoteDto Note() => new()
-            {
-                Note = "Called the customer",
-                ActionId = actionId,
-                PriorityId = 1,
-                CaseId = world.CaseId,
-                Payload = "{}",
-                CaseKey = "AccountId",
-                CaseKeyValue = "unused"
-            };
 
             (await service.InsertAsync(Note())).Id.Should().BeGreaterThan(0, "unbound, it is added at once");
 
@@ -358,6 +347,19 @@ namespace Jube.Test.Process
             (await ApplyAsync(world, request)).Kind.Should().Be(StepOutcomeKind.Completed);
             (await NoteCountAsync(world)).Should().Be(2);
             (await RequestsAsync(world)).Single().StateId.Should().Be((short)CaseDecisionState.Applied);
+
+            return;
+
+            Jube.Dto.Repository.CaseNote.CaseNoteDto Note() => new()
+            {
+                Note = "Called the customer",
+                ActionId = actionId,
+                PriorityId = 1,
+                CaseId = world.CaseId,
+                Payload = "{}",
+                CaseKey = "AccountId",
+                CaseKeyValue = "unused"
+            };
         }
 
         [Fact]
@@ -381,7 +383,8 @@ namespace Jube.Test.Process
                 });
 
                 saved.EntityName.Should().Contain("Probe action");
-                saved.VariableMapping.Keys.Should().Contain("actionGuid", "every variable the event declares is handed over");
+                saved.VariableMapping.Keys.Should()
+                    .Contain("actionGuid", "every variable the event declares is handed over");
 
                 await using (var dbContext = Fixture.GetDbContext())
                 {
@@ -391,7 +394,8 @@ namespace Jube.Test.Process
                 }
 
                 var service = await Jube.Service.Repository.CaseNote.CaseNoteService.CreateAsync(
-                    Track(Fixture.GetApplicationDbContext()), world.Requester, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+                    Track(Fixture.GetApplicationDbContext()), world.Requester, TestLog.NoOp, localizers,
+                    new NullServiceChangeBus(),
                     TestDynamicEnvironment.Create(new Dictionary<string, string>
                     {
                         ["ConnectionString"] = Fixture.ConnectionString
@@ -428,22 +432,13 @@ namespace Jube.Test.Process
             var review = await AddStatusAsync(world);
             var service = await BindingServiceAsync(world.Administrator);
 
-            ProcessBindingDto Dto(int kind, Guid guid, int decision) => new()
-            {
-                EntityKind = kind,
-                EntityGuid = guid,
-                DefinitionKey = ProcessKey,
-                DecisionKindId = decision,
-                Mode = decision == 0 ? 1 : 2,
-                Enabled = true
-            };
-
-            var workflow = (int)ProcessBindingEntityKind.Workflow;
-            var status = (int)ProcessBindingEntityKind.Status;
+            const int workflow = (int)ProcessBindingEntityKind.Workflow;
+            const int status = (int)ProcessBindingEntityKind.Status;
 
             foreach (var decision in new[] { 1, 3, 4, 5 })
             {
-                (await service.SaveAsync(Dto(workflow, world.WorkflowGuid, decision))).DecisionKindId.Should().Be(decision);
+                (await service.SaveAsync(Dto(workflow, world.WorkflowGuid, decision))).DecisionKindId.Should()
+                    .Be(decision);
             }
 
             (await service.ListAsync()).Should().HaveCount(4);
@@ -453,7 +448,8 @@ namespace Jube.Test.Process
             (await service.GetAsync(workflow, world.WorkflowGuid, 3)).Should().BeNull();
             (await service.GetAsync(workflow, world.WorkflowGuid, 1)).Should().NotBeNull("the others remain");
 
-            foreach (var (kind, decision) in new[] { (workflow, 0), (workflow, 2), (workflow, 6), (status, 1), (status, 5) })
+            foreach (var (kind, decision) in new[]
+                         { (workflow, 0), (workflow, 2), (workflow, 6), (status, 1), (status, 5) })
             {
                 (await Record.ExceptionAsync(() => service.SaveAsync(Dto(kind, review, decision))))
                     .Should().BeOfType<DtoValidationException>($"kind {kind} decision {decision}");
@@ -471,7 +467,7 @@ namespace Jube.Test.Process
             (await service.SaveAsync(Dto(status, review, 2))).DecisionKindId.Should().Be(2);
 
             var (_, action) = await AddActionAsync(world);
-            var actionKind = (int)ProcessBindingEntityKind.Action;
+            const int actionKind = (int)ProcessBindingEntityKind.Action;
 
             (await service.SaveAsync(Dto(actionKind, action, 0))).DecisionKindId.Should().Be(0);
             (await service.SaveAsync(Dto(actionKind, action, 8))).DecisionKindId.Should().Be(8);
@@ -481,6 +477,18 @@ namespace Jube.Test.Process
                 (await Record.ExceptionAsync(() => service.SaveAsync(Dto(actionKind, action, decision))))
                     .Should().BeOfType<DtoValidationException>($"action decision {decision}");
             }
+
+            return;
+
+            ProcessBindingDto Dto(int kind, Guid guid, int decision) => new()
+            {
+                EntityKind = kind,
+                EntityGuid = guid,
+                DefinitionKey = ProcessKey,
+                DecisionKindId = decision,
+                Mode = decision == 0 ? 1 : 2,
+                Enabled = true
+            };
         }
 
         [Fact]
@@ -501,7 +509,7 @@ namespace Jube.Test.Process
                             && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
                 .Where(f => File.ReadAllText(f).Contains("ApplyDecidedAsync("))
                 .Select(Path.GetFileName)
-                .OrderBy(n => n)
+                .OrderBy(n => n, StringComparer.Ordinal)
                 .ToList();
 
             callers.Should().Equal("CaseHoldService.cs", "CaseNoteService.cs", "CaseService.cs",
@@ -539,7 +547,7 @@ namespace Jube.Test.Process
 
             var guid = Guid.NewGuid();
 
-            statusIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.CaseWorkflowStatus
+            statusIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowStatus
             {
                 Guid = guid,
                 CaseWorkflowId = world.WorkflowId,
@@ -557,7 +565,7 @@ namespace Jube.Test.Process
 
             foreach (var role in roles)
             {
-                await dbContext.InsertAsync(new Jube.Data.Poco.CaseWorkflowStatusRole
+                await dbContext.InsertAsync(new Data.Poco.CaseWorkflowStatusRole
                 {
                     Guid = Guid.NewGuid(),
                     CaseWorkflowStatusGuid = guid,
@@ -577,7 +585,7 @@ namespace Jube.Test.Process
 
             var guid = Guid.NewGuid();
 
-            var id = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.CaseWorkflowMacro
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowMacro
             {
                 Guid = guid,
                 CaseWorkflowId = world.WorkflowId,
@@ -594,7 +602,7 @@ namespace Jube.Test.Process
 
             foreach (var role in await WorkflowRolesAsync(dbContext, world))
             {
-                await dbContext.InsertAsync(new Jube.Data.Poco.CaseWorkflowMacroRole
+                await dbContext.InsertAsync(new Data.Poco.CaseWorkflowMacroRole
                 {
                     Guid = Guid.NewGuid(),
                     CaseWorkflowMacroGuid = guid,
@@ -614,7 +622,7 @@ namespace Jube.Test.Process
 
             var guid = Guid.NewGuid();
 
-            var id = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.CaseWorkflowForm
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowForm
             {
                 Guid = guid,
                 CaseWorkflowId = world.WorkflowId,
@@ -634,7 +642,7 @@ namespace Jube.Test.Process
 
             foreach (var role in await WorkflowRolesAsync(dbContext, world))
             {
-                await dbContext.InsertAsync(new Jube.Data.Poco.CaseWorkflowFormRole
+                await dbContext.InsertAsync(new Data.Poco.CaseWorkflowFormRole
                 {
                     Guid = Guid.NewGuid(),
                     CaseWorkflowFormGuid = guid,
@@ -648,7 +656,8 @@ namespace Jube.Test.Process
             return (id, guid);
         }
 
-        private static Task<List<Guid>> WorkflowRolesAsync(Jube.Data.Context.DbContext dbContext, GovernedDecisionWorld world)
+        private static Task<List<Guid>> WorkflowRolesAsync(Data.Context.DbContext dbContext,
+            GovernedDecisionWorld world)
         {
             return dbContext.CaseWorkflowRole.Where(w => w.CaseWorkflowGuid == world.WorkflowGuid)
                 .Select(s => s.RoleRegistryGuid).ToListAsync();
@@ -660,7 +669,7 @@ namespace Jube.Test.Process
 
             var guid = Guid.NewGuid();
 
-            var id = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.CaseWorkflowAction
+            var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.CaseWorkflowAction
             {
                 Guid = guid,
                 CaseWorkflowId = world.WorkflowId,
@@ -679,7 +688,7 @@ namespace Jube.Test.Process
 
             foreach (var role in await WorkflowRolesAsync(dbContext, world))
             {
-                await dbContext.InsertAsync(new Jube.Data.Poco.CaseWorkflowActionRole
+                await dbContext.InsertAsync(new Data.Poco.CaseWorkflowActionRole
                 {
                     Guid = Guid.NewGuid(),
                     CaseWorkflowActionGuid = guid,
@@ -719,7 +728,7 @@ namespace Jube.Test.Process
             var json = ResponseHoldJson.Write(new JObject
             {
                 ["payload"] = new JObject
-                { ["AccountId"] = key, ["PaymentId"] = "P-1", ["SourceSystem"] = "Faster" }
+                    { ["AccountId"] = key, ["PaymentId"] = "P-1", ["SourceSystem"] = "Faster" }
             }.ToString(Formatting.None), new ResponseHold
             {
                 StateId = (int)ResponseHoldState.Held,
@@ -732,7 +741,7 @@ namespace Jube.Test.Process
                 Legs = []
             });
 
-            await dbContext.InsertAsync(new Jube.Data.Poco.Archive
+            await dbContext.InsertAsync(new Data.Poco.Archive
             {
                 Json = json,
                 EntityAnalysisModelInstanceEntryGuid = entry,

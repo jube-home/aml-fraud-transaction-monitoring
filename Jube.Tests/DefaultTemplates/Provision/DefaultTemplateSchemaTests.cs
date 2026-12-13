@@ -227,8 +227,10 @@ namespace Jube.Test.DefaultTemplates.Provision
         {
             await using var dbContext = fx.GetApplicationDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var insert = () => dbContext.DefaultVisualisationRegistry.Where(w => w.Id == -1)
                 .Set(s => s.Name, "changed").UpdateAsync();
+            // ReSharper disable once AccessToDisposedClosure
             var delete = () => dbContext.DefaultProvision.Where(w => w.Id == -1).DeleteAsync();
 
             Unwrap(await insert.Should().ThrowAsync<Exception>()

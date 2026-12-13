@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Migrations.Upgrade;
@@ -75,9 +76,11 @@ namespace Jube.Test.Migrations.Upgrade
                 await using var index = new NpgsqlCommand(
                     $"create index concurrently \"IX_{table}\" on \"{table}\" (\"Id\")", connection);
 
+                // ReSharper disable once AccessToDisposedClosure
                 var build = async () => await index.ExecuteNonQueryAsync();
 
-                await build.Should().NotThrowAsync("the waiting node must not hold a snapshot the concurrent build waits on");
+                await build.Should()
+                    .NotThrowAsync("the waiting node must not hold a snapshot the concurrent build waits on");
             }
             finally
             {
@@ -96,10 +99,12 @@ namespace Jube.Test.Migrations.Upgrade
         public async Task TheMigratedTestDatabaseHoldsTheNewestVersionAndPassesThePreflightAsync()
         {
             (await new AppliedMigrationVersionReader(connectionString)
-                    .HoldsAsync(MigrationVersions.HighestDeclared(), default))
+                    .HoldsAsync(MigrationVersions.HighestDeclared(), CancellationToken.None))
                 .Should().BeTrue();
 
-            var report = await new UpgradePreflight(new UpgradePreflightProbe(connectionString)).RunAsync(default);
+            var report =
+                await new UpgradePreflight(new UpgradePreflightProbe(connectionString))
+                    .RunAsync(CancellationToken.None);
 
             report.Refused.Should().BeFalse(string.Join(" ", report.Refusals));
         }

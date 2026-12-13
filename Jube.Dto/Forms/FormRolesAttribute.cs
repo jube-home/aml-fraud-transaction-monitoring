@@ -15,8 +15,7 @@ namespace Jube.Dto.Forms
 {
     using System;
 
+    // ReSharper disable once RedundantAttributeUsageProperty
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
-    public sealed class FormRolesAttribute : Attribute
-    {
-    }
+    public sealed class FormRolesAttribute : Attribute;
 }

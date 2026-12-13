@@ -53,16 +53,18 @@ namespace Jube.Charting.More
         {
             var rows = new List<TipRow> { new(name, true, series), new("n: " + sm.Count) };
 
-            if (sm.Count > 0)
+            if (sm.Count <= 0)
             {
-                rows.Add(new TipRow("Median: " + f(sm.Median) + ", mean: " + f(sm.Mean)));
-                rows.Add(new TipRow("Q1 to Q3: " + f(sm.Q1) + " to " + f(sm.Q3)));
-                rows.Add(new TipRow("Min to max: " + f(sm.Min) + " to " + f(sm.Max)));
+                return rows;
+            }
 
-                if (e.Density.Count > 0)
-                {
-                    rows.Add(new TipRow("Bandwidth: " + NumberFormat.Value(Math.Round(e.Bandwidth, 4))));
-                }
+            rows.Add(new TipRow("Median: " + f(sm.Median) + ", mean: " + f(sm.Mean)));
+            rows.Add(new TipRow("Q1 to Q3: " + f(sm.Q1) + " to " + f(sm.Q3)));
+            rows.Add(new TipRow("Min to max: " + f(sm.Min) + " to " + f(sm.Max)));
+
+            if (e.Density.Count > 0)
+            {
+                rows.Add(new TipRow("Bandwidth: " + NumberFormat.Value(Math.Round(e.Bandwidth, 4))));
             }
 
             return rows;

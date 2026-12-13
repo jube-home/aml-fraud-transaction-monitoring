@@ -61,7 +61,7 @@ namespace Jube.Analytics
             };
         }
 
-        private static long Positive(Func<string, string> appSettings, string key, long fallback)
+        private static long Positive(Func<string, string>? appSettings, string key, long fallback)
         {
             var configured = appSettings?.Invoke(key);
 

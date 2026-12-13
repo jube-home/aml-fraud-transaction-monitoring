@@ -89,18 +89,18 @@ namespace Jube.Service.Query.WatcherStream
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            if (!permissionValidation.Validate(permissions))
+            if (permissionValidation.Validate(permissions))
             {
-                if (log.IsWarnEnabled)
-                {
-                    log.Warn(
-                        $"WatcherStream.Create: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
-                }
-
-                throw new ForbiddenException(strings[WatcherStreamResources.PermissionDenied], permissions);
+                return new WatcherStreamAuthorizationService(userName, resolvedTenantRegistryId.Value);
             }
 
-            return new WatcherStreamAuthorizationService(userName, resolvedTenantRegistryId.Value);
+            if (log.IsWarnEnabled)
+            {
+                log.Warn(
+                    $"WatcherStream.Create: permission denied user={userName} specs=[{string.Join(",", permissions)}]");
+            }
+
+            throw new ForbiddenException(strings[WatcherStreamResources.PermissionDenied], permissions);
         }
     }
 }

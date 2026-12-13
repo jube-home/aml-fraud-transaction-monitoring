@@ -86,11 +86,10 @@ namespace Jube.Test.Exhaustive
 
             var json = encoder.ToJson();
 
-            foreach (var i in keepIndicators.Length == 0
-                         ? [.. Enumerable.Range(0, encoder.Indicators.Count)]
-                         : keepIndicators)
-            {
-                rows.Add(new GetExhaustiveSearchInstancePromotedTrialInstanceVariableQueryDto
+            rows.AddRange((keepIndicators.Length == 0
+                    ? [.. Enumerable.Range(0, encoder.Indicators.Count)]
+                    : keepIndicators)
+                .Select(i => new GetExhaustiveSearchInstancePromotedTrialInstanceVariableQueryDto
                 {
                     Id = 10 + i,
                     Name = encoder.Indicators[i].Name,
@@ -104,8 +103,7 @@ namespace Jube.Test.Exhaustive
                     CategoricalIndicatorIndex = i,
                     CategoricalSourceName = encoder.SourceName,
                     CategoricalVocabularyJson = json
-                });
-            }
+                }));
 
             return rows;
         }
@@ -352,6 +350,7 @@ namespace Jube.Test.Exhaustive
                 JObject.Parse("{\"Payload.Country=US\":{\"a\":1}}")).Should().BeTrue();
 
             Inputs(model, "{\"Abstraction.A\":0,\"Payload.Country=US\":1}").Skip(1).Should()
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 .OnlyContain(v => v == 0 || v == 1);
         }
 

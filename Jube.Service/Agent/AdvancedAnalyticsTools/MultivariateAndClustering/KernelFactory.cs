@@ -153,7 +153,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
         private static void RequireDegree(int degree, SimilarityKernelKind kind)
         {
-            if (degree < 1 || degree > 20)
+            if (degree is < 1 or > 20)
             {
                 throw new ArgumentException(
                     $"kernelDegree must be between 1 and 20 for the {kind} kernel but was {degree}.",

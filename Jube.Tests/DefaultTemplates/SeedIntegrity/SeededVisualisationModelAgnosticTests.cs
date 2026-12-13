@@ -26,9 +26,33 @@ using Jube.Data.Reporting;
 namespace Jube.Test.DefaultTemplates.SeedIntegrity;
 
 [Trait("Category", "Unit")]
-public sealed class SeededVisualisationModelAgnosticTests
+public sealed partial class SeededVisualisationModelAgnosticTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
+
+    [GeneratedRegex("""(?:"Json"|\.json\b)(?<tail>(?:\s*(?:->>?|#>>?|@>|\?)\s*(?:'[^']*'|@\w+|\w+))*)""")]
+    private static partial Regex JsonPathWithAnyTail();
+
+    [GeneratedRegex("""(?:"Json"|\.json\b)(?<tail>(?:\s*->>?\s*'[^']*')+)""")]
+    private static partial Regex JsonPathWithKeyedTail();
+
+    [GeneratedRegex(@"->>?\s*'([^']*)'")]
+    private static partial Regex ArrowKey();
+
+    [GeneratedRegex(@"^\s+AS\s+json\b")]
+    private static partial Regex AliasedAsJson();
+
+    [GeneratedRegex(@"jsonb?_path|json_extract_path|jsonb_set|jsonb_build", RegexOptions.IgnoreCase)]
+    private static partial Regex JsonPathFunction();
+
+    [GeneratedRegex("""\b\w+\."Key"\s*=\s*@|"Key"\s*=\s*@""", RegexOptions.IgnoreCase)]
+    private static partial Regex KeyComparedToParameter();
+
+    [GeneratedRegex("Example(CustomerCaseManagement|CaseVolumeEntry|GeoCoded)")]
+    private static partial Regex ExampleTableName();
+
+    [GeneratedRegex("payload field|by country|Amount distribution", RegexOptions.IgnoreCase)]
+    private static partial Regex PayloadFieldTileName();
 
     private static readonly HashSet<string> engineSections = new(StringComparer.Ordinal)
     {
@@ -53,7 +77,8 @@ public sealed class SeededVisualisationModelAgnosticTests
     private static readonly string[] fixedFamilies =
     [
         "Case", "CaseCreationWarning", "CaseEvent", "CaseNote", "CaseSuppression", "CaseWorkflow", "CaseWorkflowAction",
-        "CaseWorkflowStatus", "Archive", "ArchiveKey", "ArchiveTag", "ArchiverStagePerformanceCounter", "ArchiverWarning",
+        "CaseWorkflowStatus", "Archive", "ArchiveKey", "ArchiveTag", "ArchiverStagePerformanceCounter",
+        "ArchiverWarning",
         "ActivationWatcher", "EntityApproval", "Export", "Import", "PreservationDiff", "PreservationSnapshot",
         "VisualisationRegistry", "VisualisationRegistryDatasource", "VisualisationRegistryDatasourceExecutionLog",
         "GraphCommunity", "GraphEdge", "GraphNode", "GraphPattern", "SanctionEntry", "SanctionEntryImport",
@@ -89,11 +114,11 @@ public sealed class SeededVisualisationModelAgnosticTests
         {
             var stripped = d.Command;
 
-            foreach (Match m in Regex.Matches(stripped, """(?:"Json"|\.json\b)(?<tail>(?:\s*(?:->>?|#>>?|@>|\?)\s*(?:'[^']*'|@\w+|\w+))*)"""))
+            foreach (Match m in JsonPathWithAnyTail().Matches(stripped))
             {
-                var keys = Regex.Matches(m.Groups["tail"].Value, @"->>?\s*'([^']*)'").Select(k => k.Groups[1].Value).ToList();
+                var keys = ArrowKey().Matches(m.Groups["tail"].Value).Select(k => k.Groups[1].Value).ToList();
 
-                if (Regex.IsMatch(stripped[(m.Index + m.Length)..], @"^\s+AS\s+json\b") && keys.Count == 0)
+                if (AliasedAsJson().IsMatch(stripped[(m.Index + m.Length)..]) && keys.Count == 0)
                 {
                     continue;
                 }
@@ -105,7 +130,7 @@ public sealed class SeededVisualisationModelAgnosticTests
                 }
             }
 
-            if (Regex.IsMatch(d.Command, @"jsonb?_path|json_extract_path|jsonb_set|jsonb_build", RegexOptions.IgnoreCase))
+            if (JsonPathFunction().IsMatch(d.Command))
             {
                 offenders.Add(d.Display + ": json path function");
             }
@@ -122,7 +147,8 @@ public sealed class SeededVisualisationModelAgnosticTests
     [Fact]
     public void ThePinnedBacktestResultExceptionIsExactlyThreeTiles()
     {
-        library.Datasources.Where(d => d.Command.Contains("\"Result\"", StringComparison.Ordinal)).Select(d => d.Display)
+        library.Datasources.Where(d => d.Command.Contains("\"Result\"", StringComparison.Ordinal))
+            .Select(d => d.Display)
             .Should().BeEquivalentTo(backtestResultTiles);
     }
 
@@ -133,9 +159,9 @@ public sealed class SeededVisualisationModelAgnosticTests
 
         foreach (var d in library.Datasources)
         {
-            foreach (Match m in Regex.Matches(d.Command, """(?:"Json"|\.json\b)(?<tail>(?:\s*->>?\s*'[^']*')+)"""))
+            foreach (Match m in JsonPathWithKeyedTail().Matches(d.Command))
             {
-                var keys = Regex.Matches(m.Groups["tail"].Value, @"->>?\s*'([^']*)'").Select(k => k.Groups[1].Value).ToList();
+                var keys = ArrowKey().Matches(m.Groups["tail"].Value).Select(k => k.Groups[1].Value).ToList();
 
                 if (keys.Count > 1 && (collections.Contains(keys[0]) || !fixedMembers.Contains(keys[1])))
                 {
@@ -163,20 +189,17 @@ public sealed class SeededVisualisationModelAgnosticTests
 
         foreach (var (d, text) in AllText())
         {
-            foreach (var f in fields)
-            {
-                var escaped = Regex.Escape(f);
-
-                if (Regex.IsMatch(text, "->>?\\s*'" + escaped + "'") || text.Contains("$." + f, StringComparison.Ordinal) ||
-                    Regex.IsMatch(text, "\"Key\"\\s*=\\s*'" + escaped + "'") ||
-                    Regex.IsMatch(text, "Payload\\." + escaped + "\\b"))
-                {
-                    offenders.Add(d.Display + ": " + f);
-                }
-            }
+            offenders.AddRange(fields
+                .Select(f => (Field: f, Escaped: Regex.Escape(f)))
+                .Where(w => Regex.IsMatch(text, "->>?\\s*'" + w.Escaped + "'") ||
+                            text.Contains("$." + w.Field, StringComparison.Ordinal) ||
+                            Regex.IsMatch(text, "\"Key\"\\s*=\\s*'" + w.Escaped + "'") ||
+                            Regex.IsMatch(text, "Payload\\." + w.Escaped + "\\b"))
+                .Select(w => d.Display + ": " + w.Field));
         }
 
-        offenders.AddRange(library.Parameters.SelectMany(p => fields.Where(f => string.Equals(p.DefaultValue, f, StringComparison.Ordinal))
+        offenders.AddRange(library.Parameters.SelectMany(p => fields
+            .Where(f => string.Equals(p.DefaultValue, f, StringComparison.Ordinal))
             .Select(f => "parameter default " + p.Name + ": " + f)));
 
         offenders.Should().BeEmpty();
@@ -190,7 +213,7 @@ public sealed class SeededVisualisationModelAgnosticTests
         library.Parameters.Where(p => forbidden.Contains(p.Name, StringComparer.OrdinalIgnoreCase)).Select(p => p.Name)
             .Should().BeEmpty();
 
-        library.Datasources.Where(d => Regex.IsMatch(d.Command, """\b\w+\."Key"\s*=\s*@|"Key"\s*=\s*@""", RegexOptions.IgnoreCase))
+        library.Datasources.Where(d => KeyComparedToParameter().IsMatch(d.Command))
             .Select(d => d.Display).Should().BeEmpty();
     }
 
@@ -205,10 +228,12 @@ public sealed class SeededVisualisationModelAgnosticTests
 
         foreach (var (d, text) in AllText())
         {
-            offenders.AddRange(names.Where(n => Regex.IsMatch(text, "\\b" + Regex.Escape(n) + "\\b")).Select(n => d.Display + ": " + n));
+            offenders.AddRange(names.Where(n => Regex.IsMatch(text, "\\b" + Regex.Escape(n) + "\\b"))
+                .Select(n => d.Display + ": " + n));
         }
 
-        offenders.AddRange(library.Parameters.Where(p => names.Contains(p.DefaultValue ?? string.Empty)).Select(p => "default " + p.Name));
+        offenders.AddRange(library.Parameters.Where(p => names.Contains(p.DefaultValue ?? string.Empty))
+            .Select(p => "default " + p.Name));
 
         offenders.Should().BeEmpty();
     }
@@ -216,7 +241,8 @@ public sealed class SeededVisualisationModelAgnosticTests
     [Fact]
     public void NoCommandNamesTheExampleModelItsWorkflowOrItsGuid()
     {
-        var needles = new[] { SeedAnchors.ExampleModelGuid, SeedAnchors.ExampleModelName, SeedAnchors.ExampleWorkflowName };
+        var needles = new[]
+            { SeedAnchors.ExampleModelGuid, SeedAnchors.ExampleModelName, SeedAnchors.ExampleWorkflowName };
 
         AllText().Where(t => needles.Any(n => t.Text.Contains(n, StringComparison.OrdinalIgnoreCase)))
             .Select(t => t.Datasource.Display).Distinct().Should().BeEmpty();
@@ -225,14 +251,15 @@ public sealed class SeededVisualisationModelAgnosticTests
     [Fact]
     public void NoCommandReadsADemonstrationTable()
     {
-        library.Datasources.Where(d => Regex.IsMatch(d.Command, "Example(CustomerCaseManagement|CaseVolumeEntry|GeoCoded)"))
+        library.Datasources.Where(d => ExampleTableName().IsMatch(d.Command))
             .Select(d => d.Display).Should().BeEmpty();
     }
 
     [Fact]
     public void RuleNameParametersDefaultToThePercentWildcardInAllThreeRegistries()
     {
-        var rule = library.Registries.Select(r => (r.Name, Parameter: r.Parameters.SingleOrDefault(p => p.Name == "Rule_Name")))
+        var rule = library.Registries
+            .Select(r => (r.Name, Parameter: r.Parameters.SingleOrDefault(p => p.Name == "Rule_Name")))
             .Where(x => x.Parameter is not null).ToList();
 
         rule.Select(x => x.Name).Should().BeEquivalentTo("Rules: Activation Rule Performance",
@@ -252,7 +279,8 @@ public sealed class SeededVisualisationModelAgnosticTests
     [Fact]
     public void TheCaseIdParameterOfTheAnalystActivityDefaultsToZero()
     {
-        library.Registry("Cases: Analyst Activity").Parameters.Single(p => p.Name == "Case_Id").DefaultValue.Should().Be("0");
+        library.Registry("Cases: Analyst Activity").Parameters.Single(p => p.Name == "Case_Id").DefaultValue.Should()
+            .Be("0");
     }
 
     [Fact]
@@ -271,18 +299,21 @@ public sealed class SeededVisualisationModelAgnosticTests
 
             holders.Should().NotBeEmpty(name);
 
-            holders.Should().OnlyContain(r => (r.Parameters.Single(p => p.Name == name).DataTypeId == 2 || r.Parameters.Single(p => p.Name == name).DataTypeId == 3) &&
-                                              r.Datasources.Any(d => SqlAnalysis.Parameters(d.Command).Contains(name)));
+            holders.Should().OnlyContain(r =>
+                (r.Parameters.Single(p => p.Name == name).DataTypeId == 2 ||
+                 r.Parameters.Single(p => p.Name == name).DataTypeId == 3) &&
+                r.Datasources.Any(d => SqlAnalysis.Parameters(d.Command).Contains(name)));
         }
     }
 
     [Fact]
     public void EveryTableTheLibraryReadsBelongsToAClassifiedFamilyOfFixedTables()
     {
-        var offenders = library.Datasources.SelectMany(d => PostgresSqlValidator.CollectTableReferences(SqlAnalysis.PositionalForm(d.Command))
-                .Distinct().Where(t => !fixedFamilies.Contains(t, StringComparer.OrdinalIgnoreCase) &&
-                                       !fixedPrefixes.Any(p => t.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
-                .Select(t => d.Display + ": " + t)).ToList();
+        var offenders = library.Datasources.SelectMany(d => PostgresSqlValidator
+            .CollectTableReferences(SqlAnalysis.PositionalForm(d.Command))
+            .Distinct().Where(t => !fixedFamilies.Contains(t, StringComparer.OrdinalIgnoreCase) &&
+                                   !fixedPrefixes.Any(p => t.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+            .Select(t => d.Display + ": " + t)).ToList();
 
         offenders.Should().BeEmpty();
     }
@@ -294,18 +325,21 @@ public sealed class SeededVisualisationModelAgnosticTests
 
         registry.Datasources.Should().HaveCount(5);
 
-        registry.Datasources.Should().OnlyContain(d => d.Command.Contains("\"Json\"->'activation'", StringComparison.Ordinal));
+        registry.Datasources.Should()
+            .OnlyContain(d => d.Command.Contains("\"Json\"->'activation'", StringComparison.Ordinal));
     }
 
     [Fact]
     public void RewrittenTilesAreRetitledAndNoTileStillClaimsAPayloadFieldOrACountry()
     {
         library.Datasource("Monitoring: Transaction Volumes", "Highest response elevations").Should().NotBeNull();
-        library.Datasource("Executive: Detection Effectiveness and Geography", "Confirmed value by typology and month").Should().NotBeNull();
+        library.Datasource("Executive: Detection Effectiveness and Geography", "Confirmed value by typology and month")
+            .Should().NotBeNull();
 
-        library.Registry("Monitoring: Transaction Volumes").Datasources.Select(d => d.Name).Should().NotContain("Largest transactions");
+        library.Registry("Monitoring: Transaction Volumes").Datasources.Select(d => d.Name).Should()
+            .NotContain("Largest transactions");
 
-        library.Datasources.Where(d => Regex.IsMatch(d.Name, "payload field|by country|Amount distribution", RegexOptions.IgnoreCase))
+        library.Datasources.Where(d => PayloadFieldTileName().IsMatch(d.Name))
             .Select(d => d.Display).Should().BeEmpty();
     }
 

@@ -41,6 +41,8 @@ namespace Jube.Test.Service.Query.ModelGovernance
                 MonitoringThreshold = threshold
             };
 
+        private static readonly int[] singleZero = [0];
+
         private static readonly GetModelSignalAnalysisQueryDto[] counted =
         [
             Row(0, "", null, null, 100, 100, 9, 2, 80),
@@ -64,8 +66,8 @@ namespace Jube.Test.Service.Query.ModelGovernance
                 counted);
 
             analysis.Tags.Should().Equal("Verified", "Unused", "Fraud");
-            analysis.Rows.Single(r => r.Name == "Velocity" && r.Month == "").TagCounts.Should().Equal(5, 0, 7);
-            analysis.Rows.Single(r => r.Name == "Velocity" && r.Month == "2026-11").TagCounts.Should().Equal(0, 0, 4);
+            analysis.Rows.Single(r => r is { Name: "Velocity", Month: "" }).TagCounts.Should().Equal(5, 0, 7);
+            analysis.Rows.Single(r => r is { Name: "Velocity", Month: "2026-11" }).TagCounts.Should().Equal(0, 0, 4);
         }
 
         [Fact]
@@ -75,10 +77,10 @@ namespace Jube.Test.Service.Query.ModelGovernance
 
             analysis.Rows.Where(r => r.Name == "Velocity").Select(r => (r.Month, r.Transactions, r.Observed, r.Fired))
                 .Should().Equal(("", 100, 100, 20), ("2026-11", 60, 60, 15), ("2026-10", 40, 40, 0));
-            analysis.Rows.Single(r => r.Name == "Velocity" && r.Month == "").Should()
+            analysis.Rows.Single(r => r is { Name: "Velocity", Month: "" }).Should()
                 .Match<Jube.Dto.Query.ModelGovernance.ModelSignalRowDto>(r =>
                     r.Held == 6 && r.Declined == 1 && r.Untagged == 8 && r.Threshold == null && r.ModelGuid == null);
-            analysis.Rows.Single(r => r.Name == "Quiet" && r.Month == "").Fired.Should().Be(0);
+            analysis.Rows.Single(r => r is { Name: "Quiet", Month: "" }).Fired.Should().Be(0);
         }
 
         [Fact]
@@ -86,7 +88,7 @@ namespace Jube.Test.Service.Query.ModelGovernance
         {
             var analysis = SignalAnalysis.Build(90, DateTime.UtcNow, [], ["Velocity"], [], counted);
 
-            analysis.Rows.Where(r => r.SourceId == 5 && r.Month == "").Select(r => r.Name)
+            analysis.Rows.Where(r => r is { SourceId: 5, Month: "" }).Select(r => r.Name)
                 .Should().Equal("Velocity", "Retired");
         }
 
@@ -97,11 +99,11 @@ namespace Jube.Test.Service.Query.ModelGovernance
             double shown)
         {
             var analysis = SignalAnalysis.Build(90, DateTime.UtcNow, [], [], [Score(stored)], counted);
-            var score = analysis.Rows.Single(r => r.SourceId == 1 && r.Month == "");
+            var score = analysis.Rows.Single(r => r is { SourceId: 1, Month: "" });
 
             (score.Transactions, score.Observed, score.Fired, score.Threshold, score.ModelKindId, score.ModelGuid)
                 .Should().Be((100, 50, 10, shown, 2, scoreGuid));
-            analysis.Rows.Single(r => r.SourceId == 1 && r.Month == "2026-11").Observed.Should().Be(0);
+            analysis.Rows.Single(r => r is { SourceId: 1, Month: "2026-11" }).Observed.Should().Be(0);
         }
 
         [Fact]
@@ -110,8 +112,8 @@ namespace Jube.Test.Service.Query.ModelGovernance
             var empty = SignalAnalysis.Build(30, DateTime.UtcNow, ["Fraud"], ["Velocity"], [Score(null)], []);
 
             empty.Rows.Select(r => (r.SourceId, r.Name, r.Month, r.Fired)).Should().Equal(
-                ((short)0, "", "", 0), ((short)5, "Velocity", "", 0), ((short)1, "FraudScore", "", 0));
-            empty.Rows.Should().OnlyContain(r => r.TagCounts.SequenceEqual(new[] { 0 }));
+                (0, "", "", 0), (5, "Velocity", "", 0), (1, "FraudScore", "", 0));
+            empty.Rows.Should().OnlyContain(r => r.TagCounts.SequenceEqual(singleZero));
             SignalAnalysis.Build(90, DateTime.UtcNow, [], [], [], counted).Rows[0].Should()
                 .Match<Jube.Dto.Query.ModelGovernance.ModelSignalRowDto>(r =>
                     r.SourceId == 0 && r.Transactions == 100 && r.Held == 9 && r.Declined == 2);

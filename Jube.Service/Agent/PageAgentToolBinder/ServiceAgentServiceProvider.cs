@@ -30,7 +30,7 @@ namespace Jube.Service.Agent.PageAgentToolBinder
     {
         private static readonly Svirfd.SvirfdNullLookup nullSvirfdLookup = new();
         private JsonSerializationHelper? jsonSerializationHelper;
-        private Jube.Cryptography.Interfaces.IModelProfileKeyStore? modelProfileKeyStore;
+        private Cryptography.Interfaces.IModelProfileKeyStore? modelProfileKeyStore;
 
         public object? GetService(Type serviceType)
         {
@@ -84,11 +84,11 @@ namespace Jube.Service.Agent.PageAgentToolBinder
                 return Process.ProcessServiceRegistry.Guard;
             }
 
-            if (serviceType == typeof(Jube.Cryptography.Interfaces.IModelProfileKeyStore)
+            if (serviceType == typeof(Cryptography.Interfaces.IModelProfileKeyStore)
                 && dynamicEnvironment is not null)
             {
-                return modelProfileKeyStore ??= new Jube.Cryptography.ModelProfileKeyStore(
-                    () => dynamicEnvironment.AppSettings("JWTKey"));
+                return modelProfileKeyStore ??=
+                    new Cryptography.ModelProfileKeyStore(() => dynamicEnvironment.AppSettings("JWTKey"));
             }
 
             if (serviceType == typeof(RServerClient) && dynamicEnvironment is not null)

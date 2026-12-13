@@ -64,10 +64,7 @@ namespace Accord.Statistics.Testing
         public FisherExactTest(ConfusionMatrix matrix,
             OneSampleHypothesis alternate = OneSampleHypothesis.ValueIsDifferentFromHypothesis)
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var mat = matrix.Matrix;
 
@@ -77,13 +74,12 @@ namespace Accord.Statistics.Testing
             var d = mat[1, 1];
 
             var N = matrix.NumberOfSamples; // total number in population
-            var k = a; // number of success in sample
             var m = a + b; // number of success in population
             var n = a + c; // sample size
 
             Debug.Assert(a + b + c + d == N);
 
-            Compute(k, N, n, m, alternate);
+            Compute(a, N, n, m, alternate);
         }
 
         /// <summary>

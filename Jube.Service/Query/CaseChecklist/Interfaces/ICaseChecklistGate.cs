@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using Jube.Data.Poco;
 using Jube.Service.Query.CaseChecklist.Models;
 
 namespace Jube.Service.Query.CaseChecklist.Interfaces
@@ -20,13 +21,13 @@ namespace Jube.Service.Query.CaseChecklist.Interfaces
         Task<IReadOnlyList<OpenChecklistItem>> EvaluateAsync(int caseId, string actor,
             CancellationToken token = default);
 
-        Task<Jube.Data.Poco.CaseChecklistOverride?> FindLiveOverrideAsync(int caseId, Guid statusGuid, string mover,
+        Task<CaseChecklistOverride?> FindLiveOverrideAsync(int caseId, Guid statusGuid, string mover,
             CancellationToken token = default);
 
         Task RecordBlockedAsync(int caseId, string actor, IReadOnlyList<OpenChecklistItem> open,
             IReadOnlyList<OpenProcessStep>? steps = null, CancellationToken token = default);
 
-        Task ConsumeOverrideAsync(Jube.Data.Poco.CaseChecklistOverride grant, string mover,
+        Task ConsumeOverrideAsync(CaseChecklistOverride grant, string mover,
             CancellationToken token = default);
 
         Task RecordBypassAsync(int caseId, string actor, CancellationToken token = default);

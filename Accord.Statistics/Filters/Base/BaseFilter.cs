@@ -187,17 +187,9 @@ namespace Accord.Statistics.Filters
         public DataTable Apply(DataTable data, params string[] columnNames)
         {
             // Initial argument checking
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (Active)
-            {
-                return ProcessFilter(data.DefaultView.ToTable(false, columnNames));
-            }
-
-            return data;
+            return Active ? ProcessFilter(data.DefaultView.ToTable(false, columnNames)) : data;
         }
 
         /// <summary>
@@ -208,17 +200,9 @@ namespace Accord.Statistics.Filters
         public DataTable Apply(DataTable data)
         {
             // Initial argument checking
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
-            if (Active)
-            {
-                return ProcessFilter(data);
-            }
-
-            return data;
+            return Active ? ProcessFilter(data) : data;
         }
 
         /// <summary>

@@ -86,14 +86,16 @@ namespace Jube.Service.Charts.Datasource
                     }
                 }
 
-                if (valid)
+                if (!valid)
                 {
-                    assigned[role] = names.ToList();
+                    continue;
+                }
 
-                    foreach (var name in names)
-                    {
-                        claimed.Add(name);
-                    }
+                assigned[role] = [.. names];
+
+                foreach (var name in names)
+                {
+                    claimed.Add(name);
                 }
             }
 
@@ -101,7 +103,7 @@ namespace Jube.Service.Charts.Datasource
 
             foreach (var spec in kind.Roles.Where(r => !assigned.ContainsKey(r.Role)))
             {
-                if (spec.Optional && !spec.AutoAssign && spec.NameHints is not { Count: > 0 })
+                if (spec is { Optional: true, AutoAssign: false, NameHints: not { Count: > 0 } })
                 {
                     continue;
                 }
@@ -126,8 +128,10 @@ namespace Jube.Service.Charts.Datasource
                     if (!spec.Optional)
                     {
                         problems.Add(new DatasourceChartProblem(DatasourceMessages.RoleUnsatisfied,
-                            [kindTerm, DatasourceChartText.RoleTerm(spec.Role),
-                                DatasourceChartText.NounTerm(spec.Accepts)]));
+                        [
+                            kindTerm, DatasourceChartText.RoleTerm(spec.Role),
+                            DatasourceChartText.NounTerm(spec.Accepts)
+                        ]));
                     }
 
                     continue;
@@ -153,12 +157,7 @@ namespace Jube.Service.Charts.Datasource
                 problems.AddRange(failure.Problems);
             }
 
-            if (problems.Count > 0)
-            {
-                throw new DatasourceChartException(problems);
-            }
-
-            return mapping;
+            return problems.Count > 0 ? throw new DatasourceChartException(problems) : mapping;
         }
 
         private static bool Hinted(string columnName, IReadOnlyList<string> hints)

@@ -104,7 +104,8 @@ namespace Jube.Schema.Lookup
             {
                 position++;
 
-                builder.Append("  ").Append(position).Append(". ").Append(ColumnSqlRenderer.Definition(relation, column));
+                builder.Append("  ").Append(position).Append(". ")
+                    .Append(ColumnSqlRenderer.Definition(relation, column));
 
                 if (column.Comment != null)
                 {
@@ -134,8 +135,9 @@ namespace Jube.Schema.Lookup
 
             if (relation.Kind != RelationKind.Partition)
             {
-                builder.Append("joins: every join of this table, declared, mapped in code and by name, is returned by " +
-                               "SchemaRelations; a chain of joins to another table by SchemaJoinPath\n");
+                builder.Append(
+                    "joins: every join of this table, declared, mapped in code and by name, is returned by " +
+                    "SchemaRelations; a chain of joins to another table by SchemaJoinPath\n");
             }
 
             return builder.ToString().TrimEnd('\n');
@@ -151,15 +153,18 @@ namespace Jube.Schema.Lookup
             builder.Append("JOINS of ").Append(SqlSyntax.Identifier(name)).Append(MatchNote(match)).Append(": ")
                 .Append(relationships.Count).Append(" in all (")
                 .Append(relationships.Count(r => r.Origin == RelationshipOrigin.Declared)).Append(" declared, ")
-                .Append(relationships.Count(r => r.Origin == RelationshipOrigin.MappedInCode)).Append(" mapped in code, ")
+                .Append(relationships.Count(r => r.Origin == RelationshipOrigin.MappedInCode))
+                .Append(" mapped in code, ")
                 .Append(relationships.Count(r => r.Origin == RelationshipOrigin.ByName)).Append(" by name)\n");
 
             builder.Append("dynamic SQL: ").Append(Access(joined, access)).Append('\n');
 
             if (joined.Relation.Kind == RelationKind.Partition)
             {
-                builder.Append("This table is a partition of ").Append(SqlSyntax.Identifier(joined.Relation.PartitionOf!))
-                    .Append(" and has no joins of its own; ask for ").Append(SqlSyntax.Identifier(joined.Relation.PartitionOf!))
+                builder.Append("This table is a partition of ")
+                    .Append(SqlSyntax.Identifier(joined.Relation.PartitionOf!))
+                    .Append(" and has no joins of its own; ask for ")
+                    .Append(SqlSyntax.Identifier(joined.Relation.PartitionOf!))
                     .Append(".\n");
 
                 return builder.ToString().TrimEnd('\n');
@@ -167,15 +172,17 @@ namespace Jube.Schema.Lookup
 
             if (relationships.Count == 0)
             {
-                builder.Append("No join of any kind is declared, mapped in code or inferable by name for this table.\n");
+                builder.Append(
+                    "No join of any kind is declared, mapped in code or inferable by name for this table.\n");
 
                 return builder.ToString().TrimEnd('\n');
             }
 
-            builder.Append("Each line is a ready join condition; the label says how the join is known: declared (a foreign " +
-                           "key the database holds), mapped in code (an association on the class) or by name (an integer " +
-                           "column named for the table). The table on the left of = holds the key, the table on the right " +
-                           "is the one it points to.\n");
+            builder.Append(
+                "Each line is a ready join condition; the label says how the join is known: declared (a foreign " +
+                "key the database holds), mapped in code (an association on the class) or by name (an integer " +
+                "column named for the table). The table on the left of = holds the key, the table on the right " +
+                "is the one it points to.\n");
 
             foreach (var relationship in relationships)
             {
@@ -185,7 +192,8 @@ namespace Jube.Schema.Lookup
             return builder.ToString().TrimEnd('\n');
         }
 
-        public static string JoinPath(SchemaJoinPathResult result, IReadOnlySet<string> denied, Func<string, string?>? access)
+        public static string JoinPath(SchemaJoinPathResult result, IReadOnlySet<string> denied,
+            Func<string, string?>? access)
         {
             switch (result.Outcome)
             {
@@ -206,27 +214,32 @@ namespace Jube.Schema.Lookup
                     return string.Join("\n", lines);
                 }
                 case SchemaJoinPathOutcome.SameTable:
-                    return $"JOIN PATH {SqlSyntax.Identifier(result.From.Table!.Relation.Name)} to itself: no join is needed; " +
-                           "the path has 0 steps. A join of the table to itself, if it has one, is among its lines " +
-                           "from SchemaRelations.";
+                    return
+                        $"JOIN PATH {SqlSyntax.Identifier(result.From.Table!.Relation.Name)} to itself: no join is needed; " +
+                        "the path has 0 steps. A join of the table to itself, if it has one, is among its lines " +
+                        "from SchemaRelations.";
                 case SchemaJoinPathOutcome.NoPath:
                     return $"JOIN PATH {SqlSyntax.Identifier(result.From.Table!.Relation.Name)} to " +
                            $"{SqlSyntax.Identifier(result.To.Table!.Relation.Name)}: no path. There is no chain of " +
                            $"{SchemaJoinPathFinder.MaximumSteps} joins or fewer, of any kind, between them. Do not invent " +
                            "a join: ask SchemaRelations for each table and look for a table that both reach.";
+                case SchemaJoinPathOutcome.Found:
+                default:
+                    break;
             }
 
             var builder = new StringBuilder();
             var from = result.From.Table!.Relation.Name;
             var to = result.To.Table!.Relation.Name;
 
-            builder.Append("JOIN PATH ").Append(SqlSyntax.Identifier(from)).Append(" to ").Append(SqlSyntax.Identifier(to))
+            builder.Append("JOIN PATH ").Append(SqlSyntax.Identifier(from)).Append(" to ")
+                .Append(SqlSyntax.Identifier(to))
                 .Append(": ").Append(result.Steps.Length).Append(result.Steps.Length == 1 ? " step" : " steps")
-                .Append(" (the shortest; where lengths tie, declared joins are preferred to mapped in code to by name)\n");
+                .Append(
+                    " (the shortest; where lengths tie, declared joins are preferred to mapped in code to by name)\n");
 
-            List<string> chain = [from];
+            List<string> chain = [from, .. result.Steps.Select(s => s.ToTable)];
 
-            chain.AddRange(result.Steps.Select(s => s.ToTable));
             builder.Append("chain: ").Append(string.Join(" -> ", chain.Select(SqlSyntax.Identifier))).Append('\n');
 
             var number = 0;
@@ -252,8 +265,10 @@ namespace Jube.Schema.Lookup
 
             if (through.Count > 0)
             {
-                builder.Append("WARNING: the path passes through ").Append(string.Join(", ", through.Select(SqlSyntax.Identifier)))
-                    .Append(", which dynamic SQL may not read; a query along this path cannot be run with RunSqlQuery.\n");
+                builder.Append("WARNING: the path passes through ")
+                    .Append(string.Join(", ", through.Select(SqlSyntax.Identifier)))
+                    .Append(
+                        ", which dynamic SQL may not read; a query along this path cannot be run with RunSqlQuery.\n");
             }
 
             if (result.AlternativeCount <= 0)
@@ -262,7 +277,9 @@ namespace Jube.Schema.Lookup
             }
 
             builder.Append("alternatives: ").Append(result.AlternativeCount)
-                .Append(result.AlternativeCount == 1 ? " other chain of the same length exists" : " other chains of the same length exist");
+                .Append(result.AlternativeCount == 1
+                    ? " other chain of the same length exists"
+                    : " other chains of the same length exist");
 
             if (result.AlternativeChains.Length > 0)
             {
@@ -275,7 +292,8 @@ namespace Jube.Schema.Lookup
             return builder.ToString().TrimEnd('\n');
         }
 
-        private static void Constraints(StringBuilder builder, RelationDescription relation, ConstraintKind kind, string title)
+        private static void Constraints(StringBuilder builder, RelationDescription relation, ConstraintKind kind,
+            string title)
         {
             var constraints = relation.Constraints.Where(c => c.Kind == kind)
                 .OrderBy(c => c.Name, StringComparer.Ordinal).ToList();

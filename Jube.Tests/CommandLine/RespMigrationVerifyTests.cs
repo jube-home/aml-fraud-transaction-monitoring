@@ -36,7 +36,8 @@ namespace Jube.Test.CommandLine
             await scope.Source.StringSetAsync(scope.Key("s2"), "two");
             await scope.Source.HashSetAsync(scope.Key("h1"), [new HashEntry("a", "1"), new HashEntry("b", "2")]);
             await scope.Source.SetAddAsync(scope.Key("t1"), ["x", "y", "z"]);
-            await scope.Source.SortedSetAddAsync(scope.Key("z1"), [new SortedSetEntry("m", 1.5), new SortedSetEntry("n", 2.5)]);
+            await scope.Source.SortedSetAddAsync(scope.Key("z1"),
+                [new SortedSetEntry("m", 1.5), new SortedSetEntry("n", 2.5)]);
             await scope.Source.KeyExpireAsync(scope.Key("z1"), ttl);
             await scope.Source.ListRightPushAsync(scope.Key("l1"), ["1", "2", "3", "4"]);
 
@@ -72,8 +73,8 @@ namespace Jube.Test.CommandLine
 
             foreach (var key in await scope.OwnKeysAsync(database))
             {
-                var ttl = await database.KeyTimeToLiveAsync(key);
-                snapshot.Add(key.ToString() + " " + (ttl.HasValue ? "ttl" : "persistent") + " "
+                var timeToLive = await database.KeyTimeToLiveAsync(key);
+                snapshot.Add(key.ToString() + " " + (timeToLive.HasValue ? "ttl" : "persistent") + " "
                              + await RespMigrationScope.DescribeAsync(database, key));
             }
 

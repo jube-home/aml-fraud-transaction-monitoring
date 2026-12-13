@@ -124,9 +124,9 @@ namespace Jube.Test.Service.Query.TreeChildren
                     VisualisationRegistryId = p.VisualisationRegistryId, Name = n, Active = a, Deleted = d,
                     Guid = Guid.NewGuid()
                 }),
-            new NodeCase(TreeChildrenNodes.UserRegistry, ParentKind.RoleGuid, "RoleRegistry",
+            new(TreeChildrenNodes.UserRegistry, ParentKind.RoleGuid, "RoleRegistry",
                 (s, p, t) => NormAsync(() => s.GetUserRegistryAsync(p.RoleGuid, t)), SeedUserAsync),
-            new NodeCase(TreeChildrenNodes.RoleRegistryPermission, ParentKind.RoleId, "RoleRegistry",
+            new(TreeChildrenNodes.RoleRegistryPermission, ParentKind.RoleId, "RoleRegistry",
                 (s, p, t) => NormAsync(() => s.GetRoleRegistryPermissionAsync(p.RoleId, t)), SeedRolePermissionAsync),
             Row(TreeChildrenNodes.VisualisationRegistryParameter, ParentKind.VisualisationRegistryId,
                 "VisualisationRegistry",
@@ -518,7 +518,7 @@ namespace Jube.Test.Service.Query.TreeChildren
                 var endpoint = endpoints.Single(e => e.RoutePattern.RawText == $"/api/TreeChildren/{route}");
 
                 endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>().Required().HttpMethods
-                    .Should().BeEquivalentTo(["GET"]);
+                    .Should().BeEquivalentTo("GET");
 
                 endpoint.Metadata.GetOrderedMetadata<Microsoft.AspNetCore.Authorization.IAuthorizeData>()
                     .Should().NotBeEmpty($"{route} must require authorisation");
@@ -601,7 +601,8 @@ namespace Jube.Test.Service.Query.TreeChildren
             await c.Seed(this, dbContext, route, parents, NewName("Hidden"), 1, 0);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
 
-            var ex = await Assert.ThrowsAsync<ForbiddenException>(() => c.Invoke(service, parents, default));
+            var ex = await Assert.ThrowsAsync<ForbiddenException>(() =>
+                c.Invoke(service, parents, CancellationToken.None));
 
             ex.Code.Should().Be("PermissionDenied");
             ex.RequiredSpecifications.Should().BeEquivalentTo(c.Node.Permissions);
@@ -617,7 +618,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             var unrelated = await CreatePartialUserAsync(dbContext, fx.Seed.UserWithPermission, 40);
             var service = await BuildServiceAsync(dbContext, unrelated);
 
-            await Assert.ThrowsAsync<ForbiddenException>(() => c.Invoke(service, parents, default));
+            await Assert.ThrowsAsync<ForbiddenException>(() => c.Invoke(service, parents, CancellationToken.None));
         }
 
         [Theory]
@@ -633,7 +634,7 @@ namespace Jube.Test.Service.Query.TreeChildren
                 var single = await CreatePartialUserAsync(dbContext, fx.Seed.UserWithPermission, spec);
                 var service = await BuildServiceAsync(dbContext, single);
 
-                var result = await c.Invoke(service, parents, default);
+                var result = await c.Invoke(service, parents, CancellationToken.None);
 
                 result.Should().NotBeNull($"holding only spec {spec} is enough for {route}");
             }
@@ -651,7 +652,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             var deletedRow = await c.Seed(this, dbContext, route, parents, NewName("Del"), 1, 1);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var result = await c.Invoke(service, parents, default);
+            var result = await c.Invoke(service, parents, CancellationToken.None);
 
             var expectedKeys = new List<int> { activeRow.Id, inactiveRow.Id };
 
@@ -742,7 +743,7 @@ namespace Jube.Test.Service.Query.TreeChildren
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var result = await c.Invoke(service, Parents.None, default);
+            var result = await c.Invoke(service, Parents.None, CancellationToken.None);
 
             result.Should().BeEmpty();
         }
@@ -760,13 +761,15 @@ namespace Jube.Test.Service.Query.TreeChildren
             var serviceA = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
             var serviceB = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
 
-            (await c.Invoke(serviceA, parentsA, default)).Select(r => r.Key).Should()
+            (await c.Invoke(serviceA, parentsA, CancellationToken.None)).Select(r => r.Key).Should()
                 .BeEquivalentTo([rowA.Id, .. PreExistingKeys(c, parentsA)]);
-            (await c.Invoke(serviceB, parentsB, default)).Select(r => r.Key).Should()
+            (await c.Invoke(serviceB, parentsB, CancellationToken.None)).Select(r => r.Key).Should()
                 .BeEquivalentTo([rowB.Id, .. PreExistingKeys(c, parentsB)]);
 
-            (await c.Invoke(serviceA, parentsB, default)).Should().BeEmpty("tenant A must not see tenant B's parent");
-            (await c.Invoke(serviceB, parentsA, default)).Should().BeEmpty("tenant B must not see tenant A's parent");
+            (await c.Invoke(serviceA, parentsB, CancellationToken.None)).Should()
+                .BeEmpty("tenant A must not see tenant B's parent");
+            (await c.Invoke(serviceB, parentsA, CancellationToken.None)).Should()
+                .BeEmpty("tenant B must not see tenant A's parent");
         }
 
         [Fact]

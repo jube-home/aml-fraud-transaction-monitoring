@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using FluentValidation;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
@@ -36,7 +35,7 @@ namespace Jube.Service.Repository.PlatformHold
         private readonly PlatformHoldNodeRepository nodes;
         private readonly PermissionValidation permissionValidation;
         private readonly PlatformHoldRepository platformHolds;
-        private readonly IValidator<PlatformHoldRequestDto> requestValidator;
+        private readonly PlatformHoldRequestDtoValidator requestValidator;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;

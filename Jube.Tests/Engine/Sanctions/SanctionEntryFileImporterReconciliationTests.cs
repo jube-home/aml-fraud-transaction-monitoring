@@ -264,7 +264,7 @@ namespace Jube.Test.Engine.Sanctions
             var seen = await LoadAsync(dbContext, csv);
 
             var removed = await SanctionEntryFileImporter.ReconcileRemovedAsync(repository, sourceId,
-                seen.Take(10).ToHashSet(), DatabaseFixture.Prefix, TestLog.NoOp);
+                [.. seen.Take(10)], DatabaseFixture.Prefix, TestLog.NoOp);
 
             removed.Should().BeEmpty();
             (await repository.GetActiveBySanctionEntrySourceIdAsync(sourceId)).Should().HaveCount(120);
@@ -279,7 +279,7 @@ namespace Jube.Test.Engine.Sanctions
             var seen = await LoadAsync(dbContext, csv);
 
             var removed = await SanctionEntryFileImporter.ReconcileRemovedAsync(repository, sourceId,
-                seen.Take(100).ToHashSet(), DatabaseFixture.Prefix, TestLog.NoOp);
+                [.. seen.Take(100)], DatabaseFixture.Prefix, TestLog.NoOp);
 
             removed.Should().HaveCount(20);
         }

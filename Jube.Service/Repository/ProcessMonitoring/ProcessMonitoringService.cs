@@ -49,7 +49,6 @@ namespace Jube.Service.Repository.ProcessMonitoring
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly IServiceChangeBus serviceChangeBus;
-        private readonly IStringLocalizerFactory stringLocalizerFactory;
         private readonly IStringLocalizer strings;
         private readonly IProcessTenantMapper tenantMapper;
         private readonly int tenantRegistryId;
@@ -57,10 +56,9 @@ namespace Jube.Service.Repository.ProcessMonitoring
 
         private ProcessMonitoringService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IProcessEngine engine, IProcessTenantMapper tenantMapper, IStringLocalizerFactory stringLocalizerFactory,
+            IProcessEngine engine, IProcessTenantMapper tenantMapper,
             IStringLocalizer strings)
         {
-            this.stringLocalizerFactory = stringLocalizerFactory;
             this.strings = strings;
             this.dbContext = dbContext;
             this.userName = userName;
@@ -78,15 +76,18 @@ namespace Jube.Service.Repository.ProcessMonitoring
         public static IReadOnlyList<int> RequeuePermissions => requeuePermissions;
 
         public static Task<ProcessMonitoringService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, engine, tenantMapper,
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<ProcessMonitoringService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine, IProcessTenantMapper tenantMapper, ILog auditLog,
+        internal static async Task<ProcessMonitoringService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessEngine engine,
+            IProcessTenantMapper tenantMapper, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessMonitoringResources));
@@ -117,8 +118,9 @@ namespace Jube.Service.Repository.ProcessMonitoring
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessMonitoringService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
-                serviceChangeBus, engine, tenantMapper, stringLocalizerFactory, strings);
+            return new ProcessMonitoringService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log, auditLog,
+                serviceChangeBus, engine, tenantMapper, strings);
         }
 
         [Description("Reports the health of the process engine and of Jube's process machinery for the caller's " +
@@ -172,13 +174,15 @@ namespace Jube.Service.Repository.ProcessMonitoring
                     };
                 }
 
-                if (status.Engine is { Reachable: true, Authenticated: true })
+                if (status.Engine is not { Reachable: true, Authenticated: true })
                 {
-                    var (load, backlog) = await LoadAsync(token).ConfigureAwait(false);
-
-                    status.Load = load;
-                    status.Backlog = backlog;
+                    return status;
                 }
+
+                var (load, backlog) = await LoadAsync(token).ConfigureAwait(false);
+
+                status.Load = load;
+                status.Backlog = backlog;
 
                 return status;
             });
@@ -191,7 +195,8 @@ namespace Jube.Service.Repository.ProcessMonitoring
         [ServiceOperation("ProcessMonitoringGetBacklog", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessBacklogDto>> GetBacklogAsync(CancellationToken token = default)
         {
-            return RunAsync("GetBacklog", viewPermissions, async _ => (await LoadAsync(token).ConfigureAwait(false)).Backlog);
+            return RunAsync("GetBacklog", viewPermissions,
+                async _ => (await LoadAsync(token).ConfigureAwait(false)).Backlog);
         }
 
         [Description("Lists the events waiting to be matched to process hooks, newest first, optionally only those " +
@@ -199,12 +204,13 @@ namespace Jube.Service.Repository.ProcessMonitoring
                      "how many hooks fired. Dead rows are the ones that need a person. Read-only.")]
         [ServiceOperation("ProcessMonitoringListOutbox", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessOutboxRowDto>> ListOutboxAsync(
-            [Description("Optional status filter: 1 pending, 2 processing, 3 done, 4 dead.")] int? status,
+            [Description("Optional status filter: 1 pending, 2 processing, 3 done, 4 dead.")]
+            int? status,
             CancellationToken token = default)
         {
             return RunAsync("ListOutbox", viewPermissions, async op =>
             {
-                if (status is not null && (status < 1 || status > 4))
+                if (status is < 1 or > 4)
                 {
                     throw Invalid("Status", ProcessMonitoringResources.OutboxStatusInvalid, "StatusInvalid");
                 }
@@ -237,21 +243,25 @@ namespace Jube.Service.Repository.ProcessMonitoring
                      "should have started or advanced a process and did not. Read-only.")]
         [ServiceOperation("ProcessMonitoringListEmission", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessEmissionDto>> ListEmissionsAsync(
-            [Description("Optional status filter: 1 recorded, 2 failed, 3 skipped.")] int? status,
-            [Description("True to list only failed and skipped emissions.")] bool problemsOnly,
-            [Description("Optional business key, such as a case id.")] string? businessKey,
+            [Description("Optional status filter: 1 recorded, 2 failed, 3 skipped.")]
+            int? status,
+            [Description("True to list only failed and skipped emissions.")]
+            bool problemsOnly,
+            [Description("Optional business key, such as a case id.")]
+            string? businessKey,
             CancellationToken token = default)
         {
             return RunAsync("ListEmissions", viewPermissions, async op =>
             {
-                if (status is not null && (status < 1 || status > 3))
+                if (status is < 1 or > 3)
                 {
                     throw Invalid("Status", ProcessMonitoringResources.EmissionStatusInvalid, "StatusInvalid");
                 }
 
-                var rows = await new ProcessEmissionRepository(dbContext, tenantRegistryId).GetByStatusIdBusinessKeyOrderByIdDescAsync((short?)status,
-                    problemsOnly, string.IsNullOrWhiteSpace(businessKey) ? null : businessKey.Trim(),
-                    MaximumOutboxRows, token).ConfigureAwait(false);
+                var rows = await new ProcessEmissionRepository(dbContext, tenantRegistryId)
+                    .GetByStatusIdBusinessKeyOrderByIdDescAsync((short?)status,
+                        problemsOnly, string.IsNullOrWhiteSpace(businessKey) ? null : businessKey.Trim(),
+                        MaximumOutboxRows, token).ConfigureAwait(false);
 
                 op.Rows(rows.Count);
 
@@ -327,11 +337,6 @@ namespace Jube.Service.Repository.ProcessMonitoring
             var counts = await repository.CountByStatusAsync(token).ConfigureAwait(false);
             var oldest = await repository.GetOldestPendingCreatedDateAsync(token).ConfigureAwait(false);
 
-            int Count(ProcessOutboxStatus status)
-            {
-                return counts.GetValueOrDefault((short)status);
-            }
-
             return new ProcessOutboxSummaryDto
             {
                 Pending = Count(ProcessOutboxStatus.Pending),
@@ -342,6 +347,11 @@ namespace Jube.Service.Repository.ProcessMonitoring
                     ? null
                     : (long)Math.Max((DateTime.UtcNow - oldest.Value).TotalSeconds, 0)
             };
+
+            int Count(ProcessOutboxStatus status)
+            {
+                return counts.GetValueOrDefault((short)status);
+            }
         }
 
         private async Task<ProcessEmissionSummaryDto> EmissionSummaryAsync(CancellationToken token)
@@ -393,25 +403,29 @@ namespace Jube.Service.Repository.ProcessMonitoring
                 .ListByDefinitionIdsAsync([.. definitions.Select(d => d.Id)], token).ConfigureAwait(false);
 
             var summaries = (await new ProcessInstanceRepository(dbContext, tenantRegistryId)
-                .GetSummariesAsync(token).ConfigureAwait(false)).ToDictionary(s => s.DefinitionKey, StringComparer.Ordinal);
+                    .GetSummariesAsync(token).ConfigureAwait(false))
+                .ToDictionary(s => s.DefinitionKey, StringComparer.Ordinal);
 
-            return [.. definitions.Select(d =>
-            {
-                var approved = versions.Where(v => v.ProcessDefinitionId == d.Id
-                                                   && v.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
-                    .OrderByDescending(v => v.VersionNumber).FirstOrDefault();
-
-                summaries.TryGetValue(d.DefinitionKey, out var summary);
-
-                return new ProcessDefinitionSummaryDto
+            return
+            [
+                .. definitions.Select(d =>
                 {
-                    DefinitionKey = d.DefinitionKey,
-                    DefinitionName = d.Name,
-                    ApprovedVersion = approved?.VersionNumber,
-                    InstancesStarted = summary?.Count ?? 0,
-                    LastStarted = summary?.Last
-                };
-            }).OrderBy(d => d.DefinitionKey, StringComparer.Ordinal)];
+                    var approved = versions.Where(v => v.ProcessDefinitionId == d.Id
+                                                       && v.StatusId == (byte)ProcessDefinitionVersionStatus.Approved)
+                        .OrderByDescending(v => v.VersionNumber).FirstOrDefault();
+
+                    summaries.TryGetValue(d.DefinitionKey, out var summary);
+
+                    return new ProcessDefinitionSummaryDto
+                    {
+                        DefinitionKey = d.DefinitionKey,
+                        DefinitionName = d.Name,
+                        ApprovedVersion = approved?.VersionNumber,
+                        InstancesStarted = summary?.Count ?? 0,
+                        LastStarted = summary?.Last
+                    };
+                }).OrderBy(d => d.DefinitionKey, StringComparer.Ordinal)
+            ];
         }
 
         private async Task<(ProcessLoadDto? Load, List<ProcessBacklogDto> Backlog)> LoadAsync(CancellationToken token)
@@ -437,16 +451,18 @@ namespace Jube.Service.Repository.ProcessMonitoring
                     ActiveInstances = load.ActiveInstances,
                     CompletedLastDay = load.CompletedLastDay,
                     OpenIncidents = load.OpenIncidents
-                }, [.. load.Topics.Select(t => new ProcessBacklogDto
-                {
-                    Topic = t.Topic,
-                    Waiting = t.Waiting,
-                    Locked = t.Locked,
-                    OldestWaiting = t.OldestWaiting,
-                    OldestWaitingSeconds = t.OldestWaiting is null
-                        ? null
-                        : (long)Math.Max((now - t.OldestWaiting.Value).TotalSeconds, 0)
-                })]);
+                }, [
+                    .. load.Topics.Select(t => new ProcessBacklogDto
+                    {
+                        Topic = t.Topic,
+                        Waiting = t.Waiting,
+                        Locked = t.Locked,
+                        OldestWaiting = t.OldestWaiting,
+                        OldestWaitingSeconds = t.OldestWaiting is null
+                            ? null
+                            : (long)Math.Max((now - t.OldestWaiting.Value).TotalSeconds, 0)
+                    })
+                ]);
             }
             catch (ProcessEngineException ex)
             {
@@ -520,7 +536,8 @@ namespace Jube.Service.Repository.ProcessMonitoring
         {
             if (log.IsWarnEnabled)
             {
-                log.Warn($"ProcessMonitoring: validation failed user={userName} props=[{propertyName}] code={errorCode}");
+                log.Warn(
+                    $"ProcessMonitoring: validation failed user={userName} props=[{propertyName}] code={errorCode}");
             }
 
             return new DtoValidationException(new ValidationResult(

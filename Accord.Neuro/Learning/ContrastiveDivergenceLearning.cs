@@ -101,10 +101,7 @@ namespace Accord.Neuro.Learning
         {
             get
             {
-                if (parallelOptions == null)
-                {
-                    parallelOptions = new ParallelOptions();
-                }
+                parallelOptions ??= new ParallelOptions();
 
                 return parallelOptions;
             }
@@ -141,9 +138,9 @@ namespace Accord.Neuro.Learning
         public double RunEpoch(double[][] input)
         {
             // Initialize iteration
-            for (var i = 0; i < weightsGradient.Length; i++)
+            foreach (var gradient in weightsGradient)
             {
-                Array.Clear(weightsGradient[i], 0, weightsGradient[i].Length);
+                Array.Clear(gradient, 0, gradient.Length);
             }
 
             Array.Clear(hiddenBiasGradient, 0, hiddenBiasGradient.Length);
@@ -572,9 +569,9 @@ namespace Accord.Neuro.Learning
             public ParallelStorage Clear()
             {
                 ErrorSumOfSquares = 0;
-                for (var i = 0; i < WeightGradient.Length; i++)
+                foreach (var gradient in WeightGradient)
                 {
-                    Array.Clear(WeightGradient[i], 0, WeightGradient[i].Length);
+                    Array.Clear(gradient, 0, gradient.Length);
                 }
 
                 Array.Clear(VisibleBiasGradient, 0, VisibleBiasGradient.Length);

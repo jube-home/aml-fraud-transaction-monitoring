@@ -48,8 +48,10 @@ namespace Jube.Test.Preservation
         }
 
         private async Task<List<(byte Restricted, float Weight)>> DeviceEdgesAsync(DbContext dbContext) =>
-            (await dbContext.GraphEdge.Where(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition)
-                .OrderBy(e => e.Id).ToListAsync()).Select(e => (e.Restricted, e.Weight)).ToList();
+        [
+            .. (await dbContext.GraphEdge.Where(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition)
+                .OrderBy(e => e.Id).ToListAsync()).Select(e => (e.Restricted, e.Weight))
+        ];
 
         [Fact]
         public async Task TheHubJobRestrictsAndWeighsEdgesFromTheLiveDefinitionAndNeverItsSoftDeletedTwinAsync()

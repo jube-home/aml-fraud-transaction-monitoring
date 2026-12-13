@@ -16,18 +16,22 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class VisualisationRoutingRules
+    public static partial class VisualisationRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("visualisation-registry-inspector", new Regex(
-                @"\b(what|which) dashboards\b|\b(what|which) visuali[sz]ations\b",
-                Options)),
-            new("data-analyst", new Regex(
-                @"\bchart (the|me|number|activations|cases|alerts|how)\b|\b(create|build|add|edit|change)\s+(a\s+|an\s+|the\s+)?(new\s+)?(visuali[sz]ation|dashboard|datasource|report)\b|\bregulatory report\b|\btest its datasource\b",
-                Options))
+            new("visualisation-registry-inspector", VisualisationRegistryInspector()),
+            new("data-analyst", DataAnalyst())
         ];
+
+        [GeneratedRegex(
+            @"\b(what|which) dashboards\b|\b(what|which) visuali[sz]ations\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex VisualisationRegistryInspector();
+
+        [GeneratedRegex(
+            @"\bchart (the|me|number|activations|cases|alerts|how)\b|\b(create|build|add|edit|change)\s+(a\s+|an\s+|the\s+)?(new\s+)?(visuali[sz]ation|dashboard|datasource|report)\b|\bregulatory report\b|\btest its datasource\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex DataAnalyst();
     }
 }

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -25,14 +24,14 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
     [Trait("Category", "Unit")]
     public sealed class BenchmarkRecommendationTests
     {
-        private static readonly RoleVerdict Everything = new(true, true, true, true);
+        private static readonly RoleVerdict everything = new(true, true, true, true);
 
         private static BenchmarkCandidate Candidate(string name, AskJoobyModelMemoryTier tier, double billions,
             double recall, bool baseline = false, string hash = "h", RoleVerdict? verdict = null,
             double? p50 = null)
         {
             return new BenchmarkCandidate(name, (int)tier, billions, baseline, recall, hash, 1000, p50,
-                verdict ?? Everything);
+                verdict ?? everything);
         }
 
         private static RecommendationCell Cell(IReadOnlyList<RecommendationCell> cells, ModelRole role,
@@ -72,9 +71,11 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         [Fact]
         public void WithNoBaselineTheMainChatRoleSaysSoForEveryTier()
         {
-            var cells = BenchmarkRecommendation.Recommend([Candidate("a", AskJoobyModelMemoryTier.Gpu24, 30, 0.9)], 0.8);
+            var cells = BenchmarkRecommendation.Recommend([Candidate("a", AskJoobyModelMemoryTier.Gpu24, 30, 0.9)],
+                0.8);
 
-            cells.Where(w => w.Role == ModelRole.MainChat).Should().OnlyContain(o => o.Note == RecommendationNote.NoBaseline);
+            cells.Where(w => w.Role == ModelRole.MainChat).Should()
+                .OnlyContain(o => o.Note == RecommendationNote.NoBaseline);
         }
 
         [Fact]
@@ -94,7 +95,8 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         {
             var cells = BenchmarkRecommendation.Recommend(
             [
-                Candidate("tiny", AskJoobyModelMemoryTier.Gpu8, 3, 0.1, verdict: new RoleVerdict(false, true, true, false))
+                Candidate("tiny", AskJoobyModelMemoryTier.Gpu8, 3, 0.1,
+                    verdict: new RoleVerdict(false, true, true, false))
             ], 0.8);
 
             Cell(cells, ModelRole.Validator, AskJoobyModelMemoryTier.Gpu8).ProfileName.Should().Be("tiny");

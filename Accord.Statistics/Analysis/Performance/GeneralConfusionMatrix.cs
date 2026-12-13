@@ -147,9 +147,9 @@ namespace Accord.Statistics.Analysis
         /// </summary>
         public GeneralConfusionMatrix(double[,] matrix, int samples)
         {
-            this.Matrix = matrix.Multiply(samples).ToInt32();
+            Matrix = matrix.Multiply(samples).ToInt32();
             NumberOfClasses = matrix.Rows();
-            this.NumberOfSamples = samples;
+            NumberOfSamples = samples;
             proportions = matrix;
         }
 
@@ -158,7 +158,7 @@ namespace Accord.Statistics.Analysis
         /// </summary>
         public GeneralConfusionMatrix(int[,] matrix)
         {
-            this.Matrix = matrix;
+            Matrix = matrix;
             NumberOfClasses = matrix.Rows();
             NumberOfSamples = matrix.Sum();
         }
@@ -233,10 +233,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (rowSum == null)
-                {
-                    rowSum = Matrix.Sum(1);
-                }
+                rowSum ??= Matrix.Sum(1);
 
                 return rowSum;
             }
@@ -250,10 +247,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (colSum == null)
-                {
-                    colSum = Matrix.Sum(0);
-                }
+                colSum ??= Matrix.Sum(0);
 
                 return colSum;
             }
@@ -267,10 +261,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (rowErrors == null)
-                {
-                    rowErrors = RowTotals.Subtract(Diagonal);
-                }
+                rowErrors ??= RowTotals.Subtract(Diagonal);
 
                 return rowErrors;
             }
@@ -284,10 +275,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (colErrors == null)
-                {
-                    colErrors = ColumnTotals.Subtract(Diagonal);
-                }
+                colErrors ??= ColumnTotals.Subtract(Diagonal);
 
                 return colErrors;
             }
@@ -301,10 +289,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (rowProportion == null)
-                {
-                    rowProportion = ProportionMatrix.Sum(1);
-                }
+                rowProportion ??= ProportionMatrix.Sum(1);
 
                 return rowProportion;
             }
@@ -318,10 +303,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (colProportion == null)
-                {
-                    colProportion = ProportionMatrix.Sum(0);
-                }
+                colProportion ??= ProportionMatrix.Sum(0);
 
                 return colProportion;
             }
@@ -380,10 +362,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (diagonal == null)
-                {
-                    diagonal = Matrix.Diagonal();
-                }
+                diagonal ??= Matrix.Diagonal();
 
                 return diagonal;
             }
@@ -398,10 +377,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (diagMax == null)
-                {
-                    diagMax = Diagonal.Max();
-                }
+                diagMax ??= Diagonal.Max();
 
                 return diagMax.Value;
             }
@@ -416,10 +392,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (diagMin == null)
-                {
-                    diagMin = Diagonal.Min();
-                }
+                diagMin ??= Diagonal.Min();
 
                 return diagMin.Value;
             }
@@ -434,10 +407,7 @@ namespace Accord.Statistics.Analysis
         {
             get
             {
-                if (proportions == null)
-                {
-                    proportions = Matrix.ToDouble().Divide(NumberOfSamples);
-                }
+                proportions ??= Matrix.ToDouble().Divide(NumberOfSamples);
 
                 return proportions;
             }
@@ -474,8 +444,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdError == null)
                 {
-                    double se;
-                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out se);
+                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out var se);
                     kappaStdError = se;
                 }
 
@@ -494,8 +463,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVariance == null)
                 {
-                    double se;
-                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out se);
+                    kappaVariance = KappaTest.AsymptoticKappaVariance(this, out var se);
                     kappaStdError = se;
                 }
 
@@ -514,8 +482,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVarianceDeltaMethod == null)
                 {
-                    double se;
-                    kappaVarianceDeltaMethod = KappaTest.DeltaMethodKappaVariance(this, out se);
+                    kappaVarianceDeltaMethod = KappaTest.DeltaMethodKappaVariance(this, out var se);
                     kappaStdErrorDeltaMethod = se;
                 }
 
@@ -534,8 +501,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdErrorDeltaMethod == null)
                 {
-                    double se;
-                    kappaStdErrorDeltaMethod = KappaTest.DeltaMethodKappaVariance(this, out se);
+                    kappaStdErrorDeltaMethod = KappaTest.DeltaMethodKappaVariance(this, out var se);
                     kappaStdErrorDeltaMethod = se;
                 }
 
@@ -555,9 +521,8 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaVariance0 == null)
                 {
-                    double se;
                     kappaVariance0 = KappaTest.AsymptoticKappaVariance(this,
-                        out se, true);
+                        out var se, true);
                     kappaStdError0 = se;
                 }
 
@@ -577,8 +542,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (kappaStdError0 == null)
                 {
-                    double se;
-                    kappaVariance0 = KappaTest.AsymptoticKappaVariance(this, out se, true);
+                    kappaVariance0 = KappaTest.AsymptoticKappaVariance(this, out var se, true);
                     kappaStdError0 = se;
                 }
 
@@ -899,7 +863,7 @@ namespace Accord.Statistics.Analysis
         {
             if (expected.Length != predicted.Length)
             {
-                throw new DimensionMismatchException("predicted",
+                throw new DimensionMismatchException(nameof(predicted),
                     "The number of expected and predicted observations must match.");
             }
 
@@ -913,14 +877,14 @@ namespace Accord.Statistics.Analysis
             {
                 if (expected[i] < 0)
                 {
-                    throw new ArgumentOutOfRangeException("expected",
+                    throw new ArgumentOutOfRangeException(nameof(expected),
                         "Negative class labels are not supported for the moment. If you need" +
                         " this functionality in your application, please open an issue report in the project issue tracker.");
                 }
 
                 if (predicted[i] < 0)
                 {
-                    throw new ArgumentOutOfRangeException("predicted",
+                    throw new ArgumentOutOfRangeException(nameof(predicted),
                         "Negative class labels are not supported for the moment. If you need" +
                         " this functionality in your application, please open an issue report in the project issue tracker.");
                 }
@@ -930,7 +894,7 @@ namespace Accord.Statistics.Analysis
             TitleOnTheLeftOfRows = "Actual (Prediction)";
 
             NumberOfSamples = expected.Length;
-            this.NumberOfClasses = classes;
+            NumberOfClasses = classes;
             Matrix = new int[classes, classes];
 
             // Each element ij represents the number of elements
@@ -947,12 +911,12 @@ namespace Accord.Statistics.Analysis
 
                 if (p < 0 || p >= classes)
                 {
-                    throw new ArgumentOutOfRangeException("predicted");
+                    throw new ArgumentOutOfRangeException(nameof(predicted));
                 }
 
                 if (e < 0 || e >= classes)
                 {
-                    throw new ArgumentOutOfRangeException("expected");
+                    throw new ArgumentOutOfRangeException(nameof(expected));
                 }
 
                 Matrix[p, e]++;
@@ -965,14 +929,11 @@ namespace Accord.Statistics.Analysis
         /// <param name="matrices">The matrices to combine.</param>
         public static GeneralConfusionMatrix Combine(params GeneralConfusionMatrix[] matrices)
         {
-            if (matrices == null)
-            {
-                throw new ArgumentNullException("matrices");
-            }
+            ArgumentNullException.ThrowIfNull(matrices);
 
             if (matrices.Length == 0)
             {
-                throw new ArgumentException("At least one confusion matrix is required.", "matrices");
+                throw new ArgumentException("At least one confusion matrix is required.", nameof(matrices));
             }
 
             var classes = matrices[0].NumberOfClasses;

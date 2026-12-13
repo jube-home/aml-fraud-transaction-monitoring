@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -77,20 +76,21 @@ namespace Jube.Test.Service.Invoke
         public static async Task CloneApprovedRowAsync(ModelScaffold scaffold, string table, int approvalKindId,
             string sourceName, object overrides)
         {
-            var cloned = await ScalarAsync($$"""
-                WITH ins AS (INSERT INTO "{{table}}" OVERRIDING SYSTEM VALUE
-                    SELECT (json_populate_record(r, ((@overrides)::jsonb || jsonb_build_object(
-                        'Id', nextval(pg_get_serial_sequence('"{{table}}"', 'Id')),
-                        'Guid', gen_random_uuid()))::json)).*
-                    FROM "{{table}}" r
-                    WHERE r."EntityAnalysisModelId" = @model AND r."Name" = @source RETURNING "Id"),
-                ap AS (INSERT INTO "EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId",
-                        "EntityVersion", "StateId", "CreatedDate", "CreatedUser", "Guid", "Deleted")
-                    SELECT m."TenantRegistryId", @kind, ins."Id", 1, 1, now() at time zone 'utc', @user,
-                           gen_random_uuid(), 0
-                    FROM ins CROSS JOIN "EntityAnalysisModel" m WHERE m."Id" = @model RETURNING 1)
-                SELECT count(*) FROM ap
-                """, ("model", scaffold.ModelId), ("source", sourceName), ("kind", approvalKindId),
+            var cloned = await ScalarAsync($"""
+                                            WITH ins AS (INSERT INTO "{table}" OVERRIDING SYSTEM VALUE
+                                                SELECT (json_populate_record(r, ((@overrides)::jsonb || jsonb_build_object(
+                                                    'Id', nextval(pg_get_serial_sequence('"{table}"', 'Id')),
+                                                    'Guid', gen_random_uuid()))::json)).*
+                                                FROM "{table}" r
+                                                WHERE r."EntityAnalysisModelId" = @model AND r."Name" = @source RETURNING "Id"),
+                                            ap AS (INSERT INTO "EntityApproval" ("TenantRegistryId", "EntityApprovalKindId", "EntityId",
+                                                    "EntityVersion", "StateId", "CreatedDate", "CreatedUser", "Guid", "Deleted")
+                                                SELECT m."TenantRegistryId", @kind, ins."Id", 1, 1, now() at time zone 'utc', @user,
+                                                       gen_random_uuid(), 0
+                                                FROM ins CROSS JOIN "EntityAnalysisModel" m WHERE m."Id" = @model RETURNING 1)
+                                            SELECT count(*) FROM ap
+                                            """, ("model", scaffold.ModelId), ("source", sourceName),
+                ("kind", approvalKindId),
                 ("user", ApprovalUser), ("overrides", JsonConvert.SerializeObject(overrides)));
 
             if (cloned != 1)

@@ -40,8 +40,6 @@ using EngineJsonSerializationHelper = Jube.Engine.Helpers.JsonSerializationHelpe
 namespace Jube.Service.Query.CaseWorkflowMacroExecution
 {
     using EntryPayload = EntityAnalysisModelInstanceEntryPayload;
-    using EntryPayloadExtensions =
-        EntityAnalysisModelInstanceEntryPayloadExtensions;
 
     public sealed class CaseWorkflowMacroExecutionService
     {
@@ -214,13 +212,13 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
                 }
 
                 await dispatcher.DispatchAsync(new DispatchSource(CaseDispatchSourceKind.Macro, caseWorkflowMacro.Id,
-                        caseWorkflowMacro.Name ?? string.Empty, caseWorkflowMacro.Sql,
-                        caseWorkflowMacro.EnableNotification == 1, caseWorkflowMacro.NotificationTypeId ?? 1,
-                        caseWorkflowMacro.NotificationDestination, caseWorkflowMacro.NotificationSubject,
-                        caseWorkflowMacro.NotificationBody, caseWorkflowMacro.EnableHttpEndpoint == 1,
-                        caseWorkflowMacro.HttpEndpoint, caseWorkflowMacro.HttpEndpointTypeId ?? 1),
-                    new DispatchCase(existingCase.Id, existingCase.CaseKey, existingCase.CaseKeyValue), null,
-                    LegacyRenderFor(model, existingCase, caseWorkflowStatus, caseWorkflowMacro), null, token)
+                            caseWorkflowMacro.Name ?? string.Empty, caseWorkflowMacro.Sql,
+                            caseWorkflowMacro.EnableNotification == 1, caseWorkflowMacro.NotificationTypeId ?? 1,
+                            caseWorkflowMacro.NotificationDestination, caseWorkflowMacro.NotificationSubject,
+                            caseWorkflowMacro.NotificationBody, caseWorkflowMacro.EnableHttpEndpoint == 1,
+                            caseWorkflowMacro.HttpEndpoint, caseWorkflowMacro.HttpEndpointTypeId ?? 1),
+                        new DispatchCase(existingCase.Id, existingCase.CaseKey, existingCase.CaseKeyValue), null,
+                        LegacyRenderFor(model, existingCase, caseWorkflowStatus, caseWorkflowMacro), null, token)
                     .ConfigureAwait(false);
 
                 if (log.IsInfoEnabled)
@@ -303,7 +301,7 @@ namespace Jube.Service.Query.CaseWorkflowMacroExecution
 
             context ??= new EntryPayload();
 
-            return new LegacyRender(text => EntryPayloadExtensions.ReplaceTokens(context, text),
+            return new LegacyRender(text => context.ReplaceTokens(text),
                 () => PreparePostBodyString(model, existingCase, context, caseWorkflowStatus, caseWorkflowMacro));
         }
 

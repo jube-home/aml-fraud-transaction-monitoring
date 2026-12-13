@@ -106,7 +106,7 @@ namespace Jube.Cache.Resp.Serialization.DictionaryNoBoxing.MessagePack
 
                         try
                         {
-                            if (l > int.MaxValue || l < int.MinValue)
+                            if (l is > int.MaxValue or < int.MinValue)
                             {
                                 data.AddUnchecked(key, DateTime.FromBinary(l));
                             }

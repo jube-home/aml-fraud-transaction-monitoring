@@ -41,6 +41,7 @@ namespace Jube.Test.Service.Query.Graph
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
         private readonly GraphJobsSeed seed = new(fx);
         private Guid anchor;
         private long anchorArchiveId;
@@ -63,14 +64,14 @@ namespace Jube.Test.Service.Query.Graph
             var one = await service.GetNeighbourhoodAsync(Request(1));
             one.Seed.Should().NotBeNull();
             one.Seed!.Value.Should().Be("A1");
-            one.Nodes.Select(n => n.Value).Should().BeEquivalentTo(["A1", "B1", "D1"]);
+            one.Nodes.Select(n => n.Value).Should().BeEquivalentTo("A1", "B1", "D1");
             var pays = one.Edges.Single(e => e.KindId == 2);
             pays.ArchiveIds.Should().Contain(anchorArchiveId);
             pays.WindowCount.Should().Be(2);
             pays.DefinitionName.Should().Be("Pays");
 
             var two = await service.GetNeighbourhoodAsync(Request(2));
-            two.Nodes.Select(n => n.Value).Should().BeEquivalentTo(["A1", "B1", "D1", "A2", "A3"]);
+            two.Nodes.Select(n => n.Value).Should().BeEquivalentTo("A1", "B1", "D1", "A2", "A3");
             two.Nodes.Single(n => n.Value == "A3").Depth.Should().Be(2);
             two.Nodes.Single(n => n.Value == "A3").Cases.Confirmed.Should().Be(1);
             two.Nodes.Single(n => n.Value == "A1").Cases.Open.Should().Be(1);
@@ -80,11 +81,12 @@ namespace Jube.Test.Service.Query.Graph
             {
                 RegistryGuid = seed.Registry, NodeId = one.Seed.Id
             });
-            explode.Lanes.Select(l => l.Node.Value).Should().BeEquivalentTo(["B1", "D1"]);
+            explode.Lanes.Select(l => l.Node.Value).Should().BeEquivalentTo("B1", "D1");
             explode.Lanes.Single(l => l.Node.Value == "B1").Count.Should().Be(2);
             explode.Lanes.Single(l => l.Node.Value == "B1").Total.Should().Be(400);
 
-            var transactions = await service.GetEdgeTransactionsAsync(new GraphEdgeTransactionsRequestDto { EdgeId = pays.Id });
+            var transactions =
+                await service.GetEdgeTransactionsAsync(new GraphEdgeTransactionsRequestDto { EdgeId = pays.Id });
             transactions.ArchiveIds.Should().BeEquivalentTo(pays.ArchiveIds,
                 $"edge first {pays.FirstSeen:O} events {string.Join(",", transactions.Transactions.Select(t => t.OccurredDate.ToString("O")))}");
 
@@ -123,9 +125,9 @@ namespace Jube.Test.Service.Query.Graph
             above.MinimumAmount = 500;
 
             (await service.GetNeighbourhoodAsync(within)).Nodes.Select(n => n.Value).Should()
-                .BeEquivalentTo(["A1", "B1", "D1"]);
+                .BeEquivalentTo("A1", "B1", "D1");
             (await service.GetNeighbourhoodAsync(above)).Nodes.Select(n => n.Value).Should()
-                .BeEquivalentTo(["A1", "D1"]);
+                .BeEquivalentTo("A1", "D1");
         }
 
         [Fact]
@@ -163,11 +165,14 @@ namespace Jube.Test.Service.Query.Graph
             capture.Nodes.Should().Be(first.Graph.Nodes.Count);
             var svgFile = await dbContext.GetTable<Data.Poco.CaseFile>().FirstAsync(f => f.Id == capture.SvgCaseFileId);
             svgFile.Hash.Should().Be(capture.Hash);
-            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(svgFile.Object)).Should().Be(capture.Hash);
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(svgFile.Object)).Should()
+                .Be(capture.Hash);
             svgFile.CaseNoteId.Should().Be(capture.CaseNoteId);
-            var definitionFile = await dbContext.GetTable<Data.Poco.CaseFile>().FirstAsync(f => f.Id == capture.DefinitionCaseFileId);
+            var definitionFile = await dbContext.GetTable<Data.Poco.CaseFile>()
+                .FirstAsync(f => f.Id == capture.DefinitionCaseFileId);
             System.Text.Encoding.UTF8.GetString(definitionFile.Object).Should().Contain(capture.Hash!);
-            (await dbContext.GetTable<Data.Poco.CaseNote>().FirstAsync(n => n.Id == capture.CaseNoteId)).KindId.Should().Be(4);
+            (await dbContext.GetTable<Data.Poco.CaseNote>().FirstAsync(n => n.Id == capture.CaseNoteId)).KindId.Should()
+                .Be(4);
             await dbContext.GetTable<Data.Poco.CaseFile>().Where(f => f.CaseNoteId == capture.CaseNoteId).DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseNote>().Where(n => n.Id == capture.CaseNoteId).DeleteAsync();
         }
@@ -250,7 +255,8 @@ namespace Jube.Test.Service.Query.Graph
 
             var render = () => service.RenderAsync(new GraphRenderRequestDto { Query = request, LayoutId = 1 });
             var refused = (await render.Should().ThrowAsync<DtoValidationException>()).Which;
-            refused.Result.Errors.Should().ContainSingle(e => e.PropertyName == "Query" && e.ErrorCode == "RenderTooLarge");
+            refused.Result.Errors.Should()
+                .ContainSingle(e => e.PropertyName == "Query" && e.ErrorCode == "RenderTooLarge");
         }
 
         [Fact]
@@ -265,7 +271,8 @@ namespace Jube.Test.Service.Query.Graph
             var registry = () => service.GetNeighbourhoodAsync(new GraphNeighbourhoodRequestDto
                 { RegistryGuid = Guid.NewGuid(), Key = seed.AccountKey, Value = "A1" });
             await registry.Should().ThrowAsync<NotFoundException>();
-            var missingKey = () => service.GetNeighbourhoodAsync(new GraphNeighbourhoodRequestDto { RegistryGuid = seed.Registry });
+            var missingKey = () =>
+                service.GetNeighbourhoodAsync(new GraphNeighbourhoodRequestDto { RegistryGuid = seed.Registry });
             await missingKey.Should().ThrowAsync<DtoValidationException>();
 
             var other = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
@@ -310,7 +317,8 @@ namespace Jube.Test.Service.Query.Graph
             var service = await BuildServiceAsync(dbContext, seed.Me);
             var request = new GraphPathsRequestDto
             {
-                RegistryGuid = seed.Registry, FromNodeId = a1, ToNodeId = a3, Edges = caseDefinition.ToString(), MaxHops = 2
+                RegistryGuid = seed.Registry, FromNodeId = a1, ToNodeId = a3, Edges = caseDefinition.ToString(),
+                MaxHops = 2
             };
 
             var permitted = await service.GetPathsAsync(request);
@@ -383,18 +391,22 @@ namespace Jube.Test.Service.Query.Graph
             }));
         }
 
-        private async Task<(Guid CaseDefinition, long CaseNode, long A1, long A3)> SeedCaseNodeAsync(DbContext dbContext)
+        private async Task<(Guid CaseDefinition, long CaseNode, long A1, long A3)> SeedCaseNodeAsync(
+            DbContext dbContext)
         {
             await SeedRingAsync(dbContext);
             await new GraphBuildJob(fx.ConnectionString, TestLog.NoOp, 5000, 50, 365, 1000, false)
                 .BuildCaseNodesAsync(dbContext, seed.TenantRegistryId);
-            var registryId = await dbContext.GraphRegistry.Where(r => r.Guid == seed.Registry).Select(r => r.Id).FirstAsync();
+            var registryId = await dbContext.GraphRegistry.Where(r => r.Guid == seed.Registry).Select(r => r.Id)
+                .FirstAsync();
             var caseDefinition = await dbContext.GraphRegistryEdge
-                .Where(d => d.GraphRegistryId == registryId && d.KindId == GraphCaseEdge.KindId).Select(d => d.Guid).FirstAsync();
+                .Where(d => d.GraphRegistryId == registryId && d.KindId == GraphCaseEdge.KindId).Select(d => d.Guid)
+                .FirstAsync();
             var a1 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.AccountKey && n.Value == "A1");
             var a3 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.AccountKey && n.Value == "A3");
             var caseNode = await dbContext.GraphEdge
-                .Where(e => e.GraphRegistryEdgeGuid == caseDefinition && e.FromNodeId == a1.Id).Select(e => e.ToNodeId).FirstAsync();
+                .Where(e => e.GraphRegistryEdgeGuid == caseDefinition && e.FromNodeId == a1.Id).Select(e => e.ToNodeId)
+                .FirstAsync();
 
             return (caseDefinition, caseNode, a1.Id, a3.Id);
         }
@@ -403,7 +415,8 @@ namespace Jube.Test.Service.Query.Graph
         {
             return dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphNode
             {
-                TenantRegistryId = seed.TenantRegistryId, Key = seed.AccountKey, Value = value, FirstSeen = now.AddDays(-3),
+                TenantRegistryId = seed.TenantRegistryId, Key = seed.AccountKey, Value = value,
+                FirstSeen = now.AddDays(-3),
                 LastSeen = now.AddDays(-1)
             });
         }
@@ -414,7 +427,8 @@ namespace Jube.Test.Service.Query.Graph
 
             return dbContext.InsertWithInt64IdentityAsync(new Data.Poco.GraphEdge
             {
-                TenantRegistryId = seed.TenantRegistryId, GraphRegistryEdgeGuid = definition, KindId = kind, FromNodeId = from,
+                TenantRegistryId = seed.TenantRegistryId, GraphRegistryEdgeGuid = definition, KindId = kind,
+                FromNodeId = from,
                 ToNodeId = to, Count = 1, AmountSum = 0, FirstSeen = now.AddDays(-3), LastSeen = now.AddDays(-1),
                 DecayedCount = 1, DecayedAmount = 0, DecayedAt = now.AddDays(-1), Specificity = 1, Confidence = 1,
                 Weight = 1f, FromHub = 0, ToHub = 0, Restricted = 0
@@ -458,7 +472,7 @@ namespace Jube.Test.Service.Query.Graph
 
             request.Expanded = "9223372036854775807,-5,abc";
             var result = await service.GetNeighbourhoodAsync(request);
-            result.Nodes.Select(n => n.Value).Should().BeEquivalentTo(["A1", "B1", "D1"]);
+            result.Nodes.Select(n => n.Value).Should().BeEquivalentTo("A1", "B1", "D1");
         }
 
         [Fact]
@@ -474,7 +488,8 @@ namespace Jube.Test.Service.Query.Graph
 
             var restricted = await dbContext.GraphEdge.FirstAsync(e =>
                 e.TenantRegistryId == seed.TenantRegistryId && e.GraphRegistryEdgeGuid == seed.DeviceDefinition);
-            var evidence = () => service.GetEdgeTransactionsAsync(new GraphEdgeTransactionsRequestDto { EdgeId = restricted.Id });
+            var evidence = () =>
+                service.GetEdgeTransactionsAsync(new GraphEdgeTransactionsRequestDto { EdgeId = restricted.Id });
             await evidence.Should().ThrowAsync<NotFoundException>();
         }
 
@@ -507,7 +522,8 @@ namespace Jube.Test.Service.Query.Graph
             await dbContext.ExecuteAsync("SET enable_seqscan = off");
             var plan = await dbContext.QueryToListAsync<string>(
                 "EXPLAIN (FORMAT TEXT) " + NeighbourhoodSql, new DataParameter("tenant", seed.TenantRegistryId),
-                new DataParameter("seeds", new[] { node.Id }), new DataParameter("defs", new[] { seed.PaysDefinition, seed.DeviceDefinition }),
+                new DataParameter("seeds", new[] { node.Id }),
+                new DataParameter("defs", new[] { seed.PaysDefinition, seed.DeviceDefinition }),
                 new DataParameter("from", DateTime.UtcNow.AddDays(-30)), new DataParameter("to", DateTime.UtcNow));
             await dbContext.ExecuteAsync("RESET enable_seqscan");
             var text = string.Join("\n", plan);
@@ -517,21 +533,21 @@ namespace Jube.Test.Service.Query.Graph
         }
 
         private const string NeighbourhoodSql = """
-            WITH RECURSIVE frontier("NodeId", "Depth", "Path") AS (
-                SELECT s."Id", 0, ARRAY[s."Id"] FROM unnest(@seeds::bigint[]) AS s("Id")
-                UNION ALL
-                SELECT n."NodeId", f."Depth" + 1, f."Path" || n."NodeId" FROM frontier f
-                JOIN LATERAL (
-                    (SELECT e."ToNodeId" AS "NodeId", e."Weight" FROM "GraphEdge" e
-                      WHERE e."TenantRegistryId" = @tenant AND e."FromNodeId" = f."NodeId" AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
-                        AND e."ToHub" = 0 AND e."LastSeen" >= @from AND e."FirstSeen" <= @to ORDER BY e."Weight" DESC LIMIT 25)
-                    UNION ALL
-                    (SELECT e."FromNodeId", e."Weight" FROM "GraphEdge" e
-                      WHERE e."TenantRegistryId" = @tenant AND e."ToNodeId" = f."NodeId" AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
-                        AND e."FromHub" = 0 AND e."LastSeen" >= @from AND e."FirstSeen" <= @to ORDER BY e."Weight" DESC LIMIT 25)
-                ) n ON NOT n."NodeId" = ANY(f."Path") WHERE f."Depth" < 2)
-            SELECT count(*) FROM frontier
-            """;
+                                                WITH RECURSIVE frontier("NodeId", "Depth", "Path") AS (
+                                                    SELECT s."Id", 0, ARRAY[s."Id"] FROM unnest(@seeds::bigint[]) AS s("Id")
+                                                    UNION ALL
+                                                    SELECT n."NodeId", f."Depth" + 1, f."Path" || n."NodeId" FROM frontier f
+                                                    JOIN LATERAL (
+                                                        (SELECT e."ToNodeId" AS "NodeId", e."Weight" FROM "GraphEdge" e
+                                                          WHERE e."TenantRegistryId" = @tenant AND e."FromNodeId" = f."NodeId" AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
+                                                            AND e."ToHub" = 0 AND e."LastSeen" >= @from AND e."FirstSeen" <= @to ORDER BY e."Weight" DESC LIMIT 25)
+                                                        UNION ALL
+                                                        (SELECT e."FromNodeId", e."Weight" FROM "GraphEdge" e
+                                                          WHERE e."TenantRegistryId" = @tenant AND e."ToNodeId" = f."NodeId" AND e."GraphRegistryEdgeGuid" = ANY(@defs::uuid[])
+                                                            AND e."FromHub" = 0 AND e."LastSeen" >= @from AND e."FirstSeen" <= @to ORDER BY e."Weight" DESC LIMIT 25)
+                                                    ) n ON NOT n."NodeId" = ANY(f."Path") WHERE f."Depth" < 2)
+                                                SELECT count(*) FROM frontier
+                                                """;
 
         private GraphNeighbourhoodRequestDto Request(int hops, int? cap = null) => new()
         {

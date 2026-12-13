@@ -51,7 +51,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
 
         public static List<EntityAnalysisModelInlineFunctionDto> ToDto(IEnumerable<InlineFunctionPoco>? source)
         {
-            return (source ?? Enumerable.Empty<InlineFunctionPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static InlineFunctionPoco ToPoco(EntityAnalysisModelInlineFunctionDto dto)

@@ -64,7 +64,7 @@ namespace Accord.Statistics
         {
             if (values == null)
             {
-                throw new ArgumentNullException("values", "The vector cannot be null.");
+                throw new ArgumentNullException(nameof(values), "The vector cannot be null.");
             }
 
             return values.ExponentialWeightedMean(values.Length, alpha);
@@ -146,7 +146,7 @@ namespace Accord.Statistics
         {
             if (values == null)
             {
-                throw new ArgumentNullException("values", "The vector cannot be null.");
+                throw new ArgumentNullException(nameof(values), "The vector cannot be null.");
             }
 
             return values.ExponentialWeightedVariance(values.Length, alpha, unbiased);
@@ -212,7 +212,7 @@ namespace Accord.Statistics
         {
             if (values.Length != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length");
             }
 
@@ -223,9 +223,9 @@ namespace Accord.Statistics
             }
 
             var w = 0.0;
-            for (var i = 0; i < weights.Length; i++)
+            foreach (var weight in weights)
             {
-                w += weights[i];
+                w += weight;
             }
 
             return sum / w;
@@ -244,7 +244,7 @@ namespace Accord.Statistics
         {
             if (values.Length != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length");
             }
 
@@ -255,9 +255,9 @@ namespace Accord.Statistics
             }
 
             var w = 0;
-            for (var i = 0; i < weights.Length; i++)
+            foreach (var weight in weights)
             {
-                w += weights[i];
+                w += weight;
             }
 
             return sum / w;
@@ -480,7 +480,7 @@ namespace Accord.Statistics
         {
             if (values.Length != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length");
             }
 
@@ -637,7 +637,7 @@ namespace Accord.Statistics
         {
             if (values.Length != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length");
             }
 
@@ -722,13 +722,13 @@ namespace Accord.Statistics
 
             if (rows != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length");
             }
 
             if (rows == 0)
             {
-                return new double[0];
+                return [];
             }
 
             var cols = matrix[0].Length;
@@ -850,7 +850,7 @@ namespace Accord.Statistics
 
             if (rows != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length.");
             }
 
@@ -926,13 +926,13 @@ namespace Accord.Statistics
 
             if (rows != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length");
             }
 
             if (rows == 0)
             {
-                return new double[0];
+                return [];
             }
 
             var cols = matrix[0].Length;
@@ -1015,7 +1015,7 @@ namespace Accord.Statistics
 
             if (rows != weights.Length)
             {
-                throw new DimensionMismatchException("weights",
+                throw new DimensionMismatchException(nameof(weights),
                     "The values and weight vectors must have the same length.");
             }
 
@@ -1063,15 +1063,12 @@ namespace Accord.Statistics
         {
             if (values.Length == 0)
             {
-                throw new ArgumentException("The values vector cannot be empty.", "values");
+                throw new ArgumentException("The values vector cannot be empty.", nameof(values));
             }
 
-            if (values[0] is IComparable)
-            {
-                return weighted_mode_sort(values, weights, inPlace, alreadySorted);
-            }
-
-            return weighted_mode_bag(values, weights);
+            return values[0] is IComparable
+                ? weighted_mode_sort(values, weights, inPlace, alreadySorted)
+                : weighted_mode_bag(values, weights);
         }
 
         /// <summary>
@@ -1087,15 +1084,12 @@ namespace Accord.Statistics
         {
             if (values.Length == 0)
             {
-                throw new ArgumentException("The values vector cannot be empty.", "values");
+                throw new ArgumentException("The values vector cannot be empty.", nameof(values));
             }
 
-            if (values[0] is IComparable)
-            {
-                return weighted_mode_sort(values, weights, inPlace, alreadySorted);
-            }
-
-            return weighted_mode_bag(values, weights);
+            return values[0] is IComparable
+                ? weighted_mode_sort(values, weights, inPlace, alreadySorted)
+                : weighted_mode_bag(values, weights);
         }
 
         private static T weighted_mode_bag<T>(T[] values, double[] weights)
@@ -1109,14 +1103,13 @@ namespace Accord.Statistics
             {
                 var v = values[i];
 
-                double count;
-                if (!set.TryGetValue(v, out count))
+                if (!set.TryGetValue(v, out var count))
                 {
                     count = weights[i];
                 }
                 else
                 {
-                    count = count + weights[i];
+                    count += weights[i];
                 }
 
                 set[v] = count;
@@ -1183,14 +1176,13 @@ namespace Accord.Statistics
             {
                 var v = values[i];
 
-                int count;
-                if (!set.TryGetValue(v, out count))
+                if (!set.TryGetValue(v, out var count))
                 {
                     count = weights[i];
                 }
                 else
                 {
-                    count = count + weights[i];
+                    count += weights[i];
                 }
 
                 set[v] = count;
@@ -1419,27 +1411,24 @@ namespace Accord.Statistics
             // Perform some basic error validation
             if (vector == null)
             {
-                throw new ArgumentNullException("vector", "The vector cannot be null.");
+                throw new ArgumentNullException(nameof(vector), "The vector cannot be null.");
             }
 
             if (alpha < 0 || alpha > 1)
             {
-                var message = string.Format(
-                    "Alpha must lie in the interval [0, 1] but was {0}", alpha);
+                var message = $"Alpha must lie in the interval [0, 1] but was {alpha}";
 
-                throw new ArgumentOutOfRangeException("alpha", message);
+                throw new ArgumentOutOfRangeException(nameof(alpha), message);
             }
 
             var numSamples = vector.Length;
 
             if (window <= 0 || window > numSamples)
             {
-                var message = string.Format(
-                    "Window size ({0}) must be less than or equal to the total number of samples ({1})",
-                    window,
-                    numSamples);
+                var message =
+                    $"Window size ({window}) must be less than or equal to the total number of samples ({numSamples})";
 
-                throw new ArgumentOutOfRangeException("window", message);
+                throw new ArgumentOutOfRangeException(nameof(window), message);
             }
         }
     }

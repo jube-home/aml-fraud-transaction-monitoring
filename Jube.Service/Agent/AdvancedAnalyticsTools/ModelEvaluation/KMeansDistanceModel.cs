@@ -38,8 +38,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
         public double[] Score(double[][] rows)
         {
-            return rows.Select(r => centroids.Min(c => Math.Sqrt(r.Zip(c, (a, b) => (a - b) * (a - b)).Sum())))
-                .ToArray();
+            return
+            [
+                .. rows.Select(r => centroids.Min(c => Math.Sqrt(r.Zip(c, (a, b) => (a - b) * (a - b)).Sum())))
+            ];
         }
 
         public static KMeansDistanceModel Fit(double[][] x, int clusters, int seed, CancellationToken token)

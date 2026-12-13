@@ -63,7 +63,7 @@ namespace Jube.Service.Charts
 
             return new AdvancedAnalyticsNarrativeDto
             {
-                Holistic = AdvancedAnalyticsNarrativeRules.Holistic(facts).ToList(),
+                Holistic = [.. AdvancedAnalyticsNarrativeRules.Holistic(facts)],
                 Groups = groups
             };
         }
@@ -73,7 +73,7 @@ namespace Jube.Service.Charts
         {
             if (value.Count > 0)
             {
-                groups[key] = value.ToList();
+                groups[key] = [.. value];
             }
         }
     }

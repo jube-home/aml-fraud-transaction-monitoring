@@ -54,9 +54,9 @@ namespace Accord.Math.Optimization.Losses
         public HammingLoss(double[][] expected)
         {
             Expected = expected.ToInt32();
-            for (var i = 0; i < expected.Length; i++)
+            foreach (var row in expected)
             {
-                total += expected[i].Length;
+                total += row.Length;
             }
         }
 
@@ -67,9 +67,9 @@ namespace Accord.Math.Optimization.Losses
         public HammingLoss(int[][] expected)
         {
             Expected = expected;
-            for (var i = 0; i < expected.Length; i++)
+            foreach (var row in expected)
             {
-                total += expected[i].Length;
+                total += row.Length;
             }
         }
 
@@ -89,9 +89,9 @@ namespace Accord.Math.Optimization.Losses
         public HammingLoss(bool[][] expected)
         {
             Expected = expected.ToInt32();
-            for (var i = 0; i < expected.Length; i++)
+            foreach (var row in expected)
             {
-                total += expected[i].Length;
+                total += row.Length;
             }
         }
 

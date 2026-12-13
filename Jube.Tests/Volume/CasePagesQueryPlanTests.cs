@@ -45,9 +45,14 @@ namespace Jube.Test.Volume
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class CasePagesQueryPlanTests(DatabaseFixture fx, CasePagesQueryPlanHolder holder,
+    public sealed partial class CasePagesQueryPlanTests(
+        DatabaseFixture fx,
+        CasePagesQueryPlanHolder holder,
         ITestOutputHelper output) : IClassFixture<CasePagesQueryPlanHolder>
     {
+        [GeneratedRegex("\"(IX_[A-Za-z0-9_]+)\"")]
+        private static partial Regex IndexName();
+
         private const string EmptyRules = "{\"condition\":\"AND\",\"rules\":[]}";
         private const int Take = 50;
 
@@ -59,7 +64,7 @@ namespace Jube.Test.Volume
         {
             await using var db = fx.GetDbContext();
             var compiled = await SessionCaseSearchCompiler.CompileAsync(db, world.Workflow.WorkflowGuid, null,
-                EmptyRules, EmptyRules, world.User, TestLog.NoOp, fx.ConnectionString, false, false, default);
+                EmptyRules, EmptyRules, world.User, TestLog.NoOp, fx.ConnectionString, false, false);
 
             return (compiled.WhereSql,
                 JsonConvert.DeserializeObject<List<object>>(compiled.FilterTokens ?? "[]") ?? []);
@@ -82,12 +87,13 @@ namespace Jube.Test.Volume
 
             var created = BuildIndexesConcurrently.Statements
                 .Where(s => s.StartsWith("CREATE INDEX", StringComparison.Ordinal))
-                .Select(s => Regex.Match(s, "\"(IX_[A-Za-z0-9_]+)\"").Groups[1].Value).ToList();
+                .Select(s => IndexName().Match(s).Groups[1].Value).ToList();
             created.Should().NotBeEmpty();
 
             var state = (await db.QueryToListAsync<CasePagesQueryPlanIndexValidity>(
-                "select c.relname as \"Name\", i.indisvalid as \"Valid\" from pg_class c join pg_index i on i.indexrelid = c.oid " +
-                "where c.relname = any(@names)", new DataParameter("names", created.Append("IX_ArchiveKey_Entry_Kind_Key").ToArray())))
+                    "select c.relname as \"Name\", i.indisvalid as \"Valid\" from pg_class c join pg_index i on i.indexrelid = c.oid " +
+                    "where c.relname = any(@names)",
+                    new DataParameter("names", created.Append("IX_ArchiveKey_Entry_Kind_Key").ToArray())))
                 .ToDictionary(r => r.Name, r => r.Valid);
 
             foreach (var name in created.Append("IX_ArchiveKey_Entry_Kind_Key"))
@@ -184,8 +190,9 @@ namespace Jube.Test.Volume
 
             await using var db = fx.GetDbContext();
             var expected = await db.Case.CountAsync(c => c.CaseWorkflowGuid == world.Workflow.WorkflowGuid
-                && ((c.CreatedDate >= from && c.CreatedDate < to) || (c.ClosedDate >= from && c.ClosedDate < to)
-                    || c.ClosedStatusId == 0 || c.ClosedStatusId == 1));
+                                                         && ((c.CreatedDate >= from && c.CreatedDate < to) ||
+                                                             (c.ClosedDate >= from && c.ClosedDate < to)
+                                                             || c.ClosedStatusId == 0 || c.ClosedStatusId == 1));
 
             plan.Nodes[0].Rows.Should().Be(Math.Min(expected, GetCaseAnalyticsFactsQuery.MaximumRows + 1));
         }

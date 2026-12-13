@@ -44,15 +44,18 @@ namespace Jube.Service.Query.CaseChecklist
             return new CaseChecklistDto
             {
                 CaseId = caseId,
-                Checklists = groups.Select(g => new CaseChecklistGroupDto
-                {
-                    CaseWorkflowChecklistGuid = g.Guid, Name = g.Name, Items = g.Items
-                }).ToList(),
+                Checklists =
+                [
+                    .. groups.Select(g => new CaseChecklistGroupDto
+                    {
+                        CaseWorkflowChecklistGuid = g.Guid, Name = g.Name, Items = g.Items
+                    })
+                ],
                 Required = open + done,
                 Done = done,
                 Open = open,
                 Breached = visible.Count(w => w.StateId == (byte)CaseChecklistItemState.Shown
-                                              && w.DueDate.HasValue && now > w.DueDate.Value),
+                                              && now > w.DueDate),
                 Complete = open == 0
             };
         }
@@ -60,59 +63,46 @@ namespace Jube.Service.Query.CaseChecklist
         public static CaseChecklistItemDto ToDto(CaseChecklistItem row, DateTime now)
         {
             var done = row.StateId == (byte)CaseChecklistItemState.Done;
-            var sla = CaseChecklistSlaState.None;
-            int? minutes = null;
 
-            if (row.DueDate.HasValue)
+            if (!row.DueDate.HasValue)
             {
-                if (done)
-                {
-                    sla = row.CompletedDate.HasValue && row.CompletedDate.Value > row.DueDate.Value
-                        ? CaseChecklistSlaState.CompletedLate
-                        : CaseChecklistSlaState.CompletedOnTime;
-                }
-                else
-                {
-                    sla = now > row.DueDate.Value ? CaseChecklistSlaState.Breached : CaseChecklistSlaState.OnTrack;
-                    minutes = (int)Math.Floor((row.DueDate.Value - now).TotalMinutes);
-                }
+                return Build(CaseChecklistSlaState.None, null);
             }
 
-            return new CaseChecklistItemDto
+            if (done)
             {
-                Id = row.Id,
-                CaseWorkflowChecklistItemGuid = row.CaseWorkflowChecklistItemGuid,
-                Name = row.ItemName,
-                Priority = row.Priority,
-                StateId = row.StateId,
-                FirstShownDate = CaseSearchMapper.Utc(row.FirstShownDate),
-                ShownDate = CaseSearchMapper.Utc(row.ShownDate),
-                DueDate = CaseSearchMapper.Utc(row.DueDate),
-                SlaBreachedDate = CaseSearchMapper.Utc(row.SlaBreachedDate),
-                CompletedDate = CaseSearchMapper.Utc(row.CompletedDate),
-                CompletedUser = row.CompletedUser,
-                SlaStateId = (int)sla,
-                MinutesRemaining = minutes
-            };
+                return Build(
+                    row.CompletedDate.HasValue && row.CompletedDate.Value > row.DueDate.Value
+                        ? CaseChecklistSlaState.CompletedLate
+                        : CaseChecklistSlaState.CompletedOnTime, null);
+            }
+
+            return Build(now > row.DueDate.Value ? CaseChecklistSlaState.Breached : CaseChecklistSlaState.OnTrack,
+                (int)Math.Floor((row.DueDate.Value - now).TotalMinutes));
+
+            CaseChecklistItemDto Build(CaseChecklistSlaState sla, int? minutes)
+            {
+                return new CaseChecklistItemDto
+                {
+                    Id = row.Id,
+                    CaseWorkflowChecklistItemGuid = row.CaseWorkflowChecklistItemGuid,
+                    Name = row.ItemName,
+                    Priority = row.Priority,
+                    StateId = row.StateId,
+                    FirstShownDate = CaseSearchMapper.Utc(row.FirstShownDate),
+                    ShownDate = CaseSearchMapper.Utc(row.ShownDate),
+                    DueDate = CaseSearchMapper.Utc(row.DueDate),
+                    SlaBreachedDate = CaseSearchMapper.Utc(row.SlaBreachedDate),
+                    CompletedDate = CaseSearchMapper.Utc(row.CompletedDate),
+                    CompletedUser = row.CompletedUser,
+                    SlaStateId = (int)sla,
+                    MinutesRemaining = minutes
+                };
+            }
         }
 
         public static CaseChecklistOverrideDto ToDto(int caseId, CaseChecklistOverride grant)
         {
-            var names = new List<string>();
-
-            if (!string.IsNullOrWhiteSpace(grant.OpenItemsJson))
-            {
-                using var document = JsonDocument.Parse(grant.OpenItemsJson);
-
-                foreach (var element in document.RootElement.EnumerateArray())
-                {
-                    if (element.TryGetProperty("Name", out var name) && name.GetString() != null)
-                    {
-                        names.Add(name.GetString()!);
-                    }
-                }
-            }
-
             return new CaseChecklistOverrideDto
             {
                 Id = grant.Id,
@@ -120,8 +110,30 @@ namespace Jube.Service.Query.CaseChecklist
                 Reason = grant.Reason,
                 GrantedUser = grant.GrantedUser,
                 GrantedDate = CaseSearchMapper.Utc(grant.GrantedDate),
-                OpenItems = names
+                OpenItems = OpenItemNames(grant.OpenItemsJson)
             };
+        }
+
+        private static List<string> OpenItemNames(string? openItemsJson)
+        {
+            var names = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(openItemsJson))
+            {
+                return names;
+            }
+
+            using var document = JsonDocument.Parse(openItemsJson);
+
+            foreach (var element in document.RootElement.EnumerateArray())
+            {
+                if (element.TryGetProperty("Name", out var name) && name.GetString() != null)
+                {
+                    names.Add(name.GetString()!);
+                }
+            }
+
+            return names;
         }
     }
 }

@@ -27,12 +27,13 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void EveryValueLandsInExactlyOneBinAndTheBinsStayWithinTheirLimits()
         {
-            var events = Daily(Enumerable.Range(1, 200).Select(i => (double)(i % 37)).ToArray());
+            var events = Daily([.. Enumerable.Range(1, 200).Select(i => (double)(i % 37))]);
 
             var report = DistributionCalculator.Compute(events, amount).Single();
 
             report.Bins.Sum(bin => bin.Count).Should().Be(200);
-            report.Bins.Count.Should().BeInRange(DistributionCalculator.MinimumBins, DistributionCalculator.MaximumBins);
+            report.Bins.Count.Should()
+                .BeInRange(DistributionCalculator.MinimumBins, DistributionCalculator.MaximumBins);
             report.Bins[0].From.Should().Be(report.Min);
             report.Bins[^1].To.Should().BeApproximately(report.Max, 1e-9);
         }

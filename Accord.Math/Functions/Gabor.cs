@@ -158,16 +158,15 @@ namespace Accord.Math
         public static double[,] Kernel2D(int size, double lambda, double theta,
             double psi, double sigma, double gamma, bool normalized, GaborKernelKind function)
         {
-            var sigmaX = sigma;
             var sigmaY = sigma / gamma;
 
             var a = System.Math.Max(
-                System.Math.Abs(size * sigmaX * System.Math.Cos(theta)),
+                System.Math.Abs(size * sigma * System.Math.Cos(theta)),
                 System.Math.Abs(size * sigmaY * System.Math.Sin(theta)));
             var xMax = (int)System.Math.Ceiling(System.Math.Max(1, a));
 
             var b = System.Math.Max(
-                System.Math.Abs(size * sigmaX * System.Math.Sin(theta)),
+                System.Math.Abs(size * sigma * System.Math.Sin(theta)),
                 System.Math.Abs(size * sigmaY * System.Math.Cos(theta)));
             var yMax = (int)System.Math.Ceiling(System.Math.Max(1, b));
 

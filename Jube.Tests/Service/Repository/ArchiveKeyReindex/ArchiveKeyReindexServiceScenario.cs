@@ -31,6 +31,7 @@ using Npgsql;
 
 namespace Jube.Test.Service.Repository.ArchiveKeyReindex
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     internal sealed class ArchiveKeyReindexServiceScenario : IAsyncDisposable
     {
         private static readonly IStringLocalizerFactory localizers =
@@ -165,3 +166,4 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

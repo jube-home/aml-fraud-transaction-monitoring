@@ -42,10 +42,13 @@ namespace Jube.Test.DefaultTemplates.WorkingCalendar
         {
             await using var dbContext = fx.GetDbContext();
 
-            return (await dbContext.GetTable<WorkingCalendarDay>()
-                .Where(w => w.WorkingCalendarId == calendarId && w.Deleted == 0)
-                .OrderBy(o => o.DayOfWeekId).ThenBy(o => o.StartMinute).ToListAsync())
-                .Select(s => ((int)s.DayOfWeekId, (int)s.StartMinute, (int)s.EndMinute)).ToArray();
+            return
+            [
+                .. (await dbContext.GetTable<WorkingCalendarDay>()
+                    .Where(w => w.WorkingCalendarId == calendarId && w.Deleted == 0)
+                    .OrderBy(o => o.DayOfWeekId).ThenBy(o => o.StartMinute).ToListAsync())
+                .Select(s => ((int)s.DayOfWeekId, (int)s.StartMinute, (int)s.EndMinute))
+            ];
         }
 
         private async Task<Jube.Data.Poco.WorkingCalendar?> CalendarAsync(int tenantId)
@@ -130,7 +133,8 @@ namespace Jube.Test.DefaultTemplates.WorkingCalendar
                 });
                 await dbContext.InsertAsync(new WorkingCalendarHoliday
                 {
-                    WorkingCalendarId = calendar.Id, HolidayDate = new DateTime(2030, 12, 25), Name = "Mine", Deleted = 0
+                    WorkingCalendarId = calendar.Id, HolidayDate = new DateTime(2030, 12, 25), Name = "Mine",
+                    Deleted = 0
                 });
             }
 
@@ -142,7 +146,8 @@ namespace Jube.Test.DefaultTemplates.WorkingCalendar
             after.TimeZoneId.Should().Be("Asia/Tokyo");
             (await DaysAsync(calendar.Id)).Should().Equal(standard);
             await using var check = fx.GetDbContext();
-            (await check.GetTable<WorkingCalendarHoliday>().CountAsync(c => c.WorkingCalendarId == calendar.Id && c.Deleted == 0))
+            (await check.GetTable<WorkingCalendarHoliday>()
+                    .CountAsync(c => c.WorkingCalendarId == calendar.Id && c.Deleted == 0))
                 .Should().Be(1);
         }
 

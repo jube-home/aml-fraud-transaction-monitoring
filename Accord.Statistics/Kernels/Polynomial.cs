@@ -77,7 +77,7 @@ namespace Accord.Statistics.Kernels
             {
                 if (value <= 0)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Degree must be positive.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Degree must be positive.");
                 }
 
                 degree = value;
@@ -289,9 +289,9 @@ namespace Accord.Statistics.Kernels
             foreach (var s in Combinatorics.Sequences(input.Length, degree))
             {
                 double prod = 1;
-                for (var i = 0; i < s.Length; i++)
+                foreach (var t in s)
                 {
-                    prod *= input[s[i]];
+                    prod *= input[t];
                 }
 
                 features[index++] = prod;

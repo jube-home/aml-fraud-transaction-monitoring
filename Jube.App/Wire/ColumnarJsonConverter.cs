@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -42,13 +43,7 @@ namespace Jube.App.Wire
                     continue;
                 }
 
-                foreach (var key in value[row].Keys)
-                {
-                    if (seen.Add(key))
-                    {
-                        keys.Add(key);
-                    }
-                }
+                keys.AddRange(value[row].Keys.Where(seen.Add));
             }
 
             Dictionary<int, List<int>> missing = null;

@@ -104,7 +104,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 lookup[distinct[i]] = i + 1d;
             }
 
-            return times.Select(t => lookup[t]).ToArray();
+            return [.. times.Select(t => lookup[t])];
         }
 
         public static (double[] Times, double[] Hazard) Breslow(double[] times, int[] events, double[] relativeRisk)
@@ -128,12 +128,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     position++;
                 }
 
-                if (d > 0)
+                if (d <= 0)
                 {
-                    distinct.Add(time);
-                    deaths.Add(d);
-                    denominators.Add(running);
+                    continue;
                 }
+
+                distinct.Add(time);
+                deaths.Add(d);
+                denominators.Add(running);
             }
 
             distinct.Reverse();
@@ -148,7 +150,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 cumulative[i] = total;
             }
 
-            return (distinct.ToArray(), cumulative);
+            return ([.. distinct], cumulative);
         }
     }
 }

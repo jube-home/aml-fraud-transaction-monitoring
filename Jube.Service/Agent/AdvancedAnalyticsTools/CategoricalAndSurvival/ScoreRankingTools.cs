@@ -70,11 +70,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
                 var gap = Math.Abs(j);
 
-                if (gap > ksValue)
+                if (!(gap > ksValue))
                 {
-                    ksValue = gap;
-                    ksBest = i;
+                    continue;
                 }
+
+                ksValue = gap;
+                ksBest = i;
             }
 
             var points = curve.Select(p => new RocCurvePoint
@@ -221,11 +223,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 var f = p.Precision + p.Recall > 0d ? 2d * p.Precision * p.Recall / (p.Precision + p.Recall) : 0d;
 
-                if (f > bestF1)
+                if (!(f > bestF1))
                 {
-                    bestF1 = f;
-                    bestThreshold = p.Threshold;
+                    continue;
                 }
+
+                bestF1 = f;
+                bestThreshold = p.Threshold;
             }
 
             var points = curve.Select(p => new PrecisionRecallCurvePoint
@@ -269,7 +273,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             ScoreGuards.Pairs(scores, labels, out var s, out var y, out var skipped);
             ScoreGuards.BothClasses(y);
 
-            if (groups < 2 || groups > MaximumLiftGroups)
+            if (groups is < 2 or > MaximumLiftGroups)
             {
                 throw new ArgumentException($"groups must be between 2 and {MaximumLiftGroups}.", nameof(groups));
             }
@@ -345,7 +349,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new LiftGainResult
             {
-                Groups = rows.ToArray(),
+                Groups = [.. rows],
                 TotalRows = y.Length,
                 TotalEvents = totalEvents,
                 OverallEventRate = overall,
@@ -378,11 +382,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 var gap = Math.Abs(sweep.TruePositives[i] / (double)sweep.Positives -
                                    sweep.FalsePositives[i] / (double)sweep.Negatives);
 
-                if (gap > bestGap)
+                if (!(gap > bestGap))
                 {
-                    bestGap = gap;
-                    best = i;
+                    continue;
                 }
+
+                bestGap = gap;
+                best = i;
             }
 
             var auc = BinaryMetrics.RocAuc(s, y);
@@ -435,7 +441,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             ClassifierMath.CheckBeta(beta);
             ClassifierMath.CheckCosts(costFalseNegative, costFalsePositive);
 
-            if (maxThresholds < 2 || maxThresholds > 1000)
+            if (maxThresholds is < 2 or > 1000)
             {
                 throw new ArgumentException("maxThresholds must be between 2 and 1000.", nameof(maxThresholds));
             }
@@ -450,7 +456,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     throw new ArgumentException("thresholds cannot contain NaN.", nameof(thresholds));
                 }
 
-                chosen = thresholds.OrderByDescending(t => t).ToArray();
+                chosen = [.. thresholds.OrderByDescending(t => t)];
             }
             else if (sweep.Length <= maxThresholds)
             {
@@ -458,9 +464,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             }
             else
             {
-                chosen = Enumerable.Range(0, maxThresholds)
-                    .Select(k => sweep.Thresholds[(int)Math.Round(k * (sweep.Length - 1d) / (maxThresholds - 1d))])
-                    .Distinct().ToArray();
+                chosen =
+                [
+                    .. Enumerable.Range(0, maxThresholds)
+                        .Select(k => sweep.Thresholds[(int)Math.Round(k * (sweep.Length - 1d) / (maxThresholds - 1d))])
+                        .Distinct()
+                ];
             }
 
             var rows = new List<ThresholdSweepRow>();
@@ -495,7 +504,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             return new ThresholdSweepResult
             {
-                Rows = rows.ToArray(),
+                Rows = [.. rows],
                 Positives = sweep.Positives,
                 Negatives = sweep.Negatives,
                 Beta = beta,
@@ -623,11 +632,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             var sweep = ScoreSweep.Build(s, y);
 
-            double CostAt(int tp, int fp)
-            {
-                return new ConfusionMatrix(tp, fp, sweep.Negatives - fp, sweep.Positives - tp).ExpectedCost(costs);
-            }
-
             var best = -1;
             var bestCost = CostAt(0, 0);
 
@@ -635,11 +639,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 var cost = CostAt(sweep.TruePositives[i], sweep.FalsePositives[i]);
 
-                if (cost < bestCost - 1e-12 * Math.Max(1d, Math.Abs(bestCost)))
+                if (!(cost < bestCost - 1e-12 * Math.Max(1d, Math.Abs(bestCost))))
                 {
-                    bestCost = cost;
-                    best = i;
+                    continue;
                 }
+
+                bestCost = cost;
+                best = i;
             }
 
             var flagNone = CostAt(0, 0);
@@ -683,6 +689,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 ExpectedCostFlagAll = flagAll,
                 SkippedRows = skipped
             };
+
+            double CostAt(int tp, int fp)
+            {
+                return new ConfusionMatrix(tp, fp, sweep.Negatives - fp, sweep.Positives - tp).ExpectedCost(costs);
+            }
         }
 
         [AdvancedAnalyticsTool("SelectThresholdForTargetRecall")]
@@ -716,11 +727,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
 
             for (var i = 0; i < sweep.Length; i++)
             {
-                if (sweep.TruePositives[i] / (double)sweep.Positives >= targetRecall - 1e-12)
+                if (!(sweep.TruePositives[i] / (double)sweep.Positives >= targetRecall - 1e-12))
                 {
-                    chosen = i;
-                    break;
+                    continue;
                 }
+
+                chosen = i;
+                break;
             }
 
             return Selection($"highest threshold reaching recall {targetRecall}", sweep, chosen,
@@ -768,11 +781,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                     chosen = i;
                 }
 
-                if (precision > highestPrecision)
+                if (!(precision > highestPrecision))
                 {
-                    highestPrecision = precision;
-                    highest = i;
+                    continue;
                 }
+
+                highestPrecision = precision;
+                highest = i;
             }
 
             if (chosen < 0)
@@ -826,7 +841,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 throw new ArgumentException("alertFraction must be above 0 and at most 1.", nameof(alertFraction));
             }
 
-            if (alertCount.HasValue && alertCount.Value < 1)
+            if (alertCount is < 1)
             {
                 throw new ArgumentException("alertCount must be at least 1.", nameof(alertCount));
             }
@@ -1021,11 +1036,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
             {
                 var value = objective(i);
 
-                if (value > bestValue + 1e-12)
+                if (!(value > bestValue + 1e-12))
                 {
-                    bestValue = value;
-                    best = i;
+                    continue;
                 }
+
+                bestValue = value;
+                best = i;
             }
 
             return best;
@@ -1050,14 +1067,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.CategoricalAndSurvival
                 picked.Add((int)Math.Round(k * (points.Length - 1d) / (maxPoints - 1d)));
             }
 
-            return picked.Select(i => points[i]).ToArray();
+            return [.. picked.Select(i => points[i])];
         }
 
         private static (double[] V10, double[] V01) Placements(double[] scores, int[] positives, int[] negatives)
         {
             var all = CategoricalNumerics.AverageRanks(scores);
-            var positiveRanks = CategoricalNumerics.AverageRanks(positives.Select(i => scores[i]).ToArray());
-            var negativeRanks = CategoricalNumerics.AverageRanks(negatives.Select(i => scores[i]).ToArray());
+            var positiveRanks = CategoricalNumerics.AverageRanks([.. positives.Select(i => scores[i])]);
+            var negativeRanks = CategoricalNumerics.AverageRanks([.. negatives.Select(i => scores[i])]);
             var m = positives.Length;
             var n = negatives.Length;
             var v10 = new double[m];

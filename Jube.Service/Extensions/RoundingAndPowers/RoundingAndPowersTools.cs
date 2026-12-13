@@ -88,12 +88,9 @@ namespace Jube.Service.Extensions.RoundingAndPowers
             [Description("Highest allowed result; must not be below minimum.")]
             double maximum)
         {
-            if (minimum > maximum)
-            {
-                throw new ArgumentException("minimum must not exceed maximum.", nameof(minimum));
-            }
-
-            return FunctionToolInput.Finite(value, nameof(value)).Clamp(minimum, maximum);
+            return minimum > maximum
+                ? throw new ArgumentException("minimum must not exceed maximum.", nameof(minimum))
+                : FunctionToolInput.Finite(value, nameof(value)).Clamp(minimum, maximum);
         }
 
         [FunctionTool("RaiseToPower")]

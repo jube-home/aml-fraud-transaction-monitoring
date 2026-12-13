@@ -64,6 +64,14 @@ public sealed class ObservabilityUsers
 
         var everything = Enumerable.Range(1, 43).Where(s => s != 27).ToArray();
 
+        return new ObservabilityUsers
+        {
+            Only5 = await MakeAsync("Only5", [5]),
+            Only9 = await MakeAsync("Only9", [9]),
+            AllExcept27 = await MakeAsync("AllExcept27", [.. everything.Where(s => s != 27)]),
+            AllExcept5And9 = await MakeAsync("AllExcept59", [.. everything.Where(s => s is not (5 or 9))])
+        };
+
         async Task<string> MakeAsync(string label, int[] specs)
         {
             var roleGuid = Guid.NewGuid();
@@ -121,13 +129,5 @@ public sealed class ObservabilityUsers
 
             return name;
         }
-
-        return new ObservabilityUsers
-        {
-            Only5 = await MakeAsync("Only5", [5]),
-            Only9 = await MakeAsync("Only9", [9]),
-            AllExcept27 = await MakeAsync("AllExcept27", [.. everything.Where(s => s != 27)]),
-            AllExcept5And9 = await MakeAsync("AllExcept59", [.. everything.Where(s => s is not (5 or 9))])
-        };
     }
 }

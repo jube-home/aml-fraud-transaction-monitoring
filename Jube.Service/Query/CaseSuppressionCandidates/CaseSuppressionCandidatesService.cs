@@ -81,7 +81,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
             caseRepository = new CaseRepository(dbContext, userName);
             reportConnectionString = dynamicEnvironment.AppSettings("ReportConnectionString")
                                      ?? dbContext.ConnectionString ?? dynamicEnvironment.AppSettings("ConnectionString")
-                                     ?? throw new InvalidOperationException("No report or primary connection string is available.");
+                                     ?? throw new InvalidOperationException(
+                                         "No report or primary connection string is available.");
             archiveKeys = new ArchiveKeyFieldResolver(dbContext,
                 ArchiveKeyFieldResolver.DeterministicEncryptor(dynamicEnvironment));
         }
@@ -128,7 +129,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "XPath of the case workflow model that is. Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListKeys", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionKeyDto>> KeysAsync(
-            [Description("The case the suppression would be requested from.")] int caseId,
+            [Description("The case the suppression would be requested from.")]
+            int caseId,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppressionCandidates", "Keys", userName, tenantRegistryId,
@@ -150,12 +152,11 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                         IsCaseKey = true,
                         Enabled = enabled,
                         Reason = enabled ? null : nameof(CaseSuppressionResources.KeyNotOverrideEnabled)
-                    }
+                    },
+                    .. scope.EnabledKeys.Where(k => !string.Equals(k, caseKey, StringComparison.Ordinal))
+                        .Where(k => scope.Fields.Any(f => f.IsArchiveKey && f.Matches(k)))
+                        .Select(k => new CaseSuppressionKeyDto { Name = k, Enabled = true })
                 ];
-
-                keys.AddRange(scope.EnabledKeys.Where(k => !string.Equals(k, caseKey, StringComparison.Ordinal))
-                    .Where(k => scope.Fields.Any(f => f.IsArchiveKey && f.Matches(k)))
-                    .Select(k => new CaseSuppressionKeyDto { Name = k, Enabled = true }));
 
                 op.Rows(keys.Count);
 
@@ -174,8 +175,10 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "No filters apply. Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListValues", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionValueDto>> ValuesAsync(
-            [Description("The case the suppression would be requested from.")] int caseId,
-            [Description("The override key, a request XPath flagged Enable Override.")] string key,
+            [Description("The case the suppression would be requested from.")]
+            int caseId,
+            [Description("The override key, a request XPath flagged Enable Override.")]
+            string key,
             [Description("Optional merged journal keys as a JSON array of key and value pairs, at most three.")]
             string? merge,
             CancellationToken token = default)
@@ -229,9 +232,11 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListTransactions", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionCandidateTransactionDto>> TransactionsAsync(
-            [Description("The case the suppression would be requested from.")] int caseId,
+            [Description("The case the suppression would be requested from.")]
+            int caseId,
             [Description("The override key.")] string key,
-            [Description("The value of the key. May be empty when the key is the case key.")] string? value,
+            [Description("The value of the key. May be empty when the key is the case key.")]
+            string? value,
             [Description("Optional merged journal keys as a JSON array of key and value pairs, at most three.")]
             string? merge,
             CancellationToken token = default)
@@ -293,7 +298,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListInForce", OperationKind.Read, Idempotent = true)]
         public async Task<List<CaseSuppressionInForceDto>> InForceAsync(
-            [Description("The case whose journal values are checked.")] int caseId,
+            [Description("The case whose journal values are checked.")]
+            int caseId,
             [Description("Optional merged journal keys as a JSON array of key and value pairs, at most three.")]
             string? merge,
             CancellationToken token = default)
@@ -308,8 +314,10 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 var scope = await LoadScopeAsync(caseId, merge, token).ConfigureAwait(false);
                 var pairs = new List<(string Key, string Value)>();
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 foreach (var key in scope.EnabledKeys.Take(InForceKeyLimit))
                 {
+                    // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
                     foreach (var value in await ValuesForAsync(scope, key, token).ConfigureAwait(false))
                     {
                         pairs.Add((key, value.Value));
@@ -320,7 +328,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     .ExecuteAsync(pairs, token).ConfigureAwait(false);
 
                 var origins = await new GetCaseSuppressionOriginsQuery(dbContext)
-                    .ExecuteAsync([..rows.Select(r => r.Id).Distinct()], token)
+                    .ExecuteAsync([.. rows.Select(r => r.Id).Distinct()], token)
                     .ConfigureAwait(false);
 
                 var result = rows.Select(r => new CaseSuppressionInForceDto
@@ -358,7 +366,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "is carried, and the expiry. The analyst can edit it. Never written by AI. Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesGetReasonDraft", OperationKind.Read, Idempotent = true)]
         public async Task<CaseSuppressionReasonDraftDto> ReasonDraftAsync(
-            [Description("The request being drafted. The reason itself is ignored.")] CaseSuppressionRequestDto? model,
+            [Description("The request being drafted. The reason itself is ignored.")]
+            CaseSuppressionRequestDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSuppressionCandidates", "ReasonDraft", userName,
@@ -394,7 +403,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 var draft = CaseSuppressionReasonBuilder.Build(new CaseSuppressionReasonFacts(
                     scope.Case.Id, scope.Case.CaseKey, scope.Case.CaseKeyValue, model.OverrideKey, value, targets,
                     kinds.Contains(1), kinds.Contains(0), counts.CountInCase, counts.FirstSeenDate?.UtcDateTime,
-                    counts.LastSeenDate?.UtcDateTime, counts.WiderCountStateId == (int)CaseSuppressionWiderCount.Counted,
+                    counts.LastSeenDate?.UtcDateTime,
+                    counts.WiderCountStateId == (int)CaseSuppressionWiderCount.Counted,
                     counts.WiderTransactions ?? 0, counts.WiderKeys ?? 0, counts.WiderCapped,
                     model.ExpiryDate?.UtcDateTime));
 
@@ -449,10 +459,9 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
             var fields = await archiveKeys.FieldsAsync(modelId.Value, token).ConfigureAwait(false);
             List<JournalLane> requested =
             [
-                new(existing.CaseKey ?? string.Empty, existing.CaseKeyValue ?? string.Empty)
+                new(existing.CaseKey ?? string.Empty, existing.CaseKeyValue ?? string.Empty),
+                .. lanes ?? []
             ];
-
-            requested.AddRange(lanes ?? []);
 
             IReadOnlyList<ArchiveKeyPredicate> predicates;
 
@@ -501,23 +510,23 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
         {
             var isCaseKey = string.Equals(key, scope.Case.CaseKey, StringComparison.Ordinal);
 
-            if (isCaseKey)
+            if (!isCaseKey)
             {
-                var caseValue = scope.Case.CaseKeyValue ?? string.Empty;
-
-                if (!string.IsNullOrEmpty(value) && !string.Equals(value, caseValue, StringComparison.Ordinal))
-                {
-                    throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal]);
-                }
-
-                return caseValue.Length > CaseSuppressionRequestDtoValidator.MaxValueLength
-                    ? throw new RefusedException(strings[CaseSuppressionResources.CaseKeyValueTooLong])
-                    : caseValue;
+                return string.IsNullOrEmpty(value)
+                    ? throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal])
+                    : value;
             }
 
-            return string.IsNullOrEmpty(value)
-                ? throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal])
-                : value;
+            var caseValue = scope.Case.CaseKeyValue ?? string.Empty;
+
+            if (!string.IsNullOrEmpty(value) && !string.Equals(value, caseValue, StringComparison.Ordinal))
+            {
+                throw new RefusedException(strings[CaseSuppressionResources.KeyNotInJournal]);
+            }
+
+            return caseValue.Length > CaseSuppressionRequestDtoValidator.MaxValueLength
+                ? throw new RefusedException(strings[CaseSuppressionResources.CaseKeyValueTooLong])
+                : caseValue;
         }
 
         public async Task<CaseSuppressionCountsDto> CountsAsync(CaseSuppressionScope scope, string key, string value,
@@ -579,7 +588,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
             return archiveIds.Any(id => !found.ContainsKey(id))
                 ? throw new RefusedException(strings[CaseSuppressionResources.EvidenceNotInScope])
-                : [..archiveIds.Select(id => found[id])];
+                : [.. archiveIds.Select(id => found[id])];
         }
 
         private async Task<List<CaseSuppressionValueDto>> ValuesForAsync(CaseSuppressionScope scope, string key,
@@ -621,7 +630,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
             return
             [
-                ..merged.Values.OrderByDescending(v => v.Count).ThenByDescending(v => v.LastSeenDate)
+                .. merged.Values.OrderByDescending(v => v.Count).ThenByDescending(v => v.LastSeenDate)
                     .ThenBy(v => v.Value, StringComparer.Ordinal).Take(GetCaseSuppressionValuesQuery.ValueCap)
             ];
         }
@@ -642,7 +651,8 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
             string Filter(List<object> tokens)
             {
-                var predicate = ArchiveKeyLookupSql.Exists(overrideKey.Predicate!, "a", ArchiveKeyLookupSql.Ordered(tokens));
+                var predicate =
+                    ArchiveKeyLookupSql.Exists(overrideKey.Predicate!, "a", ArchiveKeyLookupSql.Ordered(tokens));
 
                 if (archiveIds is null)
                 {

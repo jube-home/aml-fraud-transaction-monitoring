@@ -157,7 +157,7 @@ namespace Jube.Test.Process
 
         private ServiceOperationStepExecutor Executor()
         {
-            return new ServiceOperationStepExecutor(() => fx.GetDbContext(),
+            return new ServiceOperationStepExecutor(fx.GetDbContext,
                 new ServiceAgentServiceProvider(TestLog.NoOp,
                     new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                         NullLoggerFactory.Instance),

@@ -75,13 +75,15 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TokenNames
                                                  FROM unnest(@keys, @values) AS u(original, replacement)
                                                  WHERE t."Id" = u.original
                                                  """, batch.Select(b => b.Id).ToArray(),
-                    batch.Select(b => b.Name).ToArray());
+                    [.. batch.Select(b => b.Name)]);
             }
 
             var renamed = plan.Count(p => p.Renamed);
 
             announce($"{column.Table}.Name: {plan.Count} names stored as tokens" +
-                     (renamed > 0 ? $", {renamed} of them given a duplicate suffix because another name has the same token." : "."));
+                     (renamed > 0
+                         ? $", {renamed} of them given a duplicate suffix because another name has the same token."
+                         : "."));
         }
 
         private static void RewriteReferences(IDbConnection connection, IDbTransaction transaction,
@@ -109,17 +111,12 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TokenNames
                 return;
             }
 
-            var rows = 0;
-
-            foreach (var batch in olds.Zip(news).Chunk(BatchSize))
-            {
-                rows += Update(connection, transaction, $"""
-                                                         UPDATE "{column.Table}" t SET "{column.Column}" = u.replacement
-                                                         FROM unnest(@keys, @values) AS u(original, replacement)
-                                                         WHERE t."{column.Column}" = u.original
-                                                         """, batch.Select(b => b.First).ToArray(),
-                    batch.Select(b => b.Second).ToArray());
-            }
+            var rows = olds.Zip(news).Chunk(BatchSize).Sum(batch => Update(connection, transaction, $"""
+                     UPDATE "{column.Table}" t SET "{column.Column}" = u.replacement
+                     FROM unnest(@keys, @values) AS u(original, replacement)
+                     WHERE t."{column.Column}" = u.original
+                     """, batch.Select(b => b.First).ToArray(),
+                [.. batch.Select(b => b.Second)]));
 
             announce($"{column.Table}.{column.Column}: {rows} references stored as tokens.");
         }
@@ -160,7 +157,8 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TokenNames
 
             if (properties > 0)
             {
-                announce($"EntityAnalysisInlineScript.Code: {properties} public properties in {scripts} inline scripts attached to a model have a name that is not a token, so their archive key changes; run the Archive Keys reindex.");
+                announce(
+                    $"EntityAnalysisInlineScript.Code: {properties} public properties in {scripts} inline scripts attached to a model have a name that is not a token, so their archive key changes; run the Archive Keys reindex.");
             }
         }
 
@@ -187,7 +185,8 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers.TokenNames
 
             if (rows > 0)
             {
-                announce($"EntityAnalysisModelGatewayRule.Name: {rows} seeded gateway rule of the example model stored as a token.");
+                announce(
+                    $"EntityAnalysisModelGatewayRule.Name: {rows} seeded gateway rule of the example model stored as a token.");
             }
         }
 

@@ -42,6 +42,7 @@ namespace Jube.Test.Charting.More
         public void KaplanMeierEstimateAndGreenwoodErrorMatchTheIndependentReference(double time, int atRisk,
             double survival, double error)
         {
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var step = Curve(ConfidenceMethod.LogLog).Steps.Single(s => s.Time == time);
             step.AtRisk.Should().Be(atRisk);
             step.Survival.Should().BeApproximately(survival, 1e-9);
@@ -59,6 +60,7 @@ namespace Jube.Test.Charting.More
         public void ConfidenceIntervalsMatchTheIndependentReference(ConfidenceMethod method, double time, double lower,
             double upper)
         {
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             var step = Curve(method).Steps.Single(s => s.Time == time);
             step.Lower.Should().BeApproximately(lower, 1e-8);
             step.Upper.Should().BeApproximately(upper, 1e-8);

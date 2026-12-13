@@ -107,7 +107,7 @@ namespace Jube.Test.Service.Reprocessing
 
             var scaffold = await CreateIsolatedAsync(new ModelScaffoldOptions
             {
-                SourceModelId = (int)await ArchiveKeyEngineProbe.SeededModelIdAsync(),
+                SourceModelId = await ArchiveKeyEngineProbe.SeededModelIdAsync(),
                 ModelGuid = null
             }, model => ReplayModel.ConfigureAsync(model, options));
 

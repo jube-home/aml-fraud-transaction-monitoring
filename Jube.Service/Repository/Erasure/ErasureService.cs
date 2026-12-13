@@ -77,7 +77,8 @@ namespace Jube.Service.Repository.Erasure
         public static IReadOnlyList<int> ApprovePermissions => approvePermissions;
 
         public static Task<ErasureService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, int retentionMinimumDays,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            int retentionMinimumDays,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, retentionMinimumDays,
@@ -85,7 +86,8 @@ namespace Jube.Service.Repository.Erasure
         }
 
         internal static async Task<ErasureService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, int retentionMinimumDays, ILog auditLog,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            int retentionMinimumDays, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ErasureResources));
@@ -132,7 +134,8 @@ namespace Jube.Service.Repository.Erasure
             {
                 EnsurePermitted("Erasure.List", viewPermissions);
 
-                var rows = await new ErasureRequestRepository(dbContext, tenantRegistryId).GetOrderByIdDescAsync(200, token)
+                var rows = await new ErasureRequestRepository(dbContext, tenantRegistryId)
+                    .GetOrderByIdDescAsync(200, token)
                     .ConfigureAwait(false);
 
                 op.Rows(rows.Count);
@@ -361,13 +364,15 @@ namespace Jube.Service.Repository.Erasure
 
                 if (noteRequired && note is null)
                 {
-                    throw Invalid($"Erasure.{operation}", nameof(ErasureDecisionDto.Note), ErasureResources.NoteRequired,
+                    throw Invalid($"Erasure.{operation}", nameof(ErasureDecisionDto.Note),
+                        ErasureResources.NoteRequired,
                         "NoteNotEmpty");
                 }
 
                 if (note is { Length: > MaximumReason })
                 {
-                    throw Invalid($"Erasure.{operation}", nameof(ErasureDecisionDto.Note), ErasureResources.NoteMaxLength,
+                    throw Invalid($"Erasure.{operation}", nameof(ErasureDecisionDto.Note),
+                        ErasureResources.NoteMaxLength,
                         "NoteMaximumLength", MaximumReason);
                 }
 

@@ -16,6 +16,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Jube.ResilientRespConnection.Interfaces;
@@ -33,7 +34,7 @@ public class FakeRespDatabase : DispatchProxy
     public static IHybridResilientRespDatabase Create(FakeRespDatabase shared)
     {
         var proxy = DispatchProxy.Create<IHybridResilientRespDatabase, FakeRespDatabase>();
-        var fake = (FakeRespDatabase)(object)proxy;
+        var fake = Unsafe.As<FakeRespDatabase>(proxy);
 
         fake.Calls = shared.Calls;
         fake.Strings = shared.Strings;

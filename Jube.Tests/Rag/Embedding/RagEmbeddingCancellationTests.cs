@@ -57,6 +57,7 @@ namespace Jube.Test.Rag.Embedding
             {
                 ScriptAsync = async (_, token) =>
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     await source.CancelAsync();
                     await Task.Delay(Timeout.Infinite, token);
 
@@ -65,6 +66,7 @@ namespace Jube.Test.Rag.Embedding
             };
             using var kit = new EmbeddingKit(engine, o => Tune(o, batch: 2));
 
+            // ReSharper disable once MethodSupportsCancellation
             var result = await kit.EmbedAsync(EmbeddingKit.Inputs(6), source.Token).WaitAsync(TimeSpan.FromSeconds(20));
 
             result.Cancelled.Should().BeTrue();
@@ -87,11 +89,13 @@ namespace Jube.Test.Rag.Embedding
             var client = new RagEmbeddingClient(http, options, delay: async (_, token) =>
             {
                 waits++;
+                // ReSharper disable once AccessToDisposedClosure
                 await source.CancelAsync();
                 await Task.Delay(Timeout.Infinite, token);
             });
 
             var result = await client.EmbedAsync(EmbeddingKit.Inputs(2), cancellationToken: source.Token)
+                // ReSharper disable once MethodSupportsCancellation
                 .WaitAsync(TimeSpan.FromSeconds(20));
 
             waits.Should().Be(1);
@@ -111,6 +115,7 @@ namespace Jube.Test.Rag.Embedding
                 if (call.Number == 4)
                 {
 #pragma warning disable AsyncFixer02
+                    // ReSharper disable once AccessToDisposedClosure
                     source.Cancel();
 #pragma warning restore AsyncFixer02
                 }

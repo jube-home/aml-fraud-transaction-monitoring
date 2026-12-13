@@ -352,6 +352,7 @@ namespace Jube.Test.Service.Repository.Erasure
             var request = await (await BuildAsync(dbContext, Requester)).RequestAsync(
                 new ErasureRequestCreateDto { KeyName = keyName, KeyValue = "d-1", Reason = "DSR" });
 
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(async () => await (await BuildAsync(dbContext, Requester))
                     .ApproveAsync(new ErasureDecisionDto { Guid = request.Guid }))
                 .Should().ThrowAsync<ForbiddenException>();
@@ -379,6 +380,7 @@ namespace Jube.Test.Service.Repository.Erasure
 
             await FluentActions.Awaiting(() => service.RequestAsync(create))
                 .Should().ThrowAsync<ConflictException>();
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(async () => await (await BuildAsync(dbContext, Approver))
                     .RetractAsync(request.Guid)).Should().ThrowAsync<ConflictException>();
 

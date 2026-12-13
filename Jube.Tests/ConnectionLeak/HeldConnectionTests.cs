@@ -57,8 +57,10 @@ namespace Jube.Test.ConnectionLeak
                     throw new OperationCanceledException("a timeout inside a step, which is not the host stopping");
                 }
 
+                // ReSharper disable once AccessToDisposedClosure
                 _ = host.CancelAsync();
 
+                // ReSharper disable once AccessToDisposedClosure
                 throw new OperationCanceledException(host.Token);
             }
 
@@ -71,6 +73,7 @@ namespace Jube.Test.ConnectionLeak
             var poll = typeof(ProcessWorkerJobs)
                 .GetMethod("PollAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
+            // ReSharper disable once MethodSupportsCancellation
             var polling = ((Task)poll.Invoke(service, [worker, job, host.Token])!).WaitAsync(TimeSpan.FromSeconds(60));
 
 #pragma warning disable VSTHRD003
@@ -163,6 +166,9 @@ namespace Jube.Test.ConnectionLeak
 
             await caller.CancelAsync();
 
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable once AccessToDisposedClosure
             var cancelled = async () => await GraphAlgorithmSupport.UnlockAsync(dbContext, cycle, tenant, caller.Token);
             await cancelled.Should().ThrowAsync<OperationCanceledException>(
                 "this is why the jobs must not pass their own token to the unlock in a finally block");

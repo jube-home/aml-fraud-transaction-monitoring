@@ -178,7 +178,8 @@ public sealed class ReprocessingRulePermissionSplitTests(DatabaseFixture fx) : I
         await Assert.ThrowsAsync<ForbiddenException>(() => service.InsertAsync(NewDto(modelId, "Denied")));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.ValidateAsync(NewDto(modelId, "Denied")));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.ParseRuleAsync(NewDto(modelId, "Denied")));
-        await Assert.ThrowsAsync<ForbiddenException>(() => service.ExecuteAsync(NewDto(modelId, "Denied"), new InvocationContextDto()));
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            service.ExecuteAsync(NewDto(modelId, "Denied"), new InvocationContextDto()));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.BuildRuleFromBuilderJsonAsync(modelId, "{}"));
 
         var update = NewDto(modelId, "Denied");
@@ -222,6 +223,6 @@ public sealed class ReprocessingRulePermissionSplitTests(DatabaseFixture fx) : I
     {
         EntityAnalysisModelReprocessingRuleService.EditPermissions.Should().Equal(EditRule);
         EntityAnalysisModelReprocessingRuleService.RequiredPermissions.Should()
-            .BeEquivalentTo(new[] { EditRule, TriggerRun, StopRun });
+            .BeEquivalentTo([EditRule, TriggerRun, StopRun]);
     }
 }

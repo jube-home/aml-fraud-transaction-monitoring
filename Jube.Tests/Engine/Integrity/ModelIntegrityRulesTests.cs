@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models;
 using Jube.Engine.Integrity;
@@ -27,8 +28,11 @@ using EngineModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.E
 namespace Jube.Test.Engine.Integrity
 {
     [Trait("Category", "Unit")]
-    public sealed class ModelIntegrityRulesTests
+    public sealed partial class ModelIntegrityRulesTests
     {
+        [GeneratedRegex(@"\{(\d)\}")]
+        private static partial Regex PlaceholderPattern();
+
         private static readonly DateTime now = new(2026, 9, 23, 12, 0, 0, DateTimeKind.Utc);
         private static readonly ModelEntity field = new(ModelEntityKind.RequestXPath, 1, "AccountId", true);
         private static readonly ModelEntity counter = new(ModelEntityKind.TtlCounter, 2, "PerAccount", true);
@@ -216,7 +220,8 @@ namespace Jube.Test.Engine.Integrity
                     TimeSpan.FromMinutes(10)))
                 .ToList();
 
-            var resources = new System.Resources.ResourceManager(typeof(Jube.Resources.EntityAnalysisModelIntegrityResources));
+            var resources =
+                new System.Resources.ResourceManager(typeof(Resources.EntityAnalysisModelIntegrityResources));
 
             checks.Should().NotBeEmpty();
 
@@ -227,7 +232,7 @@ namespace Jube.Test.Engine.Integrity
                 var template = resources.GetString("Message_" + check.MessageKey);
                 template.Should().NotBeNull(check.MessageKey);
 
-                var placeholders = System.Text.RegularExpressions.Regex.Matches(template!, @"\{(\d)\}")
+                var placeholders = PlaceholderPattern().Matches(template!)
                     .Select(m => int.Parse(m.Groups[1].Value)).Distinct().Count();
 
                 (check.Arguments?.Count ?? 0).Should().Be(placeholders, check.MessageKey);
@@ -248,9 +253,7 @@ namespace Jube.Test.Engine.Integrity
         [Fact]
         public void TheSnapshotRecordsWhatTheEngineModelHasLoadedAndWhetherItStarted()
         {
-            var model = new EngineModel { Started = true };
-            model.Instance.Id = 7;
-            model.Instance.TenantRegistryId = 3;
+            var model = new EngineModel { Started = true, Instance = { Id = 7, TenantRegistryId = 3 } };
 
             model.Snapshot.EntityAnalysisModelRequestXPaths.Add(new EntityAnalysisModelRequestXPath
                 { Id = 1, Name = "AccountId" });

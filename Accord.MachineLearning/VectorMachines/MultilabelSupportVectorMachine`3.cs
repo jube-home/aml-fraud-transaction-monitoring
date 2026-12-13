@@ -181,11 +181,11 @@ namespace Accord.MachineLearning.VectorMachines
                 if (totalVectorsCount == null)
                 {
                     var count = 0;
-                    for (var i = 0; i < Models.Length; i++)
+                    foreach (var model in Models)
                     {
-                        if (Models[i].SupportVectors != null)
+                        if (model.SupportVectors != null)
                         {
-                            count += Models[i].SupportVectors.Length;
+                            count += model.SupportVectors.Length;
                         }
                     }
 
@@ -207,13 +207,13 @@ namespace Accord.MachineLearning.VectorMachines
                 if (uniqueVectorsCount == null)
                 {
                     var unique = new HashSet<TInput>();
-                    for (var i = 0; i < Models.Length; i++)
+                    foreach (var model in Models)
                     {
-                        if (Models[i].SupportVectors != null)
+                        if (model.SupportVectors != null)
                         {
-                            for (var k = 0; k < Models[i].SupportVectors.Length; k++)
+                            foreach (var supportVector in model.SupportVectors)
                             {
-                                unique.Add(Models[i].SupportVectors[k]);
+                                unique.Add(supportVector);
                             }
                         }
                     }
@@ -361,10 +361,7 @@ namespace Accord.MachineLearning.VectorMachines
         /// </summary>
         public void Reset()
         {
-            if (vectorCache != null)
-            {
-                vectorCache.Dispose();
-            }
+            vectorCache?.Dispose();
 
             sharedVectors = null;
             totalVectorsCount = null;
@@ -444,10 +441,7 @@ namespace Accord.MachineLearning.VectorMachines
         /// <returns></returns>
         public override double[] Scores(TInput input, ref bool[] decision, double[] result)
         {
-            if (decision == null)
-            {
-                decision = new bool[NumberOfOutputs];
-            }
+            decision ??= new bool[NumberOfOutputs];
 
             var cache = createOrResetCache();
 
@@ -678,8 +672,7 @@ namespace Accord.MachineLearning.VectorMachines
                     {
                         var sv = Models[i].SupportVectors[k];
 
-                        List<Tuple<int, int>> count;
-                        var success = shared.TryGetValue(sv, out count);
+                        var success = shared.TryGetValue(sv, out var count);
 
                         if (success)
                         {
@@ -688,8 +681,7 @@ namespace Accord.MachineLearning.VectorMachines
                         }
                         else
                         {
-                            count = new List<Tuple<int, int>>();
-                            count.Add(Tuple.Create(i, k));
+                            count = [Tuple.Create(i, k)];
                             shared[sv] = count;
                         }
                     }

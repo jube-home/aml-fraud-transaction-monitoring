@@ -13,6 +13,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.Json;
 using FluentAssertions;
 using Jube.App.Code;
@@ -27,11 +28,11 @@ namespace Jube.Test.App.Code
 
         private static JsonSerializerOptions BuildOptions()
         {
-            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+            var serializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
-            options.Converters.Add(new UtcDateTimeJsonConverter());
+            serializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
 
-            return options;
+            return serializerOptions;
         }
 
         [Fact]
@@ -55,7 +56,9 @@ namespace Jube.Test.App.Code
         {
             var value = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Local);
 
-            var expected = "\"" + value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss") + "Z\"";
+            var expected = "\"" +
+                           value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture) +
+                           "Z\"";
 
             JsonSerializer.Serialize(value, options).Should().Be(expected);
         }

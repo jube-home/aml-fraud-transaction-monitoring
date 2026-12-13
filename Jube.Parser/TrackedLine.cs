@@ -18,7 +18,7 @@ namespace Jube.Parser
     using System.Text;
     using System.Text.RegularExpressions;
 
-    public sealed class TrackedLine
+    public sealed partial class TrackedLine
     {
         private readonly int originalLength;
         private int[] originEnds;
@@ -51,7 +51,7 @@ namespace Jube.Parser
             var starts = new List<int>();
             var ends = new List<int>();
             var index = 0;
-            var masked = Regex.Replace(Text, "\"(?:[^\"]|\"\")*\"", match => new string(' ', match.Length));
+            var masked = MaskedLiteralsPattern().Replace(Text, match => new string(' ', match.Length));
 
             while (index < Text.Length)
             {
@@ -112,5 +112,8 @@ namespace Jube.Parser
 
             return (start, end);
         }
+
+        [GeneratedRegex("\"(?:[^\"]|\"\")*\"")]
+        private static partial Regex MaskedLiteralsPattern();
     }
 }

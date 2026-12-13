@@ -56,7 +56,7 @@ namespace Jube.Data.Query.GetCaseHoldTransactionsQuery
                       $"AND (a.\"EntityAnalysisModelInstanceEntryGuid\" = @entry OR {keyCondition}) " +
                       "ORDER BY a.\"ReferenceDate\" DESC NULLS LAST, a.\"Id\" DESC LIMIT @limit";
 
-            return dbContext.QueryToListAsync<GetCaseHoldTransactionsQueryDto>(sql, token, parameters.ToArray());
+            return dbContext.QueryToListAsync<GetCaseHoldTransactionsQueryDto>(sql, token, [.. parameters]);
         }
     }
 }

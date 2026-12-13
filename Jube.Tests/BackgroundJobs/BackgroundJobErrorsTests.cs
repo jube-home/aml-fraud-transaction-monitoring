@@ -15,6 +15,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.Models;
@@ -23,14 +24,19 @@ using Xunit;
 using Jube.Test.TaskCancellation.Exceptions;
 using Jube.Test.TaskCancellation.Models;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.TaskCancellation
 {
     [Trait("Category", "Unit")]
-    public sealed class BackgroundJobErrorsTests
+    public sealed partial class BackgroundJobErrorsTests
     {
-        private const string Shape = @"^(DatabaseTimeout|DatabaseUnavailable|DatabaseError|Network|Timeout|Cancelled|Configuration|EndedUnexpectedly|Unexpected) \(ref [0-9a-f]{8}\)$";
+        private const string Shape =
+            @"^(DatabaseTimeout|DatabaseUnavailable|DatabaseError|Network|Timeout|Cancelled|Configuration|EndedUnexpectedly|Unexpected) \(ref [0-9a-f]{8}\)$";
 
         private readonly BackgroundJobRegistry registry = new();
+
+        [GeneratedRegex("ref ([0-9a-f]{8})")]
+        private static partial Regex ReferencePattern();
 
         private static string Name() => "ZzTestErrors" + Guid.NewGuid().ToString("N");
 
@@ -38,13 +44,14 @@ namespace Jube.Test.TaskCancellation
         {
             return
             [
-                new InvalidOperationException("Host=db.internal;Port=5432;Database=jube;Username=postgres;Password=SuperSecret99;"),
+                new InvalidOperationException(
+                    "Host=db.internal;Port=5432;Database=jube;Username=postgres;Password=SuperSecret99;"),
                 new Exception("at Jube.Engine.Foo.Bar() in /home/x/y.cs:line 3"),
                 new Exception("SELECT * FROM \"User\" WHERE \"Password\" = 'x'"),
                 new NullReferenceException("Object reference not set; NullReferenceException"),
                 new Exception("ERROR: relation \"User\" does not exist SQLSTATE 42P01 npgsql linq2db"),
                 new Exception("outer C:\\Users\\bob\\secret\\file.cs", new Exception("middle /etc/passwd",
-                    new ArgumentNullException("p", "Password=hunter22 inner"))),
+                    new ArgumentNullException(null, "Password=hunter22 inner"))),
                 new AggregateException("agg /var/lib/x", new TimeoutException("Server=a;Password=b"),
                     new IOException("/tmp/q")),
                 new PostgresException("relation \"User\" does not exist", "ERROR", "ERROR", "42P01"),
@@ -90,8 +97,10 @@ namespace Jube.Test.TaskCancellation
 
                 foreach (var forbidden in new[]
                          {
-                             "Host=", "Password", "hunter22", "SuperSecret", "/home", "/etc", "/tmp", "/var", ".cs", "line 3",
-                             "SELECT", "FROM", "NullReference", "SQLSTATE", "42P01", "npgsql", "Npgsql", "linq2db", "Exception",
+                             "Host=", "Password", "hunter22", "SuperSecret", "/home", "/etc", "/tmp", "/var", ".cs",
+                             "line 3",
+                             "SELECT", "FROM", "NullReference", "SQLSTATE", "42P01", "npgsql", "Npgsql", "linq2db",
+                             "Exception",
                              "relation", "Users"
                          })
                 {
@@ -104,9 +113,12 @@ namespace Jube.Test.TaskCancellation
         public void TheClassifierMapsTheKnownShapesIncludingNestedInnerExceptions()
         {
             BackgroundJobErrors.Classify(new TimeoutException()).Should().Be(BackgroundJobErrorCategory.Timeout);
-            BackgroundJobErrors.Classify(new OperationCanceledException()).Should().Be(BackgroundJobErrorCategory.Cancelled);
-            BackgroundJobErrors.Classify(new System.Net.Http.HttpRequestException("x")).Should().Be(BackgroundJobErrorCategory.Network);
-            BackgroundJobErrors.Classify(new Exception("w", new SocketException())).Should().Be(BackgroundJobErrorCategory.Network);
+            BackgroundJobErrors.Classify(new OperationCanceledException()).Should()
+                .Be(BackgroundJobErrorCategory.Cancelled);
+            BackgroundJobErrors.Classify(new System.Net.Http.HttpRequestException("x")).Should()
+                .Be(BackgroundJobErrorCategory.Network);
+            BackgroundJobErrors.Classify(new Exception("w", new SocketException())).Should()
+                .Be(BackgroundJobErrorCategory.Network);
             BackgroundJobErrors.Classify(new Exception("a", new Exception("b", new IOException()))).Should()
                 .Be(BackgroundJobErrorCategory.Network);
             BackgroundJobErrors.Classify(new FakeConfigurationException("x")).Should()
@@ -115,8 +127,10 @@ namespace Jube.Test.TaskCancellation
                 .Be(BackgroundJobErrorCategory.DatabaseTimeout);
             BackgroundJobErrors.Classify(new NpgsqlException("x", new SocketException())).Should()
                 .Be(BackgroundJobErrorCategory.DatabaseUnavailable);
-            BackgroundJobErrors.Classify(new NpgsqlException("x")).Should().Be(BackgroundJobErrorCategory.DatabaseError);
-            BackgroundJobErrors.Classify(new InvalidOperationException("x")).Should().Be(BackgroundJobErrorCategory.Unexpected);
+            BackgroundJobErrors.Classify(new NpgsqlException("x")).Should()
+                .Be(BackgroundJobErrorCategory.DatabaseError);
+            BackgroundJobErrors.Classify(new InvalidOperationException("x")).Should()
+                .Be(BackgroundJobErrorCategory.Unexpected);
             BackgroundJobErrors.Classify(null).Should().Be(BackgroundJobErrorCategory.Unexpected);
         }
 
@@ -130,7 +144,7 @@ namespace Jube.Test.TaskCancellation
         [Fact]
         public void TheSqlStateRefinesTheDatabaseCategories()
         {
-                        BackgroundJobErrors.Classify(new PostgresException("m", "ERROR", "ERROR", "57014")).Should()
+            BackgroundJobErrors.Classify(new PostgresException("m", "ERROR", "ERROR", "57014")).Should()
                 .Be(BackgroundJobErrorCategory.DatabaseTimeout);
             BackgroundJobErrors.Classify(new PostgresException("m", "ERROR", "ERROR", "08006")).Should()
                 .Be(BackgroundJobErrorCategory.DatabaseUnavailable);
@@ -187,11 +201,12 @@ namespace Jube.Test.TaskCancellation
                 run.Failed(exception);
             }
 
-            var reference = System.Text.RegularExpressions.Regex.Match(job.Sample().LastError!, @"ref ([0-9a-f]{8})").Groups[1].Value;
+            var reference = ReferencePattern().Match(job.Sample().LastError!).Groups[1].Value;
             var line = scope.Lines.Single(l => l.Message.Contains(name));
 
             line.Message.Should().Be($"Background job {name} failed (ref {reference}), category Unexpected.");
-            line.Exception.Should().BeSameAs(exception, "the full exception, message included, goes to the log under the reference");
+            line.Exception.Should().BeSameAs(exception,
+                "the full exception, message included, goes to the log under the reference");
         }
 
         [Fact]
@@ -203,9 +218,10 @@ namespace Jube.Test.TaskCancellation
             job.Started();
             job.Ended(new TimeoutException("stuck dependency"));
 
-            var reference = System.Text.RegularExpressions.Regex.Match(job.Sample().LastError!, @"ref ([0-9a-f]{8})").Groups[1].Value;
+            var reference = ReferencePattern().Match(job.Sample().LastError!).Groups[1].Value;
 
-            scope.Lines.Single(l => l.Message.Contains(name)).Message.Should().Contain($"(ref {reference}), category Timeout");
+            scope.Lines.Single(l => l.Message.Contains(name)).Message.Should()
+                .Contain($"(ref {reference}), category Timeout");
         }
 
         [Fact]
@@ -227,7 +243,7 @@ namespace Jube.Test.TaskCancellation
             var sample = job.Sample();
             sample.Failures.Should().Be(500);
             sample.LastError.Should().Contain(
-                System.Text.RegularExpressions.Regex.Match(references[0].Message, @"ref ([0-9a-f]{8})").Groups[1].Value,
+                ReferencePattern().Match(references[0].Message).Groups[1].Value,
                 "inside the throttle the earlier reference is reused, so it still resolves to a logged line");
 
             using (var run = job.Start())
@@ -254,7 +270,8 @@ namespace Jube.Test.TaskCancellation
                 run.Failed(new InvalidOperationException("same"));
             }
 
-            one.Sample().LastError.Should().NotBe(two.Sample().LastError, "the reference is random, not a hash of the message");
+            one.Sample().LastError.Should()
+                .NotBe(two.Sample().LastError, "the reference is random, not a hash of the message");
         }
 
         [Fact]

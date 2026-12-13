@@ -12,6 +12,7 @@
  */
 
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
@@ -96,7 +97,7 @@ namespace Jube.Test.Charting.More
             MoreAssert.IsSafe(svg);
 
             var justified = Regex.Matches(svg, "<rect class=\"bar\" x=\"([0-9.]+)\"")
-                .Select(m => double.Parse(m.Groups[1].Value)).ToArray();
+                .Select(m => double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToArray();
 
             justified.Max().Should().BeGreaterThan(justified.Min());
         }

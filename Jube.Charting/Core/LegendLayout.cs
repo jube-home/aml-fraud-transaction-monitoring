@@ -77,11 +77,13 @@ namespace Jube.Charting.Core
                 x += w + gap;
             }
 
-            if (maxRows > 0 && row + 1 > maxRows)
+            if (maxRows <= 0 || row + 1 <= maxRows)
             {
-                items = Overflow(items, entries.Count, maxRows, availableWidth, gap);
-                row = maxRows - 1;
+                return new LegendLayout { Items = items, Width = availableWidth, Height = (row + 1) * rowHeight };
             }
+
+            items = Overflow(items, entries.Count, maxRows, availableWidth, gap);
+            row = maxRows - 1;
 
             return new LegendLayout { Items = items, Width = availableWidth, Height = (row + 1) * rowHeight };
         }

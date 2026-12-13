@@ -20,6 +20,6 @@ namespace Jube.Service.Query.CaseSearch.Models
         public bool Equals(CaseSearchTerm? other) =>
             other is not null && Field == other.Field && Exact == other.Exact && Value == other.Value;
 
-        public override int GetHashCode() => System.HashCode.Combine(Field, Exact, Value);
+        public override int GetHashCode() => HashCode.Combine(Field, Exact, Value);
     }
 }

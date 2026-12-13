@@ -120,7 +120,7 @@ namespace Jube.Dictionary
             Array.Copy(keys, idx + 1, keys, idx, Count - idx - 1);
             Array.Copy(values, idx + 1, values, idx, Count - idx - 1);
 
-            keys[Count - 1] = default(TKey)!;
+            keys[Count - 1] = default!;
             Count--;
 
             return true;
@@ -138,7 +138,7 @@ namespace Jube.Dictionary
                 return true;
             }
 
-            value = default(InternalValue);
+            value = default;
 
             return false;
         }
@@ -395,15 +395,9 @@ namespace Jube.Dictionary
                 return index < count;
             }
 
-            public KeyValuePair<TKey, InternalValue> Current
-            {
-                get { return new KeyValuePair<TKey, InternalValue>(keys[index], values[index]); }
-            }
+            public KeyValuePair<TKey, InternalValue> Current => new(keys[index], values[index]);
 
-            object IEnumerator.Current
-            {
-                get { return Current; }
-            }
+            object IEnumerator.Current => Current;
 
             public void Reset()
             {

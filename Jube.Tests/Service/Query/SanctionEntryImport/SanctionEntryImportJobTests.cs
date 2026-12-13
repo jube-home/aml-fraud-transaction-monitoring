@@ -26,6 +26,7 @@ using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace Jube.Test.Service.Query.SanctionEntryImportJobs
 {
     [Trait("Category", "Service")]

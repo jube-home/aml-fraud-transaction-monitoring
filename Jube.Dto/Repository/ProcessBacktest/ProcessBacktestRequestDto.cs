@@ -41,5 +41,5 @@ namespace Jube.Dto.Repository.ProcessBacktest
         [property: Key(7)]
         [property: Description("How the cases split between the outcomes of person steps, at most 100 entries. A step with no weight " +
             "takes its first choice.")]
-        IReadOnlyList<ProcessBacktestWeightDto> Weights);
+        IReadOnlyList<ProcessBacktestWeightDto>? Weights);
 }

@@ -164,10 +164,7 @@ namespace Accord.Math.Integration
         public NonAdaptiveGaussKronrod(Func<double, double> function)
             : this()
         {
-            if (function == null)
-            {
-                throw new ArgumentNullException("function");
-            }
+            ArgumentNullException.ThrowIfNull(function);
 
             Function = function;
             ToleranceAbsolute = 0;
@@ -185,12 +182,12 @@ namespace Accord.Math.Integration
         {
             if (double.IsInfinity(a) || double.IsNaN(a))
             {
-                throw new ArgumentOutOfRangeException("a");
+                throw new ArgumentOutOfRangeException(nameof(a));
             }
 
             if (double.IsInfinity(b) || double.IsNaN(b))
             {
-                throw new ArgumentOutOfRangeException("b");
+                throw new ArgumentOutOfRangeException(nameof(b));
             }
 
             range = new DoubleRange(a, b);
@@ -244,12 +241,12 @@ namespace Accord.Math.Integration
             {
                 if (double.IsInfinity(range.Min) || double.IsNaN(range.Min))
                 {
-                    throw new ArgumentOutOfRangeException("value", "Minimum is out of range.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Minimum is out of range.");
                 }
 
                 if (double.IsInfinity(range.Max) || double.IsNaN(range.Max))
                 {
-                    throw new ArgumentOutOfRangeException("value", "Maximum is out of range.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Maximum is out of range.");
                 }
 
                 range = value;
@@ -274,10 +271,8 @@ namespace Accord.Math.Integration
         /// </returns>
         public bool Compute()
         {
-            int errorCode;
-
             qng_(Function, Range.Min, Range.Max, ToleranceAbsolute, ToleranceRelative,
-                out result, out error, out evaluations, out errorCode);
+                out result, out error, out evaluations, out var errorCode);
 
             Status = (NonAdaptiveGaussKronrodStatus)errorCode;
 
@@ -293,12 +288,13 @@ namespace Accord.Math.Integration
         public object Clone()
         {
             var clone = new NonAdaptiveGaussKronrod(
-                Function, Range.Min, Range.Max);
-
-            clone.error = error;
-            clone.result = result;
-            clone.ToleranceAbsolute = ToleranceAbsolute;
-            clone.ToleranceRelative = ToleranceRelative;
+                Function, Range.Min, Range.Max)
+            {
+                error = error,
+                result = result,
+                ToleranceAbsolute = ToleranceAbsolute,
+                ToleranceRelative = ToleranceRelative
+            };
 
             return clone;
         }
@@ -359,8 +355,8 @@ namespace Accord.Math.Integration
             /*           epmach is the largest relative spacing.   */
             /*           uflow is the smallest positive magnitude. */
 
-            var epmach = Constants.DoubleEpsilon;
-            var uflow = double.Epsilon;
+            const double epmach = Constants.DoubleEpsilon;
+            const double uflow = double.Epsilon;
 
             /*           test on validity of parameters */
             /*           ------------------------------ */
@@ -519,13 +515,13 @@ namespace Accord.Math.Integration
         } /* qng_ */
 
         private static readonly double[] x1 =
-        {
+        [
             0.9739065285171717, 0.8650633666889845,
             .6794095682990244, .4333953941292472, .1488743389816312
-        };
+        ];
 
         private static readonly double[] w87a =
-        {
+        [
             0.008148377384149173, 0.01876143820156282, 0.02734745105005229,
             0.03367770731163793, 0.03693509982042791, 0.002884872430211531,
             0.0136859460227127, 0.02328041350288831, 0.03087249761171336,
@@ -533,10 +529,10 @@ namespace Accord.Math.Integration
             0.01094767960111893, 0.01629873169678734, 0.02108156888920384,
             0.02537096976925383, 0.02918969775647575, 0.03237320246720279,
             0.03478309895036514, 0.03641222073135179, 0.03725387550304771
-        };
+        ];
 
         private static readonly double[] w87b =
-        {
+        [
             2.741455637620724e-4, .001807124155057943, 0.004096869282759165,
             0.006758290051847379, .009549957672201647, .01232944765224485,
             0.01501044734638895, .01754896798624319, 0.01993803778644089,
@@ -545,24 +541,24 @@ namespace Accord.Math.Integration
             0.0330504134199785, .03425509970422606, 0.03526241266015668,
             0.0360769896228887, .03669860449845609, 0.03712054926983258,
             0.03733422875193504, .03736107376267902
-        };
+        ];
 
         private static readonly double[] x2 =
-        {
+        [
             0.9956571630258081, 0.9301574913557082,
             0.7808177265864169, 0.5627571346686047, 0.2943928627014602
-        };
+        ];
 
         private static readonly double[] x3 =
-        {
+        [
             .9993333609019321, .9874334029080889,
             .9548079348142663, .9001486957483283, .8251983149831142,
             .732148388989305, .6228479705377252, .4994795740710565,
             .3649016613465808, .2222549197766013, .07465061746138332
-        };
+        ];
 
         private static readonly double[] x4 =
-        {
+        [
             .9999029772627292, .9979898959866787,
             .9921754978606872, .9813581635727128, .9650576238583846,
             .9431676131336706, .9158064146855072, .8832216577713165,
@@ -571,43 +567,43 @@ namespace Accord.Math.Integration
             .5314936059708319, .4667636230420228, .3994248478592188,
             .3298748771061883, .2585035592021616, .1856953965683467,
             .1118422131799075, .03735212339461987
-        };
+        ];
 
         private static readonly double[] w10 =
-        {
+        [
             .06667134430868814, .1494513491505806,
             .219086362515982, .2692667193099964, .2955242247147529
-        };
+        ];
 
         private static readonly double[] w21a =
-        {
+        [
             .03255816230796473, .07503967481091995,
             .1093871588022976, .1347092173114733, .1477391049013385
-        };
+        ];
 
         private static readonly double[] w21b =
-        {
+        [
             .01169463886737187, .054755896574352,
             .09312545458369761, .1234919762620659, .1427759385770601,
             .1494455540029169
-        };
+        ];
 
         private static readonly double[] w43a =
-        {
+        [
             .01629673428966656, .0375228761208695,
             .05469490205825544, .06735541460947809, .07387019963239395,
             .005768556059769796, .02737189059324884, .04656082691042883,
             .06174499520144256, .0713872672686934
-        };
+        ];
 
         private static readonly double[] w43b =
-        {
+        [
             .001844477640212414, .01079868958589165,
             .02189536386779543, .03259746397534569, .04216313793519181,
             .05074193960018458, .05837939554261925, .06474640495144589,
             .06956619791235648, .07282444147183321, .07450775101417512,
             .07472214751740301
-        };
+        ];
 
         #endregion
     }

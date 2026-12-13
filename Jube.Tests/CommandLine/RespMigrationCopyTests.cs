@@ -26,8 +26,11 @@ namespace Jube.Test.CommandLine
     [Collection("RespMigration")]
     public sealed class RespMigrationCopyTests
     {
-        private static readonly byte[] binary = Enumerable.Range(0, 256).Select(s => (byte)s)
-            .Concat(new byte[] { 0xFF, 0xFE, 0x00, 0x00, 0xC3 }).ToArray();
+        private static readonly byte[] binary =
+        [
+            .. Enumerable.Range(0, 256).Select(s => (byte)s)
+                .Concat(new byte[] { 0xFF, 0xFE, 0x00, 0x00, 0xC3 })
+        ];
 
         private static async Task AssertIdenticalAsync(RespMigrationScope scope, IEnumerable<RedisKey> keys)
         {
@@ -78,7 +81,8 @@ namespace Jube.Test.CommandLine
             empty.IsNull.Should().BeFalse();
             ((byte[])empty!).Should().BeEmpty();
 
-            BitConverter.DoubleToInt64Bits((double)await scope.Target.SortedSetScoreAsync(scope.Key("zset"), "a")!)
+            BitConverter
+                .DoubleToInt64Bits((await scope.Target.SortedSetScoreAsync(scope.Key("zset"), "a")).GetValueOrDefault())
                 .Should().Be(BitConverter.DoubleToInt64Bits(0.1 + 0.2));
             (await scope.Target.ListRangeAsync(scope.Key("list"))).Select(s => (string?)s)
                 .Take(3).Should().Equal("b", "a", "");
@@ -367,10 +371,7 @@ namespace Jube.Test.CommandLine
             scope.Output.ToString().Should().Contain("Could not connect to the source RESP server")
                 .And.NotContain("ZzSecret").And.NotContain("localhost:1,");
 
-            exit = await scope.CopyAsync(o =>
-            {
-                o.SourceConnectionString = "not a valid ,, connection string=";
-            });
+            exit = await scope.CopyAsync(o => { o.SourceConnectionString = "not a valid ,, connection string="; });
 
             exit.Should().NotBe(0);
             scope.Output.ToString().Should().NotContain("not a valid");

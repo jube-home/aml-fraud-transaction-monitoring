@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using FluentAssertions;
 using Jube.Data.Helpers;
@@ -56,7 +55,8 @@ namespace Jube.Test.Naming
         [Fact]
         public void APropertyOfAVisualBasicScriptIsReportedWhenItsNameIsNotAToken()
         {
-            const string code = "Public Class Script\n    Public Property Joined\u203Fname As String\n    Public Property Plain_Name As String\nEnd Class";
+            const string code =
+                "Public Class Script\n    Public Property Joined\u203Fname As String\n    Public Property Plain_Name As String\nEnd Class";
 
             InlineScriptPropertyNames.ThatAreNotTokens(code, false).Should().Equal("Joined\u203Fname");
         }
@@ -64,7 +64,8 @@ namespace Jube.Test.Naming
         [Fact]
         public void OnlyPublicPropertiesCountAndAnEmptyScriptHasNone()
         {
-            InlineScriptPropertyNames.ThatAreNotTokens("public class Script { private string Joined\u203Fname { get; set; } }",
+            InlineScriptPropertyNames.ThatAreNotTokens(
+                "public class Script { private string Joined\u203Fname { get; set; } }",
                 true).Should().BeEmpty();
             InlineScriptPropertyNames.ThatAreNotTokens(null, true).Should().BeEmpty();
             InlineScriptPropertyNames.ThatAreNotTokens("  ", false).Should().BeEmpty();
@@ -73,7 +74,8 @@ namespace Jube.Test.Naming
         [Fact]
         public void TheNamesAreReportedInOrdinalOrder()
         {
-            const string code = "public class Script { public string B\u203Fb { get; set; } public string A\u203Fa { get; set; } }";
+            const string code =
+                "public class Script { public string B\u203Fb { get; set; } public string A\u203Fa { get; set; } }";
 
             InlineScriptPropertyNames.ThatAreNotTokens(code, true).Should().Equal("A\u203Fa", "B\u203Fb");
         }

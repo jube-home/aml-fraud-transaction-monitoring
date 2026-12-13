@@ -22,11 +22,6 @@ namespace Jube.Test.Schema.Fold
     [Trait("Category", "Unit")]
     public sealed class NoSchemaEffectFoldTests
     {
-        private static FoldOutcome Outcome(string sql)
-        {
-            return new SchemaFold().Apply(new FoldStatement(1, "M", 1, sql));
-        }
-
         [Theory]
         [InlineData("""INSERT INTO "T" VALUES (1)""")]
         [InlineData("""UPDATE "T" SET "a" = 1""")]
@@ -51,7 +46,8 @@ namespace Jube.Test.Schema.Fold
         {
             var fold = new SchemaFold();
 
-            fold.Apply(new FoldStatement(1, "M", 1, """CREATE TABLE "T" ("a" int); INSERT INTO "T" VALUES (1); ALTER TABLE "Nope" ADD x int; DO $$ BEGIN NULL; END $$"""));
+            fold.Apply(new FoldStatement(1, "M", 1,
+                """CREATE TABLE "T" ("a" int); INSERT INTO "T" VALUES (1); ALTER TABLE "Nope" ADD x int; DO $$ BEGIN NULL; END $$"""));
 
             var counts = fold.Describe().Counts.ToDictionary(c => c.Name, c => c.Count);
 

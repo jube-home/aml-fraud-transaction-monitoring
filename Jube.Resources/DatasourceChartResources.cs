@@ -13,7 +13,5 @@
 
 namespace Jube.Resources
 {
-    public sealed class DatasourceChartResources
-    {
-    }
+    public sealed class DatasourceChartResources;
 }

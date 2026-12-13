@@ -26,7 +26,8 @@ namespace Jube.Test.Infrastructure
         public static IDatabase Wrap(IDatabase inner, Func<string, object?[], Func<object?>, object?> intercept)
         {
             var proxy = Create<IDatabase, InterceptingRespDatabase>();
-            var wrapper = (InterceptingRespDatabase)(object)proxy;
+            // ReSharper disable once SuspiciousTypeConversion.Global
+            var wrapper = (InterceptingRespDatabase)proxy;
             wrapper.inner = inner;
             wrapper.intercept = intercept;
 

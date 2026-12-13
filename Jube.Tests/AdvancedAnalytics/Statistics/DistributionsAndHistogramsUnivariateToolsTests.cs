@@ -582,7 +582,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             var result = tools.DistributionLogLikelihood(DistributionKind.Normal, [0.0, 1.0], values);
 
-            var expected = 3 * StandardNormalLogPdfAtZero - 0.5 * 2.0;
+            const double expected = 3 * StandardNormalLogPdfAtZero - 0.5 * 2.0;
             result.LogLikelihood.Should().BeApproximately(expected, 1e-9);
             result.MeanLogLikelihood.Should().BeApproximately(expected / 3, 1e-9);
             result.ParameterCount.Should().Be(2);

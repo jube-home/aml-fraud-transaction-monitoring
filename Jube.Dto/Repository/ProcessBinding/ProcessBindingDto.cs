@@ -56,7 +56,7 @@ namespace Jube.Dto.Repository.ProcessBinding
         [Lookup("/api/ProcessBinding/ProcessesByEntityGuid", TextField = "name", ValueField = "definitionKey", ParentField = nameof(EntityGuid))]
         [ListColumn(Order = 20, Title = "Process")]
         [Key(4)]
-        public string DefinitionKey { get; set; } = string.Empty;
+        public string? DefinitionKey { get; set; } = string.Empty;
 
         [Description("1 starts the process when the entity is used: a form submitted, a macro run, a case moved into the status. 2 a process decides the action; see DecisionKindId.")]
         [Key(5)]

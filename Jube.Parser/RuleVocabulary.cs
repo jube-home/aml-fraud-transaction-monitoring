@@ -161,36 +161,29 @@ namespace Jube.Parser
             var type = typeof(AbstractionCursor);
             var allowed = Parser.CursorTokens.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            var words = new List<RuleWord>
-            {
+            List<RuleWord> words =
+            [
                 new(receiver, RuleWordKind.Keyword,
                     [new RuleWordOverload($"{receiver} As {type.Name}", string.Empty, type.Name, [])],
-                    "Where the rule is in its walk through the history for the Search Key. Abstraction rules only.")
-            };
-
-            words.AddRange(type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => allowed.Contains(p.Name))
-                .Select(property => CursorPropertyWord(property, receiver, type.Name)));
-
-            words.AddRange(type
-                .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                .Where(m => !m.IsSpecialName && allowed.Contains(m.Name))
-                .Select(method => CursorMethodWord(method, receiver, type.Name)));
-
-            words.AddRange(Parser.CursorTokens.Where(token => token.Contains(' '))
-                .Select(token => new RuleWord(token, RuleWordKind.Keyword, [], ScanControlDescription(token))));
-
-            words.Add(new RuleWord("Dim", RuleWordKind.Keyword, [],
-                $"Declares a variable that lives for the transaction being tested and starts afresh for the next: Dim name As Type, on a line of its own, optionally followed by = and a starting value. Type is {VariableTypes}. Abstraction rules only."));
-
-            words.Add(new RuleWord("Static", RuleWordKind.Keyword, [],
-                $"Declares a variable that keeps its value from one transaction to the next for the length of the walk and starts afresh for every walk: Static name As Type, on a line of its own, optionally followed by = and a literal starting value. Type is {VariableTypes}. Abstraction rules only."));
-
-            words.Add(new RuleWord("As", RuleWordKind.Keyword, [],
-                "Names the type of a variable in a Dim or Static declaration."));
-
-            words.AddRange(RuleVariableDeclarations.Types.Select(name => new RuleWord(name, RuleWordKind.Keyword,
-                [], "A type a Dim or Static variable can have.")));
+                    "Where the rule is in its walk through the history for the Search Key. Abstraction rules only."),
+                .. type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(p => allowed.Contains(p.Name))
+                    .Select(property => CursorPropertyWord(property, receiver, type.Name)),
+                .. type
+                    .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                    .Where(m => !m.IsSpecialName && allowed.Contains(m.Name))
+                    .Select(method => CursorMethodWord(method, receiver, type.Name)),
+                .. Parser.CursorTokens.Where(token => token.Contains(' '))
+                    .Select(token => new RuleWord(token, RuleWordKind.Keyword, [], ScanControlDescription(token))),
+                new("Dim", RuleWordKind.Keyword, [],
+                    $"Declares a variable that lives for the transaction being tested and starts afresh for the next: Dim name As Type, on a line of its own, optionally followed by = and a starting value. Type is {VariableTypes}. Abstraction rules only."),
+                new("Static", RuleWordKind.Keyword, [],
+                    $"Declares a variable that keeps its value from one transaction to the next for the length of the walk and starts afresh for every walk: Static name As Type, on a line of its own, optionally followed by = and a literal starting value. Type is {VariableTypes}. Abstraction rules only."),
+                new("As", RuleWordKind.Keyword, [],
+                    "Names the type of a variable in a Dim or Static declaration."),
+                .. RuleVariableDeclarations.Types.Select(name => new RuleWord(name, RuleWordKind.Keyword,
+                    [], "A type a Dim or Static variable can have."))
+            ];
 
             return words;
         }
@@ -244,7 +237,8 @@ namespace Jube.Parser
 
             foreach (var (type, receiver) in new[]
                      {
-                         (typeof(GraphEntity), "Graph.<Entity>"), (typeof(GraphTagProximity), "Graph.<Entity>.Tag(<Name>)"),
+                         (typeof(GraphEntity), "Graph.<Entity>"),
+                         (typeof(GraphTagProximity), "Graph.<Entity>.Tag(<Name>)"),
                          (typeof(GraphEdgeFacts), "Graph.<Entity>.Edge")
                      })
             {
@@ -257,11 +251,13 @@ namespace Jube.Parser
                         new RuleWordOverload($"{receiver}.{property.Name} As {returnType}", receiver, returnType, []));
                 }
 
-                foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                foreach (var method in type
+                             .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                              .Where(m => !m.IsSpecialName && GraphEntityMembers.IsMethod(m.Name)))
                 {
                     var parameters = method.GetParameters()
-                        .Select(p => new RuleWordParameter(p.Name ?? string.Empty, TypeName(p.ParameterType), false, null))
+                        .Select(p =>
+                            new RuleWordParameter(p.Name ?? string.Empty, TypeName(p.ParameterType), false, null))
                         .ToList();
 
                     var returnType = TypeName(method.ReturnType);
@@ -276,7 +272,8 @@ namespace Jube.Parser
             return words;
         }
 
-        private static void Add(Dictionary<string, List<RuleWordOverload>> words, string name, RuleWordOverload overload)
+        private static void Add(Dictionary<string, List<RuleWordOverload>> words, string name,
+            RuleWordOverload overload)
         {
             if (!words.TryGetValue(name, out var overloads))
             {
@@ -361,14 +358,14 @@ namespace Jube.Parser
                 return TypeName(type.GetElementType()!) + "()";
             }
 
-            if (type.IsGenericType)
+            if (!type.IsGenericType)
             {
-                var baseName = type.Name[..type.Name.IndexOf('`')];
-
-                return baseName + "(Of " + string.Join(", ", type.GetGenericArguments().Select(TypeName)) + ")";
+                return type.Name;
             }
 
-            return type.Name;
+            var baseName = type.Name[..type.Name.IndexOf('`')];
+
+            return baseName + "(Of " + string.Join(", ", type.GetGenericArguments().Select(TypeName)) + ")";
         }
     }
 }

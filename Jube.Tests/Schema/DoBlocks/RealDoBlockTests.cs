@@ -31,7 +31,7 @@ namespace Jube.Test.Schema.DoBlocks
 {
     [Trait("Category", "Unit")]
     [Collection("SchemaRecording")]
-    public sealed class RealDoBlockTests(SchemaRecordingFixture fx)
+    public sealed partial class RealDoBlockTests(SchemaRecordingFixture fx)
     {
         private const DoBlockFeatures SchemaFeatures =
             DoBlockFeatures.Comment | DoBlockFeatures.Create | DoBlockFeatures.Alter | DoBlockFeatures.Drop;
@@ -40,6 +40,9 @@ namespace Jube.Test.Schema.DoBlocks
         {
             return $"{b.MigrationVersion} {b.MigrationName} {b.RecordedOrdinal}/{b.PositionInRecordedText}";
         }
+
+        [GeneratedRegex(@"^GraphEdgeEvent_\d{6}$")]
+        private static partial Regex GraphEdgeEventPartitionName();
 
         private Dictionary<(long, int, int), ParsedStatement> Parsed()
         {
@@ -67,7 +70,8 @@ namespace Jube.Test.Schema.DoBlocks
         public void TheEvaluatedBlocksPerTemplateAndTheStatementsEachTemplateRanArePinned()
         {
             var perTemplate = fx.Description.DoBlocks.Where(b => b.Disposition == DoBlockDisposition.Evaluated)
-                .GroupBy(b => b.Template).ToDictionary(g => g.Key, g => (Blocks: g.Count(), Statements: g.Sum(b => b.StatementsExecuted)));
+                .GroupBy(b => b.Template).ToDictionary(g => g.Key,
+                    g => (Blocks: g.Count(), Statements: g.Sum(b => b.StatementsExecuted)));
 
             perTemplate.Should().BeEquivalentTo(new Dictionary<DoBlockTemplate, (int Blocks, int Statements)>
             {
@@ -81,29 +85,25 @@ namespace Jube.Test.Schema.DoBlocks
         public void NoDoBlockIsLeftUnevaluableOrUnexcluded()
         {
             fx.Description.DoBlocks.Where(b => b.Disposition == DoBlockDisposition.NotEvaluable).Select(Key)
-                .Should().BeEmpty("a DO block that no template evaluates fails here: either make the block a shape the interpreter evaluates, or declare an exclusion with a reason in DoBlockExclusions");
+                .Should().BeEmpty(
+                    "a DO block that no template evaluates fails here: either make the block a shape the interpreter evaluates, or declare an exclusion with a reason in DoBlockExclusions");
 
             fx.Description.PendingDoBlocks.Should().BeEmpty();
             fx.Description.Unhandled.Should().BeEmpty();
         }
 
         [Fact]
-        public void EveryDoBlockThatCarriesSchemaDdlPerTheAnalyserIsEvaluatedExcludedOrOnlyTouchesItsOwnTemporaryTables()
+        public void
+            EveryDoBlockThatCarriesSchemaDdlPerTheAnalyserIsEvaluatedExcludedOrOnlyTouchesItsOwnTemporaryTables()
         {
             var parsed = Parsed();
 
             var covered = new[] { DoBlockDisposition.Evaluated, DoBlockDisposition.Excluded };
 
-            foreach (var block in fx.Description.DoBlocks)
+            foreach (var block in fx.Description.DoBlocks.Where(b =>
+                         (parsed[(b.MigrationVersion, b.RecordedOrdinal, b.PositionInRecordedText)].DoBlock!.Features &
+                          SchemaFeatures) != 0))
             {
-                var features = parsed[(block.MigrationVersion, block.RecordedOrdinal, block.PositionInRecordedText)].DoBlock!
-                    .Features;
-
-                if ((features & SchemaFeatures) == 0)
-                {
-                    continue;
-                }
-
                 if (block.Disposition == DoBlockDisposition.TemporaryObjectsOnly)
                 {
                     block.MigrationName.Should().Be("SeedDemonstration", Key(block));
@@ -121,8 +121,9 @@ namespace Jube.Test.Schema.DoBlocks
             var parsed = Parsed();
 
             fx.Description.DoBlocks.Where(b => b.Disposition == DoBlockDisposition.DataOnly)
-                .Where(b => (parsed[(b.MigrationVersion, b.RecordedOrdinal, b.PositionInRecordedText)].DoBlock!.Features &
-                             SchemaFeatures) != 0).Select(Key).Should().BeEmpty();
+                .Where(b =>
+                    (parsed[(b.MigrationVersion, b.RecordedOrdinal, b.PositionInRecordedText)].DoBlock!.Features &
+                     SchemaFeatures) != 0).Select(Key).Should().BeEmpty();
         }
 
         [Fact]
@@ -144,7 +145,7 @@ namespace Jube.Test.Schema.DoBlocks
             parent.Kind.Should().Be(RelationKind.PartitionedTable);
             parent.PartitionKey.Should().NotBeNull();
 
-            fx.Description.Relations.Where(r => Regex.IsMatch(r.Name, @"^GraphEdgeEvent_\d{6}$")).Should().BeEmpty();
+            fx.Description.Relations.Where(r => GraphEdgeEventPartitionName().IsMatch(r.Name)).Should().BeEmpty();
         }
 
         [Fact]
@@ -154,7 +155,8 @@ namespace Jube.Test.Schema.DoBlocks
 
             var text = migration.Statements.Single(s => s.Ordinal == DoBlockExclusions.All[0].RecordedOrdinal).Text;
 
-            var statement = PgSqlParser.Parser.Parse(text).Value!.Stmts[DoBlockExclusions.All[0].PositionInRecordedText - 1]
+            var statement = PgSqlParser.Parser.Parse(text).Value!
+                .Stmts[DoBlockExclusions.All[0].PositionInRecordedText - 1]
                 .Stmt.DoStmt;
 
             var body = statement.Args.First(a => a.DefElem.Defname == "as").DefElem.Arg.String.Sval;
@@ -168,17 +170,24 @@ namespace Jube.Test.Schema.DoBlocks
         }
 
         [Fact]
-        public void TheRenamesAreEvaluatedAgainstTheStateAtTheirPlaceSoTheOldNamesAreGoneAndTheNewOnesCarryTheirComments()
+        public void
+            TheRenamesAreEvaluatedAgainstTheStateAtTheirPlaceSoTheOldNamesAreGoneAndTheNewOnesCarryTheirComments()
         {
             var names = fx.Description.Relations.Select(r => r.Name).ToHashSet();
 
-            names.Should().Contain(["AskJoobyAnalyticsInstance", "AskJoobyAnalyticsTrainedModel", "RespCallCounter",
-                "EntityAnalysisModelOverride", "EntityAnalysisModelActivationRuleOverride", "EntityAnalysisModelBacktestInstance"]);
+            names.Should().Contain([
+                "AskJoobyAnalyticsInstance", "AskJoobyAnalyticsTrainedModel", "RespCallCounter",
+                "EntityAnalysisModelOverride", "EntityAnalysisModelActivationRuleOverride",
+                "EntityAnalysisModelBacktestInstance"
+            ]);
 
-            names.Should().NotContain(["AdvancedAnalyticsInstance", "AdvancedAnalyticsTrainedModel", "RedisCallCounter",
-                "EntityAnalysisModelSuppression", "EntityAnalysisModelBacktestRun"]);
+            names.Should().NotContain([
+                "AdvancedAnalyticsInstance", "AdvancedAnalyticsTrainedModel", "RedisCallCounter",
+                "EntityAnalysisModelSuppression", "EntityAnalysisModelBacktestRun"
+            ]);
 
-            names.Where(n => n.Contains("Redis", StringComparison.Ordinal) && n.StartsWith("Redis", StringComparison.Ordinal))
+            names.Where(n =>
+                    n.Contains("Redis", StringComparison.Ordinal) && n.StartsWith("Redis", StringComparison.Ordinal))
                 .Should().BeEmpty();
 
             fx.Description.Relation("AskJoobyAnalyticsInstance").Comment.Should().NotBeNull()
@@ -215,10 +224,13 @@ namespace Jube.Test.Schema.DoBlocks
         [Fact]
         public void ACommentBlockWhoseTableDidNotExistYetAtThatPointInHistoryChangesNothingThen()
         {
-            fx.Description.DoBlocks.Where(b => b is { Disposition: DoBlockDisposition.Evaluated, StatementsExecuted: 0 })
+            fx.Description.DoBlocks
+                .Where(b => b is { Disposition: DoBlockDisposition.Evaluated, StatementsExecuted: 0 })
                 .Select(b => b.Template).Distinct().Should().BeSubsetOf(
-                    [DoBlockTemplate.GuardedDynamicStatement, DoBlockTemplate.GuardedLiteralStatement,
-                        DoBlockTemplate.CatalogueLoop]);
+                [
+                    DoBlockTemplate.GuardedDynamicStatement, DoBlockTemplate.GuardedLiteralStatement,
+                    DoBlockTemplate.CatalogueLoop
+                ]);
         }
 
         [Fact]

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,13 +27,13 @@ namespace Jube.Test.Charting.Datasource
         private static FormRender Render(string template, params (string Name, string Value)[] values)
         {
             return DatasourceTemplate.RenderForm(template, new Dictionary<string, object?>(),
-                values.ToDictionary(v => v.Name, v => (string?)v.Value), false);
+                values.ToDictionary(v => v.Name, string? (v) => v.Value), false);
         }
 
         private static FormSubmissionResult Submit(string template, params (string Name, string Value)[] values)
         {
             return DatasourceTemplate.ValidateSubmission(template, new Dictionary<string, object?>(),
-                values.ToDictionary(v => v.Name, v => (string?)v.Value));
+                values.ToDictionary(v => v.Name, string? (v) => v.Value));
         }
 
         private static DatasourceChartException Failing(string template)
@@ -147,7 +146,8 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void FillsTheValuesBackIntoTheFields()
         {
-            var render = Render("<input name=\"a\"><textarea name=\"b\"></textarea><input type=\"checkbox\" name=\"c\"><input type=\"radio\" name=\"d\" value=\"x\"><input type=\"radio\" name=\"d\" value=\"y\"><select name=\"e\"><option value=\"p\">P</option><option value=\"q\">Q</option></select>",
+            var render = Render(
+                "<input name=\"a\"><textarea name=\"b\"></textarea><input type=\"checkbox\" name=\"c\"><input type=\"radio\" name=\"d\" value=\"x\"><input type=\"radio\" name=\"d\" value=\"y\"><select name=\"e\"><option value=\"p\">P</option><option value=\"q\">Q</option></select>",
                 ("a", "<hi>"), ("b", "note"), ("c", "true"), ("d", "y"), ("e", "q"));
 
             render.Html.Should().Contain("value=\"&lt;hi&gt;\"").And.Contain(">note</textarea>")
@@ -159,7 +159,8 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void MarksEveryFieldDisabledWhenReadOnly()
         {
-            var render = DatasourceTemplate.RenderForm("<input name=\"a\"><textarea name=\"b\"></textarea><select name=\"c\"><option value=\"1\">1</option></select>",
+            var render = DatasourceTemplate.RenderForm(
+                "<input name=\"a\"><textarea name=\"b\"></textarea><select name=\"c\"><option value=\"1\">1</option></select>",
                 new Dictionary<string, object?>(), new Dictionary<string, string?>(), true);
 
             render.Html.Split("disabled").Length.Should().Be(4);
@@ -168,20 +169,23 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void ReportsOnlyTheFieldsThatAreShown()
         {
-            var render = DatasourceTemplate.RenderForm("<select name=\"reason\"><option value=\"other\">o</option><option value=\"fraud\">f</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">",
+            var render = DatasourceTemplate.RenderForm(
+                "<select name=\"reason\"><option value=\"other\">o</option><option value=\"fraud\">f</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">",
                 new Dictionary<string, object?>(), new Dictionary<string, string?> { ["reason"] = "other" }, false);
 
             render.VisibleFields.Should().Equal("reason", "detail");
 
-            DatasourceTemplate.RenderForm("<select name=\"reason\"><option value=\"other\">o</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">",
-                new Dictionary<string, object?>(), new Dictionary<string, string?> { ["reason"] = "fraud" }, false)
+            DatasourceTemplate.RenderForm(
+                    "<select name=\"reason\"><option value=\"other\">o</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">",
+                    new Dictionary<string, object?>(), new Dictionary<string, string?> { ["reason"] = "fraud" }, false)
                 .VisibleFields.Should().Equal("reason");
         }
 
         [Fact]
         public void ReadsTheCaseAndPayloadRootsIgnoringCase()
         {
-            var render = DatasourceTemplate.RenderForm("<p>[@ case.Key @]</p><input name=\"a\" value=\"[@ PAYLOAD.amount @]\">",
+            var render = DatasourceTemplate.RenderForm(
+                "<p>[@ case.Key @]</p><input name=\"a\" value=\"[@ PAYLOAD.amount @]\">",
                 new Dictionary<string, object?>
                 {
                     ["Case"] = new Dictionary<string, object?> { ["Key"] = "K1" },
@@ -202,7 +206,8 @@ namespace Jube.Test.Charting.Datasource
         [Fact]
         public void DropsTheValueOfAHiddenField()
         {
-            var result = Submit("<select name=\"r\"><option value=\"other\">o</option><option value=\"fraud\">f</option></select><input v-if=\"Form.r == 'other'\" name=\"d\">",
+            var result = Submit(
+                "<select name=\"r\"><option value=\"other\">o</option><option value=\"fraud\">f</option></select><input v-if=\"Form.r == 'other'\" name=\"d\">",
                 ("r", "fraud"), ("d", "left over"));
 
             result.Valid.Should().BeTrue();
@@ -229,7 +234,8 @@ namespace Jube.Test.Charting.Datasource
         {
             Submit("<select name=\"a\"><option value=\"x\">x</option></select>", ("a", "y")).Errors.Single().Code
                 .Should().Be("option");
-            Submit("<input type=\"radio\" name=\"a\" value=\"x\"><input type=\"radio\" name=\"a\" value=\"z\">", ("a", "y"))
+            Submit("<input type=\"radio\" name=\"a\" value=\"x\"><input type=\"radio\" name=\"a\" value=\"z\">",
+                    ("a", "y"))
                 .Errors.Single().Code.Should().Be("option");
             Submit("<select name=\"a\"><option value=\"x\">x</option></select>", ("a", "x")).Valid.Should().BeTrue();
         }

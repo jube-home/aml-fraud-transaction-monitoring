@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -27,7 +26,7 @@ namespace Jube.Test.Security.Monitoring;
 public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelper output) : PenTestBase(fx, output)
 {
     private static readonly Regex secret = new(
-        @"(?i)(\b(password|passwd|pwd|secret|masterauth|requirepass)\b\\?[""']?\s*[=:]\s*\\?[""']?(?!\[REDACTED\])[A-Za-z0-9!@#%^&*_\-+/.]{3,})|(-----BEGIN [A-Z ]*PRIVATE KEY-----)|(\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.)|(://[^\s/:@""\\]+:(?!\[REDACTED\])[^\s/@""\\]+@)",
+        """(?i)(\b(password|passwd|pwd|secret|masterauth|requirepass)\b\\?["']?\s*[=:]\s*\\?["']?(?!\[REDACTED\])[A-Za-z0-9!@#%^&*_\-+/.]{3,})|(-----BEGIN [A-Z ]*PRIVATE KEY-----)|(\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.)|(://[^\s/:@"\\]+:(?!\[REDACTED\])[^\s/@"\\]+@)""",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     protected static readonly TimeSpan Bound = TimeSpan.FromSeconds(20);
@@ -80,17 +79,6 @@ public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelp
     {
         var run = NewRun(area.Name + " authz");
         var target = area.Route;
-
-        async Task<PenTestResponse> GetAsClientAsync(PenTestClient client, string? t = null)
-        {
-            return run.Check(await client.GetAsync(t ?? target), Bound);
-        }
-
-        void NoDataInRefusal(PenTestResponse r, string who)
-        {
-            run.Expect(r.Body.Length < 2000 && !r.Body.Contains("\"rows\"", StringComparison.OrdinalIgnoreCase), r,
-                "REFUSAL-LEAKS-DATA", who);
-        }
 
         foreach (var anonymousTarget in new[] { target, target + "/", target + "?take=1", target + "?search=a" })
         {
@@ -185,6 +173,19 @@ public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelp
         }
 
         await run.AssertCleanAsync(Output);
+
+        return;
+
+        async Task<PenTestResponse> GetAsClientAsync(PenTestClient client, string? t = null)
+        {
+            return run.Check(await client.GetAsync(t ?? target), Bound);
+        }
+
+        void NoDataInRefusal(PenTestResponse r, string who)
+        {
+            run.Expect(r.Body.Length < 2000 && !r.Body.Contains("\"rows\"", StringComparison.OrdinalIgnoreCase), r,
+                "REFUSAL-LEAKS-DATA", who);
+        }
     }
 
     protected async Task ParameterAbuseAsync(MonitoringArea area)
@@ -198,7 +199,7 @@ public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelp
 
         foreach (var parameter in area.Parameters)
         {
-            IEnumerable<string> values = parameter switch
+            var values = parameter switch
             {
                 "take" => MonitoringPayloads.IntValues().Concat(MonitoringPayloads.Sqli().Take(30)),
                 "from" or "to" => MonitoringPayloads.DateValues().Concat(MonitoringPayloads.Sqli().Take(30)),
@@ -219,35 +220,37 @@ public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelp
             foreach (var value in distinct)
             {
                 var encoded = MonitoringPayloads.Enc(value);
-                work.Add((parameter, value, BuildQuery([new(parameter, encoded)])));
+                work.Add((parameter, value, BuildQuery([new KeyValuePair<string, string>(parameter, encoded)])));
 
                 if (value.Length < 200 && parameter is "search" or "sortField")
                 {
-                    work.Add((parameter, value, BuildQuery([new(parameter, MonitoringPayloads.Enc(encoded))])));
+                    work.Add((parameter, value,
+                        BuildQuery([new KeyValuePair<string, string>(parameter, MonitoringPayloads.Enc(encoded))])));
                 }
             }
 
-            foreach (var raw in MonitoringPayloads.RawEncoded)
-            {
-                work.Add((parameter, raw, BuildQuery([new(parameter, raw)])));
-            }
+            work.AddRange(MonitoringPayloads.RawEncoded.Select(raw =>
+                (parameter, raw, BuildQuery([new KeyValuePair<string, string>(parameter, raw)]))));
 
-            work.Add((parameter, "dup", BuildQuery([new(parameter, "1"), new(parameter, "2")])));
+            work.Add((parameter, "dup",
+                BuildQuery([
+                    new KeyValuePair<string, string>(parameter, "1"), new KeyValuePair<string, string>(parameter, "2")
+                ])));
             work.Add((parameter, "array", $"?{parameter}[]=1"));
             work.Add((parameter, "object", $"?{parameter}[a]=1"));
             work.Add((parameter, "upper", $"?{parameter.ToUpperInvariant()}=1"));
             work.Add((parameter, "semicolon", $"?{parameter}=1;{parameter}=2"));
         }
 
-        foreach (var payload in MonitoringPayloads.Sqli().Take(40))
-        {
-            work.Add(("all", payload, BuildQuery(area.Parameters.Select(p =>
-                new KeyValuePair<string, string>(p, MonitoringPayloads.Enc(payload))))));
-        }
+        work.AddRange(MonitoringPayloads.Sqli().Take(40).Select(payload =>
+            ("all", payload, BuildQuery(area.Parameters.Select(p =>
+                new KeyValuePair<string, string>(p, MonitoringPayloads.Enc(payload)))))));
 
         work.Add(("unknown", "extra",
             BuildQuery([
-                new("__proto__", "1"), new("constructor", "x"), new("tenantRegistryId", "1"), new("id", "1")
+                new KeyValuePair<string, string>("__proto__", "1"),
+                new KeyValuePair<string, string>("constructor", "x"),
+                new KeyValuePair<string, string>("tenantRegistryId", "1"), new KeyValuePair<string, string>("id", "1")
             ])));
 
         await run.ForEachAsync(work, async item =>
@@ -302,7 +305,7 @@ public abstract class MonitoringListTestBase(DatabaseFixture fx, ITestOutputHelp
 
         foreach (var method in new[] { "POST", "PUT", "DELETE", "PATCH" })
         {
-            foreach (var body in new[] { null, Encoding.UTF8.GetBytes("{}"), Encoding.UTF8.GetBytes("{\"id\":1}") })
+            foreach (var body in new[] { null, "{}"u8.ToArray(), "{\"id\":1}"u8.ToArray() })
             {
                 var r = run.Check(
                     await client.SendAsync(method, area.Route, body, body == null ? null : "application/json"), Bound);

@@ -24,14 +24,15 @@ namespace Jube.Test.Service.Query.JobCancellation
     [Trait("Category", "Unit")]
     public sealed class CancellableJobHeartbeatTests
     {
-        private static readonly TimeSpan Fast = TimeSpan.FromMilliseconds(20);
+        private static readonly TimeSpan fast = TimeSpan.FromMilliseconds(20);
 
         [Fact]
         public async Task TheTokenIsCancelledOnceTheCancelCheckReportsARequestAsync()
         {
             var requested = false;
 
-            await using var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", Fast, CancellationToken.None,
+            await using var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", fast, CancellationToken.None,
+                // ReSharper disable once AccessToModifiedClosure
                 _ => Task.CompletedTask, _ => Task.FromResult(requested));
 
             heartbeat.Token.IsCancellationRequested.Should().BeFalse();
@@ -49,7 +50,7 @@ namespace Jube.Test.Service.Query.JobCancellation
         {
             using var node = new CancellationTokenSource();
 
-            await using var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", Fast, node.Token,
+            await using var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", fast, node.Token,
                 _ => Task.CompletedTask, _ => Task.FromResult(false));
 
             await node.CancelAsync();
@@ -63,7 +64,7 @@ namespace Jube.Test.Service.Query.JobCancellation
         {
             var beats = 0;
 
-            await using (var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", Fast, CancellationToken.None,
+            await using (var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", fast, CancellationToken.None,
                              _ =>
                              {
                                  Interlocked.Increment(ref beats);
@@ -83,7 +84,7 @@ namespace Jube.Test.Service.Query.JobCancellation
         public async Task DisposingStopsTheBeatAsync()
         {
             var beats = 0;
-            var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", Fast, CancellationToken.None,
+            var heartbeat = new CancellableJobHeartbeat(TestLog.NoOp, "test", fast, CancellationToken.None,
                 _ =>
                 {
                     Interlocked.Increment(ref beats);

@@ -64,7 +64,7 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                     }
                     : null,
                 Warnings = includeColumns ? ReadWarnings(poco.ReportJson) : [],
-                Columns = includeColumns ? columns.Select(ToDto).ToList() : [],
+                Columns = includeColumns ? [.. columns.Select(ToDto)] : [],
                 CreatedUser = poco.CreatedUser,
                 CreatedDate = poco.CreatedDate.HasValue
                     ? new DateTimeOffset(DateTime.SpecifyKind(poco.CreatedDate.Value, DateTimeKind.Utc))
@@ -95,9 +95,11 @@ namespace Jube.Service.Repository.ExhaustiveInstanceDataset
                 Name = column.Name,
                 ProcessingTypeId = column.ProcessingTypeId,
                 IsCategorical = column.IsCategorical,
-                DistinctValues = column.DistinctValues
-                    .Select(s => new DatasetDistinctValueDto { Value = s.Value, Count = s.Count })
-                    .ToList()
+                DistinctValues =
+                [
+                    .. column.DistinctValues
+                        .Select(s => new DatasetDistinctValueDto { Value = s.Value, Count = s.Count })
+                ]
             };
         }
 

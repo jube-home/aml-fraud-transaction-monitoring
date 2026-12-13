@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Jube.Data.Poco;
 
 namespace Jube.Monitoring
@@ -89,7 +90,7 @@ namespace Jube.Monitoring
             var separatorIndex = line.IndexOf(' ');
             var timestampText = separatorIndex >= 0 ? line[..separatorIndex] : line;
 
-            if (!DateTimeOffset.TryParse(timestampText, out var parsed))
+            if (!DateTimeOffset.TryParse(timestampText, CultureInfo.InvariantCulture, out var parsed))
             {
                 return (null, 0, line);
             }

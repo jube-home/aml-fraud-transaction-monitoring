@@ -42,16 +42,15 @@ namespace Jube.Charting.More
 
         private string Draw(string id)
         {
-            var s = Spec;
-            var panels = s.Panels;
+            var panels = Spec.Panels;
             ChartLimits.Series(panels.Count);
 
-            if (s.Columns is < 0 or > 12)
+            if (Spec.Columns is < 0 or > 12)
             {
                 throw new ChartSpecificationException("Facet columns must be between 0 (automatic) and 12.");
             }
 
-            if (!(s.PanelAspect is >= 0.2 and <= 3))
+            if (Spec.PanelAspect is not (>= 0.2 and <= 3))
             {
                 throw new ChartSpecificationException("Panel aspect must be between 0.2 and 3.");
             }
@@ -62,26 +61,26 @@ namespace Jube.Charting.More
             var n = panels.Count;
 
             var columns = n == 0 ? 1 :
-                s.Columns > 0 ? Math.Min(s.Columns, n) :
-                Math.Clamp((int)Math.Ceiling(Math.Sqrt(n * s.Options.Width / Math.Max(s.Options.Height, 1))), 1,
+                Spec.Columns > 0 ? Math.Min(Spec.Columns, n) :
+                Math.Clamp((int)Math.Ceiling(Math.Sqrt(n * Spec.Options.Width / Math.Max(Spec.Options.Height, 1))), 1,
                     Math.Min(n, 6));
 
             var rows = n == 0 ? 1 : (int)Math.Ceiling((double)n / columns);
 
-            var probe = new ChartCanvas(s.Options with { Legend = LegendPosition.None }, id, summary, [], 0, []);
+            var probe = new ChartCanvas(Spec.Options with { Legend = LegendPosition.None }, id, summary, [], 0, []);
             var frame = probe.Frame(0, 0);
             var cellWidth = (frame.Width - Gap * (columns - 1)) / columns;
             var neededHeight = frame.Height;
             var cellHeight = (frame.Height - Gap * (rows - 1)) / rows;
-            var height = s.Options.Height;
+            var height = Spec.Options.Height;
 
             if (cellHeight < MinPanelHeight)
             {
-                cellHeight = Math.Max(MinPanelHeight, StripHeight + cellWidth * s.PanelAspect);
-                height = Math.Min(4000, s.Options.Height + (cellHeight * rows + Gap * (rows - 1) - neededHeight));
+                cellHeight = Math.Max(MinPanelHeight, StripHeight + cellWidth * Spec.PanelAspect);
+                height = Math.Min(4000, Spec.Options.Height + (cellHeight * rows + Gap * (rows - 1) - neededHeight));
             }
 
-            var options = s.Options with { Legend = LegendPosition.None, Height = height };
+            var options = Spec.Options with { Legend = LegendPosition.None, Height = height };
             var canvas = new ChartCanvas(options, id, summary, [], 0, []);
             canvas.LimitInteractive(0);
             canvas.Family = StyleFamily.Facet;
@@ -91,12 +90,12 @@ namespace Jube.Charting.More
             (double, double)? sharedX = null;
             (double, double)? sharedY = null;
 
-            if (s.SharedX)
+            if (Spec.SharedX)
             {
                 sharedX = Union(panels.Select(p => p.XExtent));
             }
 
-            if (s.SharedY)
+            if (Spec.SharedY)
             {
                 sharedY = Union(panels.Select(p => p.YExtent));
             }
@@ -120,11 +119,11 @@ namespace Jube.Charting.More
                     Width = Math.Max(cellWidth, 40),
                     Height = Math.Max(cellHeight - StripHeight, 20),
                     Sizing = ChartSizing.Fixed,
-                    Theme = s.Options.Theme,
+                    Theme = Spec.Options.Theme,
                     Legend = LegendPosition.None,
                     TransparentBackground = true,
-                    Interactive = s.Options.Interactive,
-                    StyleMode = s.Options.StyleMode
+                    Interactive = Spec.Options.Interactive,
+                    StyleMode = Spec.Options.StyleMode
                 };
 
                 var panel = panels[i].Build(new FacetContext(childOptions, sharedX, sharedY));
@@ -160,11 +159,13 @@ namespace Jube.Charting.More
 
             foreach (var x in extents)
             {
-                if (x is { } v)
+                if (x is not { } v)
                 {
-                    e.Add(v.Min);
-                    e.Add(v.Max);
+                    continue;
                 }
+
+                e.Add(v.Min);
+                e.Add(v.Max);
             }
 
             return e.Any ? MoreKit.NiceDomain(e.Min, e.Max) : null;

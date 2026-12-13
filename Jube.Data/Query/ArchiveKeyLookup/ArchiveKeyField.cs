@@ -19,7 +19,7 @@ namespace Jube.Data.Query.ArchiveKeyLookup
     using System.Text.RegularExpressions;
     using Dto.Options;
 
-    public sealed record ArchiveKeyField(
+    public sealed partial record ArchiveKeyField(
         ArchiveKeySourceKind Kind,
         Guid Guid,
         string Name,
@@ -31,7 +31,8 @@ namespace Jube.Data.Query.ArchiveKeyLookup
         bool IsArchiveKey,
         int? EncryptionId)
     {
-        private static readonly Regex plain = new("^[A-Za-z0-9_]+$", RegexOptions.CultureInvariant);
+        [GeneratedRegex("^[A-Za-z0-9_]+$", RegexOptions.CultureInvariant)]
+        private static partial Regex Plain();
 
         public string DisplayName
         {
@@ -77,7 +78,7 @@ namespace Jube.Data.Query.ArchiveKeyLookup
 
         private static string Segment(string segment)
         {
-            return plain.IsMatch(segment)
+            return Plain().IsMatch(segment)
                 ? $".{segment}"
                 : $"['{segment.Replace("\\", "\\\\").Replace("'", "\\'")}']";
         }

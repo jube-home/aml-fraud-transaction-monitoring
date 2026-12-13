@@ -14,7 +14,5 @@
 namespace Jube.Process.Abstractions.Exceptions
 {
     public sealed class ProcessEngineNotFoundException(string message, string? engineType = null)
-        : ProcessEngineException(message, engineType, 404)
-    {
-    }
+        : ProcessEngineException(message, engineType, 404);
 }

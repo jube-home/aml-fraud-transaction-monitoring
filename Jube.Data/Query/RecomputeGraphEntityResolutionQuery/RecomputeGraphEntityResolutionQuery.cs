@@ -28,25 +28,13 @@ namespace Jube.Data.Query.RecomputeGraphEntityResolutionQuery
     {
         public async Task<int> ExecuteAsync(CancellationToken token = default)
         {
-            var confirmed = (short)GraphEntityMatchDecision.Confirmed;
+            const short confirmed = (short)GraphEntityMatchDecision.Confirmed;
 
             var pairs = await dbContext.GraphEntityMatch
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.DecisionId == confirmed)
                 .Select(s => new { s.Id, s.NodeIdA, s.NodeIdB }).ToListAsync(token).ConfigureAwait(false);
 
             var parent = new Dictionary<long, long>();
-
-            long Find(long x)
-            {
-                if (!parent.TryGetValue(x, out var p))
-                {
-                    parent[x] = x;
-
-                    return x;
-                }
-
-                return p == x ? x : parent[x] = Find(p);
-            }
 
             foreach (var pair in pairs)
             {
@@ -64,32 +52,34 @@ namespace Jube.Data.Query.RecomputeGraphEntityResolutionQuery
             var representatives = nodes.Select(n => representative[n]).ToArray();
 
             await dbContext.ExecuteAsync("""
-                UPDATE "GraphNode" SET "ResolvedEntityId" = NULL
-                WHERE "TenantRegistryId" = @tenant AND "ResolvedEntityId" IS NOT NULL AND NOT ("Id" = ANY(@nodes::bigint[]))
-                """, token, new DataParameter("tenant", tenantRegistryId), new DataParameter("nodes", nodes))
+                                         UPDATE "GraphNode" SET "ResolvedEntityId" = NULL
+                                         WHERE "TenantRegistryId" = @tenant AND "ResolvedEntityId" IS NOT NULL AND NOT ("Id" = ANY(@nodes::bigint[]))
+                                         """, token, new DataParameter("tenant", tenantRegistryId),
+                    new DataParameter("nodes", nodes))
                 .ConfigureAwait(false);
 
             if (nodes.Length > 0)
             {
                 await dbContext.ExecuteAsync("""
-                    UPDATE "GraphNode" n SET "ResolvedEntityId" = r."Rep"
-                    FROM unnest(@nodes::bigint[], @reps::bigint[]) AS r("Node", "Rep")
-                    WHERE n."TenantRegistryId" = @tenant AND n."Id" = r."Node"
-                      AND n."ResolvedEntityId" IS DISTINCT FROM r."Rep"
-                    """, token, new DataParameter("tenant", tenantRegistryId), new DataParameter("nodes", nodes),
+                                             UPDATE "GraphNode" n SET "ResolvedEntityId" = r."Rep"
+                                             FROM unnest(@nodes::bigint[], @reps::bigint[]) AS r("Node", "Rep")
+                                             WHERE n."TenantRegistryId" = @tenant AND n."Id" = r."Node"
+                                               AND n."ResolvedEntityId" IS DISTINCT FROM r."Rep"
+                                             """, token, new DataParameter("tenant", tenantRegistryId),
+                    new DataParameter("nodes", nodes),
                     new DataParameter("reps", representatives)).ConfigureAwait(false);
             }
 
             if (pairs.Count > 0)
             {
                 await dbContext.ExecuteAsync("""
-                    UPDATE "GraphEntityMatch" m SET "ResolvedEntityId" = r."Rep"
-                    FROM unnest(@ids::bigint[], @reps::bigint[]) AS r("Id", "Rep")
-                    WHERE m."TenantRegistryId" = @tenant AND m."Id" = r."Id"
-                      AND m."ResolvedEntityId" IS DISTINCT FROM r."Rep"
-                    """, token, new DataParameter("tenant", tenantRegistryId),
-                    new DataParameter("ids", pairs.Select(p => p.Id).ToArray()),
-                    new DataParameter("reps", pairs.Select(p => representative[p.NodeIdA]).ToArray()))
+                                             UPDATE "GraphEntityMatch" m SET "ResolvedEntityId" = r."Rep"
+                                             FROM unnest(@ids::bigint[], @reps::bigint[]) AS r("Id", "Rep")
+                                             WHERE m."TenantRegistryId" = @tenant AND m."Id" = r."Id"
+                                               AND m."ResolvedEntityId" IS DISTINCT FROM r."Rep"
+                                             """, token, new DataParameter("tenant", tenantRegistryId),
+                        new DataParameter("ids", pairs.Select(p => p.Id).ToArray()),
+                        new DataParameter("reps", pairs.Select(p => representative[p.NodeIdA]).ToArray()))
                     .ConfigureAwait(false);
             }
 
@@ -98,6 +88,18 @@ namespace Jube.Data.Query.RecomputeGraphEntityResolutionQuery
                 .Set(s => s.ResolvedEntityId, (long?)null).UpdateAsync(token).ConfigureAwait(false);
 
             return nodes.Length;
+
+            long Find(long x)
+            {
+                if (parent.TryGetValue(x, out var p))
+                {
+                    return p == x ? x : parent[x] = Find(p);
+                }
+
+                parent[x] = x;
+
+                return x;
+            }
         }
     }
 }

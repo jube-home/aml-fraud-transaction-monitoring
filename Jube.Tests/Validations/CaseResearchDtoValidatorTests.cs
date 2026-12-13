@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Dto.Repository.CaseResearch;
@@ -38,8 +37,11 @@ namespace Jube.Test.Validations
                 CaseId = 1,
                 Topic = "Ownership",
                 Findings = "Held by a holding company.",
-                Sources = Enumerable.Range(0, sources)
-                    .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" }).ToList()
+                Sources =
+                [
+                    .. Enumerable.Range(0, sources)
+                        .Select(i => new CaseResearchSourceDto { Url = $"https://example.org/{i}" })
+                ]
             };
         }
 

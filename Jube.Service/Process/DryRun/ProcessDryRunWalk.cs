@@ -128,7 +128,8 @@ namespace Jube.Service.Process.DryRun
 
                 if (!nodes.TryGetValue(id, out var node))
                 {
-                    problem = new ProcessDryRunProblem(id, "BrokenFlow", $"An arrow points at '{id}', which is not a step.");
+                    problem = new ProcessDryRunProblem(id, "BrokenFlow",
+                        $"An arrow points at '{id}', which is not a step.");
 
                     break;
                 }
@@ -136,24 +137,35 @@ namespace Jube.Service.Process.DryRun
                 Visit(node);
             }
 
-            if (problem is null)
+            if (problem is not null)
             {
-                var stuck = arrivals.Where(a => a.Value > 0 && nodes[a.Key].Kind == "parallelGateway").Select(a => a.Key)
-                    .FirstOrDefault();
-
-                if (stuck is not null)
-                {
-                    problem = new ProcessDryRunProblem(stuck, "JoinNeverCompletes",
-                        $"'{nodes[stuck].Label}' waits for branches that never arrive, so the process would stand still there.");
-                }
+                return BuildResult();
             }
 
-            return new ProcessDryRunResult(problem is null, outcome, outcomeElementId, problem, steps, flowsTaken,
-                [.. variables.OrderBy(v => v.Key, StringComparer.Ordinal)
-                    .Select(v => new ProcessDryRunVariable(v.Key, ProcessDryRunValues.Display(v.Value)))],
-                decisions, simulated,
-                [.. model.Nodes.Where(n => !visited.Contains(n.Id))
-                    .Select(n => new ProcessDryRunUnreached(n.Id, n.Label))]);
+            var stuck = arrivals.Where(a => a.Value > 0 && nodes[a.Key].Kind == "parallelGateway").Select(a => a.Key)
+                .FirstOrDefault();
+
+            if (stuck is not null)
+            {
+                problem = new ProcessDryRunProblem(stuck, "JoinNeverCompletes",
+                    $"'{nodes[stuck].Label}' waits for branches that never arrive, so the process would stand still there.");
+            }
+
+            return BuildResult();
+
+            ProcessDryRunResult BuildResult()
+            {
+                return new ProcessDryRunResult(problem is null, outcome, outcomeElementId, problem, steps, flowsTaken,
+                    [
+                        .. variables.OrderBy(v => v.Key, StringComparer.Ordinal)
+                            .Select(v => new ProcessDryRunVariable(v.Key, ProcessDryRunValues.Display(v.Value)))
+                    ],
+                    decisions, simulated,
+                    [
+                        .. model.Nodes.Where(n => !visited.Contains(n.Id))
+                            .Select(n => new ProcessDryRunUnreached(n.Id, n.Label))
+                    ]);
+            }
         }
 
         private string StateKey()
@@ -287,7 +299,7 @@ namespace Jube.Service.Process.DryRun
                 .ToList();
 
             options.AddRange(model.Nodes.Where(n => n.Kind == "boundaryEvent" && n.AttachedTo == node.Id
-                                                    && n.EventKind is "timer" or "message")
+                                                                              && n.EventKind is "timer" or "message")
                 .Select(boundary => new ProcessDryRunOption(BoundaryPrefix + boundary.Id,
                     $"{(boundary.EventKind == "timer" ? "Time runs out" : "Message arrives")}: {boundary.Label}")));
 
@@ -313,14 +325,19 @@ namespace Jube.Service.Process.DryRun
                 return;
             }
 
-            var who = string.IsNullOrWhiteSpace(node.CandidateGroups) ? "a person" : $"a person in {node.CandidateGroups}";
-            var instruction = string.IsNullOrWhiteSpace(policy?.Documentation) ? string.Empty : $" Instruction: {policy.Documentation}";
+            var who = string.IsNullOrWhiteSpace(node.CandidateGroups)
+                ? "a person"
+                : $"a person in {node.CandidateGroups}";
+            var instruction = string.IsNullOrWhiteSpace(policy?.Documentation)
+                ? string.Empty
+                : $" Instruction: {policy.Documentation}";
 
             if (used.StartsWith(BoundaryPrefix, StringComparison.Ordinal))
             {
                 var boundary = nodes[used[BoundaryPrefix.Length..]];
 
-                Record(node, $"'{node.Label}' would wait for {who}, but the simulation lets it time out or be interrupted by '{boundary.Label}'.{instruction}");
+                Record(node,
+                    $"'{node.Label}' would wait for {who}, but the simulation lets it time out or be interrupted by '{boundary.Label}'.{instruction}");
                 visited.Add(boundary.Id);
                 Record(boundary, $"'{boundary.Label}' fires.");
                 Continue(boundary);
@@ -339,7 +356,8 @@ namespace Jube.Service.Process.DryRun
                     variables[ProcessVariableNames.Prefix(node.Id, "reason")] = "(simulated reason)";
                 }
 
-                Record(node, $"'{node.Label}' asks {who} to choose an outcome. The simulation chose '{picked.Label}'.{instruction}");
+                Record(node,
+                    $"'{node.Label}' asks {who} to choose an outcome. The simulation chose '{picked.Label}'.{instruction}");
             }
             else
             {
@@ -492,7 +510,8 @@ namespace Jube.Service.Process.DryRun
                 return;
             }
 
-            Record(node, $"'{node.Label}' took every branch whose condition was true: {string.Join(", ", matched.Select(f => $"'{f.Label}'"))}.");
+            Record(node,
+                $"'{node.Label}' took every branch whose condition was true: {string.Join(", ", matched.Select(f => $"'{f.Label}'"))}.");
 
             foreach (var flow in matched)
             {
@@ -530,7 +549,8 @@ namespace Jube.Service.Process.DryRun
                 }
 
                 arrivals[node.Id] = 0;
-                Record(node, $"'{node.Label}' waited for all {arriving} branches to arrive and lets the process go on.");
+                Record(node,
+                    $"'{node.Label}' waited for all {arriving} branches to arrive and lets the process go on.");
             }
             else
             {
@@ -553,12 +573,12 @@ namespace Jube.Service.Process.DryRun
             }
 
             var options = targets.Select(t => new ProcessDryRunOption(t.Target!.Id,
-                $"{t.Target.Label} ({(t.Target.EventKind switch
-                {
-                    "timer" => "timer " + t.Target.EventDetail,
-                    "message" => "message " + t.Target.EventDetail,
-                    _ => t.Target.Kind
-                })})"))
+                    $"{t.Target.Label} ({t.Target.EventKind switch
+                    {
+                        "timer" => "timer " + t.Target.EventDetail,
+                        "message" => "message " + t.Target.EventDetail,
+                        _ => t.Target.Kind
+                    }})"))
                 .ToList();
 
             var used = Chosen(node.Id) ?? options[0].Key;
@@ -623,7 +643,8 @@ namespace Jube.Service.Process.DryRun
             switch (node.Kind)
             {
                 case "callActivity":
-                    Record(node, $"'{node.Label}' would start the process '{node.CalledElement}' and wait for it to finish. It is not entered here.");
+                    Record(node,
+                        $"'{node.Label}' would start the process '{node.CalledElement}' and wait for it to finish. It is not entered here.");
                     Continue(node);
 
                     return;
@@ -674,32 +695,37 @@ namespace Jube.Service.Process.DryRun
                     ApplyAnswer(node, arguments, result, value);
                 }
 
-                Record(node, $"'{node.Label}' would call the tool {tool} ({(access switch
+                Record(node, $"'{node.Label}' would call the tool {tool} ({access switch
                 {
                     "Write" => "it changes data",
                     "Read" => "it only reads",
                     _ => "not in the catalogue"
-                })}) with {shown}. Nothing is run; the simulated result is {ProcessDryRunValues.Display(value)}.");
+                }}) with {shown}. Nothing is run; the simulated result is {ProcessDryRunValues.Display(value)}.");
             }
             else if (topic.StartsWith(ProcessTopicCatalogue.NotifyPrefix, StringComparison.Ordinal))
             {
-                simulated.Add(new ProcessDryRunSimulated(node.Id, node.Label, "notify", topic, "Write", arguments, "{}"));
+                simulated.Add(
+                    new ProcessDryRunSimulated(node.Id, node.Label, "notify", topic, "Write", arguments, "{}"));
 
                 Record(node, $"'{node.Label}' would send a notice ({topic}) with {shown}. Nothing is sent.");
             }
             else if (topic.StartsWith(ProcessTopicCatalogue.AgentPrefix, StringComparison.Ordinal))
             {
-                simulated.Add(new ProcessDryRunSimulated(node.Id, node.Label, "agent", topic, "Read", arguments, result));
+                simulated.Add(
+                    new ProcessDryRunSimulated(node.Id, node.Label, "agent", topic, "Read", arguments, result));
                 ApplyObject(node, value);
 
-                Record(node, $"'{node.Label}' would ask the agent {topic[ProcessTopicCatalogue.AgentPrefix.Length..]} with {shown}. Nothing is asked; the simulated answer is {ProcessDryRunValues.Display(value)}.");
+                Record(node,
+                    $"'{node.Label}' would ask the agent {topic[ProcessTopicCatalogue.AgentPrefix.Length..]} with {shown}. Nothing is asked; the simulated answer is {ProcessDryRunValues.Display(value)}.");
             }
             else
             {
-                simulated.Add(new ProcessDryRunSimulated(node.Id, node.Label, "step", topic, "Write", arguments, result));
+                simulated.Add(
+                    new ProcessDryRunSimulated(node.Id, node.Label, "step", topic, "Write", arguments, result));
                 ApplyObject(node, value);
 
-                Record(node, $"'{node.Label}' would run the step {(topic.Length == 0 ? "(no topic)" : topic)} with {shown}. Nothing is run.");
+                Record(node,
+                    $"'{node.Label}' would run the step {(topic.Length == 0 ? "(no topic)" : topic)} with {shown}. Nothing is run.");
             }
 
             foreach (var output in node.Outputs)
@@ -751,7 +777,8 @@ namespace Jube.Service.Process.DryRun
             var target = node.ResultVariable;
             var supplied = !string.IsNullOrWhiteSpace(text);
 
-            simulated.Add(new ProcessDryRunSimulated(node.Id, node.Label, "decision-table", node.Decision ?? string.Empty,
+            simulated.Add(new ProcessDryRunSimulated(node.Id, node.Label, "decision-table",
+                node.Decision ?? string.Empty,
                 "Read", [], supplied ? text! : string.Empty));
 
             if (supplied)
@@ -779,11 +806,13 @@ namespace Jube.Service.Process.DryRun
                     variables[target] = answer;
                 }
 
-                Record(node, $"'{node.Label}' would look up the decision table '{node.Decision}'. The simulation supplied {ProcessDryRunValues.Display(answer)} for '{target}'.");
+                Record(node,
+                    $"'{node.Label}' would look up the decision table '{node.Decision}'. The simulation supplied {ProcessDryRunValues.Display(answer)} for '{target}'.");
             }
             else
             {
-                Record(node, $"'{node.Label}' would look up the decision table '{node.Decision}'. No answer was supplied, so '{target}' stays unset.");
+                Record(node,
+                    $"'{node.Label}' would look up the decision table '{node.Decision}'. No answer was supplied, so '{target}' stays unset.");
             }
 
             Continue(node);
@@ -792,7 +821,7 @@ namespace Jube.Service.Process.DryRun
         private void Fail(ProcessDiagramNode node)
         {
             var catcher = model.Nodes.FirstOrDefault(n => n.Kind == "boundaryEvent" && n.AttachedTo == node.Id
-                                                          && n.EventKind == "error");
+                && n.EventKind == "error");
 
             if (catcher is null)
             {

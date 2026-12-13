@@ -81,13 +81,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
 
-            var first = NewContext(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), tenantRegistryId);
+            var first = NewContext(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc));
             first.EntityAnalysisModel.Instance.Guid = modelGuid;
             await first.CheckIntegrityAndUpsertAsync(cacheService);
             await Task.WhenAll(first.PendingWriteTasks);
 
-            var second = NewContext(new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc), tenantRegistryId,
-                111);
+            var second = NewContext(new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc),
+                modelId: 111);
 
             second.EntityAnalysisModel.Instance.Guid = modelGuid;
             await second.CheckIntegrityAndUpsertAsync(cacheService);
@@ -106,13 +106,13 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
             const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
 
-            var newer = NewContext(new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc), tenantRegistryId);
+            var newer = NewContext(new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc));
             newer.EntityAnalysisModel.Instance.Guid = modelGuid;
             await newer.CheckIntegrityAndUpsertAsync(cacheService);
             await Task.WhenAll(newer.PendingWriteTasks);
 
-            var older = NewContext(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), tenantRegistryId,
-                222);
+            var older = NewContext(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                modelId: 222);
 
             older.EntityAnalysisModel.Instance.Guid = modelGuid;
             await older.CheckIntegrityAndUpsertAsync(cacheService);
@@ -166,16 +166,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
         public async Task AReferenceDateEqualToTheStoredOneIsAcceptedAndUpsertedAsync()
         {
             var cacheService = TestCacheService.Create(out _);
-            const int tenantRegistryId = 7;
             var modelGuid = Guid.NewGuid();
             var sameDate = new DateTime(2024, 6, 1, 0, 0, 0, DateTimeKind.Utc);
 
-            var first = NewContext(sameDate, tenantRegistryId);
+            var first = NewContext(sameDate);
             first.EntityAnalysisModel.Instance.Guid = modelGuid;
             await first.CheckIntegrityAndUpsertAsync(cacheService);
             await Task.WhenAll(first.PendingWriteTasks);
 
-            var second = NewContext(sameDate, tenantRegistryId, 333);
+            var second = NewContext(sameDate, modelId: 333);
             second.EntityAnalysisModel.Instance.Guid = modelGuid;
             await second.CheckIntegrityAndUpsertAsync(cacheService);
 

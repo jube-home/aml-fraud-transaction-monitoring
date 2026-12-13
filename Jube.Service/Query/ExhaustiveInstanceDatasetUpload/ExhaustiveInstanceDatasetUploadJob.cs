@@ -27,7 +27,10 @@ using log4net;
 
 namespace Jube.Service.Query.ExhaustiveInstanceDatasetUpload
 {
-    public sealed class ExhaustiveInstanceDatasetUploadJob(ConnectionStringSource connectionString, ILog log, DatasetLimits limits)
+    public sealed class ExhaustiveInstanceDatasetUploadJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        DatasetLimits limits)
     {
         public const string StaleError = "The node reading the upload stopped before it finished.";
         public const string FailedError = "The upload could not be read.";
@@ -46,7 +49,8 @@ namespace Jube.Service.Query.ExhaustiveInstanceDatasetUpload
             var uploads = new ExhaustiveInstanceDatasetUploadRepository(dbContext);
             var files = new ExhaustiveInstanceDatasetUploadFileRepository(dbContext);
 
-            foreach (var staleId in await uploads.GetStaleIdsAsync(PlatformHoldStale.Cutoff(DateTime.UtcNow, StaleAfter), token)
+            foreach (var staleId in await uploads
+                         .GetStaleIdsAsync(PlatformHoldStale.Cutoff(DateTime.UtcNow, StaleAfter), token)
                          .ConfigureAwait(false))
             {
                 if (await uploads.UpdateRunningToFailedAsync(staleId, StaleError, token).ConfigureAwait(false) > 0)
@@ -220,6 +224,8 @@ namespace Jube.Service.Query.ExhaustiveInstanceDatasetUpload
                 log.Info(
                     $"ExhaustiveInstanceDatasetUploadJob: upload {upload.Guid} read into kind={kind} Id={datasetId} rows={report.RowCount} columns={report.Columns.Count}.");
             }
+
+            return;
 
             async ValueTask SinkAsync(DatasetRow row, CancellationToken ct)
             {

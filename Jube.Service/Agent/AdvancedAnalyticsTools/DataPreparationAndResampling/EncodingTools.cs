@@ -52,15 +52,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
                 categories[j] = order switch
                 {
-                    CategoryOrder.FirstAppearance => values.Distinct(StringComparer.Ordinal).ToArray(),
-                    CategoryOrder.MostFrequentFirst => values.GroupBy(v => v, StringComparer.Ordinal)
-                        .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)
-                        .Select(g => g.Key).ToArray(),
+                    CategoryOrder.FirstAppearance => [.. values.Distinct(StringComparer.Ordinal)],
+                    CategoryOrder.MostFrequentFirst =>
+                    [
+                        .. values.GroupBy(v => v, StringComparer.Ordinal)
+                            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)
+                            .Select(g => g.Key)
+                    ],
                     _ => values.Length == 0
-                        ? Array.Empty<string>()
+                        ? []
                         : new Codification<string>.Options(names[j])
-                            .Learn(values.Distinct(StringComparer.Ordinal).OrderBy(v => v, StringComparer.Ordinal)
-                                .ToArray()).Values
+                            .Learn([.. values.Distinct(StringComparer.Ordinal).OrderBy(v => v, StringComparer.Ordinal)])
+                            .Values
                 };
             }
 
@@ -109,8 +112,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
             for (var j = 0; j < columns; j++)
             {
-                categories[j] = data.Select(r => r[j]).Where(v => !string.IsNullOrEmpty(v))
-                    .Distinct(StringComparer.Ordinal).OrderBy(v => v, StringComparer.Ordinal).ToArray();
+                var columnIndex = j;
+
+                categories[j] =
+                [
+                    .. data.Select(r => r[columnIndex]).Where(v => !string.IsNullOrEmpty(v))
+                        .Distinct(StringComparer.Ordinal).OrderBy(v => v, StringComparer.Ordinal)
+                ];
 
                 if (categories[j].Length > maximumCategoriesPerColumn)
                 {
@@ -304,9 +312,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             {
                 var counts = data.GroupBy(r => r[j], StringComparer.Ordinal).ToArray();
 
-                kept[j] = counts.Where(g =>
-                        g.Count() >= minimumCount && g.Count() / (double)data.Length >= minimumFraction)
-                    .Select(g => g.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray();
+                kept[j] =
+                [
+                    .. counts.Where(g =>
+                            g.Count() >= minimumCount && g.Count() / (double)data.Length >= minimumFraction)
+                        .Select(g => g.Key).OrderBy(k => k, StringComparer.Ordinal)
+                ];
 
                 grouped[j] = counts.Count(g => !kept[j].Contains(g.Key));
             }
@@ -386,7 +397,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
 
         private static string[] OneHotNames(string[] names, string[][] categories, bool dropFirst)
         {
-            return names.SelectMany((n, j) => categories[j].Skip(dropFirst ? 1 : 0).Select(c => n + "=" + c)).ToArray();
+            return [.. names.SelectMany((n, j) => categories[j].Skip(dropFirst ? 1 : 0).Select(c => n + "=" + c))];
         }
 
         private static double[][] OneHot(string[][] data, string[][] categories, bool dropFirst)
@@ -443,7 +454,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
             var columns = names.Length;
             var tables = new CategoryEncodingTable[columns];
             var totalEvents = labels?.Sum() ?? 0;
-            var totalNon = labels == null ? 0 : labels.Length - totalEvents;
+            var totalNon = labels?.Length - totalEvents ?? 0;
 
             for (var j = 0; j < columns; j++)
             {
@@ -473,7 +484,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
                     }).Sum();
                 }
 
-                tables[j] = new CategoryEncodingTable(names[j], groups.Select(g => g.Key).ToArray(), counts, events,
+                tables[j] = new CategoryEncodingTable(names[j], [.. groups.Select(g => g.Key)], counts, events,
                     values,
                     defaultValue, informationValue);
             }
@@ -490,9 +501,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DataPreparationAndResampling
         {
             var sets = kept.Select(k => new HashSet<string>(k, StringComparer.Ordinal)).ToArray();
 
-            return data.Select(r => r
-                .Select((v, j) => sets[j].Contains(v) ? v : otherLabel)
-                .ToArray()).ToArray();
+            return
+            [
+                .. data.Select(r => (string[])
+                [
+                    .. r.Select((v, j) => sets[j].Contains(v) ? v : otherLabel)
+                ])
+            ];
         }
     }
 

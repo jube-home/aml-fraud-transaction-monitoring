@@ -283,8 +283,7 @@ namespace Accord.MachineLearning
                 () => new double[NumberOfWords],
                 (i, state, work) =>
                 {
-                    Sparse<double> r;
-                    Transform(input[i], out r, work);
+                    Transform(input[i], out var r, work);
                     Array.Clear(work, 0, work.Length);
                     r.CopyTo(result[i], 0);
                     return work;
@@ -355,7 +354,7 @@ namespace Accord.MachineLearning
         {
             if (weights != null)
             {
-                throw new ArgumentException("Not Supported Weights", "weights");
+                throw new ArgumentException("Not Supported Weights", nameof(weights));
             }
 
             if (UpdateDictionary)
@@ -374,10 +373,9 @@ namespace Accord.MachineLearning
                     var instanceCount = work.Item2;
                     var words = x[i];
 
-                    for (var j = 0; j < words.Length; j++)
+                    foreach (var word in words)
                     {
-                        int k;
-                        if (!codebook.TryGetValue(words[j], out k))
+                        if (!codebook.TryGetValue(word, out var k))
                         {
                             continue;
                         }
@@ -515,8 +513,7 @@ namespace Accord.MachineLearning
         /// </example>
         public double[] Transform(string[] input, double[] result)
         {
-            Sparse<double> r;
-            Transform(input, out r, new double[NumberOfWords]);
+            Transform(input, out var r, new double[NumberOfWords]);
             r.CopyTo(result, 0);
             return result;
         }
@@ -579,10 +576,9 @@ namespace Accord.MachineLearning
         {
             var codebook = bow.StringToCode;
 
-            for (var j = 0; j < x.Length; j++)
+            foreach (var word in x)
             {
-                int k;
-                if (!codebook.TryGetValue(x[j], out k))
+                if (!codebook.TryGetValue(word, out var k))
                 {
                     continue;
                 }

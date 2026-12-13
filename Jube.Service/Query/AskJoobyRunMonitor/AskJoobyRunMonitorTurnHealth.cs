@@ -32,6 +32,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
     {
         private const string PlanToolName = "WritePlan";
         private const string NothingNew = "Nothing new";
+
         public static TurnHealthReport Evaluate(
             GetAskJoobyRunMonitorTurnFactsQueryRunDto root,
             IReadOnlyList<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs,
@@ -60,7 +61,7 @@ namespace Jube.Service.Query.AskJoobyRunMonitor
                 var fresh = !string.IsNullOrWhiteSpace(call.Result) && seen.Add(Fingerprint(call.Result));
 
                 var isNovel = fresh
-                              && (call.StatusId is null || call.StatusId == (byte)AskJoobyToolCallStatus.Completed)
+                              && call.StatusId is null or (byte)AskJoobyToolCallStatus.Completed
                               && !call.Result!.TrimStart().StartsWith(NothingNew, StringComparison.OrdinalIgnoreCase);
 
                 if (isNovel)

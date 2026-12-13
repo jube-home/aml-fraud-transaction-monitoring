@@ -63,7 +63,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             await using var dbContext = fx.GetDbContext();
 
             await dbContext.GetTable<Data.Poco.CaseWorkflowChecklistItemVersion>()
-                .Where(w => w.CaseWorkflowChecklistItemId != null && itemIds.Contains(w.CaseWorkflowChecklistItemId.Value))
+                .Where(w => w.CaseWorkflowChecklistItemId != null &&
+                            itemIds.Contains(w.CaseWorkflowChecklistItemId.Value))
                 .DeleteAsync();
             await dbContext.GetTable<Data.Poco.CaseWorkflowChecklistItem>().Where(w => itemIds.Contains(w.Id))
                 .DeleteAsync();
@@ -80,7 +81,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         {
             return Environment.GetEnvironmentVariable("JubeTestConnectionString")
                    ?? Environment.GetEnvironmentVariable("ConnectionString")
-                   ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
+                   ??
+                   "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=20;";
         }
 
         private static Task<CaseWorkflowChecklistItemService> BuildServiceAsync(DbContext dbContext,
@@ -187,6 +189,7 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => BuildServiceAsync(dbContext, null);
 
             (await act.Should().ThrowAsync<NotAuthenticatedException>()).Which.Code.Should().Be("NotAuthenticated");
@@ -226,7 +229,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             saved.SlaMinutes.Should().BeNull();
 
             (await service.GetByIdAsync(saved.Id))!.Name.Should().Be("Item");
-            (await service.GetByCaseWorkflowChecklistGuidAsync(checklist)).Should().ContainSingle(i => i.Id == saved.Id);
+            (await service.GetByCaseWorkflowChecklistGuidAsync(checklist)).Should()
+                .ContainSingle(i => i.Id == saved.Id);
             (await service.GetByCaseWorkflowIdAsync(workflowId)).Should().ContainSingle(i => i.Id == saved.Id);
         }
 
@@ -276,9 +280,18 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
             (await CodesAsync(m => m.Name = null)).Should().Contain("NameNotEmpty");
             (await CodesAsync(m => m.Name = new string('x', 101))).Should().Contain("NameMaximumLength");
             (await CodesAsync(m => m.Priority = -1)).Should().Contain("PriorityInvalid");
-            (await CodesAsync(m => { m.SlaInterval = "n"; m.SlaValue = 0; })).Should().Contain("SlaValueOutOfRange");
-            (await CodesAsync(m => { m.SlaInterval = "n"; m.SlaValue = -5; })).Should().Contain("SlaValueOutOfRange");
-            (await CodesAsync(m => m.ValidateMessage = new string('x', 501))).Should().Contain("ValidateMessageMaximumLength");
+            (await CodesAsync(m =>
+            {
+                m.SlaInterval = "n";
+                m.SlaValue = 0;
+            })).Should().Contain("SlaValueOutOfRange");
+            (await CodesAsync(m =>
+            {
+                m.SlaInterval = "n";
+                m.SlaValue = -5;
+            })).Should().Contain("SlaValueOutOfRange");
+            (await CodesAsync(m => m.ValidateMessage = new string('x', 501))).Should()
+                .Contain("ValidateMessageMaximumLength");
             (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.Empty)).Should()
                 .Contain("CaseWorkflowChecklistGuidNotEmpty");
             (await CodesAsync(m => m.CaseWorkflowChecklistGuid = Guid.NewGuid())).Should()
@@ -292,8 +305,11 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
 
                 var act = () => service.InsertAsync(model);
 
-                return (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
-                    .Select(e => e.ErrorCode).ToArray();
+                return
+                [
+                    .. (await act.Should().ThrowAsync<DtoValidationException>()).Which.Result.Errors
+                    .Select(e => e.ErrorCode)
+                ];
             }
         }
 
@@ -325,7 +341,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
 
             var unknown = () => service.InsertAsync(WithSql(checklist, "select @nothing is null", null));
             var caseId = () => service.InsertAsync(WithSql(checklist, null, "select @CaseId = 1"));
-            var blocked = () => service.InsertAsync(WithSql(checklist, null, "select count(*) > 0 from \"UserRegistry\""));
+            var blocked = () =>
+                service.InsertAsync(WithSql(checklist, null, "select count(*) > 0 from \"UserRegistry\""));
             var write = () => service.InsertAsync(WithSql(checklist, "delete from \"Case\" returning true", null));
             var garbage = () => service.InsertAsync(WithSql(checklist, "this is not sql", null));
 
@@ -802,7 +819,8 @@ namespace Jube.Test.Service.Repository.CaseWorkflowChecklistItem
 
             var saved = await SaveAsync(service, Flagged(checklist, false, "select false", false, null));
 
-            var result = await service.TestAsync(new CaseWorkflowChecklistItemTestDto { Id = saved.Id, ConditionId = 1 });
+            var result =
+                await service.TestAsync(new CaseWorkflowChecklistItemTestDto { Id = saved.Id, ConditionId = 1 });
 
             result.Passed.Should().BeFalse();
         }

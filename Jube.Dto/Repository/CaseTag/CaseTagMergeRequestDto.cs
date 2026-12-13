@@ -30,6 +30,6 @@ namespace Jube.Dto.Repository.CaseTag
 
         [Description("The complete list of tag names the case should carry; names absent from the list are removed.")]
         [Key(1)]
-        public List<string> Tags { get; set; } = [];
+        public List<string?>? Tags { get; set; } = [];
     }
 }

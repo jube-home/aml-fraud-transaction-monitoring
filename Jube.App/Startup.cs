@@ -17,8 +17,6 @@ using Jube.Data.Repository.Models;
 using System;
 using Jube.RespMessageQueue;
 using Jube.Data.Reporting.Check;
-using System.ClientModel;
-using System.ClientModel.Primitives;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -154,7 +152,6 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.OpenApi.Models;
 using Newtonsoft.Json.Serialization;
 using Npgsql;
-using OpenAI;
 using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
@@ -879,7 +876,7 @@ namespace Jube.App
                 var webRootFileProvider = app.ApplicationServices
                     .GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
 
-                RequestDelegate clientShell = async context =>
+                async Task ClientShellAsync(HttpContext context)
                 {
                     var indexFile = webRootFileProvider.GetFileInfo("index.html");
 
@@ -908,7 +905,7 @@ namespace Jube.App
                     }
 
                     await context.Response.SendFileAsync(indexFile);
-                };
+                }
 
                 app.Use(async (context, next) =>
                 {
@@ -926,7 +923,7 @@ namespace Jube.App
                             return;
                         }
 
-                        await clientShell(context);
+                        await ClientShellAsync(context);
 
                         return;
                     }
@@ -1070,7 +1067,7 @@ namespace Jube.App
             var openAiClient = AskJoobyChatClients.BuildOpenAiClient(endpoint, apiKey);
 
             var mainChatClient = AskJoobyChatClients.BuildChatClient(openAiClient, model);
-            services.AddSingleton<IChatClient>(mainChatClient);
+            services.AddSingleton(mainChatClient);
 
             var validationModel = AskJoobyStartupSettings.Read(dynamicEnvironment, "AskJoobyValidationModel");
 
@@ -1135,7 +1132,7 @@ namespace Jube.App
                         ? openAiClient
                         : AskJoobyChatClients.BuildOpenAiClient(analysisEndpoint, analysisApiKey);
 
-                    IChatClient analysisChatClient = AskJoobyChatClients.BuildChatClient(analysisClient,
+                    var analysisChatClient = AskJoobyChatClients.BuildChatClient(analysisClient,
                         string.IsNullOrWhiteSpace(analysisModel) ? model : analysisModel);
 
                     services.AddKeyedSingleton("analysis", analysisChatClient);
@@ -1767,8 +1764,8 @@ namespace Jube.App
             services.AddSingleton<ModelDriftJobs>();
             services.AddSingleton<FirstResponderJobs>();
             services.AddSingleton<AskJoobyBenchmarkJobs>();
-            services.AddSingleton<Jube.Cryptography.Interfaces.IModelProfileKeyStore>(provider =>
-                new Jube.Cryptography.ModelProfileKeyStore(() =>
+            services.AddSingleton<Cryptography.Interfaces.IModelProfileKeyStore>(provider =>
+                new Cryptography.ModelProfileKeyStore(() =>
                     provider.GetRequiredService<DynamicEnvironment.DynamicEnvironment>().AppSettings("JWTKey")));
             services.AddSingleton(provider =>
             {
@@ -2382,7 +2379,7 @@ namespace Jube.App
             services.AddSingleton<IAskJoobySettingEnvironment>(environment);
             var settings = new AskJoobySettings(
                 new AskJoobySettingOverrideStore(() => dynamicEnvironment.AppSettings("ConnectionString"), log),
-                environment, TimeProvider.System, AskJoobySettingService.CacheSeconds);
+                environment, TimeProvider.System);
 
             services.AddSingleton<IAskJoobySettings>(settings);
 

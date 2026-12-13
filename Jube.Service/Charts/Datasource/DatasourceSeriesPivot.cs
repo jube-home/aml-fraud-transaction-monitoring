@@ -64,7 +64,7 @@ namespace Jube.Service.Charts.Datasource
                 grid[series][category] = values[row];
             }
 
-            return new DatasourceSeriesPivotResult(categories.ToArray(), names.Select((n, i) => (n, grid[i])).ToList());
+            return new DatasourceSeriesPivotResult([.. categories], [.. names.Select((n, i) => (n, grid[i]))]);
         }
     }
 }

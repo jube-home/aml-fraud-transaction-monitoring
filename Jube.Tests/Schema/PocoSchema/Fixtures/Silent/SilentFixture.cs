@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-#nullable disable
-
 using LinqToDB.Mapping;
 
 namespace Jube.Test.Schema.PocoSchema.Fixtures.Silent

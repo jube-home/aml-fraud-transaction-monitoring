@@ -103,16 +103,19 @@ namespace Jube.Test.Service.Repository.CaseQaReview
             var run = Guid.NewGuid();
             await dbContext.InsertAsync(new Data.Poco.CaseAgentRun
             {
-                Guid = run, TenantRegistryId = (await Data.Repository.UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, User))!.Value,
+                Guid = run,
+                TenantRegistryId =
+                    (await Data.Repository.UserInTenantRepository.GetTenantRegistryIdAsync(dbContext, User))!.Value,
                 CaseId = caseId, RecommendedOutcomeId = 1, Rationale = "R", FactsHash = new string('a', 64),
                 AgentDefinitionHash = new string('b', 64), StateId = (short)CaseAgentRunState.Accepted,
                 CreatedDate = DateTime.UtcNow
             });
 
-            await service.SubmitAsync(new CaseQaReviewDto { CaseId = caseId, AnalystVerdictId = 1, AgentVerdictId = 2 });
+            await service.SubmitAsync(new CaseQaReviewDto
+                { CaseId = caseId, AnalystVerdictId = 1, AgentVerdictId = 2 });
 
             var stored = await dbContext.CaseQaReview.SingleAsync(w => w.CaseId == caseId);
-            (stored.AgentVerdictId, stored.CaseAgentRunGuid).Should().Be(((short?)2, (Guid?)run));
+            (stored.AgentVerdictId, stored.CaseAgentRunGuid).Should().Be(((short?)2, run));
         }
 
         [Fact]
@@ -123,11 +126,12 @@ namespace Jube.Test.Service.Repository.CaseQaReview
             var open = await SampledClosedCaseAsync(dbContext, closedStatus: 0);
             var ownClose = await SampledClosedCaseAsync(dbContext, closedBy: User);
             var service = await BuildAsync(dbContext, User);
-            var review = (int id) => new CaseQaReviewDto { CaseId = id, AnalystVerdictId = 1 };
+            CaseQaReviewDto Review(int id) => new() { CaseId = id, AnalystVerdictId = 1 };
 
-            await ((Func<Task>)(() => service.SubmitAsync(review(notPicked)))).Should().ThrowAsync<DtoValidationException>();
-            await ((Func<Task>)(() => service.SubmitAsync(review(open)))).Should().ThrowAsync<DtoValidationException>();
-            await ((Func<Task>)(() => service.SubmitAsync(review(ownClose)))).Should().ThrowAsync<ConflictException>();
+            await ((Func<Task>)(() => service.SubmitAsync(Review(notPicked)))).Should()
+                .ThrowAsync<DtoValidationException>();
+            await ((Func<Task>)(() => service.SubmitAsync(Review(open)))).Should().ThrowAsync<DtoValidationException>();
+            await ((Func<Task>)(() => service.SubmitAsync(Review(ownClose)))).Should().ThrowAsync<ConflictException>();
             (await dbContext.CaseQaReview.CountAsync(w => seeder.CaseIds.Contains(w.CaseId))).Should().Be(0);
 
             (await service.ListAsync(notPicked)).Eligible.Should().BeFalse();
@@ -179,7 +183,8 @@ namespace Jube.Test.Service.Repository.CaseQaReview
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.ListAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

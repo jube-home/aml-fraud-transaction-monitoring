@@ -80,6 +80,7 @@ namespace Jube.BackgroundJobs.PlatformHold
                 {
                     handler(held);
                 }
+                // ReSharper disable once EmptyGeneralCatchClause
                 catch (Exception)
                 {
                 }

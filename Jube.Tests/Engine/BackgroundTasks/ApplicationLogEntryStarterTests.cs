@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -38,11 +39,16 @@ namespace Jube.Test.Engine.BackgroundTasks
         {
             var marker = $"oversize-{Guid.NewGuid():N}";
             var provider = new CancellationTokenProvider();
-            var context = new Context();
-            context.Services.Log = TestLog.NoOp;
-            context.Services.DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
-                { ["ConnectionString"] = fx.ConnectionString });
-            context.Services.TaskCoordinator = new TaskCoordinator(provider);
+            var context = new Context
+            {
+                Services =
+                {
+                    Log = TestLog.NoOp,
+                    DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                        { ["ConnectionString"] = fx.ConnectionString }),
+                    TaskCoordinator = new TaskCoordinator(provider)
+                }
+            };
 
             var starter = new ApplicationLogEntryStarter(context);
             var running = starter.StartAsync();
@@ -89,11 +95,16 @@ namespace Jube.Test.Engine.BackgroundTasks
         {
             var marker = $"final-flush-{Guid.NewGuid():N}";
             var provider = new CancellationTokenProvider();
-            var context = new Context();
-            context.Services.Log = TestLog.NoOp;
-            context.Services.DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
-                { ["ConnectionString"] = fx.ConnectionString });
-            context.Services.TaskCoordinator = new TaskCoordinator(provider);
+            var context = new Context
+            {
+                Services =
+                {
+                    Log = TestLog.NoOp,
+                    DynamicEnvironment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+                        { ["ConnectionString"] = fx.ConnectionString }),
+                    TaskCoordinator = new TaskCoordinator(provider)
+                }
+            };
 
             var starter = new ApplicationLogEntryStarter(context);
             var running = starter.StartAsync();

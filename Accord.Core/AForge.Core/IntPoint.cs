@@ -358,12 +358,7 @@ namespace Accord
         public int CompareTo(IntPoint other)
         {
             var line = Y.CompareTo(other.Y);
-            if (line == 0)
-            {
-                return X.CompareTo(other.X);
-            }
-
-            return line;
+            return line == 0 ? X.CompareTo(other.X) : line;
         }
     }
 }

@@ -27,6 +27,7 @@ namespace Jube.Analytics.Anomaly
         {
             ArgumentNullException.ThrowIfNull(parameters);
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             return algorithm switch
             {
                 AnomalyAlgorithm.IsolationForest => () => new IsolationForestDetector(parameters.Trees ?? 100,

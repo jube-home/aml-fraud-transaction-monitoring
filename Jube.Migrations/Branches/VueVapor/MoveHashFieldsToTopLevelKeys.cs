@@ -25,8 +25,8 @@ namespace Jube.Migrations.Branches.VueVapor
     using log4net;
     using StackExchange.Redis;
 
-    [Migration(2026120212000500)]
-    public class MoveInvokeIdempotencyHashFieldsToTopLevelKeys(
+    [Migration(2026120212000400)]
+    public class MoveHashFieldsToTopLevelKeys(
         CacheService cacheService,
         DynamicEnvironment dynamicEnvironment,
         ILog log) : AnnouncedMigration
@@ -55,15 +55,24 @@ namespace Jube.Migrations.Branches.VueVapor
                 DataConnectionDbContext.GetResilientDbContextDataConnection(
                     connectionString, log);
 
-            var keys = TopLevelKeyMove.IdempotencyKeys(dbContext);
+            var payloadKeys = TopLevelKeyMove.PayloadKeys(dbContext);
+            var idempotencyKeys = TopLevelKeyMove.IdempotencyKeys(dbContext);
 
             new MigrationPlatformHold(connectionString, log, Write).Run(
                 TopLevelKeyMove.HoldReason,
-                () => keys.Any(key => database.KeyExists(key)),
-                () => Move(database, keys));
+                () => payloadKeys.Concat(idempotencyKeys).Any(key => database.KeyExists(key)),
+                () =>
+                {
+                    Move(database, payloadKeys, "payload", "models");
+                    Move(database, idempotencyKeys, "invoke idempotency", "hashes");
+                });
         }
 
-        private void Move(IDatabase database, IReadOnlyList<string> keys)
+        public override void Down()
+        {
+        }
+
+        private void Move(IDatabase database, IReadOnlyList<string> keys, string fields, string holders)
         {
             var hashes = 0;
             var total = 0L;
@@ -83,11 +92,7 @@ namespace Jube.Migrations.Branches.VueVapor
                 Write($"{moved} fields of {key} moved to their own keys.");
             }
 
-            Write($"{total} invoke idempotency fields of {hashes} hashes moved to their own keys.");
-        }
-
-        public override void Down()
-        {
+            Write($"{total} {fields} fields of {hashes} {holders} moved to their own keys.");
         }
     }
 }

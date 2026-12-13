@@ -84,33 +84,30 @@ public static class ObservabilityPayloads
         return [.. result.Distinct()];
     }
 
-    private static IReadOnlyList<string> Build()
+    private static List<string> Build()
     {
-        var all = new List<string>();
-        all.AddRange(PenTestPayloads.Sql);
-        all.AddRange(PenTestPayloads.SqlNumeric);
-        all.AddRange(PenTestPayloads.Xss);
-        all.AddRange(PenTestPayloads.Ssti);
-        all.AddRange(PenTestPayloads.CommandInjection);
-        all.AddRange(PenTestPayloads.LdapXPathNoSql);
-        all.AddRange(PenTestPayloads.CrlfInjection);
-        all.AddRange(PenTestPayloads.PathTraversal);
-        all.AddRange(PenTestPayloads.FormatString);
-        all.AddRange(PenTestPayloads.UnicodeTricks);
-        all.AddRange(PenTestPayloads.CsvFormulaInjection);
+        List<string> all =
+        [
+            .. PenTestPayloads.Sql,
+            .. PenTestPayloads.SqlNumeric,
+            .. PenTestPayloads.Xss,
+            .. PenTestPayloads.Ssti,
+            .. PenTestPayloads.CommandInjection,
+            .. PenTestPayloads.LdapXPathNoSql,
+            .. PenTestPayloads.CrlfInjection,
+            .. PenTestPayloads.PathTraversal,
+            .. PenTestPayloads.FormatString,
+            .. PenTestPayloads.UnicodeTricks,
+            .. PenTestPayloads.CsvFormulaInjection
+        ];
 
-        var grammar = new List<string>();
-
-        foreach (var prefix in prefixes)
-        {
-            foreach (var condition in conditions)
-            {
-                foreach (var tail in tails)
-                {
-                    grammar.Add($"{prefix} {condition} {tail}".Trim());
-                }
-            }
-        }
+        List<string> grammar =
+        [
+            .. from prefix in prefixes
+            from condition in conditions
+            from tail in tails
+            select $"{prefix} {condition} {tail}".Trim()
+        ];
 
         var stride = Math.Max(1, grammar.Count / 120);
 

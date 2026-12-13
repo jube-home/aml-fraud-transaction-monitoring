@@ -21,7 +21,7 @@ namespace Jube.AskJooby.Drift
 {
     public sealed class DriftObservingAiFunction(AIFunction inner, ITurnGovernor governor) : AIFunction
     {
-        private static readonly IReadOnlySet<string> spawnTools = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly HashSet<string> spawnTools = new(StringComparer.Ordinal)
         {
             "SpawnAgent",
             "SpawnAgents"
@@ -37,7 +37,7 @@ namespace Jube.AskJooby.Drift
         protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
             CancellationToken cancellationToken)
         {
-            if (Name == PlanTool.ToolName || Name == CheckTurnHealthTool.ToolName)
+            if (Name is PlanTool.ToolName or CheckTurnHealthTool.ToolName)
             {
                 return await inner.InvokeAsync(arguments, cancellationToken).ConfigureAwait(false);
             }

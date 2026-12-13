@@ -76,7 +76,8 @@ namespace Jube.Test.Audit.Ingestion.Extraction
             var expected = new DateTime(2024, 6, 15, 12, 0, 0, DateTimeKind.Unspecified);
 
             RequestFieldExtraction.ParseDate("2024-06-15T12:00:00", true, utcNow).Should()
-                .Be(DateTime.SpecifyKind(expected - Jube.Data.Context.UtcTimestampStorage.HostTimeZone.GetUtcOffset(expected),
+                .Be(DateTime.SpecifyKind(
+                    expected - Data.Context.UtcTimestampStorage.HostTimeZone.GetUtcOffset(expected),
                     DateTimeKind.Utc));
         }
 

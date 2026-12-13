@@ -27,7 +27,7 @@ namespace Jube.Service.Query.CaseKeyJournal
         private static readonly HashSet<string> orderOperators =
             ["equal", "not_equal", "less", "less_or_equal", "greater", "greater_or_equal"];
 
-        private static readonly HashSet<string> textOperators = [..orderOperators, "like", "not_like"];
+        private static readonly HashSet<string> textOperators = [.. orderOperators, "like", "not_like"];
 
         private readonly ArchiveFilterNode root;
 
@@ -75,7 +75,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return root.Sql(tokens);
         }
 
-        private static ArchiveFilterNode ParseGroup(JToken? token, int depth, IReadOnlyDictionary<string, ArchiveFilterField> fields,
+        private static ArchiveFilterNode ParseGroup(JToken? token, int depth,
+            IReadOnlyDictionary<string, ArchiveFilterField> fields,
             ref int count)
         {
             if (token is not JObject group || depth > MaximumDepth)
@@ -137,7 +138,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             var allowed = field.Type switch
             {
                 "string" => textOperators,
-                "boolean" => new HashSet<string> { "equal", "not_equal" },
+                "boolean" => ["equal", "not_equal"],
                 _ => orderOperators
             };
 
@@ -154,35 +155,28 @@ namespace Jube.Service.Query.CaseKeyJournal
                 _ => throw new ArgumentException($"The value for {id} is not valid.")
             };
 
-            if (value is null)
-            {
-                throw new ArgumentException($"The value for {id} is missing.");
-            }
-
-            return new ArchiveFilterNode(null, [], id, op, new ArchiveFilterLeaf(field, op, Typed(field, value)));
+            return value is null
+                ? throw new ArgumentException($"The value for {id} is missing.")
+                : new ArchiveFilterNode(null, [], id, op, new ArchiveFilterLeaf(field, op, Typed(field, value)));
         }
 
         private static object Typed(ArchiveFilterField field, string value)
         {
-            switch (field.Type)
+            return field.Type switch
             {
-                case "integer" when int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole):
-                    return whole;
-                case "double" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
-                                       out var number) && double.IsFinite(number):
-                    return number;
-                case "datetime" when DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal, out var moment):
-                    return DateTime.SpecifyKind(moment.UtcDateTime, DateTimeKind.Unspecified);
-                case "boolean" when bool.TryParse(value, out var flag):
-                    return flag;
-                case "string":
-                    return value.Length > JournalMerge.MaximumValueLength || value.Contains('\0')
-                        ? throw new ArgumentException($"The value for {field.Name} is not valid.")
-                        : value;
-                default:
-                    throw new ArgumentException($"The value for {field.Name} is not a valid {field.Type}.");
-            }
+                "integer" when int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out var whole) => whole,
+                "double" when double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out var number) && double.IsFinite(number) => number,
+                "datetime" when DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal, out var moment) => DateTime.SpecifyKind(moment.UtcDateTime,
+                    DateTimeKind.Unspecified),
+                "boolean" when bool.TryParse(value, out var flag) => flag,
+                "string" => value.Length > JournalMerge.MaximumValueLength || value.Contains('\0')
+                    ? throw new ArgumentException($"The value for {field.Name} is not valid.")
+                    : value,
+                _ => throw new ArgumentException($"The value for {field.Name} is not a valid {field.Type}.")
+            };
         }
     }
 }

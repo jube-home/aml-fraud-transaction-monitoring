@@ -38,6 +38,7 @@ namespace Jube.Service.Extensions.DateArithmetic
             var chosen = FunctionToolInput.Choice<DateUnit>(unit, nameof(unit));
 
             if (chosen is DateUnit.Months or DateUnit.Years &&
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 (amount != Math.Floor(amount) || Math.Abs(amount) > 120000))
             {
                 throw new ArgumentException("Months and Years must be whole numbers within range.", nameof(amount));

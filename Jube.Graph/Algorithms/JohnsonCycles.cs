@@ -21,10 +21,7 @@ namespace Jube.Graph.Algorithms
         {
             ArgumentNullException.ThrowIfNull(directedGraph);
 
-            if (maxLength < 2)
-            {
-                throw new ArgumentOutOfRangeException(nameof(maxLength));
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, 2);
 
             var n = directedGraph.NodeCount;
             var cycles = new List<int[]>();
@@ -54,7 +51,7 @@ namespace Jube.Graph.Algorithms
                 {
                     if (path.Count >= 2)
                     {
-                        cycles.Add(path.ToArray());
+                        cycles.Add([.. path]);
                     }
 
                     continue;

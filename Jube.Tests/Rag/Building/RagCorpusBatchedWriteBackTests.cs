@@ -30,7 +30,7 @@ namespace Jube.Test.Rag.Building
             {
                 RagCorpusWriteBack.Apply(sandbox.CorpusDirectory, group.Key,
                     group.ToDictionary(c => c.Hash,
-                        c => (IReadOnlyList<float>)FakeEmbeddingEngine.VectorFor(c.Markdown)));
+                        IReadOnlyList<float> (c) => FakeEmbeddingEngine.VectorFor(c.Markdown)));
             }
         }
 

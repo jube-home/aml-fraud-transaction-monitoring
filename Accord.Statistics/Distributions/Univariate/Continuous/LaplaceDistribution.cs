@@ -113,7 +113,7 @@ namespace Accord.Statistics.Distributions.Univariate
         {
             if (scale <= 0)
             {
-                throw new ArgumentOutOfRangeException("scale", "Scale must be non-negative.");
+                throw new ArgumentOutOfRangeException(nameof(scale), "Scale must be non-negative.");
             }
 
             u = location;

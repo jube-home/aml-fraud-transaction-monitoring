@@ -140,7 +140,7 @@ namespace Jube.Test.Cryptography
         public void DecryptOfAnyTamperedByteThrowsInvalidDecryptionException(int offset)
         {
             var encryption = new JempAesEncryption(Password);
-            var encrypted = encryption.Encrypt("tamper evident"u8.ToArray());
+            var encrypted = encryption.Encrypt([.. "tamper evident"u8]);
             encrypted[offset] ^= 0x01;
 
             var act = () => encryption.Decrypt(encrypted);
@@ -321,7 +321,7 @@ namespace Jube.Test.Cryptography
         [Fact]
         public void ATamperedPackageWrittenByMasterIsRefused()
         {
-            var package = MasterRandomVectorPackage(Password, MasterSalt, "tamper evident"u8.ToArray());
+            var package = MasterRandomVectorPackage(Password, MasterSalt, [.. "tamper evident"u8]);
             package[^1] ^= 0x01;
 
             var act = () => new JempAesEncryption(Password, MasterSalt).Decrypt(package);

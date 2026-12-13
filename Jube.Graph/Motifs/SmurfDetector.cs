@@ -74,10 +74,12 @@ namespace Jube.Graph.Motifs
                 }
 
                 var evidence = gathered.Concat(scattered).ToArray();
-                var members = new List<PatternMember>();
-                members.AddRange(sources.Select(s => new PatternMember(s, "Source")));
-                members.Add(new PatternMember(middle, "Middle"));
-                members.AddRange(targets.Select(t => new PatternMember(t, "Target")));
+                List<PatternMember> members =
+                [
+                    .. sources.Select(s => new PatternMember(s, "Source")),
+                    new(middle, "Middle"),
+                    .. targets.Select(t => new PatternMember(t, "Target"))
+                ];
 
                 result.Add(new PatternInstance(PatternKind.SmurfTypeOne, middle, members, TimeWindow.Of(evidence),
                     accounts, Parameters(p, accounts), PatternInstance.ArchiveIdsOf(evidence)));
@@ -131,9 +133,12 @@ namespace Jube.Graph.Motifs
                     }
 
                     var evidence = legs.Select(l => l.First).Concat(legs.Select(l => l.Second)).ToArray();
-                    var members = new List<PatternMember> { new(source, "Source") };
-                    members.AddRange(middles.Select(m => new PatternMember(m, "Middle")));
-                    members.Add(new PatternMember(target, "Target"));
+                    List<PatternMember> members =
+                    [
+                        new(source, "Source"),
+                        .. middles.Select(m => new PatternMember(m, "Middle")),
+                        new(target, "Target")
+                    ];
 
                     result.Add(new PatternInstance(PatternKind.SmurfTypeTwo, source, members, TimeWindow.Of(evidence),
                         accounts, Parameters(p, accounts), PatternInstance.ArchiveIdsOf(evidence)));
@@ -146,7 +151,7 @@ namespace Jube.Graph.Motifs
 
         private static SortedDictionary<string, double> Parameters(SmurfParameters p, int accounts)
         {
-            return new SortedDictionary<string, double>
+            return new SortedDictionary<string, double>(StringComparer.Ordinal)
             {
                 ["MinimumAccounts"] = p.MinimumAccounts,
                 ["MaximumAccounts"] = p.MaximumAccounts,

@@ -96,7 +96,8 @@ namespace Jube.Test.Service.Query.CaseHold
                 .DeleteAsync();
 
             await dbContext.EntityAnalysisModelReleaseHookVersion
-                .Where(w => w.EntityAnalysisModelReleaseHookId != null && hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
+                .Where(w => w.EntityAnalysisModelReleaseHookId != null &&
+                            hookIds.Contains(w.EntityAnalysisModelReleaseHookId.Value))
                 .DeleteAsync();
             await dbContext.EntityAnalysisModelReleaseHook.Where(w => hookIds.Contains(w.Id)).DeleteAsync();
 
@@ -239,7 +240,7 @@ namespace Jube.Test.Service.Query.CaseHold
                 Guid = Guid.NewGuid(), EntityAnalysisModelId = modelId, Name = name, Active = (byte)(active ? 1 : 0),
                 Locked = 0, SourceField = sourceField, SourceValue = sourceValue, ReleaseUrl = releaseUrl,
                 RefuseUrl = refuseUrl, HttpEndpointTypeId = method,
-                HeaderName = secretVariable == null ? null : "X-Hook-Key", CredentialVariable = secretVariable,
+                HeaderName = "X-Hook-Key", CredentialVariable = secretVariable,
                 Body = body,
                 Deleted = 0, Version = 1, CreatedUser = "test", CreatedDate = DateTime.UtcNow
             });
@@ -482,6 +483,8 @@ namespace Jube.Test.Service.Query.CaseHold
 
             results.Count(r => r).Should().Be(1);
             receiver.Calls().Should().ContainSingle();
+
+            return;
 
             async Task<bool> TryAsync()
             {
@@ -818,7 +821,8 @@ namespace Jube.Test.Service.Query.CaseHold
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.ListAsync(int.MaxValue, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.ListAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

@@ -18,32 +18,8 @@ using Microsoft.CodeAnalysis;
 
 namespace Jube.Rag.Code
 {
-    internal static class DocCommentFormatter
+    internal static partial class DocCommentFormatter
     {
-        private static readonly Regex tripleSlash = new(@"^\s*///\s?", RegexOptions.Multiline | RegexOptions.Compiled);
-
-        private static readonly Regex starPrefix = new(@"^[ \t]*\*[ \t]?",
-            RegexOptions.Multiline | RegexOptions.Compiled);
-
-        private static readonly Regex paramTag = new("<param name=\"(?<name>[^\"]*)\"\\s*/?>(?<body>.*?)</param>",
-            RegexOptions.Singleline | RegexOptions.Compiled);
-
-        private static readonly Regex typeParamTag =
-            new("<typeparam name=\"(?<name>[^\"]*)\"\\s*/?>(?<body>.*?)</typeparam>",
-                RegexOptions.Singleline | RegexOptions.Compiled);
-
-        private static readonly Regex simpleTag = new(@"<(summary|remarks|returns|value|example)>(?<body>.*?)</\1>",
-            RegexOptions.Singleline | RegexOptions.Compiled);
-
-        private static readonly Regex exceptionTag =
-            new("<exception cref=\"(?<cref>[^\"]*)\"\\s*/?>(?<body>.*?)</exception>",
-                RegexOptions.Singleline | RegexOptions.Compiled);
-
-        private static readonly Regex
-            seeCref = new("<see(also)? cref=\"(?<cref>[^\"]*)\"\\s*/>", RegexOptions.Compiled);
-
-        private static readonly Regex anyTag = new("<[^>]+>", RegexOptions.Compiled);
-
         public static string? Extract(SyntaxTriviaList leadingTrivia)
         {
             var docTrivia = leadingTrivia.FirstOrDefault(t =>
@@ -69,11 +45,11 @@ namespace Jube.Rag.Code
                     raw = raw[..^2];
                 }
 
-                raw = starPrefix.Replace(raw, string.Empty).Trim();
+                raw = StarPrefix().Replace(raw, string.Empty).Trim();
             }
             else
             {
-                raw = tripleSlash.Replace(docTrivia.ToFullString(), string.Empty).Trim();
+                raw = TripleSlash().Replace(docTrivia.ToFullString(), string.Empty).Trim();
             }
 
             if (raw.Length == 0)
@@ -85,26 +61,26 @@ namespace Jube.Rag.Code
 
             var sb = new StringBuilder();
 
-            var summary = simpleTag.Matches(raw).Where(m => m.Groups[1].Value == "summary");
+            var summary = SimpleTag().Matches(raw).Where(m => m.Groups[1].Value == "summary");
             AppendSection(sb, "Summary", summary);
 
-            var remarks = simpleTag.Matches(raw).Where(m => m.Groups[1].Value == "remarks");
+            var remarks = SimpleTag().Matches(raw).Where(m => m.Groups[1].Value == "remarks");
             AppendSection(sb, "Remarks", remarks);
 
-            foreach (Match m in typeParamTag.Matches(raw))
+            foreach (Match m in TypeParamTag().Matches(raw))
             {
                 sb.AppendLine($"Type Param {m.Groups["name"].Value}: {Clean(m.Groups["body"].Value)}");
             }
 
-            foreach (Match m in paramTag.Matches(raw))
+            foreach (Match m in ParamTag().Matches(raw))
             {
                 sb.AppendLine($"Param {m.Groups["name"].Value}: {Clean(m.Groups["body"].Value)}");
             }
 
-            var returns = simpleTag.Matches(raw).Where(m => m.Groups[1].Value == "returns");
+            var returns = SimpleTag().Matches(raw).Where(m => m.Groups[1].Value == "returns");
             AppendSection(sb, "Returns", returns);
 
-            foreach (Match m in exceptionTag.Matches(raw))
+            foreach (Match m in ExceptionTag().Matches(raw))
             {
                 sb.AppendLine($"Throws {m.Groups["cref"].Value}: {Clean(m.Groups["body"].Value)}");
             }
@@ -133,11 +109,35 @@ namespace Jube.Rag.Code
 
         private static string Clean(string text)
         {
-            text = seeCref.Replace(text, m => m.Groups["cref"].Value);
-            text = anyTag.Replace(text, string.Empty);
+            text = SeeCref().Replace(text, m => m.Groups["cref"].Value);
+            text = AnyTag().Replace(text, string.Empty);
             text = System.Net.WebUtility.HtmlDecode(text);
             var lines = text.Split('\n').Select(l => l.Trim());
             return string.Join(" ", lines.Where(l => l.Length > 0)).Trim();
         }
+
+        [GeneratedRegex(@"^\s*///\s?", RegexOptions.Multiline)]
+        private static partial Regex TripleSlash();
+
+        [GeneratedRegex(@"^[ \t]*\*[ \t]?", RegexOptions.Multiline)]
+        private static partial Regex StarPrefix();
+
+        [GeneratedRegex("<param name=\"(?<name>[^\"]*)\"\\s*/?>(?<body>.*?)</param>", RegexOptions.Singleline)]
+        private static partial Regex ParamTag();
+
+        [GeneratedRegex("<typeparam name=\"(?<name>[^\"]*)\"\\s*/?>(?<body>.*?)</typeparam>", RegexOptions.Singleline)]
+        private static partial Regex TypeParamTag();
+
+        [GeneratedRegex(@"<(summary|remarks|returns|value|example)>(?<body>.*?)</\1>", RegexOptions.Singleline)]
+        private static partial Regex SimpleTag();
+
+        [GeneratedRegex("<exception cref=\"(?<cref>[^\"]*)\"\\s*/?>(?<body>.*?)</exception>", RegexOptions.Singleline)]
+        private static partial Regex ExceptionTag();
+
+        [GeneratedRegex("<see(also)? cref=\"(?<cref>[^\"]*)\"\\s*/>")]
+        private static partial Regex SeeCref();
+
+        [GeneratedRegex("<[^>]+>")]
+        private static partial Regex AnyTag();
     }
 }

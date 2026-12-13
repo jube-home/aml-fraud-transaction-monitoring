@@ -15,6 +15,7 @@ namespace Jube.Data.Repository
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
@@ -46,22 +47,24 @@ namespace Jube.Data.Repository
         private IQueryable<CaseChecklistItem> Visible()
         {
             return from i in dbContext.CaseChecklistItem
-                   join c in dbContext.Case on i.CaseId equals c.Id
-                   join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                   where (w.Deleted == 0 || w.Deleted == null) && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                   select i;
+                join c in dbContext.Case on i.CaseId equals c.Id
+                join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                where (w.Deleted == 0 || w.Deleted == null) &&
+                      w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                select i;
         }
 
         private Task<bool> CaseInTenantAsync(int caseId, CancellationToken token)
         {
             return (from c in dbContext.Case
-                    join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
-                    where c.Id == caseId && (w.Deleted == 0 || w.Deleted == null)
-                          && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
-                    select c.Id).AnyAsync(token);
+                join w in dbContext.CaseWorkflow on c.CaseWorkflowGuid equals w.Guid
+                where c.Id == caseId && (w.Deleted == 0 || w.Deleted == null)
+                                     && w.EntityAnalysisModel.TenantRegistryId == tenantRegistryId
+                select c.Id).AnyAsync(token);
         }
 
-        public Task<List<CaseChecklistItem>> GetByCaseIdOrderByPriorityAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseChecklistItem>> GetByCaseIdOrderByPriorityAsync(int caseId,
+            CancellationToken token = default)
         {
             return Visible().Where(w => w.CaseId == caseId).OrderBy(o => o.Priority).ThenBy(o => o.ItemName)
                 .ThenBy(o => o.Id).ToListAsync(token);
@@ -93,24 +96,26 @@ namespace Jube.Data.Repository
                 .Set(s => s.SlaBreachedDate, now)
                 .UpdateAsync(token).ConfigureAwait(false);
 
-            if (updated == 1 && ProcessEventEmitter.Enabled)
+            if (updated != 1 || !ProcessEventEmitter.Enabled)
             {
-                var item = await dbContext.CaseChecklistItem.Where(w => w.Id == id)
-                    .Select(s => new { s.ItemName, s.ChecklistName, s.DueDate }).FirstOrDefaultAsync(token)
-                    .ConfigureAwait(false);
-
-                await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, caseId,
-                    Jube.Process.Abstractions.Models.ProcessEventKind.CaseChecklistBreached,
-                    new Dictionary<string, object>
-                    {
-                        ["itemId"] = id,
-                        ["itemName"] = item?.ItemName ?? string.Empty,
-                        ["checklistName"] = item?.ChecklistName ?? string.Empty,
-                        ["dueDate"] = item?.DueDate?.ToString("O") ?? string.Empty
-                    }, "system", token).ConfigureAwait(false);
+                return updated == 1;
             }
 
-            return updated == 1;
+            var item = await dbContext.CaseChecklistItem.Where(w => w.Id == id)
+                .Select(s => new { s.ItemName, s.ChecklistName, s.DueDate }).FirstOrDefaultAsync(token)
+                .ConfigureAwait(false);
+
+            await ProcessEventEmitter.EmitCaseActivityAsync(dbContext, caseId,
+                Process.Abstractions.Models.ProcessEventKind.CaseChecklistBreached,
+                new Dictionary<string, object>
+                {
+                    ["itemId"] = id,
+                    ["itemName"] = item?.ItemName ?? string.Empty,
+                    ["checklistName"] = item?.ChecklistName ?? string.Empty,
+                    ["dueDate"] = item?.DueDate?.ToString("O", CultureInfo.InvariantCulture) ?? string.Empty
+                }, "system", token).ConfigureAwait(false);
+
+            return true;
         }
 
         public async Task<CaseChecklistItem> InsertAsync(CaseChecklistItem model, CancellationToken token = default)

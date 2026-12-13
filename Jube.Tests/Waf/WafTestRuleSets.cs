@@ -22,7 +22,7 @@ namespace Jube.Test.Waf
         internal static readonly (string Name, string Category, string Pattern)[] seededSignatures =
         [
             ("OWASP-SQLI-UNION", "A1-Injection", @"(?i)union[\s/*]+select"),
-            ("OWASP-SQLI-TAUTOLOGY", "A1-Injection", @"(?i)(\bor\b|\band\b)[\s(]+[\w""']+\s*(=|<>|like)\s*[\w""']+"),
+            ("OWASP-SQLI-TAUTOLOGY", "A1-Injection", """(?i)(\bor\b|\band\b)[\s(]+[\w"']+\s*(=|<>|like)\s*[\w"']+"""),
             ("OWASP-SQLI-STACKED", "A1-Injection",
                 @"(?i);\s*(drop|truncate|delete|update|insert|alter|create|grant)\s"),
             ("OWASP-SQLI-TIMING", "A1-Injection", @"(?i)\b(sleep|pg_sleep|benchmark|waitfor\s+delay)\s*\("),

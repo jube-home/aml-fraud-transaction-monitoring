@@ -26,27 +26,25 @@ namespace Jube.Service.Process.Tools
     {
         private static readonly Lazy<ProcessToolRegistry> defaultLazy = new(() => new ProcessToolRegistry());
 
-        private readonly IReadOnlyDictionary<string, ProcessToolEntry> entries;
+        private readonly Dictionary<string, ProcessToolEntry> entries;
 
         private ProcessToolRegistry()
         {
             Classifications = Classify();
 
-            var built = new List<ProcessToolEntry>();
-
-            foreach (var classified in Classifications.Where(c => c.Classification != ProcessToolClassification.Refused))
-            {
-                built.Add(Build(classified));
-            }
+            var built = Classifications.Where(c => c.Classification != ProcessToolClassification.Refused)
+                .Select(Build).ToList();
 
             built.AddRange(ProcessNativeTools.All);
 
             entries = built.ToDictionary(e => e.Name, StringComparer.Ordinal);
 
-            Entries = built
-                .OrderBy(e => ProcessToolGroups.Order.ToList().IndexOf(e.Group))
-                .ThenBy(e => e.Title, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            Entries =
+            [
+                .. built
+                    .OrderBy(e => ProcessToolGroups.Order.ToList().IndexOf(e.Group))
+                    .ThenBy(e => e.Title, StringComparer.OrdinalIgnoreCase)
+            ];
         }
 
         public static ProcessToolRegistry Default => defaultLazy.Value;
@@ -100,7 +98,8 @@ namespace Jube.Service.Process.Tools
             var classified = Catalogue.All.Select(Classify).ToList();
             var known = classified.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
 
-            classified.AddRange(ServiceOperationIndex.All.Keys.Where(name => !known.Contains(name)).Order(StringComparer.Ordinal)
+            classified.AddRange(ServiceOperationIndex.All.Keys.Where(name => !known.Contains(name))
+                .Order(StringComparer.Ordinal)
                 .Select(name => new ProcessToolClassificationEntry(name, ProcessToolClassification.Refused,
                     ProcessToolAllowList.ConversationOnlyReason)));
 

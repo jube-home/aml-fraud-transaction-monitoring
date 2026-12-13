@@ -44,8 +44,8 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
     [Collection("Database")]
     public sealed class CaseByCaseKeyValueServiceTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private readonly List<int> createdCaseIds = [];
@@ -89,7 +89,7 @@ namespace Jube.Test.Service.Query.CaseByCaseKeyValue
                 serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
-        private Task<Guid> RoleGuidOfAsync(DbContext dbContext, string userName) =>
+        private static Task<Guid> RoleGuidOfAsync(DbContext dbContext, string userName) =>
             dbContext.UserRegistry.Where(u => u.Name == userName).Select(u => u.RoleRegistryGuid).FirstAsync();
 
         private async Task<Fixture> CreateCaseAsync(DbContext dbContext, string ownerUser,

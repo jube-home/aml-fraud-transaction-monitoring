@@ -16,18 +16,22 @@ using Jube.AskJooby.Routing.Models;
 
 namespace Jube.AskJooby.Routing.Rules
 {
-    public static class ProcessRoutingRules
+    public static partial class ProcessRoutingRules
     {
-        private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.Compiled;
-
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
-            new("process-observer", new Regex(
-                @"\bprocess engine\b|\bexternal task backlog\b|\b(stuck|stalled)\s+process|\bprocess(es)?\s+(is|are|was|got)?\s*(stuck|stalled)\b|\bdead letters?\b|\bprocess outbox\b",
-                Options)),
-            new("process-operations", new Regex(
-                @"\bprocess(es)?\s+(catalogue|definitions?|versions?|hooks?|bindings?|instances?|tasks?)\b|\bwhich processes\b|\b(bpmn|dmn)\b|\bhealth review\b|\bmy next steps?\b|\bnext step across\b|\b(create|build|design|author)\s+(a|an|the)\s+process\b|\b(decision requests?|pending close|pending decision|not taken effect|taken effect)\b",
-                Options))
+            new("process-observer", ProcessObserver()),
+            new("process-operations", ProcessOperations())
         ];
+
+        [GeneratedRegex(
+            @"\bprocess engine\b|\bexternal task backlog\b|\b(stuck|stalled)\s+process|\bprocess(es)?\s+(is|are|was|got)?\s*(stuck|stalled)\b|\bdead letters?\b|\bprocess outbox\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex ProcessObserver();
+
+        [GeneratedRegex(
+            @"\bprocess(es)?\s+(catalogue|definitions?|versions?|hooks?|bindings?|instances?|tasks?)\b|\bwhich processes\b|\b(bpmn|dmn)\b|\bhealth review\b|\bmy next steps?\b|\bnext step across\b|\b(create|build|design|author)\s+(a|an|the)\s+process\b|\b(decision requests?|pending close|pending decision|not taken effect|taken effect)\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex ProcessOperations();
     }
 }

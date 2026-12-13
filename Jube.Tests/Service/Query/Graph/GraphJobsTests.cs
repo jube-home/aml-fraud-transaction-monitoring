@@ -14,6 +14,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -190,7 +191,8 @@ namespace Jube.Test.Service.Query.Graph
 
                 failure.Should().NotBeNull();
                 log.Entries.Should().Contain(e => e.Level == "ERROR"
-                                                  && e.Message.Contains($"{cycle} of tenant {seed.TenantRegistryId} failed"));
+                                                  && e.Message.Contains(
+                                                      $"{cycle} of tenant {seed.TenantRegistryId} failed"));
                 log.Entries.Should().Contain(e => e.Level == "ERROR"
                                                   && e.Message.Contains($"{cycle} of tenant {otherTenant} failed"),
                     "a tenant that fails must not stop the tenants after it");
@@ -254,7 +256,8 @@ namespace Jube.Test.Service.Query.Graph
                 var inDefault = await dbContext.QueryToListAsync<long>(
                     "select count(*) from \"GraphEdgeEventDefault\" where \"EntityAnalysisModelInstanceEntryGuid\" = '"
                     + old + "'");
-                inDefault.Single().Should().BeGreaterThan(0, "a twelve year old date is before every monthly partition");
+                inDefault.Single().Should()
+                    .BeGreaterThan(0, "a twelve year old date is before every monthly partition");
 
                 await new GraphRetentionJob(connectionString, null, TestLog.NoOp, 365).RunOnceAsync();
 
@@ -285,7 +288,7 @@ namespace Jube.Test.Service.Query.Graph
             again.Created.Should().BeFalse();
 
             await using var dbContext = fx.GetDbContext();
-            (await GraphBuildJob.IndexIsValidAsync(dbContext, default)).Should().BeTrue();
+            (await GraphBuildJob.IndexIsValidAsync(dbContext, CancellationToken.None)).Should().BeTrue();
         }
 
         [Fact]

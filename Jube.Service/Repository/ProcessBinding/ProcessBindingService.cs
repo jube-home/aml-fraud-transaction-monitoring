@@ -40,12 +40,11 @@ using BindingRow = Jube.Data.Poco.ProcessBinding;
 
 namespace Jube.Service.Repository.ProcessBinding
 {
-    public sealed class ProcessBindingService
+    public sealed partial class ProcessBindingService
     {
         public const int AdministerPermission = 85;
 
         private static readonly int[] administerPermissions = [AdministerPermission];
-        private static readonly Regex variableName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
 
         private readonly ILog auditLog;
         private readonly DbContext dbContext;
@@ -114,13 +113,15 @@ namespace Jube.Service.Repository.ProcessBinding
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new ProcessBindingService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log, auditLog,
+            return new ProcessBindingService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+                log, auditLog,
                 serviceChangeBus, strings);
         }
 
-        [Description("Lists the processes attached to case workflow forms, macros, statuses, workflows and actions, and the processes that take a model's approvals: which entity, which " +
-                     "process, whether it is enabled and how its variables are mapped. A workflow binding makes a process decide closing its cases. A binding is set up on the " +
-                     "entity itself and is elective. Read-only.")]
+        [Description(
+            "Lists the processes attached to case workflow forms, macros, statuses, workflows and actions, and the processes that take a model's approvals: which entity, which " +
+            "process, whether it is enabled and how its variables are mapped. A workflow binding makes a process decide closing its cases. A binding is set up on the " +
+            "entity itself and is elective. Read-only.")]
         [ServiceOperation("ProcessBindingList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessBindingDto>> ListAsync(CancellationToken token = default)
         {
@@ -142,13 +143,18 @@ namespace Jube.Service.Repository.ProcessBinding
             });
         }
 
-        [Description("Returns the process attached to one case workflow form, macro, status, workflow or action, or nothing when none is. " +
-                     "Read-only.")]
+        [Description(
+            "Returns the process attached to one case workflow form, macro, status, workflow or action, or nothing when none is. " +
+            "Read-only.")]
         [ServiceOperation("ProcessBindingGet", OperationKind.Read, Idempotent = true)]
         public Task<ProcessBindingDto?> GetAsync(
-            [Description("1 form, 2 macro, 3 status, 4 case workflow, 5 action, 6 model.")] int entityKind,
-            [Description("The guid of the form, macro, status, case workflow or action.")] Guid entityGuid,
-            [Description("0 for the process started by the entity; otherwise the decision a process takes: 1 close, 2 status move, 3 reopen, 4 hold release, 5 hold refusal, 6 form, 7 macro, 8 note, 9 approval of a model's changes.")] int decision,
+            [Description("1 form, 2 macro, 3 status, 4 case workflow, 5 action, 6 model.")]
+            int entityKind,
+            [Description("The guid of the form, macro, status, case workflow or action.")]
+            Guid entityGuid,
+            [Description(
+                "0 for the process started by the entity; otherwise the decision a process takes: 1 close, 2 status move, 3 reopen, 4 hold release, 5 hold refusal, 6 form, 7 macro, 8 note, 9 approval of a model's changes.")]
+            int decision,
             CancellationToken token = default)
         {
             return RunAsync("Get", administerPermissions, async op =>
@@ -376,7 +382,8 @@ namespace Jube.Service.Repository.ProcessBinding
                 if (request.EntityKind == 0)
                 {
                     request.EntityKind = await KindOfAsync(request.EntityGuid, token).ConfigureAwait(false)
-                                         ?? throw Invalid("EntityGuid", ProcessBindingResources.EntityNotFound, "EntityNotFound");
+                                         ?? throw Invalid("EntityGuid", ProcessBindingResources.EntityNotFound,
+                                             "EntityNotFound");
                 }
 
                 RequireKind(request.EntityKind);
@@ -410,22 +417,26 @@ namespace Jube.Service.Repository.ProcessBinding
                 {
                     if (request.CompletionPolicyId != 0)
                     {
-                        throw Invalid("CompletionPolicyId", ProcessBindingResources.CompletionPolicyDeciding, "CompletionPolicyDeciding");
+                        throw Invalid("CompletionPolicyId", ProcessBindingResources.CompletionPolicyDeciding,
+                            "CompletionPolicyDeciding");
                     }
 
                     if (request.RequiredApprovers is < 1 or > 10)
                     {
-                        throw Invalid("RequiredApprovers", ProcessBindingResources.RequiredApproversRange, "RequiredApproversRange");
+                        throw Invalid("RequiredApprovers", ProcessBindingResources.RequiredApproversRange,
+                            "RequiredApproversRange");
                     }
 
                     if (request is { DecisionKindId: 9, ExpireAfterValue: not null })
                     {
-                        throw Invalid("ExpireAfterValue", ProcessBindingResources.ApprovalDoesNotExpire, "ApprovalDoesNotExpire");
+                        throw Invalid("ExpireAfterValue", ProcessBindingResources.ApprovalDoesNotExpire,
+                            "ApprovalDoesNotExpire");
                     }
 
                     if (request.DecisionKindId != 9 && !request.AllowOutside)
                     {
-                        throw Invalid("AllowOutside", ProcessBindingResources.RefuseButtonsModelOnly, "RefuseButtonsModelOnly");
+                        throw Invalid("AllowOutside", ProcessBindingResources.RefuseButtonsModelOnly,
+                            "RefuseButtonsModelOnly");
                     }
 
                     RequireExpiry(request);
@@ -434,18 +445,21 @@ namespace Jube.Service.Repository.ProcessBinding
                 {
                     if (request.RequiredApprovers != 1)
                     {
-                        throw Invalid("RequiredApprovers", ProcessBindingResources.RequiredApproversDecidingOnly, "RequiredApproversDecidingOnly");
+                        throw Invalid("RequiredApprovers", ProcessBindingResources.RequiredApproversDecidingOnly,
+                            "RequiredApproversDecidingOnly");
                     }
 
                     if (request.ExpireAfterValue is not null)
                     {
-                        throw Invalid("ExpireAfterValue", ProcessBindingResources.ExpireDecidingOnly, "ExpireDecidingOnly");
+                        throw Invalid("ExpireAfterValue", ProcessBindingResources.ExpireDecidingOnly,
+                            "ExpireDecidingOnly");
                     }
 
                     if (request.CompletionPolicyId is not (0 or 1 or 2)
                         || (request.CompletionPolicyId == 2 && kind != ProcessBindingEntityKind.Status))
                     {
-                        throw Invalid("CompletionPolicyId", ProcessBindingResources.CompletionPolicyInvalid, "CompletionPolicyInvalid");
+                        throw Invalid("CompletionPolicyId", ProcessBindingResources.CompletionPolicyInvalid,
+                            "CompletionPolicyInvalid");
                     }
                 }
 
@@ -457,7 +471,8 @@ namespace Jube.Service.Repository.ProcessBinding
                 }
 
                 var name = await EntityNameAsync(kind, request.EntityGuid, token).ConfigureAwait(false)
-                           ?? throw Invalid("EntityGuid", ProcessBindingResources.EntityOfKindNotFound, "EntityNotFound", ProcessBindingCatalogue.Name(kind).ToLowerInvariant());
+                           ?? throw Invalid("EntityGuid", ProcessBindingResources.EntityOfKindNotFound,
+                               "EntityNotFound", ProcessBindingCatalogue.Name(kind).ToLowerInvariant());
 
                 var eventKind = ProcessBindingCatalogue.EventKind(kind);
                 var exposed = deciding ? [] : ProcessEventCatalogue.Variables(eventKind);
@@ -469,24 +484,29 @@ namespace Jube.Service.Repository.ProcessBinding
 
                 foreach (var (target, source) in mapping)
                 {
-                    if (!variableName.IsMatch(target) || target.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
+                    if (!VariableName().IsMatch(target) ||
+                        target.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
                     {
-                        throw Invalid("VariableMapping", ProcessBindingResources.VariableNameNotAllowed, "VariableNameNotAllowed", target);
+                        throw Invalid("VariableMapping", ProcessBindingResources.VariableNameNotAllowed,
+                            "VariableNameNotAllowed", target);
                     }
 
                     if (!exposed.Contains(source, StringComparer.Ordinal))
                     {
-                        throw Invalid("VariableMapping", ProcessBindingResources.VariableSourceNotExposed, "VariableSourceNotExposed", source, string.Join(", ", exposed));
+                        throw Invalid("VariableMapping", ProcessBindingResources.VariableSourceNotExposed,
+                            "VariableSourceNotExposed", source, string.Join(", ", exposed));
                     }
                 }
 
                 var definition = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, key, token).ConfigureAwait(false)
-                                 ?? throw Invalid("DefinitionKey", ProcessBindingResources.DefinitionKeyNotFound, "DefinitionKeyNotFound", key);
+                                     .GetByKeyAsync((byte)ProcessDefinitionKind.Bpmn, key, token).ConfigureAwait(false)
+                                 ?? throw Invalid("DefinitionKey", ProcessBindingResources.DefinitionKeyNotFound,
+                                     "DefinitionKeyNotFound", key);
 
                 if (definition.ProcessTypeId is { } type && !ProcessTypeRules.IsOffered(type, PlaceOf(kind)))
                 {
-                    throw Invalid("DefinitionKey", ProcessBindingResources.ProcessTypeMismatch, "ProcessTypeMismatch", definition.DefinitionKey);
+                    throw Invalid("DefinitionKey", ProcessBindingResources.ProcessTypeMismatch, "ProcessTypeMismatch",
+                        definition.DefinitionKey);
                 }
 
                 var approved = await new ProcessDefinitionVersionRepository(dbContext, userName)
@@ -494,7 +514,8 @@ namespace Jube.Service.Repository.ProcessBinding
 
                 if (approved is null)
                 {
-                    throw new ConflictException(string.Format(strings[ProcessBindingResources.DefinitionNotApproved], definition.DefinitionKey));
+                    throw new ConflictException(string.Format(strings[ProcessBindingResources.DefinitionNotApproved],
+                        definition.DefinitionKey));
                 }
 
                 if (deciding)
@@ -509,7 +530,8 @@ namespace Jube.Service.Repository.ProcessBinding
 
                     if (!topics.Contains(closing, StringComparer.Ordinal))
                     {
-                        throw Invalid("DefinitionKey", ProcessBindingResources.ClosingStepMissing, "ClosingStepMissing", definition.DefinitionKey, closing);
+                        throw Invalid("DefinitionKey", ProcessBindingResources.ClosingStepMissing, "ClosingStepMissing",
+                            definition.DefinitionKey, closing);
                     }
                 }
 
@@ -701,13 +723,15 @@ namespace Jube.Service.Repository.ProcessBinding
         {
             if (!ProcessBindingCatalogue.Allows((ProcessBindingEntityKind)entityKind, decision))
             {
-                throw Invalid("DecisionKindId", ProcessBindingResources.DecisionNotAvailable, "DecisionNotAvailable", decision);
+                throw Invalid("DecisionKindId", ProcessBindingResources.DecisionNotAvailable, "DecisionNotAvailable",
+                    decision);
             }
         }
 
         private Task<Dictionary<string, string>> NamesAsync(IReadOnlyCollection<string> keys, CancellationToken token)
         {
-            return new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName).GetNamesByDefinitionKeysAsync(keys, token);
+            return new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
+                .GetNamesByDefinitionKeysAsync(keys, token);
         }
 
         private static string DecisionName(int decision)
@@ -716,7 +740,8 @@ namespace Jube.Service.Repository.ProcessBinding
 
             return member is null
                 ? decision.ToString(CultureInfo.InvariantCulture)
-                : typeof(ProcessBindingDecisionKind).GetField(member)!.GetCustomAttribute<DescriptionAttribute>()!.Description;
+                : typeof(ProcessBindingDecisionKind).GetField(member)!.GetCustomAttribute<DescriptionAttribute>()!
+                    .Description;
         }
 
         private static ProcessBindingDto ToDto(
@@ -822,5 +847,8 @@ namespace Jube.Service.Repository.ProcessBinding
                 }
             ]));
         }
+
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$")]
+        private static partial Regex VariableName();
     }
 }

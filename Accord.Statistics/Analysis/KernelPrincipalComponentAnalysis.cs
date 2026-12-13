@@ -140,10 +140,7 @@ namespace Accord.Statistics.Analysis
             PrincipalComponentMethod method = PrincipalComponentMethod.Center,
             bool centerInFeatureSpace = true, int numberOfOutputs = 0, bool whiten = false)
         {
-            if (kernel == null)
-            {
-                throw new ArgumentNullException("kernel");
-            }
+            ArgumentNullException.ThrowIfNull(kernel);
 
             Method = method;
             this.kernel = kernel;
@@ -169,10 +166,7 @@ namespace Accord.Statistics.Analysis
         public KernelPrincipalComponentAnalysis(double[,] data, IKernel kernel,
             AnalysisMethod method, bool centerInFeatureSpace)
         {
-            if (kernel == null)
-            {
-                throw new ArgumentNullException("kernel");
-            }
+            ArgumentNullException.ThrowIfNull(kernel);
 
             source = data;
             array = data.ToJagged();
@@ -198,10 +192,7 @@ namespace Accord.Statistics.Analysis
         public KernelPrincipalComponentAnalysis(double[][] data, IKernel kernel,
             AnalysisMethod method, bool centerInFeatureSpace)
         {
-            if (kernel == null)
-            {
-                throw new ArgumentNullException("kernel");
-            }
+            ArgumentNullException.ThrowIfNull(kernel);
 
             this.kernel = kernel;
             centerFeatureSpace = centerInFeatureSpace;
@@ -331,7 +322,7 @@ namespace Accord.Statistics.Analysis
             {
                 if (data.Columns() != NumberOfInputs)
                 {
-                    throw new DimensionMismatchException("data",
+                    throw new DimensionMismatchException(nameof(data),
                         "The input data should have the same number of columns as the original data.");
                 }
 
@@ -575,10 +566,7 @@ namespace Accord.Statistics.Analysis
         /// <param name="neighbors">The number of nearest neighbors to use while constructing the pre-image.</param>
         public double[][] Revert(double[][] data, int neighbors = 10)
         {
-            if (data == null)
-            {
-                throw new ArgumentNullException("data");
-            }
+            ArgumentNullException.ThrowIfNull(data);
 
             if (sourceCentered == null)
             {
@@ -587,14 +575,12 @@ namespace Accord.Statistics.Analysis
 
             if (neighbors < 2)
             {
-                throw new ArgumentOutOfRangeException("neighbors", "At least two neighbors are necessary.");
+                throw new ArgumentOutOfRangeException(nameof(neighbors), "At least two neighbors are necessary.");
             }
 
             // Verify if the current kernel supports
             // distance calculation in feature space.
-            var distance = kernel as IReverseDistance;
-
-            if (distance == null)
+            if (kernel is not IReverseDistance distance)
             {
                 throw new NotSupportedException(
                     "Current kernel does not support distance calculation in feature space.");

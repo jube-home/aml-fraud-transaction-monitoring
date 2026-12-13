@@ -62,7 +62,7 @@ namespace Accord.Collections
         public NodeDistance(TNode node, double distance)
         {
             this.node = node;
-            this.Distance = distance;
+            Distance = distance;
         }
 
         /// <summary>
@@ -180,7 +180,7 @@ namespace Accord.Collections
         /// </returns>
         public override string ToString()
         {
-            return string.Format("<{0}, {1}>", node, Distance);
+            return $"<{node}, {Distance}>";
         }
     }
 }

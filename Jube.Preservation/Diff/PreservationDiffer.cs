@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Reflection;
 using Jube.Preservation.Models;
 using Newtonsoft.Json;
@@ -82,6 +81,10 @@ namespace Jube.Preservation.Diff
             var names = new HashSet<string>(StringComparer.Ordinal);
             var visited = new HashSet<Type>();
 
+            Walk(typeof(Payload));
+
+            return names;
+
             void Walk(Type type)
             {
                 var element = type.IsGenericType && type.GetGenericArguments().Length == 1
@@ -112,19 +115,17 @@ namespace Jube.Preservation.Diff
                     Walk(property.PropertyType);
                 }
             }
-
-            Walk(typeof(Payload));
-
-            return names;
         }
 
         private DiffSection Section(string name)
         {
-            if (!sections.TryGetValue(name, out var found))
+            if (sections.TryGetValue(name, out var found))
             {
-                found = new DiffSection { Name = name };
-                sections[name] = found;
+                return found;
             }
+
+            found = new DiffSection { Name = name };
+            sections[name] = found;
 
             return found;
         }
@@ -218,7 +219,7 @@ namespace Jube.Preservation.Diff
 
             foreach (var item in rightItems.Where(o => !seen.Contains((string)o[key]!)))
             {
-                Whole(section, new List<string>(path) { $"{name}[{(string)item[key]!}]" }, item,
+                Whole(section, [.. path, $"{name}[{(string)item[key]!}]"], item,
                     DiffEntryKind.Added);
             }
         }
@@ -240,14 +241,14 @@ namespace Jube.Preservation.Diff
                 }
                 else
                 {
-                    Whole(section, new List<string>(path) { $"{name}[{Label(item)}]" }, item,
+                    Whole(section, [.. path, $"{name}[{Label(item)}]"], item,
                         DiffEntryKind.Removed);
                 }
             }
 
             foreach (var (item, _) in rightPool)
             {
-                Whole(section, new List<string>(path) { $"{name}[{Label(item)}]" }, item, DiffEntryKind.Added);
+                Whole(section, [.. path, $"{name}[{Label(item)}]"], item, DiffEntryKind.Added);
             }
         }
 
@@ -316,14 +317,8 @@ namespace Jube.Preservation.Diff
 
         private static int Count(JToken token)
         {
-            var total = token is JObject ? 1 : 0;
-
-            foreach (var child in token.Children())
-            {
-                total += Count(child is JProperty property ? property.Value : child);
-            }
-
-            return total;
+            return token.Children().Aggregate(token is JObject ? 1 : 0,
+                (total, child) => total + Count(child is JProperty property ? property.Value : child));
         }
 
         private static JToken? Present(JToken? token)
@@ -345,20 +340,9 @@ namespace Jube.Preservation.Diff
         {
             var all = left.Concat(right).ToList();
 
-            foreach (var candidate in keyCandidates)
-            {
-                if (all.Any(o => o[candidate] is not { Type: JTokenType.String }))
-                {
-                    continue;
-                }
-
-                if (Unique(left, candidate) && Unique(right, candidate))
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
+            return keyCandidates.FirstOrDefault(candidate =>
+                !all.Any(o => o[candidate] is not { Type: JTokenType.String }) && Unique(left, candidate) &&
+                Unique(right, candidate));
         }
 
         private static bool Unique(List<JObject> items, string key)
@@ -378,18 +362,15 @@ namespace Jube.Preservation.Diff
 
         private static string Canonical(JToken token)
         {
-            switch (token)
+            return token switch
             {
-                case JObject obj:
-                    return "{" + string.Join(",", obj.Properties()
-                        .Where(p => !Ignored(p.Name, p.Value))
-                        .OrderBy(p => p.Name, StringComparer.Ordinal)
-                        .Select(p => p.Name + ":" + Canonical(p.Value))) + "}";
-                case JArray array:
-                    return "[" + string.Join(",", array.Select(Canonical)) + "]";
-                default:
-                    return token.ToString(Formatting.None);
-            }
+                JObject obj => "{" + string.Join(",", obj.Properties()
+                    .Where(p => !Ignored(p.Name, p.Value))
+                    .OrderBy(p => p.Name, StringComparer.Ordinal)
+                    .Select(p => p.Name + ":" + Canonical(p.Value))) + "}",
+                JArray array => "[" + string.Join(",", array.Select(Canonical)) + "]",
+                _ => token.ToString(Formatting.None)
+            };
         }
 
         private static bool Ignored(string name, JToken? value)
@@ -410,7 +391,8 @@ namespace Jube.Preservation.Diff
                 return null;
             }
 
-            var text = token.Type == JTokenType.String ? token.Value<string>() ?? string.Empty
+            var text = token.Type == JTokenType.String
+                ? token.Value<string>() ?? string.Empty
                 : token.ToString(Formatting.None);
 
             return text.Length > MaximumValueLength

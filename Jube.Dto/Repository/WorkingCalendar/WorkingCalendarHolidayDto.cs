@@ -30,6 +30,6 @@ namespace Jube.Dto.Repository.WorkingCalendar
 
         [Description("What the holiday is called, up to 200 characters. For people only.")]
         [Key(1)]
-        public string Name { get; set; } = string.Empty;
+        public string? Name { get; set; } = string.Empty;
     }
 }

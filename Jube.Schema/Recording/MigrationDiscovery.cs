@@ -26,29 +26,16 @@ namespace Jube.Schema.Recording
 
         public static IReadOnlyList<MigrationDescriptor> Discover(IEnumerable<Type> types)
         {
-            var descriptors = new List<MigrationDescriptor>();
-
-            foreach (var type in types)
-            {
-                if (type.IsAbstract || !typeof(IMigration).IsAssignableFrom(type))
-                {
-                    continue;
-                }
-
-                var attribute = type.GetCustomAttribute<MigrationAttribute>(false);
-
-                if (attribute == null)
-                {
-                    continue;
-                }
-
-                descriptors.Add(new MigrationDescriptor(attribute.Version, type.Name, type,
-                    attribute.TransactionBehavior));
-            }
+            var descriptors = types
+                .Where(type => !type.IsAbstract && typeof(IMigration).IsAssignableFrom(type))
+                .Select(type => type.GetCustomAttribute<MigrationAttribute>(false) is { } attribute
+                    ? new MigrationDescriptor(attribute.Version, type.Name, type, attribute.TransactionBehavior)
+                    : null)
+                .OfType<MigrationDescriptor>();
 
             return
             [
-                ..descriptors
+                .. descriptors
                     .OrderBy(d => d.Version)
                     .ThenBy(d => d.Type.FullName, StringComparer.Ordinal)
             ];

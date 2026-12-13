@@ -16,6 +16,7 @@ namespace Jube.Dto.Forms
     using System;
     using Options;
 
+    // ReSharper disable once RedundantAttributeUsageProperty
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
     public sealed class RuleEditorAttribute(RuleParseType parseType) : Attribute
     {

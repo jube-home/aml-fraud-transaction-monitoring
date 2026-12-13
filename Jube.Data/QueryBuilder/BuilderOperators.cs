@@ -57,7 +57,7 @@ namespace Jube.Data.QueryBuilder
         }
     }
 
-    public static class BuilderOperators
+    public static partial class BuilderOperators
     {
         public const string Basic = "Basic";
         public const string Lists = "Lists";
@@ -153,7 +153,7 @@ namespace Jube.Data.QueryBuilder
                     or BuilderFieldType.Double,
                 BuilderProfile.Less or BuilderProfile.LessOrEqual or BuilderProfile.Greater
                     or BuilderProfile.GreaterOrEqual or BuilderProfile.Between => type is BuilderFieldType.Integer
-                    or BuilderFieldType.Double or BuilderFieldType.DateTime,
+                        or BuilderFieldType.Double or BuilderFieldType.DateTime,
                 BuilderProfile.Contains or BuilderProfile.BeginsWith or BuilderProfile.EndsWith =>
                     type == BuilderFieldType.String,
                 _ => false
@@ -178,15 +178,16 @@ namespace Jube.Data.QueryBuilder
 
         private static List<BuilderOperator> Build()
         {
-            List<BuilderOperator> operators = [.. BasicOperators()];
-
-            operators.Add(new BuilderOperator(BuilderProfile.Has, "has", Lists,
-                [new BuilderArgument("field", BuilderArgumentKind.Field)], ".contains(?)", [BuilderFieldType.List],
-                Evaluate()));
-
-            operators.AddRange(FieldComparisons());
-            operators.AddRange(PipelineOperators());
-            operators.AddRange(ExtensionOperators());
+            List<BuilderOperator> operators =
+            [
+                .. BasicOperators(),
+                new(BuilderProfile.Has, "has", Lists,
+                    [new BuilderArgument("field", BuilderArgumentKind.Field)], ".contains(?)", [BuilderFieldType.List],
+                    Evaluate()),
+                .. FieldComparisons(),
+                .. PipelineOperators(),
+                .. ExtensionOperators()
+            ];
 
             var duplicate = operators.GroupBy(o => o.Type).FirstOrDefault(g => g.Count() > 1);
 
@@ -251,7 +252,8 @@ namespace Jube.Data.QueryBuilder
                 numbersAndDates, Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) > 0));
 
             yield return new BuilderOperator(BuilderProfile.GreaterOrEqual, "greater or equal", Basic, [valueArgument],
-                " >= ?", numbersAndDates, Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) >= 0));
+                " >= ?", numbersAndDates,
+                Evaluate(numbersAndDates, (v, a) => !Unordered(v, a[0]) && Compare(v, a[0]) >= 0));
 
             yield return new BuilderOperator(BuilderProfile.Between, "between", Basic, range,
                 ".MatchInRange(?).ToBoolean()", numbersAndDates,
@@ -536,6 +538,10 @@ namespace Jube.Data.QueryBuilder
                     }
 
                     return Has("Contains", "StartsWith", "EndsWith", "Matches") ? TextContains : TextComparison;
+                case BuilderFieldType.Integer:
+                case BuilderFieldType.Double:
+                case BuilderFieldType.List:
+                case BuilderFieldType.Guid:
                 default:
                     if (Has("DistanceKm", "DistanceMiles", "Radius", "ImpliedSpeed"))
                     {
@@ -587,9 +593,12 @@ namespace Jube.Data.QueryBuilder
             return name == "Between" ? label + " (exclusive)" : label;
         }
 
+        [GeneratedRegex("[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+")]
+        private static partial Regex WordPattern();
+
         private static string Words(string name)
         {
-            var parts = Regex.Matches(name, "[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+").Select(m => m.Value);
+            var parts = WordPattern().Matches(name).Select(m => m.Value);
 
             return string.Join(" ",
                 parts.Select(p => words.TryGetValue(p, out var word) ? word : p.ToLowerInvariant()));
@@ -618,7 +627,7 @@ namespace Jube.Data.QueryBuilder
             return sb.ToString();
         }
 
-        private static IReadOnlyDictionary<BuilderFieldType, Func<object, IReadOnlyList<object>, bool>> Evaluate(
+        private static Dictionary<BuilderFieldType, Func<object, IReadOnlyList<object>, bool>> Evaluate(
             IEnumerable<BuilderFieldType> types = null, Func<object, IReadOnlyList<object>, bool> test = null)
         {
             return test == null

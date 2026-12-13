@@ -56,13 +56,16 @@ namespace Jube.Test.Service.DynamicSqlPerformanceCounter
             }
         }
 
-        private static Task<DynamicSqlPerformanceCounterService> BuildServiceAsync(DbContext dbContext, string? userName)
+        private static Task<DynamicSqlPerformanceCounterService> BuildServiceAsync(DbContext dbContext,
+            string? userName)
         {
-            return DynamicSqlPerformanceCounterService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers, new NullServiceChangeBus(),
+            return DynamicSqlPerformanceCounterService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(),
                 TestLog.NoOp);
         }
 
-        private async Task<int> CreateAsync(DbContext dbContext, string consumer, string instance, DateTime? createdDate = null,
+        private async Task<int> CreateAsync(DbContext dbContext, string consumer, string instance,
+            DateTime? createdDate = null,
             long first = 5)
         {
             var id = await dbContext.InsertWithInt32IdentityAsync(new Data.Poco.DynamicSqlPerformanceCounter
@@ -78,7 +81,8 @@ namespace Jube.Test.Service.DynamicSqlPerformanceCounter
             return id;
         }
 
-        private string Mine => $"{DatabaseFixture.Prefix}DynamicSqlPerformanceCounter" + Guid.NewGuid().ToString("N")[..6];
+        private static string Mine =>
+            $"{DatabaseFixture.Prefix}DynamicSqlPerformanceCounter" + Guid.NewGuid().ToString("N")[..6];
 
         [Fact]
         public async Task ListReturnsMostRecentFirstAndProjectsTheColumnsAsync()
@@ -173,7 +177,8 @@ namespace Jube.Test.Service.DynamicSqlPerformanceCounter
         {
             await using var dbContext = fx.GetDbContext();
 
-            await Assert.ThrowsAsync<NotAuthenticatedException>(() => BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
+            await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
+                BuildServiceAsync(dbContext, fx.Seed.UserNoTenant));
         }
 
         [Fact]

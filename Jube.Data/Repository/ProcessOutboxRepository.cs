@@ -41,8 +41,8 @@ namespace Jube.Data.Repository
             CancellationToken token = default)
         {
             var now = DateTime.UtcNow;
-            var pending = (short)ProcessOutboxStatus.Pending;
-            var processing = (short)ProcessOutboxStatus.Processing;
+            const short pending = (short)ProcessOutboxStatus.Pending;
+            const short processing = (short)ProcessOutboxStatus.Processing;
 
             var candidates = await dbContext.ProcessOutbox
                 .Where(w => (w.StatusId == pending && w.NextAttemptDate <= now)
@@ -62,7 +62,7 @@ namespace Jube.Data.Repository
 
                 var updated = await dbContext.ProcessOutbox
                     .Where(w => w.Id == id && w.StatusId == from
-                                && (w.StatusId == pending || w.LockedUntilDate < now))
+                                           && (w.StatusId == pending || w.LockedUntilDate < now))
                     .Set(s => s.StatusId, processing)
                     .Set(s => s.LockedUntilDate, lockedUntil)
                     .UpdateAsync(token);
@@ -85,8 +85,8 @@ namespace Jube.Data.Repository
         public Task<int> CompleteAsync(long id, DateTime? lockedUntil, int hooksMatched, int hooksFired,
             CancellationToken token = default)
         {
-            var done = (short)ProcessOutboxStatus.Done;
-            var processing = (short)ProcessOutboxStatus.Processing;
+            const short done = (short)ProcessOutboxStatus.Done;
+            const short processing = (short)ProcessOutboxStatus.Processing;
 
             return dbContext.ProcessOutbox
                 .Where(w => w.Id == id && w.StatusId == processing && w.LockedUntilDate == lockedUntil)
@@ -102,8 +102,8 @@ namespace Jube.Data.Repository
         public Task<int> RetryAsync(long id, DateTime? lockedUntil, int attempts, DateTime nextAttempt,
             string reasonCode, CancellationToken token = default)
         {
-            var pending = (short)ProcessOutboxStatus.Pending;
-            var processing = (short)ProcessOutboxStatus.Processing;
+            const short pending = (short)ProcessOutboxStatus.Pending;
+            const short processing = (short)ProcessOutboxStatus.Processing;
 
             return dbContext.ProcessOutbox
                 .Where(w => w.Id == id && w.StatusId == processing && w.LockedUntilDate == lockedUntil)
@@ -118,8 +118,8 @@ namespace Jube.Data.Repository
         public Task<int> KillAsync(long id, DateTime? lockedUntil, int attempts, string reasonCode,
             CancellationToken token = default)
         {
-            var dead = (short)ProcessOutboxStatus.Dead;
-            var processing = (short)ProcessOutboxStatus.Processing;
+            const short dead = (short)ProcessOutboxStatus.Dead;
+            const short processing = (short)ProcessOutboxStatus.Processing;
 
             return dbContext.ProcessOutbox
                 .Where(w => w.Id == id && w.StatusId == processing && w.LockedUntilDate == lockedUntil)
@@ -133,8 +133,8 @@ namespace Jube.Data.Repository
 
         public Task<int> RequeueDeadAsync(long id, CancellationToken token = default)
         {
-            var dead = (short)ProcessOutboxStatus.Dead;
-            var pending = (short)ProcessOutboxStatus.Pending;
+            const short dead = (short)ProcessOutboxStatus.Dead;
+            const short pending = (short)ProcessOutboxStatus.Pending;
 
             return dbContext.ProcessOutbox
                 .Where(w => w.Id == id && w.TenantRegistryId == tenantRegistryId && w.StatusId == dead)
@@ -155,7 +155,7 @@ namespace Jube.Data.Repository
 
         public Task<DateTime?> GetOldestPendingCreatedDateAsync(CancellationToken token = default)
         {
-            var pending = (short)ProcessOutboxStatus.Pending;
+            const short pending = (short)ProcessOutboxStatus.Pending;
 
             return dbContext.ProcessOutbox.Where(w => w.TenantRegistryId == tenantRegistryId && w.StatusId == pending)
                 .OrderBy(o => o.CreatedDate).Select(s => (DateTime?)s.CreatedDate).FirstOrDefaultAsync(token);

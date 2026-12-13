@@ -105,7 +105,7 @@ namespace Jube.Test.Service.Repository
             GraphRegistryMapper.ToDto(new Poco.GraphRegistry()).DefaultWindowValue.Should().Be(30);
             GraphRegistryEdgeMapper.ToPoco(new GraphRegistryEdgeDto { HalfLifeInterval = "m", HalfLifeValue = 3 })
                 .HalfLifeDays.Should().Be(90);
-            GraphRegistryEdgeMapper.ToDto(new Poco.GraphRegistryEdge { HalfLifeDays = 180 })!
+            GraphRegistryEdgeMapper.ToDto(new Poco.GraphRegistryEdge { HalfLifeDays = 180 })
                 .HalfLifeValue.Should().Be(180);
         }
     }

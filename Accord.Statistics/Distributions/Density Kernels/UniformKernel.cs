@@ -115,9 +115,9 @@ namespace Accord.Statistics.Distributions.DensityKernels
         public double Function(double[] x)
         {
             var norm = 0.0;
-            for (var i = 0; i < x.Length; i++)
+            foreach (var v in x)
             {
-                norm += x[i] * x[i];
+                norm += v * v;
             }
 
             if (norm <= 1)
@@ -144,12 +144,7 @@ namespace Accord.Statistics.Distributions.DensityKernels
             }
 #endif
 
-            if (x <= 1)
-            {
-                return 1;
-            }
-
-            return 0;
+            return x <= 1 ? 1 : 0;
         }
 
         /// <summary>

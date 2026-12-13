@@ -117,7 +117,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             (await StampAsync(firstContext)).Should().Be(await StampAsync(secondContext));
         }
 
-        private static async Task<string> StampAsync(Jube.Data.Context.DbContext dbContext)
+        private static async Task<string> StampAsync(Data.Context.DbContext dbContext)
         {
             return (await new GetRagBuildStampQuery(dbContext).ExecuteAsync()).Stamp;
         }

@@ -29,24 +29,19 @@ namespace Accord.MachineLearning.Bayes
     {
         public static void CheckArguments(double[][] x, int[] y, double[] weights, out int inputs, out int classes)
         {
-            if (x == null)
-            {
-                throw new ArgumentNullException("x");
-            }
+            ArgumentNullException.ThrowIfNull(x);
 
-            if (y == null)
-            {
-                throw new ArgumentNullException("y");
-            }
+            ArgumentNullException.ThrowIfNull(y);
 
             if (x.Length == 0)
             {
-                throw new ArgumentOutOfRangeException("x", "Training algorithm needs at least one training vector.");
+                throw new ArgumentOutOfRangeException(nameof(x),
+                    "Training algorithm needs at least one training vector.");
             }
 
             if (x.Length != y.Length)
             {
-                throw new DimensionMismatchException("y",
+                throw new DimensionMismatchException(nameof(y),
                     "The number of output labels should match the number of training samples.");
             }
 
@@ -54,7 +49,7 @@ namespace Accord.MachineLearning.Bayes
             {
                 if (weights.Length != x.Length)
                 {
-                    throw new DimensionMismatchException("weights",
+                    throw new DimensionMismatchException(nameof(weights),
                         "The weights vector must have the same length as the vector of training samples 'x'.");
                 }
 
@@ -62,7 +57,7 @@ namespace Accord.MachineLearning.Bayes
                 {
                     if (double.IsNaN(weights[i]) || double.IsInfinity(weights[i]) || weights[i] < 0)
                     {
-                        throw new ArgumentOutOfRangeException("weights",
+                        throw new ArgumentOutOfRangeException(nameof(weights),
                             "The weight at index " + i + " must be a finite, non-negative number.");
                     }
                 }
@@ -70,25 +65,26 @@ namespace Accord.MachineLearning.Bayes
 
             if (x[0] == null)
             {
-                throw new ArgumentException("Input vector at position 0 is null.", "x");
+                throw new ArgumentException("Input vector at position 0 is null.", nameof(x));
             }
 
             inputs = x[0].Length;
             if (inputs == 0)
             {
-                throw new ArgumentOutOfRangeException("x", "The input vectors should have at least one variable.");
+                throw new ArgumentOutOfRangeException(nameof(x),
+                    "The input vectors should have at least one variable.");
             }
 
             for (var i = 0; i < x.Length; i++)
             {
                 if (x[i] == null)
                 {
-                    throw new ArgumentException("Input vector at position " + i + " is null.", "x");
+                    throw new ArgumentException("Input vector at position " + i + " is null.", nameof(x));
                 }
 
                 if (x[i].Length != inputs)
                 {
-                    throw new DimensionMismatchException("x",
+                    throw new DimensionMismatchException(nameof(x),
                         "The size of the input vector at index " + i +
                         " does not match the expected number of inputs. All input vectors must have the same length " +
                         inputs);
@@ -114,14 +110,14 @@ namespace Accord.MachineLearning.Bayes
             classes = max + 1;
             if (classes < 2)
             {
-                throw new ArgumentOutOfRangeException("y",
+                throw new ArgumentOutOfRangeException(nameof(y),
                     "The number of classes should be higher than 1 (currently detected: " + classes + ").");
             }
 
             var seen = new bool[classes];
-            for (var i = 0; i < y.Length; i++)
+            foreach (var label in y)
             {
-                seen[y[i]] = true;
+                seen[label] = true;
             }
 
             for (var c = 0; c < classes; c++)
@@ -157,9 +153,9 @@ namespace Accord.MachineLearning.Bayes
             {
                 var values = new double[x.Length];
                 var m = 0;
-                for (var i = 0; i < x.Length; i++)
+                foreach (var row in x)
                 {
-                    var v = x[i][j];
+                    var v = row[j];
                     if (!double.IsNaN(v))
                     {
                         values[m++] = v;
@@ -278,9 +274,9 @@ namespace Accord.MachineLearning.Bayes
         public static double[] SmoothedPriors(double[] classCounts, double alpha)
         {
             double total = 0;
-            for (var c = 0; c < classCounts.Length; c++)
+            foreach (var classCount in classCounts)
             {
-                total += classCounts[c];
+                total += classCount;
             }
 
             var priors = new double[classCounts.Length];
@@ -484,14 +480,11 @@ namespace Accord.MachineLearning.Bayes
 
         public static void CheckInput(double[] input, int inputs)
         {
-            if (input == null)
-            {
-                throw new ArgumentNullException("input");
-            }
+            ArgumentNullException.ThrowIfNull(input);
 
             if (input.Length != inputs)
             {
-                throw new DimensionMismatchException("input",
+                throw new DimensionMismatchException(nameof(input),
                     "The size of the input vector does not match the expected number of inputs. All input vectors must have the length " +
                     inputs);
             }

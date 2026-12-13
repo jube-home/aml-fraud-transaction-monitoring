@@ -32,7 +32,6 @@ using Jube.AskJooby.Control.Interfaces;
 using Jube.AskJooby.Drift;
 using Jube.AskJooby.Drift.Models;
 using Jube.AskJooby.Governance;
-using Jube.AskJooby.Governance.Interfaces;
 using Jube.AskJooby.Governance.Models;
 using Jube.AskJooby.Health;
 using Jube.AskJooby.Health.Models;
@@ -56,7 +55,6 @@ using Jube.AskJooby.Security;
 using Jube.AskJooby.Security.Interfaces;
 using Jube.AskJooby.Security.Models;
 using Jube.AskJooby.Tools.Charting.Interfaces;
-using Jube.AskJooby.Tools.Compaction.Interfaces;
 using Jube.AskJooby.Tools.Delegation.Interfaces;
 using Jube.AskJooby.Tools.DemoDataset.Interfaces;
 using Jube.AskJooby.Tools.Export.Interfaces;
@@ -264,7 +262,7 @@ namespace Jube.Service.AskJoobyConversation
         private readonly int tenantRegistryId;
         private readonly ITokenBudget? tokenBudget;
         private readonly AskJoobyToolCallRepository toolCallRepository;
-        private readonly ITurnActivityLedger turnActivity;
+        private readonly TurnActivityLedger turnActivity;
         private readonly string userName;
         private readonly AskJoobySettingsSnapshot settings;
         private readonly IChatClient validationChatClient;
@@ -666,7 +664,8 @@ namespace Jube.Service.AskJoobyConversation
             string? search,
             [Description("Maximum rows to return.")]
             int take = 50,
-            [Description("Return only conversations less recently active than the one with this Id, for paging. 0 for the first page.")]
+            [Description(
+                "Return only conversations less recently active than the one with this Id, for paging. 0 for the first page.")]
             int afterId = 0,
             CancellationToken token = default)
         {
@@ -744,7 +743,9 @@ namespace Jube.Service.AskJoobyConversation
                 var shown = found.Take(boundedTake).ToList();
 
                 page.Rows = [.. shown.Select(AskJoobyConversationMapper.ToDto)];
-                page.NextCursor = page.HasMore ? AskJoobyConversationCursor.Format(shown[^1].ActivityDate, shown[^1].Id) : null;
+                page.NextCursor = page.HasMore
+                    ? AskJoobyConversationCursor.Format(shown[^1].ActivityDate, shown[^1].Id)
+                    : null;
 
                 op.Rows(page.Rows.Count);
 
@@ -1323,7 +1324,8 @@ namespace Jube.Service.AskJoobyConversation
                      "auto-generated title. Not idempotent.")]
         [ServiceOperation("AskJoobyConversationSendMessage", OperationKind.Write, Idempotent = false)]
         public async IAsyncEnumerable<AskJoobyStreamItemDto> SendMessageAsync(
-            [Description("The conversation's Id.")] int conversationId,
+            [Description("The conversation's Id.")]
+            int conversationId,
             [Description("The message text to send.")]
             string text,
             [Description("A small JSON object describing the Jube page the caller is currently on, if sent " +
@@ -1439,7 +1441,8 @@ namespace Jube.Service.AskJoobyConversation
             if (!locallyBusy && TurnClaimsEnabled)
             {
                 supervisor = await AskJoobyTurnSupervisor.TryBeginAsync(connectionString!, liveTurnRegistry!, log,
-                    conversationId, tenantRegistryId, userName, settings.Int32("AskJoobyStopPollSeconds"), backgroundJobs: serviceChangeBus.BackgroundJobs, token: token).ConfigureAwait(false);
+                    conversationId, tenantRegistryId, userName, settings.Int32("AskJoobyStopPollSeconds"),
+                    backgroundJobs: serviceChangeBus.BackgroundJobs, token: token).ConfigureAwait(false);
 
                 isBusy = supervisor is null;
             }
@@ -1688,9 +1691,9 @@ namespace Jube.Service.AskJoobyConversation
 
                 yield return new AskJoobyStreamItemDto
                 {
-                    Kind = "Handoff", Text = routedStep, Detail = routedDecision is { } decision
-                        ? AgentStreamNarrator.DescribeRoutingDetail(routedAgentType, decision.Stage, decision.Score,
-                            decision.DurationMs)
+                    Kind = "Handoff", Text = routedStep, Detail = routedDecision is not null
+                        ? AgentStreamNarrator.DescribeRoutingDetail(routedAgentType, routedDecision.Stage,
+                            routedDecision.Score, routedDecision.DurationMs)
                         : null
                 };
 
@@ -1785,7 +1788,7 @@ namespace Jube.Service.AskJoobyConversation
                         CancellationToken.None).ConfigureAwait(false);
 
                     await CloseRootRunBestEffortAsync(int.Parse(runnable.RunId, CultureInfo.InvariantCulture),
-                        AskJoobyRunStatus.Cancelled, replyBuilder.ToString(), CancellationToken.None)
+                            AskJoobyRunStatus.Cancelled, replyBuilder.ToString(), CancellationToken.None)
                         .ConfigureAwait(false);
 
                     foreach (var pass in thinkingBuilder.CompletedPasses())
@@ -1846,13 +1849,15 @@ namespace Jube.Service.AskJoobyConversation
                     break;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (item.Kind)
                 {
                     case AgentStreamItemKind.Health:
                         if (item.Health is { } liveHealth)
                         {
                             await PersistTurnHealthBestEffortAsync(
-                                int.Parse(runnable.RunId, CultureInfo.InvariantCulture), liveHealth, governor, token)
+                                    int.Parse(runnable.RunId, CultureInfo.InvariantCulture), liveHealth, governor,
+                                    token)
                                 .ConfigureAwait(false);
 
                             yield return new AskJoobyStreamItemDto
@@ -1957,7 +1962,8 @@ namespace Jube.Service.AskJoobyConversation
             if (clarificationOptions is null && (stoppedEarly is not null || string.IsNullOrWhiteSpace(replyText)))
             {
                 var wrapUpText = await WrapUpFromEvidenceAsync(
-                        text, replyText, stopReason ?? TurnStopReason.IterationCap, conversationId, rootRunId, WrapUpSeconds, liveTurn?.ForcedToken ?? CancellationToken.None, token)
+                        text, replyText, stopReason ?? TurnStopReason.IterationCap, conversationId, rootRunId,
+                        WrapUpSeconds, liveTurn?.ForcedToken ?? CancellationToken.None, token)
                     .ConfigureAwait(false);
 
                 var digestUsed = false;
@@ -2058,11 +2064,11 @@ namespace Jube.Service.AskJoobyConversation
             }
 
             var resumeStored = stopReason is { } endedEarly && endedEarly != TurnStopReason.Completed
-                                                              && ResumeEnabled
-                                                              && await AskJoobyResumeStore.SaveAsync(dbContext, log,
-                                                                      rootRunId, turnActivity, ResumeDigestCharacters,
-                                                                      token)
-                                                                  .ConfigureAwait(false);
+                                                            && ResumeEnabled
+                                                            && await AskJoobyResumeStore.SaveAsync(dbContext, log,
+                                                                    rootRunId, turnActivity, ResumeDigestCharacters,
+                                                                    token)
+                                                                .ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(replyText))
             {
@@ -2169,7 +2175,7 @@ namespace Jube.Service.AskJoobyConversation
                                     UnverifiedNotRefuted + ValidationNoteMarkerEnd;
 
                         const string omissionStep = "The docs genuinely don't cover part of this -- added a note " +
-                                           "rather than guessing or re-searching the same ground.";
+                                                    "rather than guessing or re-searching the same ground.";
 
                         yield return new AskJoobyStreamItemDto { Kind = "Step", Text = omissionStep };
                         await PersistStepAsync(omissionStep).ConfigureAwait(false);
@@ -2358,7 +2364,8 @@ namespace Jube.Service.AskJoobyConversation
                     .ConfigureAwait(false);
             }
 
-            var changedAfterStreaming = streamedLive && !string.Equals(replyText, streamedText, StringComparison.Ordinal);
+            var changedAfterStreaming =
+                streamedLive && !string.Equals(replyText, streamedText, StringComparison.Ordinal);
 
             yield return new AskJoobyStreamItemDto
             {
@@ -2612,7 +2619,7 @@ namespace Jube.Service.AskJoobyConversation
                     }, token).ConfigureAwait(false);
 
                 await DeliverGuidanceBestEffortAsync(conversationId, text,
-                    turnTracker?.IsRunning(conversationId.ToString(CultureInfo.InvariantCulture)) ?? false, token)
+                        turnTracker?.IsRunning(conversationId.ToString(CultureInfo.InvariantCulture)) ?? false, token)
                     .ConfigureAwait(false);
 
                 op.Entity(conversationId);
@@ -2924,6 +2931,7 @@ namespace Jube.Service.AskJoobyConversation
                     yield break;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (item.Kind)
                 {
                     case AgentStreamItemKind.Text:
@@ -3097,6 +3105,7 @@ namespace Jube.Service.AskJoobyConversation
                     yield break;
                 }
 
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (item!.Kind)
                 {
                     case AgentStreamItemKind.Text:
@@ -3220,7 +3229,7 @@ namespace Jube.Service.AskJoobyConversation
         }
 
         private async Task<GovernedMove> MoveNextGovernedAsync(
-            IAsyncEnumerator<AgentStreamItem> enumerator, ITurnGovernor governor,
+            IAsyncEnumerator<AgentStreamItem> enumerator, TurnGovernor governor,
             CancellationTokenSource runCancellation, CancellationToken userToken)
         {
             var move = enumerator.MoveNextAsync().AsTask();
@@ -3259,7 +3268,7 @@ namespace Jube.Service.AskJoobyConversation
 
             try
             {
-                await move.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                await move.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -3303,7 +3312,7 @@ namespace Jube.Service.AskJoobyConversation
         }
 
         private async Task PersistTurnHealthBestEffortAsync(int rootRunId, TurnHealthReport report,
-            ITurnGovernor governor, CancellationToken token)
+            TurnGovernor governor, CancellationToken token)
         {
             try
             {
@@ -3345,7 +3354,7 @@ namespace Jube.Service.AskJoobyConversation
                     .ConfigureAwait(false);
 
                 if (string.IsNullOrWhiteSpace(docs) && string.IsNullOrWhiteSpace(toolEvidence)
-                                                                  && string.IsNullOrWhiteSpace(partialReply))
+                                                    && string.IsNullOrWhiteSpace(partialReply))
                 {
                     return null;
                 }
@@ -3454,7 +3463,7 @@ namespace Jube.Service.AskJoobyConversation
                 new GetAskJoobyRagChunkByHashQuery(dbContext),
                 new GetAskJoobyRagChunkByParentHashQuery(dbContext), ragCandidateCount, rerankMinScore,
                 promotionBudgetCharacters, ragMaxCandidateCharacters,
-                    corpusNotice: RagCorpusLoadingNotice.Create(dbContext, stringLocalizerFactory, log));
+                corpusNotice: RagCorpusLoadingNotice.Create(dbContext, stringLocalizerFactory, log));
 
             var memoryClient = subScope?.Memory ?? new AskJoobyMemoryClient(
                 memoryRepository, memoryQuery, tenantRegistryId, userName, embeddingGenerator, conversationId,
@@ -3537,7 +3546,8 @@ namespace Jube.Service.AskJoobyConversation
             await foreach (var item in StreamSubAgentAsync(subRunnable, task, outcome, log,
                                    "AskJoobyConversation.SendMessage: worker revise sub-agent " +
                                    $"id={conversationId} user={userName}",
-                                   ValidationWallClockSeconds + Math.Min(ReviseGraceSeconds, Math.Max(1, ValidationWallClockSeconds / 2)),
+                                   ValidationWallClockSeconds + Math.Min(ReviseGraceSeconds,
+                                       Math.Max(1, ValidationWallClockSeconds / 2)),
                                    token)
                                .ConfigureAwait(false))
             {
@@ -4078,8 +4088,10 @@ namespace Jube.Service.AskJoobyConversation
                     {
                         var response = await chatClient
                             .GetResponseAsync(
-                                [new ChatMessage(ChatRole.User,
-                                    CompactionSummary.BuildPrompt(plan.Transcript, structured))],
+                                [
+                                    new ChatMessage(ChatRole.User,
+                                        CompactionSummary.BuildPrompt(plan.Transcript, structured))
+                                ],
                                 UtilityChatOptions(), timeout.Token)
                             .ConfigureAwait(false);
 
@@ -4228,7 +4240,7 @@ namespace Jube.Service.AskJoobyConversation
 
             var lastReply = priorMessages
                 .LastOrDefault(m => m.RoleId == (byte)AskJoobyMessageRole.Assistant && m.IsCompact != true
-                                    && !string.IsNullOrWhiteSpace(m.Content))?.Content;
+                    && !string.IsNullOrWhiteSpace(m.Content))?.Content;
 
             return new ConversationRoutingContext(lastAgent, lastReply, settings.Flag("AskJoobyStickyRouting"),
                 settings.Int32("AskJoobyStickyMaxMessageCharacters"),
@@ -4250,7 +4262,7 @@ namespace Jube.Service.AskJoobyConversation
             return questions.Count == 0 ? null : string.Join("\n", questions.Select(q => $"- {q}"));
         }
 
-        private ICompactedHistoryClient BuildCompactedHistoryClient(int conversationId)
+        private AskJoobyCompactedHistoryClient BuildCompactedHistoryClient(int conversationId)
         {
             return new AskJoobyCompactedHistoryClient(
                 new SearchAskJoobyCompactionQuery(dbContext), tenantRegistryId, userName, conversationId,
@@ -4272,7 +4284,7 @@ namespace Jube.Service.AskJoobyConversation
             }
         }
 
-        private IToolApprovalGate? BuildApprovalGate(int conversationId)
+        private ToolApprovalGate? BuildApprovalGate(int conversationId)
         {
             if (!settings.Flag("AskJoobyRequireWriteApproval"))
             {
@@ -4283,7 +4295,7 @@ namespace Jube.Service.AskJoobyConversation
                 conversationId.ToString(CultureInfo.InvariantCulture), userName, tenantRegistryId);
         }
 
-        private IAutoSnapshot? BuildAutoSnapshot()
+        private AskJoobyAutoSnapshot? BuildAutoSnapshot()
         {
             if (string.IsNullOrWhiteSpace(connectionString))
             {
@@ -4304,7 +4316,7 @@ namespace Jube.Service.AskJoobyConversation
             return RServerClient.FromSettings(dynamicEnvironment.AppSettings);
         }
 
-        private IIsolatedRunScopeFactory? BuildIsolatedRunScopeFactory(int conversationId)
+        private AskJoobyIsolatedRunScopeFactory? BuildIsolatedRunScopeFactory(int conversationId)
         {
             return string.IsNullOrWhiteSpace(connectionString)
                 ? null
@@ -4688,17 +4700,19 @@ namespace Jube.Service.AskJoobyConversation
                 var guardRejectionLedger = new AskJoobyPersistedGuardRejectionLedger(
                     scopedGuardRejectionRepository, conversationId, tenantRegistryId, userName);
 
-                IScriptExecutionClient? scriptExecutionClient = null;
-
-                if (rServer is not null && stringLocalizerFactory is not null && serviceChangeBus is not null)
+                if (rServer is null || stringLocalizerFactory is null || serviceChangeBus is null)
                 {
-                    var scriptExecutionService = await ScriptExecutionService.CreateAsync(scopedDbContext, userName,
-                            log, stringLocalizerFactory, serviceChangeBus, rServer, cacheClient, token)
-                        .ConfigureAwait(false);
-
-                    scriptExecutionClient =
-                        new AskJoobyScriptExecutionClient(new ScriptExecutionGateway(scriptExecutionService));
+                    return new AskJoobyIsolatedRunScope(scopedDbContext, ragClient, memoryClient, historyClient,
+                        recorder, sqlQueryClient, cacheClient, exportClient, workflowProgressClient,
+                        null, guardRejectionLedger);
                 }
+
+                var scriptExecutionService = await ScriptExecutionService.CreateAsync(scopedDbContext, userName,
+                        log, stringLocalizerFactory, serviceChangeBus, rServer, cacheClient, token)
+                    .ConfigureAwait(false);
+
+                IScriptExecutionClient scriptExecutionClient =
+                    new AskJoobyScriptExecutionClient(new ScriptExecutionGateway(scriptExecutionService));
 
                 return new AskJoobyIsolatedRunScope(scopedDbContext, ragClient, memoryClient, historyClient,
                     recorder, sqlQueryClient, cacheClient, exportClient, workflowProgressClient,

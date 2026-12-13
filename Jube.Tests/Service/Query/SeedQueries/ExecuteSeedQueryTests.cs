@@ -48,7 +48,7 @@ namespace Jube.Test.Service.Query.SeedQueries
 
                 units.Should().ContainSingle("a seed that runs twice leaves one unit row");
                 units.Single().TableName.Should().Be("SeedUnit");
-                units.Single().TargetId.Should().BeOneOf((short)1, (short)2);
+                units.Single().TargetId.Should().BeOneOf(1, 2);
             }
             finally
             {

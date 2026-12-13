@@ -13,7 +13,6 @@
 
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.BackgroundJobs.Interfaces;
-
 using System;
 using System.Globalization;
 using System.Linq;
@@ -82,7 +81,7 @@ namespace Jube.App.Code.Waf
                 using var finalRun = job.Start();
                 using var bound = new CancellationTokenSource(finalFlushTimeout);
 
-                await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout).ConfigureAwait(false);
+                await FlushAsync(finalRun, bound.Token).WaitAsync(finalFlushTimeout, bound.Token).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

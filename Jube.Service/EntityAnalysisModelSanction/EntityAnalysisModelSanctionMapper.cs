@@ -58,7 +58,7 @@ namespace Jube.Service.EntityAnalysisModelSanction
 
         public static List<EntityAnalysisModelSanctionDto> ToDto(IEnumerable<SanctionPoco>? source)
         {
-            return (source ?? Enumerable.Empty<SanctionPoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static SanctionPoco ToPoco(EntityAnalysisModelSanctionDto dto)

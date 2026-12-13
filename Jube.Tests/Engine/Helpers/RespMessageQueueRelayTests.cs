@@ -135,6 +135,7 @@ namespace Jube.Test.Engine.Helpers
                 {
                     if (batch.Owner == failing)
                     {
+                        // ReSharper disable once AccessToModifiedClosure
                         Interlocked.Increment(ref attempts);
 
                         throw new TimeoutException("the destination is down");

@@ -41,7 +41,6 @@ namespace Jube.Test.Service.Invoke
         private const string Json = "application/json";
         private const string Xml = "application/xml";
         private const string VendorJson = "application/vnd.vendor+json";
-        private const string VendorXml = "application/vnd.vendor+xml; charset=utf-8";
         private const string ModelRoute = "/api/Invoke/EntityAnalysisModel/";
 
         private const string ScriptCode = """
@@ -215,7 +214,8 @@ namespace Jube.Test.Service.Invoke
                              "VALUES (@code, '', @name, now() at time zone 'utc', 2) RETURNING \"Id\"", connection))
             {
                 insert.Parameters.AddWithValue("code", ScriptCode);
-                insert.Parameters.AddWithValue("name", DatabaseFixture.Prefix + "ResponseScript" + Guid.NewGuid().ToString("N")[..8]);
+                insert.Parameters.AddWithValue("name",
+                    DatabaseFixture.Prefix + "ResponseScript" + Guid.NewGuid().ToString("N")[..8]);
                 templateId = Convert.ToInt32(await insert.ExecuteScalarAsync());
             }
 
@@ -307,7 +307,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync("A-200");
 
             Assert.Equal(200, response.Status);
-            Assert.StartsWith("application/vnd.vendor+xml", response.ContentType);
+            Assert.StartsWith("application/vnd.vendor+xml", response.ContentType ?? string.Empty);
 
             var decision = XDocument.Parse(response.Body).Root!;
             Assert.Equal("Decision", decision.Name.LocalName);
@@ -340,7 +340,7 @@ namespace Jube.Test.Service.Invoke
             var response = await PostXmlAsync(account);
 
             Assert.Equal(200, response.Status);
-            Assert.StartsWith(Xml, response.ContentType);
+            Assert.StartsWith(Xml, response.ContentType ?? string.Empty);
             Assert.Equal("Response", XDocument.Parse(response.Body).Root!.Name.LocalName);
         }
 
@@ -355,7 +355,8 @@ namespace Jube.Test.Service.Invoke
 
             var entryGuid = token.String("entityAnalysisModelInstanceEntryGuid");
 
-            var callback = await Api.SendAsync("GET", $"/api/Invoke/EntityAnalysisModel/Callback/{entryGuid}?timeout=20000",
+            var callback = await Api.SendAsync("GET",
+                $"/api/Invoke/EntityAnalysisModel/Callback/{entryGuid}?timeout=20000",
                 JsonModel.UserName);
 
             Assert.Equal(200, callback.Status);
@@ -370,15 +371,16 @@ namespace Jube.Test.Service.Invoke
             var token = await PostXmlAsync("A-400", "/Async");
 
             Assert.Equal(200, token.Status);
-            Assert.StartsWith(Xml, token.ContentType);
+            Assert.StartsWith(Xml, token.ContentType ?? string.Empty);
 
             var entryGuid = XDocument.Parse(token.Body).Root!.Elements().Single().Value;
 
-            var callback = await Api.SendAsync("GET", $"/api/Invoke/EntityAnalysisModel/Callback/{entryGuid}?timeout=20000",
+            var callback = await Api.SendAsync("GET",
+                $"/api/Invoke/EntityAnalysisModel/Callback/{entryGuid}?timeout=20000",
                 XmlModel.UserName);
 
             Assert.Equal(200, callback.Status);
-            Assert.StartsWith("application/vnd.vendor+xml", callback.ContentType);
+            Assert.StartsWith("application/vnd.vendor+xml", callback.ContentType ?? string.Empty);
             Assert.Equal("A-400", XDocument.Parse(callback.Body).Root!.Element("Account")!.Value);
         }
 
@@ -386,9 +388,9 @@ namespace Jube.Test.Service.Invoke
         public async Task ErrorsAreNeverPassedThroughTheResponseScriptAsync()
         {
             var json = await Api.SendAsync("POST", ModelRoute + JsonModel.ModelGuid, JsonModel.UserName,
-                Encoding.UTF8.GetBytes("{not json"), Json);
+                [.. "{not json"u8], Json);
             var xml = await Api.SendAsync("POST", ModelRoute + XmlModel.ModelGuid, XmlModel.UserName,
-                Encoding.UTF8.GetBytes("<a>"), Xml);
+                [.. "<a>"u8], Xml);
 
             Assert.Equal(400, json.Status);
             Assert.Equal("\"Malformed JSON in POST body.\"", json.Body);
@@ -408,7 +410,8 @@ namespace Jube.Test.Service.Invoke
             {
                 await using var connection = await OpenAsync();
                 await using var command = new NpgsqlCommand(
-                    "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @g LIMIT 1", connection);
+                    "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @g LIMIT 1",
+                    connection);
                 command.Parameters.AddWithValue("g", entryGuid);
                 stored = await command.ExecuteScalarAsync() as string;
 
@@ -434,8 +437,8 @@ namespace Jube.Test.Service.Invoke
             var json = await Task.WhenAll(accounts.Select(a => PostJsonAsync(a)));
             var xml = await Task.WhenAll(accounts.Select(a => PostXmlAsync(a)));
 
-            Assert.Equal(accounts, json.Select(r => r.String("account")!).ToArray());
-            Assert.Equal(accounts, xml.Select(r => XDocument.Parse(r.Body).Root!.Element("Account")!.Value).ToArray());
+            Assert.Equal(accounts, [.. json.Select(r => r.String("account")!)]);
+            Assert.Equal(accounts, [.. xml.Select(r => XDocument.Parse(r.Body).Root!.Element("Account")!.Value)]);
         }
     }
 }

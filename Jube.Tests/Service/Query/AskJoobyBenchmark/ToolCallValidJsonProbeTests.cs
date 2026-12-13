@@ -98,7 +98,9 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
             await source.CancelAsync();
 
             var act = async () => await new ToolCallValidJsonProbe().RunAsync(
+                // ReSharper disable once AccessToDisposedClosure
                 Context(new ScriptedClient((_, _) => throw new OperationCanceledException(source.Token))),
+                // ReSharper disable once AccessToDisposedClosure
                 source.Token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();

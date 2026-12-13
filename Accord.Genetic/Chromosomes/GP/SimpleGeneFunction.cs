@@ -121,10 +121,12 @@ namespace Accord.Genetic
         public IGPGene Clone()
         {
             // create new gene ...
-            var clone = new SimpleGeneFunction(variablesCount, false);
-            // ... with the same type and value
-            clone.GeneType = GeneType;
-            clone.val = val;
+            var clone = new SimpleGeneFunction(variablesCount, false)
+            {
+                // ... with the same type and value
+                GeneType = GeneType,
+                val = val
+            };
 
             return clone;
         }
@@ -154,7 +156,7 @@ namespace Accord.Genetic
         public void Generate(GPGeneType type)
         {
             // gene type
-            this.GeneType = type;
+            GeneType = type;
             // gene value
             val = Generator.Random.Next(type == GPGeneType.Function ? FunctionsCount : variablesCount);
         }
@@ -216,7 +218,7 @@ namespace Accord.Genetic
             }
 
             // get argument string representation
-            return string.Format("${0}", val);
+            return $"${val}";
         }
 
         /// <summary>

@@ -79,12 +79,16 @@ namespace Jube.Graph.Motifs
                     }
 
                     var evidence = list.Select(l => l.First).Concat(list.Select(l => l.Second)).ToArray();
-                    var members = new List<PatternMember> { new(source, "Source") };
-                    members.AddRange(intermediaries.Select(m => new PatternMember(m, "Intermediary")));
-                    members.Add(new PatternMember(sink, "Sink"));
+                    List<PatternMember> members =
+                    [
+                        new(source, "Source"),
+                        .. intermediaries.Select(m => new PatternMember(m, "Intermediary")),
+                        new(sink, "Sink")
+                    ];
 
                     result.Add(new PatternInstance(PatternKind.ScatterGather, source, members,
-                        TimeWindow.Of(evidence), intermediaries.Length, new SortedDictionary<string, double>
+                        TimeWindow.Of(evidence), intermediaries.Length,
+                        new SortedDictionary<string, double>(StringComparer.Ordinal)
                         {
                             ["MinimumIntermediaries"] = p.MinimumIntermediaries,
                             ["WindowSeconds"] = p.Window.TotalSeconds,

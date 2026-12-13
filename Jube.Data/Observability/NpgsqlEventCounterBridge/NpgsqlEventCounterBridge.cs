@@ -15,7 +15,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
-using System.Diagnostics.Tracing;
 using System.Text.RegularExpressions;
 using System.Linq;
 using System.Threading;
@@ -35,10 +34,12 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
         private static readonly Lock instrumentLock = new();
         private static readonly Lock startLock = new();
         private static readonly ConcurrentDictionary<string, double> poolGauges = new(StringComparer.Ordinal);
+
         private static readonly Regex maximumPoolSize = new(@"Maximum\s+Pool\s+Size\s*=\s*(\d+)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+
         private const int DefaultMaximumPoolSize = 100;
-        private static EventListener listener;
+        private static Listener listener;
 
         public static NpgsqlPoolUsage PoolUsage()
         {
@@ -78,7 +79,9 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
                 maximum += MaximumFor(pool);
             }
 
-            return seen ? new NpgsqlPoolUsage((long)Math.Round(busy), (long)Math.Round(idle), maximum, pools.Count) : null;
+            return seen
+                ? new NpgsqlPoolUsage((long)Math.Round(busy), (long)Math.Round(idle), maximum, pools.Count)
+                : null;
         }
 
         private static long MaximumFor(string pool)
@@ -171,5 +174,4 @@ namespace Jube.Data.Observability.NpgsqlEventCounterBridge
             }
         }
     }
-
 }

@@ -59,7 +59,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
             result.Valid.Should().BeFalse();
             result.Findings.Should().NotBeEmpty();
             result.Findings.Should().OnlyContain(f => f.Code != string.Empty && f.Message != string.Empty);
-            result.Findings.Select(f => f.Message).Should().NotContain(m => m.Contains("SQLSTATE") || m.Contains("42P01"));
+            result.Findings.Select(f => f.Message).Should()
+                .NotContain(m => m.Contains("SQLSTATE") || m.Contains("42P01"));
         }
 
         [Fact]

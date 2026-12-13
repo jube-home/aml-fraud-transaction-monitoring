@@ -106,6 +106,7 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
             Action empty = () => estimation.EstimateKaplanMeierSurvival([], []);
 
             censored.Rows.Should().HaveCount(2);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             censored.Rows.Should().OnlyContain(r => r.Survival == 1d);
             double.IsNaN(censored.MedianSurvivalTime).Should().BeTrue();
             censored.SkippedRows.Should().Be(1);

@@ -45,10 +45,11 @@ namespace Jube.Data.Repository
         public Task<CaseStatusTransition> GetByCaseIdOpenOnlyAsync(int caseId, CancellationToken token = default)
         {
             return dbContext.CaseStatusTransition.FirstOrDefaultAsync(w => w.CaseId == caseId
-                                                                          && w.ExitedDate == null, token);
+                                                                           && w.ExitedDate == null, token);
         }
 
-        public Task<List<CaseStatusTransition>> GetByCaseIdOrderByEnteredDateAsync(int caseId, CancellationToken token = default)
+        public Task<List<CaseStatusTransition>> GetByCaseIdOrderByEnteredDateAsync(int caseId,
+            CancellationToken token = default)
         {
             return dbContext.CaseStatusTransition.Where(w => w.CaseId == caseId)
                 .OrderBy(o => o.EnteredDate).ThenBy(o => o.Id).ToListAsync(token);
@@ -57,7 +58,7 @@ namespace Jube.Data.Repository
         public async Task EnterAsync(int caseId, Guid caseWorkflowGuid, Guid caseWorkflowStatusGuid,
             CaseTransitionEnterReason reason, string user, DateTime at, CancellationToken token = default)
         {
-            for (var attempt = 1; ; attempt++)
+            for (var attempt = 1;; attempt++)
             {
                 var open = await GetByCaseIdOpenOnlyAsync(caseId, token);
 
@@ -111,7 +112,7 @@ namespace Jube.Data.Repository
             }
         }
 
-        private Task CloseRowAsync(CaseStatusTransition open, DateTime at, string user,
+        private Task<int> CloseRowAsync(CaseStatusTransition open, DateTime at, string user,
             CaseTransitionExitReason reason, CancellationToken token)
         {
             var seconds = (int)Math.Max(0, (at - open.EnteredDate).TotalSeconds);
@@ -127,7 +128,8 @@ namespace Jube.Data.Repository
         public Task<bool> ExistsByCaseIdEnteredDateAfterAsync(int caseId, DateTime enteredDate,
             CancellationToken token = default)
         {
-            return dbContext.CaseStatusTransition.AnyAsync(w => w.CaseId == caseId && w.EnteredDate > enteredDate, token);
+            return dbContext.CaseStatusTransition.AnyAsync(w => w.CaseId == caseId && w.EnteredDate > enteredDate,
+                token);
         }
     }
 }

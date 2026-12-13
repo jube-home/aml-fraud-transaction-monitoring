@@ -128,9 +128,9 @@ namespace Accord.Collections
             }
 
             tree.Root = new SPTreeNode(tree, null, 0, mean_Y, width);
-            for (var i = 0; i < points.Length; i++)
+            foreach (var point in points)
             {
-                tree.Root.Add(points[i]);
+                tree.Root.Add(point);
             }
 
             return tree;

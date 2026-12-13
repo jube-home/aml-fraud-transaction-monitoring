@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,6 +40,24 @@ namespace Jube.Test.Audit.Platform.EntityApproval
 
             var outcomes = new System.Collections.Concurrent.ConcurrentBag<string>();
 
+            var tasks = ids.SelectMany(id =>
+            {
+                var barrier = new Barrier(2);
+
+                return new[] { Task.Run(() => ApproveAsync(id, barrier)), Task.Run(() => ApproveAsync(id, barrier)) };
+            });
+
+            await Task.WhenAll(tasks);
+
+            foreach (var id in ids)
+            {
+                (await ApprovalSeed.LiveRowsAsync(fixture, id)).Should().Be(1);
+            }
+
+            outcomes.Count(c => c == "approved").Should().Be(ids.Length);
+
+            return;
+
             async Task ApproveAsync(int id, Barrier barrier)
             {
                 await using var db = fixture.GetDbContext();
@@ -57,22 +74,6 @@ namespace Jube.Test.Audit.Platform.EntityApproval
                     outcomes.Add("refused");
                 }
             }
-
-            var tasks = ids.SelectMany(id =>
-            {
-                var barrier = new Barrier(2);
-
-                return new[] { Task.Run(() => ApproveAsync(id, barrier)), Task.Run(() => ApproveAsync(id, barrier)) };
-            });
-
-            await Task.WhenAll(tasks);
-
-            foreach (var id in ids)
-            {
-                (await ApprovalSeed.LiveRowsAsync(fixture, id)).Should().Be(1);
-            }
-
-            outcomes.Count(c => c == "approved").Should().Be(ids.Length);
         }
     }
 }

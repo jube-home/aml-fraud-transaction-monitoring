@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 
 namespace Jube.Process.Guard
 {
-    internal static class GuardVocabulary
+    internal static partial class GuardVocabulary
     {
         public const string BpmnModel = "http://www.omg.org/spec/BPMN/20100524/MODEL";
         public const string BpmnDi = "http://www.omg.org/spec/BPMN/20100524/DI";
@@ -127,30 +127,48 @@ namespace Jube.Process.Guard
             "singleEntry", "singleResult", "collectEntries", "resultList"
         };
 
-        public static readonly IReadOnlySet<string> ErrorHandledTopicFamilies = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "agent", "step", "case", "decision", "approval", "tool"
-        };
+        public static readonly IReadOnlySet<string> ErrorHandledTopicFamilies =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "agent", "step", "case", "decision", "approval", "tool"
+            };
 
-        public static readonly Regex Name = new(@"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,99}$", RegexOptions.Compiled);
-        public static readonly Regex Key = new(@"^[A-Za-z][A-Za-z0-9_\-]{0,63}$", RegexOptions.Compiled);
-        public static readonly Regex Identifier = new("^[A-Za-z_][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+        public static readonly Regex Name = NamePattern();
+        public static readonly Regex Key = KeyPattern();
+        public static readonly Regex Identifier = IdentifierPattern();
 
-        public static readonly Regex Topic =
-            new(@"^jube\.(?<family>agent|step|case|notify|decision|approval|tool)\.[A-Za-z0-9_.\-]{1,100}$", RegexOptions.Compiled);
+        public static readonly Regex Topic = TopicPattern();
 
-        public static readonly Regex FormKey =
-            new("^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-                RegexOptions.Compiled);
+        public static readonly Regex FormKey = FormKeyPattern();
 
-        public static readonly Regex FormGuid =
-            new("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-                RegexOptions.Compiled);
+        public static readonly Regex FormGuid = FormGuidPattern();
 
-        public static readonly Regex StartFormVariable =
-            new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
+        public static readonly Regex StartFormVariable = StartFormVariablePattern();
 
-        public static readonly Regex CandidateGroups =
-            new(@"^[A-Za-z0-9 _.,\-]{1,200}$", RegexOptions.Compiled);
+        public static readonly Regex CandidateGroups = CandidateGroupsPattern();
+
+        [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,99}$")]
+        private static partial Regex NamePattern();
+
+        [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9_\-]{0,63}$")]
+        private static partial Regex KeyPattern();
+
+        [GeneratedRegex("^[A-Za-z_][A-Za-z0-9_]{0,63}$")]
+        private static partial Regex IdentifierPattern();
+
+        [GeneratedRegex(@"^jube\.(?<family>agent|step|case|notify|decision|approval|tool)\.[A-Za-z0-9_.\-]{1,100}$")]
+        private static partial Regex TopicPattern();
+
+        [GeneratedRegex("^jube-case-form:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")]
+        private static partial Regex FormKeyPattern();
+
+        [GeneratedRegex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")]
+        private static partial Regex FormGuidPattern();
+
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,63}$")]
+        private static partial Regex StartFormVariablePattern();
+
+        [GeneratedRegex(@"^[A-Za-z0-9 _.,\-]{1,200}$")]
+        private static partial Regex CandidateGroupsPattern();
     }
 }

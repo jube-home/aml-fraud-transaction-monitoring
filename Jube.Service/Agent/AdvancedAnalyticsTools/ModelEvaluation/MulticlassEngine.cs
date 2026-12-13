@@ -43,11 +43,6 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
         {
             var list = new List<EvaluationSetting> { new("Algorithm", Algorithm.ToString()) };
 
-            string I(int v)
-            {
-                return v.ToString(CultureInfo.InvariantCulture);
-            }
-
             switch (Algorithm)
             {
                 case MulticlassAlgorithm.DecisionTree:
@@ -70,11 +65,20 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     list.Add(new EvaluationSetting("HiddenLayers", string.Join("-", Hidden)));
                     list.Add(new EvaluationSetting("Epochs", I(Epochs)));
                     break;
+                case MulticlassAlgorithm.NaiveBayes:
+                case MulticlassAlgorithm.MultinomialLogistic:
+                default:
+                    break;
             }
 
             list.Add(new EvaluationSetting("ClassImbalance", Imbalance.ToString()));
 
-            return list.ToArray();
+            return [.. list];
+
+            string I(int v)
+            {
+                return v.ToString(CultureInfo.InvariantCulture);
+            }
         }
     }
 
@@ -82,10 +86,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
     {
         public static int[] Encode(int[] labels, out int[] classLabels)
         {
-            classLabels = labels.Distinct().OrderBy(v => v).ToArray();
+            classLabels = [.. labels.Distinct().OrderBy(v => v)];
             var map = classLabels.Select((v, i) => (v, i)).ToDictionary(t => t.v, t => t.i);
 
-            return labels.Select(v => map[v]).ToArray();
+            return [.. labels.Select(v => map[v])];
         }
 
         public static (double[][] X, int[] Y, double[]? W, string? Note) Balance(MulticlassConfig c, double[][] x,
@@ -104,9 +108,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 counts[v]++;
             }
 
-            if (c.Imbalance == ClassImbalanceHandling.BalancedWeights && c.SupportsWeights)
+            if (c is { Imbalance: ClassImbalanceHandling.BalancedWeights, SupportsWeights: true })
             {
-                return (x, y, y.Select(v => y.Length / ((double)classes * counts[v])).ToArray(), null);
+                return (x, y, [.. y.Select(v => y.Length / ((double)classes * counts[v]))], null);
             }
 
             var random = new Random(SeededLibrary.Derive(seed, 771));
@@ -118,11 +122,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
                 for (var k = 0; k < classes; k++)
                 {
-                    var inClass = Enumerable.Range(0, y.Length).Where(i => y[i] == k).OrderBy(_ => random.Next());
+                    var current = k;
+                    var inClass = Enumerable.Range(0, y.Length).Where(i => y[i] == current).OrderBy(_ => random.Next());
                     rows.AddRange(inClass.Take(keep));
                 }
 
-                return (rows.Select(i => x[i]).ToArray(), rows.Select(i => y[i]).ToArray(), null,
+                return ([.. rows.Select(i => x[i])], [.. rows.Select(i => y[i])], null,
                     $"Undersampled every training class to at most {keep} rows.");
             }
 
@@ -143,7 +148,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 ? $"{c.Algorithm} cannot use row weights, so smaller training classes were oversampled to {target} rows instead."
                 : $"Oversampled every training class to {target} rows.";
 
-            return (rows.Select(i => x[i]).ToArray(), rows.Select(i => y[i]).ToArray(), null, note);
+            return ([.. rows.Select(i => x[i])], [.. rows.Select(i => y[i])], null, note);
         }
 
         public static MulticlassRun RunOne(MulticlassConfig c, double[][] x, int[] y, string[] names, int classes,
@@ -204,39 +209,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     "Missing values were replaced with the training median of each variable."));
             }
 
-            if (testMetrics != null)
-            {
-                var smallest = testMetrics.PerClass.Min(p => p.Support);
-
-                if (testMetrics.Rows < ModelEvaluationLimits.MinimumTestRows || smallest < 5)
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.TinyTestSet,
-                        $"The test split has {testMetrics.Rows} rows and its smallest class only {smallest}; per-class metrics will be noisy."));
-                }
-
-                if (trainMetrics?.Accuracy is { } trainAccuracy && testMetrics.Accuracy is { } testAccuracy &&
-                    trainAccuracy - testAccuracy > 0.15)
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.Overfit,
-                        $"Training accuracy {trainAccuracy:0.###} is far above test accuracy {testAccuracy:0.###}: the model is overfitting."));
-                }
-
-                var majority = testMetrics.PerClass.Max(p => p.Support) / (double)testMetrics.Rows;
-
-                if (testMetrics.Accuracy is { } accuracy && accuracy <= majority + 0.02)
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.NoSignal,
-                        "Test accuracy is no better than always predicting the largest class; the predictors show no usable signal with this model."));
-                }
-
-                if (testMetrics.MacroRocAuc is >= ModelEvaluationLimits.SuspiciousAuc)
-                {
-                    warnings.Add(new EvaluationWarning(EvaluationWarningCodes.SuspiciouslyPerfect,
-                        "The macro ROC AUC is almost perfect; check for a predictor that leaks the class."));
-                }
-            }
-
-            return new MulticlassRun
+            var run = new MulticlassRun
             {
                 Config = c,
                 Predict = rows => model.Probabilities(transform.Apply(rows)),
@@ -251,6 +224,42 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Description = model.Describe(names),
                 Warnings = warnings
             };
+
+            if (testMetrics == null)
+            {
+                return run;
+            }
+
+            var smallest = testMetrics.PerClass.Min(p => p.Support);
+
+            if (testMetrics.Rows < ModelEvaluationLimits.MinimumTestRows || smallest < 5)
+            {
+                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.TinyTestSet,
+                    $"The test split has {testMetrics.Rows} rows and its smallest class only {smallest}; per-class metrics will be noisy."));
+            }
+
+            if (trainMetrics?.Accuracy is { } trainAccuracy && testMetrics.Accuracy is { } testAccuracy &&
+                trainAccuracy - testAccuracy > 0.15)
+            {
+                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.Overfit,
+                    $"Training accuracy {trainAccuracy:0.###} is far above test accuracy {testAccuracy:0.###}: the model is overfitting."));
+            }
+
+            var majority = testMetrics.PerClass.Max(p => p.Support) / (double)testMetrics.Rows;
+
+            if (testMetrics.Accuracy is { } accuracy && accuracy <= majority + 0.02)
+            {
+                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.NoSignal,
+                    "Test accuracy is no better than always predicting the largest class; the predictors show no usable signal with this model."));
+            }
+
+            if (testMetrics.MacroRocAuc is >= ModelEvaluationLimits.SuspiciousAuc)
+            {
+                warnings.Add(new EvaluationWarning(EvaluationWarningCodes.SuspiciouslyPerfect,
+                    "The macro ROC AUC is almost perfect; check for a predictor that leaks the class."));
+            }
+
+            return run;
         }
 
         public static MulticlassEvaluationResult Evaluate(MulticlassConfig c, double[][] x, int[] labels,
@@ -266,10 +275,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             {
                 var folds = KFoldSplit.Stratified(doubles, options.Folds, options.Seed);
 
-                for (var f = 0; f < folds.Length; f++)
-                {
-                    plans.Add(new DataSplitIndices(folds[f].Train, [], folds[f].Test));
-                }
+                plans.AddRange(folds.Select(fold => new DataSplitIndices(fold.Train, [], fold.Test)));
             }
             else
             {
@@ -284,7 +290,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 }
 
                 var leftovers = Enumerable.Range(0, y.Length).Where(i => !assigned[i]);
-                plans.Add(new DataSplitIndices(split.Train.Concat(leftovers).ToArray(), split.Validation, split.Test));
+                plans.Add(new DataSplitIndices([.. split.Train.Concat(leftovers)], split.Validation, split.Test));
             }
 
             var runs = new List<MulticlassRun>();
@@ -308,15 +314,15 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             foreach (var warning in runs.SelectMany(r => r.Warnings))
             {
-                if (!warnings.Any(w => w.Code == warning.Code))
+                if (warnings.All(w => w.Code != warning.Code))
                 {
                     warnings.Add(warning);
                 }
             }
 
             var test = cv
-                ? MulticlassMetricsBuilder.Build(runs.SelectMany(r => r.TestProbabilities).ToArray(),
-                    runs.SelectMany(r => r.TestLabels).ToArray(), classLabels)
+                ? MulticlassMetricsBuilder.Build([.. runs.SelectMany(r => r.TestProbabilities)],
+                    [.. runs.SelectMany(r => r.TestLabels)], classLabels)
                 : first.TestMetrics;
 
             var summary = new List<EvaluationMetricSummary>();
@@ -324,11 +330,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             if (cv)
             {
                 summary.Add(ModelMath.Summarise("Accuracy",
-                    runs.Select(r => r.TestMetrics?.Accuracy ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.Accuracy ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("MacroF1",
-                    runs.Select(r => r.TestMetrics?.MacroF1 ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.MacroF1 ?? double.NaN)]));
                 summary.Add(ModelMath.Summarise("LogLoss",
-                    runs.Select(r => r.TestMetrics?.LogLoss ?? double.NaN).ToList()));
+                    [.. runs.Select(r => r.TestMetrics?.LogLoss ?? double.NaN)]));
             }
 
             var importance = Array.Empty<EvaluationImportanceRow>();
@@ -382,10 +388,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 Test = test,
                 Train = cv ? null : first.TrainMetrics,
                 MajorityClassAccuracy = majority,
-                FoldSummary = summary.ToArray(),
+                FoldSummary = [.. summary],
                 Importance = importance,
                 Model = first.Description,
-                Warnings = warnings.ToArray(),
+                Warnings = [.. warnings],
                 Interpretation = string.Empty
             };
 

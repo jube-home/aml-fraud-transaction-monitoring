@@ -126,7 +126,7 @@ namespace Jube.Test.Engine.Observability
                 CancellationToken.None);
 
             (await dbContext.DynamicSqlPerformanceCounter.CountAsync(w => w.Instance == Instance &&
-                                                                         w.Consumer == consumer)).Should().Be(1);
+                                                                          w.Consumer == consumer)).Should().Be(1);
         }
 
         [Fact]
@@ -135,9 +135,14 @@ namespace Jube.Test.Engine.Observability
             var host = Dns.GetHostName();
             var cancellation = new CancellationTokenProvider();
             var log = new TestLog(false);
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = log;
-            context.Services.TaskCoordinator = new TaskCoordinator(cancellation, log);
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
+            {
+                Services =
+                {
+                    Log = log,
+                    TaskCoordinator = new TaskCoordinator(cancellation, log)
+                }
+            };
             var job = context.Services.BackgroundJobs.Register("ZzTestStarterJob" + Guid.NewGuid().ToString("N"));
             job.Started();
             context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
@@ -188,15 +193,20 @@ namespace Jube.Test.Engine.Observability
                     { Instance = Instance, Consumer = "ZzTestPurge", CreatedDate = created });
             }
 
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = new TestLog(false);
-            context.Services.TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider());
-            context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
             {
-                ["ConnectionString"] = fx.ConnectionString,
-                ["InfrastructureHealthMetricsPurgeIntervalType"] = "d",
-                ["InfrastructureHealthMetricsPurgeIntervalValue"] = "300"
-            });
+                Services =
+                {
+                    Log = new TestLog(false),
+                    TaskCoordinator = new TaskCoordinator(new CancellationTokenProvider()),
+                    DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+                    {
+                        ["ConnectionString"] = fx.ConnectionString,
+                        ["InfrastructureHealthMetricsPurgeIntervalType"] = "d",
+                        ["InfrastructureHealthMetricsPurgeIntervalValue"] = "300"
+                    })
+                }
+            };
 
             var starter = new InfrastructureHealthMetricsPurgeStarter(context);
             var purge = typeof(InfrastructureHealthMetricsPurgeStarter)
@@ -205,10 +215,10 @@ namespace Jube.Test.Engine.Observability
             await (Task)purge.Invoke(starter, [CancellationToken.None])!;
 
             (await dbContext.BackgroundJobPerformanceCounter.Where(w => w.Instance == Instance)
-                .Select(w => w.CreatedDate).ToListAsync()).Should().ContainSingle().Which.Should()
+                    .Select(w => w.CreatedDate).ToListAsync()).Should().ContainSingle().Which.Should()
                 .BeCloseTo(recent, TimeSpan.FromMinutes(1));
             (await dbContext.DynamicSqlPerformanceCounter.Where(w => w.Instance == Instance)
-                .Select(w => w.CreatedDate).ToListAsync()).Should().ContainSingle().Which.Should()
+                    .Select(w => w.CreatedDate).ToListAsync()).Should().ContainSingle().Which.Should()
                 .BeCloseTo(recent, TimeSpan.FromMinutes(1));
         }
     }

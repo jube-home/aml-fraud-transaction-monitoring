@@ -1421,6 +1421,15 @@ dependency.
 |------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
 | `TheSqlOfEveryRenderedPageFoldsBackToExactlyTheDescriptionItWasRenderedFrom` | Fact | The sql of every rendered page folds back to exactly the description it was rendered from. |
 
+### SchemaAreasTests
+
+`Jube.Test.Schema.Rendering.SchemaAreasTests` — 2 tests. Category: Unit.
+
+| Test                                                                 | Kind | Verifies                                                                 |
+|----------------------------------------------------------------------|------|--------------------------------------------------------------------------|
+| `ARelationMatchingNoPrefixBelongsToOtherAndDoesNotThrow`             | Fact | A relation matching no prefix belongs to other and does not throw.       |
+| `ARelationMatchingAPrefixBelongsToTheAreaThatOwnsIt`                 | Fact | A relation matching a prefix belongs to the area that owns it.           |
+
 ### SchemaPageSetTests
 
 `Jube.Test.Schema.Rendering.SchemaPageSetTests` — 14 tests. Category: Unit.

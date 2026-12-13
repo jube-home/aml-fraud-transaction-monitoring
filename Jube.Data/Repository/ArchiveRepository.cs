@@ -41,8 +41,10 @@ namespace Jube.Data.Repository
         private const string PreservedKeys = "ARRAY['hold','responseElevationOutcomeId','tag']";
 
         private const string PreservedJsonSql =
-            "((v.json::jsonb - COALESCE((SELECT array_agg(k) FROM unnest(" + PreservedKeys + ") AS k WHERE jsonb_exists(a.\"Json\", k)), ARRAY[]::text[])) " +
-            "|| COALESCE((SELECT jsonb_object_agg(k, a.\"Json\" -> k) FROM unnest(" + PreservedKeys + ") AS k WHERE jsonb_exists(a.\"Json\", k)), '{}'::jsonb))";
+            "((v.json::jsonb - COALESCE((SELECT array_agg(k) FROM unnest(" + PreservedKeys +
+            ") AS k WHERE jsonb_exists(a.\"Json\", k)), ARRAY[]::text[])) " +
+            "|| COALESCE((SELECT jsonb_object_agg(k, a.\"Json\" -> k) FROM unnest(" + PreservedKeys +
+            ") AS k WHERE jsonb_exists(a.\"Json\", k)), '{}'::jsonb))";
 
         public async Task<Archive> UpdateTagsByEntityAnalysisModelInstanceEntryGuidAsync(
             Guid entityAnalysisModelInstanceEntryGuid,
@@ -58,9 +60,11 @@ namespace Jube.Data.Repository
                     new DataParameter("guid", entityAnalysisModelInstanceEntryGuid.ToString())).ConfigureAwait(false);
 
                 var archive = await dbContext.Archive.FirstOrDefaultAsync(w =>
-                                  w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid
-                                  && dbContext.EntityAnalysisModel.Any(m =>
-                                      m.Id == w.EntityAnalysisModelId && m.TenantRegistryId == tenantRegistryId), token)
+                                          w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid
+                                          && dbContext.EntityAnalysisModel.Any(m =>
+                                              m.Id == w.EntityAnalysisModelId &&
+                                              m.TenantRegistryId == tenantRegistryId),
+                                      token)
                                   .ConfigureAwait(false)
                               ?? throw new ArchiveRecordNotFoundException(entityAnalysisModelInstanceEntryGuid);
 
@@ -85,7 +89,7 @@ namespace Jube.Data.Repository
             }
         }
 
-        private Task VersionAsync(Guid guid, CancellationToken token)
+        private Task<int> VersionAsync(Guid guid, CancellationToken token)
         {
             return dbContext.Archive
                 .Where(w => w.EntityAnalysisModelInstanceEntryGuid == guid)
@@ -122,7 +126,7 @@ namespace Jube.Data.Repository
                     new DataParameter("guid", entityAnalysisModelInstanceEntryGuid.ToString())).ConfigureAwait(false);
 
                 var archive = await dbContext.Archive.FirstOrDefaultAsync(w =>
-                    w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid, token)
+                        w.EntityAnalysisModelInstanceEntryGuid == entityAnalysisModelInstanceEntryGuid, token)
                     .ConfigureAwait(false);
 
                 if (archive == null)

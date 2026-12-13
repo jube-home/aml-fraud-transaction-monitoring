@@ -377,7 +377,7 @@ namespace Accord.MachineLearning.VectorMachines.Learning
         {
             // Approximate precision as
             // suggested in Platt's errata
-            var roundoff = 1e-8;
+            const double roundoff = 1e-8;
             if (a2 > c2 - c2 * roundoff)
             {
                 a2 = c2;

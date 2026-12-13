@@ -25,13 +25,13 @@ namespace Jube.Data.Query.ExistsDeadTransactionInboundQueueByIdQuery
         public Task<bool> ExecuteAsync(long id,
             CancellationToken token = default)
         {
-            var dead = (short)TransactionInboundQueueStatus.Dead;
+            const short dead = (short)TransactionInboundQueueStatus.Dead;
 
             return (from q in dbContext.TransactionInboundQueue
-                          join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                          where q.Id == id && q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
-                                && (m.Deleted == 0 || m.Deleted == null)
-                          select q.Id).AnyAsync(token);
+                join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
+                where q.Id == id && q.StatusId == dead && m.TenantRegistryId == tenantRegistryId
+                      && (m.Deleted == 0 || m.Deleted == null)
+                select q.Id).AnyAsync(token);
         }
     }
 }

@@ -67,6 +67,7 @@ namespace Jube.Schema.Rendering
                     }
 
                     break;
+                case ConstraintKind.Check:
                 default:
                     text += $"CHECK ({constraint.Expression})";
 

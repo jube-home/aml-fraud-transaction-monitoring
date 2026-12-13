@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -25,11 +24,11 @@ namespace Jube.Test.CaseRisk.Journal
     public sealed class PeerComparisonCalculatorTests
     {
         private static readonly PeerDistribution peerDistribution = PeerDistributionCalculator.Build("Amount", null,
-            Enumerable.Range(1, 40).Select(value => (IReadOnlyList<double>)new[] { (double)value }).ToList())!;
+            [.. Enumerable.Range(1, 40).Select(IReadOnlyList<double> (value) => [value])])!;
 
         private static double[] Values(double value, int count = 25)
         {
-            return Enumerable.Repeat(value, count).ToArray();
+            return [.. Enumerable.Repeat(value, count)];
         }
 
         [Fact]

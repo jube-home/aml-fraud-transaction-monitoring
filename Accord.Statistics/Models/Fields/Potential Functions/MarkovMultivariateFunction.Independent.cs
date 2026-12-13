@@ -53,8 +53,7 @@ namespace Accord.Statistics.Models.Fields.Functions
                 {
                     var distribution = emissions[i].Components[d];
 
-                    var normal = distribution as NormalDistribution;
-                    if (normal != null)
+                    if (distribution is NormalDistribution normal)
                     {
                         var var = normal.Variance;
                         var mean = normal.Mean;
@@ -78,9 +77,7 @@ namespace Accord.Statistics.Models.Fields.Functions
                         continue;
                     }
 
-                    var discrete = distribution as GeneralDiscreteDistribution;
-
-                    if (discrete != null)
+                    if (distribution is GeneralDiscreteDistribution discrete)
                     {
                         lookupTable[i][d] = position;
 
@@ -100,8 +97,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             Debug.Assert(layout.FactorIndex == layout.FactorParams.Count);
             Debug.Assert(layout.FactorIndex == layout.FactorFeatures.Count);
 
-            Weights = layout.FactorParams.ToArray();
-            Features = layout.FactorFeatures.ToArray();
+            Weights = [.. layout.FactorParams];
+            Features = [.. layout.FactorFeatures];
         }
 
         private void createIndependentFactor(IndependentLayout layout, int c, int states)
@@ -114,14 +111,14 @@ namespace Accord.Statistics.Models.Fields.Functions
 
         private sealed class ClassFeatureSet
         {
-            public readonly List<IFeature<double[]>> ClassFeatures = new();
+            public readonly List<IFeature<double[]>> ClassFeatures = [];
 
-            public readonly List<double> ClassParams = new();
-            public readonly List<IFeature<double[]>> EdgeFeatures = new();
+            public readonly List<double> ClassParams = [];
+            public readonly List<IFeature<double[]>> EdgeFeatures = [];
 
-            public readonly List<double> EdgeParams = new();
-            public readonly List<IFeature<double[]>> StateFeatures = new();
-            public readonly List<double> StateParams = new();
+            public readonly List<double> EdgeParams = [];
+            public readonly List<IFeature<double[]>> StateFeatures = [];
+            public readonly List<double> StateParams = [];
         }
 
         private sealed class IndependentLayout
@@ -131,8 +128,8 @@ namespace Accord.Statistics.Models.Fields.Functions
             public readonly int[] ClassOffset;
             public readonly int[] EdgeCount;
             public readonly int[] EdgeOffset;
-            public readonly List<IFeature<double[]>> FactorFeatures = new();
-            public readonly List<double> FactorParams = new();
+            public readonly List<IFeature<double[]>> FactorFeatures = [];
+            public readonly List<double> FactorParams = [];
 
             public readonly int[][][] LookupTables;
             public readonly int[] StateCount;

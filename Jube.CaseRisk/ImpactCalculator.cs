@@ -20,15 +20,7 @@ namespace Jube.CaseRisk
     {
         public static int MoneyBandOf(double value, CaseRiskSettings settings)
         {
-            var band = 1;
-
-            foreach (var threshold in settings.MoneyBandThresholds)
-            {
-                if (value >= threshold)
-                {
-                    band++;
-                }
-            }
+            var band = 1 + settings.MoneyBandThresholds.Count(threshold => value >= threshold);
 
             return Math.Min(5, band);
         }
@@ -36,7 +28,7 @@ namespace Jube.CaseRisk
         public static ImpactAssessment Compute(ImpactInputs inputs, CaseRiskSettings settings)
         {
             var typology = Math.Clamp(inputs.TypologySeverity, 1, 5);
-            int? money = inputs.Value.HasValue && inputs.Value.Value > 0
+            int? money = inputs.Value is > 0
                 ? MoneyBandOf(inputs.Value.Value, settings)
                 : null;
             var exposure = Math.Clamp(inputs.ExposureUplift, 0, 1);

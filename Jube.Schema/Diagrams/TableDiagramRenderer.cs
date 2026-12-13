@@ -29,10 +29,12 @@ namespace Jube.Schema.Diagrams
             }
 
             var name = TablePageRenderer.N(table);
-            List<ErdEntity> entities = [ErdEntities.WithKeys(graph, table, hood.Links)];
-
-            entities.AddRange(hood.Drawn.Select(n => ErdEntities.WithKeys(graph, n,
-                hood.Links.Where(l => l.ChildTable == n || l.ParentTable == n), false)));
+            List<ErdEntity> entities =
+            [
+                ErdEntities.WithKeys(graph, table, hood.Links),
+                .. hood.Drawn.Select(n => ErdEntities.WithKeys(graph, n,
+                    hood.Links.Where(l => l.ChildTable == n || l.ParentTable == n), false))
+            ];
 
             var body = new StringBuilder();
 
@@ -49,8 +51,9 @@ namespace Jube.Schema.Diagrams
 
             if (hood.Omitted > 0)
             {
-                body.Append($"The diagram does not draw the other {MarkdownText.Plural(hood.Omitted, "related table")} " +
-                            $"of the {name} table. Every one of them is in the join lists above.\n\n");
+                body.Append(
+                    $"The diagram does not draw the other {MarkdownText.Plural(hood.Omitted, "related table")} " +
+                    $"of the {name} table. Every one of them is in the join lists above.\n\n");
             }
 
             body.Append(DiagramNotes.For(hood.Drawn.Append(table), graph));

@@ -141,7 +141,8 @@ namespace Jube.Test.CaseRisk
 
             (await new MarkCaseRiskRecheckQuery(dbContext).ExecuteAsync([], CaseRiskTrigger.PaymentHold))
                 .Should().Be(0);
-            (await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(1, [], CaseRiskTrigger.NeighbourTagged))
+            (await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(1, [],
+                    CaseRiskTrigger.NeighbourTagged))
                 .Should().Be(0);
         }
 
@@ -262,6 +263,7 @@ namespace Jube.Test.CaseRisk
             });
             extraCaseIds.Add(sibling);
 
+            // ReSharper disable once AccessToDisposedClosure
             await dbContext.Case.Where(w => w.Id == seed.CaseId).Set(s => s.RiskCheckedDate, DateTime.UtcNow)
                 .UpdateAsync();
 
@@ -280,8 +282,8 @@ namespace Jube.Test.CaseRisk
         public async Task ChangingTheTypologySeverityMarksTheOpenCasesOfTheWorkflowTypologyChangedAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var workflow = await seeder.SeedWorkflowAsync(dbContext, 3);
-            var otherWorkflow = await seeder.SeedWorkflowAsync(dbContext, 3);
+            var workflow = await seeder.SeedWorkflowAsync(dbContext);
+            var otherWorkflow = await seeder.SeedWorkflowAsync(dbContext);
             var open = await OpenCaseAsync(dbContext, workflow, Unique());
             var suspended = await OpenCaseAsync(dbContext, workflow, Unique(), 1);
             var closed = await OpenCaseAsync(dbContext, workflow, Unique(), 3);
@@ -335,7 +337,8 @@ namespace Jube.Test.CaseRisk
             var onStill = await OpenCaseAsync(dbContext, workflow, still);
             var onClosed = await OpenCaseAsync(dbContext, workflow, closedValue, 3);
 
-            var marked = await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(movedNode.TenantRegistryId,
+            var marked = await new MarkCaseRiskRecheckByGraphNodeIdsQuery(dbContext).ExecuteAsync(
+                movedNode.TenantRegistryId,
                 [movedNode.Id, closedNode.Id], CaseRiskTrigger.NeighbourTagged);
 
             marked.Should().Be(1);
@@ -368,16 +371,6 @@ namespace Jube.Test.CaseRisk
             var caseId = await OpenCaseAsync(dbContext, workflow, Unique());
             var repository = new CaseEventRepository(dbContext, fx.Seed.UserWithPermission);
 
-            CaseEvent Event(string before, string after) => new()
-            {
-                CaseId = caseId,
-                CaseEventTypeId = 9,
-                CaseKey = "AccountId",
-                CaseKeyValue = "k",
-                Before = before,
-                After = after
-            };
-
             var refused = () => repository.InsertAsync(Event("Open", "Escalated"));
 
             await refused.Should().ThrowAsync<InvalidOperationException>();
@@ -387,6 +380,18 @@ namespace Jube.Test.CaseRisk
 
             accepted.Id.Should().BeGreaterThan(0);
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId)).Should().Be(1);
+
+            return;
+
+            CaseEvent Event(string before, string after) => new()
+            {
+                CaseId = caseId,
+                CaseEventTypeId = 9,
+                CaseKey = "AccountId",
+                CaseKeyValue = "k",
+                Before = before,
+                After = after
+            };
         }
     }
 }

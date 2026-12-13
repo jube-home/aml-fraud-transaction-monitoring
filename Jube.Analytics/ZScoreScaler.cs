@@ -17,19 +17,14 @@ namespace Jube.Analytics
     {
         public double Transform(double value)
         {
-            if (double.IsNaN(value))
-            {
-                return double.NaN;
-            }
-
-            return Standardisation.ZScore(value, Mean, StandardDeviation);
+            return double.IsNaN(value) ? double.NaN : Standardisation.ZScore(value, Mean, StandardDeviation);
         }
 
         public double[] Transform(double[] values)
         {
             ArgumentNullException.ThrowIfNull(values);
 
-            return values.Select(Transform).ToArray();
+            return [.. values.Select(Transform)];
         }
 
         public double Inverse(double value)

@@ -74,7 +74,8 @@ namespace Jube.Test.Svirfd
         {
             await using var dbContext = fx.GetDbContext();
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
-            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
+            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers,
+                new NullServiceChangeBus());
 
             var result = await service.LookupAsync("37.30.56.54");
 
@@ -112,17 +113,24 @@ namespace Jube.Test.Svirfd
             await using var dbContext = fx.GetDbContext();
             await using var host = await SvirfdFixture.StartDirectoryHostAsync();
 
-            var denied = await SvirfdService.CreateAsync(dbContext, refused, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
+            var denied = await SvirfdService.CreateAsync(dbContext, refused, TestLog.NoOp, host, localizers,
+                new NullServiceChangeBus());
             await FluentActions.Awaiting(() => denied.LookupAsync("37.30.56.54"))
                 .Should().ThrowAsync<ForbiddenException>();
 
-            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
+            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers,
+                new NullServiceChangeBus());
             await FluentActions.Awaiting(() => service.LookupAsync("123.456.789.200"))
                 .Should().ThrowAsync<InvalidAddressException>();
             await FluentActions.Awaiting(() => service.LookupAsync(null)).Should()
                 .ThrowAsync<InvalidAddressException>();
 
-            await FluentActions.Awaiting(() => SvirfdService.CreateAsync(dbContext, null, TestLog.NoOp, host, localizers, new NullServiceChangeBus()))
+            // ReSharper disable once AccessToDisposedClosure
+            await FluentActions.Awaiting(() =>
+                    // ReSharper disable once AccessToDisposedClosure
+                    // ReSharper disable once AccessToDisposedClosure
+                    SvirfdService.CreateAsync(dbContext, null, TestLog.NoOp, host, localizers,
+                        new NullServiceChangeBus()))
                 .Should().ThrowAsync<ForbiddenException>();
         }
 
@@ -130,7 +138,8 @@ namespace Jube.Test.Svirfd
         public async Task ADisabledInstallationAnswersNotFoundAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, new SvirfdNullLookup(), localizers, new NullServiceChangeBus());
+            var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, new SvirfdNullLookup(),
+                localizers, new NullServiceChangeBus());
 
             await FluentActions.Awaiting(() => service.LookupAsync("37.30.56.54", CancellationToken.None))
                 .Should().ThrowAsync<NotFoundException>();
@@ -151,7 +160,8 @@ namespace Jube.Test.Svirfd
 
             try
             {
-                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
+                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers,
+                    new NullServiceChangeBus());
 
                 await FluentActions.Awaiting(() => service.LookupAsync("8.8.8.8"))
                     .Should().ThrowAsync<NotFoundException>();
@@ -164,7 +174,8 @@ namespace Jube.Test.Svirfd
                 await SetTenantSwitchAsync(dbContext, 1);
             }
 
-            var restored = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
+            var restored = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers,
+                new NullServiceChangeBus());
             restored.Status().TenantRemoteLookupsEnabled.Should().BeTrue();
         }
 
@@ -178,7 +189,8 @@ namespace Jube.Test.Svirfd
 
             try
             {
-                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers, new NullServiceChangeBus());
+                var service = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp, host, localizers,
+                    new NullServiceChangeBus());
 
                 (await service.LookupAsync("37.30.56.54")).Ip.Should().Be("37.30.56.54");
                 service.Status().TenantRemoteLookupsEnabled.Should().BeFalse();
@@ -192,7 +204,7 @@ namespace Jube.Test.Svirfd
         private Task<int> SetTenantSwitchAsync(DbContext dbContext, byte value)
         {
             return dbContext.TenantRegistry.Where(t => t.Id == tenantId)
-                .Set(t => t.SvirfdRemoteLookupsEnabled, (byte?)value).UpdateAsync();
+                .Set(t => t.SvirfdRemoteLookupsEnabled, value).UpdateAsync();
         }
 
         [Fact]

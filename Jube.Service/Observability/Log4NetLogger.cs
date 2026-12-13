@@ -60,6 +60,9 @@ namespace Jube.Service.Observability
                     log.Warn(message, exception);
                     Activity.Current?.SetStatus(ActivityStatusCode.Error, message);
                     break;
+                case LogLevel.Error:
+                case LogLevel.Critical:
+                case LogLevel.None:
                 default:
                     log.Error(message, exception);
                     Activity.Current?.SetStatus(ActivityStatusCode.Error, message);

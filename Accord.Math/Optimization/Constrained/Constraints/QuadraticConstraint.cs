@@ -63,7 +63,7 @@ namespace Accord.Math.Optimization
 
             if (quadraticTerms == null)
             {
-                throw new ArgumentNullException("quadraticTerms");
+                throw new ArgumentNullException(nameof(quadraticTerms));
             }
 
             if (quadraticTerms.GetLength(0) != quadraticTerms.GetLength(1))

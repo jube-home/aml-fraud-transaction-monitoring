@@ -15,12 +15,6 @@ namespace Jube.Test.Audit.Features.Support
 {
     public class CloneBase
     {
-        private string baseSecret = "base";
-
-        public string BaseSecret
-        {
-            get => baseSecret;
-            set => baseSecret = value;
-        }
+        public string BaseSecret { get; set; } = "base";
     }
 }

@@ -64,19 +64,21 @@ public static class IdentityCorpus
 
     private static List<string> BuildSeeds()
     {
-        var set = new List<string>();
-        set.AddRange(PenTestPayloads.Sql);
-        set.AddRange(PenTestPayloads.SqlTimeBlind);
-        set.AddRange(PenTestPayloads.Xss);
-        set.AddRange(PenTestPayloads.Ssti);
-        set.AddRange(PenTestPayloads.CommandInjection);
-        set.AddRange(PenTestPayloads.LdapXPathNoSql);
-        set.AddRange(PenTestPayloads.CrlfInjection);
-        set.AddRange(PenTestPayloads.PathTraversal);
-        set.AddRange(PenTestPayloads.NullBytesAndControls);
-        set.AddRange(PenTestPayloads.FormatString);
-        set.AddRange(PenTestPayloads.CsvFormulaInjection);
-        set.AddRange(PenTestPayloads.UnicodeTricks);
+        List<string> set =
+        [
+            .. PenTestPayloads.Sql,
+            .. PenTestPayloads.SqlTimeBlind,
+            .. PenTestPayloads.Xss,
+            .. PenTestPayloads.Ssti,
+            .. PenTestPayloads.CommandInjection,
+            .. PenTestPayloads.LdapXPathNoSql,
+            .. PenTestPayloads.CrlfInjection,
+            .. PenTestPayloads.PathTraversal,
+            .. PenTestPayloads.NullBytesAndControls,
+            .. PenTestPayloads.FormatString,
+            .. PenTestPayloads.CsvFormulaInjection,
+            .. PenTestPayloads.UnicodeTricks
+        ];
 
         string[] openers = ["'", "\"", "')", "'))", "\\", "$$", "$a$"];
 
@@ -92,10 +94,7 @@ public static class IdentityCorpus
 
         for (var i = 0; i < openers.Length; i++)
         {
-            for (var j = 0; j < bodies.Length; j++)
-            {
-                set.Add(openers[i] + bodies[j] + closers[(i + j) % closers.Length]);
-            }
+            set.AddRange(bodies.Select((body, j) => openers[i] + body + closers[(i + j) % closers.Length]));
         }
 
         return [.. set.Distinct()];
@@ -127,13 +126,12 @@ public static class IdentityCorpus
 
     private static List<string> BuildNumericProbes()
     {
-        var list = new List<string>(PenTestPayloads.TypeConfusionInt);
-        list.AddRange(PenTestPayloads.SqlNumeric);
-
-        list.AddRange([
+        List<string> list =
+        [
+            .. PenTestPayloads.TypeConfusionInt, .. PenTestPayloads.SqlNumeric,
             "2147483647", "-2147483648", "4294967296", "1e0", "+1", "--1", "1.0", "1_0", "0b1", "٠",
             "1;", "1'", "1%00", "1%0d%0a", "%31", "１２３", "1\t", "\t1", "0x7fffffff", "1e999", "-0", "00000000001"
-        ]);
+        ];
 
         return [.. list.Distinct()];
     }

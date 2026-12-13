@@ -117,7 +117,7 @@ namespace Jube.App.Endpoints.Repository
                     {
                         await s.DeleteAsync(guid, t);
 
-                        return (IResult)TypedResults.NoContent();
+                        return TypedResults.NoContent();
                     }, t))
                 .ValidateAntiforgeryForCookieSessions()
                 .Produces((int)HttpStatusCode.NoContent)

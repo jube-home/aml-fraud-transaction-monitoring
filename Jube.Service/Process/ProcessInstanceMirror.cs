@@ -19,13 +19,16 @@ using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Service.Process.Calendar;
 using Jube.Service.Process.Models;
-using Jube.Service.Repository.ProcessDefinition;
 using log4net;
 using Jube.Data.Query.GetProcessInstancesWithFailedStepQuery;
 
 namespace Jube.Service.Process
 {
-    public sealed class ProcessInstanceMirror(DbContext dbContext, IProcessEngine engine, int tenantRegistryId, ILog log,
+    public sealed class ProcessInstanceMirror(
+        DbContext dbContext,
+        IProcessEngine engine,
+        int tenantRegistryId,
+        ILog log,
         ProcessChangeAnnouncer? announcer = null)
     {
         public const int MaximumInstancesPerSweep = 1000;
@@ -104,7 +107,8 @@ namespace Jube.Service.Process
                                 .ConfigureAwait(false);
 
                             mirrored++;
-                            announcer?.AnnounceProcess(tenantRegistryId, ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
+                            announcer?.AnnounceProcess(tenantRegistryId,
+                                ProcessChangeAnnouncer.CaseOf(row.BusinessKey));
 
                             continue;
                         }
@@ -113,7 +117,8 @@ namespace Jube.Service.Process
                     }
                     catch (ProcessEngineException ex)
                     {
-                        log.Warn($"ProcessInstanceMirror: instance {row.Id} could not be read from the engine ({ex.GetType().Name}).");
+                        log.Warn(
+                            $"ProcessInstanceMirror: instance {row.Id} could not be read from the engine ({ex.GetType().Name}).");
 
                         continue;
                     }
@@ -131,7 +136,7 @@ namespace Jube.Service.Process
                 }
 
                 var moved = row.CurrentStepKey != values.CurrentStepKey || row.WaitingOnKindId != values.WaitingOnKindId
-                            || row.WaitingOnName != values.WaitingOnName;
+                                                                        || row.WaitingOnName != values.WaitingOnName;
 
                 values.LastChangeDate = moved
                     ? values.WaitingSince ?? now
@@ -169,12 +174,13 @@ namespace Jube.Service.Process
             }
             catch (ProcessEngineException ex)
             {
-                log.Warn($"ProcessInstanceMirror: the outcome of instance {id} could not be read ({ex.GetType().Name}).");
+                log.Warn(
+                    $"ProcessInstanceMirror: the outcome of instance {id} could not be read ({ex.GetType().Name}).");
             }
 
             outcome ??= history
                 .Where(a => !a.Cancelled && a.ActivityType.EndsWith("EndEvent", StringComparison.OrdinalIgnoreCase)
-                            && !string.IsNullOrWhiteSpace(a.ActivityName))
+                                         && !string.IsNullOrWhiteSpace(a.ActivityName))
                 .OrderBy(a => a.EndTime).Select(a => a.ActivityName).LastOrDefault();
 
             if (outcome is { Length: > MaximumOutcomeCharacters })
@@ -184,7 +190,8 @@ namespace Jube.Service.Process
 
             var ended = history.Max(a => a.EndTime)!.Value.UtcDateTime;
             var last = history.OrderBy(a => a.EndTime).Last();
-            var state = last.Cancelled ? ProcessCompletionPolicy.Terminated
+            var state = last.Cancelled
+                ? ProcessCompletionPolicy.Terminated
                 : ProcessCompletionPolicy.Completed;
 
             await instances.MarkEndedByEngineAsync(id, state, outcome!, ended, token).ConfigureAwait(false);
@@ -200,12 +207,13 @@ namespace Jube.Service.Process
             return new ProcessInstanceMirrorValues
             {
                 CurrentStepKey = Truncate(task.TaskDefinitionKey, 100),
-                CurrentStepName = Truncate(string.IsNullOrWhiteSpace(task.Name) ? task.TaskDefinitionKey : task.Name, 200),
+                CurrentStepName = Truncate(string.IsNullOrWhiteSpace(task.Name) ? task.TaskDefinitionKey : task.Name,
+                    200),
                 WaitingOnKindId = claimed ? WaitingOnPerson : WaitingOnRole,
                 WaitingOnName = Truncate(claimed ? task.Assignee : group, 200),
                 WaitingSince = created,
                 DueDate = due,
-                Overdue = due is not null && due < now,
+                Overdue = due < now,
                 HasIncident = hasIncident,
                 MirroredDate = now
             };
@@ -253,15 +261,15 @@ namespace Jube.Service.Process
             };
         }
 
-        private static bool Same(Jube.Data.Poco.ProcessInstance row, ProcessInstanceMirrorValues values)
+        private static bool Same(Data.Poco.ProcessInstance row, ProcessInstanceMirrorValues values)
         {
             return row.CurrentStepKey == values.CurrentStepKey && row.CurrentStepName == values.CurrentStepName
-                                                              && row.WaitingOnKindId == values.WaitingOnKindId
-                                                              && row.WaitingOnName == values.WaitingOnName
-                                                              && row.WaitingSince == values.WaitingSince
-                                                              && row.DueDate == values.DueDate
-                                                              && row.Overdue == values.Overdue
-                                                              && row.HasIncident == values.HasIncident;
+                                                               && row.WaitingOnKindId == values.WaitingOnKindId
+                                                               && row.WaitingOnName == values.WaitingOnName
+                                                               && row.WaitingSince == values.WaitingSince
+                                                               && row.DueDate == values.DueDate
+                                                               && row.Overdue == values.Overdue
+                                                               && row.HasIncident == values.HasIncident;
         }
 
         private static string? Truncate(string? value, int length)

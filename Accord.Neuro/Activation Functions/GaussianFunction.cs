@@ -172,12 +172,7 @@ namespace Accord.Neuro.ActivationFunctions
                 return range.Max;
             }
 
-            if (y < range.Min)
-            {
-                return range.Min;
-            }
-
-            return y;
+            return y < range.Min ? range.Min : y;
         }
 
         /// <summary>
@@ -216,7 +211,7 @@ namespace Accord.Neuro.ActivationFunctions
         /// </returns>
         public double Generate2(double y)
         {
-            y = y + NormalDistribution.Random();
+            y += NormalDistribution.Random();
 
             if (y > range.Max)
             {

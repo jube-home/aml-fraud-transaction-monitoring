@@ -21,9 +21,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.HypothesisTests.Models
     public class HypothesisPValueAdjustmentResult
     {
         public string Method { get; set; } = string.Empty;
-        public double[] OriginalPValues { get; set; } = Array.Empty<double>();
-        public double[] AdjustedPValues { get; set; } = Array.Empty<double>();
-        public bool[] RejectNull { get; set; } = Array.Empty<bool>();
+        public double[] OriginalPValues { get; set; } = [];
+        public double[] AdjustedPValues { get; set; } = [];
+        public bool[] RejectNull { get; set; } = [];
         public double Alpha { get; set; }
         public int RejectedCount { get; set; }
         public string Interpretation { get; set; } = string.Empty;

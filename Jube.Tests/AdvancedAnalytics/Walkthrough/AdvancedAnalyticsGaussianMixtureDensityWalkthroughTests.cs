@@ -13,6 +13,7 @@
 
 using Jube.Data.Repository.Models;
 using System;
+using System.Threading;
 using System.Globalization;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -100,7 +101,7 @@ namespace Jube.Test.AdvancedAnalytics.Walkthrough
                 LogManager.GetLogger("Test"));
 
             var executed = await executor.ExecuteAsync(pendingRun, arguments,
-                _ => Task.FromResult(arguments.Inputs!), default);
+                _ => Task.FromResult(arguments.Inputs!), CancellationToken.None);
 
             executed.Status.Should().Be(AdvancedAnalyticsStatus.Succeeded, executed.Error);
             executed.Version.Should().NotBeNull();

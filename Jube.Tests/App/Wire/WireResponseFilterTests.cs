@@ -29,7 +29,8 @@ namespace Jube.Test.App.Wire
     {
         private static readonly List<WireRouteDto> rows = [new() { Method = "GET", Template = "a", Shape = "b" }];
 
-        private static async Task<object> RunAsync(object endpointResult, bool acceptMessagePack, HttpContext? context = null)
+        private static async Task<object> RunAsync(object endpointResult, bool acceptMessagePack,
+            HttpContext? context = null)
         {
             context ??= new DefaultHttpContext();
 
@@ -58,8 +59,13 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task AnOkListIsWrittenAsMessagePackWithItsShapeAndSchemaHashAsync()
         {
-            var context = new DefaultHttpContext();
-            context.Response.Body = new MemoryStream();
+            var context = new DefaultHttpContext
+            {
+                Response =
+                {
+                    Body = new MemoryStream()
+                }
+            };
 
             var result = await RunAsync(TypedResults.Ok(rows), true, context);
 
@@ -94,8 +100,13 @@ namespace Jube.Test.App.Wire
         [Fact]
         public async Task ACreatedResultIsWrittenAsMessagePackWithItsStatusAsync()
         {
-            var context = new DefaultHttpContext();
-            context.Response.Body = new MemoryStream();
+            var context = new DefaultHttpContext
+            {
+                Response =
+                {
+                    Body = new MemoryStream()
+                }
+            };
 
             var result = await RunAsync(TypedResults.Created("/x", rows[0]), true, context);
 

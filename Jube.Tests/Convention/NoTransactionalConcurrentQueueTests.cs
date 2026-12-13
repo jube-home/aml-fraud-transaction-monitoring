@@ -79,9 +79,9 @@ namespace Jube.Test.Convention
 
         private static bool HoldsQueue(Type type)
         {
-            if (type.IsArray)
+            while (type.IsArray)
             {
-                return HoldsQueue(type.GetElementType()!);
+                type = type.GetElementType()!;
             }
 
             for (var current = type; current != null; current = current.BaseType)

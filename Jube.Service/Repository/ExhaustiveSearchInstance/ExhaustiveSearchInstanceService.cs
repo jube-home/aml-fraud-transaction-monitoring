@@ -274,8 +274,8 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 EnsurePermitted(readPermissions, "ExhaustiveSearchInstance.Get");
 
                 var exhaustiveSearchInstance = await JobAwaiter.WaitAsync(
-                    read => repository.GetByIdAsync(id, read),
-                    instance => instance is null || instance.StatusId is 16 or 17 or 19, waitSeconds, token)
+                        read => repository.GetByIdAsync(id, read),
+                        instance => instance is null || instance.StatusId is 16 or 17 or 19, waitSeconds, token)
                     .ConfigureAwait(false);
 
                 if (exhaustiveSearchInstance == null)
@@ -1012,7 +1012,8 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             {
                 op.Error(ex);
 
-                log.Error($"ExhaustiveSearchInstance.SetMonitoringThreshold: unexpected failure id={id} user={userName}",
+                log.Error(
+                    $"ExhaustiveSearchInstance.SetMonitoringThreshold: unexpected failure id={id} user={userName}",
                     ex);
 
                 throw;
@@ -1375,7 +1376,9 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
 
                     break;
                 }
+                // ReSharper disable once RedundantCaseLabel
                 case ExhaustiveFilterOutcome.Compiled:
+                // ReSharper disable once RedundantCaseLabel
                 case null:
                 default:
                     break;

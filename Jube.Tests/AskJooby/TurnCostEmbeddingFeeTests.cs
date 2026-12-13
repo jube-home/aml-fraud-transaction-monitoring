@@ -30,13 +30,14 @@ namespace Jube.Test.AskJooby
     public sealed class TurnCostEmbeddingFeeTests(DatabaseFixture fx)
     {
         [Fact]
-        public async Task EveryMomentOfTheWeekHasAnEmbeddingRateSoATurnThatSearchedDocumentationStillHasATotalCostAsync()
+        public async Task
+            EveryMomentOfTheWeekHasAnEmbeddingRateSoATurnThatSearchedDocumentationStillHasATotalCostAsync()
         {
             await using var db = fx.GetDbContext();
 
             var fees = (await db.AskJoobyEndpointFee.ToListAsync())
                 .GroupBy(g => g.EndpointKindId)
-                .ToDictionary(g => g.Key, g => (IReadOnlyList<AskJoobyEndpointFee>)g.ToList());
+                .ToDictionary(g => g.Key, IReadOnlyList<AskJoobyEndpointFee> (g) => [.. g]);
 
             fees.Should().ContainKey((byte)AskJoobyEndpointKind.Embedding);
 

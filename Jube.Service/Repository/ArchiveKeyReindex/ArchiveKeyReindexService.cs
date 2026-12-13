@@ -12,7 +12,6 @@
  */
 
 using System.ComponentModel;
-using FluentValidation;
 using Jube.BackgroundJobs;
 using Jube.Data.Context;
 using Jube.Data.Query.GetArchiveKeyReindexListQuery;
@@ -46,7 +45,7 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
         private readonly ArchiveKeyReindexMapper mapper;
         private readonly PermissionValidation permissionValidation;
         private readonly ArchiveKeyReindexRepository repository;
-        private readonly IValidator<ArchiveKeyReindexFieldRequestDto> requestValidator;
+        private readonly ArchiveKeyReindexFieldRequestDtoValidator requestValidator;
         private readonly IServiceChangeBus serviceChangeBus;
         private readonly IStringLocalizer strings;
         private readonly int tenantRegistryId;
@@ -129,7 +128,8 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
                      "anyone else sees their own tenant.")]
         [ServiceOperation("ArchiveKeyReindexList", OperationKind.Read, Idempotent = true)]
         public async Task<List<ArchiveKeyReindexDto>> ListAsync(
-            [Description("Only records of this status: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired. Omit for all.")]
+            [Description(
+                "Only records of this status: 1 Awaiting synchronisation, 2 Pending, 3 Running, 4 Indexed, 5 Failed, 6 Retired. Omit for all.")]
             int? statusId = null,
             [Description("Only the records of the model with this guid. Omit for every model.")]
             Guid? entityAnalysisModelGuid = null,
@@ -183,7 +183,8 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
         public async Task<ArchiveKeyReindexDto> GetAsync(
             [Description("The guid of the Archive Keys record.")]
             Guid guid,
-            [Description("How many seconds to wait for the build to finish before returning whatever state it is in: 0 returns at once, clamped to 150.")]
+            [Description(
+                "How many seconds to wait for the build to finish before returning whatever state it is in: 0 returns at once, clamped to 150.")]
             int waitSeconds = DefaultWaitSeconds,
             CancellationToken token = default)
         {
@@ -200,7 +201,8 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
                         or (short)ArchiveKeyReindexStatus.Failed or (short)ArchiveKeyReindexStatus.Retired,
                     waitSeconds, token).ConfigureAwait(false);
 
-                return mapper.ToDto(row ?? throw new NotFoundException(strings[ArchiveKeyReindexResources.ReindexNotFound]));
+                return mapper.ToDto(row ??
+                                    throw new NotFoundException(strings[ArchiveKeyReindexResources.ReindexNotFound]));
             }
             catch (ForbiddenException)
             {
@@ -230,7 +232,8 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
                      "for it. A field with no record yet returns HasRecord false, not an error. Anyone who can read " +
                      "the model may read this.")]
         public async Task<ArchiveKeyReindexFieldStatusDto> GetByFieldAsync(
-            [Description("The kind of field: 1 Entry key, 6 Request XPath, 7 Inline script, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
+            [Description(
+                "The kind of field: 1 Entry key, 6 Request XPath, 7 Inline script, 8 Inline function, 11 Abstraction rule, 12 Abstraction calculation, 13 TTL counter, 14 HTTP adaptation, 16 Activation rule.")]
             int sourceKindId,
             [Description("The guid of the field of that kind.")]
             Guid sourceGuid,
@@ -380,7 +383,8 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
                 ArchiveKeyReindexRequeue.Apply(current.Row, ArchiveKeyReindexStatus.Pending,
                     ArchiveKeyReindexRequestKind.Manual, userName, now, now);
 
-                if (await repository.UpdateGuardedAsync(current.Row, readStatus, null, token).ConfigureAwait(false) == 0)
+                if (await repository.UpdateGuardedAsync(current.Row, readStatus, null, token).ConfigureAwait(false) ==
+                    0)
                 {
                     throw new ConflictException(strings[ArchiveKeyReindexResources.RequestNotAllowed]);
                 }
@@ -438,7 +442,8 @@ namespace Jube.Service.Repository.ArchiveKeyReindex
 
         private void EnsureCanRead(string op)
         {
-            if (permissionValidation.Landlord || permissionValidation.Validate([.. EntityAnalysisModelService.ListPermissions]))
+            if (permissionValidation.Landlord ||
+                permissionValidation.Validate([.. EntityAnalysisModelService.ListPermissions]))
             {
                 return;
             }

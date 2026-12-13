@@ -71,7 +71,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             return sandbox.Rows().Values.Count(r => r.EmbeddingStateId != (byte)RagEmbeddingState.Embedded);
         }
 
-        private static async Task<RagCorpusEmbedReport> EmbedAsync(RagCorpusSandbox sandbox, StubRagEmbeddingClient client)
+        private static async Task<RagCorpusEmbedReport> EmbedAsync(RagCorpusSandbox sandbox,
+            StubRagEmbeddingClient client)
         {
             using var embedder = new RagCorpusEmbedder(sandbox.CorpusDirectory, client, _ => { });
 
@@ -85,7 +86,8 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             using var sandbox = new RagCorpusSandbox();
             var notice = Notice(scenario);
 
-            (await notice.GetAsync()).Should().Contain("Pasture", "nothing is applied, so the search carries the sentence");
+            (await notice.GetAsync()).Should()
+                .Contain("Pasture", "nothing is applied, so the search carries the sentence");
 
             var built = await sandbox.BuildAsync(Build(sandbox));
 
@@ -94,7 +96,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             built.PendingCount.Should().BeGreaterThan(0);
             first.Outcome.Should().Be(RagCorpusSyncOutcome.Applied);
             first.Counters.PendingCount.Should().Be(built.PendingCount);
-            (await scenario.ChunksAsync()).Values.Count(r => r.Deleted == 0 && r.Embedding == null)
+            (await scenario.ChunksAsync()).Values.Count(r => r is { Deleted: 0, Embedding: null })
                 .Should().Be(WithoutVector(sandbox));
             (await notice.GetAsync()).Should().BeNull("an applied corpus carries no sentence");
 
@@ -113,9 +115,10 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             second.Outcome.Should().Be(RagCorpusSyncOutcome.Applied);
             second.Counters.PendingCount.Should().Be(0);
-            second.Counters.InsertedCount.Should().Be(built.PendingCount, "a row gains the vector the corpus now holds");
+            second.Counters.InsertedCount.Should()
+                .Be(built.PendingCount, "a row gains the vector the corpus now holds");
             second.Counters.RemovedCount.Should().Be(0);
-            (await scenario.ChunksAsync()).Values.Count(r => r.Deleted == 0 && r.Embedding == null)
+            (await scenario.ChunksAsync()).Values.Count(r => r is { Deleted: 0, Embedding: null })
                 .Should().Be(WithoutVector(sandbox));
 
             var restart = await scenario.Job(null, directory: sandbox.CorpusDirectory).RunAsync();
@@ -132,10 +135,12 @@ namespace Jube.Test.Service.Query.RagCorpusSync
 
             var after = Files(sandbox.CorpusDirectory);
             var changed = after.Keys.Union(before.Keys)
-                .Where(k => !before.TryGetValue(k, out var b) || !after.TryGetValue(k, out var a) || !a.SequenceEqual(b))
+                .Where(k => !before.TryGetValue(k, out var b) || !after.TryGetValue(k, out var a) ||
+                            !a.SequenceEqual(b))
                 .ToList();
 
-            changed.Should().Equal([RagCorpusPaths.FileFor(RagCorpusSandbox.WidgetCode).Replace('/', Path.DirectorySeparatorChar)],
+            changed.Should().Equal(
+                [RagCorpusPaths.FileFor(RagCorpusSandbox.WidgetCode).Replace('/', Path.DirectorySeparatorChar)],
                 "only the file of the changed source may change");
 
             var calls = engine.SentKeys.Count;

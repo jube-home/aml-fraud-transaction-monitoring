@@ -106,12 +106,11 @@ namespace Jube.Charting.Diagrams
                     }
 
                     PanelKit.XAxis(w, xs, left, right, baseline, 4);
-                    var columns = columnsPer;
-                    var width = (right - left) / columns;
+                    var width = (right - left) / columnsPer;
 
-                    for (var k = 0; k < columns; k++)
+                    for (var k = 0; k < columnsPer; k++)
                     {
-                        var x = min + (k + 0.5) / columns * (max - min);
+                        var x = min + (k + 0.5) / columnsPer * (max - min);
                         var px = left + (k + 0.5) * width;
 
                         var rows = new List<TipRow>
@@ -168,38 +167,33 @@ namespace Jube.Charting.Diagrams
 
         private void Validate()
         {
-            var s = Spec;
-
-            if (s.Panels.Count == 0)
+            switch (Spec.Panels.Count)
             {
-                throw new ChartSpecificationException("Distribution panels need at least one panel.");
+                case 0:
+                    throw new ChartSpecificationException("Distribution panels need at least one panel.");
+                case > DiagramLimits.MaxPanels:
+                    throw new DiagramTooLargeException("distribution panels", Spec.Panels.Count,
+                        DiagramLimits.MaxPanels,
+                        "Show the most informative features only.");
             }
 
-            if (s.Panels.Count > DiagramLimits.MaxPanels)
-            {
-                throw new DiagramTooLargeException("distribution panels", s.Panels.Count, DiagramLimits.MaxPanels,
-                    "Show the most informative features only.");
-            }
-
-            if (s.MaxColumns < 1 || s.MaxColumns > 6)
+            if (Spec.MaxColumns is < 1 or > 6)
             {
                 throw new ChartSpecificationException("MaxColumns must be between 1 and 6.");
             }
 
-            var count = s.Panels[0].Series.Count;
+            var count = Spec.Panels[0].Series.Count;
 
-            if (count == 0)
+            switch (count)
             {
-                throw new ChartSpecificationException("Every panel needs at least one series.");
+                case 0:
+                    throw new ChartSpecificationException("Every panel needs at least one series.");
+                case > Palette.CategoricalCount:
+                    throw new DiagramTooLargeException("series per panel", count, Palette.CategoricalCount,
+                        "Group the minor series before drawing.");
             }
 
-            if (count > Palette.CategoricalCount)
-            {
-                throw new DiagramTooLargeException("series per panel", count, Palette.CategoricalCount,
-                    "Group the minor series before drawing.");
-            }
-
-            foreach (var panel in s.Panels)
+            foreach (var panel in Spec.Panels)
             {
                 if (panel.Series.Count != count)
                 {
@@ -224,13 +218,11 @@ namespace Jube.Charting.Diagrams
                             : "A density series needs the same number of x and y values and at least 2 points.");
                     }
 
-                    for (var i = 0; i < series.X.Count; i++)
+                    if (Enumerable.Range(0, series.X.Count)
+                        .Any(i => !double.IsFinite(series.X[i]) || (i > 0 && series.X[i] <= series.X[i - 1])))
                     {
-                        if (!double.IsFinite(series.X[i]) || (i > 0 && series.X[i] <= series.X[i - 1]))
-                        {
-                            throw new ChartSpecificationException(
-                                "Distribution x values must be finite and strictly increasing.");
-                        }
+                        throw new ChartSpecificationException(
+                            "Distribution x values must be finite and strictly increasing.");
                     }
 
                     if (series.Y.Any(y => !double.IsFinite(y) || y < 0))
@@ -263,12 +255,14 @@ namespace Jube.Charting.Diagrams
 
             for (var i = 1; i < s.X.Count; i++)
             {
-                if (x <= s.X[i])
+                if (!(x <= s.X[i]))
                 {
-                    var t = (x - s.X[i - 1]) / (s.X[i] - s.X[i - 1]);
-
-                    return s.Y[i - 1] + t * (s.Y[i] - s.Y[i - 1]);
+                    continue;
                 }
+
+                var t = (x - s.X[i - 1]) / (s.X[i] - s.X[i - 1]);
+
+                return s.Y[i - 1] + t * (s.Y[i] - s.Y[i - 1]);
             }
 
             return s.Y[^1];

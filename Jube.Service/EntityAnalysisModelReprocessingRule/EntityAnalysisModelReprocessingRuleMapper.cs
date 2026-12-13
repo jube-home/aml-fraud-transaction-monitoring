@@ -51,7 +51,7 @@ namespace Jube.Service.EntityAnalysisModelReprocessingRule
 
         public static List<EntityAnalysisModelReprocessingRuleDto> ToDto(IEnumerable<ReprocessingRulePoco>? source)
         {
-            return (source ?? Enumerable.Empty<ReprocessingRulePoco>()).Select(p => ToDto(p)).ToList();
+            return [.. (source ?? []).Select(p => ToDto(p))];
         }
 
         public static ReprocessingRulePoco ToPoco(EntityAnalysisModelReprocessingRuleDto dto)

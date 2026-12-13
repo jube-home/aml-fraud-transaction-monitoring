@@ -51,7 +51,8 @@ namespace Jube.Validations.EntityAnalysisModelRequestXPath
             RuleFor(p => p.Description)
                 .MaximumLength(MaxDescriptionLength)
                 .WithMessage(_ =>
-                    string.Format(localiser[EntityAnalysisModelRequestXPathResources.DescriptionMaxLength], MaxDescriptionLength))
+                    string.Format(localiser[EntityAnalysisModelRequestXPathResources.DescriptionMaxLength],
+                        MaxDescriptionLength))
                 .WithErrorCode("DescriptionMaximumLength");
 
             RuleFor(p => p.EntityAnalysisModelId)
@@ -125,7 +126,7 @@ namespace Jube.Validations.EntityAnalysisModelRequestXPath
                         return;
                     }
 
-                    if (!Jube.Data.Helpers.BoundedJsonPath.IsValid(path))
+                    if (!Data.Helpers.BoundedJsonPath.IsValid(path))
                     {
                         context.AddFailure(new FluentValidation.Results.ValidationFailure(
                             nameof(EntityAnalysisModelRequestXPathDto.XPath),

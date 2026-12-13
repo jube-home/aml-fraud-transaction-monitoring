@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Charting.Diagrams.Icons.Models;
 
 namespace Jube.Charting.Diagrams.Icons
@@ -39,7 +40,7 @@ namespace Jube.Charting.Diagrams.Icons
         ];
 
         public static IReadOnlyList<string> Names { get; } =
-            LucideIcons.Elements.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList();
+            [.. LucideIcons.Elements.Keys.OrderBy(k => k, StringComparer.Ordinal)];
 
         public static bool Exists(string? name)
         {
@@ -64,7 +65,7 @@ namespace Jube.Charting.Diagrams.Icons
 
             foreach (var (words, icon) in keyWords)
             {
-                if (words.Any(word => tokens.Contains(word)))
+                if (words.Any(tokens.Contains))
                 {
                     return icon;
                 }

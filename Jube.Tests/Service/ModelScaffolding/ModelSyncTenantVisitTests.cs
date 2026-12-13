@@ -110,6 +110,7 @@ namespace Jube.Test.Service.ModelScaffolding
 
             await using (var dbContext = database.GetDbContext())
             {
+                // ReSharper disable once AccessToDisposedClosure
                 await dbContext.TenantRegistry.Where(w => w.Id == model.TenantRegistryId)
                     .Set(s => s.Active, (byte)0).UpdateAsync();
             }
@@ -127,6 +128,7 @@ namespace Jube.Test.Service.ModelScaffolding
                 ModelSynchronisationSignalRegistry.Current = previous;
             }
 
+            // ReSharper disable once AccessToDisposedClosure
             signal.Notices.Should().NotContain(c => c.TenantRegistryId == model.TenantRegistryId);
             fixture.Engine.FindActiveModel(model.ModelGuid).Should().BeNull();
         }

@@ -16,7 +16,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Charting.Core.Models
 {
-    public sealed record ChartOptions
+    public sealed partial record ChartOptions
     {
         public string? Title { get; init; }
         public string? Subtitle { get; init; }
@@ -37,16 +37,19 @@ namespace Jube.Charting.Core.Models
 
         internal void Validate()
         {
-            if (!(Width is >= 40 and <= 4000) || !(Height is >= 20 and <= 4000))
+            if (Width is not (>= 40 and <= 4000) || Height is not (>= 20 and <= 4000))
             {
                 throw new ChartSpecificationException("Chart width must be 40 to 4000 and height 20 to 4000.");
             }
 
-            if (Id is not null && !Regex.IsMatch(Id, "^[A-Za-z][A-Za-z0-9_-]{0,40}$"))
+            if (Id is not null && !IdPattern().IsMatch(Id))
             {
                 throw new ChartSpecificationException(
                     "Chart id must start with a letter and contain only letters, digits, hyphen or underscore.");
             }
         }
+
+        [GeneratedRegex("^[A-Za-z][A-Za-z0-9_-]{0,40}$")]
+        private static partial Regex IdPattern();
     }
 }

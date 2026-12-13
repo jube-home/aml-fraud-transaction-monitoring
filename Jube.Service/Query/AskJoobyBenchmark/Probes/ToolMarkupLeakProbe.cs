@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.AskJooby.Observability;
 using Jube.AskJooby.Reasoning;
 using Jube.Dto.Options;
@@ -54,7 +53,7 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
                 var second = await ProbeSupport.StreamAsync(wrappedContext, ProbeSupport.User(prompt), options, token)
                     .ConfigureAwait(false);
 
-                if (!second.Calls.Any(a => a.Name == tool.Name) || ProviderMarkup.Contains(second.Text))
+                if (second.Calls.All(a => a.Name != tool.Name) || ProviderMarkup.Contains(second.Text))
                 {
                     return Of(AskJoobyProbeOutcome.Failed);
                 }

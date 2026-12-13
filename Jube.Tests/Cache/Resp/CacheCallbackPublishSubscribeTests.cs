@@ -14,7 +14,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Net;
-using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cache.Resp;
@@ -183,7 +182,6 @@ namespace Jube.Test.Cache.Resp
         {
             var (instance, _, callbacks, _) = NewContext();
             var now = DateTime.UtcNow;
-            var threshold = now;
 
             var expiredGuid = Guid.NewGuid();
             var expiredTcs = new TaskCompletionSource<CallbackDto>();
@@ -195,7 +193,7 @@ namespace Jube.Test.Cache.Resp
             freshTcs.SetResult(new CallbackDto { CreatedDate = now.AddMinutes(5), Payload = [] });
             callbacks.TryAdd(freshGuid, freshTcs);
 
-            instance.SweepExpiredCallbacks(threshold);
+            instance.SweepExpiredCallbacks(now);
 
             callbacks.Should()
                 .NotContainKey(expiredGuid, "a completed callback older than the threshold should be swept");
@@ -284,7 +282,7 @@ namespace Jube.Test.Cache.Resp
         {
             var (instance, _, callbacks, fake) = NewContext("my-instance");
             var guid = Guid.NewGuid();
-            var payload = Encoding.UTF8.GetBytes("json-payload");
+            var payload = "json-payload"u8.ToArray();
 
             await instance.PublishAsync(payload, guid, 7);
 

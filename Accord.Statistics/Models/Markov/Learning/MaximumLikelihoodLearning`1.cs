@@ -56,7 +56,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// </summary>
         public MaximumLikelihoodLearning(HiddenMarkovModel<TDistribution> model)
         {
-            this.Model = model;
+            Model = model;
 
             var states = model.States;
 
@@ -129,9 +129,7 @@ namespace Accord.Statistics.Models.Markov.Learning
         public double Run(Array[] observations, int[][] paths)
         {
             // Convert the generic representation to a vector of multivariate sequences
-            var obs = observations as double[][][];
-
-            if (obs == null)
+            if (observations is not double[][][] obs)
             {
                 obs = new double[observations.Length][][];
                 for (var i = 0; i < observations.Length; i++)
@@ -148,9 +146,9 @@ namespace Accord.Statistics.Models.Markov.Learning
 
 
             // 1. Count first state occurrences
-            for (var i = 0; i < paths.Length; i++)
+            foreach (var t in paths)
             {
-                initial[paths[i][0]]++;
+                initial[t[0]]++;
             }
 
             // 2. Count all state transitions
@@ -165,9 +163,9 @@ namespace Accord.Statistics.Models.Markov.Learning
             if (UseWeights)
             {
                 var totalObservations = 0;
-                for (var i = 0; i < obs.Length; i++)
+                foreach (var t in obs)
                 {
-                    totalObservations += obs[i].Length;
+                    totalObservations += t.Length;
                 }
 
                 var weights = new double[states][];
@@ -199,7 +197,7 @@ namespace Accord.Statistics.Models.Markov.Learning
                 var clusters = new List<double[]>[Model.States];
                 for (var i = 0; i < clusters.Length; i++)
                 {
-                    clusters[i] = new List<double[]>();
+                    clusters[i] = [];
                 }
 
                 // Count symbol frequencies per state
@@ -280,9 +278,9 @@ namespace Accord.Statistics.Models.Markov.Learning
 
             // 5. Compute log-likelihood
             var logLikelihood = double.NegativeInfinity;
-            for (var i = 0; i < observations.Length; i++)
+            foreach (var observation in observations)
             {
-                logLikelihood = Special.LogSum(logLikelihood, Model.Evaluate(observations[i]));
+                logLikelihood = Special.LogSum(logLikelihood, Model.Evaluate(observation));
             }
 
             return logLikelihood;
@@ -294,19 +292,14 @@ namespace Accord.Statistics.Models.Markov.Learning
         /// </summary>
         private static double[][] convert(Array array, int dimension)
         {
-            var multivariate = array as double[][];
-            if (multivariate != null)
+            if (array is double[][] multivariate)
             {
                 return multivariate;
             }
 
-            var univariate = array as double[];
-            if (univariate != null)
-            {
-                return univariate.Split(dimension);
-            }
-
-            throw new ArgumentException("Invalid array argument type.", "array");
+            return array is double[] univariate
+                ? univariate.Split(dimension)
+                : throw new ArgumentException("Invalid array argument type.", nameof(array));
         }
     }
 }

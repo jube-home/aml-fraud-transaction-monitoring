@@ -98,8 +98,8 @@ namespace Accord.Math
         /// <param name="height">The height of the rectangle.</param>
         public Hyperrectangle(double x, double y, double width, double height)
         {
-            Min = new[] { x, y };
-            Max = new[] { x + width, y + height };
+            Min = [x, y];
+            Max = [x + width, y + height];
         }
 
         /// <summary>
@@ -116,18 +116,18 @@ namespace Accord.Math
         {
             if (min.Length != max.Length)
             {
-                throw new DimensionMismatchException("max");
+                throw new DimensionMismatchException(nameof(max));
             }
 
             if (copy)
             {
-                this.Min = (double[])min.Clone();
-                this.Max = (double[])max.Clone();
+                Min = (double[])min.Clone();
+                Max = (double[])max.Clone();
             }
             else
             {
-                this.Min = min;
-                this.Max = max;
+                Min = min;
+                Max = max;
             }
         }
 
@@ -275,10 +275,7 @@ namespace Accord.Math
         /// <returns>A <see cref="System.String" /> that represents this instance.</returns>
         public string ToString(string format, IFormatProvider formatProvider = null)
         {
-            if (formatProvider == null)
-            {
-                formatProvider = CultureInfo.CurrentCulture;
-            }
+            formatProvider ??= CultureInfo.CurrentCulture;
 
             if (NumberOfDimensions == 2)
             {

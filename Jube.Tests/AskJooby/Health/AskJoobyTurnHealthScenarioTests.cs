@@ -66,12 +66,12 @@ namespace Jube.Test.AskJooby.Health
                 .WhenSaw(Slice, new ScriptStep.Text(ChildReport));
         }
 
-        private static ScriptStep Varied()
+        private static ScriptStep.ToolCall Varied()
         {
             return ScriptedModelClient.Sql("SELECT {call} AS \"V\"");
         }
 
-        private static ScriptStep Repeated()
+        private static ScriptStep.ToolCall Repeated()
         {
             return ScriptedModelClient.Sql("SELECT \"NoSuchColumnWanders\" FROM \"Case\" WHERE {call} = {call}");
         }
@@ -98,7 +98,7 @@ namespace Jube.Test.AskJooby.Health
             var rows = await db.AskJoobyTurnEvent.Where(w => w.AskJoobyRunId == rootRunId).OrderBy(o => o.Id)
                 .ToListAsync();
 
-            return rows.Select(r => (r.KindId, r.DetailJson)).ToList();
+            return [.. rows.Select(r => (r.KindId, r.DetailJson))];
         }
 
         [Fact]
@@ -128,7 +128,8 @@ namespace Jube.Test.AskJooby.Health
             var (tenant, user) = await UserAsync();
             var client = Root();
 
-            var turn = await scenario.RunAsync(client, new Dictionary<string, string>(), "What does the word Jooby stand for?",
+            var turn = await scenario.RunAsync(client, new Dictionary<string, string>(),
+                "What does the word Jooby stand for?",
                 tenantId: tenant, userName: user);
 
             turn.StopReasonId.Should().Be(1);
@@ -163,8 +164,9 @@ namespace Jube.Test.AskJooby.Health
             levels.Should().Contain("OffTrack");
             levels.IndexOf("Watching").Should().BeLessThan(levels.IndexOf("OffTrack"));
 
-            (turn.Health ?? []).Last().PeakLevel.Should().Be("OffTrack");
-            (turn.Health ?? []).SelectMany(h => h.Reasons).Select(r => r.Code).Should().Contain("NoPlan").And.Contain("NoNewEvidence");
+            (turn.Health ?? [])[^1].PeakLevel.Should().Be("OffTrack");
+            (turn.Health ?? []).SelectMany(h => h.Reasons).Select(r => r.Code).Should().Contain("NoPlan").And
+                .Contain("NoNewEvidence");
 
             var stored = await StoredAsync(turn.RootRunId!.Value);
 
@@ -180,13 +182,18 @@ namespace Jube.Test.AskJooby.Health
         {
             var (tenant, user) = await UserAsync();
 
-            var plan = PlanScripts.WritePlanMixed(Enumerable.Range(1, 8)
-                .Select(i => ($"Gather part {i}", "pending", (string?)PlanScripts.Stable)).ToArray());
+            var plan = PlanScripts.WritePlanMixed([
+                .. Enumerable.Range(1, 8)
+                    .Select(i => ($"Gather part {i}", "pending", (string?)PlanScripts.Stable))
+            ]);
 
-            var steps = new List<ScriptStep> { plan };
-
-            steps.AddRange(Enumerable.Range(1, 6).Select(i => PlanScripts.Spawn(PlanScripts.Stable, $"Gather part {i} of the answer")));
-            steps.AddRange(Enumerable.Range(1, 14).Select(_ => Varied()));
+            List<ScriptStep> steps =
+            [
+                plan,
+                .. Enumerable.Range(1, 6)
+                    .Select(i => PlanScripts.Spawn(PlanScripts.Stable, $"Gather part {i} of the answer")),
+                .. Enumerable.Range(1, 14).Select(_ => Varied())
+            ];
 
             var turn = await scenario.RunAsync(Root([.. steps]), new Dictionary<string, string>(), PlanScripts.Ask,
                 tenantId: tenant, userName: user);
@@ -195,7 +202,7 @@ namespace Jube.Test.AskJooby.Health
             turn.StopReasonId.Should().Be(1);
 
             turn.Health.Should().NotBeEmpty();
-            var last = (turn.Health ?? []).Last();
+            var last = (turn.Health ?? [])[^1];
             last.Effort.Should().Be("Extreme");
             last.Reasons.Count(r => r.Code.StartsWith("Effort")).Should().BeGreaterThanOrEqualTo(2);
             last.Meters.Single(m => m.Key == "ToolCalls").Used.Should().BeGreaterThanOrEqualTo(15);
@@ -234,12 +241,17 @@ namespace Jube.Test.AskJooby.Health
         {
             var (tenant, user) = await UserAsync();
 
-            var plan = PlanScripts.WritePlanMixed(Enumerable.Range(1, 8)
-                .Select(i => ($"Gather part {i}", "pending", (string?)PlanScripts.Stable)).ToArray());
+            var plan = PlanScripts.WritePlanMixed([
+                .. Enumerable.Range(1, 8)
+                    .Select(i => ($"Gather part {i}", "pending", (string?)PlanScripts.Stable))
+            ]);
 
-            var steps = new List<ScriptStep> { plan };
-
-            steps.AddRange(Enumerable.Range(1, 8).Select(i => PlanScripts.Spawn(PlanScripts.Stable, $"Gather part {i} of the answer")));
+            List<ScriptStep> steps =
+            [
+                plan,
+                .. Enumerable.Range(1, 8)
+                    .Select(i => PlanScripts.Spawn(PlanScripts.Stable, $"Gather part {i} of the answer"))
+            ];
 
             var turn = await scenario.RunAsync(Root([.. steps]),
                 new Dictionary<string, string> { ["AskJoobyHealthEnabled"] = "False" }, PlanScripts.Ask,
@@ -269,10 +281,11 @@ namespace Jube.Test.AskJooby.Health
                     PlanScripts.Spawn(PlanScripts.Stable, WeatherTask),
                     PlanScripts.Spawn(PlanScripts.Stable, HolidayTask));
 
-                var turn = await scenario.RunAsync(client, new Dictionary<string, string> { ["AskJoobyDriftMode"] = mode },
+                var turn = await scenario.RunAsync(client,
+                    new Dictionary<string, string> { ["AskJoobyDriftMode"] = mode },
                     PlanScripts.Ask, tenantId: tenant, userName: user);
 
-                levels.Add(turn.Health?.LastOrDefault()?.PeakLevel);
+                levels.Add(turn.Health is { Count: > 0 } recorded ? recorded[^1].PeakLevel : null);
             }
 
             levels[0].Should().Be(levels[1]);

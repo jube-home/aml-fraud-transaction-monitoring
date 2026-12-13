@@ -57,7 +57,7 @@ namespace Jube.Charting.More
 
         public BandChart Build()
         {
-            if (!(alpha is > 0 and < 1))
+            if (alpha is not (> 0 and < 1))
             {
                 throw new ChartSpecificationException("The confidence band alpha must be strictly between 0 and 1.");
             }

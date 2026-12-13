@@ -64,7 +64,7 @@ namespace Jube.Test.ModelDiagrams
 
         private static string Forest(int trees)
         {
-            var tree =
+            const string tree =
                 "{\"root\":{\"attributeIndex\":0,\"branches\":[{\"comparison\":\"LessThanOrEqual\",\"value\":1.0,\"output\":0}," +
                 "{\"comparison\":\"GreaterThan\",\"value\":1.0,\"attributeIndex\":1,\"branches\":[" +
                 "{\"comparison\":\"LessThanOrEqual\",\"value\":3.0,\"output\":0},{\"comparison\":\"GreaterThan\",\"value\":3.0,\"output\":1}]}]}}";

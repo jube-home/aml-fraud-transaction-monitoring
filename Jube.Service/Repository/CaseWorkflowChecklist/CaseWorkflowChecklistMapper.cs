@@ -42,7 +42,7 @@ namespace Jube.Service.Repository.CaseWorkflowChecklist
             };
 
         public static List<CaseWorkflowChecklistDto> ToDto(IEnumerable<RulePoco> source) =>
-            source.Select(rulePoco => ToDto(rulePoco)).ToList();
+            [.. source.Select(rulePoco => ToDto(rulePoco))];
 
         public static RulePoco ToPoco(CaseWorkflowChecklistDto dto) => new()
         {

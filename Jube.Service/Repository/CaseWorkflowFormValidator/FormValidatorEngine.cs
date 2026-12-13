@@ -71,7 +71,8 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                 }
 
                 failed.Add(field.Name);
-                errors.Add(new FormFieldError(field.Name, code, string.IsNullOrWhiteSpace(rule.Message) ? null : rule.Message));
+                errors.Add(new FormFieldError(field.Name, code,
+                    string.IsNullOrWhiteSpace(rule.Message) ? null : rule.Message));
             }
 
             return errors;
@@ -106,6 +107,7 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
         {
             var present = !string.IsNullOrEmpty(value);
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (rule.Kind)
             {
                 case CaseWorkflowFormValidatorKind.Required:
@@ -122,35 +124,36 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
                 return null;
             }
 
-            switch (rule.Kind)
+            return rule.Kind switch
             {
-                case CaseWorkflowFormValidatorKind.Range:
-                    return InRange(field, value!, rule.Argument1, rule.Argument2) ? null : Range;
-                case CaseWorkflowFormValidatorKind.Length:
-                    return Between(value!.Length, rule.Argument1, rule.Argument2) ? null : Length;
-                case CaseWorkflowFormValidatorKind.Pattern:
-                    return Matches(value!, rule.Argument1) ? null : Pattern;
-                case CaseWorkflowFormValidatorKind.Compare:
-                    return input.TryGetValue(rule.Argument2 ?? string.Empty, out var against) &&
-                           !string.IsNullOrEmpty(against) && !Related(field, value!, against, rule.Argument1)
-                        ? Compare
-                        : null;
-                case CaseWorkflowFormValidatorKind.InList:
-                    return await lookups.ListContainsAsync(rule.Argument1 ?? string.Empty, value!, token)
+                CaseWorkflowFormValidatorKind.Range => InRange(field, value!, rule.Argument1, rule.Argument2)
+                    ? null
+                    : Range,
+                CaseWorkflowFormValidatorKind.Length => Between(value!.Length, rule.Argument1, rule.Argument2)
+                    ? null
+                    : Length,
+                CaseWorkflowFormValidatorKind.Pattern => Matches(value!, rule.Argument1) ? null : Pattern,
+                CaseWorkflowFormValidatorKind.Compare => input.TryGetValue(rule.Argument2 ?? string.Empty,
+                                                             out var against) &&
+                                                         !string.IsNullOrEmpty(against) &&
+                                                         !Related(field, value!, against, rule.Argument1)
+                    ? Compare
+                    : null,
+                CaseWorkflowFormValidatorKind.InList =>
+                    await lookups.ListContainsAsync(rule.Argument1 ?? string.Empty, value!, token)
                         .ConfigureAwait(false)
                         ? null
-                        : List;
-                case CaseWorkflowFormValidatorKind.InDictionary:
-                    return await lookups.DictionaryContainsAsync(rule.Argument1 ?? string.Empty, value!, token)
+                        : List,
+                CaseWorkflowFormValidatorKind.InDictionary =>
+                    await lookups.DictionaryContainsAsync(rule.Argument1 ?? string.Empty, value!, token)
                         .ConfigureAwait(false)
                         ? null
-                        : Dictionary;
-                case CaseWorkflowFormValidatorKind.Sql:
-                    return await RunSqlAsync(rule, value!, input, caseKeyValue, caseId, sqlRunner, token)
-                        .ConfigureAwait(false);
-                default:
-                    return null;
-            }
+                        : Dictionary,
+                CaseWorkflowFormValidatorKind.Sql =>
+                    await RunSqlAsync(rule, value!, input, caseKeyValue, caseId, sqlRunner, token)
+                        .ConfigureAwait(false),
+                _ => null
+            };
         }
 
         private static bool MissingValue(FormField field, string? value)
@@ -176,19 +179,14 @@ namespace Jube.Service.Repository.CaseWorkflowFormValidator
 
         private static bool InRange(FormField field, string value, string? minimum, string? maximum)
         {
-            if (field.Kind == FormFieldKind.Number)
+            return field.Kind switch
             {
-                return Decimal(value, out var number) && Between(number, minimum, maximum);
-            }
-
-            if (field.Kind is FormFieldKind.Date or FormFieldKind.DateTime)
-            {
-                return Time(value, out var when) &&
-                       (!Time(minimum, out var low) || when >= low) &&
-                       (!Time(maximum, out var high) || when <= high);
-            }
-
-            return true;
+                FormFieldKind.Number => Decimal(value, out var number) && Between(number, minimum, maximum),
+                FormFieldKind.Date or FormFieldKind.DateTime => Time(value, out var when) &&
+                                                                (!Time(minimum, out var low) || when >= low) &&
+                                                                (!Time(maximum, out var high) || when <= high),
+                _ => true
+            };
         }
 
         private static bool Matches(string value, string? pattern)

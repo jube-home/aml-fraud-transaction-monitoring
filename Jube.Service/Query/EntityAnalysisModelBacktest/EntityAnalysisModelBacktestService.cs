@@ -218,48 +218,51 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 {
                     return new BacktestTuneResultDto
                     {
-                        Errors = [Error("Request", "TuneBusy", "Two sweeps are already running; try again when one finishes.")]
+                        Errors =
+                        [
+                            Error("Request", "TuneBusy", "Two sweeps are already running; try again when one finishes.")
+                        ]
                     };
                 }
 
                 try
                 {
-                foreach (var candidate in candidates.Distinct(StringComparer.Ordinal))
-                {
-                    token.ThrowIfCancellationRequested();
-
-                    var variantRequest = ToRequest(ToSpecification(request.Request, request.Request.EntityAnalysisModelId,
-                        request.Request.Limit), request.Request.RuleId);
-                    variantRequest.RuleText = request.Request.RuleText!.Replace(request.Placeholder,
-                        candidate, StringComparison.Ordinal);
-                    variantRequest.SampleSize = 0;
-
-                    var result = await RunRuleCoreAsync(variantRequest, token).ConfigureAwait(false);
-
-                    if (!result.Valid)
+                    foreach (var candidate in candidates.OfType<string>().Distinct(StringComparer.Ordinal))
                     {
-                        return new BacktestTuneResultDto { Errors = result.Errors };
+                        token.ThrowIfCancellationRequested();
+
+                        var variantRequest = ToRequest(ToSpecification(request.Request,
+                            request.Request.EntityAnalysisModelId,
+                            request.Request.Limit), request.Request.RuleId);
+                        variantRequest.RuleText = request.Request.RuleText!.Replace(request.Placeholder,
+                            candidate, StringComparison.Ordinal);
+                        variantRequest.SampleSize = 0;
+
+                        var result = await RunRuleCoreAsync(variantRequest, token).ConfigureAwait(false);
+
+                        if (!result.Valid)
+                        {
+                            return new BacktestTuneResultDto { Errors = result.Errors };
+                        }
+
+                        var firedPositives = result.TruePositives;
+                        var firedAll = result.TruePositives + result.FalsePositives;
+                        var positives = result.TruePositives + result.FalseNegatives;
+
+                        variants.Add(new BacktestTuneVariantDto
+                        {
+                            Value = candidate,
+                            Evaluated = result.Evaluated,
+                            Fired = result.Fired,
+                            RuntimeErrors = result.RuntimeErrors,
+                            TruePositives = result.TruePositives,
+                            FalsePositives = result.FalsePositives,
+                            FalseNegatives = result.FalseNegatives,
+                            TrueNegatives = result.TrueNegatives,
+                            Precision = firedAll == 0 ? null : (double)firedPositives / firedAll,
+                            Recall = positives == 0 ? null : (double)firedPositives / positives
+                        });
                     }
-
-                    var firedPositives = result.TruePositives;
-                    var firedAll = result.TruePositives + result.FalsePositives;
-                    var positives = result.TruePositives + result.FalseNegatives;
-
-                    variants.Add(new BacktestTuneVariantDto
-                    {
-                        Value = candidate,
-                        Evaluated = result.Evaluated,
-                        Fired = result.Fired,
-                        RuntimeErrors = result.RuntimeErrors,
-                        TruePositives = result.TruePositives,
-                        FalsePositives = result.FalsePositives,
-                        FalseNegatives = result.FalseNegatives,
-                        TrueNegatives = result.TrueNegatives,
-                        Precision = firedAll == 0 ? null : (double)firedPositives / firedAll,
-                        Recall = positives == 0 ? null : (double)firedPositives / positives
-                    });
-                }
-
                 }
                 finally
                 {
@@ -305,7 +308,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 {
                     return new BacktestSubmitResultDto
                     {
-                        Errors = [..errors.Select(e => ToDto(e, request.RuleType))]
+                        Errors = [.. errors.Select(e => ToDto(e, request.RuleType))]
                     };
                 }
 
@@ -378,8 +381,8 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
             return RunAsync("Result", async () =>
             {
                 var instance = await JobAwaiter.WaitAsync(read => RequireInstanceAsync(id, read),
-                    waited => (BacktestInstanceStatus)waited.Status is BacktestInstanceStatus.Succeeded
-                        or BacktestInstanceStatus.Failed or BacktestInstanceStatus.Cancelled, waitSeconds, token)
+                        waited => (BacktestInstanceStatus)waited.Status is BacktestInstanceStatus.Succeeded
+                            or BacktestInstanceStatus.Failed or BacktestInstanceStatus.Cancelled, waitSeconds, token)
                     .ConfigureAwait(false);
 
                 if (instance.Result == null)
@@ -475,7 +478,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 {
                     return new BacktestExplanationDto
                     {
-                        Errors = [..errors.Select(e => ToDto(e, request.RuleType))]
+                        Errors = [.. errors.Select(e => ToDto(e, request.RuleType))]
                     };
                 }
 
@@ -485,7 +488,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                     EntityAnalysisModelInstanceEntryGuid = explanation.EntityAnalysisModelInstanceEntryGuid,
                     EntryKeyValue = explanation.EntryKeyValue,
                     ReferenceDate = explanation.ReferenceDate,
-                    Tags = [..explanation.Tags],
+                    Tags = [.. explanation.Tags],
                     PassedFilter = explanation.PassedFilter,
                     FilterError = explanation.FilterError,
                     Fired = explanation.Fired,
@@ -493,7 +496,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                     Positive = explanation.Positive,
                     Values =
                     [
-                        ..explanation.Values.Select(v => new BacktestValueDto { Name = v.Name, Value = v.Value })
+                        .. explanation.Values.Select(v => new BacktestValueDto { Name = v.Name, Value = v.Value })
                     ]
                 };
             }, token);
@@ -547,7 +550,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 ? ToDto(execution.Result)
                 : new BacktestResultDto
                 {
-                    Errors = [..execution.Errors.Select(e => ToDto(e, request.RuleType))]
+                    Errors = [.. execution.Errors.Select(e => ToDto(e, request.RuleType))]
                 };
         }
 
@@ -630,12 +633,12 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
         {
             return
             [
-                ..fields.Select(f => new FilterFieldDto
+                .. fields.Select(f => new FilterFieldDto
                 {
                     Name = f.Name, DataType = f.Type.ToString(),
                     Operators =
                     [
-                        ..(target == BuilderTarget.RuleText
+                        .. (target == BuilderTarget.RuleText
                             ? BuilderProfile.RuleTextOperators
                             : BuilderProfile.Operators)[f.Type]
                     ]
@@ -667,13 +670,16 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 FalseNegatives = backtest.FalseNegatives,
                 TrueNegatives = backtest.TrueNegatives,
                 DurationMicroseconds = backtest.DurationMicroseconds,
-                TagsInSample = [..backtest.TagsInSample.OrderByDescending(t => t.Value)
-                    .ThenBy(t => t.Key, StringComparer.Ordinal)
-                    .Select(t => new BacktestTagCountDto { Name = t.Key, Count = t.Value })],
-                TruePositiveSamples = [..backtest.TruePositiveSamples.Select(ToDto)],
-                FalsePositiveSamples = [..backtest.FalsePositiveSamples.Select(ToDto)],
-                FalseNegativeSamples = [..backtest.FalseNegativeSamples.Select(ToDto)],
-                ErrorSamples = [..backtest.ErrorSamples.Select(ToDto)]
+                TagsInSample =
+                [
+                    .. backtest.TagsInSample.OrderByDescending(t => t.Value)
+                        .ThenBy(t => t.Key, StringComparer.Ordinal)
+                        .Select(t => new BacktestTagCountDto { Name = t.Key, Count = t.Value })
+                ],
+                TruePositiveSamples = [.. backtest.TruePositiveSamples.Select(ToDto)],
+                FalsePositiveSamples = [.. backtest.FalsePositiveSamples.Select(ToDto)],
+                FalseNegativeSamples = [.. backtest.FalseNegativeSamples.Select(ToDto)],
+                ErrorSamples = [.. backtest.ErrorSamples.Select(ToDto)]
             };
         }
 
@@ -683,7 +689,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 backtest.Positives, backtest.TruePositives, backtest.FalsePositives, backtest.FalseNegatives,
                 backtest.TrueNegatives, backtest.ClassDefined,
                 [
-                    ..backtest.TagsInSample.OrderByDescending(t => t.Value)
+                    .. backtest.TagsInSample.OrderByDescending(t => t.Value)
                         .ThenBy(t => t.Key, StringComparer.Ordinal)
                         .Select(t => new BacktestChartTag(t.Key, t.Value))
                 ]);

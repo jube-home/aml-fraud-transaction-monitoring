@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -60,7 +59,7 @@ namespace Jube.CaseRisk.Journal
                 matrix.Add(cells);
             }
 
-            return new CorrelationReport(chosen, matrix, strong.OrderByDescending(pair => Math.Abs(pair.R)).ToList());
+            return new CorrelationReport(chosen, matrix, [.. strong.OrderByDescending(pair => Math.Abs(pair.R))]);
         }
 
         public static (double? R, int Pairs) Pearson(IReadOnlyList<JournalEvent> events, string first, string second)

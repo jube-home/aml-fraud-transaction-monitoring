@@ -111,15 +111,9 @@ namespace Accord.Statistics.Distributions.Univariate
         public GeneralContinuousDistribution(DoubleRange support,
             Func<double, double> density, Func<double, double> distribution)
         {
-            if (density == null)
-            {
-                throw new ArgumentNullException("density");
-            }
+            ArgumentNullException.ThrowIfNull(density);
 
-            if (distribution == null)
-            {
-                throw new ArgumentNullException("distribution");
-            }
+            ArgumentNullException.ThrowIfNull(distribution);
 
             method = new InfiniteAdaptiveGaussKronrod(100);
             pdf = density;
@@ -133,10 +127,7 @@ namespace Accord.Statistics.Distributions.Univariate
         /// <param name="distribution">A distribution whose properties will be numerically estimated.</param>
         public GeneralContinuousDistribution(UnivariateContinuousDistribution distribution)
         {
-            if (distribution == null)
-            {
-                throw new ArgumentNullException("distribution");
-            }
+            ArgumentNullException.ThrowIfNull(distribution);
 
             method = new InfiniteAdaptiveGaussKronrod(100);
             pdf = distribution.ProbabilityDensityFunction;
@@ -269,10 +260,12 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public static GeneralContinuousDistribution FromDistribution(UnivariateContinuousDistribution distribution)
         {
-            var dist = new GeneralContinuousDistribution();
-            dist.support = distribution.Support;
-            dist.pdf = distribution.ProbabilityDensityFunction;
-            dist.cdf = distribution.DistributionFunction;
+            var dist = new GeneralContinuousDistribution
+            {
+                support = distribution.Support,
+                pdf = distribution.ProbabilityDensityFunction,
+                cdf = distribution.DistributionFunction
+            };
             return dist;
         }
 
@@ -361,10 +354,12 @@ namespace Accord.Statistics.Distributions.Univariate
         public static GeneralContinuousDistribution FromDensityFunction(
             DoubleRange support, Func<double, double> pdf, IUnivariateIntegration method)
         {
-            var dist = new GeneralContinuousDistribution();
-            dist.support = support;
-            dist.pdf = pdf;
-            dist.method = method;
+            var dist = new GeneralContinuousDistribution
+            {
+                support = support,
+                pdf = pdf,
+                method = method
+            };
             return dist;
         }
 
@@ -383,10 +378,12 @@ namespace Accord.Statistics.Distributions.Univariate
         public static GeneralContinuousDistribution FromDistributionFunction(
             DoubleRange support, Func<double, double> cdf, IUnivariateIntegration method)
         {
-            var dist = new GeneralContinuousDistribution();
-            dist.support = support;
-            dist.cdf = cdf;
-            dist.method = method;
+            var dist = new GeneralContinuousDistribution
+            {
+                support = support,
+                cdf = cdf,
+                method = method
+            };
             return dist;
         }
 
@@ -435,11 +432,12 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override object Clone()
         {
-            var c = new GeneralContinuousDistribution();
-
-            c.pdf = pdf;
-            c.cdf = cdf;
-            c.method = (IUnivariateIntegration)method.Clone();
+            var c = new GeneralContinuousDistribution
+            {
+                pdf = pdf,
+                cdf = cdf,
+                method = (IUnivariateIntegration)method.Clone()
+            };
 
             return c;
         }
@@ -459,8 +457,10 @@ namespace Accord.Statistics.Distributions.Univariate
 
         private static InfiniteAdaptiveGaussKronrod createDefaultIntegrationMethod()
         {
-            var method = new InfiniteAdaptiveGaussKronrod(100);
-            method.ToleranceRelative = 1e-5;
+            var method = new InfiniteAdaptiveGaussKronrod(100)
+            {
+                ToleranceRelative = 1e-5
+            };
             return method;
         }
     }

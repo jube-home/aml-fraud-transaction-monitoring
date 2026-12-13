@@ -133,6 +133,7 @@ namespace Jube.Test.Service.Query.CaseChecklist
                 .ThrowAsync<NotFoundException>();
             await FluentActions.Awaiting(() => admin.GetHistoryAsync(int.MaxValue)).Should()
                 .ThrowAsync<NotFoundException>();
+            // ReSharper disable once AccessToDisposedClosure
             await FluentActions.Awaiting(() => ChecklistAsync(dbContext, string.Empty,
                 new ManualUtcTimeProvider(Start))).Should().ThrowAsync<NotAuthenticatedException>();
         }

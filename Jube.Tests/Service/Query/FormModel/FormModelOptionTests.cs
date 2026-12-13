@@ -51,7 +51,10 @@ namespace Jube.Test.Service.Query.FormModel
             fixture.TryGet("OptionFixture", out var model).Should().BeTrue();
 
             return new FormModelFixtureField(
-                [.. model!.Fields.Single(field => field.Name == name).Options.Select(option => (option.Value, option.Label))]);
+            [
+                .. model!.Fields.Single(field => field.Name == name).Options
+                    .Select(option => (option.Value, option.Label))
+            ]);
         }
 
         [Fact]
@@ -65,10 +68,12 @@ namespace Jube.Test.Service.Query.FormModel
         {
             registry.TryGet("EntityAnalysisModelReprocessingRuleInstance", out var model).Should().BeTrue();
 
-            model!.Fields.Single(field => field.Name.Equals("StatusId", StringComparison.OrdinalIgnoreCase)).Options.Select(option => (option.Value, option.Label))
+            model!.Fields.Single(field => field.Name.Equals("StatusId", StringComparison.OrdinalIgnoreCase)).Options
+                .Select(option => (option.Value, option.Label))
                 .Should().Equal((0L, "Not Allocated"), (1L, "Allocated"), (2L, "Initial Count"), (3L, "Processing"),
                     (4L, "Completed"), (5L, "Failed"));
-            model.ListColumns.Should().Contain(column => column.Field.Equals("StatusId", StringComparison.OrdinalIgnoreCase) && !column.Hidden);
+            model.ListColumns.Should().Contain(column =>
+                column.Field.Equals("StatusId", StringComparison.OrdinalIgnoreCase) && !column.Hidden);
         }
 
         [Fact]
@@ -97,8 +102,9 @@ namespace Jube.Test.Service.Query.FormModel
             registry.TryGet("EntityAnalysisModelAbstractionRule", out var abstraction).Should().BeTrue();
 
             abstraction!.Fields.Single(field => field.Name == "searchFunctionTypeId").Options
-                .Select(option => option.Value).Should().Equal(new long[] { 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16 }
-                    .Concat(Enumerable.Range(17, 30).Select(id => (long)id)).Cast<object>());
+                .Select(option => option.Value).Should().Equal(
+                    new long[] { 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16 }
+                        .Concat(Enumerable.Range(17, 30).Select(id => (long)id)).Cast<object>());
 
             registry.TryGet("EntityAnalysisModel", out var model).Should().BeTrue();
 
@@ -144,7 +150,8 @@ namespace Jube.Test.Service.Query.FormModel
         {
             registry.TryGet(area, out var model).Should().BeTrue();
 
-            model!.Fields.Select(field => field.Widget).Where(widget => !vocabulary.Contains(widget) && !widget.StartsWith("typed:"))
+            model!.Fields.Select(field => field.Widget)
+                .Where(widget => !vocabulary.Contains(widget) && !widget.StartsWith("typed:"))
                 .Should().BeEmpty($"{area} must use only the widgets the renderer knows");
         }
 
@@ -193,8 +200,11 @@ namespace Jube.Test.Service.Query.FormModel
             var dto = typeof(FormEndpointAttribute).Assembly.GetTypes()
                 .Single(type => type.GetCustomAttribute<FormEndpointAttribute>()?.Area == area);
             var validators = typeof(EntityAnalysisModelTagDtoValidator).Assembly.GetTypes()
-                .Where(type => type is { IsAbstract: false, IsClass: true, IsGenericTypeDefinition: false } &&
-                               type.BaseType is { IsGenericType: true } baseType &&
+                .Where(type => type is
+                               {
+                                   IsAbstract: false, IsClass: true, IsGenericTypeDefinition: false,
+                                   BaseType: { IsGenericType: true } baseType
+                               } &&
                                baseType.GetGenericTypeDefinition() == typeof(AbstractValidator<>) &&
                                baseType.GetGenericArguments()[0] == dto)
                 .Select(ValidatorBuilder.Build)

@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Data.Extraction;
 using Jube.Data.Context;
@@ -26,7 +25,11 @@ using Newtonsoft.Json;
 
 namespace Jube.Service.Query.CaseKeyJournal
 {
-    public sealed class CaseKeyJournalPeerJob(ConnectionStringSource connectionString, ILog log, int windowDays, int maximumRows,
+    public sealed class CaseKeyJournalPeerJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        int windowDays,
+        int maximumRows,
         TimeSpan refreshAfter)
     {
         public const int PageSize = 5000;
@@ -79,7 +82,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             string caseKey, CancellationToken token = default)
         {
             var repository = new CaseKeyJournalPeerRepository(dbContext);
-            var newest = await repository.GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(workflow, caseKey, token).ConfigureAwait(false);
+            var newest = await repository.GetLastComputedDateByCaseWorkflowGuidCaseKeyAsync(workflow, caseKey, token)
+                .ConfigureAwait(false);
 
             if (newest.HasValue && DateTime.UtcNow - newest.Value < refreshAfter)
             {
@@ -95,34 +99,30 @@ namespace Jube.Service.Query.CaseKeyJournal
                 .ExecuteAsync(modelId, token).ConfigureAwait(false);
             var fields = catalogue.GroupBy(f => (f.Guid, f.Member)).ToDictionary(g => g.Key, g => g.First());
             var byId = ExtractionExpression.ById(catalogue);
-            var sources = new List<GetCaseWorkflowXPathByCaseWorkflowIdQueryDto>();
-
-            foreach (var x in xPaths)
-            {
-                var composed = x.CompositionKindId != 0
-                    ? ExtractionExpression.Compose((CompositionKind)x.CompositionKindId, x.Composition, byId)
-                    : null;
-                var field = composed is null
-                    ? fields.GetValueOrDefault((x.SourceGuid!.Value, (ExtractionSourceMember)x.SourceMemberId))
-                    : null;
-
-                if (composed is null && field is null)
+            var sources = xPaths.Select(x =>
                 {
-                    continue;
-                }
+                    var composed = x.CompositionKindId != 0
+                        ? ExtractionExpression.Compose((CompositionKind)x.CompositionKindId, x.Composition, byId)
+                        : null;
+                    var field = composed is null
+                        ? fields.GetValueOrDefault((x.SourceGuid!.Value, (ExtractionSourceMember)x.SourceMemberId))
+                        : null;
 
-                sources.Add(new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
+                    return (X: x, Composed: composed, Field: field);
+                })
+                .Where(w => w.Composed is not null || w.Field is not null)
+                .Select(w => new GetCaseWorkflowXPathByCaseWorkflowIdQueryDto
                 {
-                    Name = x.Name,
-                    XPath = field?.SelectTokenPath,
-                    Expression = composed,
-                    Key = field?.Key,
-                    DataTypeId = composed?.DataTypeId ?? field!.DataTypeId,
-                    Drill = field?.IsArchiveKey ?? false,
-                    RoleId = x.RoleId,
-                    Segment = x.Segment == 1
-                });
-            }
+                    Name = w.X.Name,
+                    XPath = w.Field?.SelectTokenPath,
+                    Expression = w.Composed,
+                    Key = w.Field?.Key,
+                    DataTypeId = w.Composed?.DataTypeId ?? w.Field!.DataTypeId,
+                    Drill = w.Field?.IsArchiveKey ?? false,
+                    RoleId = w.X.RoleId,
+                    Segment = w.X.Segment == 1
+                })
+                .ToList();
 
             var accumulator = new CaseKeyJournalPeerAccumulator(sources);
 

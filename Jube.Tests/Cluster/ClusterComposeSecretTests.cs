@@ -195,35 +195,35 @@ namespace Jube.Test.Cluster
                     var indent = line.Length - line.TrimStart().Length;
                     var trimmed = line.Trim();
 
-                    if (indent == 0)
+                    switch (indent)
                     {
-                        topLevel = trimmed.TrimEnd(':');
-                        service = null;
-                        block = null;
-                        continue;
-                    }
-
-                    if (indent == 2 && trimmed.EndsWith(':'))
-                    {
-                        var name = trimmed.TrimEnd(':');
-                        block = null;
-
-                        if (topLevel == "services")
-                        {
-                            service = new ComposeService();
-                            services[name] = service;
-                        }
-                        else
-                        {
+                        case 0:
+                            topLevel = trimmed.TrimEnd(':');
                             service = null;
+                            block = null;
+                            continue;
+                        case 2 when trimmed.EndsWith(':'):
+                        {
+                            var name = trimmed.TrimEnd(':');
+                            block = null;
 
-                            if (topLevel == "secrets")
+                            if (topLevel == "services")
                             {
-                                declaredSecrets.Add(name);
+                                service = new ComposeService();
+                                services[name] = service;
                             }
-                        }
+                            else
+                            {
+                                service = null;
 
-                        continue;
+                                if (topLevel == "secrets")
+                                {
+                                    declaredSecrets.Add(name);
+                                }
+                            }
+
+                            continue;
+                        }
                     }
 
                     if (service == null)

@@ -48,7 +48,8 @@ namespace Jube.Test.Process
             templates.Select(t => t["id"]!.Value<string>()).Should().Equal(
                 "jube.agent", "jube.case", "jube.notify", "jube.decision", "jube.approval", "jube.caseform");
 
-            templates.Should().OnlyContain(t => t["$schema"]!.Value<string>()!.Contains("element-templates-json-schema"));
+            templates.Should()
+                .OnlyContain(t => t["$schema"]!.Value<string>()!.Contains("element-templates-json-schema"));
             templates.Should().OnlyContain(t => t["appliesTo"]!.HasValues && t["properties"]!.HasValues);
         }
 
@@ -62,7 +63,7 @@ namespace Jube.Test.Process
                 var properties = (JArray)template["properties"]!;
 
                 properties.Should().Contain(p => p["binding"]!["name"]!.Value<string>() == "camunda:type"
-                                                  && p["value"]!.Value<string>() == "external");
+                                                 && p["value"]!.Value<string>() == "external");
 
                 var topic = properties.Single(p => p["binding"]!["name"]!.Value<string>() == "camunda:topic");
 
@@ -92,7 +93,8 @@ namespace Jube.Test.Process
             {
                 var result = guard.Inspect(ProcessDocuments.Bpmn(ServiceTaskDiagram(topic)));
 
-                result.IsAccepted.Should().BeTrue($"{topic}: " + string.Join("; ", result.Findings.Select(f => f.Message)));
+                result.IsAccepted.Should()
+                    .BeTrue($"{topic}: " + string.Join("; ", result.Findings.Select(f => f.Message)));
             }
         }
 
@@ -103,9 +105,10 @@ namespace Jube.Test.Process
 
             agents.Should().NotBeEmpty();
 
-            var templates = Templates(agents.Select(a => (a, a)).ToArray());
+            var templates = Templates([.. agents.Select(a => (a, a))]);
 
-            var choices = templates[0]["properties"]![1]!["choices"]!.Select(c => c["value"]!.Value<string>()!).ToList();
+            var choices = templates[0]["properties"]![1]!["choices"]!.Select(c => c["value"]!.Value<string>()!)
+                .ToList();
 
             choices.Should().HaveCount(agents.Count);
 
@@ -121,7 +124,8 @@ namespace Jube.Test.Process
         {
             var form = Templates().Single(t => t["id"]!.Value<string>() == "jube.caseform");
 
-            var key = ((JArray)form["properties"]!).Single(p => p["binding"]!["name"]!.Value<string>() == "camunda:formKey");
+            var key = ((JArray)form["properties"]!).Single(p =>
+                p["binding"]!["name"]!.Value<string>() == "camunda:formKey");
 
             var pattern = key["constraints"]!["pattern"]!["value"]!.Value<string>()!;
 

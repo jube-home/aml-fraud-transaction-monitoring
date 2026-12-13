@@ -124,11 +124,13 @@ namespace Jube.Test.Volume
                 expected.Add(amount > 500, fraud);
                 page.Add(new BacktestRow(Guid.NewGuid(), "TX" + i, start.AddSeconds(i), archive, tags));
 
-                if (page.Count == PageSize)
+                if (page.Count != PageSize)
                 {
-                    yield return page;
-                    page = new List<BacktestRow>(PageSize);
+                    continue;
                 }
+
+                yield return page;
+                page = new List<BacktestRow>(PageSize);
             }
 
             if (page.Count > 0)

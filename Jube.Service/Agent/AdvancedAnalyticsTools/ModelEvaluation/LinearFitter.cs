@@ -72,16 +72,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     var updated = soft / (norms[j] + lambda * (1d - alpha));
                     var change = updated - beta[j];
 
-                    if (change != 0d)
+                    if (change == 0d)
                     {
-                        for (var i = 0; i < n; i++)
-                        {
-                            residual[i] -= x[i][j] * change;
-                        }
-
-                        beta[j] = updated;
-                        largest = Math.Max(largest, Math.Abs(change));
+                        continue;
                     }
+
+                    for (var i = 0; i < n; i++)
+                    {
+                        residual[i] -= x[i][j] * change;
+                    }
+
+                    beta[j] = updated;
+                    largest = Math.Max(largest, Math.Abs(change));
                 }
 
                 if (largest < 1e-10)

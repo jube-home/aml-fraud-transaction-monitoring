@@ -138,6 +138,7 @@ namespace Jube.Test.Exhaustive
         {
             var (_, recorder) = await RunAsync(TrainSupport.Settings(3));
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var trial in recorder.TrialInstances)
             {
                 var rows = recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
@@ -159,6 +160,7 @@ namespace Jube.Test.Exhaustive
             var settings = TrainSupport.Settings(2);
             var (_, recorder) = await RunAsync(settings);
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var trial in recorder.TrialInstances)
             {
                 var rows = recorder.TopologyTrials.Where(t => t.ExhaustiveSearchInstanceTrialInstanceId == trial.Id)
@@ -233,6 +235,7 @@ namespace Jube.Test.Exhaustive
 
             var expectedTestRows = (int)(prepared.Outputs.Length * 0.2);
             recorder.PredictedActual.Count.Should().Be(recorder.Promoted.Count * expectedTestRows);
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             recorder.PredictedActual.Should().OnlyContain(p => p.Actual == 0 || p.Actual == 1);
         }
 
@@ -393,7 +396,7 @@ namespace Jube.Test.Exhaustive
             foreach (var trial in recorder.TrialInstances)
             {
                 var drawn = recorder.TrialVariables.Count(v => v.ExhaustiveSearchInstanceTrialInstanceId == trial.Id);
-                var removed = recorder.RemovedVariables.Count(r => r.Item2 == trial.Id);
+                var removed = recorder.RemovedVariables.Count(r => r.TrialInstanceId == trial.Id);
                 (drawn - removed).Should().BeGreaterThanOrEqualTo(5);
             }
         }
@@ -521,18 +524,21 @@ namespace Jube.Test.Exhaustive
 
             foreach (var e in recorder.Events)
             {
-                if (e == "delete-variables")
+                switch (e)
                 {
-                    if (count > 0)
-                    {
-                        draws.Add(count);
-                    }
+                    case "delete-variables":
+                        if (count > 0)
+                        {
+                            draws.Add(count);
+                        }
 
-                    count = 0;
-                }
-                else if (e == "variable")
-                {
-                    count++;
+                        count = 0;
+
+                        break;
+                    case "variable":
+                        count++;
+
+                        break;
                 }
             }
 

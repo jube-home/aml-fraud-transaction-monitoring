@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Collections.Concurrent;
 
 namespace Jube.Service.Process
@@ -20,7 +21,7 @@ namespace Jube.Service.Process
 
         public long After(int tenantRegistryId)
         {
-            return positions.TryGetValue(tenantRegistryId, out var position) ? position : 0;
+            return positions.GetValueOrDefault(tenantRegistryId);
         }
 
         public void Record(int tenantRegistryId, ProcessUnconfirmedSweepResult result)

@@ -152,7 +152,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
 
             var means = whitened.Mean(0);
 
-            return new WhiteningResult(data.Length, k, fit.Eigenvalues.Take(k).ToArray(), whitened,
+            return new WhiteningResult(data.Length, k, [.. fit.Eigenvalues.Take(k)], whitened,
                 whitened.StandardDeviation(means));
         }
 
@@ -219,7 +219,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             var cutoff = new ChiSquareDistribution(k).InverseDistributionFunction(1.0 - significance);
 
             return new PrincipalComponentDiagnosticsResult(rows.Length, k, t2, spe, cutoff,
-                t2.Select(v => v > cutoff).ToArray());
+                [.. t2.Select(v => v > cutoff)]);
         }
 
         [AdvancedAnalyticsTool("ReconstructFromPrincipalComponents")]
@@ -331,11 +331,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             {
                 var largest = 0.0;
 
-                for (var i = 0; i < raw.Length; i++)
+                foreach (var row in raw)
                 {
-                    if (Math.Abs(raw[i][c]) > Math.Abs(largest))
+                    if (Math.Abs(row[c]) > Math.Abs(largest))
                     {
-                        largest = raw[i][c];
+                        largest = row[c];
                     }
                 }
 
@@ -348,8 +348,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.MultivariateAndClustering
             }
 
             return new KernelPrincipalComponentResult(data.Length, k, kernel.ToString(),
-                analysis.Eigenvalues.Take(k).ToArray(), analysis.ComponentProportions.Take(k).ToArray(),
-                analysis.CumulativeProportions.Take(k).ToArray(), scores);
+                [.. analysis.Eigenvalues.Take(k)], [.. analysis.ComponentProportions.Take(k)],
+                [.. analysis.CumulativeProportions.Take(k)], scores);
         }
 
         [AdvancedAnalyticsTool("RunIndependentComponentAnalysis")]

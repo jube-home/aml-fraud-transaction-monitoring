@@ -76,7 +76,8 @@ namespace Jube.Service.Repository.ProcessBacktest
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static Task<ProcessBacktestService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessToolCatalogue? tools,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessDefinitionGuard guard, IProcessToolCatalogue? tools,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus, guard, tools,
@@ -84,7 +85,8 @@ namespace Jube.Service.Repository.ProcessBacktest
         }
 
         internal static async Task<ProcessBacktestService> CreateAsync(DbContext dbContext, string? userName, ILog log,
-            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, IProcessDefinitionGuard guard, IProcessToolCatalogue? tools, ILog auditLog,
+            IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessDefinitionGuard guard, IProcessToolCatalogue? tools, ILog auditLog,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessBacktestResources));
@@ -136,9 +138,15 @@ namespace Jube.Service.Repository.ProcessBacktest
                 var rows = await new GetProcessBacktestScopesQuery(dbContext, tenantRegistryId)
                     .ExecuteAsync(role, token).ConfigureAwait(false);
 
-                return [.. rows.GroupBy(r => r.WorkflowGuid).Select(g => new ProcessBacktestWorkflowDto(g.Key,
-                    g.First().WorkflowName,
-                    [.. g.GroupBy(s => s.StatusGuid).Select(s => new ProcessBacktestStatusDto(s.Key, s.First().StatusName))]))];
+                return
+                [
+                    .. rows.GroupBy(r => r.WorkflowGuid).Select(g => new ProcessBacktestWorkflowDto(g.Key,
+                        g.First().WorkflowName,
+                        [
+                            .. g.GroupBy(s => s.StatusGuid)
+                                .Select(s => new ProcessBacktestStatusDto(s.Key, s.First().StatusName))
+                        ]))
+                ];
             }
             catch (ForbiddenException)
             {
@@ -162,7 +170,9 @@ namespace Jube.Service.Repository.ProcessBacktest
                      "would have taken and how often, without starting an instance or changing a case.")]
         [ServiceOperation("ProcessBacktestRun", OperationKind.Read, Idempotent = true)]
         public async Task<ProcessBacktestResultDto> RunAsync(
-            [Description("The backtest: the BPMN content, the case workflow, the sample size, an optional date range, the starting variables and the branch weights.")] ProcessBacktestRequestDto request, CancellationToken token = default)
+            [Description(
+                "The backtest: the BPMN content, the case workflow, the sample size, an optional date range, the starting variables and the branch weights.")]
+            ProcessBacktestRequestDto request, CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessBacktest", "Run", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -173,7 +183,8 @@ namespace Jube.Service.Repository.ProcessBacktest
 
                 if (request.SampleSize is < 1 or > GetProcessBacktestCaseSampleQuery.MaximumSample)
                 {
-                    throw Invalid("SampleSize", ProcessBacktestResources.SampleSizeRange, "SampleSizeRange", GetProcessBacktestCaseSampleQuery.MaximumSample);
+                    throw Invalid("SampleSize", ProcessBacktestResources.SampleSizeRange, "SampleSizeRange",
+                        GetProcessBacktestCaseSampleQuery.MaximumSample);
                 }
 
                 if (request.From is not null && request.To is not null && request.From > request.To)
@@ -182,9 +193,11 @@ namespace Jube.Service.Repository.ProcessBacktest
                 }
 
                 if ((request.Weights?.Count ?? 0) > MaximumWeights
-                    || request.Weights?.Any(w => w.Weight is < 0 or > 1_000_000 || string.IsNullOrWhiteSpace(w.ElementId)
+                    || request.Weights?.Any(w => w.Weight is < 0 or > 1_000_000 ||
+                                                 string.IsNullOrWhiteSpace(w.ElementId)
                                                  || w.ElementId.Length > ProcessDryRunRequests.MaximumKeyCharacters
-                                                 || (w.Key?.Length ?? 0) > ProcessDryRunRequests.MaximumKeyCharacters) == true)
+                                                 || (w.Key?.Length ?? 0) >
+                                                 ProcessDryRunRequests.MaximumKeyCharacters) == true)
                 {
                     throw Invalid("Weights", ProcessBacktestResources.WeightsInvalid, "WeightsInvalid");
                 }
@@ -203,13 +216,15 @@ namespace Jube.Service.Repository.ProcessBacktest
                 var role = await RoleAsync(token).ConfigureAwait(false);
 
                 var sample = await new GetProcessBacktestCaseSampleQuery(dbContext, tenantRegistryId).ExecuteAsync(role,
-                    request.CaseWorkflowGuid, request.CaseWorkflowStatusGuid, request.From, request.To, request.SampleSize,
+                    request.CaseWorkflowGuid, request.CaseWorkflowStatusGuid, request.From, request.To,
+                    request.SampleSize,
                     token).ConfigureAwait(false);
 
                 var weights = (request.Weights ?? [])
                     .Where(w => w.Weight > 0)
                     .GroupBy(w => w.ElementId, StringComparer.Ordinal)
-                    .ToDictionary(g => g.Key, g => g.Select(w => (w.Key, w.Weight)).ToList(), StringComparer.Ordinal);
+                    .ToDictionary(g => g.Key, g => g.Select(w => (w.Key ?? string.Empty, w.Weight)).ToList(),
+                        StringComparer.Ordinal);
 
                 var outcomes = new Dictionary<string, int>(StringComparer.Ordinal);
                 var branches = plan.Model.Flows.ToDictionary(f => f.Id, _ => 0, StringComparer.Ordinal);
@@ -235,7 +250,8 @@ namespace Jube.Service.Repository.ProcessBacktest
                     var choices = weights.ToDictionary(w => w.Key, w => Pick(w.Value, row.Id), StringComparer.Ordinal);
 
                     var result = runner.Run(plan,
-                        new ProcessDryRunInput(variables, choices, new Dictionary<string, string>(), new HashSet<string>()));
+                        new ProcessDryRunInput(variables, choices, new Dictionary<string, string>(),
+                            new HashSet<string>()));
 
                     foreach (var step in result.Steps)
                     {
@@ -272,15 +288,25 @@ namespace Jube.Service.Repository.ProcessBacktest
                     .ToHashSet(StringComparer.Ordinal);
 
                 return new ProcessBacktestResultDto(true, findings, sample.Count, completed, stoppedCount,
-                    [.. outcomes.OrderByDescending(o => o.Value).ThenBy(o => o.Key, StringComparer.Ordinal).Select(o =>
-                        new ProcessBacktestCountDto(o.Key, o.Key.Length == 0 ? string.Empty : labels.GetValueOrDefault(o.Key, o.Key),
-                            o.Value))],
-                    [.. plan.Model.Flows.Where(f => fan.Contains(f.Source)).Select(f => new ProcessBacktestBranchDto(f.Id,
-                        f.Label, f.Source, labels.GetValueOrDefault(f.Source, f.Source), branches[f.Id]))],
+                    [
+                        .. outcomes.OrderByDescending(o => o.Value).ThenBy(o => o.Key, StringComparer.Ordinal)
+                            .Select(o =>
+                                new ProcessBacktestCountDto(o.Key,
+                                    o.Key.Length == 0 ? string.Empty : labels.GetValueOrDefault(o.Key, o.Key),
+                                    o.Value))
+                    ],
+                    [
+                        .. plan.Model.Flows.Where(f => fan.Contains(f.Source)).Select(f =>
+                            new ProcessBacktestBranchDto(f.Id,
+                                f.Label, f.Source, labels.GetValueOrDefault(f.Source, f.Source), branches[f.Id]))
+                    ],
                     sample.Count == 0
                         ? []
-                        : [.. plan.Model.Nodes.Where(n => !reached.Contains(n.Id))
-                            .Select(n => new ProcessDryRunUnreachedDto(n.Id, n.Label))],
+                        :
+                        [
+                            .. plan.Model.Nodes.Where(n => !reached.Contains(n.Id))
+                                .Select(n => new ProcessDryRunUnreachedDto(n.Id, n.Label))
+                        ],
                     stopped);
             }
             catch (ForbiddenException)
@@ -313,7 +339,8 @@ namespace Jube.Service.Repository.ProcessBacktest
         public async Task<ProcessBacktestResultDto> RunVersionAsync(
             [Description("Numeric identifier of the version, from ProcessDefinitionListVersions.")]
             int versionId,
-            [Description("The backtest: the case workflow, the sample size, an optional date range, the starting variables and the branch weights.")]
+            [Description(
+                "The backtest: the case workflow, the sample size, an optional date range, the starting variables and the branch weights.")]
             ProcessBacktestVersionRequestDto request,
             CancellationToken token = default)
         {

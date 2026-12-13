@@ -125,9 +125,10 @@ namespace Jube.Test.Migrations.Upgrade
             var probe = new UpgradePreflightProbeResult
             {
                 ServerVersionNum = 160004,
-                AvailableExtensions = UpgradePreflightEvaluator.RequiredExtensions.ToList(),
+                AvailableExtensions = [.. UpgradePreflightEvaluator.RequiredExtensions],
                 VersionOneDatabase = true,
-                RowCounts = [new KeyValuePair<string, long>("Archive", 1200), new KeyValuePair<string, long>("Case", 3)],
+                RowCounts =
+                    [new KeyValuePair<string, long>("Archive", 1200), new KeyValuePair<string, long>("Case", 3)],
                 FractionalElevationRules = 2,
                 NotifyingRules = 4,
                 CaseWorkflowForms = 1,
@@ -135,7 +136,8 @@ namespace Jube.Test.Migrations.Upgrade
                 CaseWorkflowXPaths = 7,
                 CaseWorkflowsKeyedOffArchiveKey = [3, 9],
                 DatasourcesNamingRenamedTables = [11],
-                RuleScriptsNotCompiling = ["EntityAnalysisModelActivationRule \"Collides\" of model 2: 'Graph' is already declared"],
+                RuleScriptsNotCompiling =
+                    ["EntityAnalysisModelActivationRule \"Collides\" of model 2: 'Graph' is already declared"],
                 Skipped = ["CaseFile"]
             };
 
@@ -143,14 +145,16 @@ namespace Jube.Test.Migrations.Upgrade
 
             report.Refused.Should().BeFalse();
             report.Notices.Should().Contain(n => n.Contains("Archive 1,200") && n.Contains("Case 3"));
-            report.Notices.Should().Contain(n => n.StartsWith("2 activation rules have a fractional response elevation"));
+            report.Notices.Should()
+                .Contain(n => n.StartsWith("2 activation rules have a fractional response elevation"));
             report.Notices.Should().Contain(n => n.StartsWith("4 activation rules send a notification"));
             report.Notices.Should().Contain(n => n.StartsWith("1 case workflow forms and 5 case workflow displays"));
             report.Notices.Should().Contain(n => n.StartsWith("7 case workflow XPath rows"));
             report.Notices.Should().Contain(n => n.StartsWith("2 case workflows") && n.EndsWith("3, 9."));
             report.Notices.Should().Contain(n => n.StartsWith("1 visualisation datasources") && n.EndsWith("11."));
-            report.Notices.Should().Contain(n => n.StartsWith("1 rule scripts do not compile with the version 2 rule wrapper")
-                                                 && n.Contains("\"Collides\" of model 2"));
+            report.Notices.Should().Contain(n =>
+                n.StartsWith("1 rule scripts do not compile with the version 2 rule wrapper")
+                && n.Contains("\"Collides\" of model 2"));
             report.Notices.Should().Contain(n => n.Contains("Not checked") && n.Contains("CaseFile"));
         }
     }

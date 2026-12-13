@@ -53,7 +53,8 @@ namespace Jube.Test.Observability
 
             var statistics = SummaryStatistics.Compute(values);
 
-            watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(3), "100000 equal values took ten seconds when the median was a quickselect");
+            watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(3),
+                "100000 equal values took ten seconds when the median was a quickselect");
             statistics.Median.Should().Be(0);
             statistics.Max.Should().Be(0);
         }
@@ -94,8 +95,8 @@ namespace Jube.Test.Observability
 
             statistics.OutlierCount.Should().Be(500);
             statistics.Outliers.Should().HaveCount(SummaryStatistics.MaximumOutliers);
-            statistics.Outliers[0].Should().Be(1);
-            statistics.Outliers[^1].Should().Be(500);
+            (statistics.Outliers ?? []).First().Should().Be(1);
+            (statistics.Outliers ?? []).Last().Should().Be(500);
         }
 
         [Fact]
@@ -128,7 +129,8 @@ namespace Jube.Test.Observability
             var to = old.AddDays(1);
 
             var all = await repository.GetStatisticsAsync(from, to, null, null, 100000);
-            all.Columns["count"].Should().BeEquivalentTo(SummaryStatistics.Compute([.. Enumerable.Range(1, 30).Select(i => (double)i)]));
+            all.Columns["count"].Should()
+                .BeEquivalentTo(SummaryStatistics.Compute([.. Enumerable.Range(1, 30).Select(i => (double)i)]));
 
             var recent = await repository.GetStatisticsAsync(from, to, null, null, 10);
             recent.Columns["count"].Min.Should().Be(21, "only the ten most recent rows, 21 to 30, are read");
@@ -142,7 +144,8 @@ namespace Jube.Test.Observability
             await SeedAsync(3);
             await using var db = fx.GetDbContext();
 
-            var slow = db.OpenTelemetryMetric.Where(w => w.Instance == marker && Sql.Expr<bool>("(SELECT true FROM pg_sleep(4))"));
+            var slow = db.OpenTelemetryMetric.Where(w =>
+                w.Instance == marker && Sql.Expr<bool>("(SELECT true FROM pg_sleep(4))"));
             var watch = Stopwatch.StartNew();
 
             var rows = await slow.ToBoundedListAsync(db, 1);
@@ -153,7 +156,8 @@ namespace Jube.Test.Observability
                 .Columns["x"].Max.Should().Be(0);
 
             var fast = await db.OpenTelemetryMetric.Where(w => w.Instance == marker).ToBoundedListAsync(db, 1);
-            fast.Should().HaveCount(3, "an ordinary read is not touched by the timeout, and the previous command timeout is restored");
+            fast.Should().HaveCount(3,
+                "an ordinary read is not touched by the timeout, and the previous command timeout is restored");
         }
     }
 }

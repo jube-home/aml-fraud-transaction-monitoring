@@ -40,11 +40,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [
             "42", "-7", "0", "-0", "1", "1.0", "1.5", "1e3", "0.1", "3000000000", "-3000000000", "2147483647",
             "2147483648", "-2147483649", "12345678901234567890", "123.45", "true", "false", "True", "TRUE", "1", "yes",
-            "abc", "", " 42 ", "1,5", "NaN", "Infinity", "-Infinity", "2026-11-07T10:11:12Z", "2026-01-02T03:04:05+01:00",
+            "abc", "", " 42 ", "1,5", "NaN", "Infinity", "-Infinity", "2026-11-07T10:11:12Z",
+            "2026-01-02T03:04:05+01:00",
             "07/11/2026", "caf\u00E9 \u20AC", "a & b < c > d", "\uD83D\uDE00", "x\ty"
         ];
 
-        private static readonly (string Name, int Type, string? DefaultValue)[] Fields =
+        private static readonly (string Name, int Type, string? DefaultValue)[] fields =
         [
             ("I", 2, null), ("I2", 2, "5"), ("D", 3, null), ("L", 6, null), ("G", 7, "2.5"), ("B", 5, null),
             ("B2", 5, "true"), ("S", 1, null), ("S2", 1, "dflt"), ("T", 4, null), ("T2", 4, "3"), ("P", 8, null),
@@ -72,7 +73,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             {
                 EntityAnalysisModelRequestXPaths =
                 [
-                    .. Fields.Select(f => new EntityAnalysisModelRequestXPath
+                    .. fields.Select(f => new EntityAnalysisModelRequestXPath
                     {
                         Name = f.Name,
                         XPath = (xml ? "/Txn/" : "$.") + f.Name,
@@ -88,13 +89,12 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static string JsonOf(IReadOnlyDictionary<string, string> values, string date)
         {
-            var members = new List<string>
-            {
+            List<string> members =
+            [
                 "\"TxnId\":\"T-1\"",
-                "\"TxnDateTime\":" + JsonConvert.ToString(date)
-            };
-
-            members.AddRange(values.Select(v => JsonConvert.ToString(v.Key) + ":" + JsonConvert.ToString(v.Value)));
+                "\"TxnDateTime\":" + JsonConvert.ToString(date),
+                .. values.Select(v => JsonConvert.ToString(v.Key) + ":" + JsonConvert.ToString(v.Value))
+            ];
 
             return "{" + string.Join(",", members) + "}";
         }
@@ -122,12 +122,14 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var payload = context.EntityAnalysisModelInstanceEntryPayload;
             var entries = new List<string>();
 
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator, LoopCanBeConvertedToQuery
             foreach (var kv in payload.Payload)
             {
                 var rendered = kv.Value.Type switch
                 {
                     InternalValue.ValueType.String => "S:" + kv.Value.AsString(),
-                    InternalValue.ValueType.DateTime => "T:" + kv.Value.AsDateTime().ToString("O", CultureInfo.InvariantCulture),
+                    InternalValue.ValueType.DateTime => "T:" + kv.Value.AsDateTime()
+                        .ToString("O", CultureInfo.InvariantCulture),
                     InternalValue.ValueType.Bool => "B:" + kv.Value.AsBool(),
                     InternalValue.ValueType.Double => "D:" + BitConverter.DoubleToInt64Bits(kv.Value.AsDouble()),
                     InternalValue.ValueType.Int => "I:" + kv.Value.AsInt(),
@@ -140,21 +142,24 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             entries.Sort(StringComparer.Ordinal);
 
-            var keys = payload.ArchiveKeys.Select(k => JsonConvert.SerializeObject(k)).OrderBy(k => k, StringComparer.Ordinal);
+            var keys = payload.ArchiveKeys.Select(JsonConvert.SerializeObject).OrderBy(k => k, StringComparer.Ordinal);
 
             return Normalise(string.Join("|", entries) + "##" + string.Join("|", keys) + "##" +
-                             payload.EntityInstanceEntryId + "##" + payload.ReferenceDate.ToString("O", CultureInfo.InvariantCulture));
+                             payload.EntityInstanceEntryId + "##" +
+                             payload.ReferenceDate.ToString("O", CultureInfo.InvariantCulture));
         }
 
         private static string Normalise(string text)
         {
             var now = DateTime.UtcNow;
 
-            text = Regex.Replace(text, "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", "GUID");
+            text = Regex.Replace(text, "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+                "GUID");
 
             return Regex.Replace(text, @"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z", match =>
             {
-                var value = DateTime.Parse(match.Value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+                var value = DateTime.Parse(match.Value, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
 
                 for (var days = 0; days <= 30; days++)
                 {
@@ -170,7 +175,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
         private static IReadOnlyDictionary<string, string> AllFieldsAs(string text)
         {
-            return Fields.ToDictionary(f => f.Name, _ => text);
+            return fields.ToDictionary(f => f.Name, _ => text);
         }
 
         [Fact]
@@ -197,7 +202,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             for (var i = 0; i < 400; i++)
             {
-                var values = Fields.ToDictionary(f => f.Name, _ => texts[random.Next(texts.Length)]);
+                var values = fields.ToDictionary(f => f.Name, _ => texts[random.Next(texts.Length)]);
 
                 Extract(xml, XmlOf(values, "2026-11-07T10:11:12Z")).Should()
                     .Be(Extract(json, JsonOf(values, "2026-11-07T10:11:12Z")), string.Join(",", values));
@@ -213,7 +218,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             for (var i = 0; i < 300; i++)
             {
-                var values = Fields.Where(_ => random.Next(3) != 0)
+                var values = fields.Where(_ => random.Next(3) != 0)
                     .ToDictionary(f => f.Name, _ => texts[random.Next(texts.Length)]);
 
                 Extract(xml, XmlOf(values, "2026-01-02T03:04:05+01:00")).Should()
@@ -229,7 +234,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             foreach (var literal in new[] { "42", "-7", "1.5", "3000000000", "0.1" })
             {
-                var members = string.Join(",", Fields.Select(f => "\"" + f.Name + "\":" + literal));
+                var members = string.Join(",", fields.Select(f => "\"" + f.Name + "\":" + literal));
                 var jsonBody = "{\"TxnId\":\"T-1\",\"TxnDateTime\":\"2026-11-07T10:11:12Z\"," + members + "}";
 
                 Extract(xml, XmlOf(AllFieldsAs(literal), "2026-11-07T10:11:12Z")).Should()
@@ -270,7 +275,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var xml = NewModel(PayloadFormat.Xml);
             var context = new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<Txn><TxnId>ENTRY-77</TxnId><TxnDateTime>2026-11-07T10:11:12Z</TxnDateTime></Txn>")));
+                [.. "<Txn><TxnId>ENTRY-77</TxnId><TxnDateTime>2026-11-07T10:11:12Z</TxnDateTime></Txn>"u8]));
 
             context.EntityAnalysisModelInstanceEntryPayload.EntityInstanceEntryId.Should().Be("ENTRY-77");
             context.EntityAnalysisModelInstanceEntryPayload.ReferenceDate.Should()
@@ -283,7 +288,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var xml = NewModel(PayloadFormat.Xml);
             var context = new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<Txn><TxnId>1</TxnId><TxnDateTime>2026-11-07T10:11:12Z</TxnDateTime></Txn>")));
+                [.. "<Txn><TxnId>1</TxnId><TxnDateTime>2026-11-07T10:11:12Z</TxnDateTime></Txn>"u8]));
 
             context.EntityAnalysisModelInstanceEntryPayload.JObject.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.XmlDocument.Should().NotBeNull();
@@ -296,7 +301,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var json = NewModel(PayloadFormat.Json);
             var context = new EntityAnalysisModelJsonExtractor(json, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("{\"TxnId\":\"1\",\"TxnDateTime\":\"2026-11-07T10:11:12Z\"}")));
+                [.. "{\"TxnId\":\"1\",\"TxnDateTime\":\"2026-11-07T10:11:12Z\"}"u8]));
 
             context.EntityAnalysisModelInstanceEntryPayload.XmlDocument.Should().BeNull();
             context.EntityAnalysisModelInstanceEntryPayload.JObject.Should().NotBeNull();
@@ -310,7 +315,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             var context = new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<Txn><TxnId>1</TxnId><TxnDateTime>1999-01-01T00:00:00Z</TxnDateTime></Txn>")));
+                [.. "<Txn><TxnId>1</TxnId><TxnDateTime>1999-01-01T00:00:00Z</TxnDateTime></Txn>"u8]));
 
             context.EntityAnalysisModelInstanceEntryPayload.ReferenceDate.Should()
                 .BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(30));
@@ -332,7 +337,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             var context = new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<Txn><TxnId>1</TxnId><TxnDateTime>2026-11-07T10:11:12Z</TxnDateTime><S>kept</S></Txn>")));
+                [.. "<Txn><TxnId>1</TxnId><TxnDateTime>2026-11-07T10:11:12Z</TxnDateTime><S>kept</S></Txn>"u8]));
 
             context.EntityAnalysisModelInstanceEntryPayload.Payload.ContainsKey("Bad").Should().BeFalse();
             context.EntityAnalysisModelInstanceEntryPayload.Payload["Good"].AsString().Should().Be("kept");
@@ -345,7 +350,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             var act = () => new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<Txn><TxnId>1</TxnId>")));
+                [.. "<Txn><TxnId>1</TxnId>"u8]));
 
             act.Should().Throw<XmlException>();
         }
@@ -357,7 +362,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             var act = () => new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("{\"TxnId\":\"1\"}")));
+                [.. "{\"TxnId\":\"1\"}"u8]));
 
             act.Should().Throw<XmlException>();
         }
@@ -369,7 +374,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             var act = () => new EntityAnalysisModelJsonExtractor(json, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<Txn><TxnId>1</TxnId></Txn>")));
+                [.. "<Txn><TxnId>1</TxnId></Txn>"u8]));
 
             act.Should().Throw<JsonException>();
         }
@@ -381,7 +386,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
 
             var act = () => new EntityAnalysisModelJsonExtractor(xml, new Dictionary<int, EntityAnalysisModel>(),
                 TestDynamicEnvironment.Create(), TestLog.NoOp).CreateContext(new MemoryStream(
-                Encoding.UTF8.GetBytes("<!DOCTYPE Txn [<!ENTITY a \"x\">]><Txn><TxnId>&a;</TxnId></Txn>")));
+                [.. "<!DOCTYPE Txn [<!ENTITY a \"x\">]><Txn><TxnId>&a;</TxnId></Txn>"u8]));
 
             act.Should().Throw<XmlException>();
         }
@@ -392,9 +397,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
             var json = NewModel(PayloadFormat.Json);
             var xml = NewModel(PayloadFormat.Xml);
 
-            RequestAccessorFactory.Create(json, json.Snapshot, new MemoryStream(Encoding.UTF8.GetBytes("{}")))
+            RequestAccessorFactory.Create(json, json.Snapshot, new MemoryStream([.. "{}"u8]))
                 .Should().BeOfType<RequestJsonAccessor>();
-            RequestAccessorFactory.Create(xml, xml.Snapshot, new MemoryStream(Encoding.UTF8.GetBytes("<a/>")))
+            RequestAccessorFactory.Create(xml, xml.Snapshot, new MemoryStream([.. "<a/>"u8]))
                 .Should().BeOfType<RequestXmlAccessor>();
         }
 

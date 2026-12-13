@@ -17,7 +17,7 @@ namespace Jube.Graph.Weights
     {
         public static double Decay(double value, DateTimeOffset from, DateTimeOffset to, double halfLifeDays)
         {
-            if (halfLifeDays <= 0)
+            if (halfLifeDays <= 0 && !double.IsNaN(halfLifeDays))
             {
                 throw new ArgumentOutOfRangeException(nameof(halfLifeDays));
             }
@@ -27,10 +27,7 @@ namespace Jube.Graph.Weights
 
         public static double Specificity(int distinctCounterparts)
         {
-            if (distinctCounterparts < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(distinctCounterparts));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegative(distinctCounterparts);
 
             return 1d / Math.Log(2d + distinctCounterparts);
         }
@@ -43,7 +40,7 @@ namespace Jube.Graph.Weights
 
         public static double LogAmount(double amount, double referenceAmount)
         {
-            if (referenceAmount <= 0)
+            if (referenceAmount <= 0 && !double.IsNaN(referenceAmount))
             {
                 throw new ArgumentOutOfRangeException(nameof(referenceAmount));
             }

@@ -173,6 +173,7 @@ namespace Jube.Test.Retention
             var p = new DataParameter("i", caseId);
             long total = 0;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var table in new[] { "CaseEvent", "CaseStatusTransition", "CaseChecklistEvent", "CaseServiceLevelBreach", "CaseRiskAssessment" })
             {
                 total += await CountAsync(db, $"SELECT count(*) FROM \"{table}\" WHERE \"CaseId\" = @i", p);

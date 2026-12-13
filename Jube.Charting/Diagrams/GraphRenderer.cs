@@ -44,13 +44,13 @@ namespace Jube.Charting.Diagrams
             var summary = KindName(layout.Kind) + " diagram with " +
                           spec.Nodes.Count + " nodes and " + spec.Edges.Count + " " +
                           (spec.Directed ? "directed " : string.Empty) + "edges" +
-                          (layout.Kind == GraphLayoutKind.Layered
-                              ? " in " + layout.LayerCount + " levels"
-                              : layout.Kind == GraphLayoutKind.Flow
-                                  ? " in " + layout.LayerCount + " lanes"
-                                  : layout.Kind == GraphLayoutKind.Radial
-                                      ? " in " + layout.LayerCount + " rings"
-                                      : string.Empty) +
+                          layout.Kind switch
+                          {
+                              GraphLayoutKind.Layered => " in " + layout.LayerCount + " levels",
+                              GraphLayoutKind.Flow => " in " + layout.LayerCount + " lanes",
+                              GraphLayoutKind.Radial => " in " + layout.LayerCount + " rings",
+                              _ => string.Empty
+                          } +
                           (hasProbability ? "; edge thickness shows probability" :
                               hasWeight ? "; edge thickness shows " +
                                           TextMetrics.Truncate(spec.WeightName, 60, 12).ToLowerInvariant() :
@@ -297,11 +297,13 @@ namespace Jube.Charting.Diagrams
                                                               baseline + nudge - 11 < r.Y1 &&
                                                               baseline + nudge + 3 > r.Y0);
 
-                            if (!clash)
+                            if (clash)
                             {
-                                ly = baseline + nudge;
-                                break;
+                                continue;
                             }
+
+                            ly = baseline + nudge;
+                            break;
                         }
 
                         placedLabels.Add((e.LabelX - half, e.LabelX + half, ly - 11, ly + 3));
@@ -698,7 +700,7 @@ namespace Jube.Charting.Diagrams
 
             foreach (var element in elements)
             {
-                w.Empty(element.Tag, element.Attributes.Select(a => (a.Name, (string?)a.Value)).ToArray());
+                w.Empty(element.Tag, [.. element.Attributes.Select(a => (a.Name, (string?)a.Value))]);
             }
 
             w.Close();

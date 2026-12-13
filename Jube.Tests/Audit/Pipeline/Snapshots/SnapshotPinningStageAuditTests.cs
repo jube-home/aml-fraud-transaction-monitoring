@@ -32,7 +32,8 @@ namespace Jube.Test.Audit.Pipeline.Snapshots
     [Trait("Category", "Unit")]
     public sealed class SnapshotPinningStageAuditTests
     {
-        private static readonly Dictionary<int, EntityAnalysisModel> noAvailableModels = new();
+        private static readonly IReadOnlyDictionary<int, EntityAnalysisModel> noAvailableModels =
+            new Dictionary<int, EntityAnalysisModel>();
 
         [Fact]
         public async Task AnInvocationPinnedBeforeAPublishActivatesTheOldRuleSetWhileALaterOneActivatesTheNewAsync()

@@ -21,7 +21,7 @@ namespace Jube.Service.Process.DryRun
     {
         public const int MaximumDisplayCharacters = 500;
 
-        public static object? ParseText(string text)
+        public static object ParseText(string text)
         {
             var trimmed = text.Trim();
 

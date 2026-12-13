@@ -85,6 +85,7 @@ namespace Jube.Test.BackgroundJobs
             var name = $"cancelled-{Guid.NewGuid():N}";
             var wait = PlatformHoldGate.WaitAsync(name, cts.Token).AsTask();
 
+            // ReSharper disable once MethodSupportsCancellation
             await Task.Delay(50);
             PlatformHoldGate.Snapshot().ParkedNames.Should().Contain(name);
 

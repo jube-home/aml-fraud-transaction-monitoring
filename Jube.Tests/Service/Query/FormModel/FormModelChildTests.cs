@@ -51,16 +51,19 @@ namespace Jube.Test.Service.Query.FormModel
             var children = Model("EntityAnalysisModel").Children;
 
             Within("References").Should().Equal("Request XPath", "Inline Functions", "Inline Scripts",
-                "Lists", "Dictionary", "Gateway Rules", "Sanctions", "Response Elevation Ranges", "Release Hooks", "Tags");
+                "Lists", "Dictionary", "Gateway Rules", "Sanctions", "Response Elevation Ranges", "Release Hooks",
+                "Tags");
             Within("Abstraction").Should().Equal("TTL Counters", "Abstraction Rules", "Abstraction Calculation");
             Within("Machine Learning").Should().Equal("Exhaustive Adaptation", "HTTP Adaptation");
             Within("Network").Should().Equal("Svirfd", "Graph Recall");
             Within("Reprocessing").Should().Equal("Reprocessing");
             Within("").Should().Equal("Activation Rules", "Cases Workflows", "Approval processes");
 
+            return;
+
             string[] Within(string hub)
             {
-                return children.Where(child => child.Hub == hub).Select(child => child.Label).ToArray();
+                return [.. children.Where(child => child.Hub == hub).Select(child => child.Label)];
             }
         }
 
@@ -68,9 +71,12 @@ namespace Jube.Test.Service.Query.FormModel
         public void TheModelDrawsItsCardsInTheOrderTheEngineRunsThem()
         {
             Model("EntityAnalysisModel").Children.Select(child => child.Label).Should().Equal("Request XPath", "Svirfd",
-                "Inline Functions", "Inline Scripts", "Lists", "Dictionary", "Gateway Rules", "Sanctions", "TTL Counters",
-                "Graph Recall", "Abstraction Rules", "Abstraction Calculation", "Exhaustive Adaptation", "HTTP Adaptation",
-                "Activation Rules", "Response Elevation Ranges", "Release Hooks", "Tags", "Cases Workflows", "Reprocessing",
+                "Inline Functions", "Inline Scripts", "Lists", "Dictionary", "Gateway Rules", "Sanctions",
+                "TTL Counters",
+                "Graph Recall", "Abstraction Rules", "Abstraction Calculation", "Exhaustive Adaptation",
+                "HTTP Adaptation",
+                "Activation Rules", "Response Elevation Ranges", "Release Hooks", "Tags", "Cases Workflows",
+                "Reprocessing",
                 "Approval processes");
         }
 
@@ -142,7 +148,8 @@ namespace Jube.Test.Service.Query.FormModel
         [Fact]
         public void TheModelCarriesApprovalProcesses()
         {
-            var child = Model("EntityAnalysisModel").Children.Single(candidate => candidate.Area == "ModelApprovalProcess");
+            var child = Model("EntityAnalysisModel").Children
+                .Single(candidate => candidate.Area == "ModelApprovalProcess");
 
             child.Label.Should().Be("Approval processes");
             child.Order.Should().Be(900);
@@ -226,13 +233,8 @@ namespace Jube.Test.Service.Query.FormModel
 
             foreach (var area in registry.Areas)
             {
-                foreach (var child in Model(area).Children)
+                foreach (var child in Model(area).Children.Where(child => child.Area != "ProcessBinding"))
                 {
-                    if (child.Area == "ProcessBinding")
-                    {
-                        continue;
-                    }
-
                     parentOf.ContainsKey(child.Area).Should().BeFalse($"{child.Area} has more than one parent");
 
                     parentOf[child.Area] = area;
@@ -261,9 +263,14 @@ namespace Jube.Test.Service.Query.FormModel
             DepthOf("EntityAnalysisModel").Should().Be(5);
             registry.Areas.Max(DepthOf).Should().Be(5);
 
+            return;
+
             int DepthOf(string area)
             {
-                if (depth.TryGetValue(area, out var known)) return known;
+                if (depth.TryGetValue(area, out var known))
+                {
+                    return known;
+                }
 
                 var below = Model(area).Children.Select(child => DepthOf(child.Area)).DefaultIfEmpty(0).Max();
 
@@ -288,7 +295,8 @@ namespace Jube.Test.Service.Query.FormModel
             tag.Hub.Should().Be("Odniesienia");
             localised.Children.Single(child => child.Area == "EntityAnalysisModelInlineScript").Label
                 .Should().Be("Inline Scripts");
-            localised.Children.Single(child => child.Area == "EntityAnalysisModelActivationRule").Hub.Should().BeEmpty();
+            localised.Children.Single(child => child.Area == "EntityAnalysisModelActivationRule").Hub.Should()
+                .BeEmpty();
         }
     }
 }

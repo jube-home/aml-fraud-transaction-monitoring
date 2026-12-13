@@ -88,17 +88,17 @@ namespace Jube.RegulatoryReport
                 yield break;
             }
 
-            if (array.Count == 0 && IsTrue(template, "required"))
+            switch (array.Count)
             {
-                Add("MissingRequired", $"'{each}' is required but is empty.", Combine(scopePath, each), template);
-            }
+                case 0 when IsTrue(template, "required"):
+                    Add("MissingRequired", $"'{each}' is required but is empty.", Combine(scopePath, each), template);
 
-            if (array.Count > MaximumRepeats)
-            {
-                Add("TooManyItems", $"'{each}' has more than {MaximumRepeats} items.", Combine(scopePath, each),
-                    template);
+                    break;
+                case > MaximumRepeats:
+                    Add("TooManyItems", $"'{each}' has more than {MaximumRepeats} items.", Combine(scopePath, each),
+                        template);
 
-                yield break;
+                    yield break;
             }
 
             for (var i = 0; i < array.Count; i++)
@@ -249,15 +249,15 @@ namespace Jube.RegulatoryReport
 
             var (formatted, issue) = ValueFormatter.Apply(JsonPath.Scalar(node), parts.Skip(1), profile, location);
 
-            if (issue is not null)
+            if (issue is null)
             {
-                issues.Add(issue with { Line = Line(template), Position = Position(template) });
-                failed = true;
-
-                return null;
+                return formatted;
             }
 
-            return formatted;
+            issues.Add(issue with { Line = Line(template), Position = Position(template) });
+            failed = true;
+
+            return null;
         }
 
         private static string Combine(string scopePath, string path)

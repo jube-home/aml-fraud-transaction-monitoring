@@ -42,7 +42,7 @@ namespace Jube.Data.Repository
         {
             return dbContext.ProcessOffer
                 .Where(w => w.TenantRegistryId == tenantRegistryId && w.Deleted == 0 && w.EntityKindId == entityKindId
-                                                                   && w.EntityGuid == entityGuid)
+                            && w.EntityGuid == entityGuid)
                 .OrderBy(o => o.SortOrder).ThenBy(o => o.Id)
                 .ToListAsync(token);
         }
@@ -50,19 +50,28 @@ namespace Jube.Data.Repository
         public async Task<List<ProcessOffer>> ListForCaseAsync(Guid? statusGuid, Guid? workflowGuid,
             CancellationToken token = default)
         {
-            if (statusGuid is not null)
+            if (statusGuid is null)
             {
-                var offered = await GetByEntityKindIdEntityGuidAsync(StatusKind, statusGuid.Value, token).ConfigureAwait(false);
-
-                if (offered.Count > 0)
-                {
-                    return offered;
-                }
+                return await WorkflowOffersAsync().ConfigureAwait(false);
             }
 
-            return workflowGuid is null
-                ? []
-                : await GetByEntityKindIdEntityGuidAsync(WorkflowKind, workflowGuid.Value, token).ConfigureAwait(false);
+            var offered = await GetByEntityKindIdEntityGuidAsync(StatusKind, statusGuid.Value, token)
+                .ConfigureAwait(false);
+
+            if (offered.Count > 0)
+            {
+                return offered;
+            }
+
+            return await WorkflowOffersAsync().ConfigureAwait(false);
+
+            async Task<List<ProcessOffer>> WorkflowOffersAsync()
+            {
+                return workflowGuid is null
+                    ? []
+                    : await GetByEntityKindIdEntityGuidAsync(WorkflowKind, workflowGuid.Value, token)
+                        .ConfigureAwait(false);
+            }
         }
 
         public async Task<List<ProcessOffer>> ReplaceAsync(short entityKindId, Guid entityGuid,

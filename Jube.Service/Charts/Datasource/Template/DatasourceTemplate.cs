@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Template.Models;
 
 namespace Jube.Service.Charts.Datasource.Template
@@ -49,7 +48,7 @@ namespace Jube.Service.Charts.Datasource.Template
 
         public static string Render(string? text, DatasourceFrame frame, bool truncated)
         {
-            IReadOnlyList<TemplateNode> nodes = TemplateParser.Parse(text);
+            var nodes = TemplateParser.Parse(text);
 
             return TemplateRenderer.Render(nodes, frame, truncated);
         }

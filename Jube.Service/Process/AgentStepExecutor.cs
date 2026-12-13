@@ -19,10 +19,10 @@ using Jube.Process.Abstractions.Models;
 
 namespace Jube.Service.Process
 {
-    public sealed class AgentStepExecutor(IAgentTurnRunner runner) : IStepExecutor
+    public sealed partial class AgentStepExecutor(IAgentTurnRunner runner) : IStepExecutor
     {
-        private static readonly Regex verdictLine = new(@"^VERDICT:\s*(OK|DEGRADED|CRITICAL)",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        [GeneratedRegex(@"^VERDICT:\s*(OK|DEGRADED|CRITICAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        private static partial Regex VerdictLine();
 
         public const string PromptVariable = "prompt";
         public const string InputsVariable = "inputs";
@@ -49,7 +49,7 @@ namespace Jube.Service.Process
                 return null;
             }
 
-            var match = verdictLine.Match(first);
+            var match = VerdictLine().Match(first);
 
             return match.Success ? match.Groups[1].Value.ToUpperInvariant() : null;
         }
@@ -58,8 +58,7 @@ namespace Jube.Service.Process
         {
             var agentType = context.Task.TopicName[ProcessTopicCatalogue.AgentPrefix.Length..];
 
-            var available = AgentDefinitions.Available(
-                specs => specs.Any(context.Identity.Holds), false);
+            var available = AgentDefinitions.Available(specs => specs.Any(context.Identity.Holds));
 
             if (!available.TryGetValue(agentType, out var definition) || definition.IsInternal)
             {

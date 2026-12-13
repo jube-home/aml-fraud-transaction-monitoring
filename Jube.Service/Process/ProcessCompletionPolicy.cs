@@ -40,7 +40,8 @@ namespace Jube.Service.Process
 
             var instances = new ProcessInstanceRepository(dbContext, tenantRegistryId);
 
-            var blocking = (await new GetRunningProcessInstancePoliciesByBusinessKeyQuery(dbContext, tenantRegistryId).ExecuteAsync(caseId.ToString(), token).ConfigureAwait(false))
+            var blocking = (await new GetRunningProcessInstancePoliciesByBusinessKeyQuery(dbContext, tenantRegistryId)
+                    .ExecuteAsync(caseId.ToString(), token).ConfigureAwait(false))
                 .Where(r => (closing && r.Policy == BlocksClosing)
                             || (leavingStatus && r.Policy == BlocksLeavingStatus && r.StatusGuid == currentStatusGuid))
                 .ToList();
@@ -91,17 +92,13 @@ namespace Jube.Service.Process
             try
             {
                 var listed = await engine.FindInstancesAsync(mapper.ToEngineTenantId(tenantRegistryId),
-                    candidate.BusinessKey, candidate.DefinitionKey, MaximumInstancesListed, token)
+                        candidate.BusinessKey, candidate.DefinitionKey, MaximumInstancesListed, token)
                     .ConfigureAwait(false);
 
                 var found = listed.FirstOrDefault(f => f.Id == candidate.EngineInstanceId);
 
-                if (found is not null && found.State is "ACTIVE" or "SUSPENDED")
-                {
-                    return true;
-                }
-
-                if (found is null && listed.Count >= MaximumInstancesListed)
+                if (found is { State: "ACTIVE" or "SUSPENDED" } ||
+                    found is null && listed.Count >= MaximumInstancesListed)
                 {
                     return true;
                 }

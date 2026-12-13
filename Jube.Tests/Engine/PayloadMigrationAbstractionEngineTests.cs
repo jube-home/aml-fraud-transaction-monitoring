@@ -88,7 +88,7 @@ namespace Jube.Test.Engine
             (await cache.CachePayloadRepository.GetPayloadBatchAsync(scaffold.TenantRegistryId, scaffold.ModelGuid,
                 guids, Guid.NewGuid())).Should().BeEmpty("the new build does not read the old hash");
 
-            new MovePayloadHashFieldsToTopLevelKeys(cache, host.Environment, host.Log).Up();
+            new MoveHashFieldsToTopLevelKeys(cache, host.Environment, host.Log).Up();
             cache.CachePayloadRepository.ClearLocalCache();
 
             var after = await InvokeAsync(api, scaffold, account, 3);

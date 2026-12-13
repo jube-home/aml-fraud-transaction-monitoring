@@ -237,13 +237,13 @@ namespace Jube.Test.ModelDiagrams
         public void AHostileKindIsCleanedInTheMessage()
         {
             var model = Pipeline();
-            model["kind"] = "bad\u0000kind\nwith control" + new string('x', 200);
+            model["kind"] = "bad\0kind\nwith control" + new string('x', 200);
 
             Action act = () => ModelDiagramRenderer.Render(model.ToString());
 
             var message = act.Should().Throw<ModelDiagramNotSupportedException>().Which.Message;
 
-            message.Should().NotContain("\u0000").And
+            message.Should().NotContain("\0").And
                 .NotContain("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
         }
 

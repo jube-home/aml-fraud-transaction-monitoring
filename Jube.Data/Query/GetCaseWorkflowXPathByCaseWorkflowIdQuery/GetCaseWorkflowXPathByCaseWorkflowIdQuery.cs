@@ -105,42 +105,44 @@ namespace Jube.Data.Query.GetCaseWorkflowXPathByCaseWorkflowIdQuery
                 .ToDictionary(g => g.Key, g => g.First());
             var byId = ExtractionExpression.ById(catalogue);
 
-            return rows
-                .Select(s =>
-                {
-                    var dto = s.CompositionKindId != 0
-                        ? Composed(ExtractionExpression.Compose((CompositionKind)s.CompositionKindId, s.Composition,
-                            byId))
-                        : s.SourceGuid.HasValue &&
-                          fields.TryGetValue((s.SourceGuid.Value, (ExtractionSourceMember)s.SourceMemberId),
-                              out var field)
-                            ? Single(field)
-                            : s.SourceGuid is null
-                                ? LegacyCaseWorkflowXPath.ToDto(s.Name, s.XPath, s.Drill)
-                                : null;
-
-                    if (dto is null)
+            return
+            [
+                .. rows
+                    .Select(s =>
                     {
-                        return null;
-                    }
+                        var dto = s.CompositionKindId != 0
+                            ? Composed(ExtractionExpression.Compose((CompositionKind)s.CompositionKindId, s.Composition,
+                                byId))
+                            : s.SourceGuid.HasValue &&
+                              fields.TryGetValue((s.SourceGuid.Value, (ExtractionSourceMember)s.SourceMemberId),
+                                  out var field)
+                                ? Single(field)
+                                : s.SourceGuid is null
+                                    ? LegacyCaseWorkflowXPath.ToDto(s.Name, s.XPath, s.Drill)
+                                    : null;
 
-                    dto.Name = s.Name;
-                    dto.ConditionalRegularExpressionFormatting = s.ConditionalRegularExpressionFormatting;
-                    dto.ConditionalFormatForeColor = s.ConditionalFormatForeColor;
-                    dto.ConditionalFormatBackColor = s.ConditionalFormatBackColor;
-                    dto.RegularExpression = s.RegularExpression;
-                    dto.ForeRowColorScope = s.ForeRowColorScope;
-                    dto.BackRowColorScope = s.BackRowColorScope;
-                    dto.BoldLineFormatForeColor = s.BoldLineFormatForeColor;
-                    dto.BoldLineFormatBackColor = s.BoldLineFormatBackColor;
-                    dto.BoldLineMatched = s.BoldLineMatched;
-                    dto.RoleId = s.RoleId;
-                    dto.Segment = s.Segment;
+                        if (dto is null)
+                        {
+                            return null;
+                        }
 
-                    return dto;
-                })
-                .Where(dto => dto is not null)
-                .ToList();
+                        dto.Name = s.Name;
+                        dto.ConditionalRegularExpressionFormatting = s.ConditionalRegularExpressionFormatting;
+                        dto.ConditionalFormatForeColor = s.ConditionalFormatForeColor;
+                        dto.ConditionalFormatBackColor = s.ConditionalFormatBackColor;
+                        dto.RegularExpression = s.RegularExpression;
+                        dto.ForeRowColorScope = s.ForeRowColorScope;
+                        dto.BackRowColorScope = s.BackRowColorScope;
+                        dto.BoldLineFormatForeColor = s.BoldLineFormatForeColor;
+                        dto.BoldLineFormatBackColor = s.BoldLineFormatBackColor;
+                        dto.BoldLineMatched = s.BoldLineMatched;
+                        dto.RoleId = s.RoleId;
+                        dto.Segment = s.Segment;
+
+                        return dto;
+                    })
+                    .Where(dto => dto is not null)
+            ];
         }
 
         private static GetCaseWorkflowXPathByCaseWorkflowIdQueryDto Single(CaseField field)

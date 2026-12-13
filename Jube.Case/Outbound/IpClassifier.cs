@@ -45,64 +45,30 @@ namespace Jube.Case.Outbound
 
         private static string? ClassifyV4(byte[] a)
         {
-            if (a[0] == 0)
+            switch (a[0])
             {
-                return "unspecified";
-            }
-
-            if (a[0] == 10)
-            {
-                return "private";
-            }
-
-            if (a[0] == 100 && (a[1] & 0xC0) == 64)
-            {
-                return "sharedAddressSpace";
-            }
-
-            if (a[0] == 127)
-            {
-                return "loopback";
-            }
-
-            if (a[0] == 169 && a[1] == 254)
-            {
-                return "linkLocal";
-            }
-
-            if (a[0] == 172 && (a[1] & 0xF0) == 16)
-            {
-                return "private";
-            }
-
-            if (a[0] == 192 && a[1] == 168)
-            {
-                return "private";
-            }
-
-            if (a[0] == 192 && a[1] == 0 && (a[2] == 0 || a[2] == 2))
-            {
-                return "reserved";
-            }
-
-            if (a[0] == 192 && a[1] == 88 && a[2] == 99)
-            {
-                return "reserved";
-            }
-
-            if (a[0] == 198 && (a[1] & 0xFE) == 18)
-            {
-                return "benchmarking";
-            }
-
-            if ((a[0] == 198 && a[1] == 51 && a[2] == 100) || (a[0] == 203 && a[1] == 0 && a[2] == 113))
-            {
-                return "documentation";
-            }
-
-            if (a[0] >= 224)
-            {
-                return a[0] < 240 ? "multicast" : "reserved";
+                case 0:
+                    return "unspecified";
+                case 10:
+                case 172 when (a[1] & 0xF0) == 16:
+                case 192 when a[1] == 168:
+                    return "private";
+                case 100 when (a[1] & 0xC0) == 64:
+                    return "sharedAddressSpace";
+                case 127:
+                    return "loopback";
+                case 169 when a[1] == 254:
+                    return "linkLocal";
+                case 192 when a[1] == 0 && a[2] is 0 or 2:
+                case 192 when a[1] == 88 && a[2] == 99:
+                    return "reserved";
+                case 198 when (a[1] & 0xFE) == 18:
+                    return "benchmarking";
+                case 198 when a[1] == 51 && a[2] == 100:
+                case 203 when a[1] == 0 && a[2] == 113:
+                    return "documentation";
+                case >= 224:
+                    return a[0] < 240 ? "multicast" : "reserved";
             }
 
             return null;
@@ -173,12 +139,7 @@ namespace Jube.Case.Outbound
                 return "siteLocal";
             }
 
-            if (a[0] == 0xFF)
-            {
-                return "multicast";
-            }
-
-            return null;
+            return a[0] == 0xFF ? "multicast" : null;
         }
     }
 }

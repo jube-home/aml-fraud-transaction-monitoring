@@ -25,8 +25,10 @@ namespace Jube.Test.CaseRisk.Journal
     {
         private static System.Collections.Generic.List<JournalEvent> Pairs(System.Func<int, double> other)
         {
-            return Enumerable.Range(0, 20).Select(i => Event(i + 1, Start.AddDays(i), i * 2.0 + 1, other: other(i)))
-                .ToList();
+            return
+            [
+                .. Enumerable.Range(0, 20).Select(i => Event(i + 1, Start.AddDays(i), i * 2.0 + 1, other: other(i)))
+            ];
         }
 
         [Fact]

@@ -71,11 +71,11 @@ namespace Jube.Validations.Repository.CaseWorkflowAction
                 .WithErrorCode("HttpEndpointTypeIdInvalid");
 
             RuleFor(p => p.HttpEndpoint)
-                .Must(m => PayloadEndpointCall.IsWellFormedTemplate(m))
+                .Must(PayloadEndpointCall.IsWellFormedTemplate)
                 .WithMessage(_ => localiser[CaseWorkflowActionResources.HttpEndpointInvalid])
                 .WithErrorCode("HttpEndpointInvalid")
                 .When(w => w.EnableHttpEndpoint && !string.IsNullOrWhiteSpace(w.HttpEndpoint)
-                           && w.HttpEndpoint.Length <= 2048);
+                                                && w.HttpEndpoint.Length <= 2048);
 
             RuleFor(p => p.HttpEndpoint)
                 .NotEmpty()

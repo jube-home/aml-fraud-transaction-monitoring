@@ -150,7 +150,7 @@ namespace Accord.Math.Optimization
         public Cobyla(int numberOfVariables)
             : base(numberOfVariables)
         {
-            constraints = new NonlinearConstraint[0];
+            constraints = [];
         }
 
         /// <summary>
@@ -161,7 +161,7 @@ namespace Accord.Math.Optimization
         public Cobyla(int numberOfVariables, Func<double[], double> function)
             : base(numberOfVariables, function)
         {
-            constraints = new NonlinearConstraint[0];
+            constraints = [];
         }
 
         /// <summary>
@@ -171,7 +171,7 @@ namespace Accord.Math.Optimization
         public Cobyla(NonlinearObjectiveFunction function)
             : base(function.NumberOfVariables, function.Function)
         {
-            constraints = new NonlinearConstraint[0];
+            constraints = [];
         }
 
         /// <summary>
@@ -192,25 +192,22 @@ namespace Accord.Math.Optimization
         public Cobyla(NonlinearObjectiveFunction function, NonlinearConstraint[] constraints)
             : base(function.NumberOfVariables, function.Function)
         {
-            if (constraints == null)
-            {
-                throw new ArgumentNullException("constraints");
-            }
+            ArgumentNullException.ThrowIfNull(constraints);
 
             for (var i = 0; i < constraints.Length; i++)
             {
                 if (constraints[i].NumberOfVariables != function.NumberOfVariables)
                 {
-                    throw new DimensionMismatchException("constraints", "The constraint at position " + i +
-                                                                        " contains an unexpected number of variables. Expected value would be " +
-                                                                        NumberOfVariables + ".");
+                    throw new DimensionMismatchException(nameof(constraints), "The constraint at position " + i +
+                                                                              " contains an unexpected number of variables. Expected value would be " +
+                                                                              NumberOfVariables + ".");
                 }
 
                 if (constraints[i].ShouldBe == ConstraintType.EqualTo)
                 {
                     throw new ArgumentException("Equality constraints are not supported."
                                                 + " The constraint at position " + i + " is an equality constraint.",
-                        "constraints");
+                        nameof(constraints));
                 }
             }
 
@@ -562,8 +559,8 @@ namespace Accord.Math.Optimization
                     for (var i = 1; i <= n; ++i)
                     {
                         temp = z[i, k] * dxnew[i];
-                        zdotv = zdotv + temp;
-                        zdvabs = zdvabs + System.Math.Abs(temp);
+                        zdotv += temp;
+                        zdvabs += System.Math.Abs(temp);
                     }
 
                     var acca = zdvabs + 0.1 * System.Math.Abs(zdotv);

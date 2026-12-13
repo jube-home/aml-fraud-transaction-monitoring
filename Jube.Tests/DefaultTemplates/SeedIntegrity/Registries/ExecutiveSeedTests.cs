@@ -18,13 +18,13 @@ using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Xunit;
+
 namespace Jube.Test.DefaultTemplates.SeedIntegrity.Registries;
 
 [Trait("Category", "Unit")]
 public sealed class ExecutiveSeedTests
 {
     private static readonly SeededLibrary library = SeededVisualisationSource.Load();
-
 
     [Fact]
     public void AuditReadinessEveryRowOfTheTemplateIsFedByAColumnAndNoRatioIsUnguarded()
@@ -56,8 +56,9 @@ public sealed class ExecutiveSeedTests
         registry.Parameters.Select(p => p.Name).Should().Equal("From", "To");
 
         library.Datasource(registry.Name,
-            "False-positive rate by rule over 30, 90 and 365 days").Command
-            .Should().Contain("interval '30 days'").And.Contain("interval '90 days'").And.Contain("interval '365 days'");
+                "False-positive rate by rule over 30, 90 and 365 days").Command
+            .Should().Contain("interval '30 days'").And.Contain("interval '90 days'").And
+            .Contain("interval '365 days'");
     }
 
     [Fact]
@@ -78,11 +79,12 @@ public sealed class ExecutiveSeedTests
         commands.Should().NotBeEmpty();
 
         commands.Where(d => Regex.IsMatch(d.Command, @"(resolution|first_view|ownership)_target\s*(<|>|<=|>=)") ||
-                            Regex.IsMatch(d.Command, @"""(Resolution|FirstView|Ownership)TargetMinutes""\s*(<|>|<=|>=)"))
+                            Regex.IsMatch(d.Command, """
+                                                     "(Resolution|FirstView|Ownership)TargetMinutes"\s*(<|>|<=|>=)
+                                                     """))
             .Where(d => !d.Command.Contains("IS NOT NULL", StringComparison.Ordinal) &&
                         !d.Command.Contains("NULLIF", StringComparison.Ordinal) &&
                         !d.Command.Contains("coalesce", StringComparison.OrdinalIgnoreCase))
             .Select(d => d.Display).Should().BeEmpty();
     }
-
 }

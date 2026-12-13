@@ -39,7 +39,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void ARawNulByteIsFound()
         {
-            JsonNulCharacter.IsPresent(new byte[] { (byte)'{', (byte)'"', 0, (byte)'"', (byte)'}' }).Should().BeTrue();
+            JsonNulCharacter.IsPresent([.. "{\"\0\"}"u8]).Should().BeTrue();
         }
 
         [Theory]
@@ -65,7 +65,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void TheInvokeReaderRefusesABodyHoldingANul()
         {
-            var body = new MemoryStream("{\"AccountId\":\"a\\u0000\"}"u8.ToArray());
+            var body = new MemoryStream([.. "{\"AccountId\":\"a\\u0000\"}"u8]);
 
             var create = () => RequestJsonAccessor.Create(body);
 
@@ -75,8 +75,8 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Extraction
         [Fact]
         public void TheInboundQueueRefusesABodyHoldingANul()
         {
-            InboundQueueService.IsJson("{\"AccountId\":\"a\\u0000\"}"u8.ToArray()).Should().BeFalse();
-            InboundQueueService.IsJson("{\"AccountId\":\"a\"}"u8.ToArray()).Should().BeTrue();
+            InboundQueueService.IsJson([.. "{\"AccountId\":\"a\\u0000\"}"u8]).Should().BeFalse();
+            InboundQueueService.IsJson([.. "{\"AccountId\":\"a\"}"u8]).Should().BeTrue();
         }
     }
 }

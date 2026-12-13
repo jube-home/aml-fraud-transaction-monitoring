@@ -89,8 +89,7 @@ namespace Accord.Collections
         {
             var sb = new StringBuilder();
             sb.Append("[(");
-            var list = Position as IList;
-            if (list != null)
+            if (Position is IList list)
             {
                 for (var i = 0; i < list.Count; i++)
                 {

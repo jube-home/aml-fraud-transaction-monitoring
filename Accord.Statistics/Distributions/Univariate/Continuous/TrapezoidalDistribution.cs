@@ -180,33 +180,33 @@ namespace Accord.Statistics.Distributions.Univariate
             // boundary validation
             if (a > b)
             {
-                throw new ArgumentOutOfRangeException("b", "Argument b must be higher than a.");
+                throw new ArgumentOutOfRangeException(nameof(b), "Argument b must be higher than a.");
             }
 
             if (b > c)
             {
-                throw new ArgumentOutOfRangeException("c", "Argument c must be higher than b.");
+                throw new ArgumentOutOfRangeException(nameof(c), "Argument c must be higher than b.");
             }
 
             if (d < c)
             {
-                throw new ArgumentOutOfRangeException("d", "Argument d must be higher than c.");
+                throw new ArgumentOutOfRangeException(nameof(d), "Argument d must be higher than c.");
             }
 
             if (d <= a)
             {
-                throw new ArgumentOutOfRangeException("d",
+                throw new ArgumentOutOfRangeException(nameof(d),
                     "The maximum value d must be higher than the minimum value a");
             }
 
             if (n1 <= 0)
             {
-                throw new ArgumentOutOfRangeException("n1", "Slope n1 must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(n1), "Slope n1 must be positive.");
             }
 
             if (n3 <= 0)
             {
-                throw new ArgumentOutOfRangeException("n3", "Slope n3 must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(n3), "Slope n3 must be positive.");
             }
 
             this.a = a;
@@ -425,14 +425,8 @@ namespace Accord.Statistics.Distributions.Univariate
         /// </returns>
         public override string ToString(string format, IFormatProvider formatProvider)
         {
-            return string.Format("Trapezoidal(x; a = {0}, b = {1}, c = {2}, d = {3}, n1 = {4}, n3 = {5}, α = {6})",
-                a.ToString(format, formatProvider),
-                b.ToString(format, formatProvider),
-                c.ToString(format, formatProvider),
-                d.ToString(format, formatProvider),
-                n1.ToString(format, formatProvider),
-                n3.ToString(format, formatProvider),
-                alpha.ToString(format, formatProvider));
+            return
+                $"Trapezoidal(x; a = {a.ToString(format, formatProvider)}, b = {b.ToString(format, formatProvider)}, c = {c.ToString(format, formatProvider)}, d = {d.ToString(format, formatProvider)}, n1 = {n1.ToString(format, formatProvider)}, n3 = {n3.ToString(format, formatProvider)}, α = {alpha.ToString(format, formatProvider)})";
         }
     }
 }

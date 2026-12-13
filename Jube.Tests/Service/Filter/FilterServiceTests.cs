@@ -68,7 +68,7 @@ namespace Jube.Test.Service.Filter
             await dbContext.EntityAnalysisModel.Where(w => createdModels.Contains(w.Id)).DeleteAsync();
         }
 
-        private Task<EntityAnalysisModelService> ServiceAsync(DbContext dbContext, string userName)
+        private static Task<EntityAnalysisModelService> ServiceAsync(DbContext dbContext, string userName)
         {
             return EntityAnalysisModelService.CreateAsync(dbContext, userName, TestLog.NoOp, localizers,
                 new NullServiceChangeBus());

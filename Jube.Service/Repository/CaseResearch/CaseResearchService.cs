@@ -148,7 +148,8 @@ namespace Jube.Service.Repository.CaseResearch
                 {
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"CaseResearch.Create: caseId={model.CaseId} not found or not visible user={userName}");
+                        log.Warn(
+                            $"CaseResearch.Create: caseId={model.CaseId} not found or not visible user={userName}");
                     }
 
                     throw new NotFoundException(strings[CaseResearchResources.CaseNotFound]);
@@ -157,14 +158,16 @@ namespace Jube.Service.Repository.CaseResearch
                 var now = DateTime.UtcNow;
 
                 var saved = await repository.InsertAsync(new RulePoco
-                {
-                    CaseId = existingCase.Id,
-                    CaseKey = existingCase.CaseKey,
-                    CaseKeyValue = existingCase.CaseKeyValue,
-                    Topic = HtmlSanitiser.Sanitise(model.Topic.Trim()),
-                    Findings = HtmlSanitiser.Sanitise(model.Findings.Trim()),
-                    SourceId = (int)(AgentInvocationScope.Active ? CaseResearchSource.AskJooby : CaseResearchSource.User)
-                }, [.. (model.Sources ?? []).Select(s => CaseResearchMapper.ToPoco(s, now))], token)
+                    {
+                        CaseId = existingCase.Id,
+                        CaseKey = existingCase.CaseKey,
+                        CaseKeyValue = existingCase.CaseKeyValue,
+                        Topic = HtmlSanitiser.Sanitise(model.Topic.Trim()),
+                        Findings = HtmlSanitiser.Sanitise(model.Findings.Trim()),
+                        SourceId = (int)(AgentInvocationScope.Active
+                            ? CaseResearchSource.AskJooby
+                            : CaseResearchSource.User)
+                    }, [.. (model.Sources ?? []).Select(s => CaseResearchMapper.ToPoco(s, now))], token)
                     .ConfigureAwait(false);
 
                 var sources = await new CaseResearchCitationRepository(dbContext)

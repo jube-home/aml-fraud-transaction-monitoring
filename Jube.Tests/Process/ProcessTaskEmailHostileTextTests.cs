@@ -31,12 +31,12 @@ namespace Jube.Test.Process
         [Theory]
         [InlineData("Review\r\nBcc: attacker@example.invalid")]
         [InlineData("Review\nSubject: forged")]
-        [InlineData("Review\u0000\u001b[31m")]
+        [InlineData("Review\0\e[31m")]
         public void ATaskNameCannotBreakTheSubjectIntoAnotherHeader(string taskName)
         {
             var subject = Emailer().Subject(ProcessTaskEmailKind.Created, taskName);
 
-            subject.Should().NotContainAny("\r", "\n", "\u0000", "\u001b");
+            subject.Should().NotContainAny("\r", "\n", "\0", "\e");
         }
 
         [Theory]
@@ -73,7 +73,8 @@ namespace Jube.Test.Process
         [Fact]
         public void EveryAuthorSuppliedTextInTheBodyIsHtmlEncoded()
         {
-            var body = Emailer().Body(ProcessTaskEmailKind.Created, "<script>alert(1)</script>", "<img src=x onerror=1>",
+            var body = Emailer().Body(ProcessTaskEmailKind.Created, "<script>alert(1)</script>",
+                "<img src=x onerror=1>",
                 "\"><svg onload=1>", 7, null);
 
             body.Should().NotContain("<script").And.NotContain("<img").And.NotContain("<svg");

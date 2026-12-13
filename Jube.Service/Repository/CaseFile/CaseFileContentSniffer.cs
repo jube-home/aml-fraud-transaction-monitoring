@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using System.Text;
 
 namespace Jube.Service.Repository.CaseFile
@@ -42,7 +43,7 @@ namespace Jube.Service.Repository.CaseFile
 
         private static string? SniffBinary(byte[] b)
         {
-            if (Starts(b, 0x4D, 0x5A))
+            if (Starts(b, "MZ"u8))
             {
                 return "application/x-msdownload";
             }
@@ -59,12 +60,12 @@ namespace Jube.Service.Repository.CaseFile
                 return "application/x-mach-binary";
             }
 
-            if (Starts(b, 0x23, 0x21))
+            if (Starts(b, "#!"u8))
             {
                 return Script;
             }
 
-            if (Starts(b, 0x25, 0x50, 0x44, 0x46))
+            if (Starts(b, "%PDF"u8))
             {
                 return "application/pdf";
             }
@@ -79,12 +80,12 @@ namespace Jube.Service.Repository.CaseFile
                 return "image/jpeg";
             }
 
-            if (Starts(b, 0x47, 0x49, 0x46, 0x38))
+            if (Starts(b, "GIF8"u8))
             {
                 return "image/gif";
             }
 
-            if (Starts(b, 0x52, 0x49, 0x46, 0x46) && b.Length >= 12)
+            if (Starts(b, "RIFF"u8) && b.Length >= 12)
             {
                 var kind = Encoding.ASCII.GetString(b, 8, 4);
 
@@ -96,12 +97,12 @@ namespace Jube.Service.Repository.CaseFile
                 };
             }
 
-            if (b.Length >= 26 && Starts(b, 0x42, 0x4D) && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0)
+            if (b.Length >= 26 && Starts(b, "BM"u8) && b[6] == 0 && b[7] == 0 && b[8] == 0 && b[9] == 0)
             {
                 return "image/bmp";
             }
 
-            if (Starts(b, 0x49, 0x49, 0x2A, 0x00) || Starts(b, 0x4D, 0x4D, 0x00, 0x2A))
+            if (Starts(b, "II*\0"u8) || Starts(b, "MM\0*"u8))
             {
                 return "image/tiff";
             }
@@ -131,12 +132,12 @@ namespace Jube.Service.Repository.CaseFile
                 return "application/x-tar";
             }
 
-            if (Starts(b, 0x7B, 0x5C, 0x72, 0x74, 0x66))
+            if (Starts(b, "{\\rtf"u8))
             {
                 return "application/rtf";
             }
 
-            if (Starts(b, 0x49, 0x44, 0x33) || (b.Length >= 2 && b[0] == 0xFF && b[1] != 0xFE && (b[1] & 0xE0) == 0xE0))
+            if (Starts(b, "ID3"u8) || (b is [0xFF, not 0xFE, ..] && (b[1] & 0xE0) == 0xE0))
             {
                 return "audio/mpeg";
             }

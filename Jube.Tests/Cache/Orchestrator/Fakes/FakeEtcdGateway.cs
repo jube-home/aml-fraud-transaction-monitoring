@@ -138,6 +138,7 @@ namespace Jube.Test.Cache.Orchestrator.Fakes
                             }
 
                             break;
+                        case EtcdOperationKind.Range:
                         default:
                             if (keys.TryGetValue(operation.Key, out var found))
                             {

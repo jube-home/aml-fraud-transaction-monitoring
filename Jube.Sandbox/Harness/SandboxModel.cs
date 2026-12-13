@@ -30,10 +30,15 @@ namespace Jube.Sandbox.Harness
     {
         public static Context CreateContext(IEnumerable<CompiledExample> examples, ILog log)
         {
-            var entityAnalysisModel = new EntityAnalysisModel();
+            var entityAnalysisModel = new EntityAnalysisModel
+            {
+                Instance =
+                {
+                    Name = "Sandbox",
+                    Guid = Guid.NewGuid()
+                }
+            };
 
-            entityAnalysisModel.Instance.Name = "Sandbox";
-            entityAnalysisModel.Instance.Guid = Guid.NewGuid();
             entityAnalysisModel.Snapshot.EntityAnalysisModelInlineScripts.AddRange(examples.Select(e => e.Script));
 
             entityAnalysisModel.Snapshot.EntityAnalysisModelInlineFunctions.Add(new EntityAnalysisModelInlineFunction

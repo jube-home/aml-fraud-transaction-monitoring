@@ -276,6 +276,7 @@ namespace Jube.Service.Repository.SanctionExemption
         {
             var notifications = new UserNotificationRepository(dbContext);
 
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
             foreach (var approver in await new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext)
                          .ExecuteAsync(tenantRegistryId, DecisionPermission, token).ConfigureAwait(false))
             {

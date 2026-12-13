@@ -49,7 +49,8 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         [InlineData("pl", "Wykres kolumnowy", "Kategoria")]
         [InlineData("ar", "مخطط أعمدة", "الفئة")]
         [InlineData("en", "Column chart", "Category")]
-        public async Task ChartKindsAreListedInThePageLanguageAsync(string culture, string columnName, string categoryName)
+        public async Task ChartKindsAreListedInThePageLanguageAsync(string culture, string columnName,
+            string categoryName)
         {
             var (_, service, _) = await ArrangeAsync("KindsLanguage");
 
@@ -65,13 +66,14 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("PreviewLanguage");
 
-            var card = await InAsync("pl", () => service.PreviewAsync(new VisualisationRegistryDatasourcePreviewRequestDto
-            {
-                VisualisationRegistryId = registryId,
-                Command = "SELECT 1 AS \"A\" WHERE false",
-                DisplayKindId = (int)DatasourceDisplayKind.Column,
-                IncludeGrid = true
-            }));
+            var card = await InAsync("pl", () => service.PreviewAsync(
+                new VisualisationRegistryDatasourcePreviewRequestDto
+                {
+                    VisualisationRegistryId = registryId,
+                    Command = "SELECT 1 AS \"A\" WHERE false",
+                    DisplayKindId = (int)DatasourceDisplayKind.Column,
+                    IncludeGrid = true
+                }));
 
             card.StateId.Should().Be((int)DatasourceCardState.Empty);
             card.Message.Should().Be("Zapytanie nie zwróciło wierszy.");
@@ -82,13 +84,14 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("UndrawableLanguage");
 
-            var card = await InAsync("pl", () => service.PreviewAsync(new VisualisationRegistryDatasourcePreviewRequestDto
-            {
-                VisualisationRegistryId = registryId,
-                Command = "SELECT 'a' AS \"T\"",
-                DisplayKindId = (int)DatasourceDisplayKind.Pie,
-                IncludeGrid = true
-            }));
+            var card = await InAsync("pl", () => service.PreviewAsync(
+                new VisualisationRegistryDatasourcePreviewRequestDto
+                {
+                    VisualisationRegistryId = registryId,
+                    Command = "SELECT 'a' AS \"T\"",
+                    DisplayKindId = (int)DatasourceDisplayKind.Pie,
+                    IncludeGrid = true
+                }));
 
             card.StateId.Should().Be((int)DatasourceCardState.Error);
             card.Message.Should().Contain("Wykres kołowy").And.Contain("kolumna liczbowa");
@@ -100,14 +103,16 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
         {
             var (_, service, registryId) = await ArrangeAsync("IntrospectLanguage");
 
-            var result = await InAsync("pl", () => service.IntrospectAsync(new VisualisationRegistryDatasourceIntrospectionRequestDto
-            {
-                VisualisationRegistryId = registryId,
-                Command = "SELECT 1 AS \"Amount\", 2 AS \"Amount\""
-            }));
+            var result = await InAsync("pl", () => service.IntrospectAsync(
+                new VisualisationRegistryDatasourceIntrospectionRequestDto
+                {
+                    VisualisationRegistryId = registryId,
+                    Command = "SELECT 1 AS \"Amount\", 2 AS \"Amount\""
+                }));
 
             result.Valid.Should().BeFalse();
-            result.Error.Should().Be("Nazwa kolumny „Amount” występuje więcej niż raz. Nadaj każdej kolumnie własny alias.");
+            result.Error.Should()
+                .Be("Nazwa kolumny „Amount” występuje więcej niż raz. Nadaj każdej kolumnie własny alias.");
         }
 
         [Fact]
@@ -123,13 +128,18 @@ namespace Jube.Test.Service.Repository.VisualisationRegistryDatasource
                 Command = "SELECT 'a' AS \"Day\", 1 AS \"Alpha\"",
                 IncludeGrid = true,
                 DisplayKindId = (int)DatasourceDisplayKind.Column,
-                Mapping = [new VisualisationRegistryDatasourceMappingEntryDto { RoleId = (int)DatasourceChartRole.Value, Columns = ["Gamma"] }]
+                Mapping =
+                [
+                    new VisualisationRegistryDatasourceMappingEntryDto
+                        { RoleId = (int)DatasourceChartRole.Value, Columns = ["Gamma"] }
+                ]
             };
 
             var act = () => InAsync("pl", () => service.InsertAsync(dto));
 
             var thrown = await act.Should().ThrowAsync<DtoValidationException>();
-            thrown.Which.Result.Errors.Should().Contain(e => e.ErrorMessage.Contains("Mapowanie wskazuje kolumnę „Gamma”"));
+            thrown.Which.Result.Errors.Should()
+                .Contain(e => e.ErrorMessage.Contains("Mapowanie wskazuje kolumnę „Gamma”"));
         }
     }
 }

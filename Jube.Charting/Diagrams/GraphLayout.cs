@@ -21,7 +21,7 @@ using Jube.Charting.Exceptions;
 
 namespace Jube.Charting.Diagrams
 {
-    public static class GraphLayout
+    public static partial class GraphLayout
     {
         public static GraphLayoutResult Compute(GraphDiagramSpec spec)
         {
@@ -93,7 +93,7 @@ namespace Jube.Charting.Diagrams
             var width = Math.Max(inner.Width, UnconnectedMinimumWidth);
             var columns = Math.Max(1, (int)Math.Floor((width - 16 + UnconnectedGap) / cell));
             var top = inner.Height + 56;
-            var rowHeight = NodeHeight + UnconnectedGap;
+            const double rowHeight = NodeHeight + UnconnectedGap;
             var rows = (int)Math.Ceiling(loose.Count / (double)columns);
             var offset = (width - (Math.Min(columns, loose.Count) * cell - UnconnectedGap)) / 2;
 
@@ -101,9 +101,10 @@ namespace Jube.Charting.Diagrams
             {
                 var i = loose[k];
                 var (w, h) = sizes[k];
+                var gridRow = k / columns;
 
                 nodes.Add(new PlacedGraphNode(i, spec.Nodes[i].Id, spec.Nodes[i].Label, spec.Nodes[i].Role,
-                    offset + k % columns * cell + w / 2, top + k / columns * rowHeight + h / 2, w, h,
+                    offset + k % columns * cell + w / 2, top + gridRow * rowHeight + h / 2, w, h,
                     inner.LayerCount));
             }
 
@@ -117,15 +118,13 @@ namespace Jube.Charting.Diagrams
 
         private static Dictionary<string, int> Validate(GraphDiagramSpec spec)
         {
-            if (spec.Nodes.Count == 0)
+            switch (spec.Nodes.Count)
             {
-                throw new ChartSpecificationException("A graph diagram needs at least one node.");
-            }
-
-            if (spec.Nodes.Count > DiagramLimits.MaxGraphNodes)
-            {
-                throw new DiagramTooLargeException("graph nodes", spec.Nodes.Count, DiagramLimits.MaxGraphNodes,
-                    "Draw a summary, or the neighbourhood of the nodes of interest.");
+                case 0:
+                    throw new ChartSpecificationException("A graph diagram needs at least one node.");
+                case > DiagramLimits.MaxGraphNodes:
+                    throw new DiagramTooLargeException("graph nodes", spec.Nodes.Count, DiagramLimits.MaxGraphNodes,
+                        "Draw a summary, or the neighbourhood of the nodes of interest.");
             }
 
             if (spec.Edges.Count > DiagramLimits.MaxGraphEdges)
@@ -136,12 +135,10 @@ namespace Jube.Charting.Diagrams
 
             var index = new Dictionary<string, int>(StringComparer.Ordinal);
 
-            for (var i = 0; i < spec.Nodes.Count; i++)
+            if (Enumerable.Range(0, spec.Nodes.Count)
+                .Any(i => string.IsNullOrWhiteSpace(spec.Nodes[i].Id) || !index.TryAdd(spec.Nodes[i].Id, i)))
             {
-                if (string.IsNullOrWhiteSpace(spec.Nodes[i].Id) || !index.TryAdd(spec.Nodes[i].Id, i))
-                {
-                    throw new ChartSpecificationException("Graph node ids must be non-empty and unique.");
-                }
+                throw new ChartSpecificationException("Graph node ids must be non-empty and unique.");
             }
 
             var seen = new HashSet<(int, int)>();
@@ -158,7 +155,7 @@ namespace Jube.Charting.Diagrams
                     throw new ChartSpecificationException("Graph edges must be unique per ordered node pair.");
                 }
 
-                if ((e.Weight is { } w && !double.IsFinite(w)) || (e.Probability is { } p && !(p is >= 0 and <= 1)))
+                if (e.Weight is { } w && !double.IsFinite(w) || e.Probability is { } and not (>= 0 and <= 1))
                 {
                     throw new ChartSpecificationException(
                         "Edge weights must be finite and probabilities within 0 and 1.");
@@ -172,14 +169,14 @@ namespace Jube.Charting.Diagrams
         {
             var text = TextMetrics.Width(n.Label, 11, true);
 
-            if (n.Role == GraphNodeRole.State)
+            if (n.Role != GraphNodeRole.State)
             {
-                var d = Math.Max(46, Math.Min(text, 150) + 20);
-
-                return (d, d);
+                return (Math.Clamp(text + 24, 56, 170), NodeHeight);
             }
 
-            return (Math.Clamp(text + 24, 56, 170), NodeHeight);
+            var d = Math.Max(46, Math.Min(text, 150) + 20);
+
+            return (d, d);
         }
 
         private static GraphLayoutResult Layered(GraphDiagramSpec spec, Dictionary<string, int> index)
@@ -236,14 +233,15 @@ namespace Jube.Charting.Diagrams
                         var k = adjacency[u][next];
                         var v = edges[k].To;
 
-                        if (state[v] == 1)
+                        switch (state[v])
                         {
-                            reversed[k] = true;
-                        }
-                        else if (state[v] == 0)
-                        {
-                            state[v] = 1;
-                            stack.Push((v, 0));
+                            case 1:
+                                reversed[k] = true;
+                                break;
+                            case 0:
+                                state[v] = 1;
+                                stack.Push((v, 0));
+                                break;
                         }
                     }
                     else
@@ -426,15 +424,6 @@ namespace Jube.Charting.Diagrams
                 inCount[b].Add((k, x[chain[^2]]));
             }
 
-            double Attach(Dictionary<int, List<(int Edge, double Target)>> map, int node, int edge)
-            {
-                var list = map[node].OrderBy(t => t.Target).ThenBy(t => t.Edge).ToList();
-                var rank = list.FindIndex(t => t.Edge == edge);
-                var step = list.Count > 1 ? Math.Min(14.0, (sizes[node].W - 20) / (list.Count - 1)) : 0;
-
-                return (rank - (list.Count - 1) / 2.0) * step;
-            }
-
             var result = new List<PlacedGraphEdge>();
 
             for (var k = 0; k < edges.Length; k++)
@@ -481,6 +470,15 @@ namespace Jube.Charting.Diagrams
                 ? new GraphLayoutResult(placed, result, height, width, GraphLayoutKind.Layered, layerCount, crossings)
                 : new GraphLayoutResult(placed, result, width, height, GraphLayoutKind.Layered, layerCount,
                     crossings);
+
+            double Attach(Dictionary<int, List<(int Edge, double Target)>> map, int node, int edge)
+            {
+                var list = map[node].OrderBy(t => t.Target).ThenBy(t => t.Edge).ToList();
+                var rank = list.FindIndex(t => t.Edge == edge);
+                var step = list.Count > 1 ? Math.Min(14.0, (sizes[node].W - 20) / (list.Count - 1)) : 0;
+
+                return (rank - (list.Count - 1) / 2.0) * step;
+            }
         }
 
         private static PlacedGraphEdge BuildLayeredPath(int k, int from, int to, List<(double X, double Y)> points,
@@ -509,15 +507,17 @@ namespace Jube.Charting.Diagrams
 
                 var length = leftToRight ? Math.Abs(x1 - x0) : Math.Abs(y1 - y0);
 
-                if (length > bestLength)
+                if (!(length > bestLength))
                 {
-                    bestLength = length;
-                    var p = leftToRight
-                        ? NetworkRenderer.Bezier(x0, y0, xm, y0, xm, y1, x1, y1, 0.5)
-                        : NetworkRenderer.Bezier(x0, y0, x0, ym, x1, ym, x1, y1, 0.5);
-                    lx = p.X;
-                    ly = p.Y;
+                    continue;
                 }
+
+                bestLength = length;
+                var p = leftToRight
+                    ? NetworkRenderer.Bezier(x0, y0, xm, y0, xm, y1, x1, y1, 0.5)
+                    : NetworkRenderer.Bezier(x0, y0, x0, ym, x1, ym, x1, y1, 0.5);
+                lx = p.X;
+                ly = p.Y;
             }
 
             var end = points[^1];
@@ -562,11 +562,6 @@ namespace Jube.Charting.Diagrams
                 rank.TryAdd(name, rank.Count);
             }
 
-            int Rank(GraphNode node)
-            {
-                return node.Group is not null && rank.TryGetValue(node.Group, out var found) ? found : rank.Count;
-            }
-
             var wrapped = new int[layer.Length];
             var next = 0;
 
@@ -585,22 +580,16 @@ namespace Jube.Charting.Diagrams
             }
 
             return wrapped;
+
+            int Rank(GraphNode node)
+            {
+                return node.Group is not null && rank.TryGetValue(node.Group, out var found) ? found : rank.Count;
+            }
         }
 
         private static int ReduceCrossings(List<List<int>> layers, Expanded ex)
         {
             var position = new int[ex.Layer.Count];
-
-            void Reindex()
-            {
-                foreach (var layer in layers)
-                {
-                    for (var i = 0; i < layer.Count; i++)
-                    {
-                        position[layer[i]] = i;
-                    }
-                }
-            }
 
             Reindex();
             var best = layers.Select(l => l.ToList()).ToList();
@@ -628,11 +617,13 @@ namespace Jube.Charting.Diagrams
                 Transpose(layers, ex, position);
                 var count = Count(layers, ex, position);
 
-                if (count < bestCount)
+                if (count >= bestCount)
                 {
-                    bestCount = count;
-                    best = [.. layers.Select(l => l.ToList())];
+                    continue;
                 }
+
+                bestCount = count;
+                best = [.. layers.Select(l => l.ToList())];
             }
 
             for (var l = 0; l < layers.Count; l++)
@@ -643,6 +634,17 @@ namespace Jube.Charting.Diagrams
             Reindex();
 
             return bestCount;
+
+            void Reindex()
+            {
+                foreach (var layer in layers)
+                {
+                    for (var i = 0; i < layer.Count; i++)
+                    {
+                        position[layer[i]] = i;
+                    }
+                }
+            }
         }
 
         private static void Sort(List<int> layer, List<List<int>> neighbours, int[] position)
@@ -669,14 +671,16 @@ namespace Jube.Charting.Diagrams
                         var u = layer[i];
                         var v = layer[i + 1];
 
-                        if (Pair(ex, position, u, v) > Pair(ex, position, v, u))
+                        if (Pair(ex, position, u, v) <= Pair(ex, position, v, u))
                         {
-                            layer[i] = v;
-                            layer[i + 1] = u;
-                            position[u] = i + 1;
-                            position[v] = i;
-                            improved = true;
+                            continue;
                         }
+
+                        layer[i] = v;
+                        layer[i + 1] = u;
+                        position[u] = i + 1;
+                        position[v] = i;
+                        improved = true;
                     }
                 }
 
@@ -691,10 +695,13 @@ namespace Jube.Charting.Diagrams
         {
             var count = 0;
 
+            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var neighbours in new[] { ex.Up, ex.Down })
             {
+                // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
                 foreach (var a in neighbours[u])
                 {
+                    // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
                     foreach (var b in neighbours[v])
                     {
                         if (position[a] > position[b])
@@ -714,15 +721,8 @@ namespace Jube.Charting.Diagrams
 
             for (var l = 0; l + 1 < layers.Count; l++)
             {
-                var edges = new List<(int A, int B)>();
-
-                foreach (var u in layers[l])
-                {
-                    foreach (var v in ex.Down[u])
-                    {
-                        edges.Add((position[u], position[v]));
-                    }
-                }
+                var edges = layers[l].SelectMany(u => ex.Down[u].Select(v => (A: position[u], B: position[v])))
+                    .ToList();
 
                 for (var i = 0; i < edges.Count; i++)
                 {
@@ -745,13 +745,6 @@ namespace Jube.Charting.Diagrams
             var x = new double[count];
             var real = spec.Nodes.Count;
 
-            double Gap(int a, int b)
-            {
-                var g = a >= real || b >= real ? 12.0 : 26.0;
-
-                return (ex.Width[a] + ex.Width[b]) / 2 + g;
-            }
-
             foreach (var layer in layers)
             {
                 var cursor = 0.0;
@@ -761,6 +754,33 @@ namespace Jube.Charting.Diagrams
                     cursor += i == 0 ? 0 : Gap(layer[i - 1], layer[i]);
                     x[layer[i]] = cursor;
                 }
+            }
+
+            for (var pass = 0; pass < 10; pass++)
+            {
+                for (var l = 1; l < layers.Count; l++)
+                {
+                    Settle(layers[l], ex.Up);
+                }
+
+                for (var l = layers.Count - 2; l >= 0; l--)
+                {
+                    Settle(layers[l], ex.Down);
+                }
+            }
+
+            for (var l = 1; l < layers.Count; l++)
+            {
+                Settle(layers[l], ex.Up);
+            }
+
+            return x;
+
+            double Gap(int a, int b)
+            {
+                var g = a >= real || b >= real ? 12.0 : 26.0;
+
+                return (ex.Width[a] + ex.Width[b]) / 2 + g;
             }
 
             void Settle(List<int> layer, List<List<int>> neighbours)
@@ -799,26 +819,6 @@ namespace Jube.Charting.Diagrams
                     x[layer[i]] = solved[i] + offsets[i];
                 }
             }
-
-            for (var pass = 0; pass < 10; pass++)
-            {
-                for (var l = 1; l < layers.Count; l++)
-                {
-                    Settle(layers[l], ex.Up);
-                }
-
-                for (var l = layers.Count - 2; l >= 0; l--)
-                {
-                    Settle(layers[l], ex.Down);
-                }
-            }
-
-            for (var l = 1; l < layers.Count; l++)
-            {
-                Settle(layers[l], ex.Up);
-            }
-
-            return x;
         }
 
         private static double[] Isotonic(double[] values, double[] weights)
@@ -872,7 +872,12 @@ namespace Jube.Charting.Diagrams
 
             var sizes = spec.Nodes.Select(NodeSize).ToArray();
             var maxSize = sizes.Max(s => Math.Max(s.W, s.H));
-            var radius = n == 1 ? 0 : n == 2 ? 120 : Math.Max(130, (maxSize + 72) / (2 * Math.Sin(Math.PI / n)));
+            var radius = n switch
+            {
+                1 => 0,
+                2 => 120,
+                _ => Math.Max(130, (maxSize + 72) / (2 * Math.Sin(Math.PI / n)))
+            };
             var centres = new (double X, double Y)[n];
 
             for (var i = 0; i < n; i++)
@@ -887,14 +892,6 @@ namespace Jube.Charting.Diagrams
             var minY = double.PositiveInfinity;
             var maxX = double.NegativeInfinity;
             var maxY = double.NegativeInfinity;
-
-            void Extend(double x, double y)
-            {
-                minX = Math.Min(minX, x);
-                maxX = Math.Max(maxX, x);
-                minY = Math.Min(minY, y);
-                maxY = Math.Max(maxY, y);
-            }
 
             for (var i = 0; i < n; i++)
             {
@@ -913,11 +910,6 @@ namespace Jube.Charting.Diagrams
                     var (cx, cy) = centres[from];
                     var outward = n == 1 ? -Math.PI / 2 : Math.Atan2(cy, cx);
                     var r = Math.Max(sizes[from].W, sizes[from].H) / 2;
-
-                    (double X, double Y) On(double a, double d)
-                    {
-                        return (cx + d * Math.Cos(outward + a), cy + d * Math.Sin(outward + a));
-                    }
 
                     var p0 = spec.Nodes[from].Role == GraphNodeRole.State ? On(-0.5, r) : On(-0.35, r + 2);
                     var p1 = spec.Nodes[from].Role == GraphNodeRole.State ? On(0.5, r) : On(0.35, r + 2);
@@ -938,6 +930,11 @@ namespace Jube.Charting.Diagrams
                         dir.Y / len, true, false, [p0, mid, p1]));
 
                     continue;
+
+                    (double X, double Y) On(double a, double d)
+                    {
+                        return (cx + d * Math.Cos(outward + a), cy + d * Math.Sin(outward + a));
+                    }
                 }
 
                 var a = centres[from];
@@ -984,11 +981,22 @@ namespace Jube.Charting.Diagrams
             var shifted = result.Select(e => Shift(e, shiftX, shiftY)).ToList();
 
             return new GraphLayoutResult(nodes, shifted, width, height, GraphLayoutKind.Circular, 1, 0);
+
+            void Extend(double x, double y)
+            {
+                minX = Math.Min(minX, x);
+                maxX = Math.Max(maxX, x);
+                minY = Math.Min(minY, y);
+                maxY = Math.Max(maxY, y);
+            }
         }
+
+        [GeneratedRegex("(-?[0-9.]+) (-?[0-9.]+)")]
+        private static partial Regex PointPattern();
 
         private static PlacedGraphEdge Shift(PlacedGraphEdge e, double dx, double dy)
         {
-            var path = Regex.Replace(e.Path, "(-?[0-9.]+) (-?[0-9.]+)", m =>
+            var path = PointPattern().Replace(e.Path, m =>
                 Num.F(double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) + dx) + " " +
                 Num.F(double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) + dy));
 

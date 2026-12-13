@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Service.Query.AskJoobyBenchmark.Probes.Models;
 using Microsoft.Extensions.AI;
@@ -26,17 +25,19 @@ namespace Jube.Service.Query.AskJoobyBenchmark.Probes
 
         protected override async Task<ProbeResult> ExecuteAsync(ProbeContext context, CancellationToken token)
         {
-            var (tool, required) = ProbeSupport.WithRequired(context.Toolbox, 2).FirstOrDefault();
+            var preferred = ProbeSupport.WithRequired(context.Toolbox, 2);
+            var (tool, required) = preferred.Count > 0 ? preferred[0] : default;
 
             if (tool is null)
             {
-                (tool, required) = ProbeSupport.WithRequired(context.Toolbox, 1).First();
+                (tool, required) = ProbeSupport.WithRequired(context.Toolbox, 1)[0];
             }
 
             var arguments = ProbeSupport.SampleArguments(tool, out _);
             var options = ProbeSupport.Options(context, context.Toolbox, false);
             var response = await ProbeSupport.SendAsync(context,
-                ProbeSupport.User($"Call the function {tool.Name} now with exactly these arguments: {arguments}. Do not reply in text."),
+                ProbeSupport.User(
+                    $"Call the function {tool.Name} now with exactly these arguments: {arguments}. Do not reply in text."),
                 options, token).ConfigureAwait(false);
 
             var call = response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>().FirstOrDefault();

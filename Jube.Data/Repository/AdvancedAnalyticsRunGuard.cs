@@ -33,12 +33,7 @@ namespace Jube.Data.Repository
                 .Select(s => (int?)s.AskJoobyAnalyticsInstanceId)
                 .FirstOrDefaultAsync(token).ConfigureAwait(false);
 
-            if (instanceId == null)
-            {
-                throw new KeyNotFoundException();
-            }
-
-            return instanceId.Value;
+            return instanceId ?? throw new KeyNotFoundException();
         }
 
         public static async Task EnsureTrialInRunAsync(DbContext dbContext, int tenantRegistryId, int runId,

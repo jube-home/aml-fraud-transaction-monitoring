@@ -55,9 +55,11 @@ namespace Jube.Service.Query.CaseSearch
                     continue;
                 }
 
-                completions ??= (await ParserJsonToSqlCase
-                    .LoadCompletionsAsync(dbContext, caseWorkflowGuid, userName, token).ConfigureAwait(false))
-                    .ToList();
+                completions ??=
+                [
+                    .. await ParserJsonToSqlCase
+                        .LoadCompletionsAsync(dbContext, caseWorkflowGuid, userName, token).ConfigureAwait(false)
+                ];
 
                 var completion = completions.FirstOrDefault(c => c.Name == id);
 

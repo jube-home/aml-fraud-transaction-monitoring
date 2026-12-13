@@ -185,7 +185,7 @@ namespace Accord.Math.Optimization
             {
                 if (value == null)
                 {
-                    throw new ArgumentNullException("value");
+                    throw new ArgumentNullException(nameof(value));
                 }
 
                 if (value.Length != NumberOfVariables)
@@ -212,7 +212,7 @@ namespace Accord.Math.Optimization
             {
                 if (value == null)
                 {
-                    throw new ArgumentNullException("value");
+                    throw new ArgumentNullException(nameof(value));
                 }
 
                 if (value.Length != NumberOfVariables)
@@ -392,8 +392,8 @@ namespace Accord.Math.Optimization
 
             var r = new Regex(@"[\-\+][\s]*(\d*\" + separator + @"{0,1}\d+)?[\s]*([a-zA-Z])*");
             var number = new Regex(@"\d*\" + separator + @"{0,1}\d+");
-            var symbol = new Regex(@"[a-zA-Z]");
-            var comp = new Regex(@"(>=|<=|=)");
+            var symbol = new Regex("[a-zA-Z]");
+            var comp = new Regex("(>=|<=|=)");
 
 
             var sides = comp.Split(f);
@@ -448,8 +448,8 @@ namespace Accord.Math.Optimization
             }
 
             NumberOfVariables = indices.Count;
-            VariablesAtIndices = indices.ToArray();
-            CombinedAs = scalars.ToArray();
+            VariablesAtIndices = [.. indices];
+            CombinedAs = [.. scalars];
             ShouldBe = type;
             Value = value;
         }
@@ -491,8 +491,8 @@ namespace Accord.Math.Optimization
             }
 
             NumberOfVariables = indices.Count;
-            VariablesAtIndices = indices.ToArray();
-            CombinedAs = scalars.ToArray();
+            VariablesAtIndices = [.. indices];
+            CombinedAs = [.. scalars];
             ShouldBe = type;
             Value = value;
         }
@@ -505,10 +505,9 @@ namespace Accord.Math.Optimization
             }
 
             var eb = expr as BinaryExpression;
-            var em = expr as MemberExpression;
             var eu = expr as UnaryExpression;
 
-            if (em != null) // member expression
+            if (expr is MemberExpression em) // member expression
             {
                 var term = em.Member.Name;
                 terms[term] = 1;

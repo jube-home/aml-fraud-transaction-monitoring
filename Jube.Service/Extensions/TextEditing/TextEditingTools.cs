@@ -154,12 +154,7 @@ namespace Jube.Service.Extensions.TextEditing
 
         private static int NonNegative(int count)
         {
-            if (count < 0)
-            {
-                throw new ArgumentException("count must be zero or more.", nameof(count));
-            }
-
-            return count;
+            return count < 0 ? throw new ArgumentException("count must be zero or more.", nameof(count)) : count;
         }
     }
 }

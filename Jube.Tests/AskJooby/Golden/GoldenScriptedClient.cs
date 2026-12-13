@@ -23,14 +23,23 @@ using Jube.Service.Query.AskJoobyBenchmark.Models;
 
 namespace Jube.Test.AskJooby.Golden
 {
-    public static class GoldenScriptedClient
+    public static partial class GoldenScriptedClient
     {
         private const string ChildMarker = "Your slice of it is:";
         private const int ResultCharacters = 700;
 
-        private static readonly Regex pointer = new(
-            "(?:data_?pointer|pointer)[\"']?\\s*[:=]\\s*[\"']?([A-Za-z0-9_\\-:.]+)",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        [GeneratedRegex("(?:data_?pointer|pointer)[\"']?\\s*[:=]\\s*[\"']?([A-Za-z0-9_\\-:.]+)",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex Pointer();
+
+        [GeneratedRegex("\\s+")]
+        private static partial Regex Whitespace();
+
+        [GeneratedRegex("data_pointer: \"[^\"]*\"\\. ?")]
+        private static partial Regex DataPointerClause();
+
+        [GeneratedRegex("\\bId=([0-9]+)")]
+        private static partial Regex Identifier();
 
         public static ScriptedModelClient Build(GoldenAsk ask)
         {
@@ -42,26 +51,26 @@ namespace Jube.Test.AskJooby.Golden
             {
                 var seen = ResultsSeen(call);
 
-                if (call.Saw(ChildMarker))
+                if (!call.Saw(ChildMarker))
                 {
-                    var candidates = spawns.Where(spawn => call.Saw(spawn["task"]!.Value<string>()!)).ToList();
-                    var matched = candidates.FirstOrDefault(spawn => CanRun(spawn, call)) ?? candidates.FirstOrDefault();
-
-                    if (matched is null)
-                    {
-                        return new ScriptStep.Text("The specialist has nothing to add.");
-                    }
-
-                    var childSteps = matched["childSteps"]!.Children<JObject>().ToList();
-
-                    return seen < childSteps.Count
-                        ? ToStep(childSteps[seen], call)
-                        : new ScriptStep.Text(Fill(matched["childFinal"]!.Value<string>()!, call));
+                    return seen < rootSteps.Count
+                        ? ToStep(rootSteps[seen], call)
+                        : new ScriptStep.Text(Fill(script.Final, call));
                 }
 
-                return seen < rootSteps.Count
-                    ? ToStep(rootSteps[seen], call)
-                    : new ScriptStep.Text(Fill(script.Final, call));
+                var candidates = spawns.Where(spawn => call.Saw(spawn["task"]!.Value<string>()!)).ToList();
+                var matched = candidates.FirstOrDefault(spawn => CanRun(spawn, call)) ?? candidates.FirstOrDefault();
+
+                if (matched is null)
+                {
+                    return new ScriptStep.Text("The specialist has nothing to add.");
+                }
+
+                var childSteps = matched["childSteps"]!.Children<JObject>().ToList();
+
+                return seen < childSteps.Count
+                    ? ToStep(childSteps[seen], call)
+                    : new ScriptStep.Text(Fill(matched["childFinal"]!.Value<string>()!, call));
             });
         }
 
@@ -73,7 +82,8 @@ namespace Jube.Test.AskJooby.Golden
             {
                 if (step["sql"] is not null)
                 {
-                    expanded.Add(new JObject { ["tool"] = "ValidateSqlQuery", ["args"] = new JObject { ["sql"] = step["sql"] } });
+                    expanded.Add(new JObject
+                        { ["tool"] = "ValidateSqlQuery", ["args"] = new JObject { ["sql"] = step["sql"] } });
                     expanded.Add(step);
                 }
                 else if (step["spawn"] is JObject spawn)
@@ -124,16 +134,19 @@ namespace Jube.Test.AskJooby.Golden
 
         private static int Depth(JObject spawn)
         {
-            return 1 + spawn["childSteps"]!.Children<JObject>().Select(c => c["spawn"] is JObject s ? Depth(s) : 0).DefaultIfEmpty(0).Max();
+            return 1 + spawn["childSteps"]!.Children<JObject>().Select(c => c["spawn"] is JObject s ? Depth(s) : 0)
+                .DefaultIfEmpty(0).Max();
         }
 
-        private static ScriptStep ToStep(JObject step, ModelCallRecord call)
+        private static ScriptStep.ToolCall ToStep(JObject step, ModelCallRecord call)
         {
             if (step["plan"] is JArray plan)
             {
-                return PlanScripts.WritePlanMixed([.. plan.Select(p => p.Type == JTokenType.String
-                    ? (p.Value<string>()!, "pending", (string?)null)
-                    : (p["step"]!.Value<string>()!, "pending", p["specialist"]?.Value<string>()))]);
+                return PlanScripts.WritePlanMixed([
+                    .. plan.Select(p => p.Type == JTokenType.String
+                        ? (p.Value<string>()!, "pending", null)
+                        : (p["step"]!.Value<string>()!, "pending", p["specialist"]?.Value<string>()))
+                ]);
             }
 
             if (step["sql"] is not null)
@@ -171,8 +184,8 @@ namespace Jube.Test.AskJooby.Golden
                 .Select(r => r.Result?.ToString() ?? string.Empty).ToList();
             var last = results.LastOrDefault() ?? string.Empty;
 
-            var excerpt = Regex.Replace(last, "\\s+", " ").Trim();
-            excerpt = Regex.Replace(excerpt, "data_pointer: \"[^\"]*\"\\. ?", string.Empty);
+            var excerpt = Whitespace().Replace(last, " ").Trim();
+            excerpt = DataPointerClause().Replace(excerpt, string.Empty);
 
             var tail = excerpt.IndexOf(" Use InspectDataSchema", StringComparison.Ordinal);
 
@@ -186,9 +199,9 @@ namespace Jube.Test.AskJooby.Golden
                 excerpt = excerpt[..ResultCharacters] + "...";
             }
 
-            var found = results.Select(r => pointer.Match(r)).LastOrDefault(m => m.Success);
+            var found = results.Select(r => Pointer().Match(r)).LastOrDefault(m => m.Success);
 
-            var identifier = results.Select(r => Regex.Match(r, "\\bId=([0-9]+)")).LastOrDefault(m => m.Success);
+            var identifier = results.Select(r => Identifier().Match(r)).LastOrDefault(m => m.Success);
 
             return text.Replace("{result}", excerpt).Replace("{pointer}", found?.Groups[1].Value ?? string.Empty)
                 .Replace("{caseid}", identifier?.Groups[1].Value ?? string.Empty);

@@ -29,11 +29,6 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
         [Trait("Covers", "CalculusAndRootFindingTools.EvaluateNamedFunction")]
         public void EvaluateNamedFunctionEveryFamily()
         {
-            double At(NumericsUnivariateFunction f, double[]? p, double x)
-            {
-                return tools.EvaluateNamedFunction(f, p, [x]).Values[0];
-            }
-
             At(NumericsUnivariateFunction.Polynomial, [1.0, 2.0, 3.0], 2.0).Should()
                 .BeApproximately(17.0, 1e-12);
 
@@ -73,6 +68,13 @@ namespace Jube.Test.AdvancedAnalytics.Statistics
 
             NumericsTestSupport.ShouldRejectWith(
                 () => tools.EvaluateNamedFunction(NumericsUnivariateFunction.Sine, null, []), "x");
+
+            return;
+
+            double At(NumericsUnivariateFunction f, double[]? p, double x)
+            {
+                return tools.EvaluateNamedFunction(f, p, [x]).Values[0];
+            }
         }
 
         [Fact]

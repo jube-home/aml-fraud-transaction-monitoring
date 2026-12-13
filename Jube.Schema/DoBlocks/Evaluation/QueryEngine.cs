@@ -383,6 +383,7 @@ namespace Jube.Schema.DoBlocks.Evaluation
 
         private static IEnumerable<JsonElement> References(JsonElement element)
         {
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (element.ValueKind)
             {
                 case JsonValueKind.Array:

@@ -62,7 +62,7 @@ namespace Jube.Graph.Motifs
             return
             [
                 new PatternInstance(PatternKind.DenseBlock, anchor, members, TimeWindow.Of(evidence), density,
-                    new SortedDictionary<string, double>
+                    new SortedDictionary<string, double>(StringComparer.Ordinal)
                     {
                         ["MinimumNodes"] = p.MinimumNodes,
                         ["MinimumDensity"] = p.MinimumDensity,

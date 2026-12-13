@@ -37,14 +37,15 @@ namespace Jube.Service.Query.CaseChecklist
             }
 
             var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
-            var due = await items.GetByCaseIdOpenPastDueOrderByDueDateAsync(caseRow.Id, now, token).ConfigureAwait(false);
+            var due = await items.GetByCaseIdOpenPastDueOrderByDueDateAsync(caseRow.Id, now, token)
+                .ConfigureAwait(false);
             var recorded = 0;
 
             foreach (var item in due.Where(w => w.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid))
             {
                 if (await RecordAsync(caseRow, tenantRegistryId, items, item, now,
-                        $"The SLA of {Describe(item)} was breached: the item is still open.", token)
-                    .ConfigureAwait(false))
+                            $"The SLA of {Describe(item)} was breached: the item is still open.", token)
+                        .ConfigureAwait(false))
                 {
                     recorded++;
                 }
@@ -56,7 +57,8 @@ namespace Jube.Service.Query.CaseChecklist
         public async Task<bool> RecordCompletedLateAsync(CaseRow caseRow, int tenantRegistryId,
             CaseChecklistItem item, string completedBy, DateTime now, CancellationToken token = default)
         {
-            if (!item.DueDate.HasValue || !item.CompletedDate.HasValue || item.CompletedDate.Value <= item.DueDate.Value)
+            if (!item.DueDate.HasValue || !item.CompletedDate.HasValue ||
+                item.CompletedDate.Value <= item.DueDate.Value)
             {
                 return false;
             }
@@ -64,8 +66,9 @@ namespace Jube.Service.Query.CaseChecklist
             var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
 
             return await RecordAsync(caseRow, tenantRegistryId, items, item, now,
-                $"The SLA of {Describe(item)} was breached: the item was ticked by {completedBy} at " +
-                $"{item.CompletedDate.Value.ToString("u", CultureInfo.InvariantCulture)}, after it fell due.", token)
+                    $"The SLA of {Describe(item)} was breached: the item was ticked by {completedBy} at " +
+                    $"{item.CompletedDate.Value.ToString("u", CultureInfo.InvariantCulture)}, after it fell due.",
+                    token)
                 .ConfigureAwait(false);
         }
 
@@ -96,15 +99,14 @@ namespace Jube.Service.Query.CaseChecklist
                     var items = new CaseChecklistItemRepository(dbContext, tenantRegistryId);
                     var item = await items.GetByCaseIdIdAsync(caseId, itemId, token).ConfigureAwait(false);
 
-                    if (item != null
-                        && item.StateId == (byte)CaseChecklistItemState.Shown
+                    if (item is { StateId: (byte)CaseChecklistItemState.Shown }
                         && item.CaseWorkflowStatusGuid == caseRow.CaseWorkflowStatusGuid
                         && item.SlaBreachedDate == null
                         && item.DueDate.HasValue
                         && item.DueDate.Value < now)
                     {
                         recorded = await RecordAsync(caseRow, tenantRegistryId, items, item, now,
-                            $"The SLA of {Describe(item)} was breached: the item is still open.", token)
+                                $"The SLA of {Describe(item)} was breached: the item is still open.", token)
                             .ConfigureAwait(false);
                     }
                 }

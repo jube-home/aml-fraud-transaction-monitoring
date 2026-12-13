@@ -41,7 +41,7 @@ namespace Jube.Test.Engine.Svirfd
         public void ThePlanCarriesTheTenantsSwitchWithoutChangingTheEntries()
         {
             var off = SvirfdPlan.Build(Rows(), false);
-            var on = SvirfdPlan.Build(Rows(), true);
+            var on = SvirfdPlan.Build(Rows());
 
             off.RemoteLookupsEnabled.Should().BeFalse();
             on.RemoteLookupsEnabled.Should().BeTrue();

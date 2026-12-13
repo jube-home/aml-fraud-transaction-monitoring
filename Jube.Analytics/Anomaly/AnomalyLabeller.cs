@@ -19,7 +19,7 @@ namespace Jube.Analytics.Anomaly
     {
         public static ThresholdApplied Contamination(double[] scores, double fraction)
         {
-            if (!(fraction > 0 && fraction <= 0.5))
+            if (fraction is not (> 0 and <= 0.5))
             {
                 throw new ArgumentOutOfRangeException(nameof(fraction), "Contamination must be in (0, 0.5].");
             }

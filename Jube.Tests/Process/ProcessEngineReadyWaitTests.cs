@@ -47,6 +47,7 @@ namespace Jube.Test.Process
             var engine = new RecordingProcessEngine { Health = new EngineHealth(false, false, null, "down") };
             using var stopping = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
 
+            // ReSharper disable once AccessToDisposedClosure
             var waiting = () => new ProcessEngineReadyWait(engine, TestLog.NoOp, quickly).WaitAsync(stopping.Token);
 
             await waiting.Should().ThrowAsync<OperationCanceledException>();

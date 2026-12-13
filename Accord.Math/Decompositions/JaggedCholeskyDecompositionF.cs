@@ -97,7 +97,7 @@ namespace Accord.Math.Decompositions
         {
             if (value.Rows() != value.Columns())
             {
-                throw new DimensionMismatchException("value", "Matrix is not square.");
+                throw new DimensionMismatchException(nameof(value), "Matrix is not square.");
             }
 
             if (!inPlace)
@@ -254,9 +254,9 @@ namespace Accord.Math.Decompositions
 
                     if (Diagonal != null)
                     {
-                        for (var i = 0; i < Diagonal.Length; i++)
+                        foreach (var d in Diagonal)
                         {
-                            detD += System.Math.Log(Diagonal[i]);
+                            detD += System.Math.Log(d);
                         }
                     }
 
@@ -331,10 +331,7 @@ namespace Accord.Math.Decompositions
         /// <returns>Matrix <c>X</c> so that <c>L * U * X = B</c>.</returns>
         public float[][] SolveForDiagonal(float[] diagonal)
         {
-            if (diagonal == null)
-            {
-                throw new ArgumentNullException("diagonal");
-            }
+            ArgumentNullException.ThrowIfNull(diagonal);
 
             return Solve(Jagged.Diagonal(diagonal));
         }
@@ -362,12 +359,9 @@ namespace Accord.Math.Decompositions
                 throw new InvalidOperationException("The decomposition is undefined (zero in diagonal).");
             }
 
-            if (robust)
-            {
-                return LeftTriangularFactor.Dot(DiagonalMatrix).DotWithTransposed(LeftTriangularFactor);
-            }
-
-            return LeftTriangularFactor.DotWithTransposed(LeftTriangularFactor);
+            return robust
+                ? LeftTriangularFactor.Dot(DiagonalMatrix).DotWithTransposed(LeftTriangularFactor)
+                : LeftTriangularFactor.DotWithTransposed(LeftTriangularFactor);
         }
 
         /// <summary>
@@ -399,7 +393,7 @@ namespace Accord.Math.Decompositions
                         t -= L[j][i] * L[k][i];
                     }
 
-                    t = t / L[k][k];
+                    t /= L[k][k];
 
                     L[j][k] = t;
                     s += t * t;
@@ -478,15 +472,12 @@ namespace Accord.Math.Decompositions
         /// <param name="inPlace">True to compute the solving in place, false otherwise.</param>
         public float[][] Solve(float[][] value, bool inPlace)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != n)
             {
                 throw new ArgumentException(
-                    "Argument matrix should have the same number of rows as the decomposed matrix.", "value");
+                    "Argument matrix should have the same number of rows as the decomposed matrix.", nameof(value));
             }
 
             if (!robust && !positiveDefinite)
@@ -559,15 +550,12 @@ namespace Accord.Math.Decompositions
         /// <param name="inPlace">True to compute the solving in place, false otherwise.</param>
         public float[] Solve(float[] value, bool inPlace)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
+            ArgumentNullException.ThrowIfNull(value);
 
             if (value.Length != n)
             {
                 throw new ArgumentException(
-                    "Argument vector should have the same length as rows in the decomposed matrix.", "value");
+                    "Argument vector should have the same length as rows in the decomposed matrix.", nameof(value));
             }
 
             if (!robust && !positiveDefinite)
@@ -816,11 +804,13 @@ namespace Accord.Math.Decompositions
         /// <param name="leftTriangular">The left triangular matrix from a Cholesky decomposition.</param>
         public static JaggedCholeskyDecompositionF FromLeftTriangularMatrix(float[][] leftTriangular)
         {
-            var chol = new JaggedCholeskyDecompositionF();
-            chol.n = leftTriangular.Length;
-            chol.L = leftTriangular;
-            chol.positiveDefinite = true;
-            chol.robust = false;
+            var chol = new JaggedCholeskyDecompositionF
+            {
+                n = leftTriangular.Length,
+                L = leftTriangular,
+                positiveDefinite = true,
+                robust = false
+            };
             chol.Diagonal = Vector.Ones<float>(chol.n);
             return chol;
         }
@@ -839,14 +829,16 @@ namespace Accord.Math.Decompositions
         /// </returns>
         public object Clone()
         {
-            var clone = new JaggedCholeskyDecompositionF();
-            clone.L = Matrix.MemberwiseClone(L);
-            clone.Diagonal = (float[])Diagonal.Clone();
-            clone.destroyed = destroyed;
-            clone.n = n;
-            clone.IsUndefined = IsUndefined;
-            clone.robust = robust;
-            clone.positiveDefinite = positiveDefinite;
+            var clone = new JaggedCholeskyDecompositionF
+            {
+                L = Matrix.MemberwiseClone(L),
+                Diagonal = (float[])Diagonal.Clone(),
+                destroyed = destroyed,
+                n = n,
+                IsUndefined = IsUndefined,
+                robust = robust,
+                positiveDefinite = positiveDefinite
+            };
             return clone;
         }
 

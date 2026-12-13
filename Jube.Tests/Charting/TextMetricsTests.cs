@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.Linq;
 using FluentAssertions;
 using Jube.Charting.Text;
 using Xunit;
@@ -52,12 +53,9 @@ namespace Jube.Test.Charting
             var truncated = TextMetrics.Truncate("😀😀😀😀😀😀😀😀😀😀", 40, 12);
             truncated.Should().EndWith("…");
 
-            foreach (var c in truncated)
+            foreach (var c in truncated.Where(char.IsHighSurrogate))
             {
-                if (char.IsHighSurrogate(c))
-                {
-                    truncated.IndexOf(c).Should().BeLessThan(truncated.Length - 2);
-                }
+                truncated.IndexOf(c).Should().BeLessThan(truncated.Length - 2);
             }
 
             var e = TextMetrics.Truncate("éééééééé", 30, 12);

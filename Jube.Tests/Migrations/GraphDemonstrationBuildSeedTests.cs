@@ -37,13 +37,14 @@ namespace Jube.Test.Migrations
         public async Task TheDemonstrationAccountHasItsNeighbourhoodAfterTheFirstBuildCycleAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var registry = await dbContext.GraphRegistry.FirstOrDefaultAsync(r => r.Name == RegistryName && r.Deleted == 0);
+            var registry =
+                await dbContext.GraphRegistry.FirstOrDefaultAsync(r => r.Name == RegistryName && r.Deleted == 0);
 
             registry.Should().NotBeNull();
             var tenant = registry!.TenantRegistryId!.Value;
             var definitions = (await new GraphRegistryEdgeRepository(dbContext, tenant)
                     .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(registry.Guid))
-                .Where(d => d.KindId is 1 or 2 or 3 && d.FromKey != null && d.ToKey != null)
+                .Where(d => d is { KindId: 1 or 2 or 3, FromKey: not null, ToKey: not null })
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0))
                 .ToList();
@@ -51,10 +52,11 @@ namespace Jube.Test.Migrations
             await dbContext.GraphBuildState.Where(b => guids.Contains(b.GraphRegistryEdgeGuid)).DeleteAsync();
             var job = new GraphBuildJob(fx.ConnectionString, TestLog.NoOp, 5000, 50, 365, 1000, false);
 
-            await job.BuildTenantAsync(dbContext, tenant, definitions, long.MaxValue);
+            await job.BuildTenantAsync(dbContext, tenant, definitions);
 
             var anchor = await dbContext.GraphNode.FirstOrDefaultAsync(n => n.TenantRegistryId == tenant
-                && n.Key == "AccountId" && n.Value == AnchorAccount);
+                                                                            && n.Key == "AccountId" &&
+                                                                            n.Value == AnchorAccount);
             anchor.Should().NotBeNull();
             var neighbours = await NeighbourValuesAsync(dbContext, anchor!.Id);
             neighbours.Should().Contain(["ACC-02", "CASH-BRANCH-07"]);

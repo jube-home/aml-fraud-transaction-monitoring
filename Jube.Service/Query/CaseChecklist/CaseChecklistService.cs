@@ -242,17 +242,20 @@ namespace Jube.Service.Query.CaseChecklist
                 op.Entity(caseId);
                 op.Rows(events.Count);
 
-                return [.. events.Select(e => new CaseChecklistHistoryEntryDto
-                {
-                    Id = e.Id,
-                    ActionId = e.ActionId,
-                    ItemName = e.CaseChecklistItemId.HasValue
-                        ? names.GetValueOrDefault(e.CaseChecklistItemId.Value)
-                        : null,
-                    Actor = e.Actor,
-                    CreatedDate = CaseSearchMapper.Utc(e.CreatedDate),
-                    Detail = e.Detail
-                })];
+                return
+                [
+                    .. events.Select(e => new CaseChecklistHistoryEntryDto
+                    {
+                        Id = e.Id,
+                        ActionId = e.ActionId,
+                        ItemName = e.CaseChecklistItemId.HasValue
+                            ? names.GetValueOrDefault(e.CaseChecklistItemId.Value)
+                            : null,
+                        Actor = e.Actor,
+                        CreatedDate = CaseSearchMapper.Utc(e.CreatedDate),
+                        Detail = e.Detail
+                    })
+                ];
             }
             catch (Exception ex)
             {
@@ -261,10 +264,11 @@ namespace Jube.Service.Query.CaseChecklist
             }
         }
 
-        [Description("Ticks one item of the checklist of the status a case is in. Only the user who holds the case can " +
-                     "tick an item, and only an item that is currently shown. If the item has a validation " +
-                     "condition it must pass first, otherwise the item stays unticked and the refusal is recorded. " +
-                     "Returns the checklists as they now stand. SIDE EFFECTS: records the tick on the case timeline.")]
+        [Description(
+            "Ticks one item of the checklist of the status a case is in. Only the user who holds the case can " +
+            "tick an item, and only an item that is currently shown. If the item has a validation " +
+            "condition it must pass first, otherwise the item stays unticked and the refusal is recorded. " +
+            "Returns the checklists as they now stand. SIDE EFFECTS: records the tick on the case timeline.")]
         [ServiceOperation("CaseChecklistCheck", OperationKind.Write)]
         public async Task<CaseChecklistDto> CheckAsync(
             [Description("Identifier of the case.")]
@@ -460,7 +464,8 @@ namespace Jube.Service.Query.CaseChecklist
         public async Task<CaseChecklistOverrideDto> OverrideAsync(
             [Description("Numeric identifier of the case whose checklist gate is overridden.")]
             int caseId,
-            [Description("The override request: the reason the supervisor gives, required, at most the length the service allows.")]
+            [Description(
+                "The override request: the reason the supervisor gives, required, at most the length the service allows.")]
             CaseChecklistOverrideRequestDto? request,
             CancellationToken token = default)
         {
@@ -534,7 +539,9 @@ namespace Jube.Service.Query.CaseChecklist
 
                     var overrides = new CaseChecklistOverrideRepository(dbContext, tenantRegistryId);
 
-                    if (await overrides.GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(caseId, caseRow.CaseWorkflowStatusGuid, token)
+                    if (await overrides
+                            .GetByCaseIdCaseWorkflowStatusGuidOpenOnlyAsync(caseId, caseRow.CaseWorkflowStatusGuid,
+                                token)
                             .ConfigureAwait(false) != null)
                     {
                         throw new ConflictException(strings[CaseChecklistResources.OverrideAlreadyGranted]);
@@ -554,9 +561,9 @@ namespace Jube.Service.Query.CaseChecklist
                     }, token).ConfigureAwait(false);
 
                     await new CaseChecklistAuditWriter(dbContext, tenantRegistryId).WriteAsync(caseRow,
-                        CaseChecklistAction.GateOverridden, userName, null, null,
-                        $"{userName} overrode the gate for {CaseChecklistGate.Summarise(open, steps)}. Reason: {reason}",
-                        GateOverriddenEventTypeId, reason.Length > 200 ? reason[..200] : reason, now, token)
+                            CaseChecklistAction.GateOverridden, userName, null, null,
+                            $"{userName} overrode the gate for {CaseChecklistGate.Summarise(open, steps)}. Reason: {reason}",
+                            GateOverriddenEventTypeId, reason.Length > 200 ? reason[..200] : reason, now, token)
                         .ConfigureAwait(false);
 
                     await dbContext.CommitTransactionAsync(token).ConfigureAwait(false);
@@ -604,7 +611,8 @@ namespace Jube.Service.Query.CaseChecklist
                     .GetByGuidsAsync(checklistGuids, token).ConfigureAwait(false))
                 .ToDictionary(k => k.Guid, v => v.Priority ?? 0);
 
-            var snapshot = CaseChecklistMapper.ToDto(caseId, current, rows, checklistPriorities, clock.GetUtcNow().UtcDateTime);
+            var snapshot = CaseChecklistMapper.ToDto(caseId, current, rows, checklistPriorities,
+                clock.GetUtcNow().UtcDateTime);
 
             snapshot.ReconciledDate = CaseSearchMapper.Utc(header?.ChecklistReconciledDate);
 
@@ -618,10 +626,13 @@ namespace Jube.Service.Query.CaseChecklist
             var stepGate = await new CaseProcessStepGate(dbContext, tenantRegistryId, log)
                 .EvaluateAsync(caseId, null, token).ConfigureAwait(false);
 
-            snapshot.OpenSteps = [.. stepGate.Steps.Select(s => new CaseOpenStepDto
-            {
-                TaskId = s.TaskId, StepName = s.StepName, ProcessName = s.ProcessName, Assignee = s.Assignee
-            })];
+            snapshot.OpenSteps =
+            [
+                .. stepGate.Steps.Select(s => new CaseOpenStepDto
+                {
+                    TaskId = s.TaskId, StepName = s.StepName, ProcessName = s.ProcessName, Assignee = s.Assignee
+                })
+            ];
 
             snapshot.OpenStepsUnavailable = stepGate.Unavailable;
 
@@ -651,9 +662,10 @@ namespace Jube.Service.Query.CaseChecklist
             return existing;
         }
 
-        private Task LockCaseAsync(int caseId, CancellationToken token)
+        private Task<int> LockCaseAsync(int caseId, CancellationToken token)
         {
-            return new AcquireTransactionAdvisoryLockQuery(dbContext).ExecuteAsync(AdvisoryLockNamespace, caseId, token);
+            return new AcquireTransactionAdvisoryLockQuery(dbContext).ExecuteAsync(AdvisoryLockNamespace, caseId,
+                token);
         }
 
         private async Task<(bool Passed, string Detail)> ValidateAsync(

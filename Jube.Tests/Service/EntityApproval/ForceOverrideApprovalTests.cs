@@ -51,8 +51,8 @@ namespace Jube.Test.Service.EntityApproval
     [Collection("Database")]
     public sealed class ForceOverrideApprovalTests(DatabaseFixture fx) : IAsyncLifetime
     {
-        private static readonly IStringLocalizerFactory localizers =
-            new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
+        private static readonly ResourceManagerStringLocalizerFactory localizers =
+            new(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
         private readonly List<int> modelOverrideIds = [];
@@ -101,8 +101,10 @@ namespace Jube.Test.Service.EntityApproval
             await dbContext.EntityAnalysisModelActivationRuleOverride.Where(w => ruleOverrideIds.Contains(w.Id))
                 .DeleteAsync();
 
-            await dbContext.GetTable<EntityAnalysisModelRequestXpath>().Where(w => xpathIds.Contains(w.Id)).DeleteAsync();
-            await dbContext.GetTable<Jube.Data.Poco.EntityAnalysisModelActivationRule>().Where(w => ruleIds.Contains(w.Id)).DeleteAsync();
+            await dbContext.GetTable<EntityAnalysisModelRequestXpath>().Where(w => xpathIds.Contains(w.Id))
+                .DeleteAsync();
+            await dbContext.GetTable<Jube.Data.Poco.EntityAnalysisModelActivationRule>()
+                .Where(w => ruleIds.Contains(w.Id)).DeleteAsync();
 
             await dbContext.GetTable<EntityAnalysisModelVersion>()
                 .Where(w => modelIds.Contains(w.EntityAnalysisModelId)).DeleteAsync();
@@ -144,12 +146,13 @@ namespace Jube.Test.Service.EntityApproval
                 CreatedUser = DatabaseFixture.Prefix, Version = 1
             }));
 
-            ruleIds.Add(await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.EntityAnalysisModelActivationRule
-            {
-                EntityAnalysisModelId = modelId, Name = "ZzRule", Active = 1, Locked = 0, Deleted = 0,
-                EnableOverride = 1, EnableForce = 1, CreatedDate = DateTime.UtcNow,
-                CreatedUser = DatabaseFixture.Prefix, Version = 1
-            }));
+            ruleIds.Add(await dbContext.InsertWithInt32IdentityAsync(
+                new Jube.Data.Poco.EntityAnalysisModelActivationRule
+                {
+                    EntityAnalysisModelId = modelId, Name = "ZzRule", Active = 1, Locked = 0, Deleted = 0,
+                    EnableOverride = 1, EnableForce = 1, CreatedDate = DateTime.UtcNow,
+                    CreatedUser = DatabaseFixture.Prefix, Version = 1
+                }));
         }
 
         private async Task<int> SeedModelOverrideAsync(Guid modelGuid, byte kind, DateTime? expiry = null,
@@ -178,16 +181,17 @@ namespace Jube.Test.Service.EntityApproval
         {
             await using var dbContext = fx.GetDbContext();
 
-            var saved = await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext, creator ?? Maker).InsertAsync(
-                new ActivationRuleOverridePoco
-                {
-                    EntityAnalysisModelGuid = modelGuid,
-                    OverrideKey = key,
-                    OverrideKeyValue = value ?? $"zz{Guid.NewGuid():N}"[..20],
-                    EntityAnalysisModelActivationRuleName = "ZzRule",
-                    OverrideKind = kind,
-                    Deleted = 0
-                });
+            var saved = await new EntityAnalysisModelActivationRuleOverrideRepository(dbContext, creator ?? Maker)
+                .InsertAsync(
+                    new ActivationRuleOverridePoco
+                    {
+                        EntityAnalysisModelGuid = modelGuid,
+                        OverrideKey = key,
+                        OverrideKeyValue = value ?? $"zz{Guid.NewGuid():N}"[..20],
+                        EntityAnalysisModelActivationRuleName = "ZzRule",
+                        OverrideKind = kind,
+                        Deleted = 0
+                    });
 
             ruleOverrideIds.Add(saved.Id);
 
@@ -436,19 +440,26 @@ namespace Jube.Test.Service.EntityApproval
             raisedWhilePending.Should().BeEmpty();
             anotherKindLowered.Should().BeEmpty();
 
+            return;
+
             async Task<List<string>> CodesAsync(params (int Kind, int Required)[] numbers)
             {
                 var result = await validator.ValidateAsync(new EntityAnalysisModelDto
                 {
                     Id = modelId,
-                    ApprovalRequirements = numbers.Select(n => new EntityAnalysisModelApprovalRequirementDto
-                    {
-                        EntityApprovalKindId = n.Kind, RequiredApprovals = n.Required
-                    }).ToList()
+                    ApprovalRequirements =
+                    [
+                        .. numbers.Select(n => new EntityAnalysisModelApprovalRequirementDto
+                        {
+                            EntityApprovalKindId = n.Kind, RequiredApprovals = n.Required
+                        })
+                    ]
                 });
 
-                return result.Errors.Select(e => e.ErrorCode).Where(c => c.StartsWith("ApprovalRequirement"))
-                    .ToList();
+                return
+                [
+                    .. result.Errors.Select(e => e.ErrorCode).Where(c => c.StartsWith("ApprovalRequirement"))
+                ];
             }
         }
 
@@ -551,7 +562,8 @@ namespace Jube.Test.Service.EntityApproval
             var projected = (await new EntityAnalysisModelOverrideRepository(dbContext, tenantRegistryId)
                 .GetApprovedByEntityAnalysisModelIdAsync(modelId)).Single(s => s.Id == force);
 
-            projected.DeleteExpiryDate.Should().BeNull("the approved version keeps its own expiry until the edit is approved");
+            projected.DeleteExpiryDate.Should()
+                .BeNull("the approved version keeps its own expiry until the edit is approved");
 
             var self = () => checkerService.ApproveAsync(EntityApprovalKind.EntityAnalysisModelOverride, force, 2);
 
@@ -638,13 +650,15 @@ namespace Jube.Test.Service.EntityApproval
 
             var self = await ApprovalServiceAsync(Checker, dbContext);
 
-            var act = () => self.ApproveAsync(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, suppress, 2);
+            var act = () =>
+                self.ApproveAsync(EntityApprovalKind.EntityAnalysisModelActivationRuleOverride, suppress, 2);
 
             await act.Should().ThrowAsync<ApprovalRefusedException>();
         }
 
         [Fact]
-        public async Task SwitchingAnApprovedOverrideBetweenForceAndSuppressKeepsTheApprovedDirectionUntilApprovedAsync()
+        public async Task
+            SwitchingAnApprovedOverrideBetweenForceAndSuppressKeepsTheApprovedDirectionUntilApprovedAsync()
         {
             var (_, modelGuid) = await SeedModelAsync();
             var force = await SeedRuleOverrideAsync(modelGuid, 1);
@@ -743,7 +757,8 @@ namespace Jube.Test.Service.EntityApproval
         }
 
         [Fact]
-        public async Task AForceOverrideWhoseRemovalIsPendingStaysListedWithItsPendingStateUntilTheRemovalIsApprovedAsync()
+        public async Task
+            AForceOverrideWhoseRemovalIsPendingStaysListedWithItsPendingStateUntilTheRemovalIsApprovedAsync()
         {
             var (modelId, modelGuid) = await SeedModelAsync();
             var key = $"ZzKey{Guid.NewGuid():N}"[..20];

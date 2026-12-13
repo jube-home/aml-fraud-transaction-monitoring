@@ -17,7 +17,7 @@ namespace Jube.AskJooby.Drift
     {
         private const string TrainingMarker = "advanced-analytics-training";
 
-        private static readonly IReadOnlySet<string> workflowTools = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly HashSet<string> workflowTools = new(StringComparer.Ordinal)
         {
             "GetGraphWorkflow",
             "FindGraphWorkflow",

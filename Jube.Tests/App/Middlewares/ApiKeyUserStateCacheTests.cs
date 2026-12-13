@@ -79,6 +79,7 @@ namespace Jube.Test.App.Middlewares
         {
             var time = new ManualTimeProvider();
             var blocked = false;
+            // ReSharper disable once AccessToModifiedClosure
             var cache = Cache(time, _ => Task.FromResult(blocked ? Blocked() : Allowed()));
 
             (await cache.GetAsync("alice")).Blocked.Should().BeFalse();
@@ -95,6 +96,7 @@ namespace Jube.Test.App.Middlewares
         public async Task AChangeAnnouncedForAUserIsReadAtOnceWithoutWaitingForTheWindowAsync()
         {
             var blocked = false;
+            // ReSharper disable once AccessToModifiedClosure
             var cache = Cache(new ManualTimeProvider(), _ => Task.FromResult(blocked ? Blocked() : Allowed()));
 
             (await cache.GetAsync("alice")).Blocked.Should().BeFalse();
@@ -164,6 +166,7 @@ namespace Jube.Test.App.Middlewares
             var reachable = true;
 
             var cache = Cache(new ManualTimeProvider(),
+                // ReSharper disable once AccessToModifiedClosure
                 name => reachable ? Task.FromResult(Allowed()) : UnreachableAsync(name));
 
             await cache.GetAsync("alice");
@@ -186,6 +189,7 @@ namespace Jube.Test.App.Middlewares
             {
                 reads++;
 
+                // ReSharper disable once AccessToModifiedClosure
                 return reachable ? Task.FromResult(Blocked()) : UnreachableAsync(name);
             });
 
@@ -210,6 +214,7 @@ namespace Jube.Test.App.Middlewares
             var time = new ManualTimeProvider();
             var reachable = true;
 
+            // ReSharper disable once AccessToModifiedClosure
             var cache = Cache(time, name => reachable ? Task.FromResult(Allowed()) : UnreachableAsync(name));
 
             await cache.GetAsync("alice", false);
@@ -232,6 +237,7 @@ namespace Jube.Test.App.Middlewares
             var reachable = true;
             var log = new TestLog();
 
+            // ReSharper disable once AccessToModifiedClosure
             var cache = Cache(time, name => reachable ? Task.FromResult(Allowed()) : UnreachableAsync(name), null, log);
 
             await cache.GetAsync("alice");
@@ -254,6 +260,7 @@ namespace Jube.Test.App.Middlewares
             var time = new ManualTimeProvider();
             var exhausted = false;
 
+            // ReSharper disable once AccessToModifiedClosure
             var cache = Cache(time, _ => exhausted
                 ? throw new NpgsqlException("The connection pool has been exhausted.", new TimeoutException())
                 : Task.FromResult(Allowed()));
@@ -273,6 +280,7 @@ namespace Jube.Test.App.Middlewares
             var time = new ManualTimeProvider();
             var broken = false;
 
+            // ReSharper disable once AccessToModifiedClosure
             var cache = Cache(time, _ => broken
                 ? throw new InvalidOperationException("defect")
                 : Task.FromResult(Allowed()));

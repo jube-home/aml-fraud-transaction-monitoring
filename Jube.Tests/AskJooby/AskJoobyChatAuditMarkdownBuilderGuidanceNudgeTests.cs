@@ -137,7 +137,7 @@ namespace Jube.Test.AskJooby
 
             const string firstNudgeText = "also check the UK entity";
             const string secondNudgeText = "and flag it if sanctioned";
-            var drainedText = "- " + firstNudgeText + "\n- " + secondNudgeText;
+            const string drainedText = "- " + firstNudgeText + "\n- " + secondNudgeText;
 
             var entries = new List<AskJoobyMessage>
             {

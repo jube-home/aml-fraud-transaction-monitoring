@@ -73,7 +73,7 @@ namespace Accord.Statistics.Testing
         {
             if (kappas.Length != variances.Length)
             {
-                throw new DimensionMismatchException("variances",
+                throw new DimensionMismatchException(nameof(variances),
                     "The number of variance estimates and kappa estimates must match.");
             }
 

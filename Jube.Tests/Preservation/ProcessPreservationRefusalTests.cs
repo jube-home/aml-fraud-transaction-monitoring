@@ -84,7 +84,7 @@ namespace Jube.Test.Preservation
         private static void Tamper(ProcessPayload payload)
         {
             payload.ProcessDefinitionVersion!.Single(s =>
-                    s.StatusId == (byte)ProcessDefinitionVersionStatus.Approved && s.RunAsUser != null)
+                    s is { StatusId: (byte)ProcessDefinitionVersionStatus.Approved, RunAsUser: not null })
                 .Content = ProcessDocuments.Process(ForbiddenScriptTask, ProcessPreservationSeed.ReviewKey);
         }
 
@@ -122,7 +122,7 @@ namespace Jube.Test.Preservation
                 .And.Contain(refusal.FindingCodes[0])
                 .And.NotContain("Exception").And.NotContain("   at ");
 
-            audit.Entries.Select(s => s.Message?.ToString() ?? string.Empty).Should().Contain(m =>
+            audit.Entries.Select(s => s.Message.ToString()).Should().Contain(m =>
                 m.Contains("outcome=process-refused") && m.Contains("definition=" + ProcessPreservationSeed.ReviewKey)
                                                       && m.Contains("codes=" + refusal.FindingCodes[0]));
 
@@ -166,20 +166,24 @@ namespace Jube.Test.Preservation
                                                          && a.DefinitionKey == ProcessPreservationSeed.ReviewKey)))
                 .Should().Be(0);
 
-            (await dbContext.ProcessOffer.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0,
-                "an offer of a definition that was left out has nothing to start");
+            (await dbContext.ProcessOffer.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should()
+                .Be(0,
+                    "an offer of a definition that was left out has nothing to start");
 
-            (await dbContext.ProcessBinding.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0);
-            (await dbContext.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(0);
+            (await dbContext.ProcessBinding.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should()
+                .Be(0);
+            (await dbContext.ProcessHook.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should()
+                .Be(0);
 
-            (await dbContext.WorkingCalendar.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(1,
-                "everything else in the package imports");
+            (await dbContext.WorkingCalendar.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id))
+                .Should().Be(1,
+                    "everything else in the package imports");
 
             (await dbContext.EntityAnalysisModel.CountAsync(w => w.TenantRegistryId == target.Id
                                                                  && (w.Deleted == 0 || w.Deleted == null)))
                 .Should().Be(1);
 
-            audit.Entries.Select(s => s.Message?.ToString() ?? string.Empty).Should().Contain(m =>
+            audit.Entries.Select(s => s.Message.ToString()).Should().Contain(m =>
                 m.Contains("outcome=process-definitions-skipped") && m.Contains(ProcessPreservationSeed.ReviewKey)
                                                                   && m.Contains(skipped.Codes[0]));
         }
@@ -201,7 +205,8 @@ namespace Jube.Test.Preservation
         }
 
         [Fact]
-        public async Task TheTargetsProcessConfigurationIsClearedBeforeThePackageIsInsertedAndRestoredIfAnythingFailsAsync()
+        public async Task
+            TheTargetsProcessConfigurationIsClearedBeforeThePackageIsInsertedAndRestoredIfAnythingFailsAsync()
         {
             var source = await SourceAsync("ClS");
             var target = await TargetAsync("ClT");
@@ -234,10 +239,12 @@ namespace Jube.Test.Preservation
 
             (await DefinitionsAsync(target.Id)).Select(s => s.DefinitionKey).Should().Equal("target-only");
 
-            (await check.ProcessDefinitionVersion.SingleAsync(w => w.Deleted == 0 && w.Id == versionId)).StatusId.Should()
+            (await check.ProcessDefinitionVersion.SingleAsync(w => w.Deleted == 0 && w.Id == versionId)).StatusId
+                .Should()
                 .Be((byte)ProcessDefinitionVersionStatus.Approved, "the clear is rolled back with the failed import");
 
-            (await check.ProcessOffer.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should().Be(1);
+            (await check.ProcessOffer.CountAsync(w => w.Deleted == 0 && w.TenantRegistryId == target.Id)).Should()
+                .Be(1);
         }
 
         [Fact]
@@ -349,7 +356,8 @@ namespace Jube.Test.Preservation
                 });
             }
 
-            await using var library = new Jube.Preservation.Preservation(fx.GetApplicationDbContext(), source.Tenant.UserName,
+            await using var library = new Jube.Preservation.Preservation(fx.GetApplicationDbContext(),
+                source.Tenant.UserName,
                 new ProcessDefinitionGuard());
 
             var snapshot = await library.SnapshotAsync(new ExportOptions { Lists = true, Dictionaries = true },
@@ -385,7 +393,7 @@ namespace Jube.Test.Preservation
             refusal.DefinitionKey.Should().Be(ProcessPreservationSeed.ReviewKey);
             refusal.Message.Should().Contain(ProcessPreservationSeed.ReviewKey);
 
-            audit.Entries.Select(s => s.Message?.ToString() ?? string.Empty).Should().Contain(m =>
+            audit.Entries.Select(s => s.Message.ToString()).Should().Contain(m =>
                 m.Contains("process-refused") && m.Contains("definition=" + ProcessPreservationSeed.ReviewKey));
         }
     }

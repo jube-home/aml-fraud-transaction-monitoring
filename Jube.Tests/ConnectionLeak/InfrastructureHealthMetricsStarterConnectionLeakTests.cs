@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -56,14 +55,19 @@ namespace Jube.Test.ConnectionLeak
             var cancellation = new CancellationTokenProvider();
             var log = new TestLog(false);
 
-            var context = new Jube.Engine.BackgroundTasks.Context.Context();
-            context.Services.Log = log;
-            context.Services.TaskCoordinator = new TaskCoordinator(cancellation, log);
-            context.Services.DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+            var context = new Jube.Engine.BackgroundTasks.Context.Context
             {
-                ["ConnectionString"] = isolated,
-                ["ReportConnectionString"] = isolated
-            });
+                Services =
+                {
+                    Log = log,
+                    TaskCoordinator = new TaskCoordinator(cancellation, log),
+                    DynamicEnvironment = ModelEngineHost.CreateEnvironment(new Dictionary<string, string>
+                    {
+                        ["ConnectionString"] = isolated,
+                        ["ReportConnectionString"] = isolated
+                    })
+                }
+            };
 
             var run = new InfrastructureHealthMetricsStarter(context).StartAsync();
 

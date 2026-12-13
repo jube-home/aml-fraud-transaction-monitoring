@@ -45,7 +45,7 @@ namespace Jube.Test.Graph
         [Fact]
         public void DanglingMassReturnsToTheSeeds()
         {
-            var graph = CompressedGraphBuilder.FromEdges([(0L, 1L, 1f, (byte)0), (1L, 2L, 1f, (byte)0)], false);
+            var graph = CompressedGraphBuilder.FromEdges([(0L, 1L, 1f, 0), (1L, 2L, 1f, 0)], false);
 
             var rank = PageRank.Personalised(graph, Seeds.Bad(0), epsilon: 1e-10);
 
@@ -56,7 +56,7 @@ namespace Jube.Test.Graph
         [Fact]
         public void GlobalPageRankHandlesDanglingNodes()
         {
-            var graph = CompressedGraphBuilder.FromEdges([(0L, 1L, 1f, (byte)0), (1L, 2L, 1f, (byte)0)], false);
+            var graph = CompressedGraphBuilder.FromEdges([(0L, 1L, 1f, 0), (1L, 2L, 1f, 0)], false);
 
             var rank = PageRank.Compute(graph);
 

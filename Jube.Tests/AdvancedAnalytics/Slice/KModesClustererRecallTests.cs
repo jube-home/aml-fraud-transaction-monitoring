@@ -41,6 +41,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
 
                     if (random.NextDouble() < 0.03)
                     {
+                        // ReSharper disable once CompareOfFloatsByEqualityOperator
                         row[random.Next(row.Length)] = group[0] == 1 ? 2 : 1;
                     }
 
@@ -95,9 +96,8 @@ namespace Jube.Test.AdvancedAnalytics.Slice
             var envelope = AdvancedAnalyticsModelJson.Deserialise<AdvancedAnalyticsKModesClustererPipelineSnapshot>(
                 result.SnapshotJson, KModesClustererRecall.ModelKind);
 
-            for (var c = 0; c < envelope.Payload.Modes.Length; c++)
+            foreach (var probe in envelope.Payload.Modes)
             {
-                var probe = envelope.Payload.Modes[c];
                 var distances = recall.Predict(probe);
                 var nearestIndex = Array.IndexOf(distances, distances.Min());
 
@@ -149,7 +149,7 @@ namespace Jube.Test.AdvancedAnalytics.Slice
         public void RequestingMoreClustersThanDistinctRowsThrowsAClearException()
         {
             var names = Names(2);
-            var data = Enumerable.Range(0, 50).Select(_ => new[] { 1d, 1d }).ToArray();
+            var data = Enumerable.Range(0, 50).Select(_ => (double[])[1d, 1d]).ToArray();
 
             Action act = () => KModesClustererTrainer.Train(data, names,
                 new KModesClustererOptions { Clusters = 5, Seed = 1 });

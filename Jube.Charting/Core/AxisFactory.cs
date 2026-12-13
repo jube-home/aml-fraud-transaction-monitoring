@@ -25,8 +25,8 @@ namespace Jube.Charting.Core
         {
             if (fixedDomain is { } fd)
             {
-                var scale = kind == AxisKind.Log && fd.Min > 0
-                    ? (IScale)new LogScale(fd.Min, fd.Max, r0, r1)
+                IScale scale = kind == AxisKind.Log && fd.Min > 0
+                    ? new LogScale(fd.Min, fd.Max, r0, r1)
                     : new LinearScale(fd.Min, fd.Max, r0, r1);
 
                 var values = kind == AxisKind.Log && fd.Min > 0
@@ -51,13 +51,15 @@ namespace Jube.Charting.Core
             var lo = ticks[0];
             var hi = ticks[^1];
 
-            if (ticks.Count < 2 || hi <= lo)
+            if (!(ticks.Count < 2 || hi <= lo))
             {
-                var pad = min == 0 ? 1 : Math.Abs(min) * 0.1;
-                ticks = ExtendedTicks.Generate(min - pad, max + pad, target, true);
-                lo = ticks[0];
-                hi = ticks[^1];
+                return (new LinearScale(lo, hi, r0, r1), ticks);
             }
+
+            var pad = min == 0 ? 1 : Math.Abs(min) * 0.1;
+            ticks = ExtendedTicks.Generate(min - pad, max + pad, target, true);
+            lo = ticks[0];
+            hi = ticks[^1];
 
             return (new LinearScale(lo, hi, r0, r1), ticks);
         }

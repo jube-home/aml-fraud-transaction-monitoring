@@ -124,11 +124,11 @@ namespace Jube.Test.DefaultTemplates.Process
             }
         }
 
-        private async Task<int> InstallAsync()
+        private async Task InstallAsync()
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await new ProcessLibraryInstaller(dbContext,
+            await new ProcessLibraryInstaller(dbContext,
                 new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
                 TestLog.NoOp).InstallAsync();
         }

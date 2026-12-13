@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -28,19 +27,19 @@ namespace Jube.Data.Query.GetRunningProcessInstancePoliciesByBusinessKeyQuery
             string businessKey, CancellationToken token = default)
         {
             return (from i in dbContext.ProcessInstance
-                    join h in dbContext.ProcessHook on i.HookId equals h.Id
-                    from b in dbContext.ProcessBinding.Where(x => x.Id == h.BindingId).DefaultIfEmpty()
-                    where i.TenantRegistryId == tenantRegistryId && i.BusinessKey == businessKey && i.StateId == 1
-                          && i.EngineInstanceId != null && h.CompletionPolicyId != 0
-                    select new RunningInstancePolicy
-                    {
-                        InstanceId = i.Id,
-                        DefinitionKey = i.DefinitionKey,
-                        BusinessKey = i.BusinessKey,
-                        EngineInstanceId = i.EngineInstanceId,
-                        Policy = h.CompletionPolicyId,
-                        StatusGuid = b != null && b.EntityKindId == 3 ? b.EntityGuid : (Guid?)null
-                    }).ToListAsync(token);
+                join h in dbContext.ProcessHook on i.HookId equals h.Id
+                from b in dbContext.ProcessBinding.Where(x => x.Id == h.BindingId).DefaultIfEmpty()
+                where i.TenantRegistryId == tenantRegistryId && i.BusinessKey == businessKey && i.StateId == 1
+                      && i.EngineInstanceId != null && h.CompletionPolicyId != 0
+                select new RunningInstancePolicy
+                {
+                    InstanceId = i.Id,
+                    DefinitionKey = i.DefinitionKey,
+                    BusinessKey = i.BusinessKey,
+                    EngineInstanceId = i.EngineInstanceId,
+                    Policy = h.CompletionPolicyId,
+                    StatusGuid = b != null && b.EntityKindId == 3 ? b.EntityGuid : null
+                }).ToListAsync(token);
         }
     }
 }

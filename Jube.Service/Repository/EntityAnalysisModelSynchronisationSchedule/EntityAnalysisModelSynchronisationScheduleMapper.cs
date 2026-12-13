@@ -37,7 +37,7 @@ namespace Jube.Service.Repository.EntityAnalysisModelSynchronisationSchedule
 
         public static List<EntityAnalysisModelSynchronisationScheduleDto> ToDto(IEnumerable<SchedulePoco> source)
         {
-            return source.Select(schedulePoco => ToDto(schedulePoco)).ToList();
+            return [.. source.Select(schedulePoco => ToDto(schedulePoco))];
         }
 
         public static SchedulePoco ToPoco(EntityAnalysisModelSynchronisationScheduleDto dto)

@@ -15,6 +15,7 @@ using System;
 
 namespace Jube.Data.Schema
 {
+    // ReSharper disable once RedundantAttributeUsageProperty
     [AttributeUsage(AttributeTargets.Property, Inherited = false)]
     public sealed class ColumnTypeAttribute : Attribute
     {

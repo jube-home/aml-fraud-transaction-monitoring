@@ -63,7 +63,7 @@ namespace Jube.AskJooby.Security
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
-            var sent = messages as IList<ChatMessage> ?? messages.ToList();
+            var sent = messages as IList<ChatMessage> ?? [.. messages];
 
             var resultBlock = await CheckToolResultsAsync(sent, guardRejectionLedger, cancellationToken)
                 .ConfigureAwait(false);
@@ -95,7 +95,7 @@ namespace Jube.AskJooby.Security
             IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            var sent = messages as IList<ChatMessage> ?? messages.ToList();
+            var sent = messages as IList<ChatMessage> ?? [.. messages];
 
             var resultBlock = await CheckToolResultsAsync(sent, guardRejectionLedger, cancellationToken)
                 .ConfigureAwait(false);
@@ -287,14 +287,12 @@ namespace Jube.AskJooby.Security
 
         private static string ArgumentToText(object? value)
         {
-            if (value is null)
+            switch (value)
             {
-                return string.Empty;
-            }
-
-            if (value is string text)
-            {
-                return text;
+                case null:
+                    return string.Empty;
+                case string text:
+                    return text;
             }
 
             try

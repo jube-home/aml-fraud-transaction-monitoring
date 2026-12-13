@@ -76,13 +76,15 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void JoinWithAnEnumerableOfStringConcatenatesUsingTheSeparator()
         {
+            ",".Join(Values()).Should().Be("x,y");
+
+            return;
+
             IEnumerable<string> Values()
             {
                 yield return "x";
                 yield return "y";
             }
-
-            ",".Join(Values()).Should().Be("x,y");
         }
 
         [Fact]
@@ -430,7 +432,7 @@ namespace Jube.Test.Dictionary.Extensions
         [Fact]
         public void ToByteArrayEncodesUsingAscii()
         {
-            "abc".ToByteArray().Should().Equal(Encoding.ASCII.GetBytes("abc"));
+            "abc".ToByteArray().Should().Equal([.. "abc"u8]);
         }
 
         [Fact]

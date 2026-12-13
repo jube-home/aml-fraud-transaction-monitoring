@@ -26,7 +26,8 @@ namespace Jube.Data.Repository
 
     public class CaseKeyJournalPinRepository(DbContext dbContext, string userName)
     {
-        public Task<List<Guid>> ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(int caseId, CancellationToken token = default)
+        public Task<List<Guid>> ListEntityAnalysisModelInstanceEntryGuidByCaseIdPinnedOnlyAsync(int caseId,
+            CancellationToken token = default)
         {
             return dbContext.CaseKeyJournalPin.Where(w => w.CaseId == caseId && w.Pinned == 1)
                 .OrderByDescending(w => w.UpdatedDate).ThenByDescending(w => w.Id)
@@ -41,16 +42,6 @@ namespace Jube.Data.Repository
 
             foreach (var transaction in transactions)
             {
-                async Task<int> UpdateAsync()
-                {
-                    return await dbContext.CaseKeyJournalPin
-                        .Where(w => w.CaseId == caseId && w.EntityAnalysisModelInstanceEntryGuid == transaction)
-                        .Set(s => s.Pinned, value)
-                        .Set(s => s.UpdatedUser, userName)
-                        .Set(s => s.UpdatedDate, now)
-                        .UpdateAsync(token);
-                }
-
                 if (await UpdateAsync() > 0)
                 {
                     continue;
@@ -77,6 +68,18 @@ namespace Jube.Data.Repository
                 catch (Exception ex) when (UniqueViolationCheck.Is(ex))
                 {
                     await UpdateAsync();
+                }
+
+                continue;
+
+                async Task<int> UpdateAsync()
+                {
+                    return await dbContext.CaseKeyJournalPin
+                        .Where(w => w.CaseId == caseId && w.EntityAnalysisModelInstanceEntryGuid == transaction)
+                        .Set(s => s.Pinned, value)
+                        .Set(s => s.UpdatedUser, userName)
+                        .Set(s => s.UpdatedDate, now)
+                        .UpdateAsync(token);
                 }
             }
         }

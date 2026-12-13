@@ -118,19 +118,15 @@ namespace Jube.Schema.DoBlocks.Functions
 
         private static string Convert(char type, object? value)
         {
-            switch (type)
+            return type switch
             {
-                case 's':
-                    return value == null ? string.Empty : PostgresValues.ToText(value);
-                case 'I':
-                    return value == null
-                        ? throw new NotEvaluableException("null values cannot be formatted as an SQL identifier")
-                        : PostgresQuoting.QuoteIdentifier(PostgresValues.ToText(value));
-                case 'L':
-                    return value == null ? "NULL" : PostgresQuoting.QuoteLiteral(PostgresValues.ToText(value));
-                default:
-                    throw new NotEvaluableException("unrecognized format() type specifier " + type);
-            }
+                's' => value == null ? string.Empty : PostgresValues.ToText(value),
+                'I' => value == null
+                    ? throw new NotEvaluableException("null values cannot be formatted as an SQL identifier")
+                    : PostgresQuoting.QuoteIdentifier(PostgresValues.ToText(value)),
+                'L' => value == null ? "NULL" : PostgresQuoting.QuoteLiteral(PostgresValues.ToText(value)),
+                _ => throw new NotEvaluableException("unrecognized format() type specifier " + type)
+            };
         }
 
         private static int ReadArgumentNumber(string format, ref int position)

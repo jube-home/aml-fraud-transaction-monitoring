@@ -104,7 +104,8 @@ namespace Jube.Test.Exhaustive
                 CultureInfo.InvariantCulture) + "}", calibration, Variable("X"));
 
             Assert.Equal(200, response.Status);
-            Assert.Equal(Math.Round(calibration.ToCalibration().Apply(raw), 4), response.Json.GetProperty("score").GetDouble());
+            Assert.Equal(Math.Round(calibration.ToCalibration().Apply(raw), 4),
+                response.Json.GetProperty("score").GetDouble());
             Assert.NotEqual(Math.Round(raw, 4), response.Json.GetProperty("score").GetDouble());
         }
 
@@ -224,7 +225,7 @@ namespace Jube.Test.Exhaustive
         {
             var response = await fixture.Api.SendAsync("POST",
                 "/api/Invoke/ExhaustiveSearchInstance/" + Guid.NewGuid(), fixture.Shared.UserName,
-                Encoding.UTF8.GetBytes("{}"), Json);
+                [.. "{}"u8], Json);
 
             Assert.Equal(404, response.Status);
         }

@@ -61,24 +61,30 @@ namespace Jube.Schema.Fold.Describers
 
             references.AddRange(include);
 
-            string? predicate = null;
-
-            if (statement.WhereClause != null)
+            if (statement.WhereClause == null)
             {
-                predicate = ExpressionText.Render(statement.WhereClause);
-                references.AddRange(ExpressionReferences.Columns(statement.WhereClause));
+                return Describe(null);
             }
 
-            return new IndexDescription(name, statement.Unique, statement.AccessMethod, keys.ToImmutable(), include,
-                predicate, [.. references.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)], null,
-                statement.NullsNotDistinct, null);
+            var predicate = ExpressionText.Render(statement.WhereClause);
+            references.AddRange(ExpressionReferences.Columns(statement.WhereClause));
+
+            return Describe(predicate);
+
+            IndexDescription Describe(string? where)
+            {
+                return new IndexDescription(name, statement.Unique, statement.AccessMethod, keys.ToImmutable(),
+                    include, where, [.. references.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                    null, statement.NullsNotDistinct, null);
+            }
         }
 
         public static IndexDescription Backing(ConstraintDescription constraint, ImmutableArray<string> include)
         {
             return new IndexDescription(constraint.Name, true, "btree",
                 [.. constraint.Columns.Select(c => new IndexKeyDescription(c, null, false, false, null, null))],
-                include, null, [.. constraint.Columns.Concat(include).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                include, null,
+                [.. constraint.Columns.Concat(include).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
                 constraint.Name, false, null);
         }
     }

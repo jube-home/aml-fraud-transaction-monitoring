@@ -13,7 +13,5 @@
 
 namespace Jube.Process.Exceptions
 {
-    public sealed class ProcessFeatureStartupException(string message) : Exception(message)
-    {
-    }
+    public sealed class ProcessFeatureStartupException(string message) : Exception(message);
 }

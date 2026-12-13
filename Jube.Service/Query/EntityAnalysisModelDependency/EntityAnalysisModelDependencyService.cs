@@ -192,7 +192,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
                 }
 
                 result.Entity = ToDto(entity!);
-                result.Dependencies = graph!.DependenciesOf(entity!).Select(d => ToDto(d, 1, null)).ToList();
+                result.Dependencies = [.. graph!.DependenciesOf(entity!).Select(d => ToDto(d, 1, null))];
 
                 return result;
             }, token);
@@ -215,10 +215,14 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
 
                 return new DependencyIssuesDto
                 {
-                    Dangling = graph.Dangling().Select(d => ToDto(d, 1, null)).ToList(),
-                    OnInactiveTargets = graph.OnInactiveTargets().Select(d => ToDto(d, 1, null)).ToList(),
-                    Unreferenced = graph.Unreferenced(unreferencedKinds).OrderBy(e => e.Kind).ThenBy(e => e.Name)
-                        .Select(ToDto).ToList()
+                    Dangling = [.. graph.Dangling().Select(d => ToDto(d, 1, null))],
+                    OnInactiveTargets = [.. graph.OnInactiveTargets().Select(d => ToDto(d, 1, null))],
+                    Unreferenced =
+                    [
+                        .. graph.Unreferenced(unreferencedKinds).OrderBy(e => e.Kind)
+                            .ThenBy(e => e.Name, StringComparer.CurrentCulture)
+                            .Select(ToDto)
+                    ]
                 };
             }, token);
         }
@@ -260,7 +264,8 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
 
                 foreach (var dependency in graph.DependentsOf(target.Kind, target.Id)
                              .Where(d => d.Dependent != target)
-                             .OrderBy(d => d.Dependent.Kind).ThenBy(d => d.Dependent.Name))
+                             .OrderBy(d => d.Dependent.Kind)
+                             .ThenBy(d => d.Dependent.Name, StringComparer.CurrentCulture))
                 {
                     result.Add(ToDto(dependency, depth, via == null ? null : $"{via.Kind}:{via.Name}"));
 

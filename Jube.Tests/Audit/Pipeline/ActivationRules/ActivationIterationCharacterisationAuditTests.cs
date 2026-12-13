@@ -28,7 +28,8 @@ namespace Jube.Test.Audit.Pipeline.ActivationRules
     [Trait("Category", "Unit")]
     public sealed class ActivationIterationCharacterisationAuditTests
     {
-        private static readonly Dictionary<int, EntityAnalysisModel> noAvailableModels = new();
+        private static readonly IReadOnlyDictionary<int, EntityAnalysisModel> noAvailableModels =
+            new Dictionary<int, EntityAnalysisModel>();
 
         private static EntityAnalysisModelActivationRule ElevatingRule(string name, bool enableReprocessing = true)
         {
@@ -84,7 +85,8 @@ namespace Jube.Test.Audit.Pipeline.ActivationRules
         }
 
         [Fact]
-        public async Task ASuppressedRuleIsListedButElevatesNothingAndCreatesNoCaseWhileAnUnsuppressedContextIsElevatedAsync()
+        public async Task
+            ASuppressedRuleIsListedButElevatesNothingAndCreatesNoCaseWhileAnUnsuppressedContextIsElevatedAsync()
         {
             var suppressed = ContextWithOverride(true);
             suppressed.Snapshot.ModelActivationRules.Add(ElevatingRule("Hit"));

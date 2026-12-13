@@ -73,7 +73,7 @@ namespace Accord.MachineLearning
         {
             if (components <= 0)
             {
-                throw new ArgumentOutOfRangeException("components",
+                throw new ArgumentOutOfRangeException(nameof(components),
                     "The number of components should be greater than zero.");
             }
 
@@ -88,10 +88,7 @@ namespace Accord.MachineLearning
         /// </param>
         public GaussianMixtureModel(KMeans kmeans)
         {
-            if (kmeans == null)
-            {
-                throw new ArgumentNullException("kmeans");
-            }
+            ArgumentNullException.ThrowIfNull(kmeans);
 
             constructor(kmeans.K);
 
@@ -106,10 +103,7 @@ namespace Accord.MachineLearning
         /// </param>
         public GaussianMixtureModel(Mixture<NormalDistribution> mixture)
         {
-            if (mixture == null)
-            {
-                throw new ArgumentNullException("mixture");
-            }
+            ArgumentNullException.ThrowIfNull(mixture);
 
             constructor(mixture.Components.Length);
 
@@ -124,10 +118,7 @@ namespace Accord.MachineLearning
         /// </param>
         public GaussianMixtureModel(MultivariateMixture<MultivariateNormalDistribution> mixture)
         {
-            if (mixture == null)
-            {
-                throw new ArgumentNullException("mixture");
-            }
+            ArgumentNullException.ThrowIfNull(mixture);
 
             constructor(mixture.Components.Length);
 

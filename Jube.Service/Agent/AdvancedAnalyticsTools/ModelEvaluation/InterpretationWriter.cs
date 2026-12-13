@@ -37,7 +37,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                 ? $"pooled over {r.Folds.Length} held-out folds"
                 : "on the untouched test split";
 
-            var interval = test.RocAucLower95.HasValue && test.RocAucUpper95.HasValue
+            var interval = test is { RocAucLower95: not null, RocAucUpper95: not null }
                 ? $" (95% interval {F(test.RocAucLower95)} to {F(test.RocAucUpper95)})"
                 : string.Empty;
 

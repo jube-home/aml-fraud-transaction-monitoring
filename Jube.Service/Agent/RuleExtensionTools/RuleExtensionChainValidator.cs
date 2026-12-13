@@ -120,7 +120,7 @@ namespace Jube.Service.Agent.RuleExtensionTools
 
         private static bool Accepts(RuleExtensionSignature signature, int arguments)
         {
-            var required = signature.Parameters.Count(parameter => !parameter.Optional && !parameter.ParamArray);
+            var required = signature.Parameters.Count(parameter => parameter is { Optional: false, ParamArray: false });
 
             if (signature.Parameters.Any(parameter => parameter.ParamArray))
             {
@@ -169,21 +169,20 @@ namespace Jube.Service.Agent.RuleExtensionTools
 
             foreach (var character in inner)
             {
-                if (character == '"')
+                switch (character)
                 {
-                    quoted = !quoted;
-                }
-                else if (!quoted && character is '(' or '[')
-                {
-                    depth++;
-                }
-                else if (!quoted && character is ')' or ']')
-                {
-                    depth--;
-                }
-                else if (!quoted && depth == 0 && character == ',')
-                {
-                    count++;
+                    case '"':
+                        quoted = !quoted;
+                        break;
+                    case '(' or '[' when !quoted:
+                        depth++;
+                        break;
+                    case ')' or ']' when !quoted:
+                        depth--;
+                        break;
+                    case ',' when !quoted && depth == 0:
+                        count++;
+                        break;
                 }
             }
 
@@ -199,27 +198,27 @@ namespace Jube.Service.Agent.RuleExtensionTools
 
             foreach (var character in expression.Trim())
             {
-                if (character == '"')
+                switch (character)
                 {
-                    quoted = !quoted;
-                }
-                else if (!quoted && character is '(' or '[')
-                {
-                    depth++;
-                }
-                else if (!quoted && character is ')' or ']')
-                {
-                    depth--;
-                }
-                else if (!quoted && depth == 0 && character == '.')
-                {
-                    if (builder.Length > 0)
+                    case '"':
+                        quoted = !quoted;
+                        break;
+                    case '(' or '[' when !quoted:
+                        depth++;
+                        break;
+                    case ')' or ']' when !quoted:
+                        depth--;
+                        break;
+                    case '.' when !quoted && depth == 0:
                     {
-                        segments.Add(builder.ToString().Trim());
-                        builder.Clear();
-                    }
+                        if (builder.Length > 0)
+                        {
+                            segments.Add(builder.ToString().Trim());
+                            builder.Clear();
+                        }
 
-                    continue;
+                        continue;
+                    }
                 }
 
                 builder.Append(character);

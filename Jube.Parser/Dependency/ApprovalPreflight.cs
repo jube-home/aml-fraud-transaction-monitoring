@@ -29,14 +29,13 @@ namespace Jube.Parser.Dependency
 
             if (deletion)
             {
-                foreach (var dependent in graph.DependentsOf(candidate.Kind, candidate.Id)
-                             .Where(d => d.Dependent.Active))
-                {
-                    errors.Add($"{dependent.Dependent.Kind} {dependent.Dependent.Name} uses {candidate.Kind} " +
-                               $"{candidate.Name}, so approving its deletion would leave that use dangling.");
-                }
+                errors.AddRange(graph.DependentsOf(candidate.Kind, candidate.Id)
+                    .Where(d => d.Dependent.Active)
+                    .Select(dependent =>
+                        $"{dependent.Dependent.Kind} {dependent.Dependent.Name} uses {candidate.Kind} " +
+                        $"{candidate.Name}, so approving its deletion would leave that use dangling."));
 
-                return new ApprovalPreflightResult(errors, Array.Empty<ModelEntity>());
+                return new ApprovalPreflightResult(errors, []);
             }
 
             var promoted = Promote(graph, candidate);
@@ -44,11 +43,10 @@ namespace Jube.Parser.Dependency
 
             if (root.Active)
             {
-                foreach (var dangling in promoted.DependenciesOf(root).Where(d => d.Dangling))
-                {
-                    errors.Add($"{root.Kind} {root.Name} names {dangling.Namespace} {dangling.Name}, which does " +
-                               "not exist, so approving it would leave it broken.");
-                }
+                errors.AddRange(promoted.DependenciesOf(root).Where(d => d.Dangling)
+                    .Select(dangling =>
+                        $"{root.Kind} {root.Name} names {dangling.Namespace} {dangling.Name}, which does " +
+                        "not exist, so approving it would leave it broken."));
             }
 
             return new ApprovalPreflightResult(errors, UnapprovedPrerequisites(promoted, root));
@@ -74,11 +72,15 @@ namespace Jube.Parser.Dependency
             return new ModelDependencyGraph(entities, references);
         }
 
-        private static IReadOnlyList<ModelEntity> UnapprovedPrerequisites(ModelDependencyGraph graph,
+        private static List<ModelEntity> UnapprovedPrerequisites(ModelDependencyGraph graph,
             ModelEntity root)
         {
             var ordered = new List<ModelEntity>();
             var visited = new HashSet<ModelEntity>();
+
+            Visit(root);
+
+            return ordered;
 
             void Visit(ModelEntity entity)
             {
@@ -88,7 +90,7 @@ namespace Jube.Parser.Dependency
                 }
 
                 foreach (var dependency in graph.DependenciesOf(entity)
-                             .Where(d => d.Target != null && !d.Target.Approved))
+                             .Where(d => d.Target is { Approved: false }))
                 {
                     Visit(dependency.Target);
                 }
@@ -98,10 +100,6 @@ namespace Jube.Parser.Dependency
                     ordered.Add(entity);
                 }
             }
-
-            Visit(root);
-
-            return ordered;
         }
     }
 }

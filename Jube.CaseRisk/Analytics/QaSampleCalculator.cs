@@ -26,7 +26,7 @@ namespace Jube.CaseRisk.Analytics
             var decided = closed.Where(f => f.OutcomeId is 1 or 2).ToList();
             var confirmed = decided.Count(f => f.OutcomeId == 1);
 
-            var everyone = facts.Where(f => f is { Closed: true } && f.OutcomeId is 1 or 2).ToList();
+            var everyone = facts.Where(f => f is { Closed: true, OutcomeId: 1 or 2 }).ToList();
 
             return new QaSampleReport(picked.Count, picked.Count(f => !f.Closed), closed.Count, decided.Count,
                 confirmed, decided.Count > 0 ? (double)confirmed / decided.Count : null,

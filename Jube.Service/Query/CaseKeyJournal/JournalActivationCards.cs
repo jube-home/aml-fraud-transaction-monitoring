@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 using Jube.Service.Query.CaseKeyJournal.Models;
@@ -91,22 +90,25 @@ namespace Jube.Service.Query.CaseKeyJournal
             ArgumentNullException.ThrowIfNull(adaptation);
 
             var visible = (adaptation.Contribution?.Items ?? [])
-                .Where(item => !item.Hidden && item.Signed.HasValue
-                                            && !string.IsNullOrEmpty(item.HumanLabel ?? item.Name))
+                .Where(item => item is { Hidden: false, Signed: not null }
+                               && !string.IsNullOrEmpty(item.HumanLabel ?? item.Name))
                 .ToList();
 
             var top = visible.OrderByDescending(item => Math.Abs(item.Signed!.Value)).Take(TopDrivers).ToList();
 
             if (top.Count == TopDrivers && top.All(item => item.Signed > 0)
-                && visible.Where(item => item.Signed < 0).OrderByDescending(item => Math.Abs(item.Signed!.Value))
-                    .FirstOrDefault() is { } negative)
+                                        && visible.Where(item => item.Signed < 0)
+                                            .OrderByDescending(item => Math.Abs(item.Signed!.Value))
+                                            .FirstOrDefault() is { } negative)
             {
                 top[^1] = negative;
             }
 
-            return (top.OrderByDescending(item => Math.Abs(item.Signed!.Value)).Select(item =>
-                new JournalActivationDriverDto { Label = item.HumanLabel ?? item.Name!, Signed = item.Signed!.Value })
-                .ToList(), visible.Count - top.Count);
+            return ([
+                .. top.OrderByDescending(item => Math.Abs(item.Signed!.Value)).Select(item =>
+                    new JournalActivationDriverDto
+                        { Label = item.HumanLabel ?? item.Name!, Signed = item.Signed!.Value })
+            ], visible.Count - top.Count);
         }
 
         private static JournalActivationCardDto Card(JournalActivationModelState model)
@@ -144,7 +146,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return card;
         }
 
-        private static JournalActivationCardDto Card(string name, JournalActivationRuleState rule, ISet<string> visibleNames,
+        private static JournalActivationCardDto Card(string name, JournalActivationRuleState rule,
+            ISet<string> visibleNames,
             IReadOnlyList<JournalRuleInput> inputs)
         {
             var card = new JournalActivationCardDto
@@ -174,8 +177,10 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 if (rule.Row.Json[facet.Facet] is JObject source
                     && source.GetValue(input.Name, StringComparison.OrdinalIgnoreCase) is
-                    { Type: JTokenType.Integer or JTokenType.Float or JTokenType.Boolean or JTokenType.String
-                        or JTokenType.Date } token)
+                    {
+                        Type: JTokenType.Integer or JTokenType.Float or JTokenType.Boolean or JTokenType.String
+                        or JTokenType.Date
+                    } token)
                 {
                     card.Path.Add(new JournalActivationPathDto
                     {

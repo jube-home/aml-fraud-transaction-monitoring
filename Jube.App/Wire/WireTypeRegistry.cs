@@ -58,7 +58,7 @@ namespace Jube.App.Wire
 
         private static readonly Type[] wireTypes =
         [
-            ..typeof(WireSchemaDto).Assembly.GetTypes()
+            .. typeof(WireSchemaDto).Assembly.GetTypes()
                 .Where(t => !t.IsGenericTypeDefinition && t.GetCustomAttribute<MessagePackObjectAttribute>() != null)
         ];
 
@@ -103,7 +103,8 @@ namespace Jube.App.Wire
             var ordered = new SortedDictionary<string, WireTypeDto>(
                 generatedTypes.ToDictionary(type => type.Key, type => type.Value), StringComparer.Ordinal);
 
-            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(ordered))))[..16];
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(ordered))))
+                [..16];
         }
 
         public bool CarriesRows(string shape)
@@ -148,11 +149,11 @@ namespace Jube.App.Wire
 
                 var routes = new List<WireRouteDto>();
 
-                var roots = new List<string>();
-
-                roots.AddRange(wireTypes.Select(Register));
-
-                roots.AddRange(WireEndpointCatalogue.PayloadTypes.Select(Register));
+                List<string> roots =
+                [
+                    .. wireTypes.Select(Register),
+                    .. WireEndpointCatalogue.PayloadTypes.Select(Register)
+                ];
 
                 foreach (var endpoint in dataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>())
                 {
@@ -210,7 +211,11 @@ namespace Jube.App.Wire
                 built.Defaults = DefaultsOf(ClosureOf(orderedRoutes.Select(route => route.Shape)));
                 built.TypesHash = TypesHashOf(built.Types.Where(type => generatedNames.Contains(type.Key)));
                 built.Hash = Convert.ToHexString(SHA256.HashData(
-                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { built.ModeId, built.GeneratedDecoders, built.Encryption, built.EncryptionPublicKey, built.Types, built.Routes, built.Defaults }))))[..16];
+                    Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+                    {
+                        built.ModeId, built.GeneratedDecoders, built.Encryption, built.EncryptionPublicKey, built.Types,
+                        built.Routes, built.Defaults
+                    }))))[..16];
 
                 schema = built;
                 schemaTypeCount = types.Count;
@@ -404,7 +409,7 @@ namespace Jube.App.Wire
                 });
             }
 
-            types[name] = new WireTypeDto { Fields = [..fields.OrderBy(field => field.Index)] };
+            types[name] = new WireTypeDto { Fields = [.. fields.OrderBy(field => field.Index)] };
 
             var carried = WireDefaults.Of(type, fields);
 

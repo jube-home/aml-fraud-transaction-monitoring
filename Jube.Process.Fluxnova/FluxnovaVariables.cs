@@ -74,42 +74,33 @@ namespace Jube.Process.Fluxnova
                 return ProcessVariable.Empty;
             }
 
-            switch (type)
+            return type switch
             {
-                case "String":
-                    return ProcessVariable.FromWire(ProcessVariableType.Text, value.Value<string>());
-                case "Integer":
-                case "Long":
-                case "Short":
-                    return ProcessVariable.FromWire(ProcessVariableType.Integer,
-                        value.Value<long>().ToString(CultureInfo.InvariantCulture));
-                case "Double":
-                case "Float":
-                    return ProcessVariable.FromWire(ProcessVariableType.Decimal,
-                        value.Value<double>().ToString("R", CultureInfo.InvariantCulture));
-                case "Boolean":
-                    return ProcessVariable.FromWire(ProcessVariableType.Boolean,
-                        value.Value<bool>() ? "true" : "false");
-                case "Date":
-                    return ProcessVariable.FromWire(ProcessVariableType.Text,
-                        FluxnovaJson.Date(envelope, "value") is { } moment
-                            ? moment.ToString("O", CultureInfo.InvariantCulture)
-                            : value.Value<string>());
-                case "Json":
-                    return ProcessVariable.FromWire(ProcessVariableType.Json,
-                        value.Type == JTokenType.String
-                            ? value.Value<string>()
-                            : value.ToString(Formatting.None));
-                default:
-                    return value.Type == JTokenType.String
-                        ? ProcessVariable.FromWire(ProcessVariableType.Text, value.Value<string>())
-                        : ProcessVariable.FromWire(ProcessVariableType.Json, value.ToString(Formatting.None));
-            }
+                "String" => ProcessVariable.FromWire(ProcessVariableType.Text, value.Value<string>()),
+                "Integer" or "Long" or "Short" => ProcessVariable.FromWire(ProcessVariableType.Integer,
+                    value.Value<long>().ToString(CultureInfo.InvariantCulture)),
+                "Double" or "Float" => ProcessVariable.FromWire(ProcessVariableType.Decimal,
+                    value.Value<double>().ToString("R", CultureInfo.InvariantCulture)),
+                "Boolean" => ProcessVariable.FromWire(ProcessVariableType.Boolean,
+                    value.Value<bool>() ? "true" : "false"),
+                "Date" => ProcessVariable.FromWire(ProcessVariableType.Text,
+                    FluxnovaJson.Date(envelope, "value") is { } moment
+                        ? moment.ToString("O", CultureInfo.InvariantCulture)
+                        : value.Value<string>()),
+                "Json" => ProcessVariable.FromWire(ProcessVariableType.Json,
+                    value.Type == JTokenType.String
+                        ? value.Value<string>()
+                        : value.ToString(Formatting.None)),
+                _ => value.Type == JTokenType.String
+                    ? ProcessVariable.FromWire(ProcessVariableType.Text, value.Value<string>())
+                    : ProcessVariable.FromWire(ProcessVariableType.Json, value.ToString(Formatting.None))
+            };
         }
 
         private static JObject Envelope(object? value, string type)
         {
-            return new JObject { ["value"] = value is null ? JValue.CreateNull() : JToken.FromObject(value), ["type"] = type };
+            return new JObject
+                { ["value"] = value is null ? JValue.CreateNull() : JToken.FromObject(value), ["type"] = type };
         }
     }
 }

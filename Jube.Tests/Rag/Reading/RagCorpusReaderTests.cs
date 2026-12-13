@@ -135,8 +135,9 @@ namespace Jube.Test.Rag.Reading
             using var corpus = SyntheticRagCorpus.Standard(2, 3);
             corpus.Write();
 
-            File.WriteAllBytes(corpus.FilePath(corpus.Chunks[0].Source), [9, 9, 9, 9, 9, 9, 9, 9, 9]);
+            File.WriteAllBytes(corpus.FilePath(corpus.Chunks[0].Source), "\t\t\t\t\t\t\t\t\t"u8);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => RagCorpusReader.Load(corpus.Directory);
 
             act.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.FileUnreadable);
@@ -150,6 +151,7 @@ namespace Jube.Test.Rag.Reading
 
             corpus.Rewrite(corpus.Chunks[0].Source, f => f.SourceFile = "docs/Elsewhere.md");
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => RagCorpusReader.Load(corpus.Directory);
 
             act.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.FileUnreadable);
@@ -163,6 +165,7 @@ namespace Jube.Test.Rag.Reading
 
             corpus.Rewrite(corpus.Chunks[0].Source, f => f.Dimensions = 768);
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => RagCorpusReader.Load(corpus.Directory);
 
             act.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.FileUnreadable);
@@ -176,6 +179,7 @@ namespace Jube.Test.Rag.Reading
 
             corpus.Rewrite(corpus.Chunks[1].Source, f => f.Rows[1].Content = "tampered text");
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => RagCorpusReader.Load(corpus.Directory);
 
             act.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.ChunkInvalid);
@@ -190,12 +194,14 @@ namespace Jube.Test.Rag.Reading
             var pending = corpus.Chunks.First(c => c.State == RagEmbeddingState.Pending);
 
             corpus.Rewrite(embedded.Source, f => f.Rows.Single(r => r.Hash == embedded.Hash).Embedding = null);
+            // ReSharper disable once AccessToDisposedClosure
             var noVector = () => RagCorpusReader.Load(corpus.Directory);
             noVector.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.ChunkInvalid);
 
             corpus.Write();
             corpus.Rewrite(pending.Source, f => f.Rows.Single(r => r.Hash == pending.Hash).Embedding =
                 RagHalfVector.Encode(SyntheticRagChunk.VectorFor(1)));
+            // ReSharper disable once AccessToDisposedClosure
             var unexpected = () => RagCorpusReader.Load(corpus.Directory);
             unexpected.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.ChunkInvalid);
         }
@@ -210,12 +216,14 @@ namespace Jube.Test.Rag.Reading
             infinite[3] = float.PositiveInfinity;
 
             corpus.Rewrite(embedded.Source, f => f.Rows.Single(r => r.Hash == embedded.Hash).Embedding = new byte[14]);
+            // ReSharper disable once AccessToDisposedClosure
             var narrow = () => RagCorpusReader.Load(corpus.Directory);
             narrow.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.ChunkInvalid);
 
             corpus.Write();
             corpus.Rewrite(embedded.Source, f => f.Rows.Single(r => r.Hash == embedded.Hash).Embedding =
                 RagHalfVector.Encode(infinite));
+            // ReSharper disable once AccessToDisposedClosure
             var notFinite = () => RagCorpusReader.Load(corpus.Directory);
             notFinite.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.ChunkInvalid);
         }
@@ -228,8 +236,10 @@ namespace Jube.Test.Rag.Reading
             var original = corpus.Chunks[1];
             var other = corpus.Chunks.First(c => c.Source != original.Source);
 
+            // ReSharper disable once AccessToDisposedClosure
             corpus.Rewrite(other.Source, f => f.Rows.Add(corpus.Row(original)));
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => RagCorpusReader.Load(corpus.Directory);
 
             act.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.DuplicateHash);
@@ -247,7 +257,9 @@ namespace Jube.Test.Rag.Reading
             File.Delete(corpus.FilePath(first.SourceFile));
             corpus.Rewrite(second.SourceFile, f => f.Rows.RemoveAll(r => r.Hash == second.Hash));
 
+            // ReSharper disable once AccessToDisposedClosure
             var gone = () => RagCorpusReader.ReadChunk(corpus.Directory, first);
+            // ReSharper disable once AccessToDisposedClosure
             var missing = () => RagCorpusReader.ReadChunk(corpus.Directory, second);
 
             gone.Should().Throw<RagCorpusException>().Which.Problem.Should().Be(RagCorpusProblem.FileUnreadable);
@@ -300,8 +312,10 @@ namespace Jube.Test.Rag.Reading
             using var corpus = new SyntheticRagCorpus();
             Directory.CreateDirectory(Path.Combine(corpus.Directory, "Rag", "Corpus"));
 
-            RagCorpusDirectoryLocator.Resolve(null, corpus.Directory).Should().Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
-            RagCorpusDirectoryLocator.Resolve("", corpus.Directory).Should().Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+            RagCorpusDirectoryLocator.Resolve(null, corpus.Directory).Should()
+                .Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+            RagCorpusDirectoryLocator.Resolve("", corpus.Directory).Should()
+                .Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
         }
 
         [Fact]
@@ -321,7 +335,8 @@ namespace Jube.Test.Rag.Reading
         {
             using var corpus = new SyntheticRagCorpus();
 
-            RagCorpusDirectoryLocator.Resolve(null, corpus.Directory).Should().Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
+            RagCorpusDirectoryLocator.Resolve(null, corpus.Directory).Should()
+                .Be(Path.Combine(corpus.Directory, "Rag", "Corpus"));
         }
     }
 }

@@ -84,12 +84,9 @@ namespace Jube.Charting.Svg
 
         public override string ToString()
         {
-            if (open.Count != 0)
-            {
-                throw new ChartingException("Unclosed SVG element " + open.Peek());
-            }
-
-            return builder.ToString();
+            return open.Count != 0
+                ? throw new ChartingException("Unclosed SVG element " + open.Peek())
+                : builder.ToString();
         }
 
         private void WriteStart(string name, (string Name, string? Value)[] attributes)

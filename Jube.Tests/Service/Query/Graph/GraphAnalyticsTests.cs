@@ -44,6 +44,7 @@ namespace Jube.Test.Service.Query.Graph
         private static readonly IStringLocalizerFactory localizers =
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
+
         private readonly GraphJobsSeed seed = new(fx);
         private int confirmedCaseId;
 
@@ -52,11 +53,14 @@ namespace Jube.Test.Service.Query.Graph
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            var nodeIds = dbContext.GraphNode.Where(n => n.Key == seed.AccountKey || n.Key == seed.DeviceKey || n.Key == seed.BeneficiaryKey).Select(n => n.Id);
+            var nodeIds = dbContext.GraphNode
+                .Where(n => n.Key == seed.AccountKey || n.Key == seed.DeviceKey || n.Key == seed.BeneficiaryKey)
+                .Select(n => n.Id);
             var patternIds = dbContext.GraphPattern.Where(p => nodeIds.Contains(p.AnchorNodeId)).Select(p => p.Id);
             await dbContext.GraphPatternNode.Where(m => patternIds.Contains(m.GraphPatternId)).DeleteAsync();
             await dbContext.GraphPattern.Where(p => nodeIds.Contains(p.AnchorNodeId)).DeleteAsync();
-            var communityIds = dbContext.GraphNode.Where(n => nodeIds.Contains(n.Id) && n.CommunityId != null).Select(n => n.CommunityId!.Value);
+            var communityIds = dbContext.GraphNode.Where(n => nodeIds.Contains(n.Id) && n.CommunityId != null)
+                .Select(n => n.CommunityId!.Value);
             await dbContext.GraphCommunity.Where(c => communityIds.Contains(c.Id)).DeleteAsync();
             await seed.CleanupAsync(dbContext);
         }
@@ -69,14 +73,17 @@ namespace Jube.Test.Service.Query.Graph
             var connectionString = fx.ConnectionString;
             await new GraphBuildJob(connectionString, TestLog.NoOp, 5000, 50, 365, 1000, false)
                 .BuildCaseNodesAsync(dbContext, seed.TenantRegistryId);
-            await new GraphCommunityJob(connectionString, TestLog.NoOp, 1.0, 1_000_000).RunTenantAsync(dbContext, seed.TenantRegistryId);
+            await new GraphCommunityJob(connectionString, TestLog.NoOp, 1.0, 1_000_000).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
             var caseNode = await dbContext.GraphNode.FirstAsync(n =>
-                n.TenantRegistryId == seed.TenantRegistryId && n.Key == "Case" && n.Value == confirmedCaseId.ToString());
+                n.TenantRegistryId == seed.TenantRegistryId && n.Key == "Case" &&
+                n.Value == confirmedCaseId.ToString());
             caseNode.CommunityId.Should().NotBeNull();
             var analytics = await GraphAnalyticsService.CreateAsync(dbContext, seed.Me, TestLog.NoOp, localizers,
                 new NullServiceChangeBus(), TestLog.NoOp);
 
-            (await analytics.GetCommunityAsync(caseNode.CommunityId!.Value)).Members.Should().Contain(m => m.Id == caseNode.Id);
+            (await analytics.GetCommunityAsync(caseNode.CommunityId!.Value)).Members.Should()
+                .Contain(m => m.Id == caseNode.Id);
 
             await dbContext.CaseWorkflowRole.Where(r => r.CaseWorkflowGuid == seed.Workflow).DeleteAsync();
 
@@ -108,14 +115,16 @@ namespace Jube.Test.Service.Query.Graph
             await SeedAndRunAsync(dbContext);
             var repository = new GraphRegistryEdgeRepository(dbContext, seed.Me);
             var definition = await repository.GetByGuidAsync(seed.DeviceDefinition);
-            var before = await dbContext.GraphEdge.Where(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition).ToListAsync();
+            var before = await dbContext.GraphEdge.Where(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition)
+                .ToListAsync();
             before.Should().NotBeEmpty();
             before.Should().OnlyContain(e => e.Restricted == 0);
 
             definition.Restricted = 1;
             await repository.UpdateAsync(definition);
 
-            var after = await dbContext.GraphEdge.Where(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition).ToListAsync();
+            var after = await dbContext.GraphEdge.Where(e => e.GraphRegistryEdgeGuid == seed.DeviceDefinition)
+                .ToListAsync();
             after.Should().OnlyContain(e => e.Restricted == 1);
         }
 
@@ -175,25 +184,32 @@ namespace Jube.Test.Service.Query.Graph
             detail.Members.Should().Contain(m => m.Role == "Destination");
             detail.Sentence.Should().Contain("FanOut");
 
-            var decided = await analytics.DecidePatternAsync(new GraphPatternDecideRequestDto { Id = fan.Id, StateId = 2 });
+            var decided = await analytics.DecidePatternAsync(new GraphPatternDecideRequestDto
+                { Id = fan.Id, StateId = 2 });
             decided.StateId.Should().Be(2);
             decided.DecidedUser.Should().Be(seed.Me);
-            var badState = () => analytics.DecidePatternAsync(new GraphPatternDecideRequestDto { Id = fan.Id, StateId = 4 });
+            var badState = () =>
+                analytics.DecidePatternAsync(new GraphPatternDecideRequestDto { Id = fan.Id, StateId = 4 });
             await badState.Should().ThrowAsync<DtoValidationException>();
 
-            var facts = await (await ServiceAsync(dbContext)).GetNodeAsync(new GraphNodeRequestDto { NodeId = source.Id });
+            var facts = await (await ServiceAsync(dbContext)).GetNodeAsync(new GraphNodeRequestDto
+                { NodeId = source.Id });
             facts.Patterns.Should().Contain(p => p.Id == fan.Id);
             facts.Community.Should().NotBeNull();
 
             var hubs = await analytics.GetHubsAsync();
             hubs.Should().NotContain(h => h.Id == a1.Id);
-            var overridden = await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 2 });
+            var overridden = await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto
+                { NodeId = a1.Id, OverrideId = 2 });
             overridden.Hub.Should().BeTrue();
             (await analytics.GetHubsAsync()).Should().Contain(h => h.Id == a1.Id);
-            (await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 0 })).Hub.Should().BeTrue();
-            (await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 1 })).Hub.Should().BeFalse();
+            (await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 0 })).Hub
+                .Should().BeTrue();
+            (await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 1 })).Hub
+                .Should().BeFalse();
             (await analytics.GetHubsAsync()).Should().Contain(h => h.Id == a1.Id && !h.Hub && h.HubOverrideId == 1);
-            (await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 0 })).Hub.Should().BeFalse();
+            (await analytics.OverrideHubAsync(new GraphHubOverrideRequestDto { NodeId = a1.Id, OverrideId = 0 })).Hub
+                .Should().BeFalse();
             (await analytics.GetHubsAsync()).Should().NotContain(h => h.Id == a1.Id);
 
             var other = await GraphAnalyticsService.CreateAsync(dbContext, fx.Seed.UserWithoutPermission, TestLog.NoOp,
@@ -221,7 +237,8 @@ namespace Jube.Test.Service.Query.Graph
             paths.Paths[0].EdgeIds.Should().HaveCount(2);
             paths.Nodes.Should().Contain(n => n.Value == "D1");
             paths.Sentences.Should().NotBeEmpty();
-            var same = () => service.GetPathsAsync(new GraphPathsRequestDto { RegistryGuid = seed.Registry, FromNodeId = a1.Id, ToNodeId = a1.Id });
+            var same = () => service.GetPathsAsync(new GraphPathsRequestDto
+                { RegistryGuid = seed.Registry, FromNodeId = a1.Id, ToNodeId = a1.Id });
             await same.Should().ThrowAsync<DtoValidationException>();
 
             var flow = await service.GetFlowAsync(new GraphFlowRequestDto
@@ -235,7 +252,8 @@ namespace Jube.Test.Service.Query.Graph
             flow.Sentences.Should().ContainSingle().Which.Should().StartWith("6 tranche(s) reach 6 node(s)");
             var rendered = await service.RenderAsync(new GraphRenderRequestDto
             {
-                Flow = new GraphFlowRequestDto { RegistryGuid = seed.Registry, NodeId = source.Id, Depth = 3, HopWindowHours = 240 }
+                Flow = new GraphFlowRequestDto
+                    { RegistryGuid = seed.Registry, NodeId = source.Id, Depth = 3, HopWindowHours = 240 }
             });
             rendered.LayoutId.Should().Be(3);
             rendered.Svg.Should().Contain($"data-node=\"{source.Id}\"");
@@ -257,10 +275,12 @@ namespace Jube.Test.Service.Query.Graph
             var openCaseId = await dbContext.Case.Where(c => c.CaseKey == seed.AccountKey && c.CaseKeyValue == "A1")
                 .Select(c => c.Id).FirstAsync();
 
-            var items = await CaseNetworkEvidence.BuildAsync(dbContext, seed.TenantRegistryId, seed.Workflow, openCaseId,
+            var items = await CaseNetworkEvidence.BuildAsync(dbContext, seed.TenantRegistryId, seed.Workflow,
+                openCaseId,
                 seed.AccountKey, "A1", DateTime.UtcNow, 90);
             items.Should().ContainSingle(i => i.Label.StartsWith("Community"));
-            items.Should().OnlyContain(i => i.Family == CaseNetworkEvidence.Family && i.DependenceGroup == CaseNetworkEvidence.Family);
+            items.Should().OnlyContain(i =>
+                i.Family == CaseNetworkEvidence.Family && i.DependenceGroup == CaseNetworkEvidence.Family);
             items.Single(i => i.Label.StartsWith("Community")).Confirmed.Should().Be(1);
             items.Single(i => i.Label.StartsWith("Community")).Closed.Should().Be(1);
 
@@ -282,46 +302,57 @@ namespace Jube.Test.Service.Query.Graph
             var late = await seed.TransactionAsync(dbContext, now.AddHours(-1), "A2", "B9", 70, null);
             var before = await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late);
             before.Should().Be(0);
-            var queued = await new GraphBuildJob(Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? connectionString,
+            var queued = await new GraphBuildJob(
+                Environment.GetEnvironmentVariable("JubeTestConnectionString") ?? connectionString,
                 TestLog.NoOp, 5000, 50, 365, 1000, false).ApplyQueuedAsync([late, late]);
             queued.Entries.Should().Be(2);
             queued.Events.Should().Be(1);
-            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late)).Should().Be(1);
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late)).Should()
+                .Be(1);
             var definitions = (await new GraphRegistryEdgeRepository(dbContext, seed.TenantRegistryId)
                     .GetByGraphRegistryGuidOrderByIdActiveOnlyAsync(seed.Registry))
                 .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90, d.KindPrior ?? 1,
                     d.Restricted ?? 0)).ToList();
             await job.BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
-            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late)).Should().Be(1);
+            (await dbContext.GraphEdgeEvent.CountAsync(e => e.EntityAnalysisModelInstanceEntryGuid == late)).Should()
+                .Be(1);
 
             (await job.BuildCaseNodesAsync(dbContext, seed.TenantRegistryId)).Should().BeGreaterThanOrEqualTo(1);
             var openCaseId = await dbContext.Case.Where(c => c.CaseKey == seed.AccountKey && c.CaseKeyValue == "A1")
                 .Select(c => c.Id).FirstAsync();
-            var caseNode = await dbContext.GraphNode.FirstOrDefaultAsync(n => n.Key == "Case" && n.Value == openCaseId.ToString());
+            var caseNode =
+                await dbContext.GraphNode.FirstOrDefaultAsync(n => n.Key == "Case" && n.Value == openCaseId.ToString());
             caseNode.Should().NotBeNull();
             var a1 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.AccountKey && n.Value == "A1");
-            (await dbContext.GraphEdge.CountAsync(e => e.FromNodeId == a1.Id && e.ToNodeId == caseNode!.Id && e.KindId == 5)).Should().Be(1);
+            (await dbContext.GraphEdge.CountAsync(e =>
+                e.FromNodeId == a1.Id && e.ToNodeId == caseNode!.Id && e.KindId == 5)).Should().Be(1);
 
             await seed.ModelTagAsync(dbContext, "Mule");
             await seed.ModelTagAsync(dbContext, "Victim");
-            var tags = await CaseTagService.CreateAsync(dbContext, seed.Me, TestLog.NoOp, localizers, new NullServiceChangeBus(), TestLog.NoOp);
-            (await tags.GetChoicesAsync(openCaseId)).Should().BeEquivalentTo(["Mule", "Victim"]);
+            var tags = await CaseTagService.CreateAsync(dbContext, seed.Me, TestLog.NoOp, localizers,
+                new NullServiceChangeBus(), TestLog.NoOp);
+            (await tags.GetChoicesAsync(openCaseId)).Should().BeEquivalentTo("Mule", "Victim");
             var merged = await tags.MergeAsync(new CaseTagMergeRequestDto { CaseId = openCaseId, Tags = ["Mule"] });
-            merged.Select(t => t.Name).Should().BeEquivalentTo(["Mule"]);
+            merged.Select(t => t.Name).Should().BeEquivalentTo("Mule");
             var unknown = () => tags.MergeAsync(new CaseTagMergeRequestDto { CaseId = openCaseId, Tags = ["Nope"] });
             await unknown.Should()
                 .ThrowAsync<Jube.Service.Exceptions.Repository.CaseTag.DtoValidationException>();
-            var a3Entry = await dbContext.Archive.Where(a => a.EntryKeyValue == "A3").Select(a => a.EntityAnalysisModelInstanceEntryGuid).FirstAsync();
+            var a3Entry = await dbContext.Archive.Where(a => a.EntryKeyValue == "A3")
+                .Select(a => a.EntityAnalysisModelInstanceEntryGuid).FirstAsync();
             await seed.ArchiveTagAsync(dbContext, a3Entry, "Victim");
 
-            await new GraphDistanceJob(connectionString, TestLog.NoOp, 4, 1_000_000).RunTenantAsync(dbContext, seed.TenantRegistryId);
+            await new GraphDistanceJob(connectionString, TestLog.NoOp, 4, 1_000_000).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
             var a1Tags = await dbContext.GraphNodeTag.Where(t => t.GraphNodeId == a1.Id).ToListAsync();
             a1Tags.Single(t => t.Tag == "Mule").Distance.Should().Be(1);
             a1Tags.Single(t => t.Tag == "Victim").Distance.Should().Be(1);
             var a2 = await dbContext.GraphNode.FirstAsync(n => n.Key == seed.AccountKey && n.Value == "A2");
-            (await dbContext.GraphNodeTag.SingleAsync(t => t.GraphNodeId == a2.Id && t.Tag == "Mule")).Distance.Should().Be(3);
-            (await dbContext.GraphNodeTag.SingleAsync(t => t.GraphNodeId == caseNode!.Id && t.Tag == "Mule")).Distance.Should().Be(0);
-            (await dbContext.GraphRegistryEdge.CountAsync(d => d.KindId == 5 && d.Name == "In case" && d.Locked == 1)).Should().BeGreaterThanOrEqualTo(1);
+            (await dbContext.GraphNodeTag.SingleAsync(t => t.GraphNodeId == a2.Id && t.Tag == "Mule")).Distance.Should()
+                .Be(3);
+            (await dbContext.GraphNodeTag.SingleAsync(t => t.GraphNodeId == caseNode!.Id && t.Tag == "Mule")).Distance
+                .Should().Be(0);
+            (await dbContext.GraphRegistryEdge.CountAsync(d => d.KindId == 5 && d.Name == "In case" && d.Locked == 1))
+                .Should().BeGreaterThanOrEqualTo(1);
 
             var service = await ServiceAsync(dbContext);
             var facts = await service.GetNodeAsync(new GraphNodeRequestDto { NodeId = a1.Id });
@@ -334,7 +365,8 @@ namespace Jube.Test.Service.Query.Graph
             neighbourhood.Nodes.Should().Contain(n => n.Key == "Case" && n.Value == openCaseId.ToString());
             (await tags.MergeAsync(new CaseTagMergeRequestDto { CaseId = openCaseId, Tags = [] })).Should().BeEmpty();
             (await tags.GetByCaseIdAsync(openCaseId)).Should().BeEmpty();
-            var other = await CaseTagService.CreateAsync(dbContext, fx.Seed.UserWithoutPermission, TestLog.NoOp, localizers, new NullServiceChangeBus(), TestLog.NoOp);
+            var other = await CaseTagService.CreateAsync(dbContext, fx.Seed.UserWithoutPermission, TestLog.NoOp,
+                localizers, new NullServiceChangeBus(), TestLog.NoOp);
             var forbidden = () => other.GetByCaseIdAsync(openCaseId);
             await forbidden.Should().ThrowAsync<Jube.Service.Exceptions.Repository.CaseTag.ForbiddenException>();
         }
@@ -364,9 +396,12 @@ namespace Jube.Test.Service.Query.Graph
             var connectionString = fx.ConnectionString;
             await new GraphBuildJob(connectionString, TestLog.NoOp, 5000, 50, 365, 1000, false)
                 .BuildTenantAsync(dbContext, seed.TenantRegistryId, definitions);
-            await new GraphHubJob(connectionString, TestLog.NoOp, 0.999, 50).RunTenantAsync(dbContext, seed.TenantRegistryId);
-            await new GraphCommunityJob(connectionString, TestLog.NoOp, 1.0, 1_000_000).RunTenantAsync(dbContext, seed.TenantRegistryId);
-            await new GraphDistanceJob(connectionString, TestLog.NoOp, 4, 1_000_000).RunTenantAsync(dbContext, seed.TenantRegistryId);
+            await new GraphHubJob(connectionString, TestLog.NoOp, 0.999, 50).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
+            await new GraphCommunityJob(connectionString, TestLog.NoOp, 1.0, 1_000_000).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
+            await new GraphDistanceJob(connectionString, TestLog.NoOp, 4, 1_000_000).RunTenantAsync(dbContext,
+                seed.TenantRegistryId);
             await new GraphPatternJob(connectionString, TestLog.NoOp, 30, 1_000_000, 10000).RunTenantAsync(dbContext,
                 seed.TenantRegistryId, now);
         }

@@ -37,12 +37,10 @@ namespace Jube.Service.ModelDiagrams.Adapters
                     return null;
                 }
 
-                foreach (var neuron in neurons)
+                if (neurons.Any(neuron => ModelJson.Get(neuron, "weights") is not JArray ||
+                                          ModelJson.Number(neuron, "threshold") is null))
                 {
-                    if (ModelJson.Get(neuron, "weights") is not JArray || ModelJson.Number(neuron, "threshold") is null)
-                    {
-                        return null;
-                    }
+                    return null;
                 }
             }
 
@@ -113,12 +111,13 @@ namespace Jube.Service.ModelDiagrams.Adapters
             {
                 var last = l == weightLayers.Count - 1;
                 var count = weightLayers[l].Length;
+                var layerNumber = l + 1;
 
                 var labels = last
                     ? count == 1 ? ["y"] : Enumerable.Range(1, count).Select(i => "y" + i).ToArray()
-                    : Enumerable.Range(1, count).Select(i => "h" + (l + 1) + "." + i).ToArray();
+                    : [.. Enumerable.Range(1, count).Select(i => "h" + layerNumber + "." + i)];
 
-                var rows = weightLayers[l].Select(w => (IReadOnlyList<double>)w).ToArray();
+                var rows = weightLayers[l].Select<double[], IReadOnlyList<double>>(w => w).ToArray();
 
                 builder.Layer(last ? NetworkRole.Output : NetworkRole.Hidden, labels, rows, activations[l],
                     biasLayers[l],

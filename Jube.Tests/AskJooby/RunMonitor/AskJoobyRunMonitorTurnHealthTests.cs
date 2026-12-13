@@ -32,7 +32,8 @@ namespace Jube.Test.AskJooby.RunMonitor
     {
         private static readonly DateTime start = new(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
 
-        private static GetAskJoobyRunMonitorTurnFactsQueryRunDto Run(int id, int? parent = null, string agent = "general",
+        private static GetAskJoobyRunMonitorTurnFactsQueryRunDto Run(int id, int? parent = null,
+            string agent = "general",
             int depth = 0, byte? stop = 1, long? duration = 20_000)
         {
             return new GetAskJoobyRunMonitorTurnFactsQueryRunDto
@@ -54,15 +55,19 @@ namespace Jube.Test.AskJooby.RunMonitor
 
         private static List<GetAskJoobyRunMonitorTurnFactsQueryModelCallDto> Models(int count, int tokens = 1000)
         {
-            return [.. Enumerable.Range(1, count).Select(i => new GetAskJoobyRunMonitorTurnFactsQueryModelCallDto
-            {
-                Id = i, RunId = 1, InputTokens = tokens, OutputTokens = 100
-            })];
+            return
+            [
+                .. Enumerable.Range(1, count).Select(i => new GetAskJoobyRunMonitorTurnFactsQueryModelCallDto
+                {
+                    Id = i, RunId = 1, InputTokens = tokens, OutputTokens = 100
+                })
+            ];
         }
 
         private static AskJoobyRunPathResult Path(int delegated = 0)
         {
-            return new AskJoobyRunPathResult(new AskJoobyRunMonitorPathDto(), new Dictionary<int, AskJoobyRunPathAlignment>(),
+            return new AskJoobyRunPathResult(new AskJoobyRunMonitorPathDto(),
+                new Dictionary<int, AskJoobyRunPathAlignment>(),
                 0, delegated, delegated);
         }
 
@@ -105,7 +110,7 @@ namespace Jube.Test.AskJooby.RunMonitor
         {
             var calls = Enumerable.Range(1, 14).Select(i => Call(i, "WritePlan", $"plan {i}")).ToList();
 
-            var report = Evaluate([Run(1)], calls, 4);
+            var report = Evaluate([Run(1)], calls);
 
             report.Meters.Single(m => m.Key == TurnHealthMeterKey.ToolCalls).Used.Should().Be(0);
         }
@@ -113,9 +118,11 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void SpecialistsAndTheDepthTheyReachedComeFromTheRunTree()
         {
-            var runs = new List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> { Run(1) };
-
-            runs.AddRange(Enumerable.Range(2, 8).Select(i => Run(i, 1, "case-analyst", i == 9 ? 2 : 1)));
+            List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs =
+            [
+                Run(1),
+                .. Enumerable.Range(2, 8).Select(i => Run(i, 1, "case-analyst", i == 9 ? 2 : 1))
+            ];
 
             var report = Evaluate(runs, [Call(1, "SpawnAgent", "report")], 10);
 
@@ -139,9 +146,11 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void AFailedCallIsAWastedCallEvenWithAFreshResult()
         {
-            var calls = new List<AskJoobyRunMonitorTurnToolCallDto> { Call(1, "RunSqlQuery", "ok") };
-
-            calls.AddRange(Enumerable.Range(2, 4).Select(i => Call(i, "RunSqlQuery", $"error {i}", status: 2)));
+            List<AskJoobyRunMonitorTurnToolCallDto> calls =
+            [
+                Call(1, "RunSqlQuery", "ok"),
+                .. Enumerable.Range(2, 4).Select(i => Call(i, "RunSqlQuery", $"error {i}", status: 2))
+            ];
 
             Evaluate([Run(1)], calls).Reasons.Should().Contain(r => r.Code == TurnHealthReasonCode.EffortWastedCalls);
         }
@@ -151,17 +160,30 @@ namespace Jube.Test.AskJooby.RunMonitor
         {
             var oneSignal = new List<GetAskJoobyRunMonitorTurnFactsQueryEventDto>
             {
-                new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{\"signals\":[\"OffPlanSpawns\"]}" }
+                new()
+                {
+                    KindId = (short)AskJoobyTurnEventKind.DriftDetected,
+                    DetailJson = "{\"signals\":[\"OffPlanSpawns\"]}"
+                }
             };
 
             var twoSignals = new List<GetAskJoobyRunMonitorTurnFactsQueryEventDto>
             {
-                new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{\"signals\":[\"OffPlanSpawns\"]}" },
-                new() { KindId = (short)AskJoobyTurnEventKind.DriftDetected, DetailJson = "{\"signals\":[\"OffPlanSpawns\",\"NoNewEvidence\"]}" }
+                new()
+                {
+                    KindId = (short)AskJoobyTurnEventKind.DriftDetected,
+                    DetailJson = "{\"signals\":[\"OffPlanSpawns\"]}"
+                },
+                new()
+                {
+                    KindId = (short)AskJoobyTurnEventKind.DriftDetected,
+                    DetailJson = "{\"signals\":[\"OffPlanSpawns\",\"NoNewEvidence\"]}"
+                }
             };
 
             Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], 4, oneSignal).Level.Should().Be(TurnHealthLevel.Watching);
-            Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], 4, twoSignals).Level.Should().Be(TurnHealthLevel.OffTrack);
+            Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], 4, twoSignals).Level.Should()
+                .Be(TurnHealthLevel.OffTrack);
         }
 
         [Fact]
@@ -179,13 +201,13 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void ATurnEndedForDriftIsOffTrack()
         {
-            Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], 4, stop: 16).Level.Should().Be(TurnHealthLevel.OffTrack);
+            Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], stop: 16).Level.Should().Be(TurnHealthLevel.OffTrack);
         }
 
         [Fact]
         public void TheHealthBadgesOfTheRunReachTheGrade()
         {
-            var report = Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], 4, flags: AskJoobyRunHealthFlag.OffAsk
+            var report = Evaluate([Run(1)], [Call(1, "RunSqlQuery", "a")], flags: AskJoobyRunHealthFlag.OffAsk
                 | AskJoobyRunHealthFlag.WrapUp | AskJoobyRunHealthFlag.Steered);
 
             report.Reasons.Select(r => r.Code).Should().Equal(TurnHealthReasonCode.OffAsk);
@@ -194,7 +216,8 @@ namespace Jube.Test.AskJooby.RunMonitor
         [Fact]
         public void ATrainingTurnIsStillGradedForEffort()
         {
-            var runs = new List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> { Run(1), Run(2, 1, "advanced-analytics-training-gbm", 1) };
+            List<GetAskJoobyRunMonitorTurnFactsQueryRunDto> runs =
+                [Run(1), Run(2, 1, "advanced-analytics-training-gbm", 1)];
             var calls = Enumerable.Range(1, 40).Select(i => Call(i, "RunSqlQuery", "poll")).ToList();
 
             Evaluate(runs, calls).Effort.Should().Be(TurnEffortGrade.Extreme);
@@ -229,7 +252,8 @@ namespace Jube.Test.AskJooby.RunMonitor
                 start.AddSeconds(100)).Meters.Single(m => m.Key == TurnHealthMeterKey.Elapsed).Used.Should().Be(100);
 
             AskJoobyRunMonitorTurnHealth.Evaluate(finished, [finished], [], Models(1), [], Path(),
-                AskJoobyRunHealthFlag.None, start.AddSeconds(100)).Meters.Single(m => m.Key == TurnHealthMeterKey.Elapsed)
+                    AskJoobyRunHealthFlag.None, start.AddSeconds(100)).Meters
+                .Single(m => m.Key == TurnHealthMeterKey.Elapsed)
                 .Used.Should().Be(20);
         }
 

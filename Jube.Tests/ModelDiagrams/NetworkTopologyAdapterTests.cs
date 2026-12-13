@@ -36,6 +36,12 @@ namespace Jube.Test.ModelDiagrams
         public static string Network(double[][] hiddenWeights, double[] hiddenThresholds, double[][] outputWeights,
             double[] outputThresholds, string activation = Sigmoid, double? alpha = 2)
         {
+            return new JObject
+            {
+                ["inputsCount"] = hiddenWeights[0].Length,
+                ["layers"] = new JArray(Layer(hiddenWeights, hiddenThresholds), Layer(outputWeights, outputThresholds))
+            }.ToString();
+
             JObject Layer(double[][] weights, double[] thresholds)
             {
                 return new JObject
@@ -52,12 +58,6 @@ namespace Jube.Test.ModelDiagrams
                     }))
                 };
             }
-
-            return new JObject
-            {
-                ["inputsCount"] = hiddenWeights[0].Length,
-                ["layers"] = new JArray(Layer(hiddenWeights, hiddenThresholds), Layer(outputWeights, outputThresholds))
-            }.ToString();
         }
 
         public static string TwoTwoOne()

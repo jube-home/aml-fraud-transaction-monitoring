@@ -64,11 +64,16 @@ namespace Jube.Graph.Motifs
                     continue;
                 }
 
-                var members = new List<PatternMember> { new(anchor, anchorRole) };
-                members.AddRange(counterparts.Select(c => new PatternMember(c, counterpartRole)));
+                List<PatternMember> members =
+
+                [
+                    new(anchor, anchorRole),
+
+                    .. counterparts.Select(c => new PatternMember(c, counterpartRole))
+                ];
 
                 result.Add(new PatternInstance(kind, anchor, members, TimeWindow.Of(slice), counterparts.Length,
-                    new SortedDictionary<string, double>
+                    new SortedDictionary<string, double>(StringComparer.Ordinal)
                     {
                         ["K"] = p.K,
                         ["WindowSeconds"] = p.Window.TotalSeconds,

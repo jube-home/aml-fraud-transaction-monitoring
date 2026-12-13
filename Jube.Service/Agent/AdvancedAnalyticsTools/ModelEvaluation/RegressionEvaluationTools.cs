@@ -249,8 +249,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     ? neighbourCounts.Distinct().OrderBy(k => k).ToArray()
                     : [3, 5, 9, 15, 25];
 
-                configs = counts.Select(k => new RegressorConfig { Family = algorithm, K = k }).ToArray();
-                labels = counts.Select(k => "NeighbourCount=" + k).ToArray();
+                configs = [.. counts.Select(k => new RegressorConfig { Family = algorithm, K = k })];
+                labels = [.. counts.Select(k => "NeighbourCount=" + k)];
             }
             else
             {
@@ -258,15 +258,18 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
                     ? complexityValues.Distinct().OrderBy(v => v).ToArray()
                     : [1d, 10d, 100d];
 
-                configs = values.Select(v => new RegressorConfig
-                {
-                    Family = algorithm,
-                    Complexity = v,
-                    Kernel = kernel,
-                    Gamma = kernelWidth ?? 0d
-                }).ToArray();
+                configs =
+                [
+                    .. values.Select(v => new RegressorConfig
+                    {
+                        Family = algorithm,
+                        Complexity = v,
+                        Kernel = kernel,
+                        Gamma = kernelWidth ?? 0d
+                    })
+                ];
 
-                labels = values.Select(v => "Complexity=" + LearnerConfig.Format(v)).ToArray();
+                labels = [.. values.Select(v => "Complexity=" + LearnerConfig.Format(v))];
             }
 
             return RegressionEvaluationEngine.Evaluate(configs, labels, inputs, targets, variableNames, options,
@@ -357,7 +360,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
             var options = RegressionToolInput.Validate(inputs, targets, variableNames, 0.2, 0.2, seed, folds, 0);
 
             var chosen = families is { Length: > 0 }
-                ? families.Distinct().ToArray()
+                ? [.. families.Distinct()]
                 : Enum.GetValues<RegressionFamily>();
 
             if (chosen.Length > 7)
@@ -457,7 +460,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.ModelEvaluation
 
             return ImportanceReport.Build(config.Name, "RSquared", seed, repeats,
                 options.Folds >= 2 ? options.Folds : 1,
-                baselines, variableNames, drops, runs.SelectMany(r => r.Warnings).ToList(),
+                baselines, variableNames, drops, [.. runs.SelectMany(r => r.Warnings)],
                 "R-squared", "held-out R-squared falls");
         }
 

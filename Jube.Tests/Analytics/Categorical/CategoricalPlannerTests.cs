@@ -136,6 +136,17 @@ namespace Jube.Test.Analytics.Categorical
         [Fact]
         public void TotalIndicatorBudgetIsDeterministic()
         {
+            var options = Options();
+            options.MaxTotalIndicators = 40;
+
+            var first = CategoricalPlanner.Fit(Build(), options);
+            var second = CategoricalPlanner.Fit(Build(), options);
+
+            first.IndicatorCount.Should().BeLessThanOrEqualTo(40);
+            first.Encoders.Select(s => s.ToJson()).Should().Equal(second.Encoders.Select(s => s.ToJson()));
+
+            return;
+
             List<CategoricalFieldCandidate> Build()
             {
                 var list = new List<CategoricalFieldCandidate>();
@@ -154,15 +165,6 @@ namespace Jube.Test.Analytics.Categorical
 
                 return list;
             }
-
-            var options = Options();
-            options.MaxTotalIndicators = 40;
-
-            var first = CategoricalPlanner.Fit(Build(), options);
-            var second = CategoricalPlanner.Fit(Build(), options);
-
-            first.IndicatorCount.Should().BeLessThanOrEqualTo(40);
-            first.Encoders.Select(s => s.ToJson()).Should().Equal(second.Encoders.Select(s => s.ToJson()));
         }
 
         [Fact]

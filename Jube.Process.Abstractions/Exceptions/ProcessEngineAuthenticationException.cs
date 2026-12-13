@@ -14,7 +14,5 @@
 namespace Jube.Process.Abstractions.Exceptions
 {
     public sealed class ProcessEngineAuthenticationException(string message)
-        : ProcessEngineException(message, null, 401)
-    {
-    }
+        : ProcessEngineException(message, null, 401);
 }

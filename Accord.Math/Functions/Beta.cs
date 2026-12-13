@@ -126,27 +126,24 @@ namespace Accord.Math
 
             if (a <= 0.0)
             {
-                throw new ArgumentOutOfRangeException("a", "Lower limit must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(a), "Lower limit must be greater than zero.");
             }
 
             if (b <= 0.0)
             {
-                throw new ArgumentOutOfRangeException("b", "Upper limit must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(b), "Upper limit must be greater than zero.");
             }
 
-            if (x <= 0.0 || x >= 1.0)
+            if (x is <= 0.0 or >= 1.0)
             {
                 if (x == 0.0)
                 {
                     return 0.0;
                 }
 
-                if (x == 1.0)
-                {
-                    return 1.0;
-                }
-
-                throw new ArgumentOutOfRangeException("x", "Value must be between 0 and 1.");
+                return x == 1.0
+                    ? 1.0
+                    : throw new ArgumentOutOfRangeException(nameof(x), "Value must be between 0 and 1.");
             }
 
             var flag = false;
@@ -260,8 +257,8 @@ namespace Accord.Math
         public static double Incbcf(double a, double b, double x)
         {
             double t;
-            var big = 4.503599627370496e15;
-            var biginv = 2.22044604925031308085e-16;
+            const double big = 4.503599627370496e15;
+            const double biginv = 2.22044604925031308085e-16;
 
             var k1 = a;
             var k2 = a + b;
@@ -279,7 +276,7 @@ namespace Accord.Math
             var ans = 1.0;
             var r = 1.0;
             var n = 0;
-            var thresh = 3.0 * Constants.DoubleEpsilon;
+            const double thresh = 3.0 * Constants.DoubleEpsilon;
 
             do
             {
@@ -357,8 +354,8 @@ namespace Accord.Math
         public static double Incbd(double a, double b, double x)
         {
             double t;
-            var big = 4.503599627370496e15;
-            var biginv = 2.22044604925031308085e-16;
+            const double big = 4.503599627370496e15;
+            const double biginv = 2.22044604925031308085e-16;
 
             var k1 = a;
             var k2 = b - 1.0;
@@ -377,7 +374,7 @@ namespace Accord.Math
             var ans = 1.0;
             var r = 1.0;
             var n = 0;
-            var thresh = 3.0 * Constants.DoubleEpsilon;
+            const double thresh = 3.0 * Constants.DoubleEpsilon;
             do
             {
                 var xk = -(z * k1 * k2) / (k3 * k4);
@@ -458,12 +455,7 @@ namespace Accord.Math
                 return 0.0;
             }
 
-            if (yy0 >= 1.0)
-            {
-                return 1.0;
-            }
-
-            return new InverseSolver(aa, bb, yy0).Solve();
+            return yy0 >= 1.0 ? 1.0 : new InverseSolver(aa, bb, yy0).Solve();
         }
 
         /// <summary>
@@ -528,10 +520,10 @@ namespace Accord.Math
             double sum = 0;
             double prd = 1;
 
-            for (var i = 0; i < x.Length; i++)
+            foreach (var value in x)
             {
-                sum += x[i];
-                prd *= Gamma.Function(x[i]);
+                sum += value;
+                prd *= Gamma.Function(value);
             }
 
             return prd / Gamma.Function(sum);

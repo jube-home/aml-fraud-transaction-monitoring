@@ -28,8 +28,11 @@ using Xunit.Abstractions;
 namespace Jube.Test.Charting.External
 {
     [Trait("Category", "Unit")]
-    public class ExternalStyleTests
+    public partial class ExternalStyleTests
     {
+        [GeneratedRegex("\\bs(\\d+)\\b")]
+        private static partial Regex SeriesClass();
+
         private static readonly HashSet<string> allowedElements =
         [
             "svg", "title", "desc", "rect", "text", "line", "path", "circle", "g", "defs", "marker"
@@ -41,7 +44,8 @@ namespace Jube.Test.Charting.External
             "data-from",
             "data-to", "role",
             "aria-labelledby", "aria-label", "id", "x", "y", "x1", "y1", "x2", "y2", "d", "transform", "rx", "r", "cx",
-            "cy", "data-custom-properties", "tabindex", "stroke-width", "data-edge", "data-first", "data-last", "data-kind", "data-bin",
+            "cy", "data-custom-properties", "tabindex", "stroke-width", "data-edge", "data-first", "data-last",
+            "data-kind", "data-bin",
             "marker-end", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "orient"
         ];
 
@@ -155,11 +159,13 @@ namespace Jube.Test.Charting.External
                 inline += i;
                 external += e;
 
-                if (i < 30_000)
+                if (i >= 30_000)
                 {
-                    smallInline += i;
-                    smallExternal += e;
+                    continue;
                 }
+
+                smallInline += i;
+                smallExternal += e;
             }
 
             output.WriteLine(
@@ -290,7 +296,7 @@ namespace Jube.Test.Charting.External
             var svg = ExternalSamples.RenderExternal("x-many-series");
             var css = ChartStylesheet.Css(true);
 
-            foreach (Match match in Regex.Matches(svg, "\\bs(\\d+)\\b"))
+            foreach (Match match in SeriesClass().Matches(svg))
             {
                 css.Should().Contain(".s" + match.Groups[1].Value + "{");
             }

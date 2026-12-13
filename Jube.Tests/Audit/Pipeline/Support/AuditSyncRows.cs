@@ -57,12 +57,13 @@ namespace Jube.Test.Audit.Pipeline.Support
             double? maxElevation, short active = 1, short deleted = 0, double? priority = 1)
         {
             return ScalarAsync("""
-                INSERT INTO "EntityAnalysisModelGatewayRule" ("EntityAnalysisModelId","Name","CoderRuleScript",
-                    "RuleScriptTypeId","GatewaySample","MaxResponseElevation","Active","Deleted","Version","Priority",
-                    "Guid","CreatedDate","CreatedUser")
-                VALUES (@m,@n,@s,2,@sample,@max,@a,@d,1,@p,gen_random_uuid(),now() at time zone 'utc','ZzTest')
-                RETURNING "Id"
-                """, ("m", modelId), ("n", name), ("s", script), ("sample", sample), ("max", maxElevation),
+                               INSERT INTO "EntityAnalysisModelGatewayRule" ("EntityAnalysisModelId","Name","CoderRuleScript",
+                                   "RuleScriptTypeId","GatewaySample","MaxResponseElevation","Active","Deleted","Version","Priority",
+                                   "Guid","CreatedDate","CreatedUser")
+                               VALUES (@m,@n,@s,2,@sample,@max,@a,@d,1,@p,gen_random_uuid(),now() at time zone 'utc','ZzTest')
+                               RETURNING "Id"
+                               """, ("m", modelId), ("n", name), ("s", script), ("sample", sample),
+                ("max", maxElevation),
                 ("a", active), ("d", deleted), ("p", priority));
         }
 
@@ -70,25 +71,26 @@ namespace Jube.Test.Audit.Pipeline.Support
             bool visible = true, double? responseElevation = null, bool enableResponseElevation = false)
         {
             return ScalarAsync("""
-                INSERT INTO "EntityAnalysisModelActivationRule" ("EntityAnalysisModelId","Name","CoderRuleScript",
-                    "RuleScriptTypeId","Priority","Visible","ResponseElevation","EnableResponseElevation","Active",
-                    "Deleted","Version","ActivationSample","ResponsePayload","Guid","CreatedDate","CreatedUser")
-                VALUES (@m,@n,@s,2,@p,@v,@r,@e,1,0,1,1,1,gen_random_uuid(),now() at time zone 'utc','ZzTest')
-                RETURNING "Id"
-                """, ("m", modelId), ("n", name), ("s", script), ("p", priority), ("v", visible ? (short)1 : (short)0),
-                ("r", responseElevation), ("e", enableResponseElevation ? (short)1 : (short)0));
+                               INSERT INTO "EntityAnalysisModelActivationRule" ("EntityAnalysisModelId","Name","CoderRuleScript",
+                                   "RuleScriptTypeId","Priority","Visible","ResponseElevation","EnableResponseElevation","Active",
+                                   "Deleted","Version","ActivationSample","ResponsePayload","Guid","CreatedDate","CreatedUser")
+                               VALUES (@m,@n,@s,2,@p,@v,@r,@e,1,0,1,1,1,gen_random_uuid(),now() at time zone 'utc','ZzTest')
+                               RETURNING "Id"
+                               """, ("m", modelId), ("n", name), ("s", script), ("p", priority),
+                ("v", (short)(visible ? 1 : 0)),
+                ("r", responseElevation), ("e", (short)(enableResponseElevation ? 1 : 0)));
         }
 
         public static Task<long> InsertAbstractionAsync(int modelId, string name, string script, int functionType,
             string? functionKey, short active = 1, short deleted = 0)
         {
             return ScalarAsync("""
-                INSERT INTO "EntityAnalysisModelAbstractionRule" ("EntityAnalysisModelId","Name","SearchKey",
-                    "SearchFunctionTypeId","SearchFunctionKey","SearchInterval","SearchValue","Search","ResponsePayload",
-                    "CoderRuleScript","RuleScriptTypeId","Active","Deleted","Version","Guid","CreatedDate","CreatedUser")
-                VALUES (@m,@n,'AccountId',@f,@k,'d',1,1,1,@s,2,@a,@d,1,gen_random_uuid(),now() at time zone 'utc','ZzTest')
-                RETURNING "Id"
-                """, ("m", modelId), ("n", name), ("f", functionType), ("k", functionKey), ("s", script),
+                               INSERT INTO "EntityAnalysisModelAbstractionRule" ("EntityAnalysisModelId","Name","SearchKey",
+                                   "SearchFunctionTypeId","SearchFunctionKey","SearchInterval","SearchValue","Search","ResponsePayload",
+                                   "CoderRuleScript","RuleScriptTypeId","Active","Deleted","Version","Guid","CreatedDate","CreatedUser")
+                               VALUES (@m,@n,'AccountId',@f,@k,'d',1,1,1,@s,2,@a,@d,1,gen_random_uuid(),now() at time zone 'utc','ZzTest')
+                               RETURNING "Id"
+                               """, ("m", modelId), ("n", name), ("f", functionType), ("k", functionKey), ("s", script),
                 ("a", active), ("d", deleted));
         }
 
@@ -114,7 +116,9 @@ namespace Jube.Test.Audit.Pipeline.Support
         public static PayloadBuilder Payload(string account)
         {
             return Payloads.Example().With("AccountId", account).With("TxnId", Guid.NewGuid().ToString("N"))
-                .With("TxnDateTime", DateTime.UtcNow.AddMinutes(-1).ToString("yyyy-MM-ddTHH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture));
+                .With("TxnDateTime",
+                    DateTime.UtcNow.AddMinutes(-1).ToString("yyyy-MM-ddTHH:mm:ss.fff",
+                        System.Globalization.CultureInfo.InvariantCulture));
         }
     }
 }

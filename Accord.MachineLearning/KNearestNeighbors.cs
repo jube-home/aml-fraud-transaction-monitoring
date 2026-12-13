@@ -227,12 +227,14 @@ namespace Accord.MachineLearning
         /// <returns>A <see cref="KNearestNeighbors" /> algorithm initialized from the tree.</returns>
         public static KNearestNeighbors FromTree(KDTree<int> tree, int k, int classes, double[][] inputs, int[] outputs)
         {
-            var knn = new KNearestNeighbors();
-            knn.K = k;
-            knn.Inputs = inputs;
-            knn.Outputs = outputs;
-            knn.NumberOfInputs = inputs.Columns();
-            knn.NumberOfOutputs = outputs.DistinctCount();
+            var knn = new KNearestNeighbors
+            {
+                K = k,
+                Inputs = inputs,
+                Outputs = outputs,
+                NumberOfInputs = inputs.Columns(),
+                NumberOfOutputs = outputs.DistinctCount()
+            };
             knn.NumberOfClasses = knn.NumberOfOutputs;
             knn.tree = tree;
 
@@ -303,7 +305,8 @@ namespace Accord.MachineLearning
             if (classes != NumberOfOutputs)
             {
                 throw new ArgumentException(
-                    "The number of classes does not match the number of outputs learned from the data.", "classes");
+                    "The number of classes does not match the number of outputs learned from the data.",
+                    nameof(classes));
             }
         }
 
@@ -324,7 +327,8 @@ namespace Accord.MachineLearning
             if (classes != NumberOfOutputs)
             {
                 throw new ArgumentException(
-                    "The number of classes does not match the number of outputs learned from the data.", "classes");
+                    "The number of classes does not match the number of outputs learned from the data.",
+                    nameof(classes));
             }
         }
 

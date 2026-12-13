@@ -82,14 +82,14 @@ namespace Jube.Test.Process
                    && (!name.StartsWith("jube", StringComparison.OrdinalIgnoreCase) || platform.Contains(name));
         }
 
-        private static bool Leaf((string Kind, string Value) token)
+        private static bool Leaf((string Kind, string Value) candidate)
         {
-            return token.Kind switch
+            return candidate.Kind switch
             {
                 "text" or "number" => true,
-                "word" => token.Value is "true" or "false" or "null"
-                          || (!comparators.Contains(token.Value) && !never.Contains(token.Value)
-                                                                 && Variable(token.Value)),
+                "word" => candidate.Value is "true" or "false" or "null"
+                          || (!comparators.Contains(candidate.Value) && !never.Contains(candidate.Value)
+                                                                     && Variable(candidate.Value)),
                 _ => false
             };
         }
@@ -104,50 +104,54 @@ namespace Jube.Test.Process
                 var current = tokens[i];
                 var word = current.Kind == "word" ? current.Value : null;
 
-                if (state is ConditionOracleState.Unary or ConditionOracleState.Right && current.Kind == "open")
+                switch (state)
                 {
-                    brackets.Push(state == ConditionOracleState.Right);
+                    case ConditionOracleState.Unary or ConditionOracleState.Right when current.Kind == "open":
+                        brackets.Push(state == ConditionOracleState.Right);
 
-                    if (brackets.Count > 8)
-                    {
+                        if (brackets.Count > 8)
+                        {
+                            return false;
+                        }
+
+                        state = ConditionOracleState.Unary;
+
+                        break;
+                    case ConditionOracleState.Unary when word == "not":
+                        state = ConditionOracleState.Unary;
+
+                        break;
+                    case ConditionOracleState.Unary when word == "empty":
+                        if (++i >= tokens.Count || tokens[i].Kind != "word" || !Leaf(tokens[i])
+                            || tokens[i].Value is "true" or "false" or "null")
+                        {
+                            return false;
+                        }
+
+                        state = ConditionOracleState.Done;
+
+                        break;
+                    case ConditionOracleState.Unary or ConditionOracleState.Right when Leaf(current):
+                        state = state == ConditionOracleState.Unary
+                            ? ConditionOracleState.Left
+                            : ConditionOracleState.Done;
+
+                        break;
+                    case ConditionOracleState.Left when word is not null && comparators.Contains(word):
+                        state = ConditionOracleState.Right;
+
+                        break;
+                    case ConditionOracleState.Left or ConditionOracleState.Done when word is "and" or "or":
+                        state = ConditionOracleState.Unary;
+
+                        break;
+                    case ConditionOracleState.Left or ConditionOracleState.Done
+                        when current.Kind == "close" && brackets.Count > 0:
+                        state = brackets.Pop() ? ConditionOracleState.Done : ConditionOracleState.Left;
+
+                        break;
+                    default:
                         return false;
-                    }
-
-                    state = ConditionOracleState.Unary;
-                }
-                else if (state == ConditionOracleState.Unary && word == "not")
-                {
-                    state = ConditionOracleState.Unary;
-                }
-                else if (state == ConditionOracleState.Unary && word == "empty")
-                {
-                    if (++i >= tokens.Count || tokens[i].Kind != "word" || !Leaf(tokens[i])
-                        || tokens[i].Value is "true" or "false" or "null")
-                    {
-                        return false;
-                    }
-
-                    state = ConditionOracleState.Done;
-                }
-                else if (state is ConditionOracleState.Unary or ConditionOracleState.Right && Leaf(current))
-                {
-                    state = state == ConditionOracleState.Unary ? ConditionOracleState.Left : ConditionOracleState.Done;
-                }
-                else if (state == ConditionOracleState.Left && word is not null && comparators.Contains(word))
-                {
-                    state = ConditionOracleState.Right;
-                }
-                else if (state is ConditionOracleState.Left or ConditionOracleState.Done && word is "and" or "or")
-                {
-                    state = ConditionOracleState.Unary;
-                }
-                else if (state is ConditionOracleState.Left or ConditionOracleState.Done && current.Kind == "close" && brackets.Count > 0)
-                {
-                    state = brackets.Pop() ? ConditionOracleState.Done : ConditionOracleState.Left;
-                }
-                else
-                {
-                    return false;
                 }
             }
 

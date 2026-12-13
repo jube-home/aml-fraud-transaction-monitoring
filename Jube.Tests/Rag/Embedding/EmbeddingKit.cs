@@ -73,9 +73,11 @@ namespace Jube.Test.Rag.Embedding
 
         public static List<RagEmbeddingInput> Inputs(int count, string prefix = "chunk")
         {
-            return Enumerable.Range(0, count)
-                .Select(i => new RagEmbeddingInput($"key-{i}", $"{prefix} text number {i}"))
-                .ToList();
+            return
+            [
+                .. Enumerable.Range(0, count)
+                    .Select(i => new RagEmbeddingInput($"key-{i}", $"{prefix} text number {i}"))
+            ];
         }
 
         public Task<RagEmbeddingResult> EmbedAsync(

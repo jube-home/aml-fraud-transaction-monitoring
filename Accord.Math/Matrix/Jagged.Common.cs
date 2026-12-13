@@ -261,7 +261,7 @@ namespace Accord.Math
             {
                 if (rows != cols)
                 {
-                    throw new ArgumentException("Only square matrices can be transposed in place.", "matrix");
+                    throw new ArgumentException("Only square matrices can be transposed in place.", nameof(matrix));
                 }
 
                 for (var i = 0; i < rows; i++)
@@ -301,7 +301,7 @@ namespace Accord.Math
             result = new T[rowVector.Length][];
             for (var i = 0; i < rowVector.Length; i++)
             {
-                result[i] = new[] { rowVector[i] };
+                result[i] = [rowVector[i]];
             }
 
             return result;
@@ -317,7 +317,7 @@ namespace Accord.Math
         {
             for (var i = 0; i < rowVector.Length; i++)
             {
-                result[i] = new[] { rowVector[i] };
+                result[i] = [rowVector[i]];
             }
 
             return result;
@@ -346,12 +346,7 @@ namespace Accord.Math
         /// <returns>The number of columns in the matrix.</returns>
         public static int Columns<T>(this T[][] matrix)
         {
-            if (matrix.Length == 0)
-            {
-                return 0;
-            }
-
-            return matrix[0].Length;
+            return matrix.Length == 0 ? 0 : matrix[0].Length;
         }
 
         /// <summary>
@@ -424,13 +419,13 @@ namespace Accord.Math
             if (max)
             {
                 var maxLength = matrix[0][0].Length;
-                for (var i = 0; i < matrix.Length; i++)
+                foreach (var row in matrix)
                 {
-                    for (var j = 0; j < matrix[i].Length; j++)
+                    foreach (var item in row)
                     {
-                        if (matrix[i][j].Length > maxLength)
+                        if (item.Length > maxLength)
                         {
-                            maxLength = matrix[i][j].Length;
+                            maxLength = item.Length;
                         }
                     }
                 }
@@ -535,10 +530,7 @@ namespace Accord.Math
         /// </summary>
         public static T[][] GetSymmetric<T>(this T[][] matrix, MatrixType type, T[][] result = null)
         {
-            if (result == null)
-            {
-                result = Jagged.CreateAs(matrix);
-            }
+            result ??= Jagged.CreateAs(matrix);
 
             switch (type)
             {
@@ -574,10 +566,7 @@ namespace Accord.Math
         /// </summary>
         public static bool IsDiagonal<T>(this T[][] matrix) where T : IComparable
         {
-            if (matrix == null)
-            {
-                throw new ArgumentNullException("matrix");
-            }
+            ArgumentNullException.ThrowIfNull(matrix);
 
             var zero = default(T);
 

@@ -82,9 +82,9 @@ namespace Accord.Math.Optimization.Losses
         public double Loss(double[] actual)
         {
             double error = 0;
-            for (var i = 0; i < actual.Length; i++)
+            foreach (var t in actual)
             {
-                error += actual[i];
+                error += t;
             }
 
             return error;
@@ -102,11 +102,11 @@ namespace Accord.Math.Optimization.Losses
         public double Loss(double[][] actual)
         {
             double error = 0;
-            for (var i = 0; i < actual.Length; i++)
+            foreach (var row in actual)
             {
-                for (var j = 0; j < actual[i].Length; j++)
+                foreach (var t in row)
                 {
-                    error += actual[i][j];
+                    error += t;
                 }
             }
 

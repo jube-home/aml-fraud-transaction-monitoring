@@ -37,10 +37,12 @@ namespace Jube.Test.Infrastructure
         public static Task<QueryPlan> ExplainAsync(string connectionString, string sql,
             IReadOnlyList<object> parameters)
         {
-            return ExplainAsync(connectionString, sql, parameters.Select((value, index) =>
-                new NpgsqlParameter("@" + (index + 1), value is DateTime date
-                    ? DateTime.SpecifyKind(date, DateTimeKind.Unspecified)
-                    : value)).ToArray());
+            return ExplainAsync(connectionString, sql, [
+                .. parameters.Select((value, index) =>
+                    new NpgsqlParameter("@" + (index + 1), value is DateTime date
+                        ? DateTime.SpecifyKind(date, DateTimeKind.Unspecified)
+                        : value))
+            ]);
         }
 
         public static async Task<QueryPlan> ExplainAsync(string connectionString, string sql,

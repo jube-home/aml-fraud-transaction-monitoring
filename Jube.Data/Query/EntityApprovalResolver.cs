@@ -107,6 +107,7 @@ namespace Jube.Data.Query
 
             foreach (var approval in rows)
             {
+                // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 switch (approval.State)
                 {
                     case EntityApprovalState.Rejected:

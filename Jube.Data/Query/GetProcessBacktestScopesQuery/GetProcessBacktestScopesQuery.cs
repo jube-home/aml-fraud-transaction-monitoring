@@ -30,26 +30,31 @@ namespace Jube.Data.Query.GetProcessBacktestScopesQuery
             Guid roleRegistryGuid, CancellationToken token = default)
         {
             var rows = await (from w in dbContext.CaseWorkflow
-                              from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
-                              join s in dbContext.CaseWorkflowStatus on w.Id equals s.CaseWorkflowId
-                              where (w.Deleted == 0 || w.Deleted == null)
-                                    && (s.Deleted == 0 || s.Deleted == null)
-                                    && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
-                                    && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
-                                                                           && r.RoleRegistryGuid == roleRegistryGuid
-                                                                           && (r.Deleted == 0 || r.Deleted == null))
-                                    && dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == s.Guid
-                                                                                 && r.RoleRegistryGuid == roleRegistryGuid
-                                                                                 && (r.Deleted == 0 || r.Deleted == null))
-                              orderby w.Name, s.Name, s.Id
-                              select new { WorkflowGuid = w.Guid, WorkflowName = w.Name, StatusGuid = s.Guid, StatusName = s.Name })
+                    from m in dbContext.EntityAnalysisModel.Where(m => m.Id == w.EntityAnalysisModelId).DefaultIfEmpty()
+                    join s in dbContext.CaseWorkflowStatus on w.Id equals s.CaseWorkflowId
+                    where (w.Deleted == 0 || w.Deleted == null)
+                          && (s.Deleted == 0 || s.Deleted == null)
+                          && (w.TenantRegistryId ?? m.TenantRegistryId) == tenantRegistryId
+                          && dbContext.CaseWorkflowRole.Any(r => r.CaseWorkflowGuid == w.Guid
+                                                                 && r.RoleRegistryGuid == roleRegistryGuid
+                                                                 && (r.Deleted == 0 || r.Deleted == null))
+                          && dbContext.CaseWorkflowStatusRole.Any(r => r.CaseWorkflowStatusGuid == s.Guid
+                                                                       && r.RoleRegistryGuid == roleRegistryGuid
+                                                                       && (r.Deleted == 0 || r.Deleted == null))
+                    orderby w.Name, s.Name, s.Id
+                    select new
+                    {
+                        WorkflowGuid = w.Guid, WorkflowName = w.Name, StatusGuid = s.Guid, StatusName = s.Name
+                    })
                 .Take(MaximumRows)
                 .ToListAsync(token)
                 .ConfigureAwait(false);
 
-            return rows.Select(r => new ProcessBacktestScopeRow(r.WorkflowGuid, r.WorkflowName ?? string.Empty,
+            return
+            [
+                .. rows.Select(r => new ProcessBacktestScopeRow(r.WorkflowGuid, r.WorkflowName ?? string.Empty,
                     r.StatusGuid, r.StatusName ?? string.Empty))
-                .ToList();
+            ];
         }
     }
 }

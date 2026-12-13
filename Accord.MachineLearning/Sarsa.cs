@@ -102,8 +102,8 @@ namespace Accord.MachineLearning
         /// </remarks>
         public Sarsa(int states, int actions, IExplorationPolicy explorationPolicy, bool randomize)
         {
-            this.StatesCount = states;
-            this.ActionsCount = actions;
+            StatesCount = states;
+            ActionsCount = actions;
             this.explorationPolicy = explorationPolicy;
 
             // create Q-array
@@ -161,9 +161,9 @@ namespace Accord.MachineLearning
             get => learningRate;
             set
             {
-                if (value < 0 || value > 1)
+                if (value is < 0 or > 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Learning rate must be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Learning rate must be between 0 and 1.");
                 }
 
                 learningRate = value;
@@ -185,9 +185,9 @@ namespace Accord.MachineLearning
             get => discountFactor;
             set
             {
-                if (value < 0 || value > 1)
+                if (value is < 0 or > 1)
                 {
-                    throw new ArgumentOutOfRangeException("value", "Discount factor must be between 0 and 1.");
+                    throw new ArgumentOutOfRangeException(nameof(value), "Discount factor must be between 0 and 1.");
                 }
 
                 discountFactor = value;

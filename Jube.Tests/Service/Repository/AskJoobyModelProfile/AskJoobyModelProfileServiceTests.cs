@@ -11,14 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Cryptography;
-using Jube.Cryptography.Interfaces;
 using Jube.Data.Context;
 using Jube.Dto.Repository.AskJoobyModelProfile;
 using Jube.Service.Exceptions.Repository.AskJoobyModelProfile;
@@ -46,9 +43,8 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
             new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions()),
                 NullLoggerFactory.Instance);
 
-        private static readonly IModelProfileKeyStore keys = new ModelProfileKeyStore(() => "a-test-server-secret");
+        private static readonly ModelProfileKeyStore keys = new(() => "a-test-server-secret");
         private readonly string prefix = $"{DatabaseFixture.Prefix}Profile{Guid.NewGuid():N}"[..28];
-        private readonly List<Guid> guids = [];
 
         public Task InitializeAsync()
         {
@@ -73,7 +69,8 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
         {
             var dto = new AskJoobyModelProfileDto
             {
-                Name = prefix + suffix, Endpoint = "https://models.invalid/v1", Model = "a-model", ThinkingDialectId = 1,
+                Name = prefix + suffix, Endpoint = "https://models.invalid/v1", Model = "a-model",
+                ThinkingDialectId = 1,
                 ThinkingEffort = 1, MemoryTierId = 6, ThirdParty = true, Active = true
             };
 
@@ -86,11 +83,8 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
         {
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
-            var created = await service.CreateAsync(dto);
 
-            guids.Add(created.Guid);
-
-            return created;
+            return await service.CreateAsync(dto);
         }
 
         [Theory]
@@ -101,6 +95,7 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
         {
             await using var dbContext = fx.GetDbContext();
 
+            // ReSharper disable once AccessToDisposedClosure
             var act = () => ServiceAsync(dbContext, userName);
 
             await act.Should().ThrowAsync<NotAuthenticatedException>();
@@ -113,11 +108,13 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
             var service = await ServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
             await ((Func<Task>)(() => service.ListAsync())).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.GetByGuidAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
+            await ((Func<Task>)(() => service.GetByGuidAsync(Guid.NewGuid()))).Should()
+                .ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.CreateAsync(Profile()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.UpdateAsync(Profile()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.DeleteAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
-            await ((Func<Task>)(() => service.SetApiKeyAsync(Guid.NewGuid(), new AskJoobyModelProfileKeyDto { ApiKey = ApiKey })))
+            await ((Func<Task>)(() =>
+                    service.SetApiKeyAsync(Guid.NewGuid(), new AskJoobyModelProfileKeyDto { ApiKey = ApiKey })))
                 .Should().ThrowAsync<ForbiddenException>();
             AskJoobyModelProfileService.RequiresLandlord.Should().BeTrue();
             AskJoobyModelProfileService.RequiredPermissions.Should().BeEmpty();
@@ -308,7 +305,8 @@ namespace Jube.Test.Service.Repository.AskJoobyModelProfile
 
             await ((Func<Task>)(() => service.GetByGuidAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
             await ((Func<Task>)(() => service.DeleteAsync(Guid.NewGuid()))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => service.SetApiKeyAsync(Guid.NewGuid(), new AskJoobyModelProfileKeyDto { ApiKey = ApiKey })))
+            await ((Func<Task>)(() =>
+                    service.SetApiKeyAsync(Guid.NewGuid(), new AskJoobyModelProfileKeyDto { ApiKey = ApiKey })))
                 .Should().ThrowAsync<NotFoundException>();
         }
     }

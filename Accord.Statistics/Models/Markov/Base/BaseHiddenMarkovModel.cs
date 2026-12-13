@@ -52,8 +52,7 @@ namespace Accord.Statistics.Models.Markov
         /// </summary>
         protected BaseHiddenMarkovModel(ITopology topology)
         {
-            double[,] a;
-            States = topology.Create(true, out a, out logPi);
+            States = topology.Create(true, out var a, out logPi);
             LogTransitions = a.ToJagged();
         }
 

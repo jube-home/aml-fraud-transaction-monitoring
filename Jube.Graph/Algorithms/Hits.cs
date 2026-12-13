@@ -83,12 +83,7 @@ namespace Jube.Graph.Algorithms
 
         private static void NormaliseToUnitMaximum(double[] values)
         {
-            var maximum = 0d;
-
-            foreach (var v in values)
-            {
-                maximum = Math.Max(maximum, v);
-            }
+            var maximum = values.Aggregate(0d, Math.Max);
 
             if (maximum <= 0)
             {

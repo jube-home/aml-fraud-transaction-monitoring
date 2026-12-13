@@ -84,7 +84,9 @@ namespace Jube.Rag.Embedding
             this.options = options;
             this.logger = logger ?? NullLogger.Instance;
             this.timeProvider = timeProvider ?? TimeProvider.System;
-            pipeline = BuildPipeline(delay is null ? this.timeProvider : new RagEmbeddingDelayTimeProvider(this.timeProvider, delay));
+            pipeline = BuildPipeline(delay is null
+                ? this.timeProvider
+                : new RagEmbeddingDelayTimeProvider(this.timeProvider, delay));
         }
 
         private RagEmbeddingClient(RagEmbeddingOptions options, ILogger? logger)
@@ -147,7 +149,7 @@ namespace Jube.Rag.Embedding
             }
 
             var batches = RagEmbeddingBatchPlanner.Plan(
-                [..texts.Select(t => t.Length)], Math.Max(1, options.BatchSize), Math.Max(1, options.MaxBatchChars));
+                [.. texts.Select(t => t.Length)], Math.Max(1, options.BatchSize), Math.Max(1, options.MaxBatchChars));
 
             if (run.StopReason is null && batches.Count > 0)
             {
@@ -240,7 +242,8 @@ namespace Jube.Rag.Embedding
                 if (states[i] == RagEmbeddingItemState.Pending)
                 {
                     counts[reasons[i]] = counts.GetValueOrDefault(reasons[i]) + 1;
-                    items.Add(new RagEmbeddingItem(inputs[i].Key, states[i], null, (RagEmbeddingWarningCode)reasons[i]));
+                    items.Add(new RagEmbeddingItem(inputs[i].Key, states[i], null,
+                        (RagEmbeddingWarningCode)reasons[i]));
                 }
                 else
                 {
@@ -249,7 +252,8 @@ namespace Jube.Rag.Embedding
             }
 
             var warnings = counts
-                .Select(c => new RagEmbeddingWarning((RagEmbeddingWarningCode)c.Key, messages[(RagEmbeddingWarningCode)c.Key], c.Value))
+                .Select(c => new RagEmbeddingWarning((RagEmbeddingWarningCode)c.Key,
+                    messages[(RagEmbeddingWarningCode)c.Key], c.Value))
                 .ToList();
 
             foreach (var warning in warnings)
@@ -264,14 +268,16 @@ namespace Jube.Rag.Embedding
                 items,
                 warnings,
                 run.RequestCount,
-                stop == RagEmbeddingWarningCode.Cancelled || (cancellationToken.IsCancellationRequested && warnings.Count > 0),
+                stop == RagEmbeddingWarningCode.Cancelled ||
+                (cancellationToken.IsCancellationRequested && warnings.Count > 0),
                 run.RetryAfter);
         }
 
         private async Task ProcessAsync(
             RagEmbeddingRun run, List<int> units,
             IReadOnlyList<RagEmbeddingInput> inputs,
-            Func<IReadOnlyList<RagEmbeddingItem>, CancellationToken, Task>? onBatch, CancellationToken cancellationToken)
+            Func<IReadOnlyList<RagEmbeddingItem>, CancellationToken, Task>? onBatch,
+            CancellationToken cancellationToken)
         {
             var stopped = run.StopReason;
 
@@ -286,9 +292,10 @@ namespace Jube.Rag.Embedding
                 return;
             }
 
-            var attempt = await SendAsync([..units.Select(u => run.Texts[u])], run, cancellationToken)
+            var attempt = await SendAsync([.. units.Select(u => run.Texts[u])], run, cancellationToken)
                 .ConfigureAwait(false);
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (attempt.Kind)
             {
                 case RagEmbeddingAttemptKind.Ok:
@@ -302,7 +309,9 @@ namespace Jube.Rag.Embedding
                     var obtained = units
                         .Where(u => run.Vectors[u] is not null)
                         .SelectMany(u => run.InputIndexes[u]
-                            .Select(i => new RagEmbeddingItem(inputs[i].Key, RagEmbeddingItemState.Embedded, run.Vectors[u], null)))
+                            .Select(i =>
+                                new RagEmbeddingItem(inputs[i].Key, RagEmbeddingItemState.Embedded, run.Vectors[u],
+                                    null)))
                         .ToList();
 
                     if (obtained.Count > 0)
@@ -342,8 +351,8 @@ namespace Jube.Rag.Embedding
             }
 
             var half = units.Count / 2;
-            await ProcessAsync(run, [..units.Take(half)], inputs, onBatch, cancellationToken).ConfigureAwait(false);
-            await ProcessAsync(run, [..units.Skip(half)], inputs, onBatch, cancellationToken).ConfigureAwait(false);
+            await ProcessAsync(run, [.. units.Take(half)], inputs, onBatch, cancellationToken).ConfigureAwait(false);
+            await ProcessAsync(run, [.. units.Skip(half)], inputs, onBatch, cancellationToken).ConfigureAwait(false);
         }
 
         private static RagEmbeddingWarningCode SplittableReason(RagEmbeddingAttemptKind kind)
@@ -374,7 +383,7 @@ namespace Jube.Rag.Embedding
             }
         }
 
-        private static void Apply(RagEmbeddingRun run, IReadOnlyList<int> units, RagEmbeddingParseResult parsed)
+        private static void Apply(RagEmbeddingRun run, List<int> units, RagEmbeddingParseResult parsed)
         {
             var anyVector = false;
 
@@ -429,7 +438,8 @@ namespace Jube.Rag.Embedding
             }
         }
 
-        private async ValueTask<RagEmbeddingAttempt> AttemptOnceAsync(ResilienceContext context, RagEmbeddingRetryState state)
+        private async ValueTask<RagEmbeddingAttempt> AttemptOnceAsync(ResilienceContext context,
+            RagEmbeddingRetryState state)
         {
             if (context.CancellationToken.IsCancellationRequested)
             {
@@ -466,7 +476,8 @@ namespace Jube.Rag.Embedding
                     {
                         if (logger.IsEnabled(LogLevel.Debug))
                         {
-                            logger.LogDebug("Embedding request will be retried after {Reason}, waiting {Seconds} second(s).",
+                            logger.LogDebug(
+                                "Embedding request will be retried after {Reason}, waiting {Seconds} second(s).",
                                 args.Outcome.Result?.Kind, args.RetryDelay.TotalSeconds);
                         }
 
@@ -486,14 +497,17 @@ namespace Jube.Rag.Embedding
 
             Action count;
 
+            // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault, SwitchStatementHandlesSomeKnownEnumValuesWithDefault, SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
             switch (attempt.Kind)
             {
                 case RagEmbeddingAttemptKind.Unreachable when state.TransportRetries < options.MaxTransportRetries:
-                case RagEmbeddingAttemptKind.Timeout when state.TextCount == 1 && state.TransportRetries < options.MaxTransportRetries:
+                case RagEmbeddingAttemptKind.Timeout
+                    when state.TextCount == 1 && state.TransportRetries < options.MaxTransportRetries:
                     count = () => state.TransportRetries++;
                     break;
                 case RagEmbeddingAttemptKind.RateLimited when state.RateRetries < options.MaxRateLimitRetries
-                                                              && (attempt.RetryAfter ?? TimeSpan.Zero) <= options.MaxRetryAfter:
+                                                              && (attempt.RetryAfter ?? TimeSpan.Zero) <=
+                                                              options.MaxRetryAfter:
                     count = () => state.RateRetries++;
                     break;
                 case RagEmbeddingAttemptKind.ServerError when state.ServerRetries < state.ServerLimit:
@@ -522,11 +536,13 @@ namespace Jube.Rag.Embedding
                 using var request = new HttpRequestMessage(HttpMethod.Post, options.EmbeddingsUri);
                 request.Content = new ByteArrayContent(body);
 
-                request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+                request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json")
+                    { CharSet = "utf-8" };
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.ApiKey);
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-                using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
+                using var response = await http
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
                     .ConfigureAwait(false);
 
                 var status = (int)response.StatusCode;
@@ -545,8 +561,10 @@ namespace Jube.Rag.Embedding
                     return parsed.Kind switch
                     {
                         RagEmbeddingParseKind.Ok => new RagEmbeddingAttempt(RagEmbeddingAttemptKind.Ok, null, parsed),
-                        RagEmbeddingParseKind.CountMismatch => new RagEmbeddingAttempt(RagEmbeddingAttemptKind.CountMismatch),
-                        RagEmbeddingParseKind.IndexInvalid => new RagEmbeddingAttempt(RagEmbeddingAttemptKind.IndexInvalid),
+                        RagEmbeddingParseKind.CountMismatch => new RagEmbeddingAttempt(RagEmbeddingAttemptKind
+                            .CountMismatch),
+                        RagEmbeddingParseKind.IndexInvalid => new RagEmbeddingAttempt(RagEmbeddingAttemptKind
+                            .IndexInvalid),
                         _ => new RagEmbeddingAttempt(RagEmbeddingAttemptKind.Malformed)
                     };
                 }

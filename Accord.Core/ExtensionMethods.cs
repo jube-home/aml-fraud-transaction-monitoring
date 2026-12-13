@@ -138,9 +138,9 @@ namespace Accord
 #pragma warning restore CS0618 // Type or member is obsolete
             var buffer = new byte[size * array[0].Length];
 
-            for (var i = 0; i < array.Length; i++)
+            foreach (var item in array)
             {
-                Buffer.BlockCopy(array[i], 0, buffer, 0, buffer.Length);
+                Buffer.BlockCopy(item, 0, buffer, 0, buffer.Length);
                 stream.Write(buffer, 0, buffer.Length);
             }
 
@@ -182,10 +182,10 @@ namespace Accord
                 matrix[i] = new T[columns];
             }
 
-            for (var i = 0; i < matrix.Length; i++)
+            foreach (var row in matrix)
             {
                 stream.Read(buffer, 0, buffer.Length);
-                Buffer.BlockCopy(buffer, 0, matrix[i], 0, buffer.Length);
+                Buffer.BlockCopy(buffer, 0, row, 0, buffer.Length);
             }
 
             return matrix;
@@ -209,9 +209,9 @@ namespace Accord
             var size = Marshal.SizeOf(type);
 #pragma warning restore CS0618 // Type or member is obsolete
             var total = 1;
-            for (var i = 0; i < lengths.Length; i++)
+            foreach (var length in lengths)
             {
-                total *= lengths[i];
+                total *= length;
             }
 
             var buffer = new byte[size * total];
@@ -347,7 +347,7 @@ namespace Accord
             {
                 if (m.IsPublic && m.IsStatic)
                 {
-                    if ((m.Name == "op_Implicit" || m.Name == "op_Explicit") && m.ReturnType == type)
+                    if (m.Name is "op_Implicit" or "op_Explicit" && m.ReturnType == type)
                     {
                         var p = m.GetParameters();
                         if (p.Length == 1 && p[0].ParameterType.IsInstanceOfType(value))
@@ -458,15 +458,10 @@ namespace Accord
         public static object GetDefaultValue(this Type type)
         {
 #if NETSTANDARD2_0
-            if (type.GetTypeInfo().IsValueType)
+            return type.GetTypeInfo().IsValueType ? Activator.CreateInstance(type) : null;
 #else
-            if (type.IsValueType)
+            return type.IsValueType ? Activator.CreateInstance(type) : null;
 #endif
-            {
-                return Activator.CreateInstance(type);
-            }
-
-            return null;
         }
 #endif
 
@@ -596,12 +591,7 @@ namespace Accord
                 return elementType.MakeArrayType(rank);
             }
 
-            if (rank == 0)
-            {
-                return elementType;
-            }
-
-            return elementType.MakeArrayType(rank - 1, true).MakeArrayType();
+            return rank == 0 ? elementType : elementType.MakeArrayType(rank - 1, true).MakeArrayType();
         }
 #if !NETSTANDARD1_4
         /// <summary>
@@ -626,9 +616,9 @@ namespace Accord
         /// </example>
         public static void Add(this DataColumnCollection collection, params string[] columnNames)
         {
-            for (var i = 0; i < columnNames.Length; i++)
+            foreach (var columnName in columnNames)
             {
-                collection.Add(columnNames[i]);
+                collection.Add(columnName);
             }
         }
 

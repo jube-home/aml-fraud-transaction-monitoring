@@ -28,12 +28,12 @@ namespace Jube.Service.Query.EntityRiskRating
         public static async Task<int> RunOnceAsync(DbContext dbContext, DateTime now,
             CancellationToken token = default)
         {
-            var ratings = new EntityRiskRatingRepository(dbContext);
             var holders = new GetUserNamesByTenantRegistryIdAndPermissionSpecificationIdQuery(dbContext);
             var notifications = new UserNotificationRepository(dbContext);
             var notified = 0;
 
-            foreach (var due in await new GetEntityRiskRatingDueCountsQuery(dbContext).ExecuteAsync(now, token).ConfigureAwait(false))
+            foreach (var due in await new GetEntityRiskRatingDueCountsQuery(dbContext).ExecuteAsync(now, token)
+                         .ConfigureAwait(false))
             {
                 var arguments = JsonSerializer.Serialize(new { count = due.Due });
 

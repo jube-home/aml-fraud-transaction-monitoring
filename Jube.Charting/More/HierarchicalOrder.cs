@@ -28,14 +28,12 @@ namespace Jube.Charting.More
                 throw new ChartSpecificationException("The distance matrix must be square.");
             }
 
-            if (n > MaxItems)
+            switch (n)
             {
-                throw new ChartLimitException("clustered item count", n, MaxItems);
-            }
-
-            if (n <= 2)
-            {
-                return [.. Enumerable.Range(0, n)];
+                case > MaxItems:
+                    throw new ChartLimitException("clustered item count", n, MaxItems);
+                case <= 2:
+                    return [.. Enumerable.Range(0, n)];
             }
 
             var worst = 0.0;
@@ -44,16 +42,13 @@ namespace Jube.Charting.More
             {
                 for (var j = 0; j < n; j++)
                 {
-                    if (double.IsFinite(distance[i, j]))
+                    if (!double.IsFinite(distance[i, j]))
                     {
-                        worst = Math.Max(worst, distance[i, j]);
+                        continue;
                     }
-                }
-            }
 
-            double D(int i, int j)
-            {
-                return double.IsFinite(distance[i, j]) ? distance[i, j] : worst;
+                    worst = Math.Max(worst, distance[i, j]);
+                }
             }
 
             var leaves = Enumerable.Range(0, n).Select(i => new List<int> { i }).ToList();
@@ -82,12 +77,14 @@ namespace Jube.Charting.More
                     {
                         var d = cluster[active[x], active[y]];
 
-                        if (d < best)
+                        if (!(d < best))
                         {
-                            best = d;
-                            bestA = active[x];
-                            bestB = active[y];
+                            continue;
                         }
+
+                        best = d;
+                        bestA = active[x];
+                        bestB = active[y];
                     }
                 }
 
@@ -103,11 +100,13 @@ namespace Jube.Charting.More
                 {
                     var d = (D(option.Item1[^1], option.Item2[0]) + D(option.Item2[0], option.Item1[^1])) / 2;
 
-                    if (d < chosenDistance - 1e-12)
+                    if (!(d < chosenDistance - 1e-12))
                     {
-                        chosenDistance = d;
-                        chosen = option;
+                        continue;
                     }
+
+                    chosenDistance = d;
+                    chosen = option;
                 }
 
                 var merged = chosen.Item1.Concat(chosen.Item2).ToList();
@@ -132,6 +131,11 @@ namespace Jube.Charting.More
             }
 
             return [.. leaves[active[0]]];
+
+            double D(int i, int j)
+            {
+                return double.IsFinite(distance[i, j]) ? distance[i, j] : worst;
+            }
         }
 
         public static int[] OrderRows(IReadOnlyList<IReadOnlyList<double>> rows)
@@ -154,11 +158,13 @@ namespace Jube.Charting.More
 
                     for (var k = 0; k < Math.Min(rows[i].Count, rows[j].Count); k++)
                     {
-                        if (double.IsFinite(rows[i][k]) && double.IsFinite(rows[j][k]))
+                        if (!double.IsFinite(rows[i][k]) || !double.IsFinite(rows[j][k]))
                         {
-                            sum += (rows[i][k] - rows[j][k]) * (rows[i][k] - rows[j][k]);
-                            count++;
+                            continue;
                         }
+
+                        sum += (rows[i][k] - rows[j][k]) * (rows[i][k] - rows[j][k]);
+                        count++;
                     }
 
                     d[i, j] = d[j, i] = count == 0 ? double.NaN : Math.Sqrt(sum / count);

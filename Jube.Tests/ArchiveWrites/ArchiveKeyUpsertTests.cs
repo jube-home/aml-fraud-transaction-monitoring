@@ -73,7 +73,8 @@ namespace Jube.Test.ArchiveWrites
         {
             await using var dbContext = fx.GetDbContext();
 
-            return await dbContext.ArchiveKey.Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 0)
+            return await dbContext.ArchiveKey
+                .Where(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 0)
                 .OrderBy(k => k.Key).ThenBy(k => k.ProcessingTypeId).ToListAsync();
         }
 
@@ -101,7 +102,10 @@ namespace Jube.Test.ArchiveWrites
             await using var dbContext = fx.GetDbContext();
 
             await new ArchiveKeyRepository(dbContext).ReplaceAsync(guid,
-                [Key("Volume", number: 2.5), Key("Volume", number: 3.5), Key("Fresh", number: 9), Key("Fresh", number: 8)],
+                [
+                    Key("Volume", number: 2.5), Key("Volume", number: 3.5), Key("Fresh", number: 9),
+                    Key("Fresh", number: 8)
+                ],
                 77);
 
             var live = await LiveAsync(guid);
@@ -126,7 +130,8 @@ namespace Jube.Test.ArchiveWrites
             live.Select(k => (k.Key, k.KeyValueFloat)).Should().Equal(("Other", 2d), ("Volume", 4.5));
             live.Single(k => k.Key == "Volume").Version.Should().Be(2);
 
-            (await dbContext.ArchiveKey.CountAsync(k => k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 1))
+            (await dbContext.ArchiveKey.CountAsync(k =>
+                    k.EntityAnalysisModelInstanceEntryGuid == guid && k.Deleted == 1))
                 .Should().Be(0);
         }
 
@@ -138,14 +143,6 @@ namespace Jube.Test.ArchiveWrites
             var repository = new ArchiveKeyRepository(dbContext);
 
             var stored = (await LiveAsync(guid)).Single();
-
-            ArchiveKey For(double value)
-            {
-                var key = Key("Volume", number: value);
-                key.EntityAnalysisModelInstanceEntryGuid = guid;
-
-                return key;
-            }
 
             var unchanged = For(1.5);
             var first = For(5.5);
@@ -160,6 +157,16 @@ namespace Jube.Test.ArchiveWrites
             live.Id.Should().Be(stored.Id);
             live.KeyValueFloat.Should().Be(6.5);
             live.Version.Should().Be(2);
+
+            return;
+
+            ArchiveKey For(double value)
+            {
+                var key = Key("Volume", number: value);
+                key.EntityAnalysisModelInstanceEntryGuid = guid;
+
+                return key;
+            }
         }
 
         [Fact]
@@ -171,6 +178,7 @@ namespace Jube.Test.ArchiveWrites
             var second = Key("Volume", number: 2.5, type: 6);
             second.EntityAnalysisModelInstanceEntryGuid = guid;
 
+            // ReSharper disable once AccessToDisposedClosure
             var refused = async () => await dbContext.InsertAsync(second);
 
             (await refused.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be("23505");
@@ -227,7 +235,8 @@ namespace Jube.Test.ArchiveWrites
             parameters.Add(new DataParameter("guid", guid, DataType.Guid));
 
             return dbContext.ExecuteAsync<int>(
-                "select count(*)::integer from \"ArchiveKey\" k where k.\"EntityAnalysisModelInstanceEntryGuid\" = @guid and " + where,
+                "select count(*)::integer from \"ArchiveKey\" k where k.\"EntityAnalysisModelInstanceEntryGuid\" = @guid and " +
+                where,
                 CancellationToken.None, [.. parameters]);
         }
     }

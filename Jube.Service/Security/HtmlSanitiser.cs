@@ -78,49 +78,45 @@ namespace Jube.Service.Security
             {
                 var current = html[index];
 
-                if (current == '<')
+                switch (current)
                 {
-                    if (nextClose < index)
-                    {
-                        nextClose = html.IndexOf('>', index);
-
-                        if (nextClose < 0)
+                    case '<':
+                        if (nextClose < index)
                         {
-                            nextClose = int.MaxValue;
+                            nextClose = html.IndexOf('>', index);
+
+                            if (nextClose < 0)
+                            {
+                                nextClose = int.MaxValue;
+                            }
                         }
-                    }
 
-                    var end = nextClose == int.MaxValue ? -1 : nextClose;
-                    var match = end < 0 ? Match.Empty : MatchTag(html, index, end - index + 1, ref longTagBudget);
+                        var end = nextClose == int.MaxValue ? -1 : nextClose;
+                        var match = end < 0 ? Match.Empty : MatchTag(html, index, end - index + 1, ref longTagBudget);
 
-                    if (match.Success && allowedTags.Contains(match.Groups[2].Value))
-                    {
-                        AppendTag(builder, match);
-                        index = end + 1;
-                        continue;
-                    }
+                        switch (match.Success)
+                        {
+                            case true when allowedTags.Contains(match.Groups[2].Value):
+                                AppendTag(builder, match);
+                                index = end + 1;
+                                continue;
+                            case true:
+                                index = end + 1;
+                                continue;
+                        }
 
-                    if (match.Success)
-                    {
-                        index = end + 1;
-                        continue;
-                    }
+                        builder.Append("&lt;");
+                        break;
+                    case '>':
+                        builder.Append("&gt;");
+                        break;
+                    default:
+                        if (current != '\0' && (!char.IsControl(current) || current is '\t' or '\r' or '\n'))
+                        {
+                            builder.Append(current);
+                        }
 
-                    builder.Append("&lt;");
-                    index++;
-                    continue;
-                }
-
-                if (current == '>')
-                {
-                    builder.Append("&gt;");
-                }
-                else if (current == '\0' || (char.IsControl(current) && current is not ('\t' or '\r' or '\n')))
-                {
-                }
-                else
-                {
-                    builder.Append(current);
+                        break;
                 }
 
                 index++;

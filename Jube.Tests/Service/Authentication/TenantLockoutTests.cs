@@ -74,6 +74,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
         await DisableTenantAsync(state);
         await using var db = Fx.GetDbContext();
 
+        // ReSharper disable once AccessToDisposedClosure
         var act = () => new AuthEngine(db, false, null, Hash, Clock)
             .AuthenticateByNegotiateAsync(user.Name, "10.0.0.1", Marker, false);
 
@@ -236,6 +237,7 @@ public sealed class TenantLockoutTests(DatabaseFixture fx) : AuthenticationTestB
         await using (var db = Fx.GetDbContext())
         {
             await db.RoleRegistryPermission.Where(w => w.CreatedUser == DatabaseFixture.Prefix
+                                                       // ReSharper disable once AccessToDisposedClosure
                                                        && db.RoleRegistry.Any(r =>
                                                            r.Id == w.RoleRegistryId && r.Name.StartsWith(Prefix)))
                 .DeleteAsync();

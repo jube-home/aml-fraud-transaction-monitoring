@@ -42,7 +42,7 @@ namespace Jube.Service.Query.CaseNoteByCaseKeyValue
         };
 
         public static List<CaseNoteByCaseKeyValueDto> ToDto(IEnumerable<DataDto> source) =>
-            source.Select(ToDto).ToList();
+            [.. source.Select(ToDto)];
 
         private static DateTimeOffset? ToOffset(DateTime? value) =>
             value.HasValue

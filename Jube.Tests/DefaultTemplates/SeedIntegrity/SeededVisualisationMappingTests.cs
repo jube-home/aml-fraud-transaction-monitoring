@@ -59,19 +59,18 @@ public sealed class SeededVisualisationMappingTests
     [Fact]
     public void EveryChartedTileMapsEveryRoleItsKindRequires()
     {
-        var offenders = new List<string>();
-
-        foreach (var d in library.Datasources.Where(d => d.DisplayKindId.HasValue &&
-                                                         d.DisplayKindId != (int)DatasourceDisplayKind.Template))
-        {
-            var kind = DatasourceChartKinds.Get((DatasourceDisplayKind)d.DisplayKindId!.Value);
-            var mapped = d.Series.Where(s => s.RoleId.HasValue).Select(s => s.RoleId!.Value).ToHashSet();
-
-            foreach (var spec in kind.Roles.Where(r => r is { Optional: false, AutoAssign: false } && !mapped.Contains((int)r.Role)))
+        var offenders = library.Datasources.Where(d => d.DisplayKindId.HasValue &&
+                                                       d.DisplayKindId != (int)DatasourceDisplayKind.Template)
+            .SelectMany(d =>
             {
-                offenders.Add(d.Display + " (" + kind.Name + ") lacks " + spec.Role);
-            }
-        }
+                var kind = DatasourceChartKinds.Get((DatasourceDisplayKind)d.DisplayKindId!.Value);
+                var mapped = d.Series.Where(s => s.RoleId.HasValue).Select(s => s.RoleId!.Value).ToHashSet();
+
+                return kind.Roles
+                    .Where(r => r is { Optional: false, AutoAssign: false } && !mapped.Contains((int)r.Role))
+                    .Select(spec => d.Display + " (" + kind.Name + ") lacks " + spec.Role);
+            })
+            .ToList();
 
         offenders.Should().BeEmpty();
     }
@@ -79,7 +78,8 @@ public sealed class SeededVisualisationMappingTests
     [Fact]
     public void NoColumnOfATileHoldsMoreThanOneName()
     {
-        library.Datasources.Where(d => d.Series.GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
+        library.Datasources.Where(d =>
+                d.Series.GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
             .Select(d => d.Display).Should().BeEmpty();
     }
 

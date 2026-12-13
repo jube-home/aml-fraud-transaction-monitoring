@@ -16,6 +16,7 @@ using Jube.Service.Agent.AdvancedAnalyticsTools;
 
 namespace Jube.Test.AdvancedAnalytics.Conventions
 {
+// ReSharper disable MemberCanBeMadeStatic.Global, MemberCanBeMadeStatic.Local
     [AdvancedAnalyticsToolGroup("FixtureBad")]
     public class FixtureBadToolGroup
     {
@@ -53,3 +54,4 @@ namespace Jube.Test.AdvancedAnalytics.Conventions
         }
     }
 }
+// ReSharper restore MemberCanBeMadeStatic.Local, MemberCanBeMadeStatic.Global

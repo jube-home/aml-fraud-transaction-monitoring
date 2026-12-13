@@ -157,7 +157,7 @@ namespace Jube.Test.AskJooby.Drift
             repeat.Raised.Should().BeFalse();
             wider.Raised.Should().BeTrue();
             new[] { first, repeat, wider }.Should().OnlyContain(v => v.Action != DriftAction.Steer
-                                                                    && v.Action != DriftAction.Stop);
+                                                                     && v.Action != DriftAction.Stop);
         }
 
         [Fact]
@@ -244,14 +244,14 @@ namespace Jube.Test.AskJooby.Drift
             detector.Evaluate(Planned(10, "0,0") with { OffPlanSpawns = 2, NoEvidenceStreak = 6, ToolOutcomes = 6 })
                 .Action.Should().Be(DriftAction.Steer);
 
-            var replanned = detector.Evaluate(Planned(11, "0,0,0") with
+            var replanned = detector.Evaluate(Planned(11) with
             {
                 OffPlanSpawns = 2, Replans = 1, PlanReasoned = true
             });
 
             replanned.Recovered.Should().BeTrue();
 
-            detector.Evaluate(Planned(24, "0,0,0") with { OffPlanSpawns = 5, Replans = 1, PlanReasoned = true })
+            detector.Evaluate(Planned(24) with { OffPlanSpawns = 5, Replans = 1, PlanReasoned = true })
                 .Action.Should().Be(DriftAction.Steer);
 
             detector.SteersSent.Should().Be(2);
@@ -265,11 +265,11 @@ namespace Jube.Test.AskJooby.Drift
             detector.Evaluate(Planned(10, "0,0") with { OffPlanSpawns = 2, NoEvidenceStreak = 6, ToolOutcomes = 6 })
                 .Action.Should().Be(DriftAction.Steer);
 
-            var replanned = detector.Evaluate(Planned(11, "0,0,0") with { OffPlanSpawns = 2, Replans = 1 });
+            var replanned = detector.Evaluate(Planned(11) with { OffPlanSpawns = 2, Replans = 1 });
 
             replanned.Recovered.Should().BeTrue("the plan moved, which is progress on its own");
 
-            detector.Evaluate(Planned(30, "0,0,0") with { OffPlanSpawns = 2, Replans = 1 }).Action.Should()
+            detector.Evaluate(Planned(30) with { OffPlanSpawns = 2, Replans = 1 }).Action.Should()
                 .NotBe(DriftAction.Steer);
         }
 
@@ -291,15 +291,15 @@ namespace Jube.Test.AskJooby.Drift
 
             detector.Evaluate(Planned(10, "0,0") with { OffPlanSpawns = 2 });
 
-            detector.Evaluate(Planned(11, "0,0,0") with { OffPlanSpawns = 2, Replans = 1, PlanReasoned = true });
+            detector.Evaluate(Planned(11) with { OffPlanSpawns = 2, Replans = 1, PlanReasoned = true });
 
-            detector.Evaluate(Planned(12, "0,0,0") with { OffPlanSpawns = 2, Replans = 1, PlanReasoned = true })
+            detector.Evaluate(Planned(12) with { OffPlanSpawns = 2, Replans = 1, PlanReasoned = true })
                 .Signals.Should().NotContain(DriftSignal.OffPlanSpawns);
 
-            detector.Evaluate(Planned(13, "0,0,0") with
-                {
-                    OffPlanSpawns = 3, Replans = 1, PlanReasoned = true, NoEvidenceStreak = 6, ToolOutcomes = 6
-                }).Signals.Should().Contain(DriftSignal.OffPlanSpawns);
+            detector.Evaluate(Planned(13) with
+            {
+                OffPlanSpawns = 3, Replans = 1, PlanReasoned = true, NoEvidenceStreak = 6, ToolOutcomes = 6
+            }).Signals.Should().Contain(DriftSignal.OffPlanSpawns);
         }
     }
 }

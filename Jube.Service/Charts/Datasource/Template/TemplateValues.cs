@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections;
 using System.Globalization;
 
@@ -41,7 +40,7 @@ namespace Jube.Service.Charts.Datasource.Template
 
         public static decimal? AsFormattable(object? value)
         {
-            return AsNumber(value) ?? (value is string text && text.Length <= 64 &&
+            return AsNumber(value) ?? (value is string { Length: <= 64 } text &&
                                        decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture,
                                            out var parsed)
                 ? parsed
@@ -67,7 +66,7 @@ namespace Jube.Service.Charts.Datasource.Template
                 bool b => b,
                 string s => s.Length > 0,
                 IList list => list.Count > 0,
-                _ => AsNumber(value) is not { } n || n != 0
+                _ => AsNumber(value) is not 0m
             };
         }
 

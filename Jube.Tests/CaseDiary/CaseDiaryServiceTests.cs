@@ -54,7 +54,8 @@ namespace Jube.Test.CaseDiary
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
 
@@ -208,10 +209,6 @@ namespace Jube.Test.CaseDiary
             var service = await BuildAsync(dbContext, Me);
             var due = DateTimeOffset.UtcNow.AddDays(1);
 
-            async Task<string> CodesAsync(CaseDiarySetDto model) => string.Join(",",
-                (await Assert.ThrowsAsync<DtoValidationException>(() => service.SetAsync(model))).Result.Errors
-                .Select(e => e.ErrorCode));
-
             (await CodesAsync(new CaseDiarySetDto { CaseId = 0, DiaryTypeId = 1, DueDate = due }))
                 .Should().Contain("CaseIdInvalid");
             (await CodesAsync(new CaseDiarySetDto { CaseId = caseId, DiaryTypeId = 0, DueDate = due }))
@@ -231,10 +228,17 @@ namespace Jube.Test.CaseDiary
             await Assert.ThrowsAsync<ForbiddenException>(() => nobody.SetAsync(Set(caseId, CaseDiaryType.Review, due)));
             await Assert.ThrowsAsync<ForbiddenException>(() =>
                 nobody.ClearAsync(new CaseDiaryClearDto { CaseId = caseId }));
+
+            return;
+
+            async Task<string> CodesAsync(CaseDiarySetDto model) => string.Join(",",
+                (await Assert.ThrowsAsync<DtoValidationException>(() => service.SetAsync(model))).Result.Errors
+                .Select(e => e.ErrorCode));
         }
 
         [Fact]
-        public async Task ARegulatoryDeadlineAndAPaymentHoldRankTheCaseInTheirLanesAtTheNextSweepWithTheRightTriggerAsync()
+        public async Task
+            ARegulatoryDeadlineAndAPaymentHoldRankTheCaseInTheirLanesAtTheNextSweepWithTheRightTriggerAsync()
         {
             await using var dbContext = fx.GetDbContext();
             var (workflow, caseId) = await OpenCaseAsync(dbContext);
@@ -278,7 +282,8 @@ namespace Jube.Test.CaseDiary
             var past = DateTime.UtcNow.AddHours(-1);
             var open = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, 0, "K1", null, 1, past);
             var suspendOpen = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, 1, "K2", null, 1, past);
-            var suspendClosed = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, 2, "K3", null, 1, past);
+            var suspendClosed =
+                await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, 2, "K3", null, 1, past);
             var future = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, 1, "K4", null, 1,
                 DateTime.UtcNow.AddHours(5));
 

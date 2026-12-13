@@ -62,7 +62,8 @@ namespace Jube.Service.Repository.CaseWorkflowXPath
         internal static CaseWorkflowXPathPreviewMemberDto Sample(ExtractionExpression expression, bool masked,
             IReadOnlyList<JObject> documents)
         {
-            var values = documents.Select(expression.Value).Select(ExtractionValues.Render).OfType<string>().ToList();
+            var values = documents.Select(expression.Value).Select(ExtractionValues.Render)
+                .Where(rendered => rendered is not null).ToList();
 
             return new CaseWorkflowXPathPreviewMemberDto
             {

@@ -27,7 +27,7 @@ namespace Accord.MachineLearning.LatentTrees
 {
     internal sealed class LatentGroup
     {
-        public LatentGroup[] Children = new LatentGroup[0];
+        public LatentGroup[] Children = [];
         public int Feature = -1;
         public int[] Features;
         public int Height;
@@ -62,9 +62,9 @@ namespace Accord.MachineLearning.LatentTrees
             this.options = options;
             this.token = token;
             double total = 0;
-            for (var i = 0; i < weights.Length; i++)
+            foreach (var weight in weights)
             {
-                total += weights[i];
+                total += weight;
             }
 
             totalWeight = total;
@@ -82,7 +82,7 @@ namespace Accord.MachineLearning.LatentTrees
                     Feature = f,
                     States = featureStates[f],
                     Height = 0,
-                    Features = new[] { f }
+                    Features = [f]
                 };
                 leaf.Score = ScoreOf(leaf);
                 groups.Add(leaf);
@@ -121,8 +121,7 @@ namespace Accord.MachineLearning.LatentTrees
                     var lo = System.Math.Min(a, b);
                     var hi = System.Math.Max(a, b);
                     var key = (long)lo * groups.Count + hi;
-                    double current;
-                    if (!linkage.TryGetValue(key, out current) || e.Item3 > current)
+                    if (!linkage.TryGetValue(key, out var current) || e.Item3 > current)
                     {
                         linkage[key] = e.Item3;
                     }
@@ -181,7 +180,7 @@ namespace Accord.MachineLearning.LatentTrees
 
             if (1 + System.Math.Max(a.Height, b.Height) <= depth)
             {
-                results.Add(Cached(cache, a, b, 0, () => BestLatent(new[] { a, b })));
+                results.Add(Cached(cache, a, b, 0, () => BestLatent([a, b])));
             }
 
             if (a.Feature < 0 && System.Math.Max(a.Height, b.Height + 1) <= depth)
@@ -202,8 +201,7 @@ namespace Accord.MachineLearning.LatentTrees
             Func<LatentGroup> build)
         {
             var key = (a.Id * 1000003L + b.Id) * 4 + kind;
-            LatentGroup value;
-            if (!cache.TryGetValue(key, out value))
+            if (!cache.TryGetValue(key, out var value))
             {
                 value = build();
                 cache[key] = value;
@@ -245,7 +243,7 @@ namespace Accord.MachineLearning.LatentTrees
                     States = k,
                     Height = height,
                     Children = children,
-                    Features = features.ToArray()
+                    Features = [.. features]
                 };
                 candidate.Score = ScoreOf(candidate);
                 if (best != null && candidate.Score <= best.Score)
@@ -266,10 +264,10 @@ namespace Accord.MachineLearning.LatentTrees
             var cols = new List<int[]> { null };
             Flatten(group, 0, parents, states, cols);
 
-            var shape = new LatentTreeShape(parents.ToArray(), states.ToArray());
+            var shape = new LatentTreeShape([.. parents], [.. states]);
             var leafOnly = group.Feature >= 0;
             var seed = unchecked(options.Seed * 31 + fitCounter++ * 17);
-            var fit = LatentTreeFitter.Fit(shape, cols.ToArray(), classes, weights, classPrior, options.Smoothing,
+            var fit = LatentTreeFitter.Fit(shape, [.. cols], classes, weights, classPrior, options.Smoothing,
                 leafOnly ? 1 : options.LocalMaxIterations, options.LocalTolerance, seed,
                 System.Math.Max(1, options.LocalRestarts), token);
 

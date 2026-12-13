@@ -52,8 +52,11 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             return new DescriptiveTableSummaryResult
             {
-                Columns = Enumerable.Range(0, columns)
-                    .Select(c => SummariseColumn(names[c], DescriptiveInput.Column(rows, c))).ToArray(),
+                Columns =
+                [
+                    .. Enumerable.Range(0, columns)
+                        .Select(c => SummariseColumn(names[c], DescriptiveInput.Column(rows, c)))
+                ],
                 RowCount = rows.Length,
                 ColumnCount = columns
             };
@@ -71,7 +74,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply an array of numbers.", nameof(values));
             }
 
             var v = DescriptiveInput.NonMissing(values);
@@ -79,7 +82,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (v.Length == 0)
             {
                 throw new ArgumentException("values has no usable values. Supply at least one non-missing number.",
-                    "values");
+                    nameof(values));
             }
 
             var summary = SummariseColumn(name, values);
@@ -107,7 +110,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             return new DescriptiveColumnDescription
             {
                 Summary = summary,
-                PercentileLevels = levels.Select(l => l * 100).ToArray(),
+                PercentileLevels = [.. levels.Select(l => l * 100)],
                 Percentiles = percentiles,
                 HarmonicMean = reciprocals != null ? 1.0 / reciprocals.Mean() : double.NaN,
                 TrimmedMean = v.TruncatedMean(0.1),
@@ -121,11 +124,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 LowerInnerFence = fenceLow,
                 UpperInnerFence = fenceHigh,
                 Gini = nonNegative ? Gini(v) : double.NaN,
-                TopValues = counts.Select(g => new DescriptiveFrequencyRow
-                {
-                    Value = g.Value.ToString("R", CultureInfo.InvariantCulture), Count = g.Count,
-                    Proportion = (double)g.Count / v.Length, Percent = 100.0 * g.Count / v.Length
-                }).ToArray(),
+                TopValues =
+                [
+                    .. counts.Select(g => new DescriptiveFrequencyRow
+                    {
+                        Value = g.Value.ToString("R", CultureInfo.InvariantCulture), Count = g.Count,
+                        Proportion = (double)g.Count / v.Length, Percent = 100.0 * g.Count / v.Length
+                    })
+                ],
                 ShapeReading = ReadShape(summary, values.Length)
             };
         }
@@ -159,13 +165,17 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 Summary = summary,
                 Missing = TableMissingnessProfile(rows, names),
-                StrongestCorrelations = pairs.OrderByDescending(p => Math.Abs(p.Correlation)).Take(10).ToArray(),
-                ConstantColumns = summary.Columns.Where(c => c.Count > 0 && c.Minimum == c.Maximum).Select(c => c.Name)
-                    .ToArray(),
-                SkewedColumns = summary.Columns.Where(c => Math.Abs(c.Skewness) > 1).Select(c => c.Name).ToArray(),
-                ColumnsWithOutliers = summary.Columns.Where(c => c.Count > 0 && CountOutsideFences(rows, names, c) > 0)
-                    .Select(c => c.Name).ToArray(),
-                ColumnsWithMissingValues = summary.Columns.Where(c => c.Missing > 0).Select(c => c.Name).ToArray()
+                StrongestCorrelations = [.. pairs.OrderByDescending(p => Math.Abs(p.Correlation)).Take(10)],
+                ConstantColumns =
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
+                    [.. summary.Columns.Where(c => c.Count > 0 && c.Minimum == c.Maximum).Select(c => c.Name)],
+                SkewedColumns = [.. summary.Columns.Where(c => Math.Abs(c.Skewness) > 1).Select(c => c.Name)],
+                ColumnsWithOutliers =
+                [
+                    .. summary.Columns.Where(c => c.Count > 0 && CountOutsideFences(rows, names, c) > 0)
+                        .Select(c => c.Name)
+                ],
+                ColumnsWithMissingValues = [.. summary.Columns.Where(c => c.Missing > 0).Select(c => c.Name)]
             };
         }
 
@@ -210,16 +220,19 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             return new DescriptiveMissingProfileResult
             {
-                Columns = Enumerable.Range(0, columns).Select(c => new DescriptiveColumnMissingness
-                {
-                    Name = names[c], Present = rows.Length - perColumn[c], Missing = perColumn[c],
-                    MissingFraction = (double)perColumn[c] / rows.Length, Infinite = infinite[c]
-                }).ToArray(),
+                Columns =
+                [
+                    .. Enumerable.Range(0, columns).Select(c => new DescriptiveColumnMissingness
+                    {
+                        Name = names[c], Present = rows.Length - perColumn[c], Missing = perColumn[c],
+                        MissingFraction = (double)perColumn[c] / rows.Length, Infinite = infinite[c]
+                    })
+                ],
                 RowCount = rows.Length,
                 CompleteRows = distribution[0],
                 RowsWithAnyMissing = rows.Length - distribution[0],
                 MissingCountPerRowDistribution = distribution,
-                FirstIncompleteRowIndices = incomplete.ToArray()
+                FirstIncompleteRowIndices = [.. incomplete]
             };
         }
 
@@ -257,12 +270,14 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             for (var i = 0; i < columns; i++)
             {
                 var column = DescriptiveInput.Column(complete, i);
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
                 var constant = column.Min() == column.Max();
 
                 for (var j = 0; j < columns; j++)
                 {
                     var other = DescriptiveInput.Column(complete, j);
 
+                    // ReSharper disable once CompareOfFloatsByEqualityOperator
                     if (constant || other.Min() == other.Max())
                     {
                         result[i][j] = double.NaN;
@@ -295,12 +310,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 minimumAbsoluteCorrelation > 1)
             {
                 throw new ArgumentException("minimumAbsoluteCorrelation must be between 0 and 1.",
-                    "minimumAbsoluteCorrelation");
+                    nameof(minimumAbsoluteCorrelation));
             }
 
             if (maxPairs < 1)
             {
-                throw new ArgumentException("maxPairs must be at least 1.", "maxPairs");
+                throw new ArgumentException("maxPairs must be at least 1.", nameof(maxPairs));
             }
 
             var names = DescriptiveInput.ValidateTable(rows, columnNames, out var columns);
@@ -321,7 +336,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             return new DescriptiveCorrelationPairsResult
             {
-                Pairs = pairs.OrderByDescending(p => Math.Abs(p.Correlation)).Take(maxPairs).ToArray(),
+                Pairs = [.. pairs.OrderByDescending(p => Math.Abs(p.Correlation)).Take(maxPairs)],
                 RowsUsed = rows.Length,
                 RowsDropped = 0
             };
@@ -342,7 +357,8 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (probabilities == null || probabilities.Length == 0)
             {
                 throw new ArgumentException(
-                    "probabilities is empty. Supply values between 0 and 1 such as 0.25, 0.5, 0.75.", "probabilities");
+                    "probabilities is empty. Supply values between 0 and 1 such as 0.25, 0.5, 0.75.",
+                    nameof(probabilities));
             }
 
             foreach (var p in probabilities)
@@ -360,7 +376,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 counts[c] = present.Length;
 
                 values[c] = present.Length == 0
-                    ? Enumerable.Repeat(double.NaN, probabilities.Length).ToArray()
+                    ? [.. Enumerable.Repeat(double.NaN, probabilities.Length)]
                     : present.Quantiles(probabilities, false, DescriptiveInput.Map(interpolation));
             }
 
@@ -383,16 +399,16 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 var present = DescriptiveInput.NonMissing(rows[i]);
 
                 output[i] = present.Length == 0
-                    ? new[] { 0, 0, double.NaN, double.NaN, double.NaN, double.NaN }
-                    : new[]
-                    {
+                    ? [0, 0, double.NaN, double.NaN, double.NaN, double.NaN]
+                    :
+                    [
                         present.Length, present.Sum(), present.Mean(), present.Min(), present.Max(),
                         present.Length >= 2 ? present.StandardDeviation() : double.NaN
-                    };
+                    ];
             }
 
             return new DescriptiveTableResult
-                { Names = new[] { "Count", "Sum", "Mean", "Minimum", "Maximum", "StandardDeviation" }, Rows = output };
+                { Names = ["Count", "Sum", "Mean", "Minimum", "Maximum", "StandardDeviation"], Rows = output };
         }
 
         [AdvancedAnalyticsTool("SummariseByGroup")]
@@ -410,7 +426,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 throw new ArgumentException(
                     "values and groups must both be supplied and have the same length, one group label per value.",
-                    "groups");
+                    nameof(groups));
             }
 
             var missing = values.Count(double.IsNaN);
@@ -418,10 +434,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (missing > 0 && !ignoreMissing)
             {
                 throw new ArgumentException(
-                    "values contains missing (NaN) entries. Set ignoreMissing to true to exclude them.", "values");
+                    "values contains missing (NaN) entries. Set ignoreMissing to true to exclude them.",
+                    nameof(values));
             }
 
-            var rows = new List<DescriptiveGroupedSummaryRow>();
 
             var pairs = values.Select((x, i) => (Value: x, Group: groups[i] ?? "(missing)"))
                 .Where(p => !double.IsNaN(p.Value)).ToArray();
@@ -429,32 +445,35 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (pairs.Length == 0)
             {
                 throw new ArgumentException("values has no usable values. Supply at least one non-missing number.",
-                    "values");
+                    nameof(values));
             }
 
-            foreach (var g in pairs.GroupBy(p => p.Group, StringComparer.Ordinal)
-                         .OrderBy(g => g.Key, StringComparer.Ordinal))
-            {
-                var x = g.Select(p => p.Value).ToArray();
-
-                rows.Add(new DescriptiveGroupedSummaryRow
+            var rows = pairs.GroupBy(p => p.Group, StringComparer.Ordinal)
+                .OrderBy(g => g.Key, StringComparer.Ordinal)
+                .Select(g =>
                 {
-                    Group = g.Key, Count = x.Length, Mean = x.Mean(), Median = x.Median(),
-                    StandardDeviation = x.Length >= 2 ? x.StandardDeviation() : double.NaN,
-                    Minimum = x.Min(), Maximum = x.Max(), Sum = x.Sum()
-                });
-            }
+                    var x = g.Select(p => p.Value).ToArray();
+
+                    return new DescriptiveGroupedSummaryRow
+                    {
+                        Group = g.Key, Count = x.Length, Mean = x.Mean(), Median = x.Median(),
+                        StandardDeviation = x.Length >= 2 ? x.StandardDeviation() : double.NaN,
+                        Minimum = x.Min(), Maximum = x.Max(), Sum = x.Sum()
+                    };
+                })
+                .ToList();
 
             var eligible = rows.All(r => r.Count >= 2) && rows.Count >= 2;
 
             return new DescriptiveGroupedSummaryResult
             {
-                Groups = rows.ToArray(),
+                Groups = [.. rows],
                 PooledStandardDeviation = eligible
                     ? Measures.PooledStandardDeviation(true,
-                        pairs.GroupBy(p => p.Group, StringComparer.Ordinal)
+                    [
+                        .. pairs.GroupBy(p => p.Group, StringComparer.Ordinal)
                             .Select(g => g.Select(p => p.Value).ToArray())
-                            .ToArray())
+                    ])
                     : double.NaN,
                 GrandMean = pairs.Select(p => p.Value).ToArray().Mean(),
                 Count = pairs.Length,
@@ -486,24 +505,27 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 Total = v.Length,
                 Missing = missing,
                 Distinct = counts.Length,
-                Modes = counts.Where(c => c.Count == best).Select(c => c.Key).ToArray(),
+                Modes = [.. counts.Where(c => c.Count == best).Select(c => c.Key)],
                 ModeFrequency = best,
                 ShannonEntropyBits = nats / Math.Log(2),
                 NormalisedEntropy = counts.Length > 1 ? nats / Math.Log(counts.Length) : double.NaN,
                 GiniImpurity = 1.0 - herfindahl,
                 HerfindahlIndex = herfindahl,
                 SingletonCount = counts.Count(c => c.Count == 1),
-                TopValues = counts.Take(10).Select(c =>
-                {
-                    running += c.Count;
-
-                    return new DescriptiveFrequencyRow
+                TopValues =
+                [
+                    .. counts.Take(10).Select(c =>
                     {
-                        Value = c.Key, Count = c.Count, Proportion = (double)c.Count / v.Length,
-                        Percent = 100.0 * c.Count / v.Length, CumulativeCount = running,
-                        CumulativeProportion = (double)running / v.Length
-                    };
-                }).ToArray()
+                        running += c.Count;
+
+                        return new DescriptiveFrequencyRow
+                        {
+                            Value = c.Key, Count = c.Count, Proportion = (double)c.Count / v.Length,
+                            Percent = 100.0 * c.Count / v.Length, CumulativeCount = running,
+                            CumulativeProportion = (double)running / v.Length
+                        };
+                    })
+                ]
             };
         }
 
@@ -521,31 +543,33 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             double[]? shareTargets = null,
             [Description(IgnoreMissingText)] bool ignoreMissing = false)
         {
-            var fractions = topFractions == null || topFractions.Length == 0 ? new[] { 0.01, 0.1, 0.2 } : topFractions;
-            var targets = shareTargets == null || shareTargets.Length == 0 ? new[] { 0.5, 0.8, 0.9 } : shareTargets;
+            var fractions = topFractions == null || topFractions.Length == 0 ? [0.01, 0.1, 0.2] : topFractions;
+            var targets = shareTargets == null || shareTargets.Length == 0 ? [0.5, 0.8, 0.9] : shareTargets;
 
             if (fractions.Any(f => double.IsNaN(f) || f <= 0 || f > 1))
             {
-                throw new ArgumentException("topFractions must each be greater than 0 and at most 1.", "topFractions");
+                throw new ArgumentException("topFractions must each be greater than 0 and at most 1.",
+                    nameof(topFractions));
             }
 
             if (targets.Any(f => double.IsNaN(f) || f <= 0 || f > 1))
             {
-                throw new ArgumentException("shareTargets must each be greater than 0 and at most 1.", "shareTargets");
+                throw new ArgumentException("shareTargets must each be greater than 0 and at most 1.",
+                    nameof(shareTargets));
             }
 
             var v = DescriptiveInput.Finite(values, "values", ignoreMissing, 1, out var missing);
 
             if (v.Any(x => x < 0))
             {
-                throw new ArgumentException("values must not be negative for concentration measures.", "values");
+                throw new ArgumentException("values must not be negative for concentration measures.", nameof(values));
             }
 
             var total = v.Sum();
 
             if (total <= 0)
             {
-                throw new ArgumentException("values sum to zero, so shares are undefined.", "values");
+                throw new ArgumentException("values sum to zero, so shares are undefined.", nameof(values));
             }
 
             var sorted = DescriptiveInput.Sorted(v);
@@ -572,10 +596,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 Fractions = fractions,
                 HoldersIncluded = included,
-                Shares = included.Select(k => cumulative[k - 1] / total).ToArray(),
+                Shares = [.. included.Select(k => cumulative[k - 1] / total)],
                 ShareTargets = targets,
                 HoldersNeeded = needed,
-                HolderFractionNeeded = needed.Select(k => (double)k / sorted.Length).ToArray(),
+                HolderFractionNeeded = [.. needed.Select(k => (double)k / sorted.Length)],
                 Total = total,
                 Count = sorted.Length,
                 MissingIgnored = missing
@@ -624,7 +648,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     spread = SpreadAndShapeTools.Mad(v) * NormalConsistencyConstant;
                     break;
                 case DescriptiveStandardisationScale.InterquartileRange:
-                    var q = v.Quantiles(new[] { 0.25, 0.5, 0.75 }, false,
+                    var q = v.Quantiles([0.25, 0.5, 0.75], false,
                         DescriptiveInput.Map(DescriptiveQuantileInterpolation.Linear));
 
                     centre = q[1];
@@ -637,7 +661,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 default:
                     throw new ArgumentException(
                         "Unknown scale. Use MedianAbsoluteDeviation, InterquartileRange or StandardDeviation.",
-                        "scale");
+                        nameof(scale));
             }
 
             RequireSpread(spread, nameof(values));
@@ -674,7 +698,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply an array of numbers.", nameof(values));
             }
 
             var output = new double[values.Length];
@@ -703,7 +727,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 {
                     throw new ArgumentException(
                         $"values[{i}] = {x.ToString(CultureInfo.InvariantCulture)} is outside the domain of {transform}. Filter or shift the data first.",
-                        "values");
+                        nameof(values));
                 }
 
                 output[i] = transform switch
@@ -720,7 +744,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     DescriptiveValueTransform.Sign => Math.Sign(x),
                     DescriptiveValueTransform.Negate => -x,
                     DescriptiveValueTransform.SignedLog1P => Math.Sign(x) * Math.Log(1 + Math.Abs(x)),
-                    _ => throw new ArgumentException("Unknown transform.", "transform")
+                    _ => throw new ArgumentException("Unknown transform.", nameof(transform))
                 };
             }
 
@@ -741,12 +765,9 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             var v = Present(values, 1);
             var total = v.Sum();
 
-            if (total == 0)
-            {
-                throw new ArgumentException("The values sum to zero, so shares are undefined.", "values");
-            }
-
-            return Transformed(values, x => x / total, 0, total, v.Length);
+            return total == 0
+                ? throw new ArgumentException("The values sum to zero, so shares are undefined.", nameof(values))
+                : Transformed(values, x => x / total, 0, total, v.Length);
         }
 
         [AdvancedAnalyticsTool("WinsoriseValues")]
@@ -767,12 +788,12 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             {
                 throw new ArgumentException(
                     "lowerPercent and upperPercent must satisfy 0 <= lowerPercent < upperPercent <= 100.",
-                    "upperPercent");
+                    nameof(upperPercent));
             }
 
             var v = Present(values, 1);
 
-            var q = v.Quantiles(new[] { lowerPercent / 100.0, upperPercent / 100.0 }, false,
+            var q = v.Quantiles([lowerPercent / 100.0, upperPercent / 100.0], false,
                 DescriptiveInput.Map(DescriptiveQuantileInterpolation.Linear));
 
             return Transformed(values, x => Math.Min(Math.Max(x, q[0]), q[1]), q[0], q[1], v.Length);
@@ -812,7 +833,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             RequirePositive(fenceMultiplier, "fenceMultiplier");
             var v = Present(values, 1);
-            var q = v.Quantiles(new[] { 0.25, 0.75 }, false, DescriptiveInput.Map(interpolation));
+            var q = v.Quantiles([0.25, 0.75], false, DescriptiveInput.Map(interpolation));
             var iqr = q[1] - q[0];
             var low = q[0] - fenceMultiplier * iqr;
             var high = q[1] + fenceMultiplier * iqr;
@@ -857,7 +878,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             if (values == null || values.Length == 0)
             {
-                throw new ArgumentException("values is empty. Supply an array of numbers.", "values");
+                throw new ArgumentException("values is empty. Supply an array of numbers.", nameof(values));
             }
 
             var v = DescriptiveInput.NonMissing(values);
@@ -865,7 +886,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (v.Length < minimum)
             {
                 throw new ArgumentException(
-                    $"values has {v.Length} usable value(s) but at least {minimum} are needed.", "values");
+                    $"values has {v.Length} usable value(s) but at least {minimum} are needed.", nameof(values));
             }
 
             return v;
@@ -894,7 +915,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
         {
             return new DescriptiveTransformResult
             {
-                Values = values.Select(x => double.IsNaN(x) ? double.NaN : map(x)).ToArray(),
+                Values = [.. values.Select(x => double.IsNaN(x) ? double.NaN : map(x))],
                 Centre = centre,
                 Scale = scale,
                 Count = count,
@@ -915,7 +936,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     continue;
                 }
 
-                flags[i] = valueRule != null ? valueRule(values[i]) : scoreRule!(scores[i]);
+                flags[i] = valueRule?.Invoke(values[i]) ?? scoreRule!(scores[i]);
             }
 
             var indices = Enumerable.Range(0, values.Length).Where(i => flags[i]).ToArray();
@@ -923,7 +944,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             return new DescriptiveOutlierResult
             {
                 Method = method, IsOutlier = flags, OutlierIndices = indices,
-                OutlierValues = indices.Select(i => values[i]).ToArray(),
+                OutlierValues = [.. indices.Select(i => values[i])],
                 Scores = scores, LowerBound = low, UpperBound = high, Centre = centre, Scale = scale,
                 OutlierCount = indices.Length, Count = values.Count(x => !double.IsNaN(x)),
                 MissingCount = values.Count(double.IsNaN)
@@ -959,6 +980,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
         private static double Correlation(double[] x, double[] y)
         {
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (x.Min() == x.Max() || y.Min() == y.Max())
             {
                 return double.NaN;
@@ -968,7 +990,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             for (var i = 0; i < x.Length; i++)
             {
-                joined[i] = new[] { x[i], y[i] };
+                joined[i] = [x[i], y[i]];
             }
 
             return joined.Correlation()[0][1];
@@ -981,11 +1003,13 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             foreach (var row in rows)
             {
-                if (!double.IsNaN(row[i]) && !double.IsNaN(row[j]))
+                if (double.IsNaN(row[i]) || double.IsNaN(row[j]))
                 {
-                    x.Add(row[i]);
-                    y.Add(row[j]);
+                    continue;
                 }
+
+                x.Add(row[i]);
+                y.Add(row[j]);
             }
 
             if (x.Count < 2)
@@ -1021,7 +1045,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                     {
                         throw new ArgumentException(
                             $"rows contains a missing (NaN) value in row {i}. Set dropIncompleteRows to true to delete incomplete rows, or impute them first.",
-                            "rows");
+                            nameof(rows));
                     }
                 }
                 else
@@ -1035,10 +1059,10 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
             if (complete.Count < minimum)
             {
                 throw new ArgumentException(
-                    $"Only {complete.Count} complete row(s) remain but at least {minimum} are needed.", "rows");
+                    $"Only {complete.Count} complete row(s) remain but at least {minimum} are needed.", nameof(rows));
             }
 
-            return complete.ToArray();
+            return [.. complete];
         }
 
         private static int CountOutsideFences(double[][] rows, string[] names, DescriptiveColumnSummary summary)
@@ -1070,7 +1094,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
 
             var mean = v.Mean();
 
-            var q = v.Quantiles(new[] { 0.25, 0.5, 0.75 }, false,
+            var q = v.Quantiles([0.25, 0.5, 0.75], false,
                 DescriptiveInput.Map(DescriptiveQuantileInterpolation.Linear));
 
             var variance = n >= 2 ? v.Variance(mean, true) : double.NaN;
@@ -1083,7 +1107,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 Name = name,
                 Count = n,
                 Missing = raw.Length - n,
-                Distinct = v.Distinct().Count(),
+                Distinct = v.ToHashSet().Count,
                 Sum = v.Sum(),
                 Mean = mean,
                 Median = q[1],
@@ -1115,6 +1139,7 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DescriptiveStatistics
                 parts.Add($"{s.Missing} of {total} values are missing ({100.0 * s.Missing / total:0.#} percent)");
             }
 
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (s.Count > 0 && s.Minimum == s.Maximum)
             {
                 parts.Add("all values are identical (constant)");

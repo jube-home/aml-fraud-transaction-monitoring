@@ -20,13 +20,29 @@ namespace Jube.Migrations.Branches.VueVapor.Helpers
     public static class TopLevelKeyMove
     {
         public const string HoldReason =
-            "Migrations 2026120212000400 and 2026120212000500 are moving cached payloads and invoke idempotency records to their own keys";
+            "Migration 2026120212000400 is moving cached payloads and invoke idempotency records to their own keys";
+
+        public static List<string> PayloadKeys(DbContext dbContext)
+        {
+            return
+            [
+                .. dbContext.EntityAnalysisModel
+                    .Select(s => new
+                    {
+                        s.TenantRegistryId,
+                        s.Guid
+                    })
+                    .ToList()
+                    .Distinct()
+                    .Select(s => $"Payload:{s.TenantRegistryId}:{s.Guid:N}")
+            ];
+        }
 
         public static List<string> IdempotencyKeys(DbContext dbContext)
         {
             return
             [
-                ..dbContext.EntityAnalysisModel
+                .. dbContext.EntityAnalysisModel
                     .Select(s => new
                     {
                         s.TenantRegistryId,

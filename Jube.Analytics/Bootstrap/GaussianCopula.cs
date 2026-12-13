@@ -57,11 +57,20 @@ namespace Jube.Analytics.Bootstrap
         {
             var start = Math.Clamp(TauToParameter(tau), -0.999, 0.999);
 
+            var lower = Math.Max(-0.999, start - 0.3);
+            var upper = Math.Min(0.999, start + 0.3);
+            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
+            var logLikelihood = LogLikelihood(fitted);
+
+            return new FittedCopula(new GaussianCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
+
             double LogLikelihood(double rho)
             {
                 var copula = new GaussianCopula(rho);
+
                 var total = 0d;
 
+                // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var i = 0; i < u.Length; i++)
                 {
                     total += copula.LogDensity(u[i], v[i]);
@@ -69,13 +78,6 @@ namespace Jube.Analytics.Bootstrap
 
                 return total;
             }
-
-            var lower = Math.Max(-0.999, start - 0.3);
-            var upper = Math.Min(0.999, start + 0.3);
-            var fitted = GoldenSectionSearch.Maximise(LogLikelihood, lower, upper);
-            var logLikelihood = LogLikelihood(fitted);
-
-            return new FittedCopula(new GaussianCopula(fitted), logLikelihood, -2d * logLikelihood + 2d);
         }
     }
 }

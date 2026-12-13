@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Service.Charts.Datasource.Exceptions;
 using System.Collections;
 using System.Net;
@@ -53,7 +52,7 @@ namespace Jube.Service.Charts.Datasource.Template
             var renderer = new TemplateRenderer { form = state };
             var scope = roots.Aggregate(TemplateScope.Empty, (current, root) => current.With(root.Key, root.Value))
                 .With("Form", new Dictionary<string, object?>(
-                    values.ToDictionary(v => v.Key, v => (object?)v.Value), StringComparer.OrdinalIgnoreCase));
+                    values.ToDictionary(v => v.Key, object? (v) => v.Value), StringComparer.OrdinalIgnoreCase));
 
             renderer.Nodes(nodes, scope);
 
@@ -81,12 +80,15 @@ namespace Jube.Service.Charts.Datasource.Template
 
         private static List<object?> Columns(DatasourceFrame frame)
         {
-            return frame.Columns.Select(c => (object?)new Dictionary<string, object?>(StringComparer.Ordinal)
-            {
-                ["name"] = c.Name,
-                ["ordinal"] = c.Ordinal,
-                ["type"] = c.DataTypeName
-            }).ToList();
+            return
+            [
+                .. frame.Columns.Select(object? (c) => new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["name"] = c.Name,
+                    ["ordinal"] = c.Ordinal,
+                    ["type"] = c.DataTypeName
+                })
+            ];
         }
 
         private void Step()
@@ -158,6 +160,8 @@ namespace Jube.Service.Charts.Datasource.Template
                     satisfied = true;
 
                     return chosen;
+                case TemplateBranch.If:
+                case TemplateBranch.ElseIf:
                 default:
                     if (satisfied)
                     {
@@ -208,22 +212,18 @@ namespace Jube.Service.Charts.Datasource.Template
                 return;
             }
 
-            var attributes = new List<(string Name, string Value)>();
-
-            foreach (var attribute in element.Attributes)
-            {
-                var value = attribute.Parts != null
+            List<(string Name, string Value)> attributes =
+            [
+                .. from attribute in element.Attributes
+                let value = attribute.Parts != null
                     ? string.Concat(attribute.Parts.Select(p => p.Text ?? TemplateValues.Display(
                         TemplateEvaluator.Evaluate(p.Expression!, scope))))
                     : attribute.Bound == null
                         ? attribute.Static
-                        : AttributeValue(TemplateEvaluator.Evaluate(attribute.Bound, scope));
-
-                if (value != null)
-                {
-                    attributes.Add((attribute.Name, value));
-                }
-            }
+                        : AttributeValue(TemplateEvaluator.Evaluate(attribute.Bound, scope))
+                where value != null
+                select (attribute.Name, value)
+            ];
 
             string? textareaValue = null;
 
@@ -288,24 +288,30 @@ namespace Jube.Service.Charts.Datasource.Template
 
                     state.Values.TryGetValue(name, out var current);
 
-                    if (type == "checkbox")
+                    switch (type)
                     {
-                        if (string.Equals(current, "true", StringComparison.OrdinalIgnoreCase))
-                        {
-                            attributes.Add(("checked", string.Empty));
-                        }
-                    }
-                    else if (type == "radio")
-                    {
-                        if (current != null && current == attributes.FirstOrDefault(a => a.Name == "value").Value)
-                        {
-                            attributes.Add(("checked", string.Empty));
-                        }
-                    }
-                    else if (current != null)
-                    {
-                        attributes.RemoveAll(a => a.Name == "value");
-                        attributes.Add(("value", current));
+                        case "checkbox":
+                            if (string.Equals(current, "true", StringComparison.OrdinalIgnoreCase))
+                            {
+                                attributes.Add(("checked", string.Empty));
+                            }
+
+                            break;
+                        case "radio":
+                            if (current != null && current == attributes.FirstOrDefault(a => a.Name == "value").Value)
+                            {
+                                attributes.Add(("checked", string.Empty));
+                            }
+
+                            break;
+                        default:
+                            if (current != null)
+                            {
+                                attributes.RemoveAll(a => a.Name == "value");
+                                attributes.Add(("value", current));
+                            }
+
+                            break;
                     }
 
                     break;

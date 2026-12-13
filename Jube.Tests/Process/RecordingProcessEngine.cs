@@ -106,8 +106,9 @@ namespace Jube.Test.Process
             }
 
             return Task.FromResult(Instances.Count(i => i.TenantId == tenantId && i.DefinitionKey == definitionKey
-                                                        && string.Equals(i.State, "ACTIVE",
-                                                            StringComparison.OrdinalIgnoreCase)));
+                                                                               && string.Equals(i.State, "ACTIVE",
+                                                                                   StringComparison
+                                                                                       .OrdinalIgnoreCase)));
         }
 
         public EngineHealth Health { get; set; } = new(true, true, "3.2.0-test", null);
@@ -116,12 +117,9 @@ namespace Jube.Test.Process
 
         public Task<EngineHealth> CheckHealthAsync(CancellationToken token = default)
         {
-            if (HealthThrows)
-            {
-                throw new ProcessEngineUnavailableException("down");
-            }
-
-            return Task.FromResult(Health);
+            return HealthThrows
+                ? throw new ProcessEngineUnavailableException("down")
+                : Task.FromResult(Health);
         }
 
         public Task<DeploymentResult> DeployAsync(GuardedDefinition definition, CancellationToken token = default)
@@ -191,7 +189,10 @@ namespace Jube.Test.Process
         }
 
         public List<(ProcessTask Task, string Group)> Tasks { get; } = [];
-        public List<(string TaskId, IReadOnlyDictionary<string, ProcessVariable>? Variables)> CompletedTasks { get; } = [];
+
+        public List<(string TaskId, IReadOnlyDictionary<string, ProcessVariable>? Variables)> CompletedTasks { get; } =
+            [];
+
         public int CompleteTaskFailures { get; set; }
 
         public Task<IReadOnlyList<ProcessTask>> ListTasksAsync(string tenantId,
@@ -201,7 +202,7 @@ namespace Jube.Test.Process
             IReadOnlyList<ProcessTask> found =
             [
                 .. Tasks.Where(t => t.Task.TenantId == tenantId && candidateGroups.Contains(t.Group)
-                                    && !CompletedTasks.Any(c => c.TaskId == t.Task.Id))
+                                                                && CompletedTasks.All(c => c.TaskId != t.Task.Id))
                     .Select(t => t.Task).Take(maxResults)
             ];
 
@@ -221,7 +222,7 @@ namespace Jube.Test.Process
             IReadOnlyList<ProcessTask> found =
             [
                 .. Tasks.Where(t => t.Task.TenantId == tenantId
-                                    && !CompletedTasks.Any(c => c.TaskId == t.Task.Id)
+                                    && CompletedTasks.All(c => c.TaskId != t.Task.Id)
                                     && Instances.Any(i => i.Id == t.Task.ProcessInstanceId
                                                           && i.BusinessKey == businessKey && i.State == "ACTIVE"))
                     .Select(t => t.Task).Take(maxResults)
@@ -236,8 +237,8 @@ namespace Jube.Test.Process
             IReadOnlyList<ProcessTask> found =
             [
                 .. Tasks.Where(t => t.Task.TenantId == tenantId && t.Task.Assignee is not null
-                                    && assignees.Contains(t.Task.Assignee)
-                                    && !CompletedTasks.Any(c => c.TaskId == t.Task.Id))
+                                                                && assignees.Contains(t.Task.Assignee)
+                                                                && CompletedTasks.All(c => c.TaskId != t.Task.Id))
                     .Select(t => t.Task).Take(maxResults)
             ];
 
@@ -347,11 +348,13 @@ namespace Jube.Test.Process
             string? tenantId, string? decisionKey, DateTimeOffset? evaluatedAfter, int maxResults,
             CancellationToken token = default)
         {
-            return Task.FromResult<IReadOnlyList<DecisionEvaluation>>([.. DecisionHistory
-                .Where(w => (tenantId is null || w.TenantId == tenantId)
-                            && (decisionKey is null || w.DecisionKey == decisionKey)
-                            && (evaluatedAfter is null || w.Evaluated > evaluatedAfter))
-                .OrderBy(o => o.Evaluated).Take(maxResults)]);
+            return Task.FromResult<IReadOnlyList<DecisionEvaluation>>([
+                .. DecisionHistory
+                    .Where(w => (tenantId is null || w.TenantId == tenantId)
+                                && (decisionKey is null || w.DecisionKey == decisionKey)
+                                && (evaluatedAfter is null || w.Evaluated > evaluatedAfter))
+                    .OrderBy(o => o.Evaluated).Take(maxResults)
+            ]);
         }
 
         public Task DeleteDecisionHistoryAsync(string decisionInstanceId, CancellationToken token = default)

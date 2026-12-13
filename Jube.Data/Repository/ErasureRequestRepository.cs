@@ -30,7 +30,7 @@ namespace Jube.Data.Repository
         public Task<ErasureRequest> GetByGuidAsync(Guid guid, CancellationToken token = default)
         {
             return dbContext.ErasureRequest.FirstOrDefaultAsync(w => w.TenantRegistryId == tenantRegistryId
-                                                                      && w.Guid == guid, token);
+                                                                     && w.Guid == guid, token);
         }
 
         public Task<List<ErasureRequest>> GetOrderByIdDescAsync(int take, CancellationToken token = default)
@@ -42,8 +42,8 @@ namespace Jube.Data.Repository
         public Task<int> CountByKeyNameKeyValueOpenOnlyAsync(string keyName, string keyValue,
             CancellationToken token = default)
         {
-            var pending = (short)ErasureState.Pending;
-            var approved = (short)ErasureState.Approved;
+            const short pending = (short)ErasureState.Pending;
+            const short approved = (short)ErasureState.Approved;
 
             return dbContext.ErasureRequest.CountAsync(w => w.TenantRegistryId == tenantRegistryId
                                                             && w.KeyName == keyName && w.KeyValue == keyValue
@@ -65,7 +65,7 @@ namespace Jube.Data.Repository
             var fromId = (short)from;
 
             return dbContext.ErasureRequest.Where(w => w.TenantRegistryId == tenantRegistryId
-                    && w.Id == id && w.StateId == fromId)
+                                                       && w.Id == id && w.StateId == fromId)
                 .Set(s => s.StateId, (short)to)
                 .Set(s => s.DecidedUser, user)
                 .Set(s => s.DecidedDate, DateTime.UtcNow)
@@ -94,7 +94,7 @@ namespace Jube.Data.Repository
             int? archiveRemoved, int? nodesRemoved, int? edgesRemoved, int? payloadsNulled,
             CancellationToken token = default)
         {
-            var approved = (short)ErasureState.Approved;
+            const short approved = (short)ErasureState.Approved;
             short? refusalId = refusal is null ? null : (short)refusal.Value;
 
             return dbContext.ErasureRequest.Where(w => w.Id == id && w.StateId == approved)

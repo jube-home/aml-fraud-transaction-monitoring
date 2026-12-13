@@ -26,7 +26,8 @@ namespace Jube.Service.AskJoobyTurnControl
     {
         public const int MaximumLines = 12;
 
-        public static async Task<string> BuildAsync(DbContext dbContext, int rootRunId, CancellationToken token = default)
+        public static async Task<string> BuildAsync(DbContext dbContext, int rootRunId,
+            CancellationToken token = default)
         {
             var text = new StringBuilder();
 
@@ -99,7 +100,8 @@ namespace Jube.Service.AskJoobyTurnControl
 
                 foreach (var tool in tools)
                 {
-                    var failed = tool.Count(c => AskJoobyRunPathBuilder.ToolStatusId(c.StatusId) == (int)AskJoobyToolCallStatus.Failed);
+                    var failed = tool.Count(c =>
+                        AskJoobyRunPathBuilder.ToolStatusId(c.StatusId) == (int)AskJoobyToolCallStatus.Failed);
 
                     text.AppendLine(failed == 0
                         ? $"- {tool.Key}, {tool.Count()} time(s)"
@@ -110,11 +112,13 @@ namespace Jube.Service.AskJoobyTurnControl
             var agents = turn.Runs.Where(w => w.ParentRunId is not null).Select(s => s.AgentType)
                 .Distinct(StringComparer.Ordinal).Take(MaximumLines).ToList();
 
-            if (agents.Count > 0)
+            if (agents.Count <= 0)
             {
-                text.AppendLine();
-                text.AppendLine("Specialists sent out: " + string.Join(", ", agents) + ".");
+                return;
             }
+
+            text.AppendLine();
+            text.AppendLine("Specialists sent out: " + string.Join(", ", agents) + ".");
         }
     }
 }

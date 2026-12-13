@@ -57,7 +57,7 @@ namespace Jube.Test.Waf
             yield return ["OWASP-CMDI-SHELL", "value; cat /etc/passwd"];
             yield return ["OWASP-SSTI-BRACES", "${7*7}"];
             yield return ["OWASP-XXE-DOCTYPE", "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]>"];
-            yield return ["OWASP-NULLBYTE", "invoice.pdf\u0000.exe"];
+            yield return ["OWASP-NULLBYTE", "invoice.pdf\0.exe"];
         }
 
         public static IEnumerable<object[]> BenignPayloads()

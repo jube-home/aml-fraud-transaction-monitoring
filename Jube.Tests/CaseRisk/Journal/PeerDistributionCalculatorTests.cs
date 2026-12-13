@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -25,9 +24,11 @@ namespace Jube.Test.CaseRisk.Journal
     {
         private static List<IReadOnlyList<double>> Keys(int count, double start = 1)
         {
-            return Enumerable.Range(0, count)
-                .Select(index => (IReadOnlyList<double>)new[] { start + index - 1, start + index, start + index + 1 })
-                .ToList();
+            return
+            [
+                .. Enumerable.Range(0, count)
+                    .Select(IReadOnlyList<double> (index) => [start + index - 1, start + index, start + index + 1])
+            ];
         }
 
         [Fact]
@@ -78,7 +79,7 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void KeepsASingleBinWhenEveryKeyIsTheSameAndAScaleOfZero()
         {
-            var same = Enumerable.Range(0, 20).Select(_ => (IReadOnlyList<double>)new[] { 7d }).ToList();
+            List<IReadOnlyList<double>> same = [.. Enumerable.Range(0, 20).Select(IReadOnlyList<double> (_) => [7d])];
 
             var peer = PeerDistributionCalculator.Build("Amount", null, same)!;
 

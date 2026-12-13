@@ -26,6 +26,7 @@ namespace Jube.Test.Service.Reprocessing
         public static IConnection Create(ConcurrentQueue<AmqpPublish> published)
         {
             var proxy = Create<IConnection, RecordingAmqpConnection>();
+            // ReSharper disable once SuspiciousTypeConversion.Global
             ((RecordingAmqpConnection)(object)proxy).published = published;
 
             return proxy;

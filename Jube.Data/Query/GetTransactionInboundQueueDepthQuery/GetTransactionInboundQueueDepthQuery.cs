@@ -26,17 +26,17 @@ namespace Jube.Data.Query.GetTransactionInboundQueueDepthQuery
         public async Task<InboundQueueDepth> ExecuteAsync(CancellationToken token = default)
         {
             var rows = await (from q in dbContext.TransactionInboundQueue
-                              join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
-                              where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
-                              group q by q.StatusId
-                    into g
-                              select new { Status = g.Key, Count = g.Count() }).ToListAsync(token).ConfigureAwait(false);
-
-            int Count(TransactionInboundQueueStatus status) =>
-                rows.FirstOrDefault(r => r.Status == (short)status)?.Count ?? 0;
+                join m in dbContext.EntityAnalysisModel on q.EntityAnalysisModelGuid equals m.Guid
+                where m.TenantRegistryId == tenantRegistryId && (m.Deleted == 0 || m.Deleted == null)
+                group q by q.StatusId
+                into g
+                select new { Status = g.Key, Count = g.Count() }).ToListAsync(token).ConfigureAwait(false);
 
             return new InboundQueueDepth(Count(TransactionInboundQueueStatus.Pending),
                 Count(TransactionInboundQueueStatus.Processing), Count(TransactionInboundQueueStatus.Dead));
+
+            int Count(TransactionInboundQueueStatus status) =>
+                rows.FirstOrDefault(r => r.Status == (short)status)?.Count ?? 0;
         }
     }
 }

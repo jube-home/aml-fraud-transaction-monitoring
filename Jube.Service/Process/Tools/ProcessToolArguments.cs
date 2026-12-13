@@ -70,7 +70,7 @@ namespace Jube.Service.Process.Tools
             }
         }
 
-        private static object? FromText(ProcessToolParameterEntry parameter, string text)
+        private static object FromText(ProcessToolParameterEntry parameter, string text)
         {
             var trimmed = text.Trim();
 

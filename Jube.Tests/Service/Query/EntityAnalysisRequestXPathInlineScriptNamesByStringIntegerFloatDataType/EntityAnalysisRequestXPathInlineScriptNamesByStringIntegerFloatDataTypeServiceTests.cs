@@ -86,7 +86,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisRequestXPathInlineScriptNamesByS
                 serviceChangeBus ?? new NullServiceChangeBus(), auditLog ?? TestLog.NoOp);
         }
 
-        private Task<int> TenantOfAsync(DbContext dbContext, string userName)
+        private static Task<int> TenantOfAsync(DbContext dbContext, string userName)
         {
             return dbContext.UserInTenant.Where(w => w.User == userName)
                 .Select(s => s.TenantRegistryId).FirstAsync();

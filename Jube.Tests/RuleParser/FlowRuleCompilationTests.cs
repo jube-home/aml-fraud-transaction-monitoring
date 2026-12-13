@@ -272,24 +272,12 @@ namespace Jube.Test.RuleParser
             flowMethods.Should().NotBeEmpty();
 
             var parser = NewParser();
-            var failures = new List<string>();
-
-            foreach (var name in flowMethods)
+            var failures = flowMethods.Where(name => parser.Parse(new ParsedRule
             {
-                var rule = new ParsedRule
-                {
-                    ErrorSpans = [],
-                    OriginalRuleText = "Matched = x." + name,
-                    ParsedRuleText = "Matched = x." + name
-                };
-
-                var parsed = parser.Parse(rule);
-
-                if (parsed.ErrorSpans.Any(e => e.Message.Contains("'" + name + "'")))
-                {
-                    failures.Add(name);
-                }
-            }
+                ErrorSpans = [],
+                OriginalRuleText = "Matched = x." + name,
+                ParsedRuleText = "Matched = x." + name
+            }).ErrorSpans.Any(e => e.Message.Contains("'" + name + "'"))).ToList();
 
             failures.Should().BeEmpty();
         }

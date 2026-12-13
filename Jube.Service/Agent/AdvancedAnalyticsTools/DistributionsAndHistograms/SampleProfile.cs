@@ -23,40 +23,24 @@ namespace Jube.Service.Agent.AdvancedAnalyticsTools.DistributionsAndHistograms
             Count = values.Length;
             Minimum = sorted[0];
             Maximum = sorted[^1];
-            var sum = 0.0;
-
-            foreach (var v in sorted)
-            {
-                sum += v;
-            }
-
+            var sum = sorted.Sum();
             Mean = sum / Count;
-            var ss = 0.0;
-
-            foreach (var v in sorted)
-            {
-                ss += (v - Mean) * (v - Mean);
-            }
+            var ss = sorted.Sum(v => (v - Mean) * (v - Mean));
 
             StandardDeviation = Count > 1 ? Math.Sqrt(ss / (Count - 1)) : 0.0;
             Median = Count % 2 == 1 ? sorted[Count / 2] : (sorted[Count / 2 - 1] + sorted[Count / 2]) / 2.0;
-            var mad = 0.0;
-
-            foreach (var v in sorted)
-            {
-                mad += Math.Abs(v - Median);
-            }
+            var mad = sorted.Sum(v => Math.Abs(v - Median));
 
             MeanAbsoluteDeviationFromMedian = mad / Count;
             var skew = 0.0;
 
             if (StandardDeviation > 0)
             {
-                foreach (var v in sorted)
+                skew = sorted.Sum(v =>
                 {
                     var z = (v - Mean) / StandardDeviation;
-                    skew += z * z * z;
-                }
+                    return z * z * z;
+                });
 
                 skew /= Count;
             }

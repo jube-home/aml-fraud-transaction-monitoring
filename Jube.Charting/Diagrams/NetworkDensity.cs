@@ -29,15 +29,15 @@ namespace Jube.Charting.Diagrams
         {
             var layers = spec.Layers;
 
-            if (layers.Count < 2)
+            switch (layers.Count)
             {
-                throw new ChartSpecificationException("A network diagram needs at least an input and an output layer.");
-            }
-
-            if (layers.Count > DiagramLimits.MaxNetworkLayers)
-            {
-                throw new DiagramTooLargeException("network layers", layers.Count, DiagramLimits.MaxNetworkLayers,
-                    "Draw a summary of the network or split it into stages.");
+                case < 2:
+                    throw new ChartSpecificationException(
+                        "A network diagram needs at least an input and an output layer.");
+                case > DiagramLimits.MaxNetworkLayers:
+                    throw new DiagramTooLargeException("network layers", layers.Count,
+                        DiagramLimits.MaxNetworkLayers,
+                        "Draw a summary of the network or split it into stages.");
             }
 
             var totalNodes = layers.Sum(l => (long)l.Nodes.Count);
@@ -284,33 +284,32 @@ namespace Jube.Charting.Diagrams
 
                 var cell = 0;
 
-                foreach (var p in panels)
+                foreach (var (pair, rowBins, columnBins, mean, peak, count, cellSize, span, _, left, top) in panels)
                 {
-                    var from = stats[p.Pair - 1];
-                    var to = stats[p.Pair];
+                    var from = stats[pair - 1];
+                    var to = stats[pair];
 
-                    w.Element("text", TextMetrics.Truncate(from.Name + " to " + to.Name, p.Width, 12, true),
-                        ("class", "ph"), ("x", Num.F(p.X)), ("y", Num.F(p.Y + 12)));
+                    w.Element("text", TextMetrics.Truncate(from.Name + " to " + to.Name, span, 12, true),
+                        ("class", "ph"), ("x", Num.F(left)), ("y", Num.F(top + 12)));
 
                     w.Element("text",
                         TextMetrics.Truncate(
                             NumberFormat.Value(from.Nodes) + " x " + NumberFormat.Value(to.Nodes) + " = " +
-                            NumberFormat.Value(to.Weights) + " weights", p.Width, 10.5),
-                        ("class", "kn"), ("x", Num.F(p.X)), ("y", Num.F(p.Y + 27)));
+                            NumberFormat.Value(to.Weights) + " weights", span, 10.5),
+                        ("class", "kn"), ("x", Num.F(left)), ("y", Num.F(top + 27)));
 
-                    var gx = p.X;
-                    var gy = p.Y + PanelHeader;
+                    var gy = top + PanelHeader;
 
-                    for (var r = 0; r < p.RowBins; r++)
+                    for (var r = 0; r < rowBins; r++)
                     {
-                        for (var c = 0; c < p.ColumnBins; c++)
+                        for (var c = 0; c < columnBins; c++)
                         {
-                            var k = r * p.ColumnBins + c;
-                            var x = gx + c * p.Cell;
-                            var y = gy + r * p.Cell;
+                            var k = r * columnBins + c;
+                            var x = left + c * cellSize;
+                            var y = gy + r * cellSize;
                             var rowsTip = new List<TipRow>();
-                            var (r0, r1) = Span(from.Nodes, p.RowBins, r);
-                            var (c0, c1) = Span(to.Nodes, p.ColumnBins, c);
+                            var (r0, r1) = Span(from.Nodes, rowBins, r);
+                            var (c0, c1) = Span(to.Nodes, columnBins, c);
 
                             rowsTip.Add(new TipRow(Clip(from.Name) + " " + Range(r0, r1) + " to " + Clip(to.Name) +
                                                    " " +
@@ -318,7 +317,7 @@ namespace Jube.Charting.Diagrams
 
                             string? css;
 
-                            if (p.Count[k] == 0)
+                            if (count[k] == 0)
                             {
                                 rowsTip.Add(new TipRow("No finite weights"));
                                 css = "cell m na";
@@ -326,22 +325,23 @@ namespace Jube.Charting.Diagrams
                             else
                             {
                                 rowsTip.Add(
-                                    new TipRow("Mean magnitude: " + NumberFormat.Value(Math.Round(p.Mean[k], 4))));
+                                    new TipRow("Mean magnitude: " + NumberFormat.Value(Math.Round(mean[k], 4))));
                                 rowsTip.Add(new TipRow("Strongest weight: " +
-                                                       NumberFormat.Value(Math.Round(p.Max[k], 4))));
+                                                       NumberFormat.Value(Math.Round(peak[k], 4))));
 
-                                rowsTip.Add(new TipRow("Weights in the cell: " + NumberFormat.Value(p.Count[k])));
+                                rowsTip.Add(new TipRow("Weights in the cell: " + NumberFormat.Value(count[k])));
 
-                                css = "cell m q" + Math.Clamp((int)(p.Mean[k] / globalMax * (Bins - 1) + 0.5), 0,
+                                css = "cell m q" + Math.Clamp((int)(mean[k] / globalMax * (Bins - 1) + 0.5), 0,
                                     Bins - 1);
                             }
 
                             scene.OpenMark("h" + cell, string.Join(", ", rowsTip.Select(t => t.Text)), string.Empty);
 
-                            w.Empty("rect", ("class", css), ("x", Num.F(x)), ("y", Num.F(y)), ("width", Num.F(p.Cell)),
-                                ("height", Num.F(p.Cell)));
+                            w.Empty("rect", ("class", css), ("x", Num.F(x)), ("y", Num.F(y)),
+                                ("width", Num.F(cellSize)),
+                                ("height", Num.F(cellSize)));
 
-                            scene.EndMark("h" + cell, fit.X0 + x + p.Cell / 2, fit.Y0 + y, rowsTip);
+                            scene.EndMark("h" + cell, fit.X0 + x + cellSize / 2, fit.Y0 + y, rowsTip);
                             cell++;
                         }
                     }
@@ -433,8 +433,12 @@ namespace Jube.Charting.Diagrams
                     hidden++;
                 }
 
-                var name = layer.Name ?? (role == NetworkRole.Hidden ? "Hidden " + hidden
-                    : role == NetworkRole.Input ? "Input" : "Output");
+                var name = layer.Name ?? role switch
+                {
+                    NetworkRole.Hidden => "Hidden " + hidden,
+                    NetworkRole.Input => "Input",
+                    _ => "Output"
+                };
 
                 long finite = 0;
                 long above = 0;

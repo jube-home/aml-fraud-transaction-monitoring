@@ -34,7 +34,7 @@ namespace Jube.Data.Query.GetCarriedPermissionsByTenantRegistryIdQuery
                     select rrp.PermissionSpecificationId.Value)
                 .ToListAsync(token).ConfigureAwait(false);
 
-            return carried.ToHashSet();
+            return [.. carried];
         }
     }
 }
