@@ -33,11 +33,11 @@ namespace Jube.Test.App.Wire
         private const string CompressedByTheServer =
             "C8012363D20000053FF91ADC002893A3474554AC6170692F456E746974792F30AE4A7562652E44746F2E5468696E6793A4504F5322001C3122000C43001C3221000D43001C3322000C43001C3421000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D43000DA8000C43000DA7000D430007A800505468696E67";
 
-        private static List<WireRouteDto> Rows(int count)
+        private static List<WireSchemaRouteDto> Rows(int count)
         {
             return
             [
-                .. Enumerable.Range(0, count).Select(i => new WireRouteDto
+                .. Enumerable.Range(0, count).Select(i => new WireSchemaRouteDto
                 {
                     Method = i % 2 == 0 ? "GET" : "POST",
                     Template = "api/Entity/" + i % 5,
@@ -76,7 +76,7 @@ namespace Jube.Test.App.Wire
             WireSerializer.IsLz4Block(body).Should().BeTrue();
             body.Length.Should().BeLessThan(MessagePackSerializer.Serialize(rows, WireSerializer.Options).Length / 2);
 
-            var decoded = MessagePackSerializer.Deserialize<List<WireRouteDto>>(body, WireSerializer.Lz4Options);
+            var decoded = MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(body, WireSerializer.Lz4Options);
             decoded.Should().BeEquivalentTo(rows, options => options.WithStrictOrdering());
         }
 
@@ -88,7 +88,8 @@ namespace Jube.Test.App.Wire
 
             context.Response.Headers.ContainsKey(WireMediaType.CompressionHeader).Should().BeFalse();
             WireSerializer.IsLz4Block(body).Should().BeFalse();
-            MessagePackSerializer.Deserialize<List<WireRouteDto>>(body, WireSerializer.Options).Should().HaveCount(2);
+            MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(body, WireSerializer.Options).Should()
+                .HaveCount(2);
         }
 
         [Fact]
@@ -107,7 +108,7 @@ namespace Jube.Test.App.Wire
 
             WireSerializer.IsLz4Block(body).Should().BeTrue();
 
-            var rows = MessagePackSerializer.Deserialize<List<WireRouteDto>>(body, WireSerializer.Lz4Options);
+            var rows = MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(body, WireSerializer.Lz4Options);
 
             rows.Should().HaveCount(40);
             rows[0].Template.Should().Be("api/Entity/0");
@@ -136,7 +137,7 @@ namespace Jube.Test.App.Wire
 
                 context.SetEndpoint(new Endpoint(_ => Task.CompletedTask,
                     new EndpointMetadataCollection(new Microsoft.AspNetCore.Http.Metadata.AcceptsMetadata(
-                        ["application/json"], typeof(List<WireRouteDto>))), "test"));
+                        ["application/json"], typeof(List<WireSchemaRouteDto>))), "test"));
 
                 var registry = new WireTypeRegistry();
                 registry.Attach([]);

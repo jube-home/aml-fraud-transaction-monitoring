@@ -153,7 +153,7 @@ namespace Jube.Service.Etcd
                      "acknowledges and clears the flag once the underlying cause is actually resolved. " +
                      "Mutating; not idempotent in effect (clearing an already-clear alarm is a no-op but " +
                      "still a real call).")]
-        [ServiceOperation("EtcdClearAlarm", OperationKind.Write)]
+        [ServiceOperation("EtcdClearAlarm", OperationKind.Write, Destructive = true)]
         public async Task<bool> ClearAlarmAsync(
             [Description("The etcd member endpoint to clear alarms on, e.g. \"etcd1:2379\" -- see " +
                          "EtcdClusterStatusNow or EtcdMemberStatusList for live endpoint names.")]
@@ -181,7 +181,7 @@ namespace Jube.Service.Etcd
                      "member only (call it again per member for a whole cluster) and briefly blocks that " +
                      "member while it runs -- do this one member at a time, never all at once, to keep " +
                      "quorum available throughout. Mutating.")]
-        [ServiceOperation("EtcdDefragment", OperationKind.Write)]
+        [ServiceOperation("EtcdDefragment", OperationKind.Write, Destructive = true)]
         public async Task<bool> DefragmentAsync(
             [Description("The etcd member endpoint to defragment, e.g. \"etcd1:2379\".")]
             string endpoint,

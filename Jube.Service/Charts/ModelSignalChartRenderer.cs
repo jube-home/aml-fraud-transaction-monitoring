@@ -23,7 +23,7 @@ namespace Jube.Service.Charts
 {
     public static class ModelSignalChartRenderer
     {
-        public static string Render(ModelSignalAnalysisDto analysis, int sourceId, string? name, bool dark,
+        public static string Render(ModelGovernanceSignalAnalysisDto analysis, int sourceId, string? name, bool dark,
             IStringLocalizer? strings = null)
         {
             ArgumentNullException.ThrowIfNull(analysis);

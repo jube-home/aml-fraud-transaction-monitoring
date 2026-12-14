@@ -189,7 +189,10 @@ namespace Jube.Test.Service.Agent
             "EntityAnalysisModelUnlock",
             "EntityAnalysisModelActivationRuleSaveShadowVariant",
             "VisualisationRegistryDatasourceCheckSql",
-            "PreservationSummary"
+            "PreservationSummary",
+            "ProcessMapGet",
+            "ProcessMapGetByCaseWorkflowGuid",
+            "ProcessMapListCaseStates"
         ];
 
         public static IEnumerable<object[]> AddedTools()

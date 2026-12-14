@@ -461,7 +461,7 @@ namespace Jube.Service.Repository.Preservation
         [Description("Exports the caller's own tenant configuration as an encrypted Jube package (.jemp).")]
         public async Task<PreservationExportDto> ExportAsync(
             [Description("Export options, including the encryption password.")]
-            ImportExportOptionsDto model,
+            PreservationImportExportOptionsDto model,
             CancellationToken token = default)
         {
             return (await RunExportAsync(model, new ExportOptions
@@ -471,7 +471,8 @@ namespace Jube.Service.Repository.Preservation
             }, token).ConfigureAwait(false)).Export;
         }
 
-        internal Task<(PreservationExportDto Export, int ExportId)> ExportStoredAsync(ImportExportOptionsDto model,
+        internal Task<(PreservationExportDto Export, int ExportId)> ExportStoredAsync(
+            PreservationImportExportOptionsDto model,
             byte[] keyMaterial, byte[] header, CancellationToken token)
         {
             return RunExportAsync(model, new ExportOptions
@@ -482,7 +483,8 @@ namespace Jube.Service.Repository.Preservation
             }, token);
         }
 
-        private async Task<(PreservationExportDto Export, int ExportId)> RunExportAsync(ImportExportOptionsDto model,
+        private async Task<(PreservationExportDto Export, int ExportId)> RunExportAsync(
+            PreservationImportExportOptionsDto model,
             ExportOptions options, CancellationToken token)
         {
             using var op = OperationScope.Start("Preservation", "Export", userName, TenantRegistryId,

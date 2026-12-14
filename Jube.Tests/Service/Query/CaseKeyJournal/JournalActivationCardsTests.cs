@@ -36,31 +36,31 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             bool calibrated = true)
         {
             return JObject.Parse($$"""
-                {
-                  "activation": { "Velocity": { "forced": {{forced.ToString().ToLowerInvariant()}}, "visible": {{velocity.ToString().ToLowerInvariant()}} },
-                                  "Internal": { "forced": false, "visible": false } },
-                  "payload": { "Amount": 250, "Deposits": 11, "Secret": 9 },
-                  "ttlCounter": { "Deposits9d": 11 },
-                  "exhaustiveAdaptation": { "StructNet": {{score}} },
-                  "exhaustiveAdaptationDetail": {
-                    "StructNet": {
-                      "value": {{score}},
-                      "model": { "name": "StructNet", "version": "v7" },
-                      "result": { "threshold": 0.8, "activated": {{activated.ToString().ToLowerInvariant()}} },
-                      "calibration": { "space": "Probability", "calibrated": {{calibrated.ToString().ToLowerInvariant()}}, "sample": 212,
-                        "band": [ { "lower": 0, "upper": 0.5, "expected": 0.1, "observed": 0.08, "count": 100 },
-                                  { "lower": 0.5, "upper": 1.0, "expected": 0.7, "observed": 0.31, "count": 112 } ] },
-                      "contribution": { "space": "LogOdds", "exact": true, "baseValue": -3.18,
-                        "items": [ { "name": "Amount", "weight": 2.2, "source": "Payload" },
-                                   { "name": "Deposits", "weight": 1.55, "source": "Payload" },
-                                   { "name": "Volume", "weight": 1.1, "source": "Abstraction" },
-                                   { "name": "Speed", "weight": 0.8, "source": "Abstraction" },
-                                   { "name": "Tenure", "weight": 0.5, "direction": -1, "source": "Abstraction" },
-                                   { "name": "Secret", "weight": 3, "source": "Payload" } ] }
-                    }
-                  }
-                }
-                """);
+                                   {
+                                     "activation": { "Velocity": { "forced": {{forced.ToString().ToLowerInvariant()}}, "visible": {{velocity.ToString().ToLowerInvariant()}} },
+                                                     "Internal": { "forced": false, "visible": false } },
+                                     "payload": { "Amount": 250, "Deposits": 11, "Secret": 9 },
+                                     "ttlCounter": { "Deposits9d": 11 },
+                                     "exhaustiveAdaptation": { "StructNet": {{score}} },
+                                     "exhaustiveAdaptationDetail": {
+                                       "StructNet": {
+                                         "value": {{score}},
+                                         "model": { "name": "StructNet", "version": "v7" },
+                                         "result": { "threshold": 0.8, "activated": {{activated.ToString().ToLowerInvariant()}} },
+                                         "calibration": { "space": "Probability", "calibrated": {{calibrated.ToString().ToLowerInvariant()}}, "sample": 212,
+                                           "band": [ { "lower": 0, "upper": 0.5, "expected": 0.1, "observed": 0.08, "count": 100 },
+                                                     { "lower": 0.5, "upper": 1.0, "expected": 0.7, "observed": 0.31, "count": 112 } ] },
+                                         "contribution": { "space": "LogOdds", "exact": true, "baseValue": -3.18,
+                                           "items": [ { "name": "Amount", "weight": 2.2, "source": "Payload" },
+                                                      { "name": "Deposits", "weight": 1.55, "source": "Payload" },
+                                                      { "name": "Volume", "weight": 1.1, "source": "Abstraction" },
+                                                      { "name": "Speed", "weight": 0.8, "source": "Abstraction" },
+                                                      { "name": "Tenure", "weight": 0.5, "direction": -1, "source": "Abstraction" },
+                                                      { "name": "Secret", "weight": 3, "source": "Payload" } ] }
+                                       }
+                                     }
+                                   }
+                                   """);
         }
 
         private static JournalActivationRow Row(long id, JObject json)
@@ -93,7 +93,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var cards = JournalActivationCards.Build([Row(1, Archived(0.3, false))], visible, none);
 
-            cards.Should().ContainSingle(card => card.KindId == (int)JournalActivationCardKind.Rule && card.Name == "Velocity");
+            cards.Should().ContainSingle(card =>
+                card.KindId == (int)JournalActivationCardKind.Rule && card.Name == "Velocity");
             cards.Should().NotContain(card => card.KindId == (int)JournalActivationCardKind.Model);
             cards.Should().NotContain(card => card.Name == "Internal");
         }
@@ -130,9 +131,10 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         [InlineData(1.0, JournalScoreBand.VeryLikely)]
         public void TheBandWordFollowsTheCalibratedProbability(double value, JournalScoreBand expected)
         {
-            var adaptation = new JournalAdaptationDto
+            var adaptation = new CaseKeyJournalAdaptationDto
             {
-                Value = value, Calibration = new JournalCalibrationDto { Calibrated = true, Space = "Probability" }
+                Value = value,
+                Calibration = new CaseKeyJournalCalibrationDto { Calibrated = true, Space = "Probability" }
             };
 
             JournalScoreBands.Of(adaptation).Should().Be(expected);

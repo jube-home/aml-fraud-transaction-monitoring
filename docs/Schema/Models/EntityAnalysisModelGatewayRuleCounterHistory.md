@@ -33,6 +33,7 @@ COMMENT ON TABLE "EntityAnalysisModelGatewayRuleCounterHistory" IS 'Periodic sna
 ## EntityAnalysisModelGatewayRuleCounterHistory indexes
 
 ```sql
+CREATE INDEX "IX_EntityAnalysisModelGatewayRuleCounterHistory_CreatedDate" ON "EntityAnalysisModelGatewayRuleCounterHistory" USING btree ("CreatedDate");
 CREATE INDEX "IX_EntityAnalysisModelGatewayRuleCounterHistory_EntityAnalysisM" ON "EntityAnalysisModelGatewayRuleCounterHistory" USING btree ("EntityAnalysisModelGatewayRuleId");
 ```
 

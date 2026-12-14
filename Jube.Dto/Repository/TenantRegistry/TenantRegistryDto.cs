@@ -34,7 +34,8 @@ namespace Jube.Dto.Repository.TenantRegistry
     [MessagePackObject]
     public class TenantRegistryDto : IUpdated, IActivatable, ILockable
     {
-        [Description("Optional free-text description of what this Tenant Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
+        [Description(
+            "Optional free-text description of what this Tenant Registry is for, entered by the user and shown to investigators. Returned to Ask Jooby tools. Up to 500 characters.")]
         [FormField(Group = "Identity", Order = 15, Widget = "textarea")]
         [Key(0)]
         public string? Description { get; set; }
@@ -103,8 +104,9 @@ namespace Jube.Dto.Repository.TenantRegistry
         [Key(12)]
         public string? HttpAdaptationUrl { get; set; }
 
-        [Description("Landlord-only. Timeout in milliseconds for this Tenant's HTTP Adaptation calls, between 100 and " +
-                     "30000. Zero uses the installation-wide HttpAdaptationTimeout.")]
+        [Description(
+            "Landlord-only. Timeout in milliseconds for this Tenant's HTTP Adaptation calls, between 100 and " +
+            "30000. Zero uses the installation-wide HttpAdaptationTimeout.")]
         [FormField(Group = "HttpAdaptation", Order = 20, Widget = "number")]
         [NewDefault(0)]
         [Key(13)]
@@ -117,10 +119,11 @@ namespace Jube.Dto.Repository.TenantRegistry
         [Key(14)]
         public bool HttpAdaptationValidateSsl { get; set; } = true;
 
-        [Description("Landlord-only data-protection switch. When true (the default) the engine may send the IP addresses " +
-                     "carried by this Tenant's transactions to the remote Svirfd IP intelligence service (svirfd.com) " +
-                     "for lookups. When false no remote Svirfd lookup is made for this Tenant: nothing leaves the " +
-                     "installation, while local and directory database lookups are unaffected.")]
+        [Description(
+            "Landlord-only data-protection switch. When true (the default) the engine may send the IP addresses " +
+            "carried by this Tenant's transactions to the remote Svirfd IP intelligence service (svirfd.com) " +
+            "for lookups. When false no remote Svirfd lookup is made for this Tenant: nothing leaves the " +
+            "installation, while local and directory database lookups are unaffected.")]
         [FormField(Group = "DataProtection", Order = 10, Widget = "switch")]
         [NewDefault(true)]
         [Key(15)]
@@ -133,7 +136,7 @@ namespace Jube.Dto.Repository.TenantRegistry
                      "is emailed, and each person is emailed once about each task and once more when it is overdue.")]
         [FormField(Group = "Notifications", Order = 10, Widget = "select")]
         [NewDefault(0)]
-        [Options(typeof(ProcessTaskEmailMode))]
+        [Options(typeof(TenantRegistryProcessTaskEmailMode))]
         [Key(16)]
         public int ProcessTaskEmailModeId { get; set; }
 
@@ -144,7 +147,7 @@ namespace Jube.Dto.Repository.TenantRegistry
                      "chosen in their browser and is not stored against the person.")]
         [FormField(Group = "Notifications", Order = 20, Widget = "select")]
         [NewDefault(0)]
-        [Options(typeof(ProcessTaskEmailLanguage))]
+        [Options(typeof(TenantRegistryProcessTaskEmailLanguage))]
         [Key(17)]
         public int ProcessTaskEmailLanguageId { get; set; }
     }

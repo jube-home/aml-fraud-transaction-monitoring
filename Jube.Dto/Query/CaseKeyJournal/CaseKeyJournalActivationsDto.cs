@@ -25,11 +25,13 @@ namespace Jube.Dto.Query.CaseKeyJournal
     [MessagePackObject]
     public class CaseKeyJournalActivationsDto
     {
-        [Description("The scope the cards were drawn from: the key, the workflow, the window and how many transactions were read.")]
+        [Description(
+            "The scope the cards were drawn from: the key, the workflow, the window and how many transactions were read.")]
         [Key(0)]
-        public JournalActivationsMetaDto Meta { get; set; } = new();
+        public CaseKeyJournalActivationsMetaDto Meta { get; set; } = new();
+
         [Description("One card per rule or model that fired on a transaction of the view. Empty when nothing fired.")]
         [Key(1)]
-        public List<JournalActivationCardDto> Cards { get; set; } = [];
+        public List<CaseKeyJournalActivationCardDto> Cards { get; set; } = [];
     }
 }

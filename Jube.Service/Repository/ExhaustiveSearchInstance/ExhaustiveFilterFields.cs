@@ -45,7 +45,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             return ToFields(completions);
         }
 
-        internal static IReadOnlyList<CompletionSqlField> ToFields(IEnumerable<CompletionDto> completions)
+        internal static IReadOnlyList<CompletionSqlField> ToFields(IEnumerable<CompletionsDto> completions)
         {
             return
             [
@@ -56,7 +56,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
             ];
         }
 
-        private async Task<List<CompletionDto>> DatasetCompletionsAsync(ExhaustiveSearchInstanceDto dto,
+        private async Task<List<CompletionsDto>> DatasetCompletionsAsync(ExhaustiveSearchInstanceDto dto,
             CancellationToken token)
         {
             var reference = dto.ExhaustiveInstanceCsvId is { } csv
@@ -75,7 +75,7 @@ namespace Jube.Service.Repository.ExhaustiveSearchInstance
                 JsonSerializer.Deserialize<List<DatasetColumnDefinition>>(dataset.ColumnsJson) ?? []);
         }
 
-        private async Task<List<CompletionDto>> ModelCompletionsAsync(int entityAnalysisModelId,
+        private async Task<List<CompletionsDto>> ModelCompletionsAsync(int entityAnalysisModelId,
             CancellationToken token)
         {
             var query = new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery(dbContext,

@@ -1904,7 +1904,8 @@ it holds no change at all.
   forms, actions and macros, and the role grants over each. It designs the workflow an investigator later works inside,
   and never touches a live case. Questions about processes also route here: the process catalogue and its approval, the
   hooks and bindings that start a process, started instances, the tasks they leave waiting for people and the process
-  engine's health, which reach `process-operations` and `process-observer` below.
+  engine's health, which reach `process-operations` and `process-observer` below, and the process map, which reaches
+  `process-map`.
 - **Semantic Routing Keywords:** case workflow, status, queue, routing, form, macro, action, display, XPath extraction,
   workflow role, process, process instance, process task, BPMN, DMN
 - **Toolbox (Max 15):** none — routes to 8 supervisors covering 193 tools
@@ -2066,17 +2067,33 @@ it holds no change at all.
       `ProcessBacktestService.RequiredPermissions`)_
 - **Downstream Dependencies:** none (leaf)
 
+#### Process Map (`process-map`)
+
+- **Hierarchy Placement:** Level 4, child of Process Supervisor
+- **Semantic Persona:** Reads the process map as data: which Models, Case Workflows, statuses, forms, macros, actions
+  and hooks start which process, how many instances of each process run now and started in the last 24 hours, the map
+  of one Case Workflow, and which cases have a process running and which of those wait on a task the caller can take.
+  Everything it holds is read-only, so no confirmation is ever needed. It never attaches, starts, cancels or retries
+  anything and it does not draw the picture.
+- **Semantic Routing Keywords:** process map, what starts a process, bound process, hook, binding, case workflow,
+  running instances, waiting on me
+- **Toolbox (Max 15):**
+    * `ProcessMapGet`: Returns the process map of the caller's tenant as data: the Models, Case Workflows, statuses, forms, macros, actions and hooks that start a process, the processes they start and the lines between them, with instances running now and started in the last 24 hours. Optionally for one Model. Data, not the drawn picture. _(permissions from `ProcessMapService.RequiredPermissions`)_
+    * `ProcessMapGetByCaseWorkflowGuid`: Returns the process map of one Case Workflow as data: what starts a process on its statuses, forms, macros, actions and hooks, the processes started and the instances running now and in the last 24 hours. Empty when the Case Workflow is unknown. _(permissions from `ProcessMapService.RequiredPermissions`)_
+    * `ProcessMapListCaseStates`: For up to 200 case ids, says how many process instances are running for each case the caller may see and whether one waits on a process task the caller can take. _(permissions from `ProcessMapService.RequiredPermissions`)_
+- **Downstream Dependencies:** none (leaf)
+
 #### Process Supervisor
 
 - **Hierarchy Placement:** Level 3, child of Case Workflow Governance
 - **Semantic Persona:** Routes within the process slice of case workflow governance: starting and watching processes,
-  designing definitions, hooks and bindings, offers and calendars, and recovering instances. Holds no tools; it exists
+  reading the process map, designing definitions, hooks and bindings, offers and calendars, and recovering instances. Holds no tools; it exists
   so the domain above it chooses between a handful of coherent specialists rather than dozens of leaves.
 - **Semantic Routing Keywords:** process, instance, definition, hook, binding, offer, calendar, recovery, incident,
   outbox
-- **Toolbox (Max 15):** none — routes to 5 leaf agents covering 63 tools
-- **Downstream Dependencies:** `process-operations`, `process-observer`, `process-design`, `process-configuration`,
-  `process-recovery`
+- **Toolbox (Max 15):** none — routes to 6 leaf agents covering 66 tools
+- **Downstream Dependencies:** `process-operations`, `process-observer`, `process-map`, `process-design`,
+  `process-configuration`, `process-recovery`
 
 #### Process Design (`process-design`)
 

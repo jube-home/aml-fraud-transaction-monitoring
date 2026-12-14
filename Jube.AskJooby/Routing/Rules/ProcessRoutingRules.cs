@@ -20,9 +20,15 @@ namespace Jube.AskJooby.Routing.Rules
     {
         public static readonly IReadOnlyList<RoutingDirectRule> All =
         [
+            new("process-map", ProcessMap()),
             new("process-observer", ProcessObserver()),
             new("process-operations", ProcessOperations())
         ];
+
+        [GeneratedRegex(
+            @"\bprocess map\b|\bwhat (starts|triggers) (a|the) process\b|\bwhich cases? (have|has) (a )?process(es)? (running|waiting)\b",
+            RegexOptions.IgnoreCase)]
+        private static partial Regex ProcessMap();
 
         [GeneratedRegex(
             @"\bprocess engine\b|\bexternal task backlog\b|\b(stuck|stalled)\s+process|\bprocess(es)?\s+(is|are|was|got)?\s*(stuck|stalled)\b|\bdead letters?\b|\bprocess outbox\b",

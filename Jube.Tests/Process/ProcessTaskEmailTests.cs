@@ -134,8 +134,8 @@ namespace Jube.Test.Process
                 new ProcessTaskEmailOptions(enabled, baseUrl, Send, language)).SweepOnceAsync();
         }
 
-        private async Task SetTenantAsync(GovernedDecisionWorld world, ProcessTaskEmailMode mode,
-            ProcessTaskEmailLanguage language)
+        private async Task SetTenantAsync(GovernedDecisionWorld world, TenantRegistryProcessTaskEmailMode mode,
+            TenantRegistryProcessTaskEmailLanguage language)
         {
             await using var dbContext = Fixture.GetDbContext();
 
@@ -357,7 +357,8 @@ namespace Jube.Test.Process
         {
             var world = await StartAsync();
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.On, ProcessTaskEmailLanguage.UseInstallationDefault);
+            await SetTenantAsync(world, TenantRegistryProcessTaskEmailMode.On,
+                TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault);
             await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
             await SweepAsync(false);
 
@@ -369,7 +370,8 @@ namespace Jube.Test.Process
         {
             var world = await StartAsync();
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.Off, ProcessTaskEmailLanguage.UseInstallationDefault);
+            await SetTenantAsync(world, TenantRegistryProcessTaskEmailMode.Off,
+                TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault);
             await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
             await SweepAsync();
 
@@ -382,8 +384,8 @@ namespace Jube.Test.Process
         {
             var world = await StartAsync();
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault,
-                ProcessTaskEmailLanguage.UseInstallationDefault);
+            await SetTenantAsync(world, TenantRegistryProcessTaskEmailMode.UseInstallationDefault,
+                TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault);
             await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
             await SweepAsync();
 
@@ -395,7 +397,8 @@ namespace Jube.Test.Process
         {
             var world = await StartAsync();
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.French);
+            await SetTenantAsync(world, TenantRegistryProcessTaskEmailMode.UseInstallationDefault,
+                TenantRegistryProcessTaskEmailLanguage.French);
             await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
             await SweepAsync(language: "pl");
 
@@ -432,7 +435,8 @@ namespace Jube.Test.Process
         {
             var world = await StartAsync();
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.Arabic);
+            await SetTenantAsync(world, TenantRegistryProcessTaskEmailMode.UseInstallationDefault,
+                TenantRegistryProcessTaskEmailLanguage.Arabic);
             await AddTaskAsync(world, null, DateTimeOffset.UtcNow.AddMinutes(-5));
             await SweepAsync();
 
@@ -445,7 +449,8 @@ namespace Jube.Test.Process
                 await dbContext.ProcessTaskEmail.Where(w => w.TenantRegistryId == world.Tenant).DeleteAsync();
             }
 
-            await SetTenantAsync(world, ProcessTaskEmailMode.UseInstallationDefault, ProcessTaskEmailLanguage.Polish);
+            await SetTenantAsync(world, TenantRegistryProcessTaskEmailMode.UseInstallationDefault,
+                TenantRegistryProcessTaskEmailLanguage.Polish);
             await SweepAsync();
 
             sent.Single().Body.Should().NotContain("dir=");

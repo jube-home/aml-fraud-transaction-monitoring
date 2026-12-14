@@ -165,7 +165,7 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
                      "kind, who created it and when it expires. Use this to monitor what is overridden on a key " +
                      "rather than testing one value at a time. Read-only and tenant scoped.")]
         [ServiceOperation("EntityAnalysisModelOverrideQueryGetKeys", OperationKind.Read, Idempotent = true)]
-        public async Task<List<EntityAnalysisModelOverrideKeyQueryDto>> GetKeysAsync(
+        public async Task<List<EntityAnalysisModelOverrideQueryKeyDto>> GetKeysAsync(
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelOverrideQuery", "GetKeys", userName,
@@ -211,8 +211,13 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
             }
         }
 
+        [Description("For a given override key (the name of a request XPath with override enabled), lists the " +
+                     "values currently held against that key on the caller's tenant, one row per value and Model, " +
+                     "with the override kind, who created it and when it expires. Excludes deleted and expired " +
+                     "overrides; the rows are capped by the limit and carry no guaranteed order. Returns an empty " +
+                     "list when nothing is held against the key. Read-only.")]
         [ServiceOperation("EntityAnalysisModelOverrideQueryGetValues", OperationKind.Read, Idempotent = true)]
-        public async Task<List<EntityAnalysisModelOverrideValueQueryDto>> GetValuesAsync(
+        public async Task<List<EntityAnalysisModelOverrideQueryValueDto>> GetValuesAsync(
             [Description("Name of the request XPath (override key) to list overridden values for.")]
             string overrideKey,
             [Description("Maximum number of values to return. Clamped to between 1 and 1000.")]

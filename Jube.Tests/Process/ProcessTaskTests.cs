@@ -713,7 +713,7 @@ namespace Jube.Test.Process
         }
 
         private static void AddTask(RecordingProcessEngine engine, ProcessTaskWorld world,
-            ProcessStartResultDto instance,
+            ProcessInstanceStartResultDto instance,
             string id, string group, string? formKey)
         {
             engine.Tasks.Add((new ProcessTask(id, "Review", null, "Task_review",
@@ -721,7 +721,8 @@ namespace Jube.Test.Process
                 new ProcessTenantMapper().ToEngineTenantId(world.TenantId), formKey, DateTimeOffset.UtcNow), group));
         }
 
-        private async Task<ProcessStartResultDto> StartAsync(ProcessTaskWorld world, RecordingProcessEngine engine,
+        private async Task<ProcessInstanceStartResultDto> StartAsync(ProcessTaskWorld world,
+            RecordingProcessEngine engine,
             string businessKey)
         {
             var service = await ProcessInstanceService.CreateAsync(Track(fx.GetApplicationDbContext()),
@@ -733,7 +734,7 @@ namespace Jube.Test.Process
                     ["ProcessOfferAnyWhenNoneConfigured"] = "True"
                 }), System.Threading.CancellationToken.None);
 
-            return await service.StartAsync(new ProcessStartRequestDto
+            return await service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = "review",
                 BusinessKey = businessKey

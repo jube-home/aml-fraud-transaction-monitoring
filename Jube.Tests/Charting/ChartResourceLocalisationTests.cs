@@ -162,13 +162,13 @@ namespace Jube.Test.Charting
         [MemberData(nameof(RiskMatrixTitles))]
         public void ACaseAnalyticsRiskMatrixIsTitledInThePageLanguage(string culture, string expected)
         {
-            var matrix = new CaseRiskMatrixDto
+            var matrix = new CaseSearchRiskMatrixDto
             {
                 Total = 5,
                 Cells =
                 [
-                    new CaseRiskMatrixCellDto { LikelihoodBand = 4, Impact = 5, Cases = 2 },
-                    new CaseRiskMatrixCellDto { LikelihoodBand = 0, Impact = 0, Cases = 3 }
+                    new CaseSearchRiskMatrixCellDto { LikelihoodBand = 4, Impact = 5, Cases = 2 },
+                    new CaseSearchRiskMatrixCellDto { LikelihoodBand = 0, Impact = 0, Cases = 3 }
                 ]
             };
             var previous = CultureInfo.CurrentUICulture;

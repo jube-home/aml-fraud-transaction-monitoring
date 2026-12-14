@@ -24,7 +24,7 @@ namespace Jube.Service.Charts
     {
         public const string ClusterPrefix = "Cluster:";
 
-        public static IEnumerable<ModelDependencyDrawing> Levels(ModelGraphDto graph,
+        public static IEnumerable<ModelDependencyDrawing> Levels(EntityAnalysisModelIntegrityGraphDto graph,
             IReadOnlyCollection<string>? expanded, IStringLocalizer? strings)
         {
             var known = graph.Nodes.Select(node => node.Id).ToHashSet(StringComparer.Ordinal);
@@ -107,13 +107,14 @@ namespace Jube.Service.Charts
                 : (spaced[..1] + spaced[1..].ToLowerInvariant()).Replace("Ttl", "TTL").Replace("ttl", "TTL");
         }
 
-        private static bool Flagged(ModelGraphNodeDto node)
+        private static bool Flagged(EntityAnalysisModelIntegrityGraphNodeDto node)
         {
             return node.Errors > 0 || node.Warnings > 0;
         }
 
-        private static ModelDependencyDrawing Compose(List<ModelGraphNodeDto> nodes,
-            List<ModelGraphEdgeDto> arcs, HashSet<string> open, HashSet<string> demoted, IStringLocalizer? strings)
+        private static ModelDependencyDrawing Compose(List<EntityAnalysisModelIntegrityGraphNodeDto> nodes,
+            List<EntityAnalysisModelIntegrityGraphEdgeDto> arcs, HashSet<string> open, HashSet<string> demoted,
+            IStringLocalizer? strings)
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
             var drawn = new List<ModelDependencyDrawnNode>();

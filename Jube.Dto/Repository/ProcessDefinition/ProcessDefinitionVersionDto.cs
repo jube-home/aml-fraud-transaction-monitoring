@@ -126,8 +126,9 @@ namespace Jube.Dto.Repository.ProcessDefinition
         [Key(24)]
         public string? Content { get; set; }
 
-        [Description("Warnings the guard raised about the document, such as a user task that does not say what the person must do. A warning does not stop upload or submission, but approval is refused while a user task lacks instruction. Read-only.")]
+        [Description(
+            "Warnings the guard raised about the document, such as a user task that does not say what the person must do. A warning does not stop upload or submission, but approval is refused while a user task lacks instruction. Read-only.")]
         [Key(25)]
-        public List<ProcessGuardFindingDto> Warnings { get; set; } = [];
+        public List<ProcessDefinitionGuardFindingDto> Warnings { get; set; } = [];
     }
 }

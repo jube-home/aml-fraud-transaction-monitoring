@@ -22,7 +22,8 @@ namespace Jube.Test.CaseRisk.Journal
     {
         public static readonly DateTime Start = new(2026, 10, 5, 9, 0, 0, DateTimeKind.Utc);
 
-        public static JournalEvent Event(long id, DateTime at, double? amount = null, string? counterparty = null,
+        public static CaseKeyJournalEvent Event(long id, DateTime at, double? amount = null,
+            string? counterparty = null,
             string? channel = null, int activations = 0, double elevation = 0, double? other = null)
         {
             var measures = new Dictionary<string, double>();
@@ -48,10 +49,10 @@ namespace Jube.Test.CaseRisk.Journal
                 categories["Channel"] = channel;
             }
 
-            return new JournalEvent(id, at, measures, categories, activations, elevation);
+            return new CaseKeyJournalEvent(id, at, measures, categories, activations, elevation);
         }
 
-        public static List<JournalEvent> Daily(params double[] amounts)
+        public static List<CaseKeyJournalEvent> Daily(params double[] amounts)
         {
             return [.. amounts.Select((amount, index) => Event(index + 1, Start.AddDays(index), amount))];
         }

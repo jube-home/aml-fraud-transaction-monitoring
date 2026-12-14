@@ -88,13 +88,14 @@ namespace Jube.Validations.Repository.TenantRegistry
                 .WithErrorCode("HttpAdaptationTimeoutRange");
 
             RuleFor(p => p.ProcessTaskEmailModeId)
-                .InclusiveBetween((int)ProcessTaskEmailMode.UseInstallationDefault, (int)ProcessTaskEmailMode.Off)
+                .InclusiveBetween((int)TenantRegistryProcessTaskEmailMode.UseInstallationDefault,
+                    (int)TenantRegistryProcessTaskEmailMode.Off)
                 .WithMessage(_ => localiser[TenantRegistryResources.ProcessTaskEmailSettingInvalid])
                 .WithErrorCode("ProcessTaskEmailModeInvalid");
 
             RuleFor(p => p.ProcessTaskEmailLanguageId)
-                .InclusiveBetween((int)ProcessTaskEmailLanguage.UseInstallationDefault,
-                    (int)ProcessTaskEmailLanguage.French)
+                .InclusiveBetween((int)TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault,
+                    (int)TenantRegistryProcessTaskEmailLanguage.French)
                 .WithMessage(_ => localiser[TenantRegistryResources.ProcessTaskEmailSettingInvalid])
                 .WithErrorCode("ProcessTaskEmailLanguageInvalid");
         }

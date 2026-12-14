@@ -38,9 +38,10 @@ namespace Jube.Test.CaseRisk
             var now = Start.AddDays(10);
 
             var facts = Enumerable.Range(1, 60).Select(i => Fact(i, i * 90.0, i * 90.0 + 120 + i, i % 3 == 0 ? 1 : 2,
-                i % 2 == 0 ? ruleOne : ruleTwo, i % 2 == 0 ? "Structuring" : "Velocity", viewedMinutes: i * 90.0 + 10,
-                ownedMinutes: i * 90.0 + 20, handoffs: i % 5 == 0 ? 3 : i % 3, priority: i % 100,
-                likelihood: i % 100 / 100.0, firstViewTarget: 15, resolutionTarget: 130))
+                    i % 2 == 0 ? ruleOne : ruleTwo, i % 2 == 0 ? "Structuring" : "Velocity",
+                    viewedMinutes: i * 90.0 + 10,
+                    ownedMinutes: i * 90.0 + 20, handoffs: i % 5 == 0 ? 3 : i % 3, priority: i % 100,
+                    likelihood: i % 100 / 100.0, firstViewTarget: 15, resolutionTarget: 130))
                 .Concat([Fact(100, 9000, lane: 1, priority: 80), Fact(101, 9500, lane: 4)]).ToList();
 
             var stays = facts.Select(f => new StayFact(f.CaseId, Status, f.CreatedDate, f.ClosedDate)).ToList();
@@ -147,14 +148,14 @@ namespace Jube.Test.CaseRisk
         [Fact]
         public void TheRiskMatrixPutsTheMostLikelyAtTheTopAndSaysHowManyCasesAreNotAssessed()
         {
-            var matrix = new CaseRiskMatrixDto
+            var matrix = new CaseSearchRiskMatrixDto
             {
                 Total = 9,
                 Cells =
                 [
-                    new CaseRiskMatrixCellDto { LikelihoodBand = 4, Impact = 5, Cases = 2 },
-                    new CaseRiskMatrixCellDto { LikelihoodBand = 1, Impact = 1, Cases = 4 },
-                    new CaseRiskMatrixCellDto { LikelihoodBand = 0, Impact = 0, Cases = 3 }
+                    new CaseSearchRiskMatrixCellDto { LikelihoodBand = 4, Impact = 5, Cases = 2 },
+                    new CaseSearchRiskMatrixCellDto { LikelihoodBand = 1, Impact = 1, Cases = 4 },
+                    new CaseSearchRiskMatrixCellDto { LikelihoodBand = 0, Impact = 0, Cases = 3 }
                 ]
             };
 
@@ -164,7 +165,7 @@ namespace Jube.Test.CaseRisk
             svg.IndexOf("Very likely", StringComparison.Ordinal).Should()
                 .BeLessThan(svg.IndexOf("Unlikely", StringComparison.Ordinal));
 
-            var act = () => CaseAnalyticsChartRenderer.RiskMatrix(new CaseRiskMatrixDto(), false);
+            var act = () => CaseAnalyticsChartRenderer.RiskMatrix(new CaseSearchRiskMatrixDto(), false);
             act.Should().Throw<ArgumentException>();
         }
     }

@@ -457,7 +457,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 "<select name=\"reason\"><option value=\"other\">O</option><option value=\"fraud\">F</option></select><input v-if=\"Form.reason == 'other'\" name=\"detail\">");
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var shown = await service.RenderFormAsync(new CaseWorkflowFormRenderDto
+            var shown = await service.RenderFormAsync(new CaseWorkflowDisplayExecutionFormRenderDto
             {
                 CaseId = scenario.CaseId,
                 CaseWorkflowFormId = formId,
@@ -469,7 +469,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             shown.Fields.Select(f => f.Kind).Should().Equal("select", "text");
             shown.Fields[0].Options.Should().Equal("other", "fraud");
 
-            var hidden = await service.RenderFormAsync(new CaseWorkflowFormRenderDto
+            var hidden = await service.RenderFormAsync(new CaseWorkflowDisplayExecutionFormRenderDto
             {
                 CaseId = scenario.CaseId,
                 CaseWorkflowFormId = formId,
@@ -488,7 +488,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 "<input name=\"a\">", false);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var act = () => service.RenderFormAsync(new CaseWorkflowFormRenderDto
+            var act = () => service.RenderFormAsync(new CaseWorkflowDisplayExecutionFormRenderDto
             {
                 CaseId = scenario.CaseId,
                 CaseWorkflowFormId = formId
@@ -504,7 +504,8 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
 
             var act = () =>
-                service.RenderFormAsync(new CaseWorkflowFormRenderDto { CaseId = 1, CaseWorkflowFormId = 1 });
+                service.RenderFormAsync(new CaseWorkflowDisplayExecutionFormRenderDto
+                    { CaseId = 1, CaseWorkflowFormId = 1 });
 
             (await act.Should().ThrowAsync<ForbiddenException>()).Which.Code.Should().Be("PermissionDenied");
         }
@@ -520,7 +521,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 ("reason", "fraud"), ("detail", "<b>odd</b>"), ("retired", "old value"));
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var views = await service.RenderFormEntriesAsync(new CaseWorkflowFormEntriesRenderDto
+            var views = await service.RenderFormEntriesAsync(new CaseWorkflowDisplayExecutionFormEntriesRenderDto
             {
                 CaseId = scenario.CaseId
             });
@@ -548,7 +549,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 ("detail", "two"));
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var views = await service.RenderFormEntriesAsync(new CaseWorkflowFormEntriesRenderDto
+            var views = await service.RenderFormEntriesAsync(new CaseWorkflowDisplayExecutionFormEntriesRenderDto
             {
                 CaseId = scenario.CaseId
             });
@@ -566,7 +567,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             await CreateEntryAsync(dbContext, fx.Seed.UserWithPermission, scenario.CaseId, formId, ("detail", "kept"));
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var views = await service.RenderFormEntriesAsync(new CaseWorkflowFormEntriesRenderDto
+            var views = await service.RenderFormEntriesAsync(new CaseWorkflowDisplayExecutionFormEntriesRenderDto
             {
                 CaseId = scenario.CaseId
             });
@@ -589,7 +590,8 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 ("detail", "hidden"));
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            (await service.RenderFormEntriesAsync(new CaseWorkflowFormEntriesRenderDto { CaseId = scenario.CaseId }))
+            (await service.RenderFormEntriesAsync(new CaseWorkflowDisplayExecutionFormEntriesRenderDto
+                    { CaseId = scenario.CaseId }))
                 .Should().BeEmpty();
         }
 
@@ -599,7 +601,8 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithoutPermission);
 
-            var act = () => service.RenderFormEntriesAsync(new CaseWorkflowFormEntriesRenderDto { CaseId = 1 });
+            var act = () =>
+                service.RenderFormEntriesAsync(new CaseWorkflowDisplayExecutionFormEntriesRenderDto { CaseId = 1 });
 
             (await act.Should().ThrowAsync<ForbiddenException>()).Which.Code.Should().Be("PermissionDenied");
         }
@@ -656,7 +659,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 sql: "select \"CaseKeyValue\" as ckv, \"Id\" as id from \"Case\" where \"Id\" = @Id");
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var drawn = await service.RenderFormAsync(new CaseWorkflowFormRenderDto
+            var drawn = await service.RenderFormAsync(new CaseWorkflowDisplayExecutionFormRenderDto
             {
                 CaseId = scenario.CaseId, CaseWorkflowFormId = formId
             });
@@ -677,7 +680,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
                 "[{\"balance\":1234.5}]", ("detail", "as completed"));
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var view = (await service.RenderFormEntriesAsync(new CaseWorkflowFormEntriesRenderDto
+            var view = (await service.RenderFormEntriesAsync(new CaseWorkflowDisplayExecutionFormEntriesRenderDto
             {
                 CaseId = scenario.CaseId
             })).Should().ContainSingle().Which;
@@ -713,13 +716,15 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
 
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var listed = await service.ListDispatchesAsync(new CaseWorkflowDispatchesDto { CaseId = scenario.CaseId });
+            var listed = await service.ListDispatchesAsync(new CaseWorkflowDisplayExecutionDispatchesDto
+                { CaseId = scenario.CaseId });
 
             listed.Select(d => d.SourceName).Should().Equal("second", "first");
 
             var stranger = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
 
-            var act = () => stranger.ListDispatchesAsync(new CaseWorkflowDispatchesDto { CaseId = scenario.CaseId });
+            var act = () => stranger.ListDispatchesAsync(new CaseWorkflowDisplayExecutionDispatchesDto
+                { CaseId = scenario.CaseId });
 
             await act.Should().ThrowAsync<NotFoundException>();
         }
@@ -731,7 +736,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
 
-            var result = await service.TestSqlAsync(new CaseWorkflowSqlTestDto
+            var result = await service.TestSqlAsync(new CaseWorkflowDisplayExecutionSqlTestDto
             {
                 CaseId = scenario.CaseId,
                 Sql = "select \"CaseKeyValue\" as ckv, @Id as id from \"Case\" where \"Id\" = @Id"
@@ -757,8 +762,9 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
 
             return;
 
-            async Task<CaseWorkflowSqlTestResultDto> TryAsync(string sql) =>
-                await service.TestSqlAsync(new CaseWorkflowSqlTestDto { CaseId = scenario.CaseId, Sql = sql });
+            async Task<CaseWorkflowDisplayExecutionSqlTestResultDto> TryAsync(string sql) =>
+                await service.TestSqlAsync(new CaseWorkflowDisplayExecutionSqlTestDto
+                    { CaseId = scenario.CaseId, Sql = sql });
         }
 
         [Fact]
@@ -768,7 +774,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermissionNoApproval);
             var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermissionNoApproval);
 
-            var act = () => service.TestSqlAsync(new CaseWorkflowSqlTestDto
+            var act = () => service.TestSqlAsync(new CaseWorkflowDisplayExecutionSqlTestDto
                 { CaseId = scenario.CaseId, Sql = "select 1" });
 
             (await act.Should().ThrowAsync<ForbiddenException>()).Which.RequiredSpecifications.Should().Equal(67);
@@ -781,7 +787,7 @@ namespace Jube.Test.Service.Query.CaseWorkflowDisplayExecution
             var scenario = await CreateScenarioAsync(dbContext, fx.Seed.UserWithPermission);
             var stranger = await BuildServiceAsync(dbContext, fx.Seed.UserTenantB);
 
-            var act = () => stranger.TestSqlAsync(new CaseWorkflowSqlTestDto
+            var act = () => stranger.TestSqlAsync(new CaseWorkflowDisplayExecutionSqlTestDto
                 { CaseId = scenario.CaseId, Sql = "select 1" });
 
             await act.Should().ThrowAsync<NotFoundException>();

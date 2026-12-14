@@ -155,7 +155,7 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             await ((Func<Task>)(() => service.CancelAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() => service.DeleteAsync(Guid.NewGuid()))).Should().ThrowAsync<ForbiddenException>();
             await ((Func<Task>)(() =>
-                    service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto { Guids = [Guid.NewGuid()] })))
+                    service.CompareAsync(new AskJoobyBenchmarkInstanceCompareRequestDto { Guids = [Guid.NewGuid()] })))
                 .Should().ThrowAsync<ForbiddenException>();
             AskJoobyBenchmarkInstanceService.RequiresLandlord.Should().BeTrue();
         }
@@ -347,15 +347,16 @@ namespace Jube.Test.Service.Repository.AskJoobyBenchmarkInstance
             await using var dbContext = fx.GetDbContext();
             var service = await ServiceAsync(dbContext, fx.Seed.LandlordUser);
 
-            await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto { Guids = [] })))
+            await ((Func<Task>)(() =>
+                    service.CompareAsync(new AskJoobyBenchmarkInstanceCompareRequestDto { Guids = [] })))
                 .Should().ThrowAsync<DtoValidationException>();
-            await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto
+            await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkInstanceCompareRequestDto
                     { Guids = [.. Enumerable.Range(0, 21).Select(_ => Guid.NewGuid())] })))
                 .Should().ThrowAsync<DtoValidationException>();
 
-            await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkCompareRequestDto
+            await ((Func<Task>)(() => service.CompareAsync(new AskJoobyBenchmarkInstanceCompareRequestDto
                 { Guids = [Guid.NewGuid()] }))).Should().ThrowAsync<NotFoundException>();
-            await ((Func<Task>)(() => service.ExportCsvAsync(new AskJoobyBenchmarkCompareRequestDto
+            await ((Func<Task>)(() => service.ExportCsvAsync(new AskJoobyBenchmarkInstanceCompareRequestDto
                 { Guids = [Guid.NewGuid()] }))).Should().ThrowAsync<NotFoundException>();
         }
     }

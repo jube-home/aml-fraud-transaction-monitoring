@@ -186,6 +186,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
                 AddProcessBinding(tools);
                 AddCaseDecisionRequest(tools);
                 AddProcessMonitoring(tools);
+                AddProcessMap(tools);
                 AddCaseSimilarity(tools);
                 AddEntityAnalysisModelGraphRecall(tools);
                 AddEntityAnalysisModelSvirfd(tools);
@@ -368,6 +369,7 @@ namespace Jube.Service.Agent.ServiceToolCatalogue
 
         static partial void AddCaseDecisionRequest(List<ServiceToolDescriptor> tools);
         static partial void AddProcessMonitoring(List<ServiceToolDescriptor> tools);
+        static partial void AddProcessMap(List<ServiceToolDescriptor> tools);
         static partial void AddCaseSimilarity(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelGraphRecall(List<ServiceToolDescriptor> tools);
         static partial void AddEntityAnalysisModelSvirfd(List<ServiceToolDescriptor> tools);

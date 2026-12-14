@@ -38,11 +38,12 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             };
         }
 
-        public static List<CaseDecisionReviewerDto> ToReviewerDtos(IEnumerable<Data.Poco.ProcessTaskCompletion> completions)
+        public static List<CaseDecisionRequestReviewerDto> ToReviewerDtos(
+            IEnumerable<Data.Poco.ProcessTaskCompletion> completions)
         {
             return
             [
-                .. completions.Select(s => new CaseDecisionReviewerDto
+                .. completions.Select(s => new CaseDecisionRequestReviewerDto
                 {
                     User = s.CompletedUser,
                     Date = s.AcknowledgedDate ?? s.StartedDate

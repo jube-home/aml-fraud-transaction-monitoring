@@ -159,16 +159,19 @@ namespace Jube.Service.Query.CaseSummary
                     summary.Impact = Impact(latest.ImpactComponentsJson);
                 }
 
-                summary.RiskHistory = [..history.Select(h => new CaseRiskHistoryItemDto
-                {
-                    Sequence = h.Sequence,
-                    CreatedDate = CaseSearchMapper.Utc(h.CreatedDate),
-                    Trigger = h.TriggerId,
-                    Lane = h.LaneId,
-                    Likelihood = h.LikelihoodProbability,
-                    Impact = h.ImpactId,
-                    Priority = h.Priority
-                })];
+                summary.RiskHistory =
+                [
+                    .. history.Select(h => new CaseSummaryRiskHistoryItemDto
+                    {
+                        Sequence = h.Sequence,
+                        CreatedDate = CaseSearchMapper.Utc(h.CreatedDate),
+                        Trigger = h.TriggerId,
+                        Lane = h.LaneId,
+                        Likelihood = h.LikelihoodProbability,
+                        Impact = h.ImpactId,
+                        Priority = h.Priority
+                    })
+                ];
 
                 summary.Stays = await StaysAsync(caseId, token).ConfigureAwait(false);
                 summary.RecentEvents = await EventsAsync(caseId, previousView, token).ConfigureAwait(false);
@@ -246,7 +249,8 @@ namespace Jube.Service.Query.CaseSummary
                     throw new NotFoundException(strings[CaseSummaryResources.NotFound]);
                 }
 
-                var latest = (await new CaseRiskAssessmentRepository(dbContext).GetByCaseIdOrderBySequenceDescAsync(caseId, 1, token)
+                var latest = (await new CaseRiskAssessmentRepository(dbContext)
+                    .GetByCaseIdOrderBySequenceDescAsync(caseId, 1, token)
                     .ConfigureAwait(false)).FirstOrDefault();
 
                 var contributions = Contributions(latest?.ContributionsJson);
@@ -296,37 +300,40 @@ namespace Jube.Service.Query.CaseSummary
             }
         }
 
-        private static List<CaseContributionDto> Contributions(string? json)
+        private static List<CaseSummaryContributionDto> Contributions(string? json)
         {
             if (string.IsNullOrWhiteSpace(json))
             {
                 return [];
             }
 
-            return [..JArray.Parse(json).OfType<JObject>().Select(j => new CaseContributionDto
-            {
-                Family = (string?)j["family"],
-                Label = (string?)j["label"],
-                Source = (string?)j["source"],
-                Confirmed = (int?)j["confirmed"] ?? 0,
-                Closed = (int?)j["closed"] ?? 0,
-                Precision = (double?)j["precision"] ?? 0,
-                LogLikelihoodRatio = (double?)j["logLikelihoodRatio"] ?? 0,
-                Decay = (double?)j["decay"] ?? 1,
-                Weight = (double?)j["weight"] ?? 1,
-                LogOdds = (double?)j["logOdds"] ?? 0,
-                SharesInputs = (bool?)j["sharesInputs"] ?? false
-            })];
+            return
+            [
+                .. JArray.Parse(json).OfType<JObject>().Select(j => new CaseSummaryContributionDto
+                {
+                    Family = (string?)j["family"],
+                    Label = (string?)j["label"],
+                    Source = (string?)j["source"],
+                    Confirmed = (int?)j["confirmed"] ?? 0,
+                    Closed = (int?)j["closed"] ?? 0,
+                    Precision = (double?)j["precision"] ?? 0,
+                    LogLikelihoodRatio = (double?)j["logLikelihoodRatio"] ?? 0,
+                    Decay = (double?)j["decay"] ?? 1,
+                    Weight = (double?)j["weight"] ?? 1,
+                    LogOdds = (double?)j["logOdds"] ?? 0,
+                    SharesInputs = (bool?)j["sharesInputs"] ?? false
+                })
+            ];
         }
 
-        private static CaseImpactComponentsDto? Impact(string? json)
+        private static CaseSummaryImpactComponentsDto? Impact(string? json)
         {
             if (string.IsNullOrWhiteSpace(json) || JObject.Parse(json) is not { HasValues: true } j)
             {
                 return null;
             }
 
-            return new CaseImpactComponentsDto
+            return new CaseSummaryImpactComponentsDto
             {
                 TypologySeverity = (int?)j["typologySeverity"] ?? 0,
                 MoneyBand = (int?)j["moneyBand"],
@@ -337,7 +344,8 @@ namespace Jube.Service.Query.CaseSummary
             };
         }
 
-        private async Task<CaseChecklistSummaryDto> ChecklistAsync(Data.Poco.Case existing, CancellationToken token)
+        private async Task<CaseSummaryChecklistSummaryDto> ChecklistAsync(Data.Poco.Case existing,
+            CancellationToken token)
         {
             var rows = await new CaseChecklistItemRepository(dbContext, tenantRegistryId)
                 .GetByCaseIdOrderByPriorityAsync(existing.Id, token).ConfigureAwait(false);
@@ -346,9 +354,10 @@ namespace Jube.Service.Query.CaseSummary
                 existing.CaseWorkflowStatusGuid, DateTime.UtcNow);
         }
 
-        private async Task<List<CaseStayDto>> StaysAsync(int caseId, CancellationToken token)
+        private async Task<List<CaseSummaryStayDto>> StaysAsync(int caseId, CancellationToken token)
         {
-            var stays = await new CaseStatusTransitionRepository(dbContext).GetByCaseIdOrderByEnteredDateAsync(caseId, token)
+            var stays = await new CaseStatusTransitionRepository(dbContext)
+                .GetByCaseIdOrderByEnteredDateAsync(caseId, token)
                 .ConfigureAwait(false);
 
             var guids = stays.Select(s => s.CaseWorkflowStatusGuid).Distinct().ToList();
@@ -358,36 +367,41 @@ namespace Jube.Service.Query.CaseSummary
 
             var now = DateTime.UtcNow;
 
-            return [..stays.Select(s =>
-            {
-                var status = statuses.FirstOrDefault(x => x.Guid == s.CaseWorkflowStatusGuid);
-
-                return new CaseStayDto
+            return
+            [
+                .. stays.Select(s =>
                 {
-                    CaseWorkflowStatusGuid = s.CaseWorkflowStatusGuid,
-                    StatusName = status?.Name,
-                    EnterReason = s.EnterReasonId,
-                    EnteredDate = CaseSearchMapper.Utc(s.EnteredDate),
-                    EnteredUser = s.EnteredUser,
-                    ExitedDate = CaseSearchMapper.Utc(s.ExitedDate),
-                    ExitReason = s.ExitReasonId,
-                    Minutes = s.DurationSeconds.HasValue
-                        ? s.DurationSeconds.Value / 60.0
-                        : Math.Max(0, (now - s.EnteredDate).TotalMinutes),
-                    MaxMinutes = status?.MaxDwellMinutes
-                };
-            })];
+                    var status = statuses.FirstOrDefault(x => x.Guid == s.CaseWorkflowStatusGuid);
+
+                    return new CaseSummaryStayDto
+                    {
+                        CaseWorkflowStatusGuid = s.CaseWorkflowStatusGuid,
+                        StatusName = status?.Name,
+                        EnterReason = s.EnterReasonId,
+                        EnteredDate = CaseSearchMapper.Utc(s.EnteredDate),
+                        EnteredUser = s.EnteredUser,
+                        ExitedDate = CaseSearchMapper.Utc(s.ExitedDate),
+                        ExitReason = s.ExitReasonId,
+                        Minutes = s.DurationSeconds.HasValue
+                            ? s.DurationSeconds.Value / 60.0
+                            : Math.Max(0, (now - s.EnteredDate).TotalMinutes),
+                        MaxMinutes = status?.MaxDwellMinutes
+                    };
+                })
+            ];
         }
 
-        private async Task<List<CaseEventSummaryDto>> EventsAsync(int caseId, CaseView? view, CancellationToken token)
+        private async Task<List<CaseSummaryEventSummaryDto>> EventsAsync(int caseId, CaseView? view,
+            CancellationToken token)
         {
-            var events = await new CaseEventRepository(dbContext).GetByCaseIdOrderByIdDescAsync(caseId, EventTake, token)
+            var events = await new CaseEventRepository(dbContext)
+                .GetByCaseIdOrderByIdDescAsync(caseId, EventTake, token)
                 .ConfigureAwait(false);
 
-            return [..events.Select(e => ToEvent(e, view))];
+            return [.. events.Select(e => ToEvent(e, view))];
         }
 
-        private CaseEventSummaryDto ToEvent(CaseEvent e, CaseView? view) => new()
+        private CaseSummaryEventSummaryDto ToEvent(CaseEvent e, CaseView? view) => new()
         {
             EventTypeId = e.CaseEventTypeId.GetValueOrDefault(),
             EventType = CaseEventTypeNames.Of(e.CaseEventTypeId),
@@ -396,11 +410,11 @@ namespace Jube.Service.Query.CaseSummary
             Before = e.Before,
             After = e.After,
             New = view != null && e.Id > view.LastViewedCaseEventId.GetValueOrDefault()
-                              && e.CreatedUser != userName
-                              && CaseEventTypeNames.ChangeTypes.Contains(e.CaseEventTypeId.GetValueOrDefault())
+                               && e.CreatedUser != userName
+                               && CaseEventTypeNames.ChangeTypes.Contains(e.CaseEventTypeId.GetValueOrDefault())
         };
 
-        private async Task<CaseNarrativeSummaryDto?> NarrativeAsync(int caseId, CancellationToken token)
+        private async Task<CaseSummaryNarrativeSummaryDto?> NarrativeAsync(int caseId, CancellationToken token)
         {
             var narrative = await new CaseNoteRepository(dbContext, userName)
                 .GetNarrativeForReportByCaseIdAsync(caseId, token).ConfigureAwait(false);
@@ -412,7 +426,7 @@ namespace Jube.Service.Query.CaseSummary
 
             var text = HtmlSanitiser.Sanitise(narrative.Note);
 
-            return new CaseNarrativeSummaryDto
+            return new CaseSummaryNarrativeSummaryDto
             {
                 Text = text is { Length: > NarrativeLength } ? text[..NarrativeLength] : text,
                 Version = narrative.Version,
@@ -423,7 +437,7 @@ namespace Jube.Service.Query.CaseSummary
             };
         }
 
-        private async Task<List<CaseNoteSummaryDto>> NotesAsync(int caseId, CancellationToken token)
+        private async Task<List<CaseSummaryNoteSummaryDto>> NotesAsync(int caseId, CancellationToken token)
         {
             var notes = await new CaseNoteRepository(dbContext).GetByCaseIdOrderByIdDescAsync(caseId, NoteTake, token)
                 .ConfigureAwait(false);
@@ -435,13 +449,16 @@ namespace Jube.Service.Query.CaseSummary
                 .GroupBy(f => f.CaseNoteId!.Value).ToDictionary(g => g.Key,
                     Repository.CaseFile.CaseFileMapper.ToDto);
 
-            return [..notes.Select(n => new CaseNoteSummaryDto
-            {
-                Note = n.Note is { Length: > NoteLength } ? n.Note[..NoteLength] : n.Note,
-                User = n.CreatedUser,
-                Date = CaseSearchMapper.Utc(n.CreatedDate),
-                Files = files.GetValueOrDefault(n.Id) ?? []
-            })];
+            return
+            [
+                .. notes.Select(n => new CaseSummaryNoteSummaryDto
+                {
+                    Note = n.Note is { Length: > NoteLength } ? n.Note[..NoteLength] : n.Note,
+                    User = n.CreatedUser,
+                    Date = CaseSearchMapper.Utc(n.CreatedDate),
+                    Files = files.GetValueOrDefault(n.Id) ?? []
+                })
+            ];
         }
 
         private async Task<List<CaseResearchDto>> ResearchAsync(int caseId, CancellationToken token)
@@ -467,17 +484,18 @@ namespace Jube.Service.Query.CaseSummary
             return dtos;
         }
 
-        private async Task<CaseKeyHistoryDto> KeyHistoryAsync(Data.Poco.Case existing, CancellationToken token)
+        private async Task<CaseSummaryKeyHistoryDto> KeyHistoryAsync(Data.Poco.Case existing, CancellationToken token)
         {
             var history = await new GetCaseKeyOutcomeHistoryQuery(dbContext).ExecuteAsync(
-                existing.CaseWorkflowGuid, existing.CaseKey, existing.CaseKeyValue, existing.Id, token)
+                    existing.CaseWorkflowGuid, existing.CaseKey, existing.CaseKeyValue, existing.Id, token)
                 .ConfigureAwait(false);
 
             var others = await new CaseRepository(dbContext)
-                .CountByCaseWorkflowGuidCaseKeyCaseKeyValueExceptIdOpenOnlyAsync(existing.CaseWorkflowGuid, existing.CaseKey,
+                .CountByCaseWorkflowGuidCaseKeyCaseKeyValueExceptIdOpenOnlyAsync(existing.CaseWorkflowGuid,
+                    existing.CaseKey,
                     existing.CaseKeyValue, existing.Id, token).ConfigureAwait(false);
 
-            return new CaseKeyHistoryDto
+            return new CaseSummaryKeyHistoryDto
             {
                 Closed = history.Closed,
                 Confirmed = history.Confirmed,
@@ -486,10 +504,10 @@ namespace Jube.Service.Query.CaseSummary
             };
         }
 
-        private async Task<CaseDeltaDto> SinceAsync(int caseId, CaseView? view, CaseSearchRowDto row,
+        private async Task<CaseSummaryDeltaDto> SinceAsync(int caseId, CaseView? view, CaseSearchRowDto row,
             List<CaseRiskAssessment> history, CancellationToken token)
         {
-            var delta = new CaseDeltaDto
+            var delta = new CaseSummaryDeltaDto
             {
                 FirstLook = view == null,
                 LastViewedDate = view == null ? null : CaseSearchMapper.Utc(view.LastViewedDate),
@@ -516,7 +534,7 @@ namespace Jube.Service.Query.CaseSummary
                 .GetByCaseIdAfterIdCaseEventTypeIdsExceptCreatedUserOrderByIdAsync(caseId, since, changeTypes, userName,
                     ChangeTake, token).ConfigureAwait(false);
 
-            delta.Changes = [..changes.Select(c => ToEvent(c, view))];
+            delta.Changes = [.. changes.Select(c => ToEvent(c, view))];
 
             return delta;
         }

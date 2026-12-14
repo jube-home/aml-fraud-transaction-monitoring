@@ -10,6 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
+
 using Jube.Data.Poco;
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseSummary;
@@ -19,7 +20,7 @@ namespace Jube.Service.Query.CaseSummary
 {
     internal static class CaseChecklistSummaryBuilder
     {
-        public static CaseChecklistSummaryDto Build(IEnumerable<CaseChecklistItem> rows, Guid currentStatusGuid,
+        public static CaseSummaryChecklistSummaryDto Build(IEnumerable<CaseChecklistItem> rows, Guid currentStatusGuid,
             DateTime now)
         {
             var visible = rows.Where(w => w.CaseWorkflowStatusGuid == currentStatusGuid
@@ -31,7 +32,7 @@ namespace Jube.Service.Query.CaseSummary
             var next = open.Where(w => w.DueDate.HasValue).Select(w => w.DueDate!.Value).OrderBy(o => o)
                 .Cast<DateTime?>().FirstOrDefault();
 
-            return new CaseChecklistSummaryDto
+            return new CaseSummaryChecklistSummaryDto
             {
                 Required = open.Count + done,
                 Done = done,

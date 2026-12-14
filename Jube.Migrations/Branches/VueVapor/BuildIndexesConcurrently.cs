@@ -21,9 +21,11 @@ namespace Jube.Migrations.Branches.VueVapor
     [Migration(2026120212000300, TransactionBehavior.None)]
     public class BuildIndexesConcurrently : AnnouncedMigration
     {
-        private const string ArchiveKeyForeignKeyIndexComment = "Plain, narrow index on the Archive foreign key. The covering ArchiveKey indexes are partial on Deleted = 0, so they cannot answer the foreign key check made when an Archive row is physically deleted, nor the purge and erasure deletes, which carry no Deleted predicate.";
+        private const string ArchiveKeyForeignKeyIndexComment =
+            "Plain, narrow index on the Archive foreign key. The covering ArchiveKey indexes are partial on Deleted = 0, so they cannot answer the foreign key check made when an Archive row is physically deleted, nor the purge and erasure deletes, which carry no Deleted predicate.";
 
-        private const string ArchiveHoldIndexComment = "Holds only: serves the held payments list of a model, oldest transaction first, without reading the transactions that were never held.";
+        private const string ArchiveHoldIndexComment =
+            "Holds only: serves the held payments list of a model, oldest transaction first, without reading the transactions that were never held.";
 
         public static readonly string[] Statements =
         [
@@ -91,6 +93,7 @@ namespace Jube.Migrations.Branches.VueVapor
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelDictionaryKvp_ImportId" ON "EntityAnalysisModelDictionaryKvp" ("ImportId")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelEngineSnapshot_CreatedDate" ON "EntityAnalysisModelEngineSnapshot" ("CreatedDate")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelGatewayRule_ImportId" ON "EntityAnalysisModelGatewayRule" ("ImportId")""",
+            """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelGatewayRuleCounterHistory_CreatedDate" ON "EntityAnalysisModelGatewayRuleCounterHistory" ("CreatedDate")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelHttpAdaptation_ImportId" ON "EntityAnalysisModelHttpAdaptation" ("ImportId")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelInlineFunction_ImportId" ON "EntityAnalysisModelInlineFunction" ("ImportId")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_EntityAnalysisModelInlineScript_ImportId" ON "EntityAnalysisModelInlineScript" ("ImportId")""",
@@ -150,6 +153,7 @@ namespace Jube.Migrations.Branches.VueVapor
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_RoleRegistry_ImportId" ON "RoleRegistry" ("ImportId")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_RoleRegistryPermission_ImportId" ON "RoleRegistryPermission" ("ImportId")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_SessionCaseJournal_CaseWorkflowGuid_CreatedUser" ON "SessionCaseJournal" ("CaseWorkflowGuid", "CreatedUser")""",
+            """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_SessionCaseSearchCompiledSqlExecution_CreatedDate" ON "SessionCaseSearchCompiledSqlExecution" ("CreatedDate")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_UserInTenantSwitchLog_SwitchedDate" ON "UserInTenantSwitchLog" ("SwitchedDate")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_UserRegistry_ImportId" ON "UserRegistry" ("ImportId")""",
             """CREATE INDEX CONCURRENTLY IF NOT EXISTS "IX_VisualisationRegistry_ImportId" ON "VisualisationRegistry" ("ImportId")""",
@@ -169,8 +173,10 @@ namespace Jube.Migrations.Branches.VueVapor
                 Execute.Sql(statement);
             }
 
-            Execute.Sql($"COMMENT ON INDEX \"IX_Archive_Model_ReferenceDate_Hold\" IS '{ArchiveHoldIndexComment.Replace("'", "''")}'");
-            Execute.Sql($"COMMENT ON INDEX \"IX_ArchiveKey_EntryGuid_Fk\" IS '{ArchiveKeyForeignKeyIndexComment.Replace("'", "''")}'");
+            Execute.Sql(
+                $"COMMENT ON INDEX \"IX_Archive_Model_ReferenceDate_Hold\" IS '{ArchiveHoldIndexComment.Replace("'", "''")}'");
+            Execute.Sql(
+                $"COMMENT ON INDEX \"IX_ArchiveKey_EntryGuid_Fk\" IS '{ArchiveKeyForeignKeyIndexComment.Replace("'", "''")}'");
         }
 
         public override void Down()

@@ -365,8 +365,9 @@ namespace Jube.Test.Service.ModelScaffolding
             });
         }
 
-        private async Task<Jube.Dto.Query.EntityAnalysisModelIntegrity.ModelIntegrityReportDto> IntegrityAsync(
-            ModelScaffold model)
+        private async Task<Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityReportDto>
+            IntegrityAsync(
+                ModelScaffold model)
         {
             await using var dbContext = database.GetDbContext();
 

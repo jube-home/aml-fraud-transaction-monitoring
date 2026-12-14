@@ -60,7 +60,8 @@ namespace Jube.Service.Process
                         var supervision = await CaseSupervisionService.CreateAsync(dbContext, user, log,
                             stringLocalizerFactory, serviceChangeBus, token);
 
-                        await supervision.ReassignAsync(new CaseReassignDto { CaseId = caseId, ToUser = lockTo },
+                        await supervision.ReassignAsync(
+                            new CaseSupervisionReassignDto { CaseId = caseId, ToUser = lockTo },
                             token);
 
                         return;

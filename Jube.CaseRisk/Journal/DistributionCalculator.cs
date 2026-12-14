@@ -21,7 +21,7 @@ namespace Jube.CaseRisk.Journal
         public const int MaximumBins = 40;
         private const double FenceMultiple = 1.5;
 
-        public static IReadOnlyList<DistributionReport> Compute(IReadOnlyList<JournalEvent> events,
+        public static IReadOnlyList<CaseKeyJournalDistributionReport> Compute(IReadOnlyList<CaseKeyJournalEvent> events,
             IReadOnlyList<string> measures)
         {
             return
@@ -38,7 +38,7 @@ namespace Jube.CaseRisk.Journal
             ];
         }
 
-        public static DistributionReport Build(string field, double[] sorted, double latest)
+        public static CaseKeyJournalDistributionReport Build(string field, double[] sorted, double latest)
         {
             var q1 = RobustStatistics.Quantile(sorted, 0.25);
             var q3 = RobustStatistics.Quantile(sorted, 0.75);
@@ -49,20 +49,20 @@ namespace Jube.CaseRisk.Journal
             var below = sorted.Count(value => value <= latest);
             var percentile = sorted.Length == 0 ? 0 : (double)below / sorted.Length;
 
-            return new DistributionReport(field, sorted.Length, sorted[0], sorted[^1], sorted.Average(),
+            return new CaseKeyJournalDistributionReport(field, sorted.Length, sorted[0], sorted[^1], sorted.Average(),
                 RobustStatistics.Quantile(sorted, 0.5), RobustStatistics.Quantile(sorted, 0.05),
                 RobustStatistics.Quantile(sorted, 0.95), Bins(sorted, iqr),
-                new BoxSummary(q1, RobustStatistics.Quantile(sorted, 0.5), q3, lower, upper,
+                new CaseKeyJournalBoxSummary(q1, RobustStatistics.Quantile(sorted, 0.5), q3, lower, upper,
                     sorted.Count(value => value < lower || value > upper)), latest, percentile);
         }
 
-        public static IReadOnlyList<DistributionBin> Bins(double[] sorted, double iqr)
+        public static IReadOnlyList<CaseKeyJournalDistributionBin> Bins(double[] sorted, double iqr)
         {
             var range = sorted[^1] - sorted[0];
 
             if (range == 0)
             {
-                return [new DistributionBin(sorted[0], sorted[0], sorted.Length)];
+                return [new CaseKeyJournalDistributionBin(sorted[0], sorted[0], sorted.Length)];
             }
 
             var width = iqr > 0 ? 2 * iqr / Math.Cbrt(sorted.Length) : range / Math.Ceiling(Math.Sqrt(sorted.Length));
@@ -78,7 +78,8 @@ namespace Jube.CaseRisk.Journal
             return
             [
                 .. Enumerable.Range(0, count)
-                    .Select(index => new DistributionBin(sorted[0] + index * step, sorted[0] + (index + 1) * step,
+                    .Select(index => new CaseKeyJournalDistributionBin(sorted[0] + index * step,
+                        sorted[0] + (index + 1) * step,
                         counts[index]))
             ];
         }

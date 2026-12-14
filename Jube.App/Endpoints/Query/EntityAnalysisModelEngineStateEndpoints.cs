@@ -34,7 +34,7 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("{entityAnalysisModelId:int}", GetAsync)
                 .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
-                .Produces<EngineStateDto>()
+                .Produces<EntityAnalysisModelIntegrityEngineStateDto>()
                 .WithName("EntityAnalysisModelEngineStateGet");
         }
 

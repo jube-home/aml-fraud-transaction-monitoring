@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
 using Jube.Dto.Repository.AskJoobyBenchmarkInstance;
@@ -36,7 +35,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         {
             var svg = AskJoobyBenchmarkChartRenderer.PassRateByArea(
             [
-                new AskJoobyBenchmarkSummaryRowDto { AreaId = 1, Asks = 4, Passed = 3, PassRate = 0.75 }
+                new AskJoobyBenchmarkInstanceSummaryRowDto { AreaId = 1, Asks = 4, Passed = 3, PassRate = 0.75 }
             ]);
 
             svg.Should().StartWith("<svg").And.Contain("Pass rate by capability area");
@@ -47,7 +46,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         {
             var svg = AskJoobyBenchmarkChartRenderer.PassRateByArea(
             [
-                new AskJoobyBenchmarkSummaryRowDto { AreaId = null, Asks = 4, Passed = 3, PassRate = 0.75 }
+                new AskJoobyBenchmarkInstanceSummaryRowDto { AreaId = null, Asks = 4, Passed = 3, PassRate = 0.75 }
             ]);
 
             svg.Should().Contain(AskJoobyBenchmarkChartRenderer.EmptyMessage);
@@ -57,7 +56,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
         public void TheComparisonIsCappedAtTheMaximumNumberOfRuns()
         {
             var rows = Enumerable.Range(0, AskJoobyBenchmarkChartRenderer.MaximumRuns + 5)
-                .Select(i => new AskJoobyBenchmarkComparisonRowDto
+                .Select(i => new AskJoobyBenchmarkInstanceComparisonRowDto
                 {
                     ProfileName = $"model-{i:D2}", Model = "m", PassRate = 0.5
                 }).ToList();

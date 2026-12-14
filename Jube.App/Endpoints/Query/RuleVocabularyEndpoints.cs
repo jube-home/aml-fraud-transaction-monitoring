@@ -40,12 +40,12 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("", GetAllAsync)
                 .RequirePermission(RuleVocabularyService.RequiredPermissions)
-                .Produces<System.Collections.Generic.List<RuleWordDto>>()
+                .Produces<System.Collections.Generic.List<RuleVocabularyWordDto>>()
                 .WithName("RuleVocabularyGetAll");
 
             group.MapGet("ByRuleParseTypeId/{ruleParseTypeId:int}", GetByRuleParseTypeIdAsync)
                 .RequirePermission(RuleVocabularyService.RequiredPermissions)
-                .Produces<System.Collections.Generic.List<RuleWordDto>>()
+                .Produces<System.Collections.Generic.List<RuleVocabularyWordDto>>()
                 .WithName("RuleVocabularyGetByRuleParseTypeId");
         }
 

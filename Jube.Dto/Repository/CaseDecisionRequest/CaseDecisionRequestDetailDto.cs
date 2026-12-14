@@ -41,9 +41,10 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
         [Key(3)]
         public string? DiagramXml { get; set; }
 
-        [Description("The steps the process instance has been through, from the engine. Empty when the engine cannot be reached. Read-only.")]
+        [Description(
+            "The steps the process instance has been through, from the engine. Empty when the engine cannot be reached. Read-only.")]
         [Key(4)]
-        public List<ProcessActivityDto> Activities { get; set; } = [];
+        public List<ProcessInstanceActivityDto> Activities { get; set; } = [];
 
         [Description("False when the engine could not be asked, so the diagram shows no progress. Read-only.")]
         [Key(5)]
@@ -51,17 +52,20 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
 
         [Description("The people who completed tasks of the process, in order. Read-only.")]
         [Key(6)]
-        public List<CaseDecisionReviewerDto> Reviewers { get; set; } = [];
+        public List<CaseDecisionRequestReviewerDto> Reviewers { get; set; } = [];
 
-        [Description("The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
+        [Description(
+            "The display name of the process, from the catalogue, or null when the key is not in the catalogue. Read-only.")]
         [Key(7)]
         public string? DefinitionName { get; set; }
 
-        [Description("The step of the process the request is waiting at, or null when it is not waiting at one. Read-only.")]
+        [Description(
+            "The step of the process the request is waiting at, or null when it is not waiting at one. Read-only.")]
         [Key(8)]
         public string? StepName { get; set; }
 
-        [Description("Who the step waits for: 1 a role, 2 a person, 3 a timer, 4 a message, 5 nothing, or null when unknown. Read-only.")]
+        [Description(
+            "Who the step waits for: 1 a role, 2 a person, 3 a timer, 4 a message, 5 nothing, or null when unknown. Read-only.")]
         [Key(9)]
         public int? WaitingOnKind { get; set; }
 
@@ -73,7 +77,8 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
         [Key(11)]
         public DateTime? WaitingSince { get; set; }
 
-        [Description("True when the people who can approve could be worked out, which needs a pending request waiting for a role or a person. Read-only.")]
+        [Description(
+            "True when the people who can approve could be worked out, which needs a pending request waiting for a role or a person. Read-only.")]
         [Key(12)]
         public bool ApproversKnown { get; set; }
 
@@ -85,7 +90,8 @@ namespace Jube.Dto.Repository.CaseDecisionRequest
         [Key(14)]
         public List<string> Approvers { get; set; } = [];
 
-        [Description("True when nobody but the requester could approve it, so it cannot be approved until it is withdrawn or another person is given the role. Read-only.")]
+        [Description(
+            "True when nobody but the requester could approve it, so it cannot be approved until it is withdrawn or another person is given the role. Read-only.")]
         [Key(15)]
         public bool RequesterIsOnlyApprover { get; set; }
 

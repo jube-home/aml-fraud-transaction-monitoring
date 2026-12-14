@@ -87,7 +87,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
         }
 
         private static List<string> CodesOf(
-            IEnumerable<Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyFindingDto> findings)
+            IEnumerable<Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsFindingDto> findings)
         {
             return [.. findings.Select(s => s.Code)];
         }

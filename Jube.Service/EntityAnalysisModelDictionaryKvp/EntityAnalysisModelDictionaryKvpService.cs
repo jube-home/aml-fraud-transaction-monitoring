@@ -197,6 +197,9 @@ namespace Jube.Service.EntityAnalysisModelDictionaryKvp
         public async Task<List<EntityAnalysisModelDictionaryKvpDto>> GetByEntityAnalysisModelDictionaryIdAsync(
             [Description("Numeric identifier of the parent Dictionary.")]
             int entityAnalysisModelDictionaryId,
+            [Description("When true, also returns soft-deleted pairs, so a pending or rejected deletion stays " +
+                         "visible until a checker decides it; pairs past their Delete Expiry Date stay excluded. " +
+                         "Defaults to false.")]
             bool includeDeleted = false,
             CancellationToken token = default)
         {

@@ -11,6 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
 using System.Globalization;
 using FluentValidation.Results;
 using Jube.Data.Context;
@@ -18,11 +19,15 @@ using Jube.Data.Query.GetProcessHiddenCaseIdsQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Options;
 using Jube.Dto.Repository.ProcessMap;
+using Jube.Process.Abstractions.Exceptions;
+using Jube.Process.Abstractions.Interfaces;
 using Jube.Process.Abstractions.Models;
 using Jube.Resources;
+using Jube.Service.Agent.Models;
 using Jube.Service.Exceptions.Repository.Process;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
+using Jube.Service.Repository.ProcessTask;
 using Jube.Service.Security;
 using log4net;
 using Microsoft.Extensions.Localization;
@@ -56,13 +61,17 @@ namespace Jube.Service.Repository.ProcessMap
         private readonly ILog log;
         private readonly PermissionValidation permissionValidation;
         private readonly IServiceChangeBus serviceChangeBus;
+        private readonly IProcessEngine? engine;
         private readonly IStringLocalizer strings;
+        private readonly IStringLocalizerFactory stringLocalizerFactory;
+        private readonly IProcessTenantMapper? tenantMapper;
         private readonly int tenantRegistryId;
         private readonly string userName;
 
         private ProcessMapService(DbContext dbContext, string userName, int tenantRegistryId,
             PermissionValidation permissionValidation, ILog log, ILog auditLog, IServiceChangeBus serviceChangeBus,
-            IStringLocalizer strings)
+            IStringLocalizer strings, IStringLocalizerFactory stringLocalizerFactory, IProcessEngine? engine,
+            IProcessTenantMapper? tenantMapper)
         {
             this.userName = userName;
             this.dbContext = dbContext;
@@ -72,20 +81,25 @@ namespace Jube.Service.Repository.ProcessMap
             this.auditLog = auditLog;
             this.serviceChangeBus = serviceChangeBus;
             this.strings = strings;
+            this.stringLocalizerFactory = stringLocalizerFactory;
+            this.engine = engine;
+            this.tenantMapper = tenantMapper;
         }
 
         public static IReadOnlyList<int> RequiredPermissions => permissions;
 
         public static Task<ProcessMapService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
+            IProcessEngine? engine = null, IProcessTenantMapper? tenantMapper = null,
             CancellationToken token = default)
         {
             return CreateAsync(dbContext, userName, log, stringLocalizerFactory, serviceChangeBus,
-                LogManager.GetLogger("Jube.Audit"), token);
+                LogManager.GetLogger("Jube.Audit"), engine, tenantMapper, token);
         }
 
         internal static async Task<ProcessMapService> CreateAsync(DbContext dbContext, string? userName, ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
+            IProcessEngine? engine = null, IProcessTenantMapper? tenantMapper = null,
             CancellationToken token = default)
         {
             var strings = stringLocalizerFactory.Create(typeof(ProcessMapResources));
@@ -118,17 +132,83 @@ namespace Jube.Service.Repository.ProcessMap
 
             return new ProcessMapService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
                 auditLog,
-                serviceChangeBus, strings);
+                serviceChangeBus, strings, stringLocalizerFactory, engine, tenantMapper);
         }
 
-        public Task<ProcessMapDto> GetAsync(Guid? modelGuid, CancellationToken token = default)
+        [Description("Returns the process map of the caller's tenant as data: the Models, Case Workflows, " +
+                     "statuses, forms, macros, actions and hooks that start a process, the processes they start, " +
+                     "and the lines between them. Each node carries the instances running now and started in the " +
+                     "last 24 hours; the hosts list is the same content as a table, one row per thing that starts a " +
+                     "process. Leave the model out for every Model, or name one Model to see only its part. " +
+                     "Nothing for a Model with no process attached or in another tenant (empty nodes and hosts). " +
+                     "Read-only; the drawn picture is not returned.")]
+        [ServiceOperation("ProcessMapGet", OperationKind.Read, Idempotent = true)]
+        public Task<ProcessMapDto> GetAsync(
+            [Description("Optional Guid of one Model, as listed by EntityAnalysisModelList, to show only that " +
+                         "Model's part of the map. Leave it out for the whole tenant.")]
+            Guid? modelGuid = null,
+            CancellationToken token = default)
         {
             return BuildAsync("Get", modelGuid, null, token);
         }
 
-        public Task<ProcessMapDto> GetByCaseWorkflowGuidAsync(Guid caseWorkflowGuid, CancellationToken token = default)
+        [Description("Returns the process map of one Case Workflow as data: its statuses, forms, macros, actions " +
+                     "and hooks that start a process, the processes they start, and the lines between them, with " +
+                     "the instances running now and started in the last 24 hours for each process. Use it to " +
+                     "answer what happens, and who or what starts it, when a case moves through one workflow. " +
+                     "Empty nodes and hosts when the Case Workflow is unknown or belongs to another tenant. " +
+                     "Read-only; the drawn picture is not returned.")]
+        [ServiceOperation("ProcessMapGetByCaseWorkflowGuid", OperationKind.Read, Idempotent = true)]
+        public Task<ProcessMapDto> GetByCaseWorkflowGuidAsync(
+            [Description("Guid of the Case Workflow, as listed by CaseWorkflowList.")]
+            Guid caseWorkflowGuid,
+            CancellationToken token = default)
         {
             return BuildAsync("GetByCaseWorkflowGuid", null, caseWorkflowGuid, token);
+        }
+
+        [Description("For each case id asked about, says how many process instances are running for the case that " +
+                     "the caller may see and whether one of them waits on a process task the caller can take. A " +
+                     "case the caller's roles cannot see shows no running instances and nothing waiting, so " +
+                     "nothing about it is revealed. At most 200 case ids; more is refused. Read-only, in the " +
+                     "caller's tenant.")]
+        [ServiceOperation("ProcessMapListCaseStates", OperationKind.Read, Idempotent = true)]
+        public async Task<List<ProcessMapCaseStateDto>> ListCaseStatesAsync(
+            [Description("Numeric identifiers of the cases to report on, from CaseList or CaseSearchRun, at most " +
+                         "200, for example [1021, 1022].")]
+            List<int> caseIds,
+            CancellationToken token = default)
+        {
+            ArgumentNullException.ThrowIfNull(caseIds);
+
+            return await CaseStatesAsync([.. caseIds.Distinct()], await WaitingOnCallerAsync(token)
+                .ConfigureAwait(false), token).ConfigureAwait(false);
+        }
+
+        private async Task<HashSet<int>> WaitingOnCallerAsync(CancellationToken token)
+        {
+            if (engine is null || tenantMapper is null)
+            {
+                return [];
+            }
+
+            try
+            {
+                var tasks = await (await ProcessTaskService.CreateAsync(dbContext, userName, log,
+                        stringLocalizerFactory, serviceChangeBus, engine, tenantMapper, token).ConfigureAwait(false))
+                    .ListAsync(token).ConfigureAwait(false);
+
+                return [.. tasks.Where(t => t.CaseId is not null).Select(t => t.CaseId!.Value)];
+            }
+            catch (Exception e) when (e is ForbiddenException or InvalidOperationException or ProcessEngineException)
+            {
+                if (log.IsWarnEnabled)
+                {
+                    log.Warn($"ProcessMap.ListCaseStates: tasks not available ({e.GetType().Name}).");
+                }
+
+                return [];
+            }
         }
 
         private async Task<ProcessMapDto> BuildAsync(string operation, Guid? modelGuid, Guid? caseWorkflowGuid,
@@ -399,7 +479,7 @@ namespace Jube.Service.Repository.ProcessMap
             }
         }
 
-        public async Task<List<ProcessCaseStateDto>> CaseStatesAsync(
+        public async Task<List<ProcessMapCaseStateDto>> CaseStatesAsync(
             IReadOnlyCollection<int> caseIds, IReadOnlySet<int> waitingOnMe, CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessMap", "CaseStates", userName, tenantRegistryId, auditLog, log,
@@ -425,7 +505,7 @@ namespace Jube.Service.Repository.ProcessMap
 
                 return
                 [
-                    .. caseIds.Select(id => new ProcessCaseStateDto(id,
+                    .. caseIds.Select(id => new ProcessMapCaseStateDto(id,
                         !hidden.Contains(id) &&
                         counts.TryGetValue(id.ToString(CultureInfo.InvariantCulture), out var count)
                             ? count

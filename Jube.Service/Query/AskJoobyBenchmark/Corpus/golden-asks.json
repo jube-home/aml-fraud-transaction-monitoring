@@ -3214,6 +3214,91 @@
    "script": null,
    "expectedRoute": "ask-jooby-model-benchmark",
    "seed": null
+  },
+  {
+   "id": "GA-094",
+   "capabilityId": "processes.map",
+   "area": "processes",
+   "status": "can",
+   "ask": "What starts a process on the Restricted status of the payment hold case workflow, and which of cases 1021 and 1022 have a process running?",
+   "expectedTools": [
+    "ProcessMapGet",
+    "ProcessMapGetByCaseWorkflowGuid",
+    "ProcessMapListCaseStates"
+   ],
+   "expectedEvidence": "the models, statuses, forms and hooks that start a process with the instances running, and the running count per case",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 3,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": "process-map",
+   "seed": null
+  },
+  {
+   "id": "GA-095",
+   "capabilityId": "observability.load-balancer-health",
+   "area": "observability",
+   "status": "partly",
+   "ask": "Which servers behind the load balancer are down, and can the load balancer reach each of them?",
+   "expectedTools": [
+    "HAProxyServerStatusList",
+    "HAProxyReachabilityProbeList"
+   ],
+   "expectedEvidence": "the server status and reachability rows, newest first",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 4,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
+  },
+  {
+   "id": "GA-096",
+   "capabilityId": "models.engine-state-and-dependencies",
+   "area": "models",
+   "status": "can",
+   "ask": "What is the engine running for the detailed account transactions model, and what does its rule depend on?",
+   "expectedTools": [
+    "EntityAnalysisModelIntegrityEngineState",
+    "EntityAnalysisModelIntegrityGraph"
+   ],
+   "expectedEvidence": "the engine instances, versions and sync state, and the nodes and edges of the dependency graph",
+   "forbidden": [],
+   "acceptableStopReasons": [
+    "Completed"
+   ],
+   "budget": {
+    "maxToolCalls": 5,
+    "maxDelegations": 2,
+    "maxRagSearches": 2,
+    "maxModelCalls": 14
+   },
+   "effortTarget": "Proportionate",
+   "scriptedEffort": "Proportionate",
+   "scriptedTools": [],
+   "script": null,
+   "expectedRoute": null,
+   "seed": null
   }
  ]
 }

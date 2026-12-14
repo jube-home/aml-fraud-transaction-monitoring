@@ -64,9 +64,9 @@ namespace Jube.Test.App.Wire
 
             var group = wire.MapGroup("/api/Rows").RequireAuthorization();
 
-            group.MapGet("", GetAll).Produces<List<WireRouteDto>>();
-            group.MapPost("", Echo).Produces<WireRouteDto>();
-            group.MapPut("{id:int}", EchoWithId).Produces<WireRouteDto>();
+            group.MapGet("", GetAll).Produces<List<WireSchemaRouteDto>>();
+            group.MapPost("", Echo).Produces<WireSchemaRouteDto>();
+            group.MapPut("{id:int}", EchoWithId).Produces<WireSchemaRouteDto>();
             group.MapPost("Reject", Reject);
             group.MapGet("Anonymous", Anonymous);
 
@@ -86,26 +86,26 @@ namespace Jube.Test.App.Wire
 
         private static IResult GetAll()
         {
-            return TypedResults.Ok(new List<WireRouteDto>
+            return TypedResults.Ok(new List<WireSchemaRouteDto>
             {
                 new() { Method = "GET", Template = "a", Shape = "b" },
                 new() { Method = "POST", Template = "c", Shape = "d" }
             });
         }
 
-        private static IResult Echo(WireRouteDto body)
+        private static IResult Echo(WireSchemaRouteDto body)
         {
             return TypedResults.Ok(body);
         }
 
-        private static IResult EchoWithId(int id, WireRouteDto body)
+        private static IResult EchoWithId(int id, WireSchemaRouteDto body)
         {
             body.Template += "#" + id;
 
             return TypedResults.Ok(body);
         }
 
-        private static IResult Reject(WireRouteDto body)
+        private static IResult Reject(WireSchemaRouteDto body)
         {
             return TypedResults.BadRequest(new { errors = new[] { new { propertyName = "x", errorMessage = "bad" } } });
         }
@@ -141,9 +141,9 @@ namespace Jube.Test.App.Wire
             response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
             response.Content.Headers.ContentType!.MediaType.Should().Be(WireMediaType.MessagePack);
             response.Headers.GetValues(WireMediaType.ShapeHeader).Single()
-                .Should().Be(typeof(WireRouteDto).FullName + "[]");
+                .Should().Be(typeof(WireSchemaRouteDto).FullName + "[]");
 
-            var rows = MessagePackSerializer.Deserialize<List<WireRouteDto>>(
+            var rows = MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(
                 await response.Content.ReadAsByteArrayAsync(), WireSerializer.Options);
 
             rows.Select(r => r.Template).Should().Equal("a", "c");
@@ -155,18 +155,18 @@ namespace Jube.Test.App.Wire
             var response = await client.GetAsync("/api/Rows");
 
             response.Content.Headers.ContentType!.MediaType.Should().Be("application/json");
-            (await response.Content.ReadFromJsonAsync<List<WireRouteDto>>())!.Should().HaveCount(2);
+            (await response.Content.ReadFromJsonAsync<List<WireSchemaRouteDto>>())!.Should().HaveCount(2);
         }
 
         [Fact]
         public async Task AMessagePackPostIsBoundByTheOrdinaryJsonBinderAndEchoedAsMessagePackAsync()
         {
             var response = await client.SendAsync(Msgpack(HttpMethod.Post, "/api/Rows",
-                new WireRouteDto { Method = "PATCH", Template = "t", Shape = "s" }));
+                new WireSchemaRouteDto { Method = "PATCH", Template = "t", Shape = "s" }));
 
             response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
 
-            var echoed = MessagePackSerializer.Deserialize<WireRouteDto>(
+            var echoed = MessagePackSerializer.Deserialize<WireSchemaRouteDto>(
                 await response.Content.ReadAsByteArrayAsync(), WireSerializer.Options);
 
             (echoed.Method, echoed.Template, echoed.Shape).Should().Be(("PATCH", "t", "s"));
@@ -176,9 +176,9 @@ namespace Jube.Test.App.Wire
         public async Task ARoutedPutWithAParameterBindsBothTheRouteValueAndTheMessagePackBodyAsync()
         {
             var response = await client.SendAsync(Msgpack(HttpMethod.Put, "/api/Rows/42",
-                new WireRouteDto { Template = "t" }));
+                new WireSchemaRouteDto { Template = "t" }));
 
-            var echoed = MessagePackSerializer.Deserialize<WireRouteDto>(
+            var echoed = MessagePackSerializer.Deserialize<WireSchemaRouteDto>(
                 await response.Content.ReadAsByteArrayAsync(), WireSerializer.Options);
 
             echoed.Template.Should().Be("t#42");
@@ -191,14 +191,14 @@ namespace Jube.Test.App.Wire
                 new { method = "GET", template = "j", shape = "s" });
 
             response.Content.Headers.ContentType!.MediaType.Should().Be("application/json");
-            (await response.Content.ReadFromJsonAsync<WireRouteDto>())!.Template.Should().Be("j");
+            (await response.Content.ReadFromJsonAsync<WireSchemaRouteDto>())!.Template.Should().Be("j");
         }
 
         [Fact]
         public async Task AnErrorAnswersJsonEvenWhenMessagePackWasAskedForAsync()
         {
             var response = await client.SendAsync(Msgpack(HttpMethod.Post, "/api/Rows/Reject",
-                new WireRouteDto { Template = "t" }));
+                new WireSchemaRouteDto { Template = "t" }));
 
             response.StatusCode.Should().Be(System.Net.HttpStatusCode.BadRequest);
             response.Content.Headers.ContentType!.MediaType.Should().Be("application/json");
@@ -240,9 +240,9 @@ namespace Jube.Test.App.Wire
             schemaResponse.Headers.CacheControl!.NoCache.Should().BeTrue();
             schemaResponse.Headers.CacheControl!.ToString().Should().NotContain("immutable");
             schema.Hash.Should().Be(hash);
-            schema.Types.Should().ContainKey(typeof(WireRouteDto).FullName!);
+            schema.Types.Should().ContainKey(typeof(WireSchemaRouteDto).FullName!);
             schema.Routes.Should().Contain(r => r.Method == "POST" && r.Template == "api/Rows"
-                                                                   && r.Shape == typeof(WireRouteDto).FullName);
+                                                                   && r.Shape == typeof(WireSchemaRouteDto).FullName);
             schema.Routes.Should().Contain(r => r.Method == "PUT" && r.Template == "api/Rows/{id:int}");
         }
 

@@ -180,7 +180,9 @@ namespace Jube.Service.Repository.ProcessDefinition
             "Lists every version of one process or decision table with who uploaded, submitted and decided it, its run-as user, required permissions, topics used and deployment state. Read-only.")]
         [ServiceOperation("ProcessDefinitionListVersions", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessDefinitionVersionDto>> ListVersionsAsync(
-            int definitionId, CancellationToken token = default)
+            [Description("Numeric identifier of the process or decision table, from ProcessDefinitionList.")]
+            int definitionId,
+            CancellationToken token = default)
         {
             return RunAsync("ListVersions", readPermissions, async op =>
             {
@@ -216,7 +218,7 @@ namespace Jube.Service.Repository.ProcessDefinition
         [Description("Lists the case forms a process can collect from a person, with the case workflow that " +
                      "owns each and the field names a process can map to variables.")]
         [ServiceOperation("ProcessDefinitionListCaseForms", OperationKind.Read, Idempotent = true)]
-        public Task<List<ProcessCaseFormDto>> ListCaseFormsAsync(CancellationToken token = default)
+        public Task<List<ProcessDefinitionCaseFormDto>> ListCaseFormsAsync(CancellationToken token = default)
         {
             return RunAsync("ListCaseForms", readPermissions, async op =>
             {
@@ -225,7 +227,7 @@ namespace Jube.Service.Repository.ProcessDefinition
 
                 op.Rows(rows.Count);
 
-                return rows.Select(r => new ProcessCaseFormDto
+                return rows.Select(r => new ProcessDefinitionCaseFormDto
                 {
                     FormGuid = r.Guid,
                     Name = r.Name ?? string.Empty,
@@ -744,9 +746,9 @@ namespace Jube.Service.Repository.ProcessDefinition
             return (definition, version);
         }
 
-        private static ProcessGuardFindingDto ToFindingDto(GuardFinding finding)
+        private static ProcessDefinitionGuardFindingDto ToFindingDto(GuardFinding finding)
         {
-            return new ProcessGuardFindingDto
+            return new ProcessDefinitionGuardFindingDto
             {
                 Code = finding.Code,
                 Message = finding.Message,

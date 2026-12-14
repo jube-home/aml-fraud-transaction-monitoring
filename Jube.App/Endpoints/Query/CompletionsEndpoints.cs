@@ -47,7 +47,7 @@ namespace Jube.App.Endpoints.Query
                             IStringLocalizerFactory localizers, IServiceChangeBus bus, CancellationToken token) =>
                         RunAsync("ByCaseWorkflowId", false, httpContext, log, dynamicEnvironment, localizers, bus, (s, t) => s.GetByCaseWorkflowIdAsync(caseWorkflowId, t), token))
                 .RequirePermission(CompletionsService.ByCaseWorkflowIdPermissions)
-                .Produces<List<CompletionDto>>()
+                .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByCaseWorkflowId");
 
             group.MapGet("ByCaseWorkflowGuidIncludingDeleted",
@@ -58,7 +58,7 @@ namespace Jube.App.Endpoints.Query
                             localizers, bus,
                             (s, t) => s.GetByCaseWorkflowGuidIncludingDeletedAsync(caseWorkflowGuid, t), token))
                 .RequirePermission(CompletionsService.IncludingDeletedPermissions)
-                .Produces<List<CompletionDto>>()
+                .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByCaseWorkflowGuidIncludingDeleted");
 
             group.MapGet("ByCaseWorkflowIdIncludingDeleted",
@@ -69,7 +69,7 @@ namespace Jube.App.Endpoints.Query
                             localizers, bus,
                             (s, t) => s.GetByCaseWorkflowIdIncludingDeletedAsync(caseWorkflowId, t), token))
                 .RequirePermission(CompletionsService.IncludingDeletedPermissions)
-                .Produces<List<CompletionDto>>()
+                .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByCaseWorkflowIdIncludingDeleted");
 
             group.MapGet("ByEntityAnalysisModelId",
@@ -79,7 +79,7 @@ namespace Jube.App.Endpoints.Query
                         RunAsync("ByEntityAnalysisModelId", false, httpContext, log, dynamicEnvironment, localizers,
                             bus, (s, t) => s.GetByEntityAnalysisModelIdAsync(entityAnalysisModelId, t), token))
                 .RequirePermission(CompletionsService.ByEntityAnalysisModelIdPermissions)
-                .Produces<List<CompletionDto>>()
+                .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByEntityAnalysisModelId");
 
             group.MapGet("ByEntityAnalysisModelIdParseTypeId",
@@ -91,7 +91,7 @@ namespace Jube.App.Endpoints.Query
                             (s, t) => s.GetByEntityAnalysisModelIdParseTypeIdAsync(entityAnalysisModelId,
                                 parseTypeId, t), token))
                 .RequirePermission(CompletionsService.ByParseTypePermissions)
-                .Produces<List<CompletionDto>>()
+                .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByEntityAnalysisModelIdParseTypeId");
 
             group.MapGet("ByExhaustiveInstanceDataset",
@@ -102,14 +102,14 @@ namespace Jube.App.Endpoints.Query
                             localizers, bus,
                             (s, t) => s.GetByExhaustiveInstanceDatasetAsync(kind, id, t), token))
                 .RequirePermission(CompletionsService.ByExhaustiveInstanceDatasetPermissions)
-                .Produces<List<CompletionDto>>()
+                .Produces<List<CompletionsDto>>()
                 .WithName("CompletionsGetByExhaustiveInstanceDataset");
         }
 
         private static async Task<IResult> RunAsync(string route, bool keyNotFoundIsNoContent,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory localizers, IServiceChangeBus bus,
-            Func<CompletionsService, CancellationToken, Task<List<CompletionDto>>> call, CancellationToken token)
+            Func<CompletionsService, CancellationToken, Task<List<CompletionsDto>>> call, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 

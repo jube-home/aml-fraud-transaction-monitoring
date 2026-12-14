@@ -712,16 +712,16 @@
         <value>Tylko dla landlorda. Język e-maili o zadaniach procesu wysyłanych do osób z tego tenanta: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmailLanguage), 1 angielski, 2 polski, 3 arabski, 4 gruziński, 5 indonezyjski, 6 szwedzki, 7 urdu, 8 hindi, 9 francuski. Jest to język tenanta, ponieważ język, w którym osoba czyta ekran, jest wybierany w jej przeglądarce i nie jest zapisany przy osobie.</value>
         <comment>4e79b956</comment>
     </data>
-    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
         <value>Użyj ustawienia instalacji</value>
     </data>
-    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
         <value>Wysyłaj ludziom e-maile o ich zadaniach</value>
     </data>
-    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
         <value>Nigdy nie wysyłaj e-maili o zadaniach</value>
     </data>
-    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>Użyj ustawienia instalacji</value>
     </data>
     <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">

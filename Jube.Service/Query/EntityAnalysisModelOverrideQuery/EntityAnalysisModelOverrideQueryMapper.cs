@@ -36,10 +36,10 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
             };
         }
 
-        private static EntityAnalysisModelOverrideValueQueryDto ToDto(
+        private static EntityAnalysisModelOverrideQueryValueDto ToDto(
             global::Jube.Data.Query.Models.EntityAnalysisModelOverrideValueQueryRow source)
         {
-            return new EntityAnalysisModelOverrideValueQueryDto
+            return new EntityAnalysisModelOverrideQueryValueDto
             {
                 OverrideKeyValue = source.OverrideKeyValue,
                 Name = source.Name,
@@ -53,10 +53,10 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
             };
         }
 
-        private static EntityAnalysisModelOverrideKeyQueryDto ToDto(
+        private static EntityAnalysisModelOverrideQueryKeyDto ToDto(
             global::Jube.Data.Query.Models.EntityAnalysisModelOverrideKeyQueryRow source)
         {
-            return new EntityAnalysisModelOverrideKeyQueryDto
+            return new EntityAnalysisModelOverrideQueryKeyDto
             {
                 OverrideKey = source.OverrideKey,
                 EnabledOnModels = source.EnabledOnModels,
@@ -70,13 +70,13 @@ namespace Jube.Service.Query.EntityAnalysisModelOverrideQuery
             };
         }
 
-        public static List<EntityAnalysisModelOverrideKeyQueryDto> ToDto(
+        public static List<EntityAnalysisModelOverrideQueryKeyDto> ToDto(
             IEnumerable<global::Jube.Data.Query.Models.EntityAnalysisModelOverrideKeyQueryRow> source)
         {
             return [.. source.Select(ToDto)];
         }
 
-        public static List<EntityAnalysisModelOverrideValueQueryDto> ToDto(
+        public static List<EntityAnalysisModelOverrideQueryValueDto> ToDto(
             IEnumerable<global::Jube.Data.Query.Models.EntityAnalysisModelOverrideValueQueryRow> source)
         {
             return [.. source.Select(ToDto)];

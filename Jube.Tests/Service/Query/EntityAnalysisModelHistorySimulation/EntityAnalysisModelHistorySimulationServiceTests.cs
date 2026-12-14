@@ -149,13 +149,13 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
                 account, date, guid);
         }
 
-        private async Task<InvocationContextDto> ContextAsync(DbContext dbContext, int modelId,
+        private async Task<EntityAnalysisModelInvocationContextDto> ContextAsync(DbContext dbContext, int modelId,
             Dictionary<string, string?> values)
         {
             var service = await EntityAnalysisModelInvocationContextService.CreateAsync(dbContext,
                 fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-            var context = await service.OverlayAsync(new InvocationContextOverlayDto
+            var context = await service.OverlayAsync(new EntityAnalysisModelInvocationContextOverlayDto
                 { Context = await service.BlankAsync(modelId), Values = values });
             context.Errors.Should().BeEmpty();
             context.ReferenceDate = DateTime.UtcNow;
@@ -216,7 +216,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
         {
             await using var dbContext = fx.GetDbContext();
             var (modelId, _, _) = await CreateModelAsync(dbContext);
-            var context = await ContextAsync(dbContext, modelId, new Dictionary<string, string?> { ["Payload.AccountId"] = "A1" });
+            var context = await ContextAsync(dbContext, modelId,
+                new Dictionary<string, string?> { ["Payload.AccountId"] = "A1" });
             var service = await ServiceAsync(dbContext, null);
 
             var result = await service.AbstractionAggregationAsync(Rule(modelId, 1), context);
@@ -251,7 +252,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
                 fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus(), TestLog.NoOp);
             await fields.InsertAsync(new EntityAnalysisModelRequestXPathDto
             {
-                EntityAnalysisModelId = modelId, Name = "Account Ref", Active = true, Cache = true, DataTypeId = 1, XPath = "$.AccountRef",
+                EntityAnalysisModelId = modelId, Name = "Account Ref", Active = true, Cache = true, DataTypeId = 1,
+                XPath = "$.AccountRef",
                 EncryptionId = 0, SearchKeyTtlInterval = "h", SearchKeyTtlIntervalValue = 1,
                 SearchKeyFetchLimit = 100, SearchKeyCacheInterval = "h", SearchKeyCacheValue = 1,
                 SearchKeyCacheFetchLimit = 100, SearchKeyCacheTtlInterval = "h", SearchKeyCacheTtlValue = 1
@@ -288,10 +290,12 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelHistorySimulation
 
             var service = await ServiceAsync(dbContext, cache);
 
-            var unset = await service.TtlCounterValueAsync(counterId, await ContextAsync(dbContext, modelId, new Dictionary<string, string?>()));
+            var unset = await service.TtlCounterValueAsync(counterId,
+                await ContextAsync(dbContext, modelId, new Dictionary<string, string?>()));
 
             var read = await service.TtlCounterValueAsync(counterId,
-                await ContextAsync(dbContext, modelId, new Dictionary<string, string?> { ["Payload.AccountId"] = "Nobody" }));
+                await ContextAsync(dbContext, modelId,
+                    new Dictionary<string, string?> { ["Payload.AccountId"] = "Nobody" }));
 
             unset.Errors.Should().ContainSingle(e => e.ErrorCode == "DataValueUnset");
             read.Read.Should().BeTrue();

@@ -67,7 +67,7 @@ namespace Jube.App.Endpoints.Repository
                         CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.ListProbeResultsAsync(guid, t)),
                         t))
-                .Produces<List<AskJoobyBenchmarkProbeResultDto>>()
+                .Produces<List<AskJoobyBenchmarkInstanceProbeResultDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceListProbeResults");
@@ -78,7 +78,7 @@ namespace Jube.App.Endpoints.Repository
                     RunAsync("GET", c, l, e, f, b,
                         async s => TypedResults.Ok(await s.ListAskResultsAsync(guid, areaId, passed, take ?? 500, t)),
                         t))
-                .Produces<List<AskJoobyBenchmarkAskResultDto>>()
+                .Produces<List<AskJoobyBenchmarkInstanceAskResultDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceListAskResults");
@@ -87,24 +87,24 @@ namespace Jube.App.Endpoints.Repository
                         DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
                         CancellationToken t) =>
                     RunAsync("GET", c, l, e, f, b, async s => TypedResults.Ok(await s.SummaryAsync(guid, t)), t))
-                .Produces<AskJoobyBenchmarkSummaryDto>()
+                .Produces<AskJoobyBenchmarkInstanceSummaryDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceSummary");
 
-            group.MapPost("Compare", (AskJoobyBenchmarkCompareRequestDto model, HttpContext c, ILog l,
+            group.MapPost("Compare", (AskJoobyBenchmarkInstanceCompareRequestDto model, HttpContext c, ILog l,
                         DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
                         CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b, async s => TypedResults.Ok(await s.CompareAsync(model, t)), t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
-                .Produces<AskJoobyBenchmarkComparisonDto>()
+                .Produces<AskJoobyBenchmarkInstanceComparisonDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkInstanceCompare");
 
-            group.MapPost("Compare/Export", (AskJoobyBenchmarkCompareRequestDto model, HttpContext c, ILog l,
+            group.MapPost("Compare/Export", (AskJoobyBenchmarkInstanceCompareRequestDto model, HttpContext c, ILog l,
                         DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
                         CancellationToken t) =>
                     RunAsync("POST", c, l, e, f, b,

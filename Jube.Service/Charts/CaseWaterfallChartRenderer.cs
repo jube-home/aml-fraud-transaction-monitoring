@@ -23,7 +23,7 @@ namespace Jube.Service.Charts
         private const double Edge = 1e-6;
 
         public static string Render(double baseRate, double likelihood,
-            IReadOnlyList<CaseContributionDto> contributions,
+            IReadOnlyList<CaseSummaryContributionDto> contributions,
             bool dark)
         {
             ArgumentNullException.ThrowIfNull(contributions);

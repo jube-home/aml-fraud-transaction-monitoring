@@ -134,7 +134,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                      "fields of a reprocessing rule) and ClassFields for ClassJson (everything an activation rule " +
                      "can see, plus Tag.<Name> as True or False for each of the model's tags).")]
         [ServiceOperation("EntityAnalysisModelBacktestFields", OperationKind.Read, Idempotent = true)]
-        public Task<BacktestFieldsDto> FieldsAsync(
+        public Task<EntityAnalysisModelBacktestFieldsDto> FieldsAsync(
             [Description("The model.")] int entityAnalysisModelId,
             CancellationToken token = default)
         {
@@ -142,7 +142,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
             {
                 var model = await RequireModelAsync(entityAnalysisModelId, token).ConfigureAwait(false);
 
-                return new BacktestFieldsDto
+                return new EntityAnalysisModelBacktestFieldsDto
                 {
                     FilterFields = ToFieldDtos(BuilderTarget.RuleText, await BacktestExecutor.FilterFieldsAsync(
                         dbContext, tenantRegistryId,
@@ -163,9 +163,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                      "nothing is stored. Submit larger backtests with EntityAnalysisModelBacktestSubmit. Invalid " +
                      "input is not an error: Valid is false and Errors says why.")]
         [ServiceOperation("EntityAnalysisModelBacktestRunRule", OperationKind.Read, Idempotent = true)]
-        public Task<BacktestResultDto> RunRuleAsync(
+        public Task<EntityAnalysisModelBacktestResultDto> RunRuleAsync(
             [Description("The filter, rule, class, range and limit.")]
-            BacktestRequestDto? request,
+            EntityAnalysisModelBacktestRequestDto? request,
             CancellationToken token = default)
         {
             return RunAsync("RunRule", () => RunRuleCoreAsync(request, token), token);
@@ -178,9 +178,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                      "each a plain number. Nothing is stored or changed: promote a chosen variant by saving it as " +
                      "a shadow activation rule and promoting it through approval.")]
         [ServiceOperation("EntityAnalysisModelBacktestTune", OperationKind.Read, Idempotent = true)]
-        public Task<BacktestTuneResultDto> TuneAsync(
+        public Task<EntityAnalysisModelBacktestTuneResultDto> TuneAsync(
             [Description("The base backtest, the placeholder in its RuleText and the candidate values.")]
-            BacktestTuneRequestDto? request,
+            EntityAnalysisModelBacktestTuneRequestDto? request,
             CancellationToken token = default)
         {
             return RunAsync("Tune", async () =>
@@ -209,14 +209,14 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                 if (errors.Count > 0)
                 {
-                    return new BacktestTuneResultDto { Errors = errors };
+                    return new EntityAnalysisModelBacktestTuneResultDto { Errors = errors };
                 }
 
-                var variants = new List<BacktestTuneVariantDto>();
+                var variants = new List<EntityAnalysisModelBacktestTuneVariantDto>();
 
                 if (!TuneGate.TryEnter(tenantRegistryId))
                 {
-                    return new BacktestTuneResultDto
+                    return new EntityAnalysisModelBacktestTuneResultDto
                     {
                         Errors =
                         [
@@ -242,14 +242,14 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                         if (!result.Valid)
                         {
-                            return new BacktestTuneResultDto { Errors = result.Errors };
+                            return new EntityAnalysisModelBacktestTuneResultDto { Errors = result.Errors };
                         }
 
                         var firedPositives = result.TruePositives;
                         var firedAll = result.TruePositives + result.FalsePositives;
                         var positives = result.TruePositives + result.FalseNegatives;
 
-                        variants.Add(new BacktestTuneVariantDto
+                        variants.Add(new EntityAnalysisModelBacktestTuneVariantDto
                         {
                             Value = candidate,
                             Evaluated = result.Evaluated,
@@ -269,7 +269,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                     TuneGate.Leave(tenantRegistryId);
                 }
 
-                return new BacktestTuneResultDto { Valid = true, Variants = variants };
+                return new EntityAnalysisModelBacktestTuneResultDto { Valid = true, Variants = variants };
             }, token);
         }
 
@@ -281,9 +281,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                      "are practical). The request is checked and compiled first; an invalid one is refused with " +
                      "Errors and nothing is submitted.")]
         [ServiceOperation("EntityAnalysisModelBacktestSubmit", OperationKind.Write, Idempotent = false)]
-        public Task<BacktestSubmitResultDto> SubmitAsync(
+        public Task<EntityAnalysisModelBacktestSubmitResultDto> SubmitAsync(
             [Description("The filter, rule, class, range and limit.")]
-            BacktestRequestDto? request,
+            EntityAnalysisModelBacktestRequestDto? request,
             CancellationToken token = default)
         {
             return RunAsync("Submit", async () =>
@@ -295,7 +295,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                 if (refusal != null)
                 {
-                    return new BacktestSubmitResultDto { Errors = [refusal] };
+                    return new EntityAnalysisModelBacktestSubmitResultDto { Errors = [refusal] };
                 }
 
                 var specification = ToSpecification(request, model.Id,
@@ -306,7 +306,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                 if (plan == null)
                 {
-                    return new BacktestSubmitResultDto
+                    return new EntityAnalysisModelBacktestSubmitResultDto
                     {
                         Errors = [.. errors.Select(e => ToDto(e, request.RuleType))]
                     };
@@ -326,14 +326,15 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                 JobWakeSignal.Signal(JobWakeNames.Backtest);
 
-                return new BacktestSubmitResultDto { Valid = true, Instance = ToDto(instance, request.RuleId) };
+                return new EntityAnalysisModelBacktestSubmitResultDto
+                    { Valid = true, Instance = ToDto(instance, request.RuleId) };
             }, token);
         }
 
         [Description("Returns a submitted backtest's status and progress, and when it has finished its headline " +
                      "counts.")]
         [ServiceOperation("EntityAnalysisModelBacktestStatus", OperationKind.Read, Idempotent = true)]
-        public Task<BacktestInstanceDto> StatusAsync(
+        public Task<EntityAnalysisModelBacktestInstanceDto> StatusAsync(
             [Description("The instance's id.")] int id,
             CancellationToken token = default)
         {
@@ -344,7 +345,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
         [Description("Lists a model's submitted backtests, newest first, optionally only those of one kind of " +
                      "rule or one saved rule.")]
         [ServiceOperation("EntityAnalysisModelBacktestList", OperationKind.Read, Idempotent = true)]
-        public Task<List<BacktestInstanceDto>> ListAsync(
+        public Task<List<EntityAnalysisModelBacktestInstanceDto>> ListAsync(
             [Description("The model.")] int entityAnalysisModelId,
             [Description("Only backtests of this kind of rule: GatewayRule, ActivationRule or ReprocessingRule.")]
             string? ruleType = null,
@@ -371,7 +372,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                      "unfinished after the wait, or finished without a result, comes back with Valid false and " +
                      "says why; one that is still Pending or Running is not a failure.")]
         [ServiceOperation("EntityAnalysisModelBacktestResult", OperationKind.Read, Idempotent = true)]
-        public Task<BacktestResultDto> ResultAsync(
+        public Task<EntityAnalysisModelBacktestResultDto> ResultAsync(
             [Description("The instance's id.")] int id,
             [Description("How many seconds to wait for the backtest to finish before answering; 0 answers at once. " +
                          "Defaults to 120 and is at most 150.")]
@@ -387,7 +388,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                 if (instance.Result == null)
                 {
-                    return new BacktestResultDto
+                    return new EntityAnalysisModelBacktestResultDto
                     {
                         Errors =
                         [
@@ -437,7 +438,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
         [Description("Stops a submitted backtest: a Pending one is cancelled at once, a Running one is asked to " +
                      "stop and is Cancelled when its backtest thread next reads a page.")]
         [ServiceOperation("EntityAnalysisModelBacktestStop", OperationKind.Write, Idempotent = true)]
-        public Task<BacktestInstanceDto> StopAsync(
+        public Task<EntityAnalysisModelBacktestInstanceDto> StopAsync(
             [Description("The instance's id.")] int id,
             CancellationToken token = default)
         {
@@ -457,9 +458,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                      "whether the rule fired and whether it is positive, with the values the rule and filter " +
                      "read. Use it on an example from a result to see why it was counted as it was.")]
         [ServiceOperation("EntityAnalysisModelBacktestExplain", OperationKind.Read, Idempotent = true)]
-        public Task<BacktestExplanationDto> ExplainAsync(
+        public Task<EntityAnalysisModelBacktestExplanationDto> ExplainAsync(
             [Description("The backtest request, as run.")]
-            BacktestRequestDto? request,
+            EntityAnalysisModelBacktestRequestDto? request,
             [Description("The archived transaction's entry Guid.")]
             Guid entityAnalysisModelInstanceEntryGuid,
             CancellationToken token = default)
@@ -476,13 +477,13 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
                 if (explanation == null)
                 {
-                    return new BacktestExplanationDto
+                    return new EntityAnalysisModelBacktestExplanationDto
                     {
                         Errors = [.. errors.Select(e => ToDto(e, request.RuleType))]
                     };
                 }
 
-                return new BacktestExplanationDto
+                return new EntityAnalysisModelBacktestExplanationDto
                 {
                     Valid = true,
                     EntityAnalysisModelInstanceEntryGuid = explanation.EntityAnalysisModelInstanceEntryGuid,
@@ -496,13 +497,15 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                     Positive = explanation.Positive,
                     Values =
                     [
-                        .. explanation.Values.Select(v => new BacktestValueDto { Name = v.Name, Value = v.Value })
+                        .. explanation.Values.Select(v => new EntityAnalysisModelBacktestValueDto
+                            { Name = v.Name, Value = v.Value })
                     ]
                 };
             }, token);
         }
 
-        private async Task<BacktestResultDto> RunRuleCoreAsync(BacktestRequestDto? request, CancellationToken token)
+        private async Task<EntityAnalysisModelBacktestResultDto> RunRuleCoreAsync(
+            EntityAnalysisModelBacktestRequestDto? request, CancellationToken token)
         {
             ArgumentNullException.ThrowIfNull(request);
             var model = await RequireModelAsync(request.EntityAnalysisModelId, token).ConfigureAwait(false);
@@ -510,7 +513,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
             if (request.Limit > onlineMax)
             {
-                return new BacktestResultDto
+                return new EntityAnalysisModelBacktestResultDto
                 {
                     Errors =
                     [
@@ -536,7 +539,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
-                return new BacktestResultDto
+                return new EntityAnalysisModelBacktestResultDto
                 {
                     Errors =
                     [
@@ -548,7 +551,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
 
             return execution.Valid
                 ? ToDto(execution.Result)
-                : new BacktestResultDto
+                : new EntityAnalysisModelBacktestResultDto
                 {
                     Errors = [.. execution.Errors.Select(e => ToDto(e, request.RuleType))]
                 };
@@ -583,16 +586,17 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                    ?? throw new NotFoundException(strings[EntityAnalysisModelBacktestResources.InstanceNotFound]);
         }
 
-        private static BacktestSpecification ToSpecification(BacktestRequestDto request, int modelId, long limit)
+        private static BacktestSpecification ToSpecification(EntityAnalysisModelBacktestRequestDto request, int modelId,
+            long limit)
         {
             return new BacktestSpecification(modelId, request.RuleType, request.RuleText, request.FilterJson,
                 request.FilterRuleText, request.ClassJson, request.From, request.To, Math.Max(1, limit),
                 request.SampleSize);
         }
 
-        private static BacktestRequestDto ToRequest(BacktestSpecification specification, int? ruleId)
+        private static EntityAnalysisModelBacktestRequestDto ToRequest(BacktestSpecification specification, int? ruleId)
         {
-            return new BacktestRequestDto
+            return new EntityAnalysisModelBacktestRequestDto
             {
                 EntityAnalysisModelId = specification.EntityAnalysisModelId, RuleType = specification.RuleType,
                 RuleId = ruleId, RuleText = specification.RuleText, FilterJson = specification.FilterJson,
@@ -602,7 +606,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
             };
         }
 
-        private static BacktestInstanceDto ToDto(EntityAnalysisModelBacktestInstance instance,
+        private static EntityAnalysisModelBacktestInstanceDto ToDto(EntityAnalysisModelBacktestInstance instance,
             int? ruleId = null)
         {
             var specification = JsonConvert.DeserializeObject<BacktestSpecification>(instance.Request)!;
@@ -611,7 +615,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 ? null
                 : JsonConvert.DeserializeObject<BacktestResult>(instance.Result);
 
-            return new BacktestInstanceDto
+            return new EntityAnalysisModelBacktestInstanceDto
             {
                 Id = instance.Id, Guid = instance.Guid, EntityAnalysisModelId = instance.EntityAnalysisModelId,
                 RuleType = instance.RuleType, RuleId = instance.RuleId ?? ruleId,
@@ -646,9 +650,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
             ];
         }
 
-        private static BacktestResultDto ToDto(BacktestResult backtest)
+        private static EntityAnalysisModelBacktestResultDto ToDto(BacktestResult backtest)
         {
-            return new BacktestResultDto
+            return new EntityAnalysisModelBacktestResultDto
             {
                 Valid = true,
                 Scanned = backtest.Scanned,
@@ -674,7 +678,7 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 [
                     .. backtest.TagsInSample.OrderByDescending(t => t.Value)
                         .ThenBy(t => t.Key, StringComparer.Ordinal)
-                        .Select(t => new BacktestTagCountDto { Name = t.Key, Count = t.Value })
+                        .Select(t => new EntityAnalysisModelBacktestTagCountDto { Name = t.Key, Count = t.Value })
                 ],
                 TruePositiveSamples = [.. backtest.TruePositiveSamples.Select(ToDto)],
                 FalsePositiveSamples = [.. backtest.FalsePositiveSamples.Select(ToDto)],
@@ -695,9 +699,9 @@ namespace Jube.Service.Query.EntityAnalysisModelBacktest
                 ]);
         }
 
-        private static BacktestSampleDto ToDto(BacktestSample sample)
+        private static EntityAnalysisModelBacktestSampleDto ToDto(BacktestSample sample)
         {
-            return new BacktestSampleDto
+            return new EntityAnalysisModelBacktestSampleDto
             {
                 EntityAnalysisModelInstanceEntryGuid = sample.EntityAnalysisModelInstanceEntryGuid,
                 EntryKeyValue = sample.EntryKeyValue,

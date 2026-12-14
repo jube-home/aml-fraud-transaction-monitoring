@@ -55,7 +55,8 @@ namespace Jube.Test.CaseSupervision
         public async Task DisposeAsync()
         {
             await using var dbContext = fx.GetDbContext();
-            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
+            await dbContext.GetTable<CaseStatusTransition>().Where(w => seeder.CaseIds.Contains(w.CaseId))
+                .DeleteAsync();
             await dbContext.CaseReport.Where(w => seeder.CaseIds.Contains(w.CaseId)).DeleteAsync();
             await seeder.CleanAsync(dbContext);
         }
@@ -194,7 +195,7 @@ namespace Jube.Test.CaseSupervision
                 (await service.WorkloadAsync(Request(workflow))).Analysts.Select(a => a.User)
                     .Should().NotContain(userName);
                 (await Assert.ThrowsAsync<DtoValidationException>(() =>
-                    service.ReassignAsync(new CaseReassignDto { CaseId = caseId, ToUser = userName })))
+                        service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = caseId, ToUser = userName })))
                     .Result.Errors.Should().Contain(e => e.ErrorCode == "AnalystNotEligible");
             }
             finally
@@ -240,9 +241,9 @@ namespace Jube.Test.CaseSupervision
             await Assert.ThrowsAsync<ForbiddenException>(() => nobody.WorkloadAsync(Request(workflow)));
             await Assert.ThrowsAsync<ForbiddenException>(() => nobody.StuckLocksAsync(workflow.WorkflowGuid));
             await Assert.ThrowsAsync<ForbiddenException>(() =>
-                nobody.BreakLockAsync(new CaseBreakLockDto { CaseId = caseId }));
+                nobody.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = caseId }));
             await Assert.ThrowsAsync<ForbiddenException>(() =>
-                nobody.ReassignAsync(new CaseReassignDto { CaseId = caseId, ToUser = Analyst }));
+                nobody.ReassignAsync(new CaseSupervisionReassignDto { CaseId = caseId, ToUser = Analyst }));
 
             var service = await BuildAsync(dbContext, Supervisor);
             await Assert.ThrowsAsync<NotFoundException>(() => service.WorkloadAsync(Request(ungranted)));
@@ -253,7 +254,7 @@ namespace Jube.Test.CaseSupervision
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await Assert.ThrowsAsync<NotFoundException>(() => otherTenant.WorkloadAsync(Request(workflow)));
             await Assert.ThrowsAsync<NotFoundException>(() =>
-                otherTenant.BreakLockAsync(new CaseBreakLockDto { CaseId = caseId }));
+                otherTenant.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = caseId }));
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LockedUser.Should().Be(Analyst);
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
@@ -311,7 +312,8 @@ namespace Jube.Test.CaseSupervision
             await LockAsync(dbContext, closed, Analyst, 500);
 
             var service = await BuildAsync(dbContext, Supervisor);
-            await service.BreakLockAsync(new CaseBreakLockDto { CaseId = held, Reason = "  Analyst on leave  " });
+            await service.BreakLockAsync(new CaseSupervisionBreakLockDto
+                { CaseId = held, Reason = "  Analyst on leave  " });
 
             var after = await dbContext.Case.FirstAsync(w => w.Id == held);
             after.Locked.Should().Be(0);
@@ -324,16 +326,22 @@ namespace Jube.Test.CaseSupervision
             broken.Before.Should().Be(Analyst);
             broken.After.Should().Be("Analyst on leave");
 
-            await Assert.ThrowsAsync<ConflictException>(() => service.BreakLockAsync(new CaseBreakLockDto { CaseId = held }));
-            (await Assert.ThrowsAsync<ConflictException>(() => service.BreakLockAsync(new CaseBreakLockDto { CaseId = free })))
+            await Assert.ThrowsAsync<ConflictException>(() =>
+                service.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = held }));
+            (await Assert.ThrowsAsync<ConflictException>(() =>
+                    service.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = free })))
                 .Message.Should().Contain("not locked");
-            await Assert.ThrowsAsync<ConflictException>(() => service.BreakLockAsync(new CaseBreakLockDto { CaseId = closed }));
-            await Assert.ThrowsAsync<NotFoundException>(() => service.BreakLockAsync(new CaseBreakLockDto { CaseId = int.MaxValue }));
+            await Assert.ThrowsAsync<ConflictException>(() =>
+                service.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = closed }));
+            await Assert.ThrowsAsync<NotFoundException>(() =>
+                service.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = int.MaxValue }));
 
             var bad = await Assert.ThrowsAsync<DtoValidationException>(() =>
-                service.BreakLockAsync(new CaseBreakLockDto { CaseId = held, Reason = new string('x', 501) }));
+                service.BreakLockAsync(new CaseSupervisionBreakLockDto
+                    { CaseId = held, Reason = new string('x', 501) }));
             bad.Result.Errors.Should().Contain(e => e.ErrorCode == "ReasonMaximumLength");
-            (await Assert.ThrowsAsync<DtoValidationException>(() => service.BreakLockAsync(new CaseBreakLockDto())))
+            (await Assert.ThrowsAsync<DtoValidationException>(() =>
+                    service.BreakLockAsync(new CaseSupervisionBreakLockDto())))
                 .Result.Errors.Should().Contain(e => e.ErrorCode == "CaseIdInvalid");
 
             (await dbContext.Case.FirstAsync(w => w.Id == closed)).LockedUser.Should().Be(Analyst);
@@ -350,8 +358,8 @@ namespace Jube.Test.CaseSupervision
             await LockAsync(dbContext, held, Supervisor, 500);
 
             var service = await BuildAsync(dbContext, Supervisor);
-            await service.ReassignAsync(new CaseReassignDto { CaseId = free, ToUser = " " + Analyst + " " });
-            await service.ReassignAsync(new CaseReassignDto { CaseId = held, ToUser = Analyst });
+            await service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = free, ToUser = " " + Analyst + " " });
+            await service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = held, ToUser = Analyst });
 
             foreach (var id in new[] { free, held })
             {
@@ -390,7 +398,7 @@ namespace Jube.Test.CaseSupervision
                      })
             {
                 var refused = await Assert.ThrowsAsync<DtoValidationException>(() =>
-                    service.ReassignAsync(new CaseReassignDto { CaseId = caseId, ToUser = target }));
+                    service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = caseId, ToUser = target }));
 
                 refused.Result.Errors.Should().Contain(e => e.ErrorCode == "AnalystNotEligible");
             }
@@ -403,15 +411,15 @@ namespace Jube.Test.CaseSupervision
                 .DeleteAsync();
 
             (await Assert.ThrowsAsync<DtoValidationException>(() =>
-                service.ReassignAsync(new CaseReassignDto { CaseId = caseId, ToUser = Analyst })))
+                    service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = caseId, ToUser = Analyst })))
                 .Result.Errors.Should().Contain(e => e.ErrorCode == "AnalystNotEligible");
 
             await Assert.ThrowsAsync<ConflictException>(() =>
-                service.ReassignAsync(new CaseReassignDto { CaseId = closed, ToUser = Supervisor }));
+                service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = closed, ToUser = Supervisor }));
             await Assert.ThrowsAsync<NotFoundException>(() =>
-                service.ReassignAsync(new CaseReassignDto { CaseId = int.MaxValue, ToUser = Supervisor }));
+                service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = int.MaxValue, ToUser = Supervisor }));
             (await Assert.ThrowsAsync<DtoValidationException>(() =>
-                service.ReassignAsync(new CaseReassignDto { CaseId = caseId })))
+                    service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = caseId })))
                 .Result.Errors.Should().Contain(e => e.ErrorCode == "ToUserNotEmpty");
 
             var unchanged = await dbContext.Case.FirstAsync(w => w.Id == caseId);
@@ -462,9 +470,9 @@ namespace Jube.Test.CaseSupervision
             var service = await BuildAsync(dbContext, Supervisor);
 
             await Assert.ThrowsAsync<NotFoundException>(() =>
-                service.BreakLockAsync(new CaseBreakLockDto { CaseId = caseId }));
+                service.BreakLockAsync(new CaseSupervisionBreakLockDto { CaseId = caseId }));
             await Assert.ThrowsAsync<NotFoundException>(() =>
-                service.ReassignAsync(new CaseReassignDto { CaseId = caseId, ToUser = Supervisor }));
+                service.ReassignAsync(new CaseSupervisionReassignDto { CaseId = caseId, ToUser = Supervisor }));
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LockedUser.Should().Be(Analyst);
             (await dbContext.CaseEvent.CountAsync(w => w.CaseId == caseId)).Should().Be(0);
@@ -478,7 +486,7 @@ namespace Jube.Test.CaseSupervision
             var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
             var service = await BuildAsync(dbContext, Supervisor);
 
-            await service.SetLegalHoldAsync(new CaseLegalHoldDto
+            await service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto
             {
                 CaseId = caseId, Hold = true, Reason = "  Regulator request 2026-114.  "
             });
@@ -489,7 +497,7 @@ namespace Jube.Test.CaseSupervision
             held.LegalHoldUser.Should().Be(Supervisor);
             held.LegalHoldDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(30));
 
-            await service.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = false });
+            await service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto { CaseId = caseId, Hold = false });
 
             var lifted = await dbContext.Case.FirstAsync(w => w.Id == caseId);
             lifted.LegalHold.Should().Be(0);
@@ -507,14 +515,15 @@ namespace Jube.Test.CaseSupervision
 
             (await service.GetLegalHoldAsync(caseId)).Hold.Should().BeFalse();
 
-            await service.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = true, Reason = "Audit" });
+            await service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto
+                { CaseId = caseId, Hold = true, Reason = "Audit" });
 
             var state = await service.GetLegalHoldAsync(caseId);
             state.Hold.Should().BeTrue();
             state.Reason.Should().Be("Audit");
             state.User.Should().Be(Supervisor);
 
-            await service.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = false });
+            await service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto { CaseId = caseId, Hold = false });
 
             (await service.GetLegalHoldAsync(caseId)).Hold.Should().BeFalse();
 
@@ -533,7 +542,7 @@ namespace Jube.Test.CaseSupervision
             var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral);
             var supervisor = await BuildAsync(dbContext, Supervisor);
 
-            await supervisor.SetLegalHoldAsync(new CaseLegalHoldDto
+            await supervisor.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto
                 { CaseId = caseId, Hold = true, Reason = "Litigation" });
 
             await dbContext.InsertAsync(new CaseReport
@@ -548,11 +557,11 @@ namespace Jube.Test.CaseSupervision
             var analyst = await BuildAsync(dbContext, Analyst);
 
             await Assert.ThrowsAsync<ConflictException>(() => analyst.SetLegalHoldAsync(
-                new CaseLegalHoldDto { CaseId = caseId, Hold = false }));
+                new CaseSupervisionLegalHoldDto { CaseId = caseId, Hold = false }));
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.Should().Be(1);
 
-            await supervisor.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = false });
+            await supervisor.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto { CaseId = caseId, Hold = false });
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.GetValueOrDefault().Should().Be(0);
         }
@@ -566,12 +575,12 @@ namespace Jube.Test.CaseSupervision
             var service = await BuildAsync(dbContext, Supervisor);
 
             await Assert.ThrowsAsync<DtoValidationException>(() =>
-                service.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = true }));
+                service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto { CaseId = caseId, Hold = true }));
             await Assert.ThrowsAsync<DtoValidationException>(() =>
-                service.SetLegalHoldAsync(new CaseLegalHoldDto
+                service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto
                     { CaseId = caseId, Hold = true, Reason = new string('x', 501) }));
             await Assert.ThrowsAsync<DtoValidationException>(() =>
-                service.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = 0, Hold = false }));
+                service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto { CaseId = 0, Hold = false }));
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.GetValueOrDefault().Should().Be(0);
         }
@@ -584,7 +593,8 @@ namespace Jube.Test.CaseSupervision
             var caseId = await seeder.SeedCaseAsync(dbContext, workflow, workflow.Neutral, 3);
             var service = await BuildAsync(dbContext, Supervisor);
 
-            await service.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = true, Reason = "Litigation." });
+            await service.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto
+                { CaseId = caseId, Hold = true, Reason = "Litigation." });
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.Should().Be(1);
         }
@@ -598,11 +608,13 @@ namespace Jube.Test.CaseSupervision
 
             var without = await BuildAsync(dbContext, fx.Seed.UserWithoutPermission);
             await Assert.ThrowsAsync<ForbiddenException>(() =>
-                without.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = true, Reason = "x" }));
+                without.SetLegalHoldAsync(
+                    new CaseSupervisionLegalHoldDto { CaseId = caseId, Hold = true, Reason = "x" }));
 
             var otherTenant = await BuildAsync(dbContext, fx.Seed.UserTenantB);
             await Assert.ThrowsAsync<NotFoundException>(() =>
-                otherTenant.SetLegalHoldAsync(new CaseLegalHoldDto { CaseId = caseId, Hold = true, Reason = "x" }));
+                otherTenant.SetLegalHoldAsync(new CaseSupervisionLegalHoldDto
+                    { CaseId = caseId, Hold = true, Reason = "x" }));
 
             (await dbContext.Case.FirstAsync(w => w.Id == caseId)).LegalHold.GetValueOrDefault().Should().Be(0);
         }
@@ -615,7 +627,8 @@ namespace Jube.Test.CaseSupervision
             using var cancellation = new CancellationTokenSource();
             await cancellation.CancelAsync();
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.StuckLocksAsync(Guid.NewGuid(), token: cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                service.StuckLocksAsync(Guid.NewGuid(), token: cancellation.Token));
         }
     }
 }

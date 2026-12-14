@@ -436,7 +436,8 @@ namespace Jube.Service.Repository.Erasure
             }
         }
 
-        public async Task<SubjectExportDto> ExportAsync(ErasureSubjectDto? model, CancellationToken token = default)
+        public async Task<ErasureSubjectExportDto> ExportAsync(ErasureSubjectDto? model,
+            CancellationToken token = default)
         {
             ArgumentNullException.ThrowIfNull(model);
 
@@ -451,7 +452,7 @@ namespace Jube.Service.Repository.Erasure
                 var rows = await new GetSubjectArchiveExportQuery(dbContext)
                     .ExecuteAsync(tenantRegistryId, name, value, ExportLimit + 1, token).ConfigureAwait(false);
 
-                var transactions = new List<SubjectExportTransactionDto>();
+                var transactions = new List<ErasureSubjectExportTransactionDto>();
                 long bytes = 0;
                 var truncated = rows.Count > ExportLimit;
 
@@ -467,7 +468,7 @@ namespace Jube.Service.Repository.Erasure
                         break;
                     }
 
-                    transactions.Add(new SubjectExportTransactionDto
+                    transactions.Add(new ErasureSubjectExportTransactionDto
                     {
                         EntryGuid = row.EntryGuid, ModelId = row.ModelId, ReferenceDate = row.ReferenceDate,
                         CreatedDate = row.CreatedDate, Json = json
@@ -476,7 +477,7 @@ namespace Jube.Service.Repository.Erasure
 
                 op.Rows(transactions.Count);
 
-                return new SubjectExportDto
+                return new ErasureSubjectExportDto
                 {
                     KeyName = name, KeyValue = value, GeneratedDate = DateTime.UtcNow, GeneratedUser = userName,
                     Truncated = truncated, Transactions = transactions

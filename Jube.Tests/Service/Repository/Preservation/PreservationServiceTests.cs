@@ -527,9 +527,9 @@ namespace Jube.Test.Service.Repository.Preservation
             return [.. header, .. cipherText, .. tag];
         }
 
-        private static ImportExportOptionsDto FullOptions(bool roles = false)
+        private static PreservationImportExportOptionsDto FullOptions(bool roles = false)
         {
-            return new ImportExportOptionsDto
+            return new PreservationImportExportOptionsDto
             {
                 Password = Password,
                 Lists = true,
@@ -540,7 +540,7 @@ namespace Jube.Test.Service.Repository.Preservation
             };
         }
 
-        private async Task<byte[]> ExportAsync(Tenant tenant, ImportExportOptionsDto options)
+        private async Task<byte[]> ExportAsync(Tenant tenant, PreservationImportExportOptionsDto options)
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);
@@ -1404,7 +1404,8 @@ namespace Jube.Test.Service.Repository.Preservation
             var tenant = await CreateTenantAsync("DefRo");
             var other = await AddUserAsync(tenant, "DefRo");
 
-            await ImportAsync(tenant, await ExportAsync(tenant, new ImportExportOptionsDto { Password = Password }));
+            await ImportAsync(tenant,
+                await ExportAsync(tenant, new PreservationImportExportOptionsDto { Password = Password }));
 
             (await LiveRolesAsync(tenant)).Should().ContainSingle().Which.Guid.Should().Be(tenant.RoleGuid);
 

@@ -68,7 +68,7 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapGet("CaseForms", CaseFormsAsync)
                 .RequirePermission(ProcessDefinitionService.RequiredPermissions)
-                .Produces<List<ProcessCaseFormDto>>()
+                .Produces<List<ProcessDefinitionCaseFormDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessDefinitionCaseForms");
@@ -152,7 +152,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/{definitionId}/Versions", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/{definitionId}/Versions", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListVersionsAsync(definitionId, token)), token);
         }
 
@@ -160,7 +161,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/Version/{versionId}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/Version/{versionId}", context, log, environment, stringLocalizerFactory,
+                bus,
                 async service => TypedResults.Ok(await service.GetVersionAsync(versionId, token)), token);
         }
 
@@ -176,7 +178,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ElementTemplates", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/ElementTemplates", context, log, environment, stringLocalizerFactory,
+                bus,
                 async service => TypedResults.Content(await service.GetElementTemplatesAsync(token),
                     "application/json"), token);
         }
@@ -193,7 +196,8 @@ namespace Jube.App.Endpoints.Repository
             HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Submit", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Submit", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.SubmitAsync(versionId, request, token)), token);
         }
 
@@ -201,7 +205,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Retract", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Retract", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RetractAsync(versionId, token)), token);
         }
 
@@ -209,7 +214,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Approve", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Approve", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ApproveAsync(versionId, token)), token);
         }
 
@@ -218,7 +224,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Reject", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/Version/{versionId}/Reject", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RejectAsync(versionId, request, token)), token);
         }
 
@@ -226,7 +233,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/{definitionId}/Retire", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/{definitionId}/Retire", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.RetireAsync(definitionId, token)), token);
         }
 

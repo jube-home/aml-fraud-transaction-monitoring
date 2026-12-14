@@ -23,7 +23,7 @@ namespace Jube.Dto.Query.Icons
 {
     [Description("An icon file available to the user interface.")]
     [MessagePackObject]
-    public class IconDto
+    public class IconsDto
     {
         [Description("File name of the icon, including its extension.")]
         [Key(0)]

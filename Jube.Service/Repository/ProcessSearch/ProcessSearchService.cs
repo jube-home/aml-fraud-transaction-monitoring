@@ -287,7 +287,7 @@ namespace Jube.Service.Repository.ProcessSearch
                      "an incident, instances finished in the last 24 hours and the average minutes a step " +
                      "takes.")]
         [ServiceOperation("ProcessSearchGetStatistics", OperationKind.Read, Idempotent = true)]
-        public async Task<List<ProcessStatisticsRowDto>> StatisticsAsync(CancellationToken token = default)
+        public async Task<List<ProcessSearchStatisticsRowDto>> StatisticsAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("ProcessSearch", "Statistics", userName, tenantRegistryId, auditLog,
                 log,
@@ -320,14 +320,14 @@ namespace Jube.Service.Repository.ProcessSearch
                 var keys = steps.Select(s => s.DefinitionKey).Union(completed.Keys).Distinct(StringComparer.Ordinal)
                     .OrderBy(k => k, StringComparer.Ordinal);
 
-                var rows = new List<ProcessStatisticsRowDto>();
+                var rows = new List<ProcessSearchStatisticsRowDto>();
 
                 foreach (var key in keys)
                 {
                     var own = steps.Where(s => s.DefinitionKey == key).ToList();
                     var name = names.GetValueOrDefault(key, key);
 
-                    rows.Add(new ProcessStatisticsRowDto
+                    rows.Add(new ProcessSearchStatisticsRowDto
                     {
                         DefinitionKey = key,
                         DefinitionName = name,
@@ -339,7 +339,7 @@ namespace Jube.Service.Repository.ProcessSearch
 
                     rows.AddRange(own.Where(s => s.CurrentStepKey is not null)
                         .OrderByDescending(s => s.Running).ThenBy(s => s.CurrentStepName, StringComparer.Ordinal)
-                        .Select(step => new ProcessStatisticsRowDto
+                        .Select(step => new ProcessSearchStatisticsRowDto
                         {
                             DefinitionKey = key,
                             DefinitionName = name,

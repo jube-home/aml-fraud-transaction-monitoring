@@ -363,7 +363,7 @@ namespace Jube.Test.Process
             var supervisor = await SeeingUserAsync(world, 1, 71);
             var view = await (await ChecklistAsync(supervisor)).GetAsync(world.CaseId);
 
-            view.OpenSteps.Should().ContainSingle().Which.Should().BeEquivalentTo(new CaseOpenStepDto
+            view.OpenSteps.Should().ContainSingle().Which.Should().BeEquivalentTo(new CaseChecklistOpenStepDto
             {
                 TaskId = engine.Tasks[0].Task.Id, StepName = StepName, ProcessName = ProcessKey,
                 Assignee = "someone.else"

@@ -43,7 +43,7 @@ namespace Jube.Dto.RuleExecution
         [Description("The public properties the engine would add to the payload, by completion name (Payload.X), " +
                      "ready to set in a context with the Overlay operation.")]
         [Key(3)]
-        public List<InvocationContextValueDto> Properties { get; set; } = [];
+        public List<EntityAnalysisModelInvocationContextValueDto> Properties { get; set; } = [];
 
         [Description("The error the script raised while running, when it did; otherwise null.")]
         [Key(4)]

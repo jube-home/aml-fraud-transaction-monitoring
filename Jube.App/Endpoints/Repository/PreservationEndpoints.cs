@@ -110,7 +110,8 @@ namespace Jube.App.Endpoints.Repository
                 {
                     var stream = new MemoryStream(model.Package, false);
                     streams.Add(stream);
-                    dtos.Add(new PreservationImportFileDto { FileName = model.FileName ?? string.Empty, Content = stream });
+                    dtos.Add(new PreservationImportFileDto
+                        { FileName = model.FileName ?? string.Empty, Content = stream });
                 }
 
                 return TypedResults.Ok(await service.ImportAsync(dtos, model.Password,
@@ -226,7 +227,8 @@ namespace Jube.App.Endpoints.Repository
                 {
                     var stream = new MemoryStream(model.Package, false);
                     streams.Add(stream);
-                    dtos.Add(new PreservationImportFileDto { FileName = model.FileName ?? string.Empty, Content = stream });
+                    dtos.Add(new PreservationImportFileDto
+                        { FileName = model.FileName ?? string.Empty, Content = stream });
                 }
 
                 return TypedResults.Ok(await service.ImportPreviewAsync(dtos, model.Password,
@@ -333,7 +335,7 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static async Task<IResult> ExportAsync(
-            [FromBody] ImportExportOptionsDto model, HttpContext httpContext, ILog log,
+            [FromBody] PreservationImportExportOptionsDto model, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {

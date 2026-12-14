@@ -58,7 +58,7 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("Workflows", WorkflowsAsync)
                 .RequirePermission(CaseSearchService.RequiredPermissions)
-                .Produces<List<CaseWorkflowChoiceDto>>()
+                .Produces<List<CaseSearchWorkflowChoiceDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
                 .WithName("CaseSearchWorkflows");
@@ -74,7 +74,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("RiskMatrix", RiskMatrixAsync)
                 .RequirePermission(CaseSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<CaseRiskMatrixDto>()
+                .Produces<CaseSearchRiskMatrixDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -95,7 +95,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("Skim", SkimAsync)
                 .RequirePermission(CaseSearchService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<CaseSkimDto>()
+                .Produces<CaseSearchSkimDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)

@@ -50,22 +50,22 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("TestSql", TestSqlAsync)
                 .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
                 .RequirePermission(CaseSqlGuard.RequiredPermissions)
-                .Produces<CaseWorkflowSqlTestResultDto>()
+                .Produces<CaseWorkflowDisplayExecutionSqlTestResultDto>()
                 .WithName("CaseWorkflowDisplayExecutionTestSql");
 
             group.MapPost("Dispatches", ListDispatchesAsync)
                 .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
-                .Produces<List<CaseWorkflowDispatchDto>>()
+                .Produces<List<CaseWorkflowDisplayExecutionDispatchDto>>()
                 .WithName("CaseWorkflowDisplayExecutionListDispatches");
 
             group.MapPost("FormEntries", RenderFormEntriesAsync)
                 .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
-                .Produces<List<CaseWorkflowFormEntryViewDto>>()
+                .Produces<List<CaseWorkflowDisplayExecutionFormEntryViewDto>>()
                 .WithName("CaseWorkflowDisplayExecutionRenderFormEntries");
 
             group.MapPost("Form", RenderFormAsync)
                 .RequirePermission(CaseWorkflowDisplayExecutionService.RequiredPermissions)
-                .Produces<CaseWorkflowFormRenderResultDto>()
+                .Produces<CaseWorkflowDisplayExecutionFormRenderResultDto>()
                 .WithName("CaseWorkflowDisplayExecutionRenderForm");
         }
 
@@ -145,7 +145,7 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> RenderFormAsync([FromBody] CaseWorkflowFormRenderDto model,
+        private static async Task<IResult> RenderFormAsync([FromBody] CaseWorkflowDisplayExecutionFormRenderDto model,
             HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, Engine.Helpers.JsonSerializationHelper jsonSerializationHelper,
@@ -221,7 +221,8 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> RenderFormEntriesAsync([FromBody] CaseWorkflowFormEntriesRenderDto model,
+        private static async Task<IResult> RenderFormEntriesAsync(
+            [FromBody] CaseWorkflowDisplayExecutionFormEntriesRenderDto model,
             HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, Engine.Helpers.JsonSerializationHelper jsonSerializationHelper,
@@ -297,7 +298,8 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> ListDispatchesAsync([FromBody] CaseWorkflowDispatchesDto model,
+        private static async Task<IResult> ListDispatchesAsync(
+            [FromBody] CaseWorkflowDisplayExecutionDispatchesDto model,
             HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, Engine.Helpers.JsonSerializationHelper jsonSerializationHelper,
@@ -373,7 +375,7 @@ namespace Jube.App.Endpoints.Query
             }
         }
 
-        private static async Task<IResult> TestSqlAsync([FromBody] CaseWorkflowSqlTestDto model,
+        private static async Task<IResult> TestSqlAsync([FromBody] CaseWorkflowDisplayExecutionSqlTestDto model,
             HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, Engine.Helpers.JsonSerializationHelper jsonSerializationHelper,

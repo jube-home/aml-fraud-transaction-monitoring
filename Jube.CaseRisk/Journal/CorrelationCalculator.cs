@@ -21,7 +21,8 @@ namespace Jube.CaseRisk.Journal
         public const int MinimumPairs = 10;
         public const double StrongR = 0.8;
 
-        public static CorrelationReport Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures)
+        public static CaseKeyJournalCorrelationReport Compute(IReadOnlyList<CaseKeyJournalEvent> events,
+            IReadOnlyList<string> measures)
         {
             var chosen = measures
                 .Select(field => (Field: field, Values: events.Where(e => e.Measures.ContainsKey(field))
@@ -31,7 +32,7 @@ namespace Jube.CaseRisk.Journal
                 .Take(MaximumFields).Select(item => item.Field).ToList();
 
             var matrix = new List<IReadOnlyList<double?>>();
-            var strong = new List<CorrelationPair>();
+            var strong = new List<CaseKeyJournalCorrelationPair>();
 
             for (var row = 0; row < chosen.Count; row++)
             {
@@ -52,17 +53,19 @@ namespace Jube.CaseRisk.Journal
 
                     if (column > row && r is { } value && Math.Abs(value) >= StrongR)
                     {
-                        strong.Add(new CorrelationPair(chosen[row], chosen[column], value, pairs));
+                        strong.Add(new CaseKeyJournalCorrelationPair(chosen[row], chosen[column], value, pairs));
                     }
                 }
 
                 matrix.Add(cells);
             }
 
-            return new CorrelationReport(chosen, matrix, [.. strong.OrderByDescending(pair => Math.Abs(pair.R))]);
+            return new CaseKeyJournalCorrelationReport(chosen, matrix,
+                [.. strong.OrderByDescending(pair => Math.Abs(pair.R))]);
         }
 
-        public static (double? R, int Pairs) Pearson(IReadOnlyList<JournalEvent> events, string first, string second)
+        public static (double? R, int Pairs) Pearson(IReadOnlyList<CaseKeyJournalEvent> events, string first,
+            string second)
         {
             var pairs = events.Where(e => e.Measures.ContainsKey(first) && e.Measures.ContainsKey(second))
                 .Select(e => (X: e.Measures[first], Y: e.Measures[second])).ToList();

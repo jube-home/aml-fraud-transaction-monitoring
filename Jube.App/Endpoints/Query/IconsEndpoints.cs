@@ -43,7 +43,7 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("", GetAsync)
                 .RequirePermission(IconsService.RequiredPermissions)
-                .Produces<List<IconDto>>()
+                .Produces<List<IconsDto>>()
                 .WithName("IconsGet");
         }
 

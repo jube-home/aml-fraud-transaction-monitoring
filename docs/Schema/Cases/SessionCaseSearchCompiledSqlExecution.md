@@ -31,7 +31,9 @@ COMMENT ON TABLE "SessionCaseSearchCompiledSqlExecution" IS 'One execution of a 
 
 ## SessionCaseSearchCompiledSqlExecution indexes
 
-The SessionCaseSearchCompiledSqlExecution table has no indexes other than those that enforce its primary key and unique constraints, which are in the table definition above.
+```sql
+CREATE INDEX "IX_SessionCaseSearchCompiledSqlExecution_CreatedDate" ON "SessionCaseSearchCompiledSqlExecution" USING btree ("CreatedDate");
+```
 
 ## SessionCaseSearchCompiledSqlExecution relationships
 

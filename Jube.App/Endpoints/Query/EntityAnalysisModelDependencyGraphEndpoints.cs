@@ -40,7 +40,7 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("{entityAnalysisModelId:int}", GetAsync)
                 .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
-                .Produces<ModelGraphDto>()
+                .Produces<EntityAnalysisModelIntegrityGraphDto>()
                 .WithName("EntityAnalysisModelDependencyGraphGet");
 
             group.MapGet("{entityAnalysisModelId:int}/Svg", GetSvgAsync)

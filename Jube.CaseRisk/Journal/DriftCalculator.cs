@@ -21,11 +21,12 @@ namespace Jube.CaseRisk.Journal
         public const int MinimumPerSide = 20;
         private const double CriticalConstant = 1.358;
 
-        public static DriftReport Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures)
+        public static CaseKeyJournalDriftReport Compute(IReadOnlyList<CaseKeyJournalEvent> events,
+            IReadOnlyList<string> measures)
         {
             if (events.Count < MinimumEvents)
             {
-                return new DriftReport(null, 0, 0, []);
+                return new CaseKeyJournalDriftReport(null, 0, 0, []);
             }
 
             var ordered = events.OrderBy(e => e.At).ThenBy(e => e.Id).ToList();
@@ -48,11 +49,12 @@ namespace Jube.CaseRisk.Journal
                     var priorMedian = RobustStatistics.Quantile(item.Before, 0.5);
                     var recentMedian = RobustStatistics.Quantile(item.After, 0.5);
 
-                    return new FieldDrift(item.Field, statistic, critical, statistic > critical, priorMedian,
+                    return new CaseKeyJournalFieldDrift(item.Field, statistic, critical, statistic > critical,
+                        priorMedian,
                         recentMedian, fit.Scale > 0 ? (recentMedian - priorMedian) / fit.Scale : null);
                 }).ToList();
 
-            return new DriftReport(recent[0].At, prior.Count, recent.Count,
+            return new CaseKeyJournalDriftReport(recent[0].At, prior.Count, recent.Count,
                 [.. fields.OrderByDescending(item => item.Statistic)]);
         }
 

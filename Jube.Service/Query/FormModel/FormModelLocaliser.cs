@@ -96,7 +96,7 @@ namespace Jube.Service.Query.FormModel
 
             if (model.Roles != null)
             {
-                copy.Roles = new FormRolesDto
+                copy.Roles = new FormModelRolesDto
                 {
                     Endpoint = model.Roles.Endpoint,
                     ParentKey = model.Roles.ParentKey,

@@ -51,7 +51,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("CaseDecisionRequestList");
 
             group.MapGet("Waiting", WaitingAsync)
-                .Produces<List<CaseDecisionWaitingDto>>()
+                .Produces<List<CaseDecisionRequestWaitingDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("CaseDecisionRequestWaiting");
 
@@ -121,7 +121,8 @@ namespace Jube.App.Endpoints.Repository
 
         private static async Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, Func<CaseDecisionRequestService, Task<IResult>> action, CancellationToken token)
+            IServiceChangeBus serviceChangeBus, Func<CaseDecisionRequestService, Task<IResult>> action,
+            CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;
 

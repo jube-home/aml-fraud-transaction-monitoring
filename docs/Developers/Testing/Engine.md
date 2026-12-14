@@ -3386,6 +3386,7 @@ Category: Convention.
 | `CaseKeyJournalUndoRowsOfAnOldFinishedJobAreRemovedAndTheJobRowAndRecentJobsStayAsync`                         | Fact   | The undo rows of an old finished case key journal job are removed while the job row and a recent job's rows stay.                                                         |
 | `TaskEmailAndTaskCompletionFollowTheProcessPeriodAndAnUnacknowledgedCompletionIsKeptAsync`                      | Fact   | Old task emails and acknowledged task completions go under the process record period, a recent one stays, and a completion never acknowledged is kept.        |
 | `RescreenHitsAndRunsAndDriftObservationsFollowTheOperationalPeriodAndKeepWhatTheNextPassNeedsAsync`           | Fact   | Old rescreen hits go under the operational period, the run holding the highest watermark and the newest observation of each drift score stay however old.    |
+| `GatewayRuleCounterHistoryUploadScanEventsAndCaseSearchExecutionsAreRemovedWhenOldAndKeptWhenRecentAsync` | Fact   | Old gateway rule counter history, upload scan events and case search executions are deleted under their periods and recent rows are kept. |
 | `EveryPurgeDateIndexAndTheForeignKeyIndexesTheMigrationsAddExistAndAreValidAsync`                              | Fact   | Every purge date column and every listed foreign key leads a valid index, and no ImportId or Exhaustive search foreign key is left without a non partial index.          |
 
 ### RetentionBaselineTests

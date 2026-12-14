@@ -20,17 +20,18 @@ namespace Jube.CaseRisk.Journal
         public const double DefaultThreshold = 3;
         public const int DefaultMaximumRows = 200;
 
-        public static NotableReport Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures,
+        public static CaseKeyJournalNotableReport Compute(IReadOnlyList<CaseKeyJournalEvent> events,
+            IReadOnlyList<string> measures,
             double threshold = DefaultThreshold, int maximumRows = DefaultMaximumRows)
         {
             var fits = measures.ToDictionary(field => field, field => RobustStatistics.Fit(
                 events.Where(e => e.Measures.ContainsKey(field)).Select(e => e.Measures[field])));
 
-            var rows = new List<NotableRow>();
+            var rows = new List<CaseKeyJournalNotableRow>();
 
             foreach (var evt in events)
             {
-                var reasons = new List<NotableReason>();
+                var reasons = new List<CaseKeyJournalNotableReason>();
 
                 foreach (var field in measures)
                 {
@@ -44,7 +45,7 @@ namespace Jube.CaseRisk.Journal
 
                     if (z is { } score && Math.Abs(score) >= threshold)
                     {
-                        reasons.Add(new NotableReason(field, value, fit.Median, score));
+                        reasons.Add(new CaseKeyJournalNotableReason(field, value, fit.Median, score));
                     }
                 }
 
@@ -55,12 +56,13 @@ namespace Jube.CaseRisk.Journal
 
                 var ordered = reasons.OrderByDescending(reason => Math.Abs(reason.Z)).ToList();
 
-                rows.Add(new NotableRow(evt.Id, Math.Abs(ordered[0].Z), ordered[0].Field, ordered));
+                rows.Add(new CaseKeyJournalNotableRow(evt.Id, Math.Abs(ordered[0].Z), ordered[0].Field, ordered));
             }
 
-            return new NotableReport(
+            return new CaseKeyJournalNotableReport(
                 [
-                    .. measures.Select(field => new FieldNorm(field, fits[field].Count, Finite(fits[field].Median),
+                    .. measures.Select(field => new CaseKeyJournalFieldNorm(field, fits[field].Count,
+                        Finite(fits[field].Median),
                         Finite(fits[field].Scale), fits[field].Confident))
                 ],
                 [.. rows.OrderByDescending(row => row.Score).ThenByDescending(row => row.Id).Take(maximumRows)],

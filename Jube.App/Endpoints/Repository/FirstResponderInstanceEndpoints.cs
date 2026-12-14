@@ -56,7 +56,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("FirstResponderInstanceGet");
 
             group.MapGet("ByGuid/{guid:guid}/Results", ListResultsAsync)
-                .Produces<List<FirstResponderResultDto>>()
+                .Produces<List<FirstResponderInstanceResultDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("FirstResponderInstanceListResults");
@@ -272,7 +272,8 @@ namespace Jube.App.Endpoints.Repository
             }
         }
 
-        private static async Task<IResult> StartAsync([FromBody] FirstResponderInstanceRequestDto model, HttpContext httpContext, ILog log,
+        private static async Task<IResult> StartAsync([FromBody] FirstResponderInstanceRequestDto model,
+            HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {

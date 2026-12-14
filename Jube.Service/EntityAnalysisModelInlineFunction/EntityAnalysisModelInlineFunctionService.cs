@@ -208,7 +208,8 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                 EnsurePermitted(readPermissions, "EntityAnalysisModelInlineFunction.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelInlineFunctionMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -773,7 +774,7 @@ namespace Jube.Service.EntityAnalysisModelInlineFunction
                 "The Inline Function to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelInlineFunctionDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelInlineFunction", "Execute", userName,

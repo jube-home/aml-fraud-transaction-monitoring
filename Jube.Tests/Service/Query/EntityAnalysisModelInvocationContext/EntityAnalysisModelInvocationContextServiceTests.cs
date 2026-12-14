@@ -207,7 +207,9 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
                 .Contain(["Payload.Amount", "Payload.Country", "Payload.AccountId", "TTLCounter.PerAccount"]);
 
             context.Values.Where(v => v.Origin == "Default").Should().ContainSingle()
-                .Which.Should().Match<InvocationContextValueDto>(v => v.Name == "Payload.Country" && v.Value == "GB");
+                .Which.Should()
+                .Match<EntityAnalysisModelInvocationContextValueDto>(v =>
+                    v.Name == "Payload.Country" && v.Value == "GB");
         }
 
         [Fact]
@@ -218,7 +220,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             var modelId = await CreateModelAsync(dbContext, tenant);
             var service = await BuildServiceAsync(dbContext, user);
 
-            var context = await service.FromRequestJsonAsync(new InvocationContextFromRequestJsonDto
+            var context = await service.FromRequestJsonAsync(new EntityAnalysisModelInvocationContextFromRequestJsonDto
             {
                 EntityAnalysisModelId = modelId,
                 RequestJson = "{\"id\":\"TX1\",\"at\":\"2026-09-01T10:00:00Z\",\"Amount\":12.5,\"AccountId\":\"A7\"}"
@@ -227,8 +229,9 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             context.EntryId.Should().Be("TX1");
             context.ReferenceDate.Should().Be(new DateTime(2026, 9, 1, 10, 0, 0, DateTimeKind.Utc));
 
-            context.Values.Single(v => v.Name == "Payload.Amount").Should().Match<InvocationContextValueDto>(v =>
-                v.Value == "12.5" && v.Origin == "Extracted" && v.DataType == "double");
+            context.Values.Single(v => v.Name == "Payload.Amount").Should()
+                .Match<EntityAnalysisModelInvocationContextValueDto>(v =>
+                    v.Value == "12.5" && v.Origin == "Extracted" && v.DataType == "double");
 
             context.Values.Single(v => v.Name == "TTLCounter.PerAccount").Origin.Should().Be("Unset");
             context.Stages.Single(s => s.Stage == "Extraction").Status.Should().Be("Computed");
@@ -244,7 +247,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             var service = await BuildServiceAsync(dbContext, user);
 
             await Assert.ThrowsAsync<InvalidRequestException>(() => service.FromRequestJsonAsync(
-                new InvocationContextFromRequestJsonDto
+                new EntityAnalysisModelInvocationContextFromRequestJsonDto
                     { EntityAnalysisModelId = modelId, RequestJson = "{not json" }));
         }
 
@@ -257,7 +260,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             var guid = await ArchiveAsync(dbContext, modelId);
             var service = await BuildServiceAsync(dbContext, user);
 
-            var context = await service.FromArchiveAsync(new InvocationContextFromArchiveDto
+            var context = await service.FromArchiveAsync(new EntityAnalysisModelInvocationContextFromArchiveDto
                 { EntityAnalysisModelId = modelId, EntityAnalysisModelInstanceEntryGuid = guid });
 
             context.Source.Should().Be("Archive");
@@ -281,10 +284,10 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             var service = await BuildServiceAsync(dbContext, user);
 
             await Assert.ThrowsAsync<NotFoundException>(() => service.FromArchiveAsync(
-                new InvocationContextFromArchiveDto
+                new EntityAnalysisModelInvocationContextFromArchiveDto
                     { EntityAnalysisModelId = foreignModel, EntityAnalysisModelInstanceEntryGuid = foreignGuid }));
             await Assert.ThrowsAsync<NotFoundException>(() => service.FromArchiveAsync(
-                new InvocationContextFromArchiveDto
+                new EntityAnalysisModelInvocationContextFromArchiveDto
                     { EntityAnalysisModelId = otherOwnModel, EntityAnalysisModelInstanceEntryGuid = ownGuid }));
         }
 
@@ -297,7 +300,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             var service = await BuildServiceAsync(dbContext, user);
             var blank = await service.BlankAsync(modelId);
 
-            var context = await service.OverlayAsync(new InvocationContextOverlayDto
+            var context = await service.OverlayAsync(new EntityAnalysisModelInvocationContextOverlayDto
             {
                 Context = blank,
                 Values = new Dictionary<string, string?>
@@ -305,7 +308,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             });
 
             context.Values.Single(v => v.Name == "TTLCounter.PerAccount").Should()
-                .Match<InvocationContextValueDto>(v => v.Value == "5" && v.Origin == "Overlay");
+                .Match<EntityAnalysisModelInvocationContextValueDto>(v => v.Value == "5" && v.Origin == "Overlay");
 
             context.Values.Single(v => v.Name == "Payload.Country").Value.Should().Be("GB");
             context.Errors.Should().HaveCount(2);
@@ -323,7 +326,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelInvocationContext
             var author = await BuildServiceAsync(dbContext, authorOnly);
 
             await Assert.ThrowsAsync<ForbiddenException>(() => author.FromArchiveAsync(
-                new InvocationContextFromArchiveDto
+                new EntityAnalysisModelInvocationContextFromArchiveDto
                     { EntityAnalysisModelId = modelId, EntityAnalysisModelInstanceEntryGuid = guid }));
 
             var none = await BuildServiceAsync(dbContext, nobody);

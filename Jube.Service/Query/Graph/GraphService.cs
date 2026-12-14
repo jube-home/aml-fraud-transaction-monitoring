@@ -1035,7 +1035,11 @@ namespace Jube.Service.Query.Graph
             "the window, as an SVG whose bars carry their time range, for the brush and the playback cursor. " +
             "Read-only.")]
         [ServiceOperation("GraphTimeStripSvg", OperationKind.Read, Idempotent = true)]
-        public async Task<string> GetTimeStripSvgAsync(GraphNeighbourhoodRequestDto? request, int? bins, bool dark,
+        public async Task<string> GetTimeStripSvgAsync(GraphNeighbourhoodRequestDto? request,
+            [Description("Number of bars the window is divided into; null means 48.")]
+            int? bins,
+            [Description("True to draw for a dark theme, false for a light one.")]
+            bool dark,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("Graph", "TimeStrip", userName, tenantRegistryId, auditLog, log,

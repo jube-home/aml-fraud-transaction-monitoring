@@ -25,6 +25,7 @@ namespace Jube.Dto.AskJoobyMemory
     [MessagePackObject]
     public class AskJoobyMemoryDto
     {
+        [Description("Numeric identifier of the memory.")]
         [Key(0)]
         public int Id { get; set; }
 
@@ -32,10 +33,15 @@ namespace Jube.Dto.AskJoobyMemory
         [Key(1)]
         public string? Scope { get; set; }
 
+        [Description("User who asked for the fact to be remembered.")]
         [Key(2)]
         public string? CreatedUser { get; set; }
+
+        [Description("The remembered fact, as it was stored.")]
         [Key(3)]
         public string? Content { get; set; }
+
+        [Description("Relevance of the memory to the recall search, higher meaning closer.")]
         [Key(4)]
         public double Score { get; set; }
     }

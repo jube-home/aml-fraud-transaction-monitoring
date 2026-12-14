@@ -24,22 +24,29 @@ namespace Jube.Test.Service.ExhaustiveCharts
     [Trait("Category", "Service")]
     public sealed class ModelDependencyChartRendererTests
     {
-        private static ModelGraphDto Graph()
+        private static EntityAnalysisModelIntegrityGraphDto Graph()
         {
-            return new ModelGraphDto
+            return new EntityAnalysisModelIntegrityGraphDto
             {
                 Nodes =
                 [
-                    new ModelGraphNodeDto { Id = "ActivationRule:1", Label = "High value", Kind = "ActivationRule", Active = true },
-                    new ModelGraphNodeDto { Id = "TtlCounter:2", Label = "Spend", Kind = "TtlCounter", Active = false },
-                    new ModelGraphNodeDto { Id = "RequestXPath:3", Label = "Amount", Kind = "RequestXPath", Active = true },
-                    new ModelGraphNodeDto { Id = "Missing:Gone", Label = "Gone", Kind = "Missing", Active = false }
+                    new EntityAnalysisModelIntegrityGraphNodeDto
+                        { Id = "ActivationRule:1", Label = "High value", Kind = "ActivationRule", Active = true },
+                    new EntityAnalysisModelIntegrityGraphNodeDto
+                        { Id = "TtlCounter:2", Label = "Spend", Kind = "TtlCounter", Active = false },
+                    new EntityAnalysisModelIntegrityGraphNodeDto
+                        { Id = "RequestXPath:3", Label = "Amount", Kind = "RequestXPath", Active = true },
+                    new EntityAnalysisModelIntegrityGraphNodeDto
+                        { Id = "Missing:Gone", Label = "Gone", Kind = "Missing", Active = false }
                 ],
                 Edges =
                 [
-                    new ModelGraphEdgeDto { From = "ActivationRule:1", To = "TtlCounter:2", Label = "Spend > 10" },
-                    new ModelGraphEdgeDto { From = "TtlCounter:2", To = "RequestXPath:3", Label = "setting", Dashed = true },
-                    new ModelGraphEdgeDto { From = "ActivationRule:1", To = "Missing:Gone", Label = "Gone" }
+                    new EntityAnalysisModelIntegrityGraphEdgeDto
+                        { From = "ActivationRule:1", To = "TtlCounter:2", Label = "Spend > 10" },
+                    new EntityAnalysisModelIntegrityGraphEdgeDto
+                        { From = "TtlCounter:2", To = "RequestXPath:3", Label = "setting", Dashed = true },
+                    new EntityAnalysisModelIntegrityGraphEdgeDto
+                        { From = "ActivationRule:1", To = "Missing:Gone", Label = "Gone" }
                 ]
             };
         }
@@ -84,8 +91,10 @@ namespace Jube.Test.Service.ExhaustiveCharts
         {
             var graph = Graph();
 
-            graph.Edges.Add(new ModelGraphEdgeDto { From = "ActivationRule:1", To = "TtlCounter:2", Label = "Spend < 5" });
-            graph.Edges.Add(new ModelGraphEdgeDto { From = "ActivationRule:1", To = "Nowhere:9", Label = "x" });
+            graph.Edges.Add(new EntityAnalysisModelIntegrityGraphEdgeDto
+                { From = "ActivationRule:1", To = "TtlCounter:2", Label = "Spend < 5" });
+            graph.Edges.Add(new EntityAnalysisModelIntegrityGraphEdgeDto
+                { From = "ActivationRule:1", To = "Nowhere:9", Label = "x" });
 
             var svg = ModelDependencyChartRenderer.Render(graph, false);
 
@@ -98,7 +107,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
         {
             var graph = Graph();
 
-            graph.Nodes.Add(new ModelGraphNodeDto { Id = "List:7", Label = "Loose list", Kind = "List", Active = true });
+            graph.Nodes.Add(new EntityAnalysisModelIntegrityGraphNodeDto
+                { Id = "List:7", Label = "Loose list", Kind = "List", Active = true });
 
             var svg = ModelDependencyChartRenderer.Render(graph, false);
 
@@ -109,9 +119,13 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [Fact]
         public void AModelWhoseEntitiesDoNotUseEachOtherStillDrawsAndSaysSo()
         {
-            var graph = new ModelGraphDto
+            var graph = new EntityAnalysisModelIntegrityGraphDto
             {
-                Nodes = [new ModelGraphNodeDto { Id = "List:7", Label = "Loose list", Kind = "List", Active = true }]
+                Nodes =
+                [
+                    new EntityAnalysisModelIntegrityGraphNodeDto
+                        { Id = "List:7", Label = "Loose list", Kind = "List", Active = true }
+                ]
             };
 
             var svg = ModelDependencyChartRenderer.Render(graph, false);

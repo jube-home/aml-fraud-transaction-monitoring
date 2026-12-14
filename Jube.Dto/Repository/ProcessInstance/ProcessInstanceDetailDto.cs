@@ -38,19 +38,19 @@ namespace Jube.Dto.Repository.ProcessInstance
 
         [Description("Activities in the order they ran. Empty when the engine could not be asked. Read-only.")]
         [Key(3)]
-        public List<ProcessActivityDto> Activities { get; set; } = [];
+        public List<ProcessInstanceActivityDto> Activities { get; set; } = [];
 
         [Description("Incidents, open and resolved. Read-only.")]
         [Key(4)]
-        public List<ProcessIncidentDto> Incidents { get; set; } = [];
+        public List<ProcessInstanceIncidentDto> Incidents { get; set; } = [];
 
         [Description("Jube step ledger rows for this instance. Read-only.")]
         [Key(5)]
-        public List<ProcessStepDto> Steps { get; set; } = [];
+        public List<ProcessInstanceStepDto> Steps { get; set; } = [];
 
         [Description("Instance variables, without Jube bookkeeping names. Read-only.")]
         [Key(6)]
-        public List<ProcessVariableDto> Variables { get; set; } = [];
+        public List<ProcessInstanceVariableDto> Variables { get; set; } = [];
 
         [Description("False when the engine could not be reached, so the engine-sourced parts are missing. Read-only.")]
         [Key(7)]

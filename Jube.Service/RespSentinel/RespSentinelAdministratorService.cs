@@ -177,7 +177,7 @@ namespace Jube.Service.RespSentinel
                      "will not succeed. Sentinel answers once the failover has been started, not once it " +
                      "has finished -- follow up with RespSentinelClusterStatusNow to confirm the new " +
                      "master. Mutating.")]
-        [ServiceOperation("RespSentinelFailover", OperationKind.Write)]
+        [ServiceOperation("RespSentinelFailover", OperationKind.Write, Destructive = true)]
         public async Task<bool> FailoverAsync(
             [Description("The Sentinel-monitored master's name to fail over, e.g. \"mymaster\".")]
             string masterName,
@@ -203,7 +203,7 @@ namespace Jube.Service.RespSentinel
                      "non-destructive to data -- Sentinel simply re-learns what it already knew -- but " +
                      "still a real, mutating call against a live Sentinel. Returns how many masters were " +
                      "reset.")]
-        [ServiceOperation("RespSentinelReset", OperationKind.Write)]
+        [ServiceOperation("RespSentinelReset", OperationKind.Write, Destructive = true)]
         public async Task<long> ResetAsync(
             [Description("Glob pattern matched against monitored master names, e.g. \"*\" for every " +
                          "master or \"mymaster\" for one specific master.")]

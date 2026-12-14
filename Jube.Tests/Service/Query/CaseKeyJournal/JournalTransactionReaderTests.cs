@@ -73,7 +73,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         private static readonly HashSet<string> visible = new(["Amount", "Device", "AccountId"],
             System.StringComparer.OrdinalIgnoreCase);
 
-        private static Jube.Dto.Query.CaseKeyJournal.JournalAdaptationDto Structnet(ISet<string>? names = null)
+        private static Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAdaptationDto Structnet(ISet<string>? names = null)
         {
             return JournalTransactionReader.Adaptations(archived, names ?? visible)
                 .Single(adaptation => adaptation.Name == "StructNet");

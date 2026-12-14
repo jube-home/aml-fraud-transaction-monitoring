@@ -196,6 +196,9 @@ namespace Jube.Service.EntityAnalysisModelListValue
         public async Task<List<EntityAnalysisModelListValueDto>> GetByEntityAnalysisModelListIdAsync(
             [Description("Numeric identifier of the parent List.")]
             int entityAnalysisModelListId,
+            [Description("When true, also returns soft-deleted values, so a pending or rejected deletion stays " +
+                         "visible until a checker decides it; values past their Delete Expiry Date stay excluded. " +
+                         "Defaults to false.")]
             bool includeDeleted = false,
             CancellationToken token = default)
         {

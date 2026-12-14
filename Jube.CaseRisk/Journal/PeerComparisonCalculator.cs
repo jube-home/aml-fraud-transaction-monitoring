@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -22,7 +21,8 @@ namespace Jube.CaseRisk.Journal
         public const string Below = "below";
         public const string Typical = "typical";
 
-        public static PeerComparison? Compare(PeerDistribution peer, IReadOnlyList<double> keyValues,
+        public static CaseKeyJournalPeerComparison? Compare(CaseKeyJournalPeerDistribution peer,
+            IReadOnlyList<double> keyValues,
             double threshold = NotableCalculator.DefaultThreshold)
         {
             var sorted = RobustStatistics.Sorted(keyValues);
@@ -37,11 +37,12 @@ namespace Jube.CaseRisk.Journal
             var z = RobustStatistics.ZScore(fit, median);
             var direction = z is null || Math.Abs(z.Value) < threshold ? Typical : z.Value > 0 ? Above : Below;
 
-            return new PeerComparison(peer.Field, median, sorted.Length, peer.Median, peer.Scale, peer.Q1, peer.Q3,
+            return new CaseKeyJournalPeerComparison(peer.Field, median, sorted.Length, peer.Median, peer.Scale, peer.Q1,
+                peer.Q3,
                 peer.KeyCount, z, Percentile(peer, median), direction, sorted.Length < RobustStatistics.ConfidentRows);
         }
 
-        public static double Percentile(PeerDistribution peer, double value)
+        public static double Percentile(CaseKeyJournalPeerDistribution peer, double value)
         {
             var total = peer.Bins.Sum(bin => bin.Count);
 

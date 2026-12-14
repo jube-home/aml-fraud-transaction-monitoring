@@ -93,7 +93,7 @@ namespace Jube.Test.Service.Query.Parser
                 dynamicEnvironment: dynamicEnvironment);
         }
 
-        private static ParseRuleRequestDto Req(int modelId, string? text, int type = 2) => new()
+        private static ParserParseRuleRequestDto Req(int modelId, string? text, int type = 2) => new()
         {
             EntityAnalysisModelId = modelId, RuleText = text, RuleParseType = type
         };

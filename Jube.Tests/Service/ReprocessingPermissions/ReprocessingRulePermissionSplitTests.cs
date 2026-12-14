@@ -179,7 +179,7 @@ public sealed class ReprocessingRulePermissionSplitTests(DatabaseFixture fx) : I
         await Assert.ThrowsAsync<ForbiddenException>(() => service.ValidateAsync(NewDto(modelId, "Denied")));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.ParseRuleAsync(NewDto(modelId, "Denied")));
         await Assert.ThrowsAsync<ForbiddenException>(() =>
-            service.ExecuteAsync(NewDto(modelId, "Denied"), new InvocationContextDto()));
+            service.ExecuteAsync(NewDto(modelId, "Denied"), new EntityAnalysisModelInvocationContextDto()));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.BuildRuleFromBuilderJsonAsync(modelId, "{}"));
 
         var update = NewDto(modelId, "Denied");

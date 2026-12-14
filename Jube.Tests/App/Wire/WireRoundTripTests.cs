@@ -115,7 +115,7 @@ namespace Jube.Test.App.Wire
 
             var schema = registry.GetSchema();
 
-            var type = schema.Types[typeof(WireFieldDto).FullName!];
+            var type = schema.Types[typeof(WireSchemaFieldDto).FullName!];
 
             type.Fields.Select(f => (f.Index, f.Name)).Should().Equal((0, "index"), (1, "name"), (2, "type"));
             schema.Hash.Should().HaveLength(16);

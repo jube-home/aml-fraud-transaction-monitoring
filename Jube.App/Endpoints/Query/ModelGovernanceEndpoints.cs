@@ -63,13 +63,13 @@ namespace Jube.App.Endpoints.Query
                 .WithName("ModelGovernanceListOwners");
             group.MapGet("Monitoring/ByEntityAnalysisModelGuid/{modelGuid:guid}", DriftObservationsAsync)
                 .RequirePermission(ModelGovernanceService.RequiredPermissions)
-                .Produces<List<ModelDriftObservationDto>>()
+                .Produces<List<ModelGovernanceDriftObservationDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ModelGovernanceDriftObservations");
             group.MapGet("Signals/ByEntityAnalysisModelGuid/{modelGuid:guid}/{days:int}", SignalAnalysisAsync)
                 .RequirePermission(ModelGovernanceService.RequiredPermissions)
-                .Produces<ModelSignalAnalysisDto>()
+                .Produces<ModelGovernanceSignalAnalysisDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ModelGovernanceSignalAnalysis");
@@ -126,7 +126,7 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.SignalAnalysisAsync(modelGuid, days, token)), token);
         }
 
-        private static Task<IResult> SignalChartAsync([FromBody] ModelSignalChartRequestDto request,
+        private static Task<IResult> SignalChartAsync([FromBody] ModelGovernanceSignalChartRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IServiceChangeBus bus, CancellationToken token)
         {

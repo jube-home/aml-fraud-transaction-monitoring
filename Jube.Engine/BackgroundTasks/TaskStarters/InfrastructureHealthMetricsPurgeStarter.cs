@@ -283,6 +283,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                 ], cutoffUtc, chunkSize, token),
                 PurgeTableAsync<EntityAnalysisModelSampleExecutionLog>("EntityAnalysisModelSampleExecutionLog",
                     w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
+                PurgeTableAsync<SessionCaseSearchCompiledSqlExecution>("SessionCaseSearchCompiledSqlExecution",
+                    w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
                 PurgeTableAsync<EntityAnalysisModelSynchronisationError>("EntityAnalysisModelSynchronisationError",
                     w => w.CreatedDate < cutoffUtc, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token),
                 PurgeTableAsync<ProcessOutbox, long>("ProcessOutbox",
@@ -333,6 +335,8 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
                     w => w.CreatedDate < c, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token));
                 purges.Add(PurgeTableAsync<UserInTenantSwitchLog>("UserInTenantSwitchLog",
                     w => w.SwitchedDate < c, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token));
+                purges.Add(PurgeTableAsync<UploadScanEvent, long>("UploadScanEvent",
+                    w => w.CreatedDate < c, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token));
             }
 
             var waf = CutoffForDays("WafAttackRetentionDays");
@@ -408,6 +412,9 @@ namespace Jube.Engine.BackgroundTasks.TaskStarters
 
                 purges.Add(PurgeTableAsync<EntityAnalysisModelActivationRuleCounterHistory>(
                     "EntityAnalysisModelActivationRuleCounterHistory",
+                    w => w.CreatedDate < c, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token));
+                purges.Add(PurgeTableAsync<EntityAnalysisModelGatewayRuleCounterHistory>(
+                    "EntityAnalysisModelGatewayRuleCounterHistory",
                     w => w.CreatedDate < c, w => w.Id, ids => w => ids.Contains(w.Id), chunkSize, token));
             }
 

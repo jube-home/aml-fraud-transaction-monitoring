@@ -128,7 +128,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
                      "entities (an activation rule that uses an abstraction rule that uses the entity). " +
                      "DeleteBlocked says whether deleting it would be refused. Nothing is changed.")]
         [ServiceOperation("EntityAnalysisModelDependencyDependents", OperationKind.Read, Idempotent = true)]
-        public Task<DependencyImpactDto> DependentsAsync(
+        public Task<EntityAnalysisModelDependencyImpactDto> DependentsAsync(
             [Description("The model the entity belongs to.")]
             int entityAnalysisModelId,
             [Description("The kind of entity: RequestXPath, InlineScriptProperty, InlineFunction, GatewayRule, " +
@@ -141,7 +141,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
         {
             return RunAsync("Dependents", async () =>
             {
-                var result = new DependencyImpactDto();
+                var result = new EntityAnalysisModelDependencyImpactDto();
 
                 var (graph, entity, error) = await ResolveAsync(entityAnalysisModelId, kind, id, token)
                     .ConfigureAwait(false);
@@ -169,7 +169,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
                      "resolved to the entity it names. A use whose Target is null names nothing that exists, so " +
                      "the rule would not compile or the setting would not work.")]
         [ServiceOperation("EntityAnalysisModelDependencyDependencies", OperationKind.Read, Idempotent = true)]
-        public Task<DependencyListDto> DependenciesAsync(
+        public Task<EntityAnalysisModelDependencyListDto> DependenciesAsync(
             [Description("The model the entity belongs to.")]
             int entityAnalysisModelId,
             [Description("The kind of entity, as for EntityAnalysisModelDependencyDependents.")]
@@ -179,7 +179,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
         {
             return RunAsync("Dependencies", async () =>
             {
-                var result = new DependencyListDto();
+                var result = new EntityAnalysisModelDependencyListDto();
 
                 var (graph, entity, error) = await ResolveAsync(entityAnalysisModelId, kind, id, token)
                     .ConfigureAwait(false);
@@ -202,7 +202,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
                      "entities that use inactive ones, and lists, dictionaries, TTL counters, abstraction rules, " +
                      "abstraction calculations, inline functions and adaptations that nothing uses.")]
         [ServiceOperation("EntityAnalysisModelDependencyIssues", OperationKind.Read, Idempotent = true)]
-        public Task<DependencyIssuesDto> IssuesAsync(
+        public Task<EntityAnalysisModelDependencyIssuesDto> IssuesAsync(
             [Description("The model to check.")] int entityAnalysisModelId,
             CancellationToken token = default)
         {
@@ -213,7 +213,7 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
                 var graph = await ModelDependencyGraphBuilder
                     .BuildAsync(dbContext, tenantRegistryId, userName, model.Id, log, token).ConfigureAwait(false);
 
-                return new DependencyIssuesDto
+                return new EntityAnalysisModelDependencyIssuesDto
                 {
                     Dangling = [.. graph.Dangling().Select(d => ToDto(d, 1, null))],
                     OnInactiveTargets = [.. graph.OnInactiveTargets().Select(d => ToDto(d, 1, null))],
@@ -251,9 +251,9 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
                 : (graph, entity, null);
         }
 
-        private static List<ModelDependencyDto> Impact(ModelDependencyGraph graph, ModelEntity entity)
+        private static List<EntityAnalysisModelDependencyDto> Impact(ModelDependencyGraph graph, ModelEntity entity)
         {
-            var result = new List<ModelDependencyDto>();
+            var result = new List<EntityAnalysisModelDependencyDto>();
             var visited = new HashSet<ModelEntity> { entity };
             var queue = new Queue<(ModelEntity Target, int Depth, ModelEntity? Via)>();
             queue.Enqueue((entity, 1, null));
@@ -279,9 +279,9 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
             return result;
         }
 
-        private static ModelDependencyDto ToDto(ModelDependency dependency, int depth, string? via)
+        private static EntityAnalysisModelDependencyDto ToDto(ModelDependency dependency, int depth, string? via)
         {
-            return new ModelDependencyDto
+            return new EntityAnalysisModelDependencyDto
             {
                 Dependent = ToDto(dependency.Dependent),
                 Target = dependency.Target == null ? null : ToDto(dependency.Target),
@@ -295,9 +295,9 @@ namespace Jube.Service.Query.EntityAnalysisModelDependency
             };
         }
 
-        private static ModelEntityDto ToDto(ModelEntity entity)
+        private static EntityAnalysisModelDependencyEntityDto ToDto(ModelEntity entity)
         {
-            return new ModelEntityDto
+            return new EntityAnalysisModelDependencyEntityDto
                 { Kind = entity.Kind.ToString(), Id = entity.Id, Name = entity.Name, Active = entity.Active };
         }
 

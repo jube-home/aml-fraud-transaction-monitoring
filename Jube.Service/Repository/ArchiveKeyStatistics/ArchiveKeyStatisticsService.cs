@@ -216,11 +216,12 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
                        && !string.IsNullOrWhiteSpace(a.Predicate));
         }
 
-        internal List<ArchiveKeyFindingDto> Findings(IReadOnlyList<GetArchiveKeyTableStatisticsQueryDto> tables,
+        internal List<ArchiveKeyStatisticsFindingDto> Findings(
+            IReadOnlyList<GetArchiveKeyTableStatisticsQueryDto> tables,
             IReadOnlyList<GetArchiveKeyIndexStatisticsQueryDto> indexes,
             IReadOnlyList<GetArchiveKeyReindexListQueryDto> fields, DateTime now)
         {
-            List<ArchiveKeyFindingDto> findings =
+            List<ArchiveKeyStatisticsFindingDto> findings =
             [
                 .. indexes.Where(w => !w.IsValid).Select(index => Finding(
                     ArchiveKeyFindingCodes.IndexInvalid, ArchiveKeyFindingSeverity.ActionRequired, index.IndexName,
@@ -333,7 +334,7 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
                 : ArchiveKeyUnscannedIndexKind.Unknown;
         }
 
-        private ArchiveKeyFindingDto NeverScannedFinding(GetArchiveKeyIndexStatisticsQueryDto index,
+        private ArchiveKeyStatisticsFindingDto NeverScannedFinding(GetArchiveKeyIndexStatisticsQueryDto index,
             IReadOnlyList<GetArchiveKeyIndexStatisticsQueryDto> indexes)
         {
             var (severity, meaning, action) = ClassifyUnscanned(index, indexes) switch
@@ -354,10 +355,10 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
                 index.IndexName + LiveRowsIndexSuffix);
         }
 
-        private ArchiveKeyFindingDto Finding(string code, ArchiveKeyFindingSeverity severity, string subject,
+        private ArchiveKeyStatisticsFindingDto Finding(string code, ArchiveKeyFindingSeverity severity, string subject,
             string message, string meaning, string action, params object[] arguments)
         {
-            return new ArchiveKeyFindingDto
+            return new ArchiveKeyStatisticsFindingDto
             {
                 Code = code,
                 Subject = subject,

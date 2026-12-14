@@ -176,7 +176,7 @@ namespace Jube.Test.Service.Query.Completions
             return confirmed;
         }
 
-        private static void AssertMapped(List<CompletionDto> dtos)
+        private static void AssertMapped(List<CompletionsDto> dtos)
         {
             dtos.Should().HaveCount(2);
 

@@ -259,7 +259,7 @@ namespace Jube.Service.Repository.FirstResponderInstance
             "did not match are not kept. Use the check, subject, value and threshold of each match to " +
             "decide which detailed platform data to read next.")]
         [ServiceOperation("FirstResponderInstanceListResults", OperationKind.Read, Idempotent = true)]
-        public async Task<List<FirstResponderResultDto>> ListResultsAsync(
+        public async Task<List<FirstResponderInstanceResultDto>> ListResultsAsync(
             [Description("The guid of the run.")] Guid guid,
             [Description("Only results of this severity: 1 Alert, 2 Note. Omit for both.")]
             int? severityId = null,
@@ -365,7 +365,7 @@ namespace Jube.Service.Repository.FirstResponderInstance
 
         [Description("Removes one finished run of the first responder report from the list. A run that is pending or " +
                      "running cannot be removed.")]
-        [ServiceOperation("FirstResponderInstanceDelete", OperationKind.Write, Idempotent = true)]
+        [ServiceOperation("FirstResponderInstanceDelete", OperationKind.Write, Idempotent = true, Destructive = true)]
         public async Task<bool> DeleteAsync(
             [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)

@@ -12,11 +12,11 @@ This page sets out, area by area, which tasks Ask Jooby can carry out for you, w
 
 | Status | What it means | Tasks |
 |--------|---------------|-------|
-| can | Every step of the task has a tool. | 65 |
-| partly | A tool exists but reads only, needs your confirmation or a second person's approval, is limited to the landlord, or reaches the data only through SQL. | 21 |
+| can | Every step of the task has a tool. | 67 |
+| partly | A tool exists but reads only, needs your confirmation or a second person's approval, is limited to the landlord, or reaches the data only through SQL. | 22 |
 | cannot | No tool exists. Ask Jooby says so and names where you do it yourself. | 7 |
 
-The status says what the tools allow, not how well a particular model uses them. A tool that changes anything stops and waits for you to approve the change, as described in [Using Ask Jooby](Using.md#changes-need-your-approval).
+The status says what the tools allow, not how well a particular model uses them. A tool that changes anything stops and waits for you to approve the change, as described in [Using Ask Jooby](index.html#changes-need-your-approval).
 
 
 ## Cases
@@ -65,6 +65,7 @@ The status says what the tools allow, not how well a particular model uses them.
 | Show how an IP intelligence entry of a model used to read | can | `EntityAnalysisModelSvirfdListVersions`, `EntityAnalysisModelSvirfdList` |  |
 | Say which reprocessing rules a model has and how far each reprocessing instance has got | can | `EntityAnalysisModelReprocessingRuleList`, `EntityAnalysisModelReprocessingRuleInstanceList`, `EntityAnalysisModelReprocessingRuleInstanceGetByEntityAnalysisModelReprocessingId` | starting a reprocessing needs the Trigger Reprocessing Run permission and a confirmation; on the page it is the Reprocess button of the filter |
 | Show a worked example of a rule from the demonstration model | can | `EntityAnalysisModelActivationRuleFilter`, `EntityAnalysisModelGatewayRuleFilter`, `EntityAnalysisModelAbstractionRuleFilter` |  |
+| Say what the engine is running for a model and read its dependency graph | can | `EntityAnalysisModelIntegrityEngineState`, `EntityAnalysisModelIntegrityGraph` |  |
 
 ## Rules and activations
 
@@ -90,6 +91,7 @@ The status says what the tools allow, not how well a particular model uses them.
 | Run the platform health review agent step and hand a degraded verdict to a person | partly | `ProcessMonitoringGetEngineStatus`, `ProcessMonitoringGetBacklog` | the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review |
 | Run the platform health review agent step and end the process on an OK verdict | partly | `ProcessMonitoringGetBacklog`, `ProcessMonitoringGetEngineStatus` | the step is pinned to the Process Observer agent, which reads the engine status and task backlog for the tenant; database, cache, log and container health are landlord only and are not part of this review |
 | Cancel a process instance, retry an incident or requeue a dead outbox event | can | `ProcessInstanceCancel`, `ProcessInstanceRetryIncident`, `ProcessMonitoringRequeueOutbox` | writes need confirmation and the incident permission |
+| Show what starts each process on a model or case workflow and which cases have a process running | can | `ProcessMapGet`, `ProcessMapGetByCaseWorkflowGuid`, `ProcessMapListCaseStates` |  |
 
 ## Sanctions
 
@@ -163,6 +165,7 @@ The status says what the tools allow, not how well a particular model uses them.
 | Read Postgres, cache and container health | partly | `PostgresActivityList`, `RespMetricList`, `ApplicationLogEntryList` | infrastructure tools are landlord only: other tenants cannot read them |
 | Inspect and clear the dead rows of the inbound queue | can | `InboundQueueAdminGetDepth`, `InboundQueueAdminListDead`, `InboundQueueAdminRequeue`, `InboundQueueAdminDelete` | writes need confirmation; discarding a dead row is permanent |
 | Say which background jobs are slow, failing or backed up | partly | `BackgroundJobPerformanceCounterList`, `BackgroundQueuePerformanceCounterList` | background job and queue counters are landlord only: other tenants cannot read them |
+| Say which application servers the load balancer sees as up and whether each can be reached | partly | `HAProxyServerStatusList`, `HAProxyReachabilityProbeList` | landlord only |
 
 ## Ask Jooby itself
 

@@ -133,7 +133,8 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                 .ConfigureAwait(false);
 
             return new CaseWorkflowDisplayExecutionService(dbContext, userName, resolvedTenantRegistryId.Value,
-                permissionValidation, log, auditLog, serviceChangeBus, strings, chartStrings, sqlStrings, dynamicEnvironment,
+                permissionValidation, log, auditLog, serviceChangeBus, strings, chartStrings, sqlStrings,
+                dynamicEnvironment,
                 jsonSerializationHelper);
         }
 
@@ -217,9 +218,9 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                      "values entered so far filled in, the names of the fields that are shown for those values, " +
                      "and every field the template declares. Read only.")]
         [ServiceOperation("CaseWorkflowDisplayExecutionRenderForm", OperationKind.Read, Idempotent = true)]
-        public async Task<CaseWorkflowFormRenderResultDto> RenderFormAsync(
+        public async Task<CaseWorkflowDisplayExecutionFormRenderResultDto> RenderFormAsync(
             [Description("The case, form and values entered so far.")]
-            CaseWorkflowFormRenderDto model,
+            CaseWorkflowDisplayExecutionFormRenderDto model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseWorkflowDisplayExecution", "RenderForm", userName,
@@ -258,13 +259,13 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                     var render = DatasourceTemplate.RenderForm(html, roots,
                         model.Values ?? new Dictionary<string, string?>(), model.ReadOnly, dialect);
 
-                    return new CaseWorkflowFormRenderResultDto
+                    return new CaseWorkflowDisplayExecutionFormRenderResultDto
                     {
                         Html = render.Html,
                         VisibleFields = [.. render.VisibleFields],
                         Fields =
                         [
-                            .. schema.Fields.Select(f => new CaseWorkflowFormFieldDto
+                            .. schema.Fields.Select(f => new CaseWorkflowDisplayExecutionFormFieldDto
                             {
                                 Name = f.Name,
                                 Kind = char.ToLowerInvariant(f.Kind.ToString()[0]) + f.Kind.ToString()[1..],
@@ -311,9 +312,9 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                      "limited to the caller's tenant, workflow and status roles and the forms the caller's role " +
                      "holds; values the template has no field for come back beside it. Read only.")]
         [ServiceOperation("CaseWorkflowDisplayExecutionRenderFormEntries", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseWorkflowFormEntryViewDto>> RenderFormEntriesAsync(
+        public async Task<List<CaseWorkflowDisplayExecutionFormEntryViewDto>> RenderFormEntriesAsync(
             [Description("The case whose key selects the entries.")]
-            CaseWorkflowFormEntriesRenderDto model,
+            CaseWorkflowDisplayExecutionFormEntriesRenderDto model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseWorkflowDisplayExecution", "RenderFormEntries", userName,
@@ -326,10 +327,10 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                 var (current, _, _) = await LoadAsync(model.CaseId, token).ConfigureAwait(false);
 
                 var entries = (await caseWorkflowFormEntryRepository
-                        .GetByCaseKeyValueActiveOnlyAsync(current.CaseKey, current.CaseKeyValue, token)
-                        .ConfigureAwait(false)).Take(MaximumEntries).ToList();
+                    .GetByCaseKeyValueActiveOnlyAsync(current.CaseKey, current.CaseKeyValue, token)
+                    .ConfigureAwait(false)).Take(MaximumEntries).ToList();
 
-                var views = new List<CaseWorkflowFormEntryViewDto>();
+                var views = new List<CaseWorkflowDisplayExecutionFormEntryViewDto>();
 
                 foreach (var entry in entries)
                 {
@@ -373,9 +374,9 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                      "refused, and the SQL rows it was drawn from. Limited to the caller's tenant and the workflow " +
                      "and status roles the caller holds. Read only.")]
         [ServiceOperation("CaseWorkflowDisplayExecutionListDispatches", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseWorkflowDispatchDto>> ListDispatchesAsync(
+        public async Task<List<CaseWorkflowDisplayExecutionDispatchDto>> ListDispatchesAsync(
             [Description("The case whose key selects the dispatches.")]
-            CaseWorkflowDispatchesDto model,
+            CaseWorkflowDisplayExecutionDispatchesDto model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseWorkflowDisplayExecution", "ListDispatches", userName,
@@ -389,7 +390,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 
                 var dispatches = (await caseWorkflowDispatchRepository
                     .GetByCaseKeyValueAsync(current.CaseKey, current.CaseKeyValue, 200, token)
-                    .ConfigureAwait(false)).Select(d => new CaseWorkflowDispatchDto
+                    .ConfigureAwait(false)).Select(d => new CaseWorkflowDisplayExecutionDispatchDto
                 {
                     Id = d.Id,
                     CaseId = d.CaseId.GetValueOrDefault(),
@@ -443,9 +444,9 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                      "columns and the first rows, or why it was refused. Needs the case workflow SQL authoring " +
                      "permission. Read only.")]
         [ServiceOperation("CaseWorkflowDisplayExecutionTestSql", OperationKind.Read, Idempotent = true)]
-        public async Task<CaseWorkflowSqlTestResultDto> TestSqlAsync(
+        public async Task<CaseWorkflowDisplayExecutionSqlTestResultDto> TestSqlAsync(
             [Description("The SQL to try and the case to run it for.")]
-            CaseWorkflowSqlTestDto model,
+            CaseWorkflowDisplayExecutionSqlTestDto model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseWorkflowDisplayExecution", "TestSql", userName,
@@ -455,10 +456,10 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
             {
                 EnsurePermitted("CaseWorkflowDisplayExecution.TestSql");
 
-                if (!permissionValidation.Validate([..CaseSqlGuard.RequiredPermissions]))
+                if (!permissionValidation.Validate([.. CaseSqlGuard.RequiredPermissions]))
                 {
                     throw new ForbiddenException(strings[CaseWorkflowDisplayExecutionResources.PermissionDenied],
-                        [..CaseSqlGuard.RequiredPermissions]);
+                        [.. CaseSqlGuard.RequiredPermissions]);
                 }
 
                 var (existingCase, _, _) = await LoadAsync(model.CaseId, token).ConfigureAwait(false);
@@ -469,7 +470,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 
                 if (string.IsNullOrWhiteSpace(model.Sql) || checks.Errors.Count > 0)
                 {
-                    return new CaseWorkflowSqlTestResultDto
+                    return new CaseWorkflowDisplayExecutionSqlTestResultDto
                     {
                         Error = checks.Errors.Count > 0
                             ? string.Join(" ", checks.Errors.Select(e => e.ErrorMessage))
@@ -486,13 +487,16 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 
                     op.Rows(rows.Rows.Count);
 
-                    return new CaseWorkflowSqlTestResultDto
+                    return new CaseWorkflowDisplayExecutionSqlTestResultDto
                     {
                         Ok = true,
-                        Columns = [.. rows.Columns.Select(c => new CaseWorkflowSqlColumnDto
-                        {
-                            Name = c.Name, DataType = c.DataType
-                        })],
+                        Columns =
+                        [
+                            .. rows.Columns.Select(c => new CaseWorkflowDisplayExecutionSqlColumnDto
+                            {
+                                Name = c.Name, DataType = c.DataType
+                            })
+                        ],
                         Rows = [.. rows.Rows.Take(20).Select(r => r.ToDictionary(p => p.Key, p => p.Value))],
                         RowCount = rows.Rows.Count,
                         Truncated = rows.Truncated,
@@ -508,7 +512,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                             e);
                     }
 
-                    return new CaseWorkflowSqlTestResultDto { Error = e.Message };
+                    return new CaseWorkflowDisplayExecutionSqlTestResultDto { Error = e.Message };
                 }
             }
             catch (ForbiddenException)
@@ -534,7 +538,8 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
             }
         }
 
-        private async Task<CaseWorkflowFormEntryViewDto?> ViewAsync(Data.Poco.CaseWorkflowFormEntry entry,
+        private async Task<CaseWorkflowDisplayExecutionFormEntryViewDto?> ViewAsync(
+            Data.Poco.CaseWorkflowFormEntry entry,
             CancellationToken token)
         {
             var caseId = entry.CaseId.GetValueOrDefault();
@@ -565,7 +570,7 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                 .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, string? (g) => g.First().Value, StringComparer.OrdinalIgnoreCase);
 
-            var view = new CaseWorkflowFormEntryViewDto
+            var view = new CaseWorkflowDisplayExecutionFormEntryViewDto
             {
                 Id = entry.Id,
                 CaseId = caseId,
@@ -593,16 +598,23 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
 
                 var drawn = new HashSet<string>(schema.Fields.Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
 
-                view.OtherValues = [.. stored.Where(v => !drawn.Contains(v.Key))
-                    .Select(v => new CaseWorkflowFormEntryValueDto { Name = v.Key, Value = v.Value })];
+                view.OtherValues =
+                [
+                    .. stored.Where(v => !drawn.Contains(v.Key))
+                        .Select(v => new CaseWorkflowDisplayExecutionFormEntryValueDto
+                            { Name = v.Key, Value = v.Value })
+                ];
             }
             catch (DatasourceChartException ex)
             {
                 view.Error = chartText.Describe(ex);
-                view.OtherValues = [.. stored.Select(v => new CaseWorkflowFormEntryValueDto
-                {
-                    Name = v.Key, Value = v.Value
-                })];
+                view.OtherValues =
+                [
+                    .. stored.Select(v => new CaseWorkflowDisplayExecutionFormEntryValueDto
+                    {
+                        Name = v.Key, Value = v.Value
+                    })
+                ];
             }
 
             return view;
@@ -668,7 +680,8 @@ namespace Jube.Service.Query.CaseWorkflowDisplayExecution
                     log.Warn($"CaseWorkflowDisplayExecution: the SQL failed user={userName}: {e.Message}");
                 }
 
-                throw new TemplateInvalidException(string.Format(strings[CaseWorkflowDisplayExecutionResources.SqlFailed],
+                throw new TemplateInvalidException(string.Format(
+                    strings[CaseWorkflowDisplayExecutionResources.SqlFailed],
                     e.Message));
             }
         }

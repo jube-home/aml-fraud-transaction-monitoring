@@ -17,9 +17,9 @@ namespace Jube.Service.Query.ModelGovernance
 {
     internal static class ModelGovernanceMapper
     {
-        public static ModelDriftObservationDto ToDto(Data.Poco.ModelDriftObservation row)
+        public static ModelGovernanceDriftObservationDto ToDto(Data.Poco.ModelDriftObservation row)
         {
-            return new ModelDriftObservationDto
+            return new ModelGovernanceDriftObservationDto
             {
                 SourceId = row.SourceId, ScoreName = row.ScoreName,
                 ObservedDate = DateTime.SpecifyKind(row.ObservedDate, DateTimeKind.Utc),

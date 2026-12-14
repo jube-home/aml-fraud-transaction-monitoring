@@ -26,33 +26,33 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
     [Trait("Category", "Unit")]
     public sealed class CaseKeyJournalTransactionChartRendererTests
     {
-        private static JournalAdaptationDto Adaptation(bool exact, int hidden = 0)
+        private static CaseKeyJournalAdaptationDto Adaptation(bool exact, int hidden = 0)
         {
-            List<JournalContributionItemDto> items =
+            List<CaseKeyJournalContributionItemDto> items =
             [
                 new() { Name = "Amount", Weight = 2.2, Signed = 2.2 },
                 new() { Name = "Volume", HumanLabel = "Cash volume", Weight = 0.5, Direction = -1, Signed = -0.5 },
                 new() { Name = "Age", Weight = 0.1, Signed = 0.1 },
-                .. Enumerable.Range(0, hidden).Select(_ => new JournalContributionItemDto { Hidden = true })
+                .. Enumerable.Range(0, hidden).Select(_ => new CaseKeyJournalContributionItemDto { Hidden = true })
             ];
 
-            return new JournalAdaptationDto
+            return new CaseKeyJournalAdaptationDto
             {
                 SourceId = (int)JournalAdaptationSource.Exhaustive,
                 Name = "StructNet",
                 Value = 0.9,
-                Contribution = new JournalContributionDto
+                Contribution = new CaseKeyJournalContributionDto
                 {
                     Space = "LogOdds", Method = "TreePathContribution", Exact = exact,
                     BaseValue = exact ? -3.18 : null, Items = items, HiddenItems = hidden
                 },
-                Calibration = new JournalCalibrationDto
+                Calibration = new CaseKeyJournalCalibrationDto
                 {
                     Sample = 212,
                     Bands =
                     [
-                        new JournalCalibrationBandDto { Expected = 0.2, Observed = 0.18, Count = 100 },
-                        new JournalCalibrationBandDto { Expected = 0.8, Observed = 0.7, Count = 112 }
+                        new CaseKeyJournalCalibrationBandDto { Expected = 0.2, Observed = 0.18, Count = 100 },
+                        new CaseKeyJournalCalibrationBandDto { Expected = 0.8, Observed = 0.7, Count = 112 }
                     ]
                 }
             };
@@ -88,7 +88,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             adaptation.Contribution!.Items =
             [
-                .. Enumerable.Range(1, 40).Select(i => new JournalContributionItemDto
+                .. Enumerable.Range(1, 40).Select(i => new CaseKeyJournalContributionItemDto
                 {
                     Name = $"Input{i:00}", Signed = i
                 })
@@ -120,7 +120,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         public void WithNothingToDrawTheChartSaysSo(CaseKeyJournalTransactionChart kind)
         {
             var act = () => CaseKeyJournalTransactionChartRenderer.Render(kind,
-                new JournalAdaptationDto { Name = "None" }, false);
+                new CaseKeyJournalAdaptationDto { Name = "None" }, false);
 
             act.Should().Throw<NothingToChartException>().WithMessage("There is no * to chart.");
         }
@@ -132,7 +132,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
 
             calibrated.Calibration!.Calibrated = true;
             calibrated.Calibration.Space = "Probability";
-            calibrated.Result = new JournalAdaptationResultDto { Threshold = 0.8, Activated = true };
+            calibrated.Result = new CaseKeyJournalAdaptationResultDto { Threshold = 0.8, Activated = true };
 
             var svg = CaseKeyJournalTransactionChartRenderer.Render(CaseKeyJournalTransactionChart.Gauge, calibrated,
                 false);
@@ -154,7 +154,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             var adaptation = Adaptation(exact);
 
             adaptation.Contribution!.Items.AddRange(Enumerable.Range(1, 6).Select(i =>
-                new JournalContributionItemDto { Name = $"Extra{i}", Signed = 0.01 * i }));
+                new CaseKeyJournalContributionItemDto { Name = $"Extra{i}", Signed = 0.01 * i }));
 
             var svg = CaseKeyJournalTransactionChartRenderer.Render(CaseKeyJournalTransactionChart.Drivers,
                 adaptation, false);
@@ -173,7 +173,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         {
             var adaptation = Adaptation(false);
 
-            adaptation.Contribution!.Items.Add(new JournalContributionItemDto
+            adaptation.Contribution!.Items.Add(new CaseKeyJournalContributionItemDto
             {
                 Hidden = true, Name = "LeakedName", Signed = 99
             });
@@ -185,12 +185,12 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         [Fact]
         public void AContributionOfOnlyHiddenInputsHasNothingToDraw()
         {
-            var adaptation = new JournalAdaptationDto
+            var adaptation = new CaseKeyJournalAdaptationDto
             {
                 Name = "Hidden",
-                Contribution = new JournalContributionDto
+                Contribution = new CaseKeyJournalContributionDto
                 {
-                    Items = [new JournalContributionItemDto { Hidden = true }], HiddenItems = 1
+                    Items = [new CaseKeyJournalContributionItemDto { Hidden = true }], HiddenItems = 1
                 }
             };
 

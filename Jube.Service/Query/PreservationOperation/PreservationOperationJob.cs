@@ -262,7 +262,7 @@ namespace Jube.Service.Query.PreservationOperation
         {
             var switches = options.Export ?? throw new InvalidOperationException("The export options are missing.");
 
-            var (export, exportId) = await service.ExportStoredAsync(new ImportExportOptionsDto
+            var (export, exportId) = await service.ExportStoredAsync(new PreservationImportExportOptionsDto
                 {
                     Exhaustive = switches.Exhaustive,
                     Lists = switches.Lists,

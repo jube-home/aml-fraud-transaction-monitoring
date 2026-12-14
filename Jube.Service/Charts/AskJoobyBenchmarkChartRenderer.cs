@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Charting;
 using Jube.Charting.Core.Models;
 using Jube.Dto.Options;
@@ -24,7 +23,7 @@ namespace Jube.Service.Charts
         public const string EmptyMessage = ChartEmptyState.Message;
         public const int MaximumRuns = 20;
 
-        public static string PassRateByArea(IReadOnlyList<AskJoobyBenchmarkSummaryRowDto> areas,
+        public static string PassRateByArea(IReadOnlyList<AskJoobyBenchmarkInstanceSummaryRowDto> areas,
             ChartStyleMode styleMode = ChartStyleMode.External, string? id = null)
         {
             const string title = "Pass rate by capability area";
@@ -32,7 +31,8 @@ namespace Jube.Service.Charts
 
             if (rows.Count == 0)
             {
-                return ExhaustiveChartRenderer.Empty(title, "Capability area", "Pass rate", styleMode: styleMode, id: id);
+                return ExhaustiveChartRenderer.Empty(title, "Capability area", "Pass rate", styleMode: styleMode,
+                    id: id);
             }
 
             return Chart.Column()
@@ -48,7 +48,7 @@ namespace Jube.Service.Charts
                 .Render();
         }
 
-        public static string ComparePassRate(IReadOnlyList<AskJoobyBenchmarkComparisonRowDto> runs,
+        public static string ComparePassRate(IReadOnlyList<AskJoobyBenchmarkInstanceComparisonRowDto> runs,
             ChartStyleMode styleMode = ChartStyleMode.External, string? id = null)
         {
             const string title = "Pass rate by model";
@@ -66,13 +66,14 @@ namespace Jube.Service.Charts
                 .YAxisTitle("Pass rate")
                 .Size(900, Math.Max(320, 60 + rows.Count * 36))
                 .Legend(LegendPosition.None)
-                .Categories(rows.Select(r => string.IsNullOrWhiteSpace(r.ProfileName) ? r.Model ?? string.Empty : r.ProfileName))
+                .Categories(rows.Select(r =>
+                    string.IsNullOrWhiteSpace(r.ProfileName) ? r.Model ?? string.Empty : r.ProfileName))
                 .Series("Pass rate", rows.Select(r => r.PassRate))
                 .StyleMode(styleMode).Id(id)
                 .Render();
         }
 
-        public static string CompareViability(IReadOnlyList<AskJoobyBenchmarkComparisonRowDto> runs,
+        public static string CompareViability(IReadOnlyList<AskJoobyBenchmarkInstanceComparisonRowDto> runs,
             ChartStyleMode styleMode = ChartStyleMode.External, string? id = null)
         {
             const string title = "Capability relative to the baseline";
@@ -90,7 +91,8 @@ namespace Jube.Service.Charts
                 .YAxisTitle("Score")
                 .Size(900, Math.Max(320, 60 + rows.Count * 36))
                 .Legend(LegendPosition.None)
-                .Categories(rows.Select(r => string.IsNullOrWhiteSpace(r.ProfileName) ? r.Model ?? string.Empty : r.ProfileName))
+                .Categories(rows.Select(r =>
+                    string.IsNullOrWhiteSpace(r.ProfileName) ? r.Model ?? string.Empty : r.ProfileName))
                 .Series("Score", rows.Select(r => r.Viability!.Score!.Value))
                 .StyleMode(styleMode).Id(id)
                 .Render();

@@ -23,7 +23,8 @@ namespace Jube.Test.CaseRisk.Journal
     [Trait("Category", "Unit")]
     public sealed class PeerComparisonCalculatorTests
     {
-        private static readonly PeerDistribution peerDistribution = PeerDistributionCalculator.Build("Amount", null,
+        private static readonly CaseKeyJournalPeerDistribution peerDistribution = PeerDistributionCalculator.Build(
+            "Amount", null,
             [.. Enumerable.Range(1, 40).Select(IReadOnlyList<double> (value) => [value])])!;
 
         private static double[] Values(double value, int count = 25)
@@ -99,7 +100,8 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void ThePercentileInterpolatesWithinABinAndStopsAtTheEnds()
         {
-            var bins = new[] { new DistributionBin(0, 10, 10), new DistributionBin(10, 20, 30) };
+            var bins = new[]
+                { new CaseKeyJournalDistributionBin(0, 10, 10), new CaseKeyJournalDistributionBin(10, 20, 30) };
             var peer = peerDistribution with { Minimum = 0, Maximum = 20, Bins = bins };
 
             PeerComparisonCalculator.Percentile(peer, -1).Should().Be(0);
@@ -114,7 +116,10 @@ namespace Jube.Test.CaseRisk.Journal
         [Fact]
         public void ABinOfNoWidthCountsOnceTheValueIsPastIt()
         {
-            var peer = peerDistribution with { Minimum = 5, Maximum = 9, Bins = [new DistributionBin(5, 5, 4)] };
+            var peer = peerDistribution with
+            {
+                Minimum = 5, Maximum = 9, Bins = [new CaseKeyJournalDistributionBin(5, 5, 4)]
+            };
 
             PeerComparisonCalculator.Percentile(peer, 6).Should().Be(1);
             PeerComparisonCalculator.Percentile(peer, 5).Should().Be(0);

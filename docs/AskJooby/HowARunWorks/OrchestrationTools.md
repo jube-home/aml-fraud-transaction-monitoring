@@ -195,7 +195,8 @@ comment), and an early end is shown to the caller as a step saying so.
 | `case-reporting` | `case-analyst.review` | The life cycle of a regulatory report, its approval request, submission and the feedback of the FIU, and the report profiles it starts from. |
 | `case-suppression-requests` | `case-analyst.review` | Suppression requests, from the candidate values to the maker's retract and resubmit. |
 | `entity-risk-and-sanction-exemptions` | `case-analyst.review` | Entity risk ratings, and sanction exemptions, each proposed for a second person to decide. |
-| `case-workflow-admin.process` | Case Workflow Governance | A supervisor of the process operations and process observer specialists and of the three process specialists below. |
+| `case-workflow-admin.process` | Case Workflow Governance | A supervisor of the process operations and process observer specialists and of the four process specialists below. |
+| `process-map` | `case-workflow-admin.process` | The process map as data: what starts each process, the instances running, and which cases have a process running or waiting on the caller. |
 | `process-design` | `case-workflow-admin.process` | Process definitions, their hooks and bindings. |
 | `process-configuration` | `case-workflow-admin.process` | The processes offered on a status, the working calendar, triggers, and the dry run and backtest that rehearse a process. |
 | `process-recovery` | `case-workflow-admin.process` | Running instances and the outbox: cancelling an instance, retrying an incident and putting an event back. |

@@ -149,6 +149,8 @@ namespace Jube.AskJooby.Routing.Models
                     "Which working days are process deadlines counted in",
                     "Offer the payment hold process on this status",
                     "Rehearse this process on last month's cases before I submit it",
+                    "Show me the process map for the payment hold case workflow",
+                    "Which of these cases have a process running and which are waiting on me",
                     "Who changed this case status and what did it look like before"
                 ],
                 "The definitions that SHAPE how cases behave, rather than the cases themselves: case " +
@@ -160,7 +162,9 @@ namespace Jube.AskJooby.Routing.Models
                 "INSTANCE or a process TASK belongs here, not to platform-ops, even when it mentions the " +
                 "engine or something stuck. Also designing and recovering them: submitting or retiring a " +
                 "definition, hooks and bindings, the processes offered on a status, the working calendar, a " +
-                "dry run or backtest, and cancelling or retrying an instance. Also the saved versions of any " +
+                "dry run or backtest, and cancelling or retrying an instance. Also the process map: what starts " +
+                "which process on a model, case workflow, status, form, macro, action or hook, and which cases " +
+                "have a process running. Also the saved versions of any " +
                 "case workflow definition, who changed it and what it said before."),
 
             new(

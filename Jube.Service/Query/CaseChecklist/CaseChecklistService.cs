@@ -628,7 +628,7 @@ namespace Jube.Service.Query.CaseChecklist
 
             snapshot.OpenSteps =
             [
-                .. stepGate.Steps.Select(s => new CaseOpenStepDto
+                .. stepGate.Steps.Select(s => new CaseChecklistOpenStepDto
                 {
                     TaskId = s.TaskId, StepName = s.StepName, ProcessName = s.ProcessName, Assignee = s.Assignee
                 })

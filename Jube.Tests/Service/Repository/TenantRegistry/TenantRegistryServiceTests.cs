@@ -901,8 +901,9 @@ namespace Jube.Test.Service.Repository.TenantRegistry
 
             var read = (await service.GetByIdAsync(saved.Id))!;
 
-            read.ProcessTaskEmailModeId.Should().Be((int)ProcessTaskEmailMode.UseInstallationDefault);
-            read.ProcessTaskEmailLanguageId.Should().Be((int)ProcessTaskEmailLanguage.UseInstallationDefault);
+            read.ProcessTaskEmailModeId.Should().Be((int)TenantRegistryProcessTaskEmailMode.UseInstallationDefault);
+            read.ProcessTaskEmailLanguageId.Should()
+                .Be((int)TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault);
         }
 
         [Fact]
@@ -911,29 +912,29 @@ namespace Jube.Test.Service.Repository.TenantRegistry
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
             var dto = ValidDto();
-            dto.ProcessTaskEmailModeId = (int)ProcessTaskEmailMode.On;
-            dto.ProcessTaskEmailLanguageId = (int)ProcessTaskEmailLanguage.French;
+            dto.ProcessTaskEmailModeId = (int)TenantRegistryProcessTaskEmailMode.On;
+            dto.ProcessTaskEmailLanguageId = (int)TenantRegistryProcessTaskEmailLanguage.French;
 
             var saved = await service.InsertAsync(dto);
             createdTenantRegistryIds.Add(saved.Id);
 
             var read = (await service.GetByIdAsync(saved.Id))!;
-            read.ProcessTaskEmailModeId.Should().Be((int)ProcessTaskEmailMode.On);
-            read.ProcessTaskEmailLanguageId.Should().Be((int)ProcessTaskEmailLanguage.French);
+            read.ProcessTaskEmailModeId.Should().Be((int)TenantRegistryProcessTaskEmailMode.On);
+            read.ProcessTaskEmailLanguageId.Should().Be((int)TenantRegistryProcessTaskEmailLanguage.French);
 
-            read.ProcessTaskEmailModeId = (int)ProcessTaskEmailMode.Off;
-            read.ProcessTaskEmailLanguageId = (int)ProcessTaskEmailLanguage.Urdu;
+            read.ProcessTaskEmailModeId = (int)TenantRegistryProcessTaskEmailMode.Off;
+            read.ProcessTaskEmailLanguageId = (int)TenantRegistryProcessTaskEmailLanguage.Urdu;
             await service.UpdateAsync(read);
 
             var after = (await service.GetByIdAsync(saved.Id))!;
-            after.ProcessTaskEmailModeId.Should().Be((int)ProcessTaskEmailMode.Off);
-            after.ProcessTaskEmailLanguageId.Should().Be((int)ProcessTaskEmailLanguage.Urdu);
+            after.ProcessTaskEmailModeId.Should().Be((int)TenantRegistryProcessTaskEmailMode.Off);
+            after.ProcessTaskEmailLanguageId.Should().Be((int)TenantRegistryProcessTaskEmailLanguage.Urdu);
 
             var audit = await dbContext.GetTable<Data.Poco.TenantRegistryVersion>()
                 .FirstAsync(f => f.TenantRegistryId == saved.Id);
 
-            audit.ProcessTaskEmailModeId.Should().Be((byte)ProcessTaskEmailMode.On);
-            audit.ProcessTaskEmailLanguageId.Should().Be((byte)ProcessTaskEmailLanguage.French);
+            audit.ProcessTaskEmailModeId.Should().Be((byte)TenantRegistryProcessTaskEmailMode.On);
+            audit.ProcessTaskEmailLanguageId.Should().Be((byte)TenantRegistryProcessTaskEmailLanguage.French);
         }
 
         [Theory]
@@ -941,7 +942,8 @@ namespace Jube.Test.Service.Repository.TenantRegistry
         [InlineData(-1, 0)]
         [InlineData(0, 10)]
         [InlineData(0, -1)]
-        public async Task InsertWithATaskEmailSettingOutsideTheChoicesThrowsValidationFailedAsync(int mode, int language)
+        public async Task InsertWithATaskEmailSettingOutsideTheChoicesThrowsValidationFailedAsync(int mode,
+            int language)
         {
             await using var dbContext = fx.GetDbContext();
             var service = await BuildServiceAsync(dbContext, fx.Seed.LandlordUser);
@@ -980,7 +982,8 @@ namespace Jube.Test.Service.Repository.TenantRegistry
             after.HttpAdaptationTimeoutMilliseconds.Should().Be(0);
             after.HttpAdaptationValidateSsl.Should().BeTrue();
 
-            var audit = await dbContext.GetTable<Data.Poco.TenantRegistryVersion>().FirstAsync(f => f.TenantRegistryId == saved.Id);
+            var audit = await dbContext.GetTable<Data.Poco.TenantRegistryVersion>()
+                .FirstAsync(f => f.TenantRegistryId == saved.Id);
             audit.HttpAdaptationUrl.Should().Be("https://scoring.example.com");
             audit.HttpAdaptationTimeoutMilliseconds.Should().Be(750);
         }

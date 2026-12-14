@@ -116,7 +116,7 @@ namespace Jube.Service.Query.RuleVocabulary
                      "them from Completions. Filter by part of the name, by kind or by the type a function is " +
                      "called on, and describe a word for its signatures.")]
         [ServiceOperation("RuleVocabularyList", OperationKind.Read, Idempotent = true)]
-        public Task<RuleWordPageDto> ListAsync(
+        public Task<RuleVocabularyWordPageDto> ListAsync(
             [Description("Only words containing this text, ignoring case.")]
             string? search = null,
             [Description("Only words of this kind: Keyword, AllowedWord, Function or CuratedExpression.")]
@@ -145,12 +145,12 @@ namespace Jube.Service.Query.RuleVocabulary
 
                 var clampedTake = Math.Clamp(take, 1, MaxTake);
 
-                return new RuleWordPageDto
+                return new RuleVocabularyWordPageDto
                 {
                     More = words.Count > clampedTake,
                     Items =
                     [
-                        .. words.Take(clampedTake).Select(w => new RuleWordSummaryDto
+                        .. words.Take(clampedTake).Select(w => new RuleVocabularyWordSummaryDto
                         {
                             Name = w.Name,
                             Kind = w.Kind.ToString(),
@@ -169,7 +169,7 @@ namespace Jube.Service.Query.RuleVocabulary
                      "as a Visual Basic signature with the type it is called on, its parameters and what it " +
                      "returns. The name is matched ignoring case.")]
         [ServiceOperation("RuleVocabularyDescribe", OperationKind.Read, Idempotent = true)]
-        public Task<RuleWordDto> DescribeAsync(
+        public Task<RuleVocabularyWordDto> DescribeAsync(
             [Description("The word, e.g. IsMatch.")]
             string? name,
             [Description(RuleParseTypeText)] int? ruleParseTypeId = null,
@@ -186,22 +186,23 @@ namespace Jube.Service.Query.RuleVocabulary
             }, token);
         }
 
-        public Task<List<RuleWordDto>> GetAllAsync(int? ruleParseTypeId = null, CancellationToken token = default)
+        public Task<List<RuleVocabularyWordDto>> GetAllAsync(int? ruleParseTypeId = null,
+            CancellationToken token = default)
         {
             return RunAsync("GetAll", async () =>
                 (await WordsAsync(token, ruleParseTypeId).ConfigureAwait(false)).Select(ToDto).ToList(), token);
         }
 
-        private static RuleWordDto ToDto(RuleWord word)
+        private static RuleVocabularyWordDto ToDto(RuleWord word)
         {
-            return new RuleWordDto
+            return new RuleVocabularyWordDto
             {
                 Name = word.Name,
                 Kind = word.Kind.ToString(),
                 Description = word.Description,
                 Overloads =
                 [
-                    .. word.Overloads.Select(o => new RuleWordOverloadDto
+                    .. word.Overloads.Select(o => new RuleVocabularyWordOverloadDto
                     {
                         Signature = o.Signature,
                         ReceiverType = o.ReceiverType,
@@ -209,7 +210,7 @@ namespace Jube.Service.Query.RuleVocabulary
                         Description = o.Description,
                         Parameters =
                         [
-                            .. o.Parameters.Select(p => new RuleWordParameterDto
+                            .. o.Parameters.Select(p => new RuleVocabularyWordParameterDto
                             {
                                 Name = p.Name,
                                 Type = p.Type,

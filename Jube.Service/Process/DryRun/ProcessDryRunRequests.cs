@@ -46,11 +46,11 @@ namespace Jube.Service.Process.DryRun
                 DraftName, Encoding.UTF8.GetBytes(content ?? string.Empty)));
         }
 
-        public static List<ProcessGuardFindingDto> Findings(GuardResult result)
+        public static List<ProcessDefinitionGuardFindingDto> Findings(GuardResult result)
         {
             return
             [
-                .. result.Findings.Select(f => new ProcessGuardFindingDto
+                .. result.Findings.Select(f => new ProcessDefinitionGuardFindingDto
                 {
                     Code = f.Code, Message = f.Message, Line = f.Line, Column = f.Column, IsWarning = f.IsWarning
                 })
@@ -187,7 +187,7 @@ namespace Jube.Service.Process.DryRun
         }
 
         public static ProcessDryRunResultDto ToDto(ProcessDryRunResult result,
-            IReadOnlyList<ProcessGuardFindingDto> findings)
+            IReadOnlyList<ProcessDefinitionGuardFindingDto> findings)
         {
             return new ProcessDryRunResultDto(true, findings, result.Completed, result.Outcome, result.OutcomeElementId,
                 result.Problem is null

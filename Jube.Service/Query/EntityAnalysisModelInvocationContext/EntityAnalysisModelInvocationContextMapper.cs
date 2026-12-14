@@ -19,9 +19,10 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
 {
     internal static class EntityAnalysisModelInvocationContextMapper
     {
-        internal static InvocationContextDto ToDto(InvocationContext context, IEnumerable<string>? errors = null)
+        internal static EntityAnalysisModelInvocationContextDto ToDto(InvocationContext context,
+            IEnumerable<string>? errors = null)
         {
-            return new InvocationContextDto
+            return new EntityAnalysisModelInvocationContextDto
             {
                 EntityAnalysisModelId = context.EntityAnalysisModelId,
                 Source = context.Source.ToString(),
@@ -30,7 +31,7 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                 EntityAnalysisModelInstanceEntryGuid = context.EntityAnalysisModelInstanceEntryGuid,
                 Values =
                 [
-                    .. context.Values.Values.Select(v => new InvocationContextValueDto
+                    .. context.Values.Values.Select(v => new EntityAnalysisModelInvocationContextValueDto
                     {
                         Name = v.Field.Name,
                         Group = v.Field.Group,
@@ -42,7 +43,7 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                 ],
                 Stages =
                 [
-                    .. context.Stages.Select(s => new InvocationContextStageDto
+                    .. context.Stages.Select(s => new EntityAnalysisModelInvocationContextStageDto
                     {
                         Stage = s.Stage,
                         Status = s.Status.ToString(),
@@ -53,7 +54,7 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
             };
         }
 
-        internal static InvocationContext ToContext(InvocationContextDto dto)
+        internal static InvocationContext ToContext(EntityAnalysisModelInvocationContextDto dto)
         {
             var context = new InvocationContext
             {

@@ -81,11 +81,13 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             validator = new EntityAnalysisModelActivationRuleDtoValidator(repository, strings,
                 new RuleScriptParser(dbContext, tenantRegistryId),
                 new EntityAnalysisModelResponseElevationRangeRepository(dbContext, userName),
-                async (key, cancellation) => (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
-                    .ExecuteAsync(cancellation).ConfigureAwait(false))
+                async (key, cancellation) =>
+                    (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(cancellation).ConfigureAwait(false))
                     .Any(a => string.Equals(a.DefinitionKey, key, StringComparison.Ordinal)),
-                async (key, cancellation) => (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
-                    .ExecuteAsync(cancellation).ConfigureAwait(false))
+                async (key, cancellation) =>
+                    (await new GetApprovedBpmnProcessDefinitionNamesQuery(dbContext, tenantRegistryId)
+                        .ExecuteAsync(cancellation).ConfigureAwait(false))
                     .Where(a => string.Equals(a.DefinitionKey, key, StringComparison.Ordinal))
                     .All(a => ProcessTypeRules.IsOffered(a.ProcessTypeId, ProcessOfferPlace.ActivationRule)));
 
@@ -261,8 +263,9 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
             }
         }
 
-        [Description("Lists the approved BPMN process definitions of the calling user's tenant, by definition key and " +
-                     "name, that an Activation Rule can start when it fires.")]
+        [Description(
+            "Lists the approved BPMN process definitions of the calling user's tenant, by definition key and " +
+            "name, that an Activation Rule can start when it fires.")]
         [ServiceOperation("EntityAnalysisModelActivationRuleProcesses", OperationKind.Read, Idempotent = true)]
         public async Task<List<ProcessBindingProcessDto>> ProcessesAsync(CancellationToken token = default)
         {
@@ -877,7 +880,7 @@ namespace Jube.Service.EntityAnalysisModelActivationRule
                 "The Activation Rule to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelActivationRuleDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelActivationRule", "Execute", userName,

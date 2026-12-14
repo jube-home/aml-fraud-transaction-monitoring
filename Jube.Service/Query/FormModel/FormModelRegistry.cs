@@ -122,7 +122,7 @@ namespace Jube.Service.Query.FormModel
 
                     if (Enum.TryParse<EntityApprovalKind>(kindName, out var kind) && Enum.IsDefined(kind))
                     {
-                        model.Approval = new FormApprovalDto
+                        model.Approval = new FormModelApprovalDto
                         {
                             Kind = (int)kind,
                             HistoryRoute = $"/api/{kindName}VersionHistory"
@@ -136,7 +136,7 @@ namespace Jube.Service.Query.FormModel
 
                 if (type.GetCustomAttribute<FormRolesAttribute>() != null)
                 {
-                    model.Roles = new FormRolesDto
+                    model.Roles = new FormModelRolesDto
                     {
                         Endpoint = $"/api/{area}Role",
                         ParentKey = $"{CamelCase(area)}Guid",
@@ -166,10 +166,10 @@ namespace Jube.Service.Query.FormModel
             };
         }
 
-        private static List<FormChildDto> Children(string area, Type type, Dictionary<string, FormModelDto> models,
+        private static List<FormModelChildDto> Children(string area, Type type, Dictionary<string, FormModelDto> models,
             List<string> failures)
         {
-            var children = new List<FormChildDto>();
+            var children = new List<FormModelChildDto>();
 
             foreach (var child in type.GetCustomAttributes<FormChildAttribute>())
             {
@@ -198,9 +198,12 @@ namespace Jube.Service.Query.FormModel
                         ? [single]
                         : null;
 
-                var expected = declared ?? [parentKey.EndsWith("Guid", StringComparison.Ordinal)
-                    ? parentKey[..^4]
-                    : parentKey[..^2]];
+                var expected = declared ??
+                [
+                    parentKey.EndsWith("Guid", StringComparison.Ordinal)
+                        ? parentKey[..^4]
+                        : parentKey[..^2]
+                ];
 
                 if (!expected.Any(candidate =>
                         string.Equals(candidate, CamelCase(area), StringComparison.OrdinalIgnoreCase)))
@@ -210,7 +213,7 @@ namespace Jube.Service.Query.FormModel
                     continue;
                 }
 
-                children.Add(new FormChildDto
+                children.Add(new FormModelChildDto
                 {
                     Area = childArea,
                     Label = child.Label.Length > 0 ? child.Label : Humanise(childArea),
@@ -230,7 +233,7 @@ namespace Jube.Service.Query.FormModel
             return listKey ?? $"{char.ToUpperInvariant(parentKey[0])}{parentKey[1..]}";
         }
 
-        private static FormValuesDto? Values(string area, FormModelDto parent, FormValuesAttribute values,
+        private static FormModelValuesDto? Values(string area, FormModelDto parent, FormValuesAttribute values,
             Dictionary<string, FormModelDto> models, List<string> failures)
         {
             var valueArea = values.ValueDto.GetCustomAttribute<FormEndpointAttribute>()?.Area;
@@ -249,7 +252,7 @@ namespace Jube.Service.Query.FormModel
                 return null;
             }
 
-            var fields = new List<FormValueFieldDto>();
+            var fields = new List<FormModelValueFieldDto>();
 
             foreach (var name in values.Fields)
             {
@@ -262,7 +265,7 @@ namespace Jube.Service.Query.FormModel
                     continue;
                 }
 
-                fields.Add(new FormValueFieldDto
+                fields.Add(new FormModelValueFieldDto
                 {
                     Field = field.Name,
                     Title = field.Label,
@@ -272,7 +275,7 @@ namespace Jube.Service.Query.FormModel
 
             if (parent.Approval != null)
             {
-                return new FormValuesDto
+                return new FormModelValuesDto
                 {
                     Area = valueArea,
                     Endpoint = valueModel.Endpoint,
@@ -320,7 +323,8 @@ namespace Jube.Service.Query.FormModel
                 {
                     var cause = exception.InnerException ?? exception;
 
-                    failures.Add($"{type.Name}: {cause.GetType().Name} {cause.Message} {string.Join(" <- ", (cause.StackTrace ?? string.Empty).Split('\n').Take(4).Select(line => line.Trim()))}");
+                    failures.Add(
+                        $"{type.Name}: {cause.GetType().Name} {cause.Message} {string.Join(" <- ", (cause.StackTrace ?? string.Empty).Split('\n').Take(4).Select(line => line.Trim()))}");
                 }
             }
 
@@ -345,8 +349,8 @@ namespace Jube.Service.Query.FormModel
         {
             var keys = type.GetCustomAttribute<FormKeysAttribute>();
             var nullability = new NullabilityInfoContext();
-            var fields = new List<FormFieldDto>();
-            var columns = new List<FormListColumnDto>();
+            var fields = new List<FormModelFieldDto>();
+            var columns = new List<FormModelListColumnDto>();
 
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
@@ -355,12 +359,13 @@ namespace Jube.Service.Query.FormModel
 
                 if (field != null)
                 {
-                    fields.Add(DescribeField(property, field, nullability, rules?.GetValueOrDefault(property.Name), failures));
+                    fields.Add(DescribeField(property, field, nullability, rules?.GetValueOrDefault(property.Name),
+                        failures));
                 }
 
                 if (column != null)
                 {
-                    columns.Add(new FormListColumnDto
+                    columns.Add(new FormModelListColumnDto
                     {
                         Field = CamelCase(property.Name),
                         Title = column.Title ?? FieldLabel(property.Name),
@@ -381,7 +386,7 @@ namespace Jube.Service.Query.FormModel
                 Area = endpoint.Area,
                 Endpoint = $"/api/{endpoint.Area}",
                 Operations = OperationNames(endpoint.Operations),
-                Keys = new FormKeysDto
+                Keys = new FormModelKeysDto
                 {
                     Id = CamelCase(keys?.Id ?? "Id"),
                     Parent = keys?.Parent == null ? null : CamelCase(keys.Parent),
@@ -394,7 +399,7 @@ namespace Jube.Service.Query.FormModel
                     .. type.GetCustomAttributes<FormGroupAttribute>()
                         .OrderBy(g => g.Order)
                         .ThenBy(g => g.Path, StringComparer.Ordinal)
-                        .Select(g => new FormGroupDto
+                        .Select(g => new FormModelGroupDto
                         {
                             Path = g.Path,
                             Label = g.Label ?? Humanise(g.Path.Split('/')[^1]),
@@ -425,7 +430,7 @@ namespace Jube.Service.Query.FormModel
 
         private const int MaxRadioOptions = 4;
 
-        private static FormFieldDto DescribeField(PropertyInfo property, FormFieldAttribute field,
+        private static FormModelFieldDto DescribeField(PropertyInfo property, FormFieldAttribute field,
             NullabilityInfoContext nullability, MemberRules? rules, List<string> failures)
         {
             var lookup = property.GetCustomAttribute<LookupAttribute>();
@@ -433,13 +438,17 @@ namespace Jube.Service.Query.FormModel
             var integer = type == "integer";
             var options = Choices(property, failures);
 
-            return new FormFieldDto
+            return new FormModelFieldDto
             {
                 Required = rules?.Required ?? false,
                 MinLength = rules?.MinLength,
                 MaxLength = rules?.MaxLength,
-                Min = integer && rules is { Min: not null, ExclusiveMin: true } ? Math.Floor(rules.Min.Value) + 1 : rules?.Min,
-                Max = integer && rules is { Max: not null, ExclusiveMax: true } ? Math.Ceiling(rules.Max.Value) - 1 : rules?.Max,
+                Min = integer && rules is { Min: not null, ExclusiveMin: true }
+                    ? Math.Floor(rules.Min.Value) + 1
+                    : rules?.Min,
+                Max = integer && rules is { Max: not null, ExclusiveMax: true }
+                    ? Math.Ceiling(rules.Max.Value) - 1
+                    : rules?.Max,
                 ExclusiveMin = !integer && (rules?.ExclusiveMin ?? false),
                 ExclusiveMax = !integer && (rules?.ExclusiveMax ?? false),
                 Patterns = [.. rules?.Patterns ?? []],
@@ -460,7 +469,7 @@ namespace Jube.Service.Query.FormModel
                 Editor = property.GetCustomAttribute<FormEditorAttribute>()?.Component,
                 Lookup = lookup == null
                     ? null
-                    : new FormLookupDto
+                    : new FormModelLookupDto
                     {
                         Source = lookup.Source,
                         TextField = lookup.TextField,
@@ -494,7 +503,7 @@ namespace Jube.Service.Query.FormModel
             };
         }
 
-        internal static List<FormOptionDto> Choices(PropertyInfo property, List<string> failures)
+        internal static List<FormModelOptionDto> Choices(PropertyInfo property, List<string> failures)
         {
             var options = property.GetCustomAttribute<OptionsAttribute>();
 
@@ -505,8 +514,10 @@ namespace Jube.Service.Query.FormModel
 
             var underlying = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
             var textual = underlying == typeof(string) || underlying == typeof(char);
-            var allowed = options.Only.Length == 0 ? null : options.Only.Select(only => only.ToString() ?? string.Empty).ToHashSet();
-            var choices = new List<FormOptionDto>();
+            var allowed = options.Only.Length == 0
+                ? null
+                : options.Only.Select(only => only.ToString() ?? string.Empty).ToHashSet();
+            var choices = new List<FormModelOptionDto>();
 
             foreach (var member in options.EnumType.GetFields(BindingFlags.Public | BindingFlags.Static)
                          .OrderBy(candidate => Convert.ToInt64(candidate.GetRawConstantValue())))
@@ -537,7 +548,7 @@ namespace Jube.Service.Query.FormModel
                     value = Convert.ToInt64(member.GetRawConstantValue());
                 }
 
-                choices.Add(new FormOptionDto
+                choices.Add(new FormModelOptionDto
                 {
                     Key = $"{options.EnumType.Name}.{member.Name}",
                     Value = value,
@@ -553,9 +564,10 @@ namespace Jube.Service.Query.FormModel
             return choices;
         }
 
-        private static List<FormEditorDto> Editors(Type type, List<FormFieldDto> fields, List<string> failures)
+        private static List<FormModelEditorDto> Editors(Type type, List<FormModelFieldDto> fields,
+            List<string> failures)
         {
-            var editors = new List<FormEditorDto>();
+            var editors = new List<FormModelEditorDto>();
             var rule = type.GetCustomAttribute<RuleEditorAttribute>();
 
             if (rule != null)
@@ -581,7 +593,7 @@ namespace Jube.Service.Query.FormModel
                 }
                 else
                 {
-                    editors.Add(new FormEditorDto { Kind = "ruleTools", ParseType = (int)ruleTools.Type });
+                    editors.Add(new FormModelEditorDto { Kind = "ruleTools", ParseType = (int)ruleTools.Type });
                 }
             }
 
@@ -697,9 +709,9 @@ namespace Jube.Service.Query.FormModel
             return editors;
         }
 
-        private static FormParameterSetDto ParameterSet(AggregationDescriptor descriptor)
+        private static FormModelParameterSetDto ParameterSet(AggregationDescriptor descriptor)
         {
-            return new FormParameterSetDto
+            return new FormModelParameterSetDto
             {
                 Value = descriptor.Id,
                 Name = descriptor.Name,
@@ -707,7 +719,7 @@ namespace Jube.Service.Query.FormModel
                 OrderSensitive = descriptor.OrderSensitive,
                 Parameters =
                 [
-                    .. descriptor.Parameters.Select(parameter => new FormParameterDto
+                    .. descriptor.Parameters.Select(parameter => new FormModelParameterDto
                     {
                         Name = parameter.Name,
                         Kind = parameter.Kind switch
@@ -727,10 +739,11 @@ namespace Jube.Service.Query.FormModel
             };
         }
 
-        private static FormEditorDto Claim(string kind, int? parseType, Dictionary<string, string?> roles, Type type,
-            List<FormFieldDto> fields, List<string> failures, Dictionary<string, string?>? reads = null)
+        private static FormModelEditorDto Claim(string kind, int? parseType, Dictionary<string, string?> roles,
+            Type type,
+            List<FormModelFieldDto> fields, List<string> failures, Dictionary<string, string?>? reads = null)
         {
-            var editor = new FormEditorDto { Kind = kind, ParseType = parseType };
+            var editor = new FormModelEditorDto { Kind = kind, ParseType = parseType };
 
             foreach (var (role, property) in roles.Where(pair => pair.Value != null))
             {
@@ -738,7 +751,8 @@ namespace Jube.Service.Query.FormModel
 
                 if (field == null)
                 {
-                    failures.Add($"{type.Name}: the {kind} editor names {property} as its {role}, which is not a form field");
+                    failures.Add(
+                        $"{type.Name}: the {kind} editor names {property} as its {role}, which is not a form field");
 
                     continue;
                 }
@@ -753,7 +767,8 @@ namespace Jube.Service.Query.FormModel
 
                 if (field == null)
                 {
-                    failures.Add($"{type.Name}: the {kind} editor reads {property} as its {role}, which is not a form field");
+                    failures.Add(
+                        $"{type.Name}: the {kind} editor reads {property} as its {role}, which is not a form field");
 
                     continue;
                 }
@@ -775,9 +790,10 @@ namespace Jube.Service.Query.FormModel
             ];
         }
 
-        private static FormConditionDto Condition(string property, ConditionOp op, object[] values, string matchMode)
+        private static FormModelConditionDto Condition(string property, ConditionOp op, object[] values,
+            string matchMode)
         {
-            return new FormConditionDto
+            return new FormModelConditionDto
             {
                 Property = CamelCase(property),
                 Op = CamelCase(op.ToString()),

@@ -35,12 +35,12 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("Models", ModelsAsync)
                 .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
-                .Produces<List<IntegrityModelDto>>()
+                .Produces<List<EntityAnalysisModelIntegrityModelDto>>()
                 .WithName("EntityAnalysisModelIntegrityModels");
 
             group.MapGet("{entityAnalysisModelId:int}", CheckAsync)
                 .RequirePermission(EntityAnalysisModelIntegrityService.RequiredPermissions)
-                .Produces<ModelIntegrityReportDto>()
+                .Produces<EntityAnalysisModelIntegrityReportDto>()
                 .WithName("EntityAnalysisModelIntegrityCheck");
         }
 

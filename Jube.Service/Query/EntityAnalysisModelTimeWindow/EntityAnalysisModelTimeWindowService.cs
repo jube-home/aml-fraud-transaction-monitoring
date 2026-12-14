@@ -111,18 +111,19 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
                      "s, n, h, d, m and y; Calendar windows are for the agent's own date ranges, such as a " +
                      "backtest's From, and also allow w.")]
         [ServiceOperation("EntityAnalysisModelTimeWindowIntervals", OperationKind.Read, Idempotent = true)]
-        public Task<List<TimeWindowKindDto>> IntervalsAsync(CancellationToken token = default)
+        public Task<List<EntityAnalysisModelTimeWindowKindDto>> IntervalsAsync(CancellationToken token = default)
         {
-            return RunAsync("Intervals", () => Task.FromResult(TimeWindow.Intervals.Select(k => new TimeWindowKindDto
-            {
-                Kind = k.Key.ToString(),
-                Intervals =
-                [
-                    ..k.Value.Select(i => new TimeWindowIntervalDto
-                        { Code = i, Name = TimeWindow.IntervalNames[i] })
-                ],
-                Arithmetic = Arithmetic(k.Key)
-            }).ToList()), token);
+            return RunAsync("Intervals", () => Task.FromResult(TimeWindow.Intervals.Select(k =>
+                new EntityAnalysisModelTimeWindowKindDto
+                {
+                    Kind = k.Key.ToString(),
+                    Intervals =
+                    [
+                        .. k.Value.Select(i => new EntityAnalysisModelTimeWindowIntervalDto
+                            { Code = i, Name = TimeWindow.IntervalNames[i] })
+                    ],
+                    Arithmetic = Arithmetic(k.Key)
+                }).ToList()), token);
         }
 
         [Description("Works out the exact start and end of a time window that ends at a reference date, the " +
@@ -130,7 +131,7 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
                      "Calendar, d, 30 gives the 30 days up to now. Both ends are included. Invalid input is not " +
                      "an error: Valid is false and Errors says why.")]
         [ServiceOperation("EntityAnalysisModelTimeWindowCalculate", OperationKind.Read, Idempotent = true)]
-        public Task<TimeWindowDto> CalculateAsync(
+        public Task<EntityAnalysisModelTimeWindowDto> CalculateAsync(
             [Description("The kind of window: AbstractionRule, SearchKey, TtlCounter or Calendar.")]
             string? kind,
             [Description("The interval code, e.g. d for days; see EntityAnalysisModelTimeWindowIntervals.")]
@@ -160,7 +161,7 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
                      "reference date, exactly as the engine does: the rule's interval, shortened to the search " +
                      "key's TTL when that is shorter.")]
         [ServiceOperation("EntityAnalysisModelTimeWindowAbstractionRule", OperationKind.Read, Idempotent = true)]
-        public Task<TimeWindowDto> AbstractionRuleAsync(
+        public Task<EntityAnalysisModelTimeWindowDto> AbstractionRuleAsync(
             [Description("Id of the abstraction rule.")]
             int entityAnalysisModelAbstractionRuleId,
             [Description("The transaction's reference date; the current time when left out.")]
@@ -226,7 +227,7 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
                      "date, exactly as the engine does. For an online aggregation counter it is the window read at " +
                      "invocation; otherwise it is when increments expire, and a counter that lives forever has none.")]
         [ServiceOperation("EntityAnalysisModelTimeWindowTtlCounter", OperationKind.Read, Idempotent = true)]
-        public Task<TimeWindowDto> TtlCounterAsync(
+        public Task<EntityAnalysisModelTimeWindowDto> TtlCounterAsync(
             [Description("Id of the TTL counter.")]
             int entityAnalysisModelTtlCounterId,
             [Description("The transaction's reference date; the current time when left out.")]
@@ -247,7 +248,7 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
 
                 if (counter.EnableLiveForever == 1)
                 {
-                    return new TimeWindowDto
+                    return new EntityAnalysisModelTimeWindowDto
                     {
                         Valid = true, Kind = nameof(TimeWindowKind.TtlCounter), LiveForever = true,
                         To = Reference(referenceDate),
@@ -273,7 +274,8 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
             }, token);
         }
 
-        private TimeWindowDto Window(TimeWindowKind kind, string? interval, int value, DateTime reference,
+        private EntityAnalysisModelTimeWindowDto Window(TimeWindowKind kind, string? interval, int value,
+            DateTime reference,
             string propertyName)
         {
             if (value < 0)
@@ -294,9 +296,9 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
             return dto;
         }
 
-        private static TimeWindowDto ToDto(TimeWindowResult window)
+        private static EntityAnalysisModelTimeWindowDto ToDto(TimeWindowResult window)
         {
-            return new TimeWindowDto
+            return new EntityAnalysisModelTimeWindowDto
             {
                 Valid = true,
                 Kind = window.Kind.ToString(),
@@ -338,9 +340,9 @@ namespace Jube.Service.Query.EntityAnalysisModelTimeWindow
             };
         }
 
-        private static TimeWindowDto Refused(string propertyName, string errorCode, string message)
+        private static EntityAnalysisModelTimeWindowDto Refused(string propertyName, string errorCode, string message)
         {
-            return new TimeWindowDto { Errors = [Error(propertyName, errorCode, message)] };
+            return new EntityAnalysisModelTimeWindowDto { Errors = [Error(propertyName, errorCode, message)] };
         }
 
         private async Task<T> RunAsync<T>(string operation, Func<Task<T>> body, CancellationToken token)

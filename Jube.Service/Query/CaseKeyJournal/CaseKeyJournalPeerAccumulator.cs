@@ -86,7 +86,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
         }
 
-        public IReadOnlyList<PeerDistribution> Build()
+        public IReadOnlyList<CaseKeyJournalPeerDistribution> Build()
         {
             var measures = columns.All
                 .Where(column => column.Type == "number"
@@ -95,7 +95,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 .Select(column => column.Name).OrderBy(name => name, StringComparer.Ordinal)
                 .Take(MaximumFields).ToList();
 
-            var distributions = new List<PeerDistribution>();
+            var distributions = new List<CaseKeyJournalPeerDistribution>();
             var segments = keys.Values.Select(entry => entry.Segment).Where(segment => segment is not null)
                 .Distinct(StringComparer.Ordinal).ToList();
 
@@ -112,7 +112,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 distributions.AddRange(segments
                     .Select(segment => PeerDistributionCalculator.Build(field, segment,
                         Lists([.. all.Where(entry => entry.Segment == segment)], field)))
-                    .OfType<PeerDistribution>());
+                    .OfType<CaseKeyJournalPeerDistribution>());
             }
 
             return distributions;

@@ -628,14 +628,15 @@ service under the restricted application role against a recording engine.
 
 ### ProcessMapServiceTests
 
-`Jube.Test.Process.ProcessMapServiceTests` — 4 tests. Category: Service.
+`Jube.Test.Process.ProcessMapServiceTests` — 5 tests. Category: Service.
 
-| Test                                                                             | Kind | Verifies                                                                                   |
-|----------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
-| `TheMapShowsTheModelItsWorkflowTheBoundProcessAndWhoStartsOrDecidesAsync`        | Fact | The map shows the model its workflow the bound process and who starts or decides.          |
-| `AMapForAModelWithNothingAttachedIsEmptyAndAnotherTenantsModelIsNeverShownAsync` | Fact | A map for a model with nothing attached is empty and another tenants model is never shown. |
-| `TheCaseStatesCountRunningInstancesAndMarkWhatWaitsOnTheCallerAsync`             | Fact | The case states count running instances and mark what waits on the caller.                 |
-| `AskingAboutTooManyCasesOrWithoutThePermissionIsRefusedAsync`                    | Fact | Asking about too many cases or without the permission is refused.                          |
+| Test                                                                                             | Kind | Verifies                                                                                                                                                          |
+|--------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TheMapShowsTheModelItsWorkflowTheBoundProcessAndWhoStartsOrDecidesAsync`                        | Fact | The map shows the model its workflow the bound process and who starts or decides.                                                                                 |
+| `AMapForAModelWithNothingAttachedIsEmptyAndAnotherTenantsModelIsNeverShownAsync`                 | Fact | A map for a model with nothing attached is empty and another tenants model is never shown.                                                                        |
+| `TheCaseStatesCountRunningInstancesAndMarkWhatWaitsOnTheCallerAsync`                             | Fact | The case states count running instances and mark what waits on the caller.                                                                                        |
+| `TheAgentReadOfTheCaseStatesCountsRunningInstancesAndNeverMarksATaskWaitingWithoutAnEngineAsync` | Fact | The agent read of the case states counts running instances once per case and never marks a task waiting without an engine, and is refused without the permission. |
+| `AskingAboutTooManyCasesOrWithoutThePermissionIsRefusedAsync`                                    | Fact | Asking about too many cases or without the permission is refused.                                                                                                 |
 
 ### ProcessReadServiceBoundaryTests
 

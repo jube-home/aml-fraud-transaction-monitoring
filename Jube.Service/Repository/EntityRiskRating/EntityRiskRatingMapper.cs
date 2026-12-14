@@ -33,11 +33,13 @@ namespace Jube.Service.Repository.EntityRiskRating
                 ResultingVersion = row.ResultingVersion, RequestedUser = row.RequestedUser,
                 RequestedDate = DateTime.SpecifyKind(row.RequestedDate, DateTimeKind.Utc),
                 DecidedUser = row.DecidedUser,
-                DecidedDate = row.DecidedDate is null ? null : DateTime.SpecifyKind(row.DecidedDate.Value, DateTimeKind.Utc),
+                DecidedDate = row.DecidedDate is null
+                    ? null
+                    : DateTime.SpecifyKind(row.DecidedDate.Value, DateTimeKind.Utc),
                 DecisionNote = row.DecisionNote, SuggestedTierId = row.SuggestedTierId,
                 Evidence = row.EvidenceJson is null
                     ? null
-                    : JsonSerializer.Deserialize<EntityRiskEvidenceDto>(row.EvidenceJson)
+                    : JsonSerializer.Deserialize<EntityRiskRatingEvidenceDto>(row.EvidenceJson)
             };
         }
 

@@ -44,6 +44,7 @@ namespace Jube.Test.AskJooby
         [InlineData("Which processes can I start on PRC-CLOSE-2, and start the platform health review.", "process-operations")]
         [InlineData("What is the platform health review on SMK-CL-ALL-OPEN-01 waiting for?", "process-operations")]
         [InlineData("What is my next step across all my cases?", "process-operations")]
+        [InlineData("Show me the process map for the payment hold case workflow", "process-map")]
         [InlineData("Show me the running process instances for this case", "process-operations")]
         [InlineData("Create a process that sends every close for review by two people", "process-operations")]
         [InlineData("Why has the close on case SMK-CL-ALL-OPEN-01 not taken effect, and who has to approve it?", "process-operations")]

@@ -85,7 +85,7 @@ namespace Jube.App.Endpoints.Repository
             group.MapPost("Start", StartAsync)
                 .RequirePermission(ProcessInstanceService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<ProcessStartResultDto>()
+                .Produces<ProcessInstanceStartResultDto>()
                 .Produces((int)HttpStatusCode.Conflict)
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
@@ -115,7 +115,8 @@ namespace Jube.App.Endpoints.Repository
             ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/{instanceId}/Incident/Retry", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/{instanceId}/Incident/Retry", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service =>
                 {
                     await service.RetryIncidentAsync(instanceId, incidentId, token);
@@ -128,7 +129,8 @@ namespace Jube.App.Endpoints.Repository
             HttpContext context, ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/{instanceId}/Cancel", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/{instanceId}/Cancel", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service =>
                 {
                     await service.CancelAsync(instanceId, request?.Reason, token);
@@ -137,7 +139,7 @@ namespace Jube.App.Endpoints.Repository
                 }, token);
         }
 
-        private static Task<IResult> StartAsync([FromBody] ProcessStartRequestDto request, HttpContext context,
+        private static Task<IResult> StartAsync([FromBody] ProcessInstanceStartRequestDto request, HttpContext context,
             ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory,
             Engine.Helpers.JsonSerializationHelper jsonSerializationHelper, CancellationToken token)
@@ -206,7 +208,8 @@ namespace Jube.App.Endpoints.Repository
             {
                 return TypedResults.BadRequest(ex.Message);
             }
-            catch (Exception ex) when (ex is FormExceptions.ForbiddenException or FormExceptions.NotAuthenticatedException)
+            catch (Exception ex) when (ex is FormExceptions.ForbiddenException
+                                           or FormExceptions.NotAuthenticatedException)
             {
                 return TypedResults.Forbid();
             }

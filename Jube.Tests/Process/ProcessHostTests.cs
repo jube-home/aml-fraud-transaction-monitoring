@@ -140,24 +140,24 @@ namespace Jube.Test.Process
             var allowed = await InstanceServiceAsync(await SeedUserAsync(tenant, 82, 81), engine);
 
             (await Record.ExceptionAsync(() =>
-                    nobody.StartAsync(new ProcessStartRequestDto { DefinitionKey = "review" })))
+                    nobody.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "review" })))
                 .Should().BeOfType<ForbiddenException>();
 
             (await Record.ExceptionAsync(() =>
-                    shortService.StartAsync(new ProcessStartRequestDto { DefinitionKey = "review" })))
+                    shortService.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "review" })))
                 .Should().BeOfType<ForbiddenException>("the process requires a permission this user lacks");
 
             (await Record.ExceptionAsync(() =>
-                    allowed.StartAsync(new ProcessStartRequestDto { DefinitionKey = "unapproved" })))
+                    allowed.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "unapproved" })))
                 .Should().BeOfType<ConflictException>();
 
             (await Record.ExceptionAsync(() =>
-                    allowed.StartAsync(new ProcessStartRequestDto { DefinitionKey = "absent" })))
+                    allowed.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "absent" })))
                 .Should().BeOfType<NotFoundException>();
 
             engine.Starts.Should().BeEmpty();
 
-            var started = await allowed.StartAsync(new ProcessStartRequestDto
+            var started = await allowed.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = "review",
                 BusinessKey = "case-7",
@@ -179,7 +179,7 @@ namespace Jube.Test.Process
             var engine = new RecordingProcessEngine();
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
             var requestId = Guid.NewGuid();
-            var request = new ProcessStartRequestDto { DefinitionKey = "review", RequestId = requestId };
+            var request = new ProcessInstanceStartRequestDto { DefinitionKey = "review", RequestId = requestId };
 
             var first = await service.StartAsync(request);
             var second = await service.StartAsync(request);
@@ -195,7 +195,7 @@ namespace Jube.Test.Process
 
             var retryUser = await SeedUserAsync(tenant, 82);
             var failingService = await InstanceServiceAsync(retryUser, failing);
-            var retried = new ProcessStartRequestDto { DefinitionKey = "review", RequestId = Guid.NewGuid() };
+            var retried = new ProcessInstanceStartRequestDto { DefinitionKey = "review", RequestId = Guid.NewGuid() };
 
             (await Record.ExceptionAsync(() => failingService.StartAsync(retried)))
                 .Should().BeOfType<ProcessEngineUnavailableException>();
@@ -230,7 +230,7 @@ namespace Jube.Test.Process
             await SeedProcessAsync(tenant, "review");
             var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
             var user = await SeedUserAsync(tenant, 82);
-            var request = new ProcessStartRequestDto { DefinitionKey = "review", RequestId = Guid.NewGuid() };
+            var request = new ProcessInstanceStartRequestDto { DefinitionKey = "review", RequestId = Guid.NewGuid() };
 
             var downService = await InstanceServiceAsync(user, down);
             _ = await Record.ExceptionAsync(() => downService.StartAsync(request));
@@ -262,7 +262,7 @@ namespace Jube.Test.Process
             var failing = new RecordingProcessEngine { StartFailure = new InvalidOperationException("rejected") };
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), failing);
 
-            (await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            (await Record.ExceptionAsync(() => service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = "review", RequestId = Guid.NewGuid()
             }))).Should().BeOfType<InvalidOperationException>();
@@ -287,7 +287,7 @@ namespace Jube.Test.Process
 
             for (var attempt = 0; attempt < 3; attempt++)
             {
-                _ = await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+                _ = await Record.ExceptionAsync(() => service.StartAsync(new ProcessInstanceStartRequestDto
                 {
                     DefinitionKey = "review", RequestId = Guid.NewGuid()
                 }));
@@ -334,7 +334,7 @@ namespace Jube.Test.Process
             var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), down);
 
-            _ = await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            _ = await Record.ExceptionAsync(() => service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = "review", RequestId = Guid.NewGuid()
             }));
@@ -358,7 +358,7 @@ namespace Jube.Test.Process
             var down = new RecordingProcessEngine { StartFailure = new ProcessEngineUnavailableException("down") };
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), down);
 
-            _ = await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            _ = await Record.ExceptionAsync(() => service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = "review", RequestId = Guid.NewGuid()
             }));
@@ -447,7 +447,7 @@ namespace Jube.Test.Process
 
             foreach (var name in new[] { "jubeInitiator", "caseId", "1bad", "has space", new string('a', 65) })
             {
-                (await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+                (await Record.ExceptionAsync(() => service.StartAsync(new ProcessInstanceStartRequestDto
                     {
                         DefinitionKey = "review",
                         Variables = new Dictionary<string, string> { [name] = "x" }
@@ -455,7 +455,7 @@ namespace Jube.Test.Process
                     .Should().BeOfType<DtoValidationException>(name);
             }
 
-            (await Record.ExceptionAsync(() => service.StartAsync(new ProcessStartRequestDto
+            (await Record.ExceptionAsync(() => service.StartAsync(new ProcessInstanceStartRequestDto
                 {
                     DefinitionKey = "review",
                     BusinessKey = new string('k', 101)
@@ -476,8 +476,9 @@ namespace Jube.Test.Process
             var plain = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
             var foreigner = await InstanceServiceAsync(await SeedUserAsync(other, 82), engine);
 
-            await admin.StartAsync(new ProcessStartRequestDto { DefinitionKey = "open", BusinessKey = "a" });
-            await admin.StartAsync(new ProcessStartRequestDto { DefinitionKey = "restricted", BusinessKey = "b" });
+            await admin.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "open", BusinessKey = "a" });
+            await admin.StartAsync(new ProcessInstanceStartRequestDto
+                { DefinitionKey = "restricted", BusinessKey = "b" });
 
             (await admin.ListAsync(null, null)).Select(i => i.BusinessKey).Should().BeEquivalentTo("a", "b");
             (await plain.ListAsync(null, null)).Select(i => i.BusinessKey).Should().BeEquivalentTo("a");
@@ -496,7 +497,7 @@ namespace Jube.Test.Process
             var engine = new RecordingProcessEngine();
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
 
-            await service.StartAsync(new ProcessStartRequestDto { DefinitionKey = "open" });
+            await service.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "open" });
             engine.FindFailure = new ProcessEngineUnavailableException("down");
 
             (await service.ListAsync(null, null)).Should().ContainSingle().Which.State.Should().Be("UNKNOWN");
@@ -861,7 +862,7 @@ namespace Jube.Test.Process
             await SeedProcessAsync(tenant, "review");
             var engine = new RecordingProcessEngine();
             var starter = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
-            var started = await starter.StartAsync(new ProcessStartRequestDto
+            var started = await starter.StartAsync(new ProcessInstanceStartRequestDto
                 { DefinitionKey = "review", BusinessKey = "c1" });
             var engineId = engine.Instances.Single().Id;
 
@@ -915,7 +916,7 @@ namespace Jube.Test.Process
             await SeedProcessAsync(tenant, "restricted", required: [81]);
             var engine = new RecordingProcessEngine();
             var owner = await InstanceServiceAsync(await SeedUserAsync(tenant, 82, 81), engine);
-            var started = await owner.StartAsync(new ProcessStartRequestDto { DefinitionKey = "restricted" });
+            var started = await owner.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "restricted" });
 
             var plain = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
             var foreigner = await InstanceServiceAsync(await SeedUserAsync(other, 82), engine);
@@ -934,7 +935,7 @@ namespace Jube.Test.Process
             await SeedProcessAsync(tenant, "review");
             var engine = new RecordingProcessEngine();
             var service = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
-            var started = await service.StartAsync(new ProcessStartRequestDto { DefinitionKey = "review" });
+            var started = await service.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "review" });
 
             engine.FindFailure = new ProcessEngineUnavailableException("down");
 
@@ -952,7 +953,7 @@ namespace Jube.Test.Process
             await SeedProcessAsync(tenant, "review");
             var engine = new RecordingProcessEngine();
             var starter = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
-            var started = await starter.StartAsync(new ProcessStartRequestDto { DefinitionKey = "review" });
+            var started = await starter.StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "review" });
 
             engine.Incidents.Add(new ProcessIncident("open", "failedExternalTask", null, "T", "ext-1", null, true));
             engine.Incidents.Add(new ProcessIncident("resolved", "failedExternalTask", null, "T", "ext-2", null,

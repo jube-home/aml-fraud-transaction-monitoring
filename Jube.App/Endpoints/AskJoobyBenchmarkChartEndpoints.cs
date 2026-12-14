@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Net;
 using System.Threading;
@@ -43,20 +42,22 @@ namespace Jube.App.Endpoints
                 .WithTags("AskJoobyBenchmarkChart");
 
             group.MapGet("PassRateByArea/{guid:guid}", (Guid guid, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     AskJoobyBenchmarkInstanceEndpoints.RunAsync("GET", c, l, e, f, b, async s =>
-                        ChartResponse.Svg(c, AskJoobyBenchmarkChartRenderer.PassRateByArea((await s.SummaryAsync(guid, t)).Areas)), t))
+                        ChartResponse.Svg(c,
+                            AskJoobyBenchmarkChartRenderer.PassRateByArea((await s.SummaryAsync(guid, t)).Areas)), t))
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkChartPassRateByArea");
 
-            group.MapPost("ComparePassRate", (AskJoobyBenchmarkCompareRequestDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+            group.MapPost("ComparePassRate", (AskJoobyBenchmarkInstanceCompareRequestDto model, HttpContext c, ILog l,
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     AskJoobyBenchmarkInstanceEndpoints.RunAsync("POST", c, l, e, f, b, async s =>
-                        ChartResponse.Svg(c, AskJoobyBenchmarkChartRenderer.ComparePassRate((await s.CompareAsync(model, t)).Rows)), t))
+                        ChartResponse.Svg(c,
+                            AskJoobyBenchmarkChartRenderer.ComparePassRate((await s.CompareAsync(model, t)).Rows)), t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")
@@ -65,11 +66,12 @@ namespace Jube.App.Endpoints
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("AskJoobyBenchmarkChartComparePassRate");
 
-            group.MapPost("CompareViability", (AskJoobyBenchmarkCompareRequestDto model, HttpContext c, ILog l,
-                    DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
-                    CancellationToken t) =>
+            group.MapPost("CompareViability", (AskJoobyBenchmarkInstanceCompareRequestDto model, HttpContext c, ILog l,
+                        DynamicEnvironment.DynamicEnvironment e, IStringLocalizerFactory f, IServiceChangeBus b,
+                        CancellationToken t) =>
                     AskJoobyBenchmarkInstanceEndpoints.RunAsync("POST", c, l, e, f, b, async s =>
-                        ChartResponse.Svg(c, AskJoobyBenchmarkChartRenderer.CompareViability((await s.CompareAsync(model, t)).Rows)), t))
+                        ChartResponse.Svg(c,
+                            AskJoobyBenchmarkChartRenderer.CompareViability((await s.CompareAsync(model, t)).Rows)), t))
                 .ValidateAntiforgeryForCookieSessions()
                 .WithMetadata(new RequestSizeLimitAttribute(MaxJsonBodyBytes))
                 .Produces<string>(StatusCodes.Status200OK, "image/svg+xml")

@@ -559,7 +559,8 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
             modelCard.Calibrated.Should().BeTrue();
             modelCard.BandId.Should().Be((int)JournalScoreBand.VeryLikely);
             result.Cards.Single(card => card.KindId == (int)JournalActivationCardKind.Rule).Should()
-                .Match<JournalActivationCardDto>(card => card.Name == "Velocity" && card.Fired == 3 && card.Forced);
+                .Match<CaseKeyJournalActivationCardDto>(card =>
+                    card.Name == "Velocity" && card.Fired == 3 && card.Forced);
             result.Cards.Should().NotContain(card => card.Name == "Hidden");
         }
 

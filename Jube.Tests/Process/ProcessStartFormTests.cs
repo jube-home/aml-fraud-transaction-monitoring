@@ -224,7 +224,7 @@ namespace Jube.Test.Process
 
             var instances = await InstanceServiceAsync(world.Administrator);
 
-            (await instances.StartAsync(new ProcessStartRequestDto
+            (await instances.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = StartingKey,
                 BusinessKey = world.CaseId.ToString(),
@@ -280,10 +280,10 @@ namespace Jube.Test.Process
                                             + "</camunda:properties></bpmn:extensionElements><bpmn:startEvent id=\"s\"/>");
         }
 
-        private static ProcessStartRequestDto Request(
+        private static ProcessInstanceStartRequestDto Request(
             GovernedDecisionWorld world, (int Id, Guid Guid) form, Guid requestId, Dictionary<string, object?> payload)
         {
-            return new ProcessStartRequestDto
+            return new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = StartingKey,
                 BusinessKey = world.CaseId.ToString(),

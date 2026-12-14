@@ -53,7 +53,7 @@ namespace Jube.App.Endpoints.Query
 
             detailGroup.MapGet("{id:int}", GetDetailAsync)
                 .RequirePermission(ExhaustiveSearchInstanceTrialInstanceListQueryService.RequiredPermissions)
-                .Produces<ExhaustiveSearchInstanceTrialInstanceDetailDto>()
+                .Produces<ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto>()
                 .WithName("ExhaustiveSearchInstanceTrialInstanceDetailGet");
         }
 

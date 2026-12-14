@@ -19,7 +19,7 @@ namespace Jube.CaseRisk.Journal
     {
         public static readonly double[] WindowHours = [1, 24, 168];
 
-        public static VelocityReport Compute(IReadOnlyList<JournalEvent> events)
+        public static CaseKeyJournalVelocityReport Compute(IReadOnlyList<CaseKeyJournalEvent> events)
         {
             var times = events.Select(e => DateTime.SpecifyKind(e.At, DateTimeKind.Utc)).OrderBy(at => at).ToArray();
             var grid = Enumerable.Range(0, 7).Select(_ => new int[24]).ToArray();
@@ -29,17 +29,17 @@ namespace Jube.CaseRisk.Journal
                 grid[((int)at.DayOfWeek + 6) % 7][at.Hour]++;
             }
 
-            var bursts = new List<Burst>();
+            var bursts = new List<CaseKeyJournalBurst>();
 
             if (times.Length > 0)
             {
                 bursts.AddRange(WindowHours.Select(hours => Slide(times, hours)));
             }
 
-            return new VelocityReport([.. grid.Select(IReadOnlyList<int> (row) => [.. row])], bursts);
+            return new CaseKeyJournalVelocityReport([.. grid.Select(IReadOnlyList<int> (row) => [.. row])], bursts);
         }
 
-        private static Burst Slide(DateTime[] times, double hours)
+        private static CaseKeyJournalBurst Slide(DateTime[] times, double hours)
         {
             var window = TimeSpan.FromHours(hours);
             var counts = new int[times.Length];
@@ -73,7 +73,7 @@ namespace Jube.CaseRisk.Journal
 
             var median = RobustStatistics.Quantile(RobustStatistics.Sorted(counts.Select(count => (double)count)), 0.5);
 
-            return new Burst(hours, maximum, at, median, median > 0 ? maximum / median : 0);
+            return new CaseKeyJournalBurst(hours, maximum, at, median, median > 0 ? maximum / median : 0);
         }
     }
 }

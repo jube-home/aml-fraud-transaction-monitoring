@@ -45,7 +45,8 @@ namespace Jube.Service.Query.GridModel
             return copy;
         }
 
-        private static GridFilterDto LocaliseFilter(string area, GridFilterDto filter, IStringLocalizer strings)
+        private static GridModelFilterDto LocaliseFilter(string area, GridModelFilterDto filter,
+            IStringLocalizer strings)
         {
             var translated = filter.Copy();
 

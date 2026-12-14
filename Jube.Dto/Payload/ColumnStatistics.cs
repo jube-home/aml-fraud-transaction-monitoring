@@ -13,23 +13,56 @@
 
 // ReSharper disable NotAccessedPositionalProperty.Global
 
+using System.ComponentModel;
 using MessagePack;
 
 namespace Jube.Dto.Payload
 {
     [MessagePackObject]
     public sealed record ColumnStatistics(
-        [property: Key(0)] double Min,
-        [property: Key(1)] double Max,
-        [property: Key(2)] double Mean,
-        [property: Key(3)] double Median,
-        [property: Key(4)] double StandardDeviation,
-        [property: Key(5)] IReadOnlyList<HistogramBucket?>? Histogram,
-        [property: Key(6)] int Count,
-        [property: Key(7)] double FirstQuartile,
-        [property: Key(8)] double ThirdQuartile,
-        [property: Key(9)] double LowerWhisker,
-        [property: Key(10)] double UpperWhisker,
-        [property: Key(11)] int OutlierCount,
-        [property: Key(12)] IReadOnlyList<double>? Outliers);
+        [property: Key(0)]
+        [property: Description("Smallest value of the column.")]
+        double Min,
+        [property: Key(1)]
+        [property: Description("Largest value of the column.")]
+        double Max,
+        [property: Key(2)]
+        [property: Description("Arithmetic mean of the column.")]
+        double Mean,
+        [property: Key(3)]
+        [property: Description("Median of the column.")]
+        double Median,
+        [property: Key(4)]
+        [property: Description("Standard deviation of the column.")]
+        double StandardDeviation,
+        [property: Key(5)]
+        [property: Description("Histogram of the column, one bucket per bin; empty when the column has no values.")]
+        IReadOnlyList<HistogramBucket?>? Histogram,
+        [property: Key(6)]
+        [property: Description("Number of values the statistics were computed over.")]
+        int Count,
+        [property: Key(7)]
+        [property: Description("First quartile, the value a quarter of the values fall below.")]
+        double FirstQuartile,
+        [property: Key(8)]
+        [property: Description("Third quartile, the value three quarters of the values fall below.")]
+        double ThirdQuartile,
+        [property: Key(9)]
+        [property:
+            Description(
+                "Lower end of the box plot whisker: the smallest value not more than 1.5 times the interquartile range below the first quartile.")]
+        double LowerWhisker,
+        [property: Key(10)]
+        [property:
+            Description(
+                "Upper end of the box plot whisker: the largest value not more than 1.5 times the interquartile range above the third quartile.")]
+        double UpperWhisker,
+        [property: Key(11)]
+        [property: Description("Number of values beyond the whiskers.")]
+        int OutlierCount,
+        [property: Key(12)]
+        [property:
+            Description(
+                "The values beyond the whiskers, thinned to at most 100 evenly spaced values when there are more.")]
+        IReadOnlyList<double>? Outliers);
 }

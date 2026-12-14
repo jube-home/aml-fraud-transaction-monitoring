@@ -56,7 +56,8 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await SeedProcessAsync(world.Tenant, Other, [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
+            await SeedProcessAsync(world.Tenant, Other,
+                [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
 
             var service = await OfferServiceAsync(world.Administrator);
 
@@ -66,7 +67,8 @@ namespace Jube.Test.Process
             saved.Select(s => s.SortOrder).Should().Equal(0, 1);
             saved.Select(s => s.DefinitionName).Should().Equal(Other, ProcessKey);
 
-            (await service.ListAsync(3, world.StatusGuid)).Select(s => s.DefinitionKey).Should().Equal(Other, ProcessKey);
+            (await service.ListAsync(3, world.StatusGuid)).Select(s => s.DefinitionKey).Should()
+                .Equal(Other, ProcessKey);
 
             (await service.ReplaceAsync(3, world.StatusGuid, [ProcessKey])).Should().ContainSingle();
             (await service.ReplaceAsync(3, world.StatusGuid, [])).Should().BeEmpty();
@@ -94,7 +96,8 @@ namespace Jube.Test.Process
         }
 
         [Fact]
-        public async Task ChangingOffersNeedsThePermissionToAdministerAndSeeingTheCaseListNeedsThePermissionToStartAsync()
+        public async Task
+            ChangingOffersNeedsThePermissionToAdministerAndSeeingTheCaseListNeedsThePermissionToStartAsync()
         {
             var world = await SeedAsync(bind: false);
 
@@ -102,7 +105,8 @@ namespace Jube.Test.Process
 
             (await Record.ExceptionAsync(() => plain.ReplaceAsync(3, world.StatusGuid, [ProcessKey])))
                 .Should().BeOfType<ForbiddenException>();
-            (await Record.ExceptionAsync(() => plain.ListAsync(3, world.StatusGuid))).Should().BeOfType<ForbiddenException>();
+            (await Record.ExceptionAsync(() => plain.ListAsync(3, world.StatusGuid))).Should()
+                .BeOfType<ForbiddenException>();
             (await Record.ExceptionAsync(() => plain.ForCaseAsync(world.CaseId))).Should().BeOfType<ForbiddenException>(
                 "the requester cannot start processes");
 
@@ -118,7 +122,8 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await SeedProcessAsync(world.Tenant, Other, [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
+            await SeedProcessAsync(world.Tenant, Other,
+                [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
 
             var service = await OfferServiceAsync(world.Administrator);
 
@@ -145,11 +150,13 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await SeedProcessAsync(world.Tenant, Other, [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
+            await SeedProcessAsync(world.Tenant, Other,
+                [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
 
             var any = await OfferServiceAsync(world.Administrator, true);
 
-            (await any.ForCaseAsync(world.CaseId)).Select(o => o.DefinitionKey).Should().BeEquivalentTo(ProcessKey, Other);
+            (await any.ForCaseAsync(world.CaseId)).Select(o => o.DefinitionKey).Should()
+                .BeEquivalentTo(ProcessKey, Other);
 
             await any.ReplaceAsync(3, world.StatusGuid, [Other]);
 
@@ -166,7 +173,8 @@ namespace Jube.Test.Process
 
             (await Record.ExceptionAsync(() => service.ReplaceAsync(3, stranger.StatusGuid, [ProcessKey])))
                 .Should().BeOfType<NotFoundException>();
-            (await Record.ExceptionAsync(() => service.ForCaseAsync(stranger.CaseId))).Should().BeOfType<NotFoundException>();
+            (await Record.ExceptionAsync(() => service.ForCaseAsync(stranger.CaseId))).Should()
+                .BeOfType<NotFoundException>();
 
             await (await OfferServiceAsync(stranger.Administrator)).ReplaceAsync(3, stranger.StatusGuid, [ProcessKey]);
 
@@ -178,7 +186,8 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await SeedProcessAsync(world.Tenant, Other, [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
+            await SeedProcessAsync(world.Tenant, Other,
+                [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
 
             var instances = await InstanceServiceAsync(world.Administrator);
             var offers = await OfferServiceAsync(world.Administrator);
@@ -225,7 +234,8 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync(bind: false);
 
-            await SeedProcessAsync(world.Tenant, Other, [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
+            await SeedProcessAsync(world.Tenant, Other,
+                [Jube.Process.Abstractions.ProcessTopicCatalogue.DecisionApply]);
 
             var instances = await InstanceServiceAsync(world.Administrator, true);
 
@@ -307,18 +317,18 @@ namespace Jube.Test.Process
             var instances = await InstanceServiceAsync(world.Administrator, true);
 
             var api = await StartAsync(instances, ProcessKey, "via-api");
-            var ui = await instances.StartFromAsync(new ProcessStartRequestDto
+            var ui = await instances.StartFromAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = ProcessKey,
                 BusinessKey = "via-ui",
                 RequestId = Guid.NewGuid()
             }, ProcessInstanceService.UiStartedVia);
 
-            ProcessStartResultDto agent;
+            ProcessInstanceStartResultDto agent;
 
             using (AgentInvocationScope.Enter())
             {
-                agent = await instances.StartFromAsync(new ProcessStartRequestDto
+                agent = await instances.StartFromAsync(new ProcessInstanceStartRequestDto
                 {
                     DefinitionKey = ProcessKey,
                     BusinessKey = "via-agent",
@@ -330,14 +340,16 @@ namespace Jube.Test.Process
 
             (await dbContext.ProcessInstance.FirstAsync(w => w.Id == api.InstanceId)).StartedVia.Should().Be("api");
             (await dbContext.ProcessInstance.FirstAsync(w => w.Id == ui.InstanceId)).StartedVia.Should().Be("ui");
-            (await dbContext.ProcessInstance.FirstAsync(w => w.Id == agent.InstanceId)).StartedVia.Should().Be("ask-jooby");
+            (await dbContext.ProcessInstance.FirstAsync(w => w.Id == agent.InstanceId)).StartedVia.Should()
+                .Be("ask-jooby");
 
             (await instances.ListAsync("via-agent", null)).Single().StartedVia.Should().Be("ask-jooby");
         }
 
-        private static Task<ProcessStartResultDto> StartAsync(ProcessInstanceService service, string key, string businessKey)
+        private static Task<ProcessInstanceStartResultDto> StartAsync(ProcessInstanceService service, string key,
+            string businessKey)
         {
-            return service.StartAsync(new ProcessStartRequestDto
+            return service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = key,
                 BusinessKey = businessKey,

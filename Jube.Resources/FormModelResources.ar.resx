@@ -712,16 +712,16 @@
         <value>للـ landlord فقط. لغة رسائل البريد الإلكتروني لمهام العملية المرسلة إلى الأشخاص في هذا المستأجر: 0 استخدام إعداد التثبيت (متغير البيئة ProcessTaskEmailLanguage)، 1 الإنجليزية، 2 البولندية، 3 العربية، 4 الجورجية، 5 الإندونيسية، 6 السويدية، 7 الأردية، 8 الهندية، 9 الفرنسية. وهي لغة المستأجر لأن اللغة التي يقرأ بها الشخص الشاشة تُختار في متصفحه ولا تُحفظ للشخص.</value>
         <comment>4e79b956</comment>
     </data>
-    <data name="option.ProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
         <value>استخدام إعداد التثبيت</value>
     </data>
-    <data name="option.ProcessTaskEmailMode.On" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailMode.On" xml:space="preserve">
         <value>إرسال بريد إلكتروني للأشخاص بشأن مهامهم</value>
     </data>
-    <data name="option.ProcessTaskEmailMode.Off" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailMode.Off" xml:space="preserve">
         <value>عدم إرسال بريد إلكتروني بشأن المهام أبدًا</value>
     </data>
-    <data name="option.ProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
+    <data name="option.TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault" xml:space="preserve">
         <value>استخدام إعداد التثبيت</value>
     </data>
     <data name="GraphRegistryEdge.fromNodeIcon.description" xml:space="preserve">

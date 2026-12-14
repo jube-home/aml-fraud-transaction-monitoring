@@ -84,7 +84,7 @@ namespace Jube.Test.Process
             var search = await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
                 world.Administrator, TestLog.NoOp, localizers, bus, auditLog);
 
-            await map.GetAsync(null);
+            await map.GetAsync();
             auditLog.Entries.Should().ContainSingle().Which.Message.Should().Contain("area=ProcessMap")
                 .And.Contain("op=Get");
 

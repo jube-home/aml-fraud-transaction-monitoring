@@ -24,7 +24,7 @@ namespace Jube.Dto.Query.Completions
     [Description("A single code completion entry describing a payload field or inline script property that " +
                  "can be referenced in a filter or expression. Read-only.")]
     [MessagePackObject]
-    public class CompletionDto
+    public class CompletionsDto
     {
         [Description("Value inserted when the completion is chosen, e.g. Payload.Amount.")]
         [Key(0)]

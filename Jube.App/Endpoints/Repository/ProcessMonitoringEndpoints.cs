@@ -46,14 +46,14 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapGet("Status", StatusAsync)
                 .RequirePermission(ProcessMonitoringService.RequiredPermissions)
-                .Produces<ProcessStatusDto>()
+                .Produces<ProcessMonitoringStatusDto>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessMonitoringStatus");
 
             group.MapGet("Outbox", OutboxAsync)
                 .RequirePermission(ProcessMonitoringService.RequiredPermissions)
-                .Produces<List<ProcessOutboxRowDto>>()
+                .Produces<List<ProcessMonitoringOutboxRowDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -61,7 +61,7 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapGet("Outbox/ByStatusId/{statusId:int}", OutboxByStatusIdAsync)
                 .RequirePermission(ProcessMonitoringService.RequiredPermissions)
-                .Produces<List<ProcessOutboxRowDto>>()
+                .Produces<List<ProcessMonitoringOutboxRowDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -70,7 +70,7 @@ namespace Jube.App.Endpoints.Repository
             group.MapPost("Emissions/Search", EmissionsAsync)
                 .RequirePermission(ProcessMonitoringService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<List<ProcessEmissionDto>>()
+                .Produces<List<ProcessMonitoringEmissionDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
@@ -106,15 +106,18 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/Outbox/ByStatusId/{statusId}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/Outbox/ByStatusId/{statusId}", context, log, environment,
+                stringLocalizerFactory, bus,
                 async service => TypedResults.Ok(await service.ListOutboxAsync(statusId, token)), token);
         }
 
-        private static Task<IResult> EmissionsAsync([FromBody] ProcessEmissionSearchDto request, HttpContext context,
+        private static Task<IResult> EmissionsAsync([FromBody] ProcessMonitoringEmissionSearchDto request,
+            HttpContext context,
             ILog log, DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Emissions/Search", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/Emissions/Search", context, log, environment, stringLocalizerFactory,
+                bus,
                 async service => TypedResults.Ok(
                     await service.ListEmissionsAsync(request.StatusId, request.Problems, request.BusinessKey, token)),
                 token);
@@ -124,7 +127,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Outbox/Requeue", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("POST", $"{Base}/Outbox/Requeue", context, log, environment, stringLocalizerFactory,
+                bus,
                 async service =>
                 {
                     await service.RequeueOutboxAsync(id, token);

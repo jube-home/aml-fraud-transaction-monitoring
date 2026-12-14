@@ -42,11 +42,11 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("Dependents/{entityAnalysisModelId:int}/{kind}/{id:int}", DependentsAsync)
                 .RequirePermission(EntityAnalysisModelDependencyService.RequiredPermissions)
-                .Produces<DependencyImpactDto>()
+                .Produces<EntityAnalysisModelDependencyImpactDto>()
                 .WithName("EntityAnalysisModelDependencyDependents");
             group.MapGet("Dependencies/{entityAnalysisModelId:int}/{kind}/{id:int}", DependenciesAsync)
                 .RequirePermission(EntityAnalysisModelDependencyService.RequiredPermissions)
-                .Produces<DependencyListDto>()
+                .Produces<EntityAnalysisModelDependencyListDto>()
                 .WithName("EntityAnalysisModelDependencyDependencies");
         }
 

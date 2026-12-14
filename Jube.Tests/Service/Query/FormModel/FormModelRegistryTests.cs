@@ -103,7 +103,7 @@ namespace Jube.Test.Service.Query.FormModel
         public void NoGroupDeclaresThatItStartsCollapsed()
         {
             typeof(FormGroupAttribute).GetProperty("Collapsed").Should().BeNull();
-            typeof(FormGroupDto).GetProperty("Collapsed").Should().BeNull();
+            typeof(FormModelGroupDto).GetProperty("Collapsed").Should().BeNull();
         }
 
         [Fact]
@@ -384,7 +384,7 @@ namespace Jube.Test.Service.Query.FormModel
 
             fields["messageName"].Required.Should().BeFalse();
             fields["messageName"].RequiredWhen.Should().ContainSingle()
-                .Which.Should().Match<FormConditionDto>(condition =>
+                .Which.Should().Match<FormModelConditionDto>(condition =>
                     condition.Property == "mode" && condition.Values.Single()!.ToString() == "2");
             fields["messageName"].VisibleWhen.Should().ContainSingle()
                 .Which.Property.Should().Be("mode");

@@ -83,7 +83,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ErasureRetract");
             group.MapPost("Export", ExportAsync).ValidateAntiforgeryForCookieSessions()
                 .RequirePermission(ErasureService.RequestPermissions)
-                .Produces<SubjectExportDto>()
+                .Produces<ErasureSubjectExportDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ErasureExport");
@@ -98,7 +98,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> PreviewAsync([FromBody] ErasureSubjectDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {
@@ -107,7 +108,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> RequestAsync([FromBody] ErasureRequestCreateDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {
@@ -116,7 +118,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ApproveAsync([FromBody] ErasureDecisionDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {
@@ -125,7 +128,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> RejectAsync([FromBody] ErasureDecisionDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {
@@ -142,7 +146,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ExportAsync([FromBody] ErasureSubjectDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {

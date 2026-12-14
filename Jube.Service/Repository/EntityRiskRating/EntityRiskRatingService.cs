@@ -122,7 +122,8 @@ namespace Jube.Service.Repository.EntityRiskRating
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new EntityRiskRatingService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new EntityRiskRatingService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -194,7 +195,7 @@ namespace Jube.Service.Repository.EntityRiskRating
                      "with the factors behind it. The suggestion changes nothing; propose a rating with " +
                      "EntityRiskRatingSet.")]
         [ServiceOperation("EntityRiskRatingEvidenceGet", OperationKind.Read, Idempotent = true)]
-        public async Task<EntityRiskEvidenceDto> GetEvidenceAsync(
+        public async Task<EntityRiskRatingEvidenceDto> GetEvidenceAsync(
             [Description("The key field name, for example Account.")]
             string? keyName,
             [Description("The key value exactly as stored against transactions and cases.")]
@@ -254,7 +255,7 @@ namespace Jube.Service.Repository.EntityRiskRating
             }
         }
 
-        private async Task<EntityRiskEvidenceDto> EvidenceAsync(string keyName, string keyValue,
+        private async Task<EntityRiskRatingEvidenceDto> EvidenceAsync(string keyName, string keyValue,
             CancellationToken token)
         {
             var facts = await new GetEntityRiskEvidenceQuery(dbContext, tenantRegistryId)
@@ -266,7 +267,7 @@ namespace Jube.Service.Repository.EntityRiskRating
             var suggestion = EntityRiskSuggester.Suggest(new EntityRiskEvidence(facts.ClosedCases,
                 facts.ConfirmedCases, facts.ConfirmedWithinYear, distance, facts.SanctionMatchesNotExempted));
 
-            return new EntityRiskEvidenceDto
+            return new EntityRiskRatingEvidenceDto
             {
                 ClosedCases = facts.ClosedCases,
                 ConfirmedCases = facts.ConfirmedCases,
@@ -442,7 +443,8 @@ namespace Jube.Service.Repository.EntityRiskRating
                      "it suggests are stored with the proposal.")]
         [ServiceOperation("EntityRiskRatingSet", OperationKind.Write)]
         public async Task<EntityRiskRatingRequestDto> SetAsync(
-            [Description("The rating: key name, key value, the tier (1 Low, 2 Medium, 3 High), the reason (at most 500 characters) and an optional review-by date in UTC.")]
+            [Description(
+                "The rating: key name, key value, the tier (1 Low, 2 Medium, 3 High), the reason (at most 500 characters) and an optional review-by date in UTC.")]
             EntityRiskRatingDto? model,
             CancellationToken token = default)
         {
@@ -654,10 +656,10 @@ namespace Jube.Service.Repository.EntityRiskRating
                 if (to == EntityRiskRequestState.Approved)
                 {
                     var written = await WriteAsync(new EntityRiskRatingDto
-                    {
-                        KeyName = request.KeyName, KeyValue = request.KeyValue, TierId = request.TierId,
-                        Score = request.Score, ReviewByDate = request.ReviewByDate, Reason = request.Reason
-                    }, EntityRiskSource.Manual, request.RequestedUser, request.BasedOnVersion, token)
+                        {
+                            KeyName = request.KeyName, KeyValue = request.KeyValue, TierId = request.TierId,
+                            Score = request.Score, ReviewByDate = request.ReviewByDate, Reason = request.Reason
+                        }, EntityRiskSource.Manual, request.RequestedUser, request.BasedOnVersion, token)
                         .ConfigureAwait(false);
 
                     if (written is null)
@@ -720,7 +722,8 @@ namespace Jube.Service.Repository.EntityRiskRating
                      "rejected and why.")]
         [ServiceOperation("EntityRiskRatingImport", OperationKind.Write)]
         public async Task<EntityRiskRatingImportResultDto> ImportAsync(
-            [Description("The batch: a list of ratings, each with key name, key value, tier and optional score and review date.")]
+            [Description(
+                "The batch: a list of ratings, each with key name, key value, tier and optional score and review date.")]
             EntityRiskRatingImportDto? model,
             CancellationToken token = default)
         {
@@ -763,7 +766,8 @@ namespace Jube.Service.Repository.EntityRiskRating
                     var current = await repository.GetLastByKeyNameKeyValueAsync(rating.KeyName, rating.KeyValue,
                         token).ConfigureAwait(false);
 
-                    if (current is not null && current.TierId == rating.TierId && Nullable.Equals(current.Score, rating.Score)
+                    if (current is not null && current.TierId == rating.TierId &&
+                        Nullable.Equals(current.Score, rating.Score)
                         && current.ReviewByDate == rating.ReviewByDate)
                     {
                         result.Unchanged++;

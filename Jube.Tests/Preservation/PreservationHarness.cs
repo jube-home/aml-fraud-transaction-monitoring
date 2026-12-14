@@ -181,10 +181,11 @@ namespace Jube.Test.Preservation
             });
         }
 
-        public static ImportExportOptionsDto ExportOptionsFor(bool exhaustive = false, bool advancedAnalytics = true,
+        public static PreservationImportExportOptionsDto ExportOptionsFor(bool exhaustive = false,
+            bool advancedAnalytics = true,
             bool roles = false, bool trainingDetail = false, bool uploadContent = false, bool datasetRows = false)
         {
-            return new ImportExportOptionsDto
+            return new PreservationImportExportOptionsDto
             {
                 Password = Password,
                 Exhaustive = exhaustive,
@@ -199,7 +200,7 @@ namespace Jube.Test.Preservation
             };
         }
 
-        public async Task<byte[]> ExportAsync(PreservationTenant tenant, ImportExportOptionsDto options)
+        public async Task<byte[]> ExportAsync(PreservationTenant tenant, PreservationImportExportOptionsDto options)
         {
             await using var dbContext = Fixture.GetApplicationDbContext();
             var service = await BuildServiceAsync(dbContext, tenant.UserName);

@@ -31,7 +31,8 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireModeTests
     {
-        private static readonly List<WireRouteDto> plain = [new() { Method = "GET", Template = "a", Shape = "b" }];
+        private static readonly List<WireSchemaRouteDto> plain =
+            [new() { Method = "GET", Template = "a", Shape = "b" }];
 
         private static WireTypeRegistry Registry(WireMode mode)
         {
@@ -67,7 +68,7 @@ namespace Jube.Test.App.Wire
             };
 
             context.SetEndpoint(new Endpoint(_ => Task.CompletedTask,
-                new EndpointMetadataCollection(new AcceptsMetadata(["application/json"], typeof(WireRouteDto))),
+                new EndpointMetadataCollection(new AcceptsMetadata(["application/json"], typeof(WireSchemaRouteDto))),
                 "test"));
 
             var reached = false;
@@ -154,7 +155,7 @@ namespace Jube.Test.App.Wire
 
             registry.CarriesRows(registry.ShapeOf(typeof(CaseKeyJournalDto))).Should().BeTrue();
             registry.CarriesRows(registry.ShapeOf(typeof(List<CaseKeyJournalDto>))).Should().BeTrue();
-            registry.CarriesRows(registry.ShapeOf(typeof(WireRouteDto))).Should().BeFalse();
+            registry.CarriesRows(registry.ShapeOf(typeof(WireSchemaRouteDto))).Should().BeFalse();
         }
 
         [Theory]

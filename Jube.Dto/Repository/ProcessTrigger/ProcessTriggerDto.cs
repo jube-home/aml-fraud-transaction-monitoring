@@ -48,19 +48,4 @@ namespace Jube.Dto.Repository.ProcessTrigger
         int? ScopeId,
         [property: Key(8)] [property: Description("False when the trigger is switched off.")]
         bool Enabled);
-
-    [MessagePackObject]
-    public sealed record ProcessTriggerRequestDto(
-        [property: Key(0)] [property: Description("The definition key of the process the trigger is for.")]
-        string? DefinitionKey,
-        [property: Key(1)] [property: Description("The event to answer, by the identifiers listed for a trigger.")]
-        int EventKindId,
-        [property: Key(2)]
-        [property: Description("The scope of the event to narrow the trigger to, such as a case workflow id. Every scope when " +
-            "omitted.")]
-        int? ScopeId,
-        [property: Key(3)] [property: Description("1 starts a process, 2 sends a message to a waiting process.")]
-        int ModeId,
-        [property: Key(4)] [property: Description("For mode 2, the message to send.")]
-        string? MessageName);
 }

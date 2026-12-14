@@ -11,6 +11,32 @@ This page is for a deployment running version 1 that is moving to version 2. It 
 
 The database is migrated by the application when it starts, and nothing is run by hand unless this page says so.
 
+## Read this first
+
+The upgrade can take hours on a large installation, and the application does not start until it has finished. The node that migrates opens no port, answers no health check and processes nothing while it runs. Take a backup, rehearse on a copy of the database of the size of the real one, and time it, before choosing the window.
+
+Five migrations are new in version 2. The node runs them in this order, and every other node waits for the last:
+
+| Migration (log prefix) | What it does | What its duration grows with |
+|---|---|---|
+| Database Migration | Renames, creates and alters tables, carries existing rows onto them, and rewrites the stored names as tokens. It is one transaction, so an interruption rolls all of it back and it starts again from its beginning. | The rows of `CaseEvent` and `Case` (the status history of every case), `CaseFile`, `DotNetRuntimeMetric` (every row is updated) and `WafAttack` and the `CacheSetHash` tables (indexes built while the table is locked). |
+| Seed Demonstration | Adds the catalogues and the demonstration, see [what the upgrade leaves alone on a database in use](#what-the-upgrade-leaves-alone-on-a-database-in-use), and rewrites the hash of every sanction entry that has a source. | The rows of `SanctionEntry`. |
+| Write Archive Key History And Make Keys Unique | Walks the whole of `Archive`, see [Archive Key history](#archive-key-history). | The rows of `Archive`, the rows of `ArchiveKey` and the number of fields flagged Archive Key. |
+| Build Indexes Concurrently | Builds 131 indexes one after another without blocking writers, see [Indexes](#indexes). | The size of the table each index is on, most of all `Archive` (the index of held payments reads every row) and `ArchiveKey`. |
+| Move Hash Fields To Top Level Keys | Moves the cached payloads and the invoke idempotency records to keys of their own, see [Cached payloads move to their own keys](#cached-payloads-move-to-their-own-keys). | The number of records in the cache, which is held in Resp and not in PostgreSQL. |
+
+The preflight prints the row counts of `Archive`, `ArchiveKey`, `Case`, `CaseEvent` and `CaseFile`; the other tables named above are not counted, so rehearse on a copy.
+
+How to watch it: each migration writes to the application log and to the console, every line beginning with the name of the migration and `upgrade:`, for example `Seed Demonstration upgrade: seeding the Ask Jooby demonstrations.`. The Archive Key walk names itself `Archive Keys`, as in `Archive Keys upgrade: walked Archive to identity 41000000 of 82000000 (50.0%).`. A stage is announced as it starts, a long loop reports at least every ten seconds, and the migration ends with `finished`. An index build that is running writes the line that announces it and nothing more, and can be watched in `pg_stat_progress_create_index`. A migration that has ended is recorded in `VersionInfo`.
+
+How it resumes: start the node again with the same settings. The first migration begins again from its start. The seeds are written to be repeated, and record what they applied in `SeedProvenance`. The Archive Key walk continues from the last committed batch. The index builds skip an index that exists and rebuild one an interruption left invalid. The cache move continues from where it stopped. A start after all five have ended runs none of them again, skips the preflight and only analyses tables that have never been analysed.
+
+Exactly one node migrates. `EnableMigration` is True unless it is set, so set it to False on every node but one. The Jube Cluster compose file and the Helm chart set it True on the jobs service alone. A second node with it True waits for the first to finish and finds nothing left to do.
+
+The health checks of the platform that runs the container have to outlast the migration. The root compose file marks the container unhealthy after 10 minutes, and the startup probe of the Helm chart (`templates/deployment.yaml`) restarts the container after 15 minutes, so lengthen both for the upgrade, or the restart interrupts the migration and the first migration begins again.
+
+The [platform hold](../../Configuration/Administration/PlatformHold/index.md) does not delay the migration. The node that migrates migrates whether or not the platform is held and then waits for the hold to be released, and every other node waits for the schema and then for the hold. A version 1 database has no hold, so there is nothing to hold before the first start: the cache move engages the hold itself and releases it.
+
 ## What changes
 
 | Area | Version 1 | Version 2 | Action |
@@ -41,10 +67,10 @@ Version 2 also adds Ask Jooby conversations and runs monitoring, the redesigned 
 2. Run the [preflight](#the-preflight) against the database, then rehearse on a copy of it, and read the log of the node that migrates: where a migration cannot decide for you it writes a notice and leaves the data alone.
 3. Prepare the deployment files: [choose the cache](#choose-the-cache), rename the [cache settings](#the-cache-settings-begin-with-resp-not-redis), create the [secrets](#new-secrets-for-a-jube-cluster), and check the other entries under Needs action.
 4. Stop every node that writes to the database, including the invocation nodes, for the [Archive Key history](#archive-key-history).
-5. Hold the platform ([Platform Hold](../../Configuration/Administration/PlatformHold/index.md)) where the running version has the hold, and stop every application node of the older build: it cannot read [cached payloads once they have moved](#cached-payloads-move-to-their-own-keys). Start one node (in a cluster, the jobs node) with `EnableMigration=True`, allow it to migrate to the end and verify, then start the rest and release the hold. On a cluster run `Jube.Cluster/database.sh` again so that the new accounts and grants exist.
+5. Stop every application node of the older build: it cannot read [cached payloads once they have moved](#cached-payloads-move-to-their-own-keys). Where the running build has the [platform hold](../../Configuration/Administration/PlatformHold/index.md), hold the platform first; the migrating node migrates while it is held. Start one node (in a cluster, the jobs node) with `EnableMigration=True` and every other node with it False, allow it to migrate to the end and verify, then start the rest and release any hold you engaged. A node of version 2 started before the migration has ended waits for the schema, and then for the hold. On a cluster run `Jube.Cluster/database.sh` again so that the new accounts and grants exist.
 6. Work through [Checking the upgrade](#checking-the-upgrade).
 
-The server needs the `vector` (pgvector) and `pg_trgm` extensions, which the migration account must be allowed to create, and PostgreSQL 16 or later when there is Archive Key history to write.
+The server needs the `vector` (pgvector) and `pg_trgm` extensions, which the migration account must be allowed to create, and PostgreSQL 16 or later, which the preflight enforces whether or not there is Archive Key history to write.
 
 The entries below are in groups: those that need something doing, the work for the database, and the changes of behaviour that need only to be known. A list of the routes that moved ends the page, followed by how to check each entry.
 
@@ -90,7 +116,7 @@ What to do: rename each variable in the deployment files to the name in the tabl
 
 ### The retention purge deletes on its first cycle
 
-The infrastructure health metrics purge is on by default (`EnableInfrastructureHealthMetricsPurge`). In version 1 it removed infrastructure metrics, and it now also removes the records listed on the [Data Retention and Legal Hold](../../Concepts/Retention/index.md) page, each past its own period: operational logs and finished queue history after 30 days (`OperationalLogRetentionDays`), the sanction rescreen results and model drift observations with them, the history of closed cases that are not under legal hold, the security events (sign in, sign out and tenant switch), the process records, resolved notifications, the activation watcher, the rule counter history, superseded engine snapshots and the Ask Jooby messages after 2,190 days, six years, the Ask Jooby runs that are evidence of a case after 2,190 days and those that are not after 365 days, the rejected traffic log (`WafAttackRetentionDays`) after 365 days, and the undo data of case key journal jobs after 90 days. The periods match the defaults in the page and are checked against it by a test. The first cycle after the upgrade, within a minute of the start, deletes everything already older than its period, and the deletion cannot be undone.
+The infrastructure health metrics purge is on by default (`EnableInfrastructureHealthMetricsPurge`). In version 1 it removed infrastructure metrics, and it now also removes the records listed on the [Data Retention and Legal Hold](../../Concepts/Retention/index.md) page, each past its own period: operational logs, the record of each case search execution and finished queue history after 30 days (`OperationalLogRetentionDays`), the sanction rescreen results and model drift observations with them, the history of closed cases that are not under legal hold, the security events (sign in, sign out and tenant switch) and the upload scan events, the process records, resolved notifications, the activation watcher, the activation and gateway rule counter history, superseded engine snapshots and the Ask Jooby messages after 2,190 days, six years, the Ask Jooby runs that are evidence of a case after 2,190 days and those that are not after 365 days, the rejected traffic log (`WafAttackRetentionDays`) after 365 days, and the undo data of case key journal jobs after 90 days. The periods match the defaults in the page and are checked against it by a test. The first cycle after the upgrade, within a minute of the start, deletes everything already older than its period, and the deletion cannot be undone.
 
 Who is affected: every deployment whose database holds rows older than those periods, which in practice is every deployment that has run for longer than 30 days.
 
@@ -268,13 +294,13 @@ The tables `VisualisationRegistryDatasourceRole` and `VisualisationRegistryParam
 
 ### The preflight
 
-`Jube.CLI -upf -cs "<connection string>"` reads the database without writing to it and prints what the upgrade will meet: the row counts that set how long it runs, activation rules with a fractional response elevation or a notification, case workflow forms, displays and XPaths written for version 1, case workflows keyed on a field that is not an archive key, and visualisation datasources whose SQL names a table version 2 renames. A line marked Refused stops the upgrade: PostgreSQL below 16, a missing `pg_stat_statements`, `vector` or `pg_trgm` extension, or a permission identifier the upgrade inserts that a version 1 database already uses. It exits 0 when nothing refuses, 1 when something does and 2 when it cannot read the database. See [CLI](../../Concepts/CLI/Concepts/index.md).
+`Jube.CLI -upf -cs "<connection string>"` reads the database without writing to it and prints what the upgrade will meet: the row counts that set how long it runs, activation rules with a fractional response elevation or a notification, case workflow forms, displays and XPaths written for version 1, case workflows keyed on a field that is not an archive key, visualisation datasources whose SQL names a table version 2 renames, and rule scripts that do not compile with the rule wrapper of version 2, which the engine will not load until they are corrected. A line marked Refused stops the upgrade: PostgreSQL below 16, a missing `pg_stat_statements`, `vector` or `pg_trgm` extension, or a permission identifier the upgrade inserts that a version 1 database already uses. It exits 0 when nothing refuses, 1 when something does and 2 when it cannot read the database. See [CLI](../../Concepts/CLI/Concepts/index.md).
 
 The node that migrates runs the same checks before it migrates, and does not start when one refuses, so nothing has changed when it stops.
 
 ### Nodes that start together
 
-Only one node migrates at a time. The migrating node takes a PostgreSQL advisory lock for the length of the migration, so a second node started with `EnableMigration=True` waits for the first and then finds nothing left to do. A node that does not migrate waits at start until the database records the newest migration it was built with, logging that it waits, and then waits for the [platform hold](../../Configuration/Administration/PlatformHold/index.md) to be released, so it never serves against a schema that is half upgraded. The wait polls every `PlatformHoldPollMilliseconds`; 0 or less turns both waits off.
+Only one node is meant to migrate, and `EnableMigration` is True unless it is set, so set it to False on every other node. Only one node migrates at a time in any case. The migrating node takes a PostgreSQL advisory lock for the length of the migration, so a second node started with `EnableMigration=True` waits for the first and then finds nothing left to do. A node that does not migrate waits at start until the database records the newest migration it was built with, logging that it waits, and then waits for the [platform hold](../../Configuration/Administration/PlatformHold/index.md) to be released, so it never serves against a schema that is half upgraded. The node that migrates does not wait for the hold before it migrates: it migrates whether or not the platform is held, and then waits for the release before it starts anything else. The wait polls every `PlatformHoldPollMilliseconds`; 0 or less turns both waits off.
 
 ### What the upgrade leaves alone on a database in use
 
@@ -341,19 +367,19 @@ The upgrade carries a migration that walks the whole of the Archive table once, 
 What it does, in order:
 
 1. Creates the ArchiveKeyReindex table, which records for each field flagged Archive Key whether its history has been written, with the counts of the walk.
-2. Moves the keys of TTL Counters to their own stage of processing, 13, so that they can no longer be confused with an Abstraction Rule of the same name.
-3. Marks duplicate keys as deleted, keeping the oldest, and builds the unique index IX_ArchiveKey_Entry_Kind_Key.
-4. Builds, for each Archive Key lookup index that is not filtered on live rows, a filtered one beside it under the same name ending in `_Partial`. The unfiltered one is left in place.
+2. Builds, for each Archive Key lookup index that is not filtered on live rows, a filtered one beside it under the same name ending in `_Partial`. The unfiltered one is left in place.
+3. Moves the keys of TTL Counters to their own stage of processing, 13, so that they can no longer be confused with an Abstraction Rule of the same name.
+4. Marks duplicate keys as deleted, keeping the oldest, and builds the unique index IX_ArchiveKey_Entry_Kind_Key. Where the build meets a duplicate it marks them again and builds once more, and stops with a message saying so when it meets one a second time.
 5. Looks for indexes on the Archive table that read a field of the payload, and switches Archive Key on for the field each one covers, in every model that has a Request XPath of that name, or failing that an Inline Function of that name, without a new version and without an approval. A name that matches neither is left alone. Every index found is left in place.
-6. Writes the Archive Key of every field flagged Archive Key in an active model, for every transaction already archived, reading the archived JSON, 10,000 transactions at a time, each batch committed as it goes. A value that cannot be cast to the type of the field is counted and skipped, and a key that was already there is corrected if it differs from the archived value. Each field ends Indexed, with its counts and a check of a sample of its keys against the archived JSON.
+6. Writes the Archive Key of every field flagged Archive Key in an active model, for every transaction already archived up to the newest Archive identity at the start (the fields of a model that is not active are not walked), reading the archived JSON, 10,000 transactions at a time, each batch committed as it goes. A value that cannot be cast to the type of the field is counted and skipped, and a key that was already there is corrected if it differs from the archived value. Each field ends Indexed, with its counts and a check of a sample of its keys against the archived JSON.
 
 What to expect:
 
 * It cannot be skipped. Nothing else writes the history of a field that was flagged before the upgrade.
-* It writes its progress to the application log, with the Archive identity it has reached, at least every ten seconds.
-* It can be interrupted. Start the application again and it continues from the last committed batch: nothing is written twice, and every step is safe to repeat.
-* Its duration is driven by the number of rows in Archive, by the number of fields flagged Archive Key, and by the number of ArchiveKey rows to deduplicate and index. Archive is read once whatever the number of fields. Allow for hours rather than minutes on an installation of hundreds of millions of transactions, and give the migration role plenty of maintenance_work_mem for the index builds.
-* It needs PostgreSQL 16 or later when there is history to write, and disk for the filtered ArchiveKey indexes it builds beside the existing ones.
+* It writes its progress to the application log, with the Archive identity it has reached, at least every ten seconds while it walks. An index build writes the line that announces it and nothing more until it ends, and a build that took hours is one line, which `pg_stat_progress_create_index` shows the progress of.
+* It can be interrupted. Start the application again and it continues from the last committed batch: nothing is written twice, and every step is safe to repeat. An index build that was interrupted leaves an invalid index, which the next start rebuilds with `REINDEX INDEX CONCURRENTLY`. A build waits for every transaction that was open when it began, so a session left idle in a transaction holds it up.
+* Its duration is driven by the number of rows in Archive, by the number of fields flagged Archive Key, and by the number of ArchiveKey rows to deduplicate and index. Archive is read once whatever the number of fields, and an empty Archive or ArchiveKey is passed in moments. Allow for hours rather than minutes on an installation of hundreds of millions of transactions, and give the migration role plenty of maintenance_work_mem for the index builds.
+* It needs PostgreSQL 16 or later, and disk for the filtered ArchiveKey indexes it builds beside the existing ones.
 * Every other node must be stopped while it runs, because a node that is still archiving transactions can write a duplicate key that stops the unique index from being built. It fails with a message saying so, and resumes when started again.
 * It turns Archive Key on for the fields that had an index on Archive. A field that you would rather not keep as an Archive Key must be switched off, and approved, after the upgrade.
 * It removes no index. An index on Archive, or an unfiltered ArchiveKey index with a filtered one beside it, stays until a database administrator removes it directly in the database.
@@ -364,7 +390,9 @@ What to expect:
 
 ### Indexes
 
-No upgrade step drops an index. Archive Key upgrade builds filtered lookups beside any unfiltered ones, and every index it found on the `Archive` table stays. Once the [Archive Keys](../../Configuration/Administration/ArchiveKeys/index.md) view of a model shows a valid filtered index beside an unfiltered one, a database administrator may remove the unfiltered one, and any index on `Archive` that is no longer wanted, with `DROP INDEX CONCURRENTLY`. See [Archive Keys and Indexing](../../Navigation/ArchiveKey/index.md).
+The migration Build Indexes Concurrently builds 131 indexes after the Archive Key history is written, one after another with `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, so writers are not blocked: most are on a `CreatedDate`, an `ImportId` or a foreign key of a table the upgrade changes. It announces each as it starts, takes a build left invalid by an interruption and rebuilds it, and skips an index that is already there. The build of a table waits for every transaction open when it began, so stop the nodes of the older build, and allow for disk for the new indexes and the write-ahead log they produce. The index of held payments on `Archive` reads every row of `Archive`, and the foreign key index on `ArchiveKey` reads every row of `ArchiveKey`.
+
+No upgrade step drops an index on `Archive` or `ArchiveKey`. Archive Key upgrade builds filtered lookups beside any unfiltered ones, and every index it found on the `Archive` table stays. Once the [Archive Keys](../../Configuration/Administration/ArchiveKeys/index.md) view of a model shows a valid filtered index beside an unfiltered one, a database administrator may remove the unfiltered one, and any index on `Archive` that is no longer wanted, with `DROP INDEX CONCURRENTLY`. See [Archive Keys and Indexing](../../Navigation/ArchiveKey/index.md).
 
 ### Unique names and role grants
 
@@ -416,7 +444,9 @@ The case key journal finds the transactions of a case through the archive key in
 
 What to do: mark the case key Archive Key on the model where the journal is used often, so it is read from the index.
 
-### The United Kingdom sanctions list and duplicate archive keys
+### Sanctions sources and duplicate archive keys
+
+The upgrade adds the source US Restricted Parties, switched on, where no source of that name or address exists. Where the sanctions loader runs, it downloads the file from `https://github.com/Mattbusel/us-restricted-parties/releases/latest/download/all.csv`, which a third party compiles, and the names in it are screened like those of any other source. Set Enable HTTP Location to 0 on the source before the loader runs if the host cannot reach that address or the source is not wanted; see the [Sanctions Loader](../../Configuration/Sanctions/SanctionsLoader/index.md). The upgrade also rewrites the hash of every sanction entry that has a source as a SHA-256 of the source, the element value and the reference.
 
 The address of the United Kingdom list is moved to its new location only where it is still the address version 1 shipped, and its stock column mapping is corrected only where the address is the new one; an address or mapping a client changed is left alone. Where the archive held the same key twice for one transaction, the upgrade logically deletes the extra row, so the new unique index can be built; nothing is physically deleted.
 
@@ -426,7 +456,7 @@ Each approval that already exists records the number of approvers version 1 requ
 
 ### New permissions on an existing role
 
-Permissions new in version 2 are granted to every role named Administrator and to every role that holds every permission of version 1 (except 27 and 41, which a role made in version 1 need not hold). Other roles receive only what follows from a permission they already hold: 71 to every role holding 18, and 73 and 74 to every role holding 26.
+Permissions new in version 2 are granted to every role named Administrator and to every role that holds every permission of version 1 (except 27 and 41, which a role made in version 1 need not hold). Every role named Administrator also receives 18, Read Write Case Workflow. Other roles receive only what follows from a permission they already hold: 71 to every role holding 18, and 73 and 74 to every role holding 26. Permissions 42 and 43, the OpenTelemetry log counter and exclude permissions, are renamed as deleted with no effect, because those pages are for the landlord only.
 
 ### Jobs that write to open cases
 
@@ -547,6 +577,12 @@ A GET of one record by its identifier, or by its guid, answers 404 when there is
 
 What to do: nothing, unless a client treats an empty 200 or a 204 as "not found", in which case read 404 instead.
 
+### The Ask Jooby defaults call OpenRouter and are tighter
+
+A deployment that set none of these keeps the new value. The inference, embedding and reranker endpoints default to `https://openrouter.ai/api/v1` (the reranker to `https://openrouter.ai/api/v1/rerank`) where they were `https://inference.do-ai.run/v1`, so a key issued by the earlier provider is not accepted. The models are `qwen/qwen3.8-27b` (`AskJoobyModel`), `google/gemma-4-26b-a4b-it` (`AskJoobyValidationModel` and `AskJoobyAiAnalysisModel`), `baai/bge-m3` (`AskJoobyEmbeddingModel`) and `qwen/qwen3-reranker-0.6b` (`AskJoobyRerankerModel`). The limits of a turn are lower: `AskJoobyMaxSpawnDepth` 4 (was 6), `AskJoobyMaxSearchesPerTurn` 16 (was 64) and `AskJoobyMaxIterationsPerRequest` 40 (was 200).
+
+What to do: where Ask Jooby is used, set `AskJoobyApiEndpoint`, `AskJoobyEmbeddingApiEndpoint`, `AskJoobyRerankerApiEndpoint`, the models and `AskJoobyApiKey` explicitly to what the deployment uses, and raise the limits where a turn needs them. See [Environment Variables](../../Concepts/EnvironmentVariables/index.md).
+
 ### Fewer failed sign-ins are allowed from one address
 
 `LoginIpRateLimitAttempts`, the failed sign-ins allowed from one address within the window before that address is refused, is 100 by default where it was 1000, and the attempt that reaches the limit is now refused. Successful sign-ins are not counted.
@@ -662,7 +698,7 @@ The `UseMockDataExhaustive` Environment Variable is gone. A deployment that set 
 
 ### The documentation corpus of Ask Jooby
 
-The corpus is loaded into `AskJoobyRagChunk` by a background task and not by a migration. The first start compares it with the rows already there by hash, keeps unchanged rows and their embeddings, inserts what is new and logically deletes what has gone. See [Operating the corpus](../../AskJooby/RagCorpus/Operating/index.md).
+The corpus is loaded into `AskJoobyRagChunk` by a background task and not by a migration. The upgrade deletes every row the table held, because the embedding column changes to half precision vectors of 1024 dimensions, so the first start loads the whole corpus and Ask Jooby has no documentation to search until that has finished. After that each start compares the corpus with the rows already there by hash, keeps unchanged rows and their embeddings, inserts what is new and logically deletes what has gone. See [Operating the corpus](../../AskJooby/RagCorpus/Operating/index.md).
 
 ### Ask Jooby prompt errata
 

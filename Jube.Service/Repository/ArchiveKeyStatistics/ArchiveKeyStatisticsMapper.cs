@@ -21,11 +21,11 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
 {
     internal static class ArchiveKeyStatisticsMapper
     {
-        internal static ArchiveKeyTableStatisticsDto ToDto(GetArchiveKeyTableStatisticsQueryDto model)
+        internal static ArchiveKeyStatisticsTableStatisticsDto ToDto(GetArchiveKeyTableStatisticsQueryDto model)
         {
             var tuples = model.LiveTuples + model.DeadTuples;
 
-            return new ArchiveKeyTableStatisticsDto
+            return new ArchiveKeyStatisticsTableStatisticsDto
             {
                 TableName = model.TableName,
                 EstimatedRows = model.EstimatedRows,
@@ -37,9 +37,9 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
             };
         }
 
-        internal static ArchiveKeyIndexStatisticsDto ToDto(GetArchiveKeyIndexStatisticsQueryDto model)
+        internal static ArchiveKeyStatisticsIndexStatisticsDto ToDto(GetArchiveKeyIndexStatisticsQueryDto model)
         {
-            return new ArchiveKeyIndexStatisticsDto
+            return new ArchiveKeyStatisticsIndexStatisticsDto
             {
                 IndexName = model.IndexName,
                 IndexSizeBytes = model.IndexSizeBytes,
@@ -51,9 +51,9 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
             };
         }
 
-        internal static ArchiveKeyKeyEstimateDto ToDto(GetArchiveKeyKeyEstimateQueryDto model)
+        internal static ArchiveKeyStatisticsKeyEstimateDto ToDto(GetArchiveKeyKeyEstimateQueryDto model)
         {
-            return new ArchiveKeyKeyEstimateDto
+            return new ArchiveKeyStatisticsKeyEstimateDto
             {
                 Key = model.Key,
                 Frequency = model.Frequency,
@@ -61,9 +61,9 @@ namespace Jube.Service.Repository.ArchiveKeyStatistics
             };
         }
 
-        internal static ArchiveKeyFieldCountersDto ToDto(GetArchiveKeyReindexListQueryDto model)
+        internal static ArchiveKeyStatisticsFieldCountersDto ToDto(GetArchiveKeyReindexListQueryDto model)
         {
-            return new ArchiveKeyFieldCountersDto
+            return new ArchiveKeyStatisticsFieldCountersDto
             {
                 Guid = model.Row.Guid,
                 TenantName = model.TenantName,

@@ -3325,6 +3325,97 @@
    "limits": "landlord only; asks lost to provider errors are reported apart and are not counted as failures",
    "gap": null,
    "via": "catalogue"
+  },
+  {
+   "id": "processes.map",
+   "area": "processes",
+   "task": "Show what starts each process on a model or case workflow and which cases have a process running",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "ProcessMapGet",
+    "ProcessMapGetByCaseWorkflowGuid",
+    "ProcessMapListCaseStates"
+   ],
+   "toolDetail": [
+    {
+     "name": "ProcessMapGet",
+     "kind": "Read",
+     "agent": "process-map",
+     "access": "82"
+    },
+    {
+     "name": "ProcessMapGetByCaseWorkflowGuid",
+     "kind": "Read",
+     "agent": "process-map",
+     "access": "82"
+    },
+    {
+     "name": "ProcessMapListCaseStates",
+     "kind": "Read",
+     "agent": "process-map",
+     "access": "82"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "observability.load-balancer-health",
+   "area": "observability",
+   "task": "Say which application servers the load balancer sees as up and whether each can be reached",
+   "status": "partly",
+   "needs": "read",
+   "tools": [
+    "HAProxyServerStatusList",
+    "HAProxyReachabilityProbeList"
+   ],
+   "toolDetail": [
+    {
+     "name": "HAProxyServerStatusList",
+     "kind": "Read",
+     "agent": "containers-load-balancer-and-overlay-network",
+     "access": "landlord"
+    },
+    {
+     "name": "HAProxyReachabilityProbeList",
+     "kind": "Read",
+     "agent": "containers-load-balancer-and-overlay-network",
+     "access": "landlord"
+    }
+   ],
+   "limits": "landlord only",
+   "gap": null,
+   "via": "catalogue"
+  },
+  {
+   "id": "models.engine-state-and-dependencies",
+   "area": "models",
+   "task": "Say what the engine is running for a model and read its dependency graph",
+   "status": "can",
+   "needs": "read",
+   "tools": [
+    "EntityAnalysisModelIntegrityEngineState",
+    "EntityAnalysisModelIntegrityGraph"
+   ],
+   "toolDetail": [
+    {
+     "name": "EntityAnalysisModelIntegrityEngineState",
+     "kind": "Read",
+     "agent": "model-integrity-and-sampling",
+     "access": "60"
+    },
+    {
+     "name": "EntityAnalysisModelIntegrityGraph",
+     "kind": "Read",
+     "agent": "model-integrity-and-sampling",
+     "access": "60"
+    }
+   ],
+   "limits": "",
+   "gap": null,
+   "via": "catalogue"
   }
  ],
  "gaps": [

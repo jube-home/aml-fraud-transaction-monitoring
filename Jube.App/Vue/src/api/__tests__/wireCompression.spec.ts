@@ -33,7 +33,7 @@ function bytesOf(hex: string): ArrayBuffer {
 const schema = {
   hash: 'z',
   types: {
-    'Jube.Dto.Query.WireSchema.WireRouteDto': {
+    'Jube.Dto.Query.WireSchema.WireSchemaRouteDto': {
       fields: [
         { index: 0, name: 'method', type: 'string' },
         { index: 1, name: 'template', type: 'string' },
@@ -44,7 +44,7 @@ const schema = {
   routes: [],
 }
 
-const shape = 'Jube.Dto.Query.WireSchema.WireRouteDto[]'
+const shape = 'Jube.Dto.Query.WireSchema.WireSchemaRouteDto[]'
 
 describe('wire LZ4 compression', () => {
   beforeEach(() => {

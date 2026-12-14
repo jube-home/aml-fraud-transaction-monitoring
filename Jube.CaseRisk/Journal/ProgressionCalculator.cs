@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -21,12 +20,13 @@ namespace Jube.CaseRisk.Journal
         public const int MaximumPoints = 200;
         private const int PreviousPoints = 7;
 
-        public static ProgressionReport Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures,
+        public static CaseKeyJournalProgressionReport Compute(IReadOnlyList<CaseKeyJournalEvent> events,
+            IReadOnlyList<string> measures,
             int maximumPoints = MaximumPoints)
         {
             if (events.Count == 0)
             {
-                return new ProgressionReport("day", []);
+                return new CaseKeyJournalProgressionReport("day", []);
             }
 
             var span = events.Max(e => e.At) - events.Min(e => e.At);
@@ -37,14 +37,14 @@ namespace Jube.CaseRisk.Journal
                 bucket = "week";
             }
 
-            var series = new List<ProgressionSeries>();
+            var series = new List<CaseKeyJournalProgressionSeries>();
 
             foreach (var field in measures)
             {
                 var points = events.Where(e => e.Measures.ContainsKey(field))
                     .GroupBy(e => Start(e.At, bucket))
                     .OrderBy(group => group.Key)
-                    .Select(group => new ProgressionPoint(group.Key,
+                    .Select(group => new CaseKeyJournalProgressionPoint(group.Key,
                         RobustStatistics.Quantile(RobustStatistics.Sorted(group.Select(e => e.Measures[field])), 0.5),
                         group.Count()))
                     .ToList();
@@ -64,10 +64,10 @@ namespace Jube.CaseRisk.Journal
 
                 double? change = previous is { } baseline && baseline != 0 ? latest / baseline - 1 : null;
 
-                series.Add(new ProgressionSeries(field, points, latest, previous, change));
+                series.Add(new CaseKeyJournalProgressionSeries(field, points, latest, previous, change));
             }
 
-            return new ProgressionReport(bucket, series);
+            return new CaseKeyJournalProgressionReport(bucket, series);
         }
 
         public static DateTime Start(DateTime at, string bucket)
@@ -82,7 +82,7 @@ namespace Jube.CaseRisk.Journal
             };
         }
 
-        private static int Distinct(IReadOnlyList<JournalEvent> events, string bucket)
+        private static int Distinct(IReadOnlyList<CaseKeyJournalEvent> events, string bucket)
         {
             return events.Select(e => Start(e.At, bucket)).Distinct().Count();
         }

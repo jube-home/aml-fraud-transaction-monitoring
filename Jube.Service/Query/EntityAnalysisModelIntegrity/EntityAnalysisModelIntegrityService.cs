@@ -121,14 +121,15 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
 
         [Description("Lists the caller's tenant's models that can be checked, by name.")]
         [ServiceOperation("EntityAnalysisModelIntegrityModels", OperationKind.Read, Idempotent = true)]
-        public Task<List<IntegrityModelDto>> ModelsAsync(CancellationToken token = default)
+        public Task<List<EntityAnalysisModelIntegrityModelDto>> ModelsAsync(CancellationToken token = default)
         {
             return RunAsync("Models", async () =>
                 (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId).GetAsync(token)
                     .ConfigureAwait(false))
                 .Where(m => m.TenantRegistryId == tenantRegistryId)
                 .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(m => new IntegrityModelDto { Id = m.Id, Name = m.Name, Active = m.Active == 1 })
+                .Select(m => new EntityAnalysisModelIntegrityModelDto
+                    { Id = m.Id, Name = m.Name, Active = m.Active == 1 })
                 .ToList(), token);
         }
 
@@ -141,7 +142,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                      "deactivated). The engine's state comes from the engine in this process when there is one, " +
                      "otherwise from what engines recorded at their last synchronisation. Nothing is changed.")]
         [ServiceOperation("EntityAnalysisModelIntegrityCheck", OperationKind.Read, Idempotent = true)]
-        public Task<ModelIntegrityReportDto> CheckAsync(
+        public Task<EntityAnalysisModelIntegrityReportDto> CheckAsync(
             [Description("The model to check.")] int entityAnalysisModelId,
             CancellationToken token = default)
         {
@@ -154,7 +155,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
 
                 var (checks, observation, now) = await ChecksAsync(model, graph, token).ConfigureAwait(false);
 
-                return new ModelIntegrityReportDto
+                return new EntityAnalysisModelIntegrityReportDto
                 {
                     EntityAnalysisModelId = model.Id,
                     ModelName = model.Name,
@@ -165,7 +166,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                     Infos = checks.Count(c => c.Severity == IntegritySeverity.Info),
                     Checks =
                     [
-                        .. checks.Select(c => new IntegrityCheckDto
+                        .. checks.Select(c => new EntityAnalysisModelIntegrityCheckDto
                         {
                             Code = c.Code.ToString(), Title = Title(c.Code),
                             Severity = c.Severity.ToString(), Category = c.Category,
@@ -183,7 +184,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                      "process when there is one, otherwise from what engines recorded at their last " +
                      "synchronisation.")]
         [ServiceOperation("EntityAnalysisModelIntegrityEngineState", OperationKind.Read, Idempotent = true)]
-        public Task<EngineStateDto> EngineStateAsync(
+        public Task<EntityAnalysisModelIntegrityEngineStateDto> EngineStateAsync(
             [Description("The model.")] int entityAnalysisModelId,
             CancellationToken token = default)
         {
@@ -199,12 +200,12 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                 var guids = await new GetModelEntityGuidsQuery(dbContext, tenantRegistryId)
                     .ExecuteAsync(model.Id, token).ConfigureAwait(false);
 
-                return new EngineStateDto
+                return new EntityAnalysisModelIntegrityEngineStateDto
                 {
                     Source = observation.Source.ToString(),
                     Nodes =
                     [
-                        .. observation.Nodes.Select(n => new EngineNodeDto
+                        .. observation.Nodes.Select(n => new EntityAnalysisModelIntegrityEngineNodeDto
                         {
                             Instance = n.Instance, HeartbeatDate = n.HeartbeatDate,
                             SynchronisedDate = n.SynchronisedDate
@@ -212,7 +213,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                     ],
                     Instances =
                     [
-                        .. observation.States.Select(s => new EngineInstanceStateDto
+                        .. observation.States.Select(s => new EntityAnalysisModelIntegrityEngineInstanceStateDto
                         {
                             Instance = s.Instance,
                             Started = s.Started,
@@ -220,13 +221,13 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                             Loaded =
                             [
                                 .. s.Loaded.GroupBy(l => l.Kind).OrderBy(g => g.Key, StringComparer.Ordinal)
-                                    .Select(g => new EngineLoadedCountDto
+                                    .Select(g => new EntityAnalysisModelIntegrityEngineLoadedCountDto
                                     {
                                         Kind = g.Key, Count = g.Count(),
                                         Entities =
                                         [
                                             .. g.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
-                                                .Select(l => new EngineLoadedEntityDto
+                                                .Select(l => new EntityAnalysisModelIntegrityEngineLoadedEntityDto
                                                 {
                                                     Id = l.Id, Name = l.Name,
                                                     Guid = guids.TryGetValue((l.Kind, l.Id), out var guid)
@@ -248,7 +249,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                      "an entity kind and id to centre the graph on that entity and its neighbours within radius " +
                      "steps.")]
         [ServiceOperation("EntityAnalysisModelIntegrityGraph", OperationKind.Read, Idempotent = true)]
-        public Task<ModelGraphDto> GraphAsync(
+        public Task<EntityAnalysisModelIntegrityGraphDto> GraphAsync(
             [Description("The model.")] int entityAnalysisModelId,
             [Description("The kind of entity to centre on, e.g. TtlCounter; leave out for the whole model.")]
             string? focusKind = null,
@@ -293,11 +294,11 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                             Warnings: g.Count(c => c.Severity == IntegritySeverity.Warning)),
                         StringComparer.Ordinal);
 
-                return new ModelGraphDto
+                return new EntityAnalysisModelIntegrityGraphDto
                 {
                     Nodes =
                     [
-                        .. built.Nodes.Select(n => new ModelGraphNodeDto
+                        .. built.Nodes.Select(n => new EntityAnalysisModelIntegrityGraphNodeDto
                         {
                             Id = n.Id, Label = n.Label, Kind = n.Kind, Active = n.Active, Detail = n.Detail,
                             Errors = findings.GetValueOrDefault(n.Id).Errors,
@@ -306,7 +307,7 @@ namespace Jube.Service.Query.EntityAnalysisModelIntegrity
                     ],
                     Edges =
                     [
-                        .. built.Edges.Select(e => new ModelGraphEdgeDto
+                        .. built.Edges.Select(e => new EntityAnalysisModelIntegrityGraphEdgeDto
                             { From = e.From, To = e.To, Label = e.Label, Dashed = e.Dashed })
                     ],
                     Truncated = built.Truncated,

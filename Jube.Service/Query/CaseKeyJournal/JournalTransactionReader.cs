@@ -53,7 +53,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return names;
         }
 
-        private static void AddActivations(JObject? facet, bool shadow, List<JournalTransactionActivationDto> into)
+        private static void AddActivations(JObject? facet, bool shadow,
+            List<CaseKeyJournalTransactionActivationDto> into)
         {
             if (facet == null)
             {
@@ -64,7 +65,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             {
                 if (property.Value is JObject flags && flags.Value<bool?>("visible") == true)
                 {
-                    into.Add(new JournalTransactionActivationDto
+                    into.Add(new CaseKeyJournalTransactionActivationDto
                     {
                         Name = property.Name, Forced = flags.Value<bool?>("forced") == true, Shadow = shadow
                     });
@@ -72,9 +73,9 @@ namespace Jube.Service.Query.CaseKeyJournal
             }
         }
 
-        public static List<JournalTransactionActivationDto> Activations(JObject json)
+        public static List<CaseKeyJournalTransactionActivationDto> Activations(JObject json)
         {
-            var activations = new List<JournalTransactionActivationDto>();
+            var activations = new List<CaseKeyJournalTransactionActivationDto>();
 
             AddActivations(json["activation"] as JObject, false, activations);
             AddActivations(json["shadowActivation"] as JObject, true, activations);
@@ -82,15 +83,15 @@ namespace Jube.Service.Query.CaseKeyJournal
             return activations;
         }
 
-        public static List<JournalTransactionValueDto> Values(JObject json)
+        public static List<CaseKeyJournalTransactionValueDto> Values(JObject json)
         {
-            var values = new List<JournalTransactionValueDto>();
+            var values = new List<CaseKeyJournalTransactionValueDto>();
 
             foreach (var (facet, group) in valueFacets)
             {
                 foreach (var (key, token) in JournalLensReader.FacetScalars(json, facet))
                 {
-                    values.Add(new JournalTransactionValueDto
+                    values.Add(new CaseKeyJournalTransactionValueDto
                     {
                         Group = group, Name = key, Value = JournalLensReader.Typed(token)
                     });
@@ -100,10 +101,10 @@ namespace Jube.Service.Query.CaseKeyJournal
             return values;
         }
 
-        public static List<JournalTransactionKeyDto> Keys(JObject json,
+        public static List<CaseKeyJournalTransactionKeyDto> Keys(JObject json,
             IEnumerable<GetCaseWorkflowXPathByCaseWorkflowIdQueryDto> xPaths)
         {
-            var keys = new List<JournalTransactionKeyDto>();
+            var keys = new List<CaseKeyJournalTransactionKeyDto>();
 
             foreach (var xPath in xPaths.Where(x => x.Drill || x.RoleId == 4))
             {
@@ -124,7 +125,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                     value = null;
                 }
 
-                keys.Add(new JournalTransactionKeyDto
+                keys.Add(new CaseKeyJournalTransactionKeyDto
                 {
                     Name = xPath.Name, Value = value, Drill = xPath.Drill, PayloadKey = xPath.Key,
                     DataTypeId = xPath.DataTypeId
@@ -134,9 +135,9 @@ namespace Jube.Service.Query.CaseKeyJournal
             return keys;
         }
 
-        public static List<JournalAdaptationDto> Adaptations(JObject json, ISet<string> visibleNames)
+        public static List<CaseKeyJournalAdaptationDto> Adaptations(JObject json, ISet<string> visibleNames)
         {
-            var adaptations = new List<JournalAdaptationDto>();
+            var adaptations = new List<CaseKeyJournalAdaptationDto>();
 
             Gather(adaptations, JournalAdaptationSource.Exhaustive, json["exhaustiveAdaptation"],
                 json["exhaustiveAdaptationDetail"],
@@ -148,7 +149,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return adaptations;
         }
 
-        private static void Gather(List<JournalAdaptationDto> into, JournalAdaptationSource source, JToken? values,
+        private static void Gather(List<CaseKeyJournalAdaptationDto> into, JournalAdaptationSource source,
+            JToken? values,
             JToken? details,
             ISet<string> visibleNames)
         {
@@ -176,11 +178,11 @@ namespace Jube.Service.Query.CaseKeyJournal
             }));
         }
 
-        public static JournalAdaptationDto Build(JournalAdaptationSource source, string name, double? value,
+        public static CaseKeyJournalAdaptationDto Build(JournalAdaptationSource source, string name, double? value,
             JObject? detail,
             ISet<string> visibleNames)
         {
-            var adaptation = new JournalAdaptationDto { SourceId = (int)source, Name = name, Value = value };
+            var adaptation = new CaseKeyJournalAdaptationDto { SourceId = (int)source, Name = name, Value = value };
 
             if (detail is null)
             {
@@ -199,11 +201,11 @@ namespace Jube.Service.Query.CaseKeyJournal
             return adaptation;
         }
 
-        private static JournalAdaptationModelDto? Model(JObject? model)
+        private static CaseKeyJournalAdaptationModelDto? Model(JObject? model)
         {
             return model is null
                 ? null
-                : new JournalAdaptationModelDto
+                : new CaseKeyJournalAdaptationModelDto
                 {
                     Name = Text(model, "name"),
                     Family = Text(model, "family"),
@@ -214,11 +216,11 @@ namespace Jube.Service.Query.CaseKeyJournal
                 };
         }
 
-        private static JournalAdaptationResultDto? Result(JObject? result)
+        private static CaseKeyJournalAdaptationResultDto? Result(JObject? result)
         {
             return result is null
                 ? null
-                : new JournalAdaptationResultDto
+                : new CaseKeyJournalAdaptationResultDto
                 {
                     Threshold = Number(result, "threshold"),
                     Activated = Flag(result, "activated"),
@@ -226,14 +228,14 @@ namespace Jube.Service.Query.CaseKeyJournal
                 };
         }
 
-        private static JournalCalibrationDto? Calibration(JObject? calibration)
+        private static CaseKeyJournalCalibrationDto? Calibration(JObject? calibration)
         {
             if (calibration is null)
             {
                 return null;
             }
 
-            var dto = new JournalCalibrationDto
+            var dto = new CaseKeyJournalCalibrationDto
             {
                 Space = Text(calibration, "space"),
                 Calibrated = Flag(calibration, "calibrated"),
@@ -249,7 +251,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             {
                 dto.Bands =
                 [
-                    .. bands.OfType<JObject>().Select(band => new JournalCalibrationBandDto
+                    .. bands.OfType<JObject>().Select(band => new CaseKeyJournalCalibrationBandDto
                     {
                         Lower = Number(band, "lower"),
                         Upper = Number(band, "upper"),
@@ -263,14 +265,14 @@ namespace Jube.Service.Query.CaseKeyJournal
             return dto;
         }
 
-        private static JournalContributionDto? Contribution(JObject? contribution, ISet<string> visibleNames)
+        private static CaseKeyJournalContributionDto? Contribution(JObject? contribution, ISet<string> visibleNames)
         {
             if (contribution is null)
             {
                 return null;
             }
 
-            var dto = new JournalContributionDto
+            var dto = new CaseKeyJournalContributionDto
             {
                 Space = Text(contribution, "space"),
                 Method = Text(contribution, "method"),
@@ -290,7 +292,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 if (IsHidden(source, name, visibleNames))
                 {
-                    dto.Items.Add(new JournalContributionItemDto { Hidden = true, Source = source });
+                    dto.Items.Add(new CaseKeyJournalContributionItemDto { Hidden = true, Source = source });
                     dto.HiddenItems++;
 
                     continue;
@@ -299,7 +301,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 var weight = Number(item, "weight");
                 var direction = Number(item, "direction");
 
-                dto.Items.Add(new JournalContributionItemDto
+                dto.Items.Add(new CaseKeyJournalContributionItemDto
                 {
                     Name = name,
                     Weight = weight,
@@ -324,9 +326,9 @@ namespace Jube.Service.Query.CaseKeyJournal
             return direction is { } sign && sign != 0 ? Math.Abs(weight.Value) * Math.Sign(sign) : weight;
         }
 
-        private static List<JournalJourneyNodeDto> Journey(JObject? journey, ISet<string> visibleNames)
+        private static List<CaseKeyJournalJourneyNodeDto> Journey(JObject? journey, ISet<string> visibleNames)
         {
-            var nodes = new List<JournalJourneyNodeDto>();
+            var nodes = new List<CaseKeyJournalJourneyNodeDto>();
 
             if (journey is null || Property(journey, "path") is not JArray path)
             {
@@ -340,12 +342,12 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 if (IsHidden(source, feature, visibleNames))
                 {
-                    nodes.Add(new JournalJourneyNodeDto { Hidden = true, Source = source });
+                    nodes.Add(new CaseKeyJournalJourneyNodeDto { Hidden = true, Source = source });
 
                     continue;
                 }
 
-                nodes.Add(new JournalJourneyNodeDto
+                nodes.Add(new CaseKeyJournalJourneyNodeDto
                 {
                     Feature = feature,
                     Operator = Text(node, "operator"),

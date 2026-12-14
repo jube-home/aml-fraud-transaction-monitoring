@@ -30,15 +30,19 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("The archive id of the transaction.")]
         [Key(0)]
         public long Id { get; set; }
+
         [Description("Guid the engine gave the transaction when it was processed.")]
         [Key(1)]
         public Guid EntityAnalysisModelInstanceEntryGuid { get; set; }
+
         [Description("The transaction's reference date (UTC).")]
         [Key(2)]
         public DateTimeOffset? ReferenceDate { get; set; }
+
         [Description("When the transaction was stored (UTC).")]
         [Key(3)]
         public DateTimeOffset? CreatedDate { get; set; }
+
         [Description("The response elevation the transaction was given.")]
         [Key(4)]
         public double ResponseElevation { get; set; }
@@ -57,23 +61,29 @@ namespace Jube.Dto.Query.CaseKeyJournal
         [Description("The value of the model's entry key on the transaction.")]
         [Key(7)]
         public string? EntryKeyValue { get; set; }
+
         [Description("Name of the Model that processed the transaction.")]
         [Key(8)]
         public string? ModelName { get; set; }
+
         [Description("The tag names the transaction carries.")]
         [Key(9)]
         public List<string> Tags { get; set; } = [];
+
         [Description("The activation rules the transaction matched, as far as the caller's roles may see them.")]
         [Key(10)]
-        public List<JournalTransactionActivationDto> Activations { get; set; } = [];
+        public List<CaseKeyJournalTransactionActivationDto> Activations { get; set; } = [];
+
         [Description("The values the caller's roles may see, each with the group it belongs to.")]
         [Key(11)]
-        public List<JournalTransactionValueDto> Values { get; set; } = [];
+        public List<CaseKeyJournalTransactionValueDto> Values { get; set; } = [];
+
         [Description("The identifiers on the transaction, with whether the journal can be pivoted to each.")]
         [Key(12)]
-        public List<JournalTransactionKeyDto> Keys { get; set; } = [];
+        public List<CaseKeyJournalTransactionKeyDto> Keys { get; set; } = [];
+
         [Description("What each model produced for the transaction.")]
         [Key(13)]
-        public List<JournalAdaptationDto> Adaptations { get; set; } = [];
+        public List<CaseKeyJournalAdaptationDto> Adaptations { get; set; } = [];
     }
 }

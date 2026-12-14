@@ -53,7 +53,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessHookList");
 
             group.MapGet("Events", ListEventsAsync)
-                .Produces<List<ProcessEventDto>>()
+                .Produces<List<ProcessHookEventDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.NotFound)
                 .WithName("ProcessHookListEvents");
@@ -130,7 +130,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment environment, IServiceChangeBus bus,
             IStringLocalizerFactory stringLocalizerFactory, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByScopeId/{scopeId}", context, log, environment, stringLocalizerFactory, bus,
+            return ExecuteAsync("GET", $"{Base}/ByScopeId/{scopeId}", context, log, environment, stringLocalizerFactory,
+                bus,
                 async service => TypedResults.Ok(await service.ListByCaseWorkflowIdAsync(scopeId, token)), token);
         }
 

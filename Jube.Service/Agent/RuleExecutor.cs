@@ -31,7 +31,7 @@ namespace Jube.Service.Agent
 
         internal static async Task<RuleExecutionResultDto> ExecuteAsync(DbContext dbContext, int tenantRegistryId,
             int entityAnalysisModelId, int ruleParseType, string? ruleText, string propertyName,
-            bool? showOnlyCacheForPayload, bool reprocessing, InvocationContextDto? context,
+            bool? showOnlyCacheForPayload, bool reprocessing, EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token)
         {
             ArgumentNullException.ThrowIfNull(context);

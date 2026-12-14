@@ -15,10 +15,10 @@ using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.Service.Query.CaseKeyJournal.Models
 {
-    internal sealed class JournalActivationModelState(JournalActivationRow row, JournalAdaptationDto adaptation)
+    internal sealed class JournalActivationModelState(JournalActivationRow row, CaseKeyJournalAdaptationDto adaptation)
     {
         public JournalActivationRow Row { get; } = row;
-        public JournalAdaptationDto Adaptation { get; } = adaptation;
+        public CaseKeyJournalAdaptationDto Adaptation { get; } = adaptation;
         public int Fired { get; set; }
     }
 }

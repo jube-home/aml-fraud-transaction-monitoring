@@ -68,7 +68,7 @@ namespace Jube.App.Wire
 
         private readonly Lock gate = new();
         private readonly ConcurrentDictionary<Type, string> shapes = new();
-        private readonly ConcurrentDictionary<string, WireTypeDto> types = new();
+        private readonly ConcurrentDictionary<string, WireSchemaTypeDto> types = new();
         private readonly ConcurrentDictionary<string, bool> rowCarriers = new();
         private readonly ConcurrentDictionary<string, Dictionary<string, object>> defaults = new();
 
@@ -98,9 +98,9 @@ namespace Jube.App.Wire
             return dtoTypeNames.Contains(name);
         }
 
-        public static string TypesHashOf(IEnumerable<KeyValuePair<string, WireTypeDto>> generatedTypes)
+        public static string TypesHashOf(IEnumerable<KeyValuePair<string, WireSchemaTypeDto>> generatedTypes)
         {
-            var ordered = new SortedDictionary<string, WireTypeDto>(
+            var ordered = new SortedDictionary<string, WireSchemaTypeDto>(
                 generatedTypes.ToDictionary(type => type.Key, type => type.Value), StringComparer.Ordinal);
 
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(ordered))))
@@ -147,7 +147,7 @@ namespace Jube.App.Wire
                     return schema;
                 }
 
-                var routes = new List<WireRouteDto>();
+                var routes = new List<WireSchemaRouteDto>();
 
                 List<string> roots =
                 [
@@ -182,7 +182,7 @@ namespace Jube.App.Wire
                         continue;
                     }
 
-                    routes.AddRange(methods.HttpMethods.Select(method => new WireRouteDto
+                    routes.AddRange(methods.HttpMethods.Select(method => new WireSchemaRouteDto
                     {
                         Method = method.ToUpperInvariant(),
                         Template = endpoint.RoutePattern.RawText.Trim('/'),
@@ -190,7 +190,7 @@ namespace Jube.App.Wire
                     }));
                 }
 
-                var ordered = new SortedDictionary<string, WireTypeDto>(types, StringComparer.Ordinal);
+                var ordered = new SortedDictionary<string, WireSchemaTypeDto>(types, StringComparer.Ordinal);
                 var orderedRoutes = routes
                     .DistinctBy(route => (route.Method, route.Template))
                     .OrderBy(route => route.Template, StringComparer.Ordinal)
@@ -203,7 +203,7 @@ namespace Jube.App.Wire
                     GeneratedDecoders = GeneratedDecoders,
                     Encryption = options?.Encryption ?? false,
                     EncryptionPublicKey = options?.EncryptionPublicKey ?? string.Empty,
-                    Types = new Dictionary<string, WireTypeDto>(ordered),
+                    Types = new Dictionary<string, WireSchemaTypeDto>(ordered),
                     Routes = orderedRoutes
                 };
 
@@ -380,7 +380,7 @@ namespace Jube.App.Wire
                 return name;
             }
 
-            var fields = new List<WireFieldDto>();
+            var fields = new List<WireSchemaFieldDto>();
 
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
@@ -400,7 +400,7 @@ namespace Jube.App.Wire
                     return null;
                 }
 
-                fields.Add(new WireFieldDto
+                fields.Add(new WireSchemaFieldDto
                 {
                     Index = key.IntKey.Value,
                     Name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name
@@ -409,7 +409,7 @@ namespace Jube.App.Wire
                 });
             }
 
-            types[name] = new WireTypeDto { Fields = [.. fields.OrderBy(field => field.Index)] };
+            types[name] = new WireSchemaTypeDto { Fields = [.. fields.OrderBy(field => field.Index)] };
 
             var carried = WireDefaults.Of(type, fields);
 

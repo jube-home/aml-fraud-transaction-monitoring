@@ -46,7 +46,7 @@ namespace Jube.Test.CaseSupervision
         private static Task<CaseSupervisionService> BuildAsync(DbContext dbContext, string? user) =>
             CaseSupervisionService.CreateAsync(dbContext, user, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-        private static CaseTakeOverDto Request(CaseNoteSeed seed, string? reason = "Analyst is on leave") =>
+        private static CaseSupervisionTakeOverDto Request(CaseNoteSeed seed, string? reason = "Analyst is on leave") =>
             new() { CaseId = seed.CaseId, Reason = reason };
 
         private static async Task CleanAsync(DbContext db, CaseNoteSeed seed, params string[] users)
@@ -57,7 +57,8 @@ namespace Jube.Test.CaseSupervision
         }
 
         [Fact]
-        public async Task TakingOverAHeldCaseAssignsItToTheCallerInOneStepAndRecordsTheJournalAndNotifiesTheHolderAsync()
+        public async Task
+            TakingOverAHeldCaseAssignsItToTheCallerInOneStepAndRecordsTheJournalAndNotifiesTheHolderAsync()
         {
             await using var seed = await CaseNoteSeed.CreateAsync(fx, fx.Seed.UserWithPermission);
             var holder = await seed.CreateUserAsync(fx.Seed.UserWithPermission, 1);
@@ -68,7 +69,8 @@ namespace Jube.Test.CaseSupervision
 
             try
             {
-                var result = await (await BuildAsync(app, taker)).TakeOverAsync(Request(seed, "  Analyst is on leave  "));
+                var result =
+                    await (await BuildAsync(app, taker)).TakeOverAsync(Request(seed, "  Analyst is on leave  "));
 
                 result.PreviousHolder.Should().Be(holder);
                 var after = await db.Case.FirstAsync(w => w.Id == seed.CaseId);
@@ -187,11 +189,11 @@ namespace Jube.Test.CaseSupervision
                     service.TakeOverAsync(Request(seed, new string('x', 501))));
                 tooLong.Result.Errors.Should().Contain(e => e.ErrorCode == "ReasonMaximumLength");
                 (await Assert.ThrowsAsync<DtoValidationException>(() =>
-                    service.TakeOverAsync(new CaseTakeOverDto { Reason = "x" })))
+                        service.TakeOverAsync(new CaseSupervisionTakeOverDto { Reason = "x" })))
                     .Result.Errors.Should().Contain(e => e.ErrorCode == "CaseIdInvalid");
                 await Assert.ThrowsAsync<ArgumentNullException>(() => service.TakeOverAsync(null));
                 await Assert.ThrowsAsync<NotFoundException>(() =>
-                    service.TakeOverAsync(new CaseTakeOverDto { CaseId = int.MaxValue, Reason = "x" }));
+                    service.TakeOverAsync(new CaseSupervisionTakeOverDto { CaseId = int.MaxValue, Reason = "x" }));
 
                 // ReSharper disable once AccessToDisposedClosure
                 await db.Case.Where(w => w.Id == seed.CaseId).Set(s => s.ClosedStatusId, (byte)3).UpdateAsync();
@@ -271,7 +273,8 @@ namespace Jube.Test.CaseSupervision
             await seed.LockToAsync(holder);
             await using var db = fx.GetDbContext();
             await using var app = fx.GetApplicationDbContext();
-            var tenantId = await db.UserInTenant.Where(w => w.User == holder).Select(s => s.TenantRegistryId).FirstAsync();
+            var tenantId = await db.UserInTenant.Where(w => w.User == holder).Select(s => s.TenantRegistryId)
+                .FirstAsync();
             var engineTaskId = $"takeover-{Guid.NewGuid():N}";
             await new ProcessTaskClaimRepository(db, tenantId).RecordAsync(engineTaskId, holder);
 

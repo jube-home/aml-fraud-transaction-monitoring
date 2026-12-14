@@ -25,7 +25,7 @@ namespace Jube.Test.CaseRisk.Journal
     {
         private static readonly string[] amount = ["Amount"];
 
-        private static System.Collections.Generic.List<JournalEvent> WithOutlier()
+        private static System.Collections.Generic.List<CaseKeyJournalEvent> WithOutlier()
         {
             var baseline = Enumerable.Range(0, 30).Select(i => 100.0 + i % 5).ToList();
             baseline.Add(5000);

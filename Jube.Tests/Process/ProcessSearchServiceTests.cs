@@ -393,13 +393,15 @@ namespace Jube.Test.Process
             var rows = await (await ServiceAsync(world.Administrator)).StatisticsAsync();
             var total = rows.Single(r => r is { DefinitionKey: ProcessKey, StepKey: null });
 
-            total.Should().Match<ProcessStatisticsRowDto>(r => r.Running == 3 && r.Overdue == 1 && r.Incidents == 1
-                                                               && r.CompletedLast24Hours == 1);
+            total.Should().Match<ProcessSearchStatisticsRowDto>(r =>
+                r.Running == 3 && r.Overdue == 1 && r.Incidents == 1
+                && r.CompletedLast24Hours == 1);
 
             var review = rows.Single(r => r.StepKey == "review");
 
-            review.Should().Match<ProcessStatisticsRowDto>(r => r.Running == 2 && r.Overdue == 1 && r.Incidents == 1
-                                                                && r.StepName == "Review");
+            review.Should().Match<ProcessSearchStatisticsRowDto>(r =>
+                r.Running == 2 && r.Overdue == 1 && r.Incidents == 1
+                && r.StepName == "Review");
             review.AverageMinutesInStep.Should().BeNull("a person's task is not in the step ledger");
             rows.Single(r => r.StepKey == "notify").AverageMinutesInStep.Should().BeApproximately(3, 0.05);
         }

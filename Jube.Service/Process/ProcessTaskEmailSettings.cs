@@ -18,33 +18,33 @@ namespace Jube.Service.Process
 {
     public static class ProcessTaskEmailSettings
     {
-        private static readonly IReadOnlyDictionary<ProcessTaskEmailLanguage, string> cultures =
-            new Dictionary<ProcessTaskEmailLanguage, string>
+        private static readonly IReadOnlyDictionary<TenantRegistryProcessTaskEmailLanguage, string> cultures =
+            new Dictionary<TenantRegistryProcessTaskEmailLanguage, string>
             {
-                [ProcessTaskEmailLanguage.English] = "en",
-                [ProcessTaskEmailLanguage.Polish] = "pl",
-                [ProcessTaskEmailLanguage.Arabic] = "ar",
-                [ProcessTaskEmailLanguage.Georgian] = "ka",
-                [ProcessTaskEmailLanguage.Indonesian] = "id",
-                [ProcessTaskEmailLanguage.Swedish] = "sv",
-                [ProcessTaskEmailLanguage.Urdu] = "ur",
-                [ProcessTaskEmailLanguage.Hindi] = "hi",
-                [ProcessTaskEmailLanguage.French] = "fr"
+                [TenantRegistryProcessTaskEmailLanguage.English] = "en",
+                [TenantRegistryProcessTaskEmailLanguage.Polish] = "pl",
+                [TenantRegistryProcessTaskEmailLanguage.Arabic] = "ar",
+                [TenantRegistryProcessTaskEmailLanguage.Georgian] = "ka",
+                [TenantRegistryProcessTaskEmailLanguage.Indonesian] = "id",
+                [TenantRegistryProcessTaskEmailLanguage.Swedish] = "sv",
+                [TenantRegistryProcessTaskEmailLanguage.Urdu] = "ur",
+                [TenantRegistryProcessTaskEmailLanguage.Hindi] = "hi",
+                [TenantRegistryProcessTaskEmailLanguage.French] = "fr"
             };
 
         public static bool IsEnabled(byte? tenantModeId, bool installationDefault)
         {
-            return (ProcessTaskEmailMode)(tenantModeId ?? 0) switch
+            return (TenantRegistryProcessTaskEmailMode)(tenantModeId ?? 0) switch
             {
-                ProcessTaskEmailMode.On => true,
-                ProcessTaskEmailMode.Off => false,
+                TenantRegistryProcessTaskEmailMode.On => true,
+                TenantRegistryProcessTaskEmailMode.Off => false,
                 _ => installationDefault
             };
         }
 
         public static CultureInfo Culture(byte? tenantLanguageId, string? installationDefault)
         {
-            if (cultures.TryGetValue((ProcessTaskEmailLanguage)(tenantLanguageId ?? 0), out var code))
+            if (cultures.TryGetValue((TenantRegistryProcessTaskEmailLanguage)(tenantLanguageId ?? 0), out var code))
             {
                 return CultureInfo.GetCultureInfo(code);
             }

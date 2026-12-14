@@ -51,14 +51,13 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessSearch");
 
             group.MapGet("Statistics", StatisticsAsync)
-                .Produces<List<ProcessStatisticsRowDto>>()
+                .Produces<List<ProcessSearchStatisticsRowDto>>()
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessSearchStatistics");
         }
 
         private static async Task<IResult> SearchAsync([FromBody] ProcessSearchRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
-
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
             var user = httpContext.User.Identity?.Name;

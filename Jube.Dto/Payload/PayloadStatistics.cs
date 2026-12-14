@@ -13,10 +13,14 @@
 
 // ReSharper disable NotAccessedPositionalProperty.Global
 
+using System.ComponentModel;
 using MessagePack;
 
 namespace Jube.Dto.Payload
 {
     [MessagePackObject]
-    public sealed record PayloadStatistics([property: Key(0)] Dictionary<string, ColumnStatistics> Columns);
+    public sealed record PayloadStatistics(
+        [property: Key(0)]
+        [property: Description("Statistics of each numeric payload column, keyed by the column name.")]
+        Dictionary<string, ColumnStatistics> Columns);
 }

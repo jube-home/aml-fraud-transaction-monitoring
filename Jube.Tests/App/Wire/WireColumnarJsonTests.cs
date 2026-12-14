@@ -33,7 +33,7 @@ namespace Jube.Test.App.Wire
     {
         private static readonly JsonSerializerOptions web = new(JsonSerializerDefaults.Web);
 
-        private static readonly List<WireRouteDto> plainRoutes =
+        private static readonly List<WireSchemaRouteDto> plainRoutes =
             [new() { Method = "GET", Template = "a", Shape = "b" }];
 
         private static string Write(object value, Type type)

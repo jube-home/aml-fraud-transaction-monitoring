@@ -21,17 +21,18 @@ namespace Jube.CaseRisk.Journal
         public const int RecentDays = 7;
         public const int MaximumRecent = 20;
 
-        public static NoveltyReport Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> categories)
+        public static CaseKeyJournalNoveltyReport Compute(IReadOnlyList<CaseKeyJournalEvent> events,
+            IReadOnlyList<string> categories)
         {
             var ordered = events.OrderBy(e => e.At).ThenBy(e => e.Id).ToList();
             var rows = new Dictionary<long, List<string>>();
-            var fields = new List<NoveltyField>();
+            var fields = new List<CaseKeyJournalNoveltyField>();
             var horizon = ordered.Count == 0 ? DateTime.MinValue : ordered[^1].At.AddDays(-RecentDays);
 
             foreach (var field in categories)
             {
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                var recent = new List<NewValue>();
+                var recent = new List<CaseKeyJournalNewValue>();
 
                 for (var index = 0; index < ordered.Count; index++)
                 {
@@ -56,18 +57,18 @@ namespace Jube.CaseRisk.Journal
 
                     if (evt.At >= horizon)
                     {
-                        recent.Add(new NewValue(value, evt.At, evt.Id));
+                        recent.Add(new CaseKeyJournalNewValue(value, evt.At, evt.Id));
                     }
                 }
 
                 var distinct = ordered.Select(e => e.Categories.GetValueOrDefault(field))
                     .Where(value => !string.IsNullOrEmpty(value)).Distinct(StringComparer.Ordinal).Count();
 
-                fields.Add(new NoveltyField(field, distinct,
+                fields.Add(new CaseKeyJournalNoveltyField(field, distinct,
                     [.. recent.OrderByDescending(item => item.FirstSeen).Take(MaximumRecent)]));
             }
 
-            return new NoveltyReport(fields,
+            return new CaseKeyJournalNoveltyReport(fields,
                 rows.ToDictionary(pair => pair.Key, IReadOnlyList<string> (pair) => pair.Value));
         }
     }

@@ -150,19 +150,20 @@ namespace Jube.Service.Repository.ProcessInstance
         [Description(
             "Starts one instance of an approved BPMN process on the process engine, for the caller. The caller must hold every permission the process requires. A business key says what the instance is about, such as a case id, and a request id makes repeating the call start nothing new. Variables are text, at most 40.")]
         [ServiceOperation("ProcessInstanceStart", OperationKind.Write)]
-        public Task<ProcessStartResultDto> StartAsync(ProcessStartRequestDto request, CancellationToken token = default)
+        public Task<ProcessInstanceStartResultDto> StartAsync(ProcessInstanceStartRequestDto request,
+            CancellationToken token = default)
         {
             return StartFromAsync(request, null, token);
         }
 
-        public Task<ProcessStartResultDto> StartFromAsync(
-            ProcessStartRequestDto request, string? startedVia, CancellationToken token = default)
+        public Task<ProcessInstanceStartResultDto> StartFromAsync(
+            ProcessInstanceStartRequestDto request, string? startedVia, CancellationToken token = default)
         {
             return StartFromAsync(request, startedVia, null, token);
         }
 
-        public Task<ProcessStartResultDto> StartFromAsync(
-            ProcessStartRequestDto request, string? startedVia,
+        public Task<ProcessInstanceStartResultDto> StartFromAsync(
+            ProcessInstanceStartRequestDto request, string? startedVia,
             Func<CaseWorkflowFormEntryDto, Task<CaseWorkflowFormEntryDto>>? submit,
             CancellationToken token = default)
         {
@@ -220,7 +221,7 @@ namespace Jube.Service.Repository.ProcessInstance
                     op.Created();
                 }
 
-                return new ProcessStartResultDto
+                return new ProcessInstanceStartResultDto
                 {
                     InstanceId = started.InstanceId,
                     DefinitionKey = started.DefinitionKey,
@@ -234,7 +235,13 @@ namespace Jube.Service.Repository.ProcessInstance
             "Lists the process instances Jube started that the caller is permitted to see, newest first, optionally for one business key (for example a case id) or one process, with the engine's state for each. A state of UNKNOWN means the engine could not be asked. Read-only.")]
         [ServiceOperation("ProcessInstanceList", OperationKind.Read, Idempotent = true)]
         public Task<List<ProcessInstanceDto>> ListAsync(
-            string? businessKey, string? definitionKey, CancellationToken token = default)
+            [Description("Only instances started for exactly this business key, for example a case id; null or " +
+                         "empty means any business key.")]
+            string? businessKey,
+            [Description("Only instances of the process with exactly this definition key; null or empty means any " +
+                         "process.")]
+            string? definitionKey,
+            CancellationToken token = default)
         {
             return RunAsync("List", startPermissions, async op =>
             {
@@ -333,7 +340,7 @@ namespace Jube.Service.Repository.ProcessInstance
 
                 detail.Steps =
                 [
-                    .. steps.OrderBy(s => s.Id).Select(s => new ProcessStepDto
+                    .. steps.OrderBy(s => s.Id).Select(s => new ProcessInstanceStepDto
                     {
                         Topic = s.Topic,
                         ActivityId = s.ActivityId,
@@ -369,7 +376,7 @@ namespace Jube.Service.Repository.ProcessInstance
                     detail.Activities =
                     [
                         .. (await engine.GetActivityHistoryAsync(row.EngineInstanceId, token)
-                            .ConfigureAwait(false)).Select(a => new ProcessActivityDto
+                            .ConfigureAwait(false)).Select(a => new ProcessInstanceActivityDto
                         {
                             ActivityId = a.ActivityId,
                             Name = a.ActivityName,
@@ -385,7 +392,7 @@ namespace Jube.Service.Repository.ProcessInstance
                     detail.Incidents =
                     [
                         .. (await engine.GetIncidentsAsync(row.EngineInstanceId, token)
-                            .ConfigureAwait(false)).Select(i => new ProcessIncidentDto
+                            .ConfigureAwait(false)).Select(i => new ProcessInstanceIncidentDto
                         {
                             Id = i.Id,
                             Type = i.IncidentType,
@@ -404,7 +411,7 @@ namespace Jube.Service.Repository.ProcessInstance
                         .Where(v => !v.Key.StartsWith("jube", StringComparison.OrdinalIgnoreCase))
                         .OrderBy(v => v.Key, StringComparer.Ordinal)
                         .Take(MaximumVariablesShown)
-                        .Select(v => new ProcessVariableDto
+                        .Select(v => new ProcessInstanceVariableDto
                         {
                             Name = v.Key,
                             TypeId = (int)v.Value.Type,

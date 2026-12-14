@@ -76,7 +76,7 @@ namespace Jube.App.Endpoints.Repository
 
             group.MapGet("Icons", IconsAsync)
                 .RequirePermission(GraphRegistryEdgeService.WritePermissions)
-                .Produces<List<GraphIconDto>>()
+                .Produces<List<GraphRegistryEdgeIconDto>>()
                 .WithName("GraphRegistryEdgeIcons");
 
             group.MapGet("{id:int}", GetByIdAsync)
@@ -121,8 +121,11 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/ByGraphRegistryId/{graphRegistryId}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.GetByGraphRegistryIdAsync(graphRegistryId, token)), token);
+            return ExecuteAsync("GET", $"{Base}/ByGraphRegistryId/{graphRegistryId}", httpContext, log,
+                dynamicEnvironment, stringLocalizerFactory,
+                serviceChangeBus,
+                async service => TypedResults.Ok(await service.GetByGraphRegistryIdAsync(graphRegistryId, token)),
+                token);
         }
 
         private static Task<IResult> IconsAsync(HttpContext httpContext, ILog log,
@@ -153,7 +156,8 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/Fields/{modelGuid}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+            return ExecuteAsync("GET", $"{Base}/Fields/{modelGuid}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
                 serviceChangeBus, async service => TypedResults.Ok(await service.FieldsAsync(modelGuid, token)), token);
         }
 
@@ -161,8 +165,10 @@ namespace Jube.App.Endpoints.Repository
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
-            return ExecuteAsync("GET", $"{Base}/Nodes/{graphRegistryId}", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
-                serviceChangeBus, async service => TypedResults.Ok(await service.NodesAsync(graphRegistryId, token)), token);
+            return ExecuteAsync("GET", $"{Base}/Nodes/{graphRegistryId}", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
+                serviceChangeBus, async service => TypedResults.Ok(await service.NodesAsync(graphRegistryId, token)),
+                token);
         }
 
         private static Task<IResult> GetByIdAsync(int id, HttpContext httpContext, ILog log,
@@ -175,7 +181,8 @@ namespace Jube.App.Endpoints.Repository
                     : TypedResults.NotFound(), token);
         }
 
-        private static Task<IResult> InsertAsync([FromBody] GraphRegistryEdgeDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> InsertAsync([FromBody] GraphRegistryEdgeDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -183,7 +190,8 @@ namespace Jube.App.Endpoints.Repository
                 serviceChangeBus, async service => TypedResults.Ok(await service.InsertAsync(model, token)), token);
         }
 
-        private static Task<IResult> UpdateAsync([FromBody] GraphRegistryEdgeDto model, HttpContext httpContext, ILog log,
+        private static Task<IResult> UpdateAsync([FromBody] GraphRegistryEdgeDto model, HttpContext httpContext,
+            ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus serviceChangeBus, CancellationToken token)
         {
@@ -206,11 +214,13 @@ namespace Jube.App.Endpoints.Repository
 
         private static Task<IResult> ExecuteAsync(string method, string route, HttpContext httpContext, ILog log,
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
-            IServiceChangeBus serviceChangeBus, Func<GraphRegistryEdgeService, Task<IResult>> action, CancellationToken token)
+            IServiceChangeBus serviceChangeBus, Func<GraphRegistryEdgeService, Task<IResult>> action,
+            CancellationToken token)
         {
             return GuardAsync(method, route, httpContext, log, dynamicEnvironment, async dbContext =>
             {
-                var service = await GraphRegistryEdgeService.CreateAsync(dbContext, httpContext.User.Identity?.Name, log,
+                var service = await GraphRegistryEdgeService.CreateAsync(dbContext, httpContext.User.Identity?.Name,
+                    log,
                     stringLocalizerFactory, serviceChangeBus, token);
 
                 return await action(service);

@@ -23,7 +23,8 @@ namespace Jube.Service.Repository.ProcessDefinition
 {
     internal static class ProcessDefinitionTypeRule
     {
-        public static ProcessDefinitionTyping Decide(ProcessDefinitionKind kind, bool isNew, int? stored, int? requested)
+        public static ProcessDefinitionTyping Decide(ProcessDefinitionKind kind, bool isNew, int? stored,
+            int? requested)
         {
             if (kind != ProcessDefinitionKind.Bpmn)
             {
@@ -50,7 +51,7 @@ namespace Jube.Service.Repository.ProcessDefinition
             return new ProcessDefinitionTyping(stored ?? requested);
         }
 
-        public static List<ProcessGuardFindingDto> Findings(int? processTypeId, IEnumerable<string> topics,
+        public static List<ProcessDefinitionGuardFindingDto> Findings(int? processTypeId, IEnumerable<string> topics,
             string content, IStringLocalizer strings)
         {
             if (processTypeId is not { } type)
@@ -60,15 +61,16 @@ namespace Jube.Service.Repository.ProcessDefinition
 
             var name = strings[$"ProcessTypeName{(ProcessType)type}"].Value;
 
-            var findings = ProcessTypeRules.RefusedTopics(type, topics).Select(topic => new ProcessGuardFindingDto
-            {
-                Code = ProcessDefinitionResources.ProcessTypeStepNotAllowed,
-                Message = string.Format(strings[ProcessDefinitionResources.ProcessTypeStepNotAllowed], topic, name)
-            }).ToList();
+            var findings = ProcessTypeRules.RefusedTopics(type, topics).Select(topic =>
+                new ProcessDefinitionGuardFindingDto
+                {
+                    Code = ProcessDefinitionResources.ProcessTypeStepNotAllowed,
+                    Message = string.Format(strings[ProcessDefinitionResources.ProcessTypeStepNotAllowed], topic, name)
+                }).ToList();
 
             if (!ProcessTypeRules.AllowsCaseForms(type) && ProcessTypeRules.UsesCaseForms(content))
             {
-                findings.Add(new ProcessGuardFindingDto
+                findings.Add(new ProcessDefinitionGuardFindingDto
                 {
                     Code = ProcessDefinitionResources.ProcessTypeFormNotAllowed,
                     Message = string.Format(strings[ProcessDefinitionResources.ProcessTypeFormNotAllowed], name)

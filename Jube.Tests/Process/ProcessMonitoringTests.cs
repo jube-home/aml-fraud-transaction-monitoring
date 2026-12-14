@@ -139,7 +139,9 @@ namespace Jube.Test.Process
             await SeedProcessAsync(other, "elsewhere", ["jube.step.z"]);
 
             foreach (var (status, id) in new[]
-                         { (ProcessOutboxStatus.Pending, 1), (ProcessOutboxStatus.Dead, 2), (ProcessOutboxStatus.Dead, 3) })
+                     {
+                         (ProcessOutboxStatus.Pending, 1), (ProcessOutboxStatus.Dead, 2), (ProcessOutboxStatus.Dead, 3)
+                     })
             {
                 await SeedOutboxAsync(tenant, status, "k" + id);
             }
@@ -163,7 +165,10 @@ namespace Jube.Test.Process
                 });
 
                 foreach (var (status, task) in new[]
-                             { (ProcessStepStatus.Completed, "a"), (ProcessStepStatus.Failed, "b"), (ProcessStepStatus.Running, "c") })
+                         {
+                             (ProcessStepStatus.Completed, "a"), (ProcessStepStatus.Failed, "b"),
+                             (ProcessStepStatus.Running, "c")
+                         })
                 {
                     await dbContext.InsertAsync(new ProcessStepLedger
                     {
@@ -191,7 +196,8 @@ namespace Jube.Test.Process
 
             var starter = await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine);
 
-            await starter.StartAsync(new ProcessStartRequestDto { DefinitionKey = "review", BusinessKey = "k" });
+            await starter.StartAsync(new ProcessInstanceStartRequestDto
+                { DefinitionKey = "review", BusinessKey = "k" });
 
             var service = await ServiceAsync(await SeedUserAsync(tenant, 86), engine);
             var status2 = await service.GetStatusAsync();
@@ -203,12 +209,14 @@ namespace Jube.Test.Process
             status2.Engine.RoundTripMilliseconds.Should().BeGreaterThanOrEqualTo(0);
             status2.Load.Should().BeEquivalentTo(new { ActiveInstances = 4, CompletedLastDay = 9, OpenIncidents = 2 });
             engine.LastTopics.Should().Equal("jube.step.a", "jube.step.b");
-            status2.Backlog.Single(b => b.Topic == "jube.step.a").OldestWaitingSeconds.Should().BeGreaterThanOrEqualTo(89);
+            status2.Backlog.Single(b => b.Topic == "jube.step.a").OldestWaitingSeconds.Should()
+                .BeGreaterThanOrEqualTo(89);
             status2.Backlog.Single(b => b.Topic == "jube.step.b").OldestWaitingSeconds.Should().BeNull();
             status2.Outbox.Pending.Should().Be(1);
             status2.Outbox.Dead.Should().Be(2, "the other tenant's dead letter is not ours");
             status2.Outbox.OldestPendingSeconds.Should().NotBeNull();
-            status2.Steps.Should().BeEquivalentTo(new { Completed = 1, Failed = 1, Running = 1, ModelledErrors = 0, Unacknowledged = 2 });
+            status2.Steps.Should().BeEquivalentTo(new
+                { Completed = 1, Failed = 1, Running = 1, ModelledErrors = 0, Unacknowledged = 2 });
             status2.EnabledHooks.Should().Be(1);
 
             var definition = status2.Definitions.Should().ContainSingle().Which;
@@ -268,7 +276,8 @@ namespace Jube.Test.Process
             await SeedOutboxAsync(other, ProcessOutboxStatus.Dead, "foreign");
             var service = await ServiceAsync(await SeedUserAsync(tenant, 86), new RecordingProcessEngine());
 
-            (await service.ListOutboxAsync(null)).Select(r => r.BusinessKey).Should().BeEquivalentTo("dead-1", "pending-1");
+            (await service.ListOutboxAsync(null)).Select(r => r.BusinessKey).Should()
+                .BeEquivalentTo("dead-1", "pending-1");
             (await service.ListOutboxAsync(4)).Should().ContainSingle().Which.BusinessKey.Should().Be("dead-1");
             (await Record.ExceptionAsync(() => service.ListOutboxAsync(9))).Should().BeOfType<DtoValidationException>();
         }
@@ -285,8 +294,10 @@ namespace Jube.Test.Process
 
             await admin.RequeueOutboxAsync(dead);
 
-            (await Record.ExceptionAsync(() => admin.RequeueOutboxAsync(pending))).Should().BeOfType<ConflictException>();
-            (await Record.ExceptionAsync(() => admin.RequeueOutboxAsync(foreign))).Should().BeOfType<ConflictException>();
+            (await Record.ExceptionAsync(() => admin.RequeueOutboxAsync(pending))).Should()
+                .BeOfType<ConflictException>();
+            (await Record.ExceptionAsync(() => admin.RequeueOutboxAsync(foreign))).Should()
+                .BeOfType<ConflictException>();
 
             await using var dbContext = fx.GetDbContext();
 
@@ -306,7 +317,7 @@ namespace Jube.Test.Process
             var before = (await service.GetMetricsAsync()).InstancesStarted;
 
             await (await InstanceServiceAsync(await SeedUserAsync(tenant, 82), engine))
-                .StartAsync(new ProcessStartRequestDto { DefinitionKey = "review" });
+                .StartAsync(new ProcessInstanceStartRequestDto { DefinitionKey = "review" });
 
             (await service.GetMetricsAsync()).InstancesStarted.Should().Be(before + 1);
         }
@@ -350,7 +361,8 @@ namespace Jube.Test.Process
 
             (await service.ListEmissionsAsync(null, true, null)).Select(e => e.BusinessKey).Should()
                 .BeEquivalentTo("2", "3");
-            (await service.ListEmissionsAsync(1, false, null)).Should().ContainSingle().Which.BusinessKey.Should().Be("1");
+            (await service.ListEmissionsAsync(1, false, null)).Should().ContainSingle().Which.BusinessKey.Should()
+                .Be("1");
             (await service.ListEmissionsAsync(null, false, "3")).Should().ContainSingle()
                 .Which.ReasonCode.Should().Be("CaseNotFound");
             (await Record.ExceptionAsync(() => service.ListEmissionsAsync(9, false, null)))

@@ -32,14 +32,15 @@ namespace Jube.Dto.Query.WireSchema
 
         [Description("Wire types keyed by name.")]
         [Key(1)]
-        public Dictionary<string, WireTypeDto> Types { get; set; } = new();
+        public Dictionary<string, WireSchemaTypeDto> Types { get; set; } = new();
 
         [Description("Endpoints that accept a MessagePack request body.")]
         [Key(2)]
-        public List<WireRouteDto> Routes { get; set; } = [];
+        public List<WireSchemaRouteDto> Routes { get; set; } = [];
 
-        [Description("The server's wire policy as an integer: 1 Json, 2 Mixed, 3 MessagePack. Request bodies are sent as " +
-                     "MessagePack only when this is 3; responses always announce their own format.")]
+        [Description(
+            "The server's wire policy as an integer: 1 Json, 2 Mixed, 3 MessagePack. Request bodies are sent as " +
+            "MessagePack only when this is 3; responses always announce their own format.")]
         [Key(3)]
         public int ModeId { get; set; }
 

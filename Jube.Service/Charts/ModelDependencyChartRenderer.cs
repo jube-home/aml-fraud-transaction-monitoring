@@ -47,7 +47,8 @@ namespace Jube.Service.Charts
             };
         }
 
-        public static string Render(ModelGraphDto graph, bool dark, IReadOnlyCollection<string>? expanded = null,
+        public static string Render(EntityAnalysisModelIntegrityGraphDto graph, bool dark,
+            IReadOnlyCollection<string>? expanded = null,
             IStringLocalizer? strings = null)
         {
             DiagramTooLargeException? last = null;
@@ -71,7 +72,8 @@ namespace Jube.Service.Charts
         {
             var builder = Diagram.Graph().ExternalStyles()
                 .Title(ChartText.Of(strings, ModelDependencyChartResources.Title, "Model dependencies"))
-                .Subtitle(ChartText.Of(strings, ModelDependencyChartResources.Subtitle, "Each entity points to the entities it uses. Dashed lines are settings, dashed boxes are inactive and red boxes are names that do not exist."))
+                .Subtitle(ChartText.Of(strings, ModelDependencyChartResources.Subtitle,
+                    "Each entity points to the entities it uses. Dashed lines are settings, dashed boxes are inactive and red boxes are names that do not exist."))
                 .Theme(dark ? ThemeMode.Dark : ThemeMode.Light)
                 .Layout(GraphLayoutKind.Layered)
                 .Direction(GraphDirection.LeftToRight)
@@ -93,7 +95,9 @@ namespace Jube.Service.Charts
 
             if (drawing.Nodes.Count == 0)
             {
-                builder.Node("none", ChartText.Of(strings, ModelDependencyChartResources.NoEntity, "No entity uses another"), GraphNodeRole.Other);
+                builder.Node("none",
+                    ChartText.Of(strings, ModelDependencyChartResources.NoEntity, "No entity uses another"),
+                    GraphNodeRole.Other);
             }
 
             return builder;

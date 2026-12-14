@@ -30,16 +30,16 @@ namespace Jube.Test.Service.ExhaustiveCharts
         private static readonly string[] kinds =
             ["RequestXPath", "AbstractionRule", "ActivationRule", "TtlCounter", "Dictionary", "List", "Sanction"];
 
-        private static ModelGraphDto Model(int perKind, int edgesPerNode, int flagged = 0)
+        private static EntityAnalysisModelIntegrityGraphDto Model(int perKind, int edgesPerNode, int flagged = 0)
         {
-            var graph = new ModelGraphDto();
+            var graph = new EntityAnalysisModelIntegrityGraphDto();
             var random = new Random(7);
 
             foreach (var kind in kinds)
             {
                 for (var i = 0; i < perKind; i++)
                 {
-                    graph.Nodes.Add(new ModelGraphNodeDto
+                    graph.Nodes.Add(new EntityAnalysisModelIntegrityGraphNodeDto
                         { Id = kind + ":" + i, Label = kind + " name " + i, Kind = kind, Active = true });
                 }
             }
@@ -59,7 +59,8 @@ namespace Jube.Test.Service.ExhaustiveCharts
 
                     if (target.Id != node.Id && seen.Add((node.Id, target.Id)))
                     {
-                        graph.Edges.Add(new ModelGraphEdgeDto { From = node.Id, To = target.Id, Label = "uses " + e });
+                        graph.Edges.Add(new EntityAnalysisModelIntegrityGraphEdgeDto
+                            { From = node.Id, To = target.Id, Label = "uses " + e });
                     }
                 }
             }

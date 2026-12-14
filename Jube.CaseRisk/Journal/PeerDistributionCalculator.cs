@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Query.CaseKeyJournal;
 
 namespace Jube.CaseRisk.Journal
@@ -20,7 +19,7 @@ namespace Jube.CaseRisk.Journal
     {
         public const int MinimumKeys = 20;
 
-        public static PeerDistribution? Build(string field, string? segment,
+        public static CaseKeyJournalPeerDistribution? Build(string field, string? segment,
             IReadOnlyList<IReadOnlyList<double>> valuesByKey)
         {
             var medians = new List<double>();
@@ -47,7 +46,8 @@ namespace Jube.CaseRisk.Journal
             var ordered = RobustStatistics.Sorted(medians);
             var fit = RobustStatistics.Fit(ordered);
 
-            return new PeerDistribution(field, segment, ordered.Length, rows, fit.Median, fit.Scale, fit.Q1, fit.Q3,
+            return new CaseKeyJournalPeerDistribution(field, segment, ordered.Length, rows, fit.Median, fit.Scale,
+                fit.Q1, fit.Q3,
                 ordered[0], ordered[^1], ordered.Average(), DistributionCalculator.Bins(ordered, fit.Q3 - fit.Q1));
         }
     }

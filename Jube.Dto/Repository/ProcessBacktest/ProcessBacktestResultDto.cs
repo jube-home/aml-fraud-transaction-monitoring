@@ -25,22 +25,33 @@ namespace Jube.Dto.Repository.ProcessBacktest
 {
     [MessagePackObject]
     public sealed record ProcessBacktestResultDto(
-        [property: Key(0)] [property: Description("False when the guard refused the draft, in which case nothing was walked and Findings says why.")]
+        [property: Key(0)]
+        [property:
+            Description(
+                "False when the guard refused the draft, in which case nothing was walked and Findings says why.")]
         bool Ran,
-        [property: Key(1)] [property: Description("The guard's findings on the draft.")]
-        IReadOnlyList<ProcessGuardFindingDto> Findings,
-        [property: Key(2)] [property: Description("How many cases were walked.")]
+        [property: Key(1)]
+        [property: Description("The guard's findings on the draft.")]
+        IReadOnlyList<ProcessDefinitionGuardFindingDto> Findings,
+        [property: Key(2)]
+        [property: Description("How many cases were walked.")]
         int Sampled,
-        [property: Key(3)] [property: Description("How many of them reached an end event.")]
+        [property: Key(3)]
+        [property: Description("How many of them reached an end event.")]
         int Completed,
-        [property: Key(4)] [property: Description("How many of them stopped before an end event.")]
+        [property: Key(4)]
+        [property: Description("How many of them stopped before an end event.")]
         int Stopped,
-        [property: Key(5)] [property: Description("Where the cases ended, one entry per end event reached.")]
+        [property: Key(5)]
+        [property: Description("Where the cases ended, one entry per end event reached.")]
         IReadOnlyList<ProcessBacktestCountDto> Outcomes,
-        [property: Key(6)] [property: Description("How often each arrow leaving a gateway was taken.")]
+        [property: Key(6)]
+        [property: Description("How often each arrow leaving a gateway was taken.")]
         IReadOnlyList<ProcessBacktestBranchDto> Branches,
-        [property: Key(7)] [property: Description("The steps no sampled case reached.")]
+        [property: Key(7)]
+        [property: Description("The steps no sampled case reached.")]
         IReadOnlyList<ProcessDryRunUnreachedDto> NeverReached,
-        [property: Key(8)] [property: Description("The cases whose walk stopped, with the reason, the first 50 of them.")]
+        [property: Key(8)]
+        [property: Description("The cases whose walk stopped, with the reason, the first 50 of them.")]
         IReadOnlyList<ProcessBacktestStoppedDto> StoppedCases);
 }

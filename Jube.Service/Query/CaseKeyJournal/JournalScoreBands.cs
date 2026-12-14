@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using Jube.Dto.Options;
 using Jube.Dto.Query.CaseKeyJournal;
 
@@ -19,7 +18,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 {
     public static class JournalScoreBands
     {
-        public static bool IsCalibratedProbability(JournalAdaptationDto adaptation)
+        public static bool IsCalibratedProbability(CaseKeyJournalAdaptationDto adaptation)
         {
             ArgumentNullException.ThrowIfNull(adaptation);
 
@@ -27,7 +26,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                    && string.Equals(space, "Probability", StringComparison.OrdinalIgnoreCase);
         }
 
-        public static JournalScoreBand? Of(JournalAdaptationDto adaptation)
+        public static JournalScoreBand? Of(CaseKeyJournalAdaptationDto adaptation)
         {
             if (!IsCalibratedProbability(adaptation))
             {
@@ -43,7 +42,7 @@ namespace Jube.Service.Query.CaseKeyJournal
             };
         }
 
-        public static JournalCalibrationBandDto? Holding(JournalAdaptationDto adaptation)
+        public static CaseKeyJournalCalibrationBandDto? Holding(CaseKeyJournalAdaptationDto adaptation)
         {
             ArgumentNullException.ThrowIfNull(adaptation);
 

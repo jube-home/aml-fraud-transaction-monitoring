@@ -118,15 +118,15 @@ namespace Jube.Dto.Query.CaseSearch
 
         [Description("The latest risk of the case.")]
         [Key(22)]
-        public CaseRiskSnapshotDto Risk { get; set; } = new();
+        public CaseSearchRiskSnapshotDto Risk { get; set; } = new();
 
         [Description("Why the case needs the caller again.")]
         [Key(23)]
-        public CaseAttentionDto Attention { get; set; } = new();
+        public CaseSearchAttentionDto Attention { get; set; } = new();
 
         [Description("Where the case stands against its service levels.")]
         [Key(24)]
-        public CaseServiceLevelDto ServiceLevel { get; set; } = new();
+        public CaseSearchServiceLevelDto ServiceLevel { get; set; } = new();
 
         [Description("When anyone first looked at the case (UTC).")]
         [Key(25)]

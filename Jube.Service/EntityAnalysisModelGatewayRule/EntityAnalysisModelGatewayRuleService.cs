@@ -761,7 +761,7 @@ namespace Jube.Service.EntityAnalysisModelGatewayRule
                 "The Gateway Rule to run; only the model id, the rule script type and the rule text are read.")]
             EntityAnalysisModelGatewayRuleDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelGatewayRule", "Execute", userName,

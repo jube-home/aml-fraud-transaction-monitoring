@@ -20,7 +20,8 @@ namespace Jube.CaseRisk.Journal
         public const int Top = 10;
         public const int NewDays = 30;
 
-        public static IReadOnlyList<CounterpartyProfile> Compute(IReadOnlyList<JournalEvent> events,
+        public static IReadOnlyList<CaseKeyJournalCounterpartyProfile> Compute(
+            IReadOnlyList<CaseKeyJournalEvent> events,
             IReadOnlyList<string> fields, string? amountField = null)
         {
             var end = events.Count == 0 ? DateTime.MinValue : events.Max(e => e.At);
@@ -43,12 +44,12 @@ namespace Jube.CaseRisk.Journal
                                     : group.Where(e => e.Measures.ContainsKey(amountField))
                                         .Sum(e => e.Measures[amountField]);
 
-                                return new CounterpartyEntry(group.Key, group.Count(),
+                                return new CaseKeyJournalCounterpartyEntry(group.Key, group.Count(),
                                     (double)group.Count() / item.Present.Count, amount, first,
                                     group.Max(e => e.At), first >= end.AddDays(-NewDays));
                             }).ToList();
 
-                        return new CounterpartyProfile(item.Field, entries.Count,
+                        return new CaseKeyJournalCounterpartyProfile(item.Field, entries.Count,
                             entries.Sum(entry => entry.Share * entry.Share), entries.Count(entry => entry.New),
                             [
                                 .. entries.OrderByDescending(entry => entry.Count)

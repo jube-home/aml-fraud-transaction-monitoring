@@ -35,7 +35,7 @@ namespace Jube.Dto.Query.CaseSummary
 
         [Description("Every piece of evidence behind the likelihood, strongest first; empty when none exists yet.")]
         [Key(1)]
-        public List<CaseContributionDto> Contributions { get; set; } = [];
+        public List<CaseSummaryContributionDto> Contributions { get; set; } = [];
 
         [Description("The base rate the evidence moved the likelihood away from.")]
         [Key(2)]
@@ -43,23 +43,23 @@ namespace Jube.Dto.Query.CaseSummary
 
         [Description("The components of the impact band.")]
         [Key(3)]
-        public CaseImpactComponentsDto? Impact { get; set; }
+        public CaseSummaryImpactComponentsDto? Impact { get; set; }
 
         [Description("The most recent assessments, newest first.")]
         [Key(4)]
-        public List<CaseRiskHistoryItemDto> RiskHistory { get; set; } = [];
+        public List<CaseSummaryRiskHistoryItemDto> RiskHistory { get; set; } = [];
 
         [Description("Every stay in a status, oldest first, with the time spent.")]
         [Key(5)]
-        public List<CaseStayDto> Stays { get; set; } = [];
+        public List<CaseSummaryStayDto> Stays { get; set; } = [];
 
         [Description("The most recent audit events, newest first.")]
         [Key(6)]
-        public List<CaseEventSummaryDto> RecentEvents { get; set; } = [];
+        public List<CaseSummaryEventSummaryDto> RecentEvents { get; set; } = [];
 
         [Description("The most recent notes, newest first.")]
         [Key(7)]
-        public List<CaseNoteSummaryDto> Notes { get; set; } = [];
+        public List<CaseSummaryNoteSummaryDto> Notes { get; set; } = [];
 
         [Description("The most recent research captured on the case, newest first, each with its topic, findings " +
                      "and sources. Research is a record of its own, separate from notes.")]
@@ -68,19 +68,19 @@ namespace Jube.Dto.Query.CaseSummary
 
         [Description("What happened to earlier cases on the same key.")]
         [Key(9)]
-        public CaseKeyHistoryDto KeyHistory { get; set; } = new();
+        public CaseSummaryKeyHistoryDto KeyHistory { get; set; } = new();
 
         [Description("Where the checklist of the status the case is in stands.")]
         [Key(10)]
-        public CaseChecklistSummaryDto Checklist { get; set; } = new();
+        public CaseSummaryChecklistSummaryDto Checklist { get; set; } = new();
 
         [Description("What changed since the caller last looked.")]
         [Key(11)]
-        public CaseDeltaDto Since { get; set; } = new();
+        public CaseSummaryDeltaDto Since { get; set; } = new();
 
         [Description("The Narrative of the case, or null when it has none: the version an analyst approved and " +
                      "fixed when there is one, otherwise the latest version.")]
         [Key(12)]
-        public CaseNarrativeSummaryDto? Narrative { get; set; }
+        public CaseSummaryNarrativeSummaryDto? Narrative { get; set; }
     }
 }

@@ -54,7 +54,8 @@ namespace Jube.Test.Middlewares
             {
                 [Clerk] = new() { Permissions = [5], ActiveUser = true, TenantRegistryId = 2 },
                 [Analyst] = new() { Permissions = [14, 61], ActiveUser = true, TenantRegistryId = 2 },
-                [Landlord] = new() { Permissions = [5, 13, 14, 61], ActiveUser = true, Landlord = true, TenantRegistryId = 1 },
+                [Landlord] = new()
+                    { Permissions = [5, 13, 14, 61], ActiveUser = true, Landlord = true, TenantRegistryId = 1 },
                 [Homeless] = new() { Permissions = [5, 13, 14, 61], ActiveUser = true, Landlord = true }
             });
 
@@ -81,7 +82,7 @@ namespace Jube.Test.Middlewares
 
             var group = app.MapGroup("/api/Gate").RequireAuthorization().RefuseNullBody();
 
-            group.MapPost("Permission", (WireRouteDto? body) =>
+            group.MapPost("Permission", (WireSchemaRouteDto? body) =>
                 {
                     Interlocked.Increment(ref reached);
 

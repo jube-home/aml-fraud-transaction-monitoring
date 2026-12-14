@@ -44,37 +44,37 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("Fields/{entityAnalysisModelId:int}", FieldsAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestFieldsDto>()
+                .Produces<EntityAnalysisModelBacktestFieldsDto>()
                 .WithName("EntityAnalysisModelBacktestFields");
 
             group.MapGet("ByEntityAnalysisModelId/{entityAnalysisModelId:int}", ListAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<List<BacktestInstanceDto>>()
+                .Produces<List<EntityAnalysisModelBacktestInstanceDto>>()
                 .WithName("EntityAnalysisModelBacktestList");
 
             group.MapGet("{id:int}", StatusAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestInstanceDto>()
+                .Produces<EntityAnalysisModelBacktestInstanceDto>()
                 .WithName("EntityAnalysisModelBacktestStatus");
             group.MapGet("{id:int}/Result", ResultAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestResultDto>()
+                .Produces<EntityAnalysisModelBacktestResultDto>()
                 .WithName("EntityAnalysisModelBacktestResult");
             group.MapPost("", SubmitAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestSubmitResultDto>()
+                .Produces<EntityAnalysisModelBacktestSubmitResultDto>()
                 .WithName("EntityAnalysisModelBacktestSubmit");
             group.MapPost("{id:int}/Stop", StopAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestInstanceDto>()
+                .Produces<EntityAnalysisModelBacktestInstanceDto>()
                 .WithName("EntityAnalysisModelBacktestStop");
             group.MapPost("Tune", TuneAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestTuneResultDto>()
+                .Produces<EntityAnalysisModelBacktestTuneResultDto>()
                 .WithName("EntityAnalysisModelBacktestTune");
             group.MapPost("Explain", ExplainAsync)
                 .RequirePermission(EntityAnalysisModelBacktestService.RequiredPermissions)
-                .Produces<BacktestExplanationDto>()
+                .Produces<EntityAnalysisModelBacktestExplanationDto>()
                 .WithName("EntityAnalysisModelBacktestExplain");
         }
 
@@ -111,7 +111,7 @@ namespace Jube.App.Endpoints.Query
                 (_, service, cancellation) => service.StopAsync(id, cancellation), token);
         }
 
-        private static Task<IResult> TuneAsync(BacktestTuneRequestDto model, HttpContext httpContext,
+        private static Task<IResult> TuneAsync(EntityAnalysisModelBacktestTuneRequestDto model, HttpContext httpContext,
             CancellationToken token)
         {
             if (model.Request == null)
@@ -123,7 +123,8 @@ namespace Jube.App.Endpoints.Query
                 (_, service, cancellation) => service.TuneAsync(model, cancellation), token);
         }
 
-        private static Task<IResult> ExplainAsync(BacktestExplainRequestDto model, HttpContext httpContext,
+        private static Task<IResult> ExplainAsync(EntityAnalysisModelBacktestExplainRequestDto model,
+            HttpContext httpContext,
             CancellationToken token)
         {
             if (model.Request == null)
@@ -137,7 +138,8 @@ namespace Jube.App.Endpoints.Query
                 token);
         }
 
-        private static Task<IResult> SubmitAsync(BacktestSubmitRequestDto model, HttpContext httpContext,
+        private static Task<IResult> SubmitAsync(EntityAnalysisModelBacktestSubmitRequestDto model,
+            HttpContext httpContext,
             CancellationToken token)
         {
             if (model.Request == null)

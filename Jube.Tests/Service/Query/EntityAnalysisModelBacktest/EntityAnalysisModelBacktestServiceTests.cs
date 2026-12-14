@@ -209,9 +209,9 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelBacktest
         private const string Fraud =
             "{\"condition\":\"AND\",\"rules\":[{\"id\":\"Tag.Fraud\",\"operator\":\"equal\",\"value\":\"True\"}]}";
 
-        private BacktestRequestDto Request(string? classJson = Fraud)
+        private EntityAnalysisModelBacktestRequestDto Request(string? classJson = Fraud)
         {
-            return new BacktestRequestDto
+            return new EntityAnalysisModelBacktestRequestDto
             {
                 EntityAnalysisModelId = modelId, RuleType = "ActivationRule", RuleText = Rule, ClassJson = classJson
             };
@@ -315,7 +315,7 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelBacktest
             var request = Request();
             request.RuleText = Rule.Replace("100", "{{threshold}}");
 
-            var result = await service.TuneAsync(new BacktestTuneRequestDto
+            var result = await service.TuneAsync(new EntityAnalysisModelBacktestTuneRequestDto
             {
                 Request = request, Placeholder = "{{threshold}}", Candidates = ["10", "100", "600", "100"]
             });
@@ -339,23 +339,23 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelBacktest
             var request = Request();
             request.RuleText = Rule.Replace("100", "{{threshold}}");
 
-            (await service.TuneAsync(new BacktestTuneRequestDto
+            (await service.TuneAsync(new EntityAnalysisModelBacktestTuneRequestDto
                     { Request = Request(), Placeholder = "{{threshold}}", Candidates = ["1"] }))
                 .Errors.Should().ContainSingle(e => e.ErrorCode == "PlaceholderNotInRule");
 
-            (await service.TuneAsync(new BacktestTuneRequestDto
+            (await service.TuneAsync(new EntityAnalysisModelBacktestTuneRequestDto
                     { Request = request, Placeholder = "{{threshold}}", Candidates = ["1); DROP"] }))
                 .Errors.Should().ContainSingle(e => e.ErrorCode == "CandidatesInvalid");
 
-            (await service.TuneAsync(new BacktestTuneRequestDto
+            (await service.TuneAsync(new EntityAnalysisModelBacktestTuneRequestDto
                     { Request = request, Placeholder = "{{threshold}}", Candidates = [] }))
                 .Errors.Should().ContainSingle(e => e.ErrorCode == "CandidatesInvalid");
 
-            (await service.TuneAsync(new BacktestTuneRequestDto
-                {
-                    Request = request, Placeholder = "{{threshold}}",
-                    Candidates = [.. Enumerable.Range(1, 13).Select(i => i.ToString())]
-                })).Errors.Should().ContainSingle(e => e.ErrorCode == "CandidatesInvalid");
+            (await service.TuneAsync(new EntityAnalysisModelBacktestTuneRequestDto
+            {
+                Request = request, Placeholder = "{{threshold}}",
+                Candidates = [.. Enumerable.Range(1, 13).Select(i => i.ToString())]
+            })).Errors.Should().ContainSingle(e => e.ErrorCode == "CandidatesInvalid");
         }
 
         [Fact]
@@ -418,7 +418,8 @@ namespace Jube.Test.Service.Query.EntityAnalysisModelBacktest
                 System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en");
 
                 (await service.RunRuleAsync(badType)).Errors.Should().ContainSingle().Which.Message.Should()
-                    .Be("The rule type InlineFunction cannot be backtested; use GatewayRule, ActivationRule or ReprocessingRule.");
+                    .Be(
+                        "The rule type InlineFunction cannot be backtested; use GatewayRule, ActivationRule or ReprocessingRule.");
 
                 (await service.RunRuleAsync(badRange)).Errors.Should().ContainSingle().Which.Message.Should()
                     .Be("From must be earlier than To.");

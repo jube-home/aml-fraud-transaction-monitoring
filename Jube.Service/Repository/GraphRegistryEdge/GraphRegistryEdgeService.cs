@@ -93,7 +93,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<GraphRegistryEdgeService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<GraphRegistryEdgeService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -125,12 +126,14 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new GraphRegistryEdgeService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation,
+            return new GraphRegistryEdgeService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation,
                 log, auditLog, serviceChangeBus, strings);
         }
 
-        [Description("Lists every Graph Registry Edge visible to the caller's tenant. Unbounded; prefer ListAsync for agent " +
-                     "and tool use.")]
+        [Description(
+            "Lists every Graph Registry Edge visible to the caller's tenant. Unbounded; prefer ListAsync for agent " +
+            "and tool use.")]
         public async Task<List<GraphRegistryEdgeDto>> GetAsync(CancellationToken token = default)
         {
             using var op = OperationScope.Start("GraphRegistryEdge", "List", userName, tenantRegistryId, auditLog, log,
@@ -140,7 +143,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             {
                 EnsurePermitted("GraphRegistryEdge.List", listPermissions);
                 var dtos = await NamedAsync(
-                        GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false)), token)
+                        GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false)),
+                        token)
                     .ConfigureAwait(false);
                 op.Rows(dtos.Count);
 
@@ -164,8 +168,9 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists Graph Registry Edges visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
-                     "with 'afterId' set to the last Id returned to page further.")]
+        [Description(
+            "Lists Graph Registry Edges visible to the caller's tenant, Id-ascending, capped at 'take' rows. Call again " +
+            "with 'afterId' set to the last Id returned to page further.")]
         [ServiceOperation("GraphRegistryEdgeList", OperationKind.Read, Idempotent = true)]
         public async Task<PagedResult<GraphRegistryEdgeDto>> ListAsync(
             [Description("Maximum rows to return, clamped to 200.")]
@@ -181,7 +186,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             {
                 EnsurePermitted("GraphRegistryEdge.List", listPermissions);
                 var clampedTake = Math.Clamp(take, 1, 200);
-                var page = GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false))
+                var page = GraphRegistryEdgeMapper
+                    .ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false))
                     .OrderBy(d => d.Id)
                     .Where(d => afterId == null || d.Id > afterId)
                     .Take(clampedTake)
@@ -209,12 +215,14 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists the fields a query builder JSON filter over Graph Registry Edges may use, with each field's type, the " +
-                     "operators allowed for it and what it means. Use them as rule ids in GraphRegistryEdgeFilter and GraphRegistryEdgeCount.")]
+        [Description(
+            "Lists the fields a query builder JSON filter over Graph Registry Edges may use, with each field's type, the " +
+            "operators allowed for it and what it means. Use them as rule ids in GraphRegistryEdgeFilter and GraphRegistryEdgeCount.")]
         [ServiceOperation("GraphRegistryEdgeFilterFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<FilterFieldDto>> FilterFieldsAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "FilterFields", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "FilterFields", userName, tenantRegistryId,
+                auditLog, log,
                 serviceChangeBus);
 
             try
@@ -244,13 +252,15 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Returns the Graph Registry Edges in the caller's tenant matching query builder JSON (the same format as the rule " +
-                     "builder, over the fields from GraphRegistryEdgeFilterFields), ordered by id and capped at 'take' rows " +
-                     "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
-                     "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Returns the Graph Registry Edges in the caller's tenant matching query builder JSON (the same format as the rule " +
+            "builder, over the fields from GraphRegistryEdgeFilterFields), ordered by id and capped at 'take' rows " +
+            "(max 200). If 'more' is true, call again with 'afterId' set to the last returned Id. Invalid " +
+            "JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("GraphRegistryEdgeFilter", OperationKind.Read, Idempotent = true)]
         public async Task<FilterResultDto<GraphRegistryEdgeDto>> FilterAsync(
-            [Description("Query builder JSON selecting the Graph Registry Edges, using the fields from GraphRegistryEdgeFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the Graph Registry Edges, using the fields from GraphRegistryEdgeFilterFields; empty selects all.")]
             string? builderJson = null,
             [Description("Maximum number of rows to return; clamped to 200.")]
             int take = 50,
@@ -258,14 +268,16 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             int? afterId = null,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Filter", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Filter", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("GraphRegistryEdge.Filter", listPermissions);
                 var rows = await NamedAsync(
-                        GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false)), token)
+                        GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false)),
+                        token)
                     .ConfigureAwait(false);
                 var result = DtoFilter.Filter(rows, builderJson, take, afterId, d => d.Id);
                 op.Rows(result.Items.Count);
@@ -290,14 +302,17 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Counts the Graph Registry Edges in the caller's tenant matching query builder JSON (over the fields from " +
-                     "GraphRegistryEdgeFilterFields; empty counts all), optionally broken down by the values of one field. " +
-                     "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
+        [Description(
+            "Counts the Graph Registry Edges in the caller's tenant matching query builder JSON (over the fields from " +
+            "GraphRegistryEdgeFilterFields; empty counts all), optionally broken down by the values of one field. " +
+            "Invalid JSON is not an error: Valid is false and Errors gives each problem with its JSON path.")]
         [ServiceOperation("GraphRegistryEdgeCount", OperationKind.Read, Idempotent = true)]
         public async Task<FilterCountResultDto> CountAsync(
-            [Description("Query builder JSON selecting the Graph Registry Edges, using the fields from GraphRegistryEdgeFilterFields; empty selects all.")]
+            [Description(
+                "Query builder JSON selecting the Graph Registry Edges, using the fields from GraphRegistryEdgeFilterFields; empty selects all.")]
             string? builderJson = null,
-            [Description("A field from GraphRegistryEdgeFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
+            [Description(
+                "A field from GraphRegistryEdgeFilterFields to count the matching rows by, e.g. Active; empty for a single total.")]
             string? groupBy = null,
             CancellationToken token = default)
         {
@@ -308,7 +323,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             {
                 EnsurePermitted("GraphRegistryEdge.Count", listPermissions);
                 var rows = await NamedAsync(
-                        GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false)), token)
+                        GraphRegistryEdgeMapper.ToDto(await repository.GetOrderByIdAsync(token).ConfigureAwait(false)),
+                        token)
                     .ConfigureAwait(false);
                 var result = DtoFilter.Count(rows, builderJson, groupBy);
                 op.Rows(result.Count);
@@ -333,22 +349,25 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists the edge definitions of one Graph Registry visible to the caller's tenant, ordered by model " +
-                     "name then edge name.")]
+        [Description(
+            "Lists the edge definitions of one Graph Registry visible to the caller's tenant, ordered by model " +
+            "name then edge name.")]
         [ServiceOperation("GraphRegistryEdgeListByGraphRegistryId", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphRegistryEdgeDto>> GetByGraphRegistryIdAsync(
             [Description("Server-assigned identifier of the parent Graph Registry.")]
             int graphRegistryId,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "ListByGraphRegistryId", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "ListByGraphRegistryId", userName,
+                tenantRegistryId, auditLog, log,
                 serviceChangeBus);
 
             try
             {
                 EnsurePermitted("GraphRegistryEdge.ListByGraphRegistryId", listPermissions);
                 var dtos = (await NamedAsync(GraphRegistryEdgeMapper.ToDto(
-                        await repository.GetByGraphRegistryIdOrderByIdAsync(graphRegistryId, token).ConfigureAwait(false)),
+                            await repository.GetByGraphRegistryIdOrderByIdAsync(graphRegistryId, token)
+                                .ConfigureAwait(false)),
                         token).ConfigureAwait(false))
                     .OrderBy(d => d.EntityAnalysisModelName, StringComparer.OrdinalIgnoreCase)
                     .ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
@@ -375,8 +394,9 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Returns a single Graph Registry Edge by Id, or null if it does not exist or is not visible to the " +
-                     "caller's tenant.")]
+        [Description(
+            "Returns a single Graph Registry Edge by Id, or null if it does not exist or is not visible to the " +
+            "caller's tenant.")]
         [ServiceOperation("GraphRegistryEdgeGet", OperationKind.Read, Idempotent = true)]
         public async Task<GraphRegistryEdgeDto?> GetByIdAsync(
             [Description("Server-assigned identifier of the Graph Registry Edge.")]
@@ -391,7 +411,9 @@ namespace Jube.Service.Repository.GraphRegistryEdge
                 EnsurePermitted("GraphRegistryEdge.Get", readPermissions);
                 var entity = await repository.GetByIdAsync(id, token).ConfigureAwait(false);
 
-                return entity is null ? null : await NamedAsync(GraphRegistryEdgeMapper.ToDto(entity), token).ConfigureAwait(false);
+                return entity is null
+                    ? null
+                    : await NamedAsync(GraphRegistryEdgeMapper.ToDto(entity), token).ConfigureAwait(false);
             }
             catch (ForbiddenException)
             {
@@ -411,10 +433,11 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists the report keys an edge definition may name: the request fields flagged Archive Key on the " +
-                     "tenant's active models (the names the engine writes to Archive Key), with the models each is " +
-                     "flagged on and the models where it exists unflagged, so a key that would miss some models is " +
-                     "visible before it is chosen.")]
+        [Description(
+            "Lists the report keys an edge definition may name: the request fields flagged Archive Key on the " +
+            "tenant's active models (the names the engine writes to Archive Key), with the models each is " +
+            "flagged on and the models where it exists unflagged, so a key that would miss some models is " +
+            "visible before it is chosen.")]
         [ServiceOperation("GraphRegistryEdgeKeys", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphRegistryEdgeKeyDto>> KeysAsync(CancellationToken token = default)
         {
@@ -468,11 +491,13 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists the models of the caller's tenant an edge definition may name, each with how many of its fields are flagged Archive Key.")]
+        [Description(
+            "Lists the models of the caller's tenant an edge definition may name, each with how many of its fields are flagged Archive Key.")]
         [ServiceOperation("GraphRegistryEdgeModels", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphRegistryEdgeModelDto>> ModelsAsync(CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Models", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Models", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -504,14 +529,16 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists the active request fields of one model an edge definition may name, those flagged Archive Key first. Empty for a model the caller's tenant does not have.")]
+        [Description(
+            "Lists the active request fields of one model an edge definition may name, those flagged Archive Key first. Empty for a model the caller's tenant does not have.")]
         [ServiceOperation("GraphRegistryEdgeFields", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphRegistryEdgeFieldDto>> FieldsAsync(
             [Description("The model Guid, from GraphRegistryEdgeModels.")]
             Guid modelGuid,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Fields", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Fields", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -549,7 +576,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Lists the nodes the edge definitions of one Graph Registry already have, with the fields and models that feed each. Empty for a registry the caller's tenant does not have.")]
+        [Description(
+            "Lists the nodes the edge definitions of one Graph Registry already have, with the fields and models that feed each. Empty for a registry the caller's tenant does not have.")]
         [ServiceOperation("GraphRegistryEdgeNodes", OperationKind.Read, Idempotent = true)]
         public async Task<List<GraphRegistryEdgeNodeDto>> NodesAsync(
             [Description("Server-assigned identifier of the Graph Registry.")]
@@ -575,8 +603,11 @@ namespace Jube.Service.Repository.GraphRegistryEdge
                         {
                             Key = g.Key,
                             Fields = fields,
-                            Models = [.. g.Where(r => r.ModelName != null).Select(r => r.ModelName!).Distinct()
-                                .OrderBy(n => n, StringComparer.Ordinal)],
+                            Models =
+                            [
+                                .. g.Where(r => r.ModelName != null).Select(r => r.ModelName!).Distinct()
+                                    .OrderBy(n => n, StringComparer.Ordinal)
+                            ],
                             Label = fields.Count == 1 && fields[0] == g.Key
                                 ? g.Key
                                 : $"{g.Key} ({string.Join(", ", fields)})"
@@ -605,25 +636,32 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        public List<GraphIconDto> Icons()
+        public List<GraphRegistryEdgeIconDto> Icons()
         {
             EnsurePermitted("GraphRegistryEdge.Icons", writePermissions);
 
-            return [.. GraphIcons.Names.Select(name =>
-            {
-                var words = name.Replace('-', ' ');
+            return
+            [
+                .. GraphIcons.Names.Select(name =>
+                {
+                    var words = name.Replace('-', ' ');
 
-                return new GraphIconDto { Name = name, Label = char.ToUpperInvariant(words[0]) + words[1..] };
-            })];
+                    return new GraphRegistryEdgeIconDto
+                        { Name = name, Label = char.ToUpperInvariant(words[0]) + words[1..] };
+                })
+            ];
         }
 
-        [Description("Creates a new Graph Registry Edge: in one model, the From field is connected to the To field when both " +
-                     "occur on the same archived transaction. Set EntityAnalysisModelGuid; ToSameAsFrom files the To value " +
-                     "under the From node, JoinNodes files either under a node named in FromNodeKey or ToNodeKey.")]
+        [Description(
+            "Creates a new Graph Registry Edge: in one model, the From field is connected to the To field when both " +
+            "occur on the same archived transaction. Set EntityAnalysisModelGuid; ToSameAsFrom files the To value " +
+            "under the From node, JoinNodes files either under a node named in FromNodeKey or ToNodeKey.")]
         [ServiceOperation("GraphRegistryEdgeCreate", OperationKind.Write, Idempotent = false)]
-        public async Task<GraphRegistryEdgeDto> InsertAsync(GraphRegistryEdgeDto? model, CancellationToken token = default)
+        public async Task<GraphRegistryEdgeDto> InsertAsync(GraphRegistryEdgeDto? model,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Insert", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Insert", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -631,7 +669,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("GraphRegistryEdge.Insert", writePermissions);
                 AdoptLegacyDurations(model);
-                using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|GraphRegistryEdge|{model.Name}", token)
+                using var nameGate = await NameGate
+                    .EnterAsync($"{tenantRegistryId}|GraphRegistryEdge|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -686,15 +725,17 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Validates a Graph Registry Edge without saving it, running every check a create (Id 0) or an update (any " +
-                     "other Id) would run, and returns each failure. Nothing is stored or changed.")]
+        [Description(
+            "Validates a Graph Registry Edge without saving it, running every check a create (Id 0) or an update (any " +
+            "other Id) would run, and returns each failure. Nothing is stored or changed.")]
         [ServiceOperation("GraphRegistryEdgeValidate", OperationKind.Read, Idempotent = true)]
         public async Task<ValidationResultDto> ValidateAsync(
             [Description("The Graph Registry Edge to validate.")]
             GraphRegistryEdgeDto? model,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Validate", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Validate", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
@@ -730,20 +771,24 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             }
         }
 
-        [Description("Updates an existing Graph Registry Edge. The row must exist, be visible to the caller's tenant, and " +
-                     "not be locked; EntityAnalysisModelGuid is required. Changing the fields does not rebuild edges already " +
-                     "derived.")]
+        [Description(
+            "Updates an existing Graph Registry Edge. The row must exist, be visible to the caller's tenant, and " +
+            "not be locked; EntityAnalysisModelGuid is required. Changing the fields does not rebuild edges already " +
+            "derived.")]
         [ServiceOperation("GraphRegistryEdgeUpdate", OperationKind.Write, Idempotent = true)]
-        public async Task<GraphRegistryEdgeDto> UpdateAsync(GraphRegistryEdgeDto? model, CancellationToken token = default)
+        public async Task<GraphRegistryEdgeDto> UpdateAsync(GraphRegistryEdgeDto? model,
+            CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Update", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Update", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted("GraphRegistryEdge.Update", writePermissions);
-                using var nameGate = await NameGate.EnterAsync($"{tenantRegistryId}|GraphRegistryEdge|{model.Name}", token)
+                using var nameGate = await NameGate
+                    .EnterAsync($"{tenantRegistryId}|GraphRegistryEdge|{model.Name}", token)
                     .ConfigureAwait(false);
                 var results = await validator.ValidateAsync(model, token).ConfigureAwait(false);
 
@@ -791,7 +836,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
 
                 if (log.IsWarnEnabled)
                 {
-                    log.Warn($"GraphRegistryEdge.Update: id={model?.Id} not found, not visible, or locked user={userName}");
+                    log.Warn(
+                        $"GraphRegistryEdge.Update: id={model?.Id} not found, not visible, or locked user={userName}");
                 }
 
                 throw new NotFoundException(strings[GraphRegistryEdgeResources.NotFound]);
@@ -822,7 +868,8 @@ namespace Jube.Service.Repository.GraphRegistryEdge
             int id,
             CancellationToken token = default)
         {
-            using var op = OperationScope.Start("GraphRegistryEdge", "Delete", userName, tenantRegistryId, auditLog, log,
+            using var op = OperationScope.Start("GraphRegistryEdge", "Delete", userName, tenantRegistryId, auditLog,
+                log,
                 serviceChangeBus);
 
             try

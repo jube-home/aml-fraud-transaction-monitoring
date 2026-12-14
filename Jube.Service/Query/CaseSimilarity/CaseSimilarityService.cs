@@ -239,7 +239,7 @@ namespace Jube.Service.Query.CaseSimilarity
                              || (community.HasValue && community == await CommunityAsync(c.CaseKey,
                                  c.CaseKeyValue, token).ConfigureAwait(false));
 
-                result.Neighbours.Add(new CaseSimilarNeighbourDto
+                result.Neighbours.Add(new CaseSimilarityNeighbourDto
                 {
                     CaseId = c.Id,
                     CaseKey = c.CaseKey,
@@ -268,7 +268,8 @@ namespace Jube.Service.Query.CaseSimilarity
                 return null;
             }
 
-            return (await new GraphNodeRepository(dbContext, tenantRegistryId).GetByKeyValueAsync(caseKey, caseKeyValue, token)
+            return (await new GraphNodeRepository(dbContext, tenantRegistryId)
+                .GetByKeyValueAsync(caseKey, caseKeyValue, token)
                 .ConfigureAwait(false))?.CommunityId;
         }
 

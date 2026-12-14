@@ -23,6 +23,7 @@ namespace Jube.Data.Poco
     [TableComment("Periodic snapshots of a gateway rule's evaluation and activation counters per instance.")]
     [PrimaryKeyConstraint("PK_EntityAnalysisModelGatewayRuleCounterHistory")]
     [ForeignKeyConstraint("FK_EntityAnalysisModelGatewayRuleCounterHistory_EntityAnalysisM", ["EntityAnalysisModelGatewayRuleId"], "EntityAnalysisModelGatewayRule", ["Id"])]
+    [TableIndex("IX_EntityAnalysisModelGatewayRuleCounterHistory_CreatedDate", ["CreatedDate"])]
     [TableIndex("IX_EntityAnalysisModelGatewayRuleCounterHistory_EntityAnalysisM", ["EntityAnalysisModelGatewayRuleId"])]
     public class EntityAnalysisModelGatewayRuleCounterHistory
     {

@@ -209,7 +209,8 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 EnsurePermitted(readPermissions, "EntityAnalysisModelInlineScript.ListByEntityAnalysisModelId");
 
                 var dtos = EntityAnalysisModelInlineScriptMapper.ToDto(await repository
-                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token).ConfigureAwait(false));
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false));
                 op.Rows(dtos.Count);
 
                 if (log.IsDebugEnabled)
@@ -721,7 +722,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
             [Description("The model's inline script to run; only the model id and the inline script id are read.")]
             EntityAnalysisModelInlineScriptDto? model,
             [Description("The invocation context to run it against, built for the same model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelInlineScript", "Execute", userName,
@@ -774,7 +775,8 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                 var frameworkPath = Path.GetDirectoryName(typeof(object).Assembly.Location) ?? string.Empty;
 
                 var modelFormat = (await new EntityAnalysisModelRepository(dbContext, tenantRegistryId)
-                    .GetByIdAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false))?.EntryPayloadLocationTypeId;
+                        .GetByIdAsync(model.EntityAnalysisModelId, token).ConfigureAwait(false))
+                    ?.EntryPayloadLocationTypeId;
 
                 var run = await InlineScriptRunner.RunAsync(script.Code, script.LanguageId ?? 1, script.Dependency,
                         binaryPath, frameworkPath, inputs, context.ReferenceDate, TimeSpan.FromSeconds(5), log,
@@ -798,7 +800,7 @@ namespace Jube.Service.EntityAnalysisModelInlineScript
                     Succeeded = run.Succeeded,
                     Properties =
                     [
-                        .. run.Properties.Select(p => new InvocationContextValueDto
+                        .. run.Properties.Select(p => new EntityAnalysisModelInvocationContextValueDto
                         {
                             Name = "Payload." + p.Key,
                             Group = "Payload",

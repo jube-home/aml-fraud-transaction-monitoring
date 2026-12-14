@@ -119,13 +119,13 @@ namespace Jube.Test.Service.RuleExecution
             return model.Id;
         }
 
-        private async Task<InvocationContextDto> ContextAsync(DbContext dbContext, int modelId,
+        private async Task<EntityAnalysisModelInvocationContextDto> ContextAsync(DbContext dbContext, int modelId,
             Dictionary<string, string?> values)
         {
             var service = await EntityAnalysisModelInvocationContextService.CreateAsync(dbContext,
                 fx.Seed.UserWithPermission, TestLog.NoOp, localizers, new NullServiceChangeBus());
 
-            var context = await service.OverlayAsync(new InvocationContextOverlayDto
+            var context = await service.OverlayAsync(new EntityAnalysisModelInvocationContextOverlayDto
                 { Context = await service.BlankAsync(modelId), Values = values });
             context.Errors.Should().BeEmpty();
 

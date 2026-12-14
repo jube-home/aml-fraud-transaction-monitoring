@@ -155,7 +155,7 @@ namespace Jube.Service.Query.CaseWorkflowRiskSummary
                     LearningGapId = (int)OutcomeCoverage.Gap(outcomes),
                     Settings =
                     [
-                        .. settings.Select(s => new CaseWorkflowRiskSettingDto
+                        .. settings.Select(s => new CaseWorkflowRiskSummarySettingDto
                         {
                             SettingId = (int)s.Kind, Value = s.Value, EnvironmentDefault = s.EnvironmentDefault
                         })

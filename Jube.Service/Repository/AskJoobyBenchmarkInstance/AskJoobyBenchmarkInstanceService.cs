@@ -260,7 +260,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             "Lists the probes of a compatibility check: what each sent, whether it passed, warned or failed, " +
             "what was observed and what to change.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceListProbeResults", OperationKind.Read, Idempotent = true)]
-        public Task<List<AskJoobyBenchmarkProbeResultDto>> ListProbeResultsAsync(
+        public Task<List<AskJoobyBenchmarkInstanceProbeResultDto>> ListProbeResultsAsync(
             [Description("The guid of the compatibility run.")]
             Guid guid,
             CancellationToken token = default)
@@ -281,7 +281,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                      "expected, the tokens and time spent and why it failed. Asks that ended in a provider error are " +
                      "marked and are not data.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceListAskResults", OperationKind.Read, Idempotent = true)]
-        public Task<List<AskJoobyBenchmarkAskResultDto>> ListAskResultsAsync(
+        public Task<List<AskJoobyBenchmarkInstanceAskResultDto>> ListAskResultsAsync(
             [Description("The guid of the benchmark run.")]
             Guid guid,
             [Description("Only asks of this capability area, by number. Omit for every area.")]
@@ -312,14 +312,14 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             "the cost where the profile has prices. For a compatibility run it returns which roles the model " +
             "can fill.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceSummary", OperationKind.Read, Idempotent = true)]
-        public Task<AskJoobyBenchmarkSummaryDto> SummaryAsync(
+        public Task<AskJoobyBenchmarkInstanceSummaryDto> SummaryAsync(
             [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
         {
             return RunAsync("Summary", async _ =>
             {
                 var instance = await instances.GetByGuidAsync(guid, token).ConfigureAwait(false) ?? throw NotFound();
-                var summary = new AskJoobyBenchmarkSummaryDto { Areas = [], ErroredByKind = [] };
+                var summary = new AskJoobyBenchmarkInstanceSummaryDto { Areas = [], ErroredByKind = [] };
 
                 if (instance.KindId == (short)AskJoobyBenchmarkKind.Compatibility)
                 {
@@ -353,9 +353,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             "of each, and recommends the smallest model that clears the bar for each role and memory tier. " +
             "A row is marked when its corpus or documentation build differs from the baseline run.")]
         [ServiceOperation("AskJoobyBenchmarkInstanceCompare", OperationKind.Read, Idempotent = true)]
-        public Task<AskJoobyBenchmarkComparisonDto> CompareAsync(
+        public Task<AskJoobyBenchmarkInstanceComparisonDto> CompareAsync(
             [Description("The guids of the benchmark runs to compare, at most 20.")]
-            AskJoobyBenchmarkCompareRequestDto model,
+            AskJoobyBenchmarkInstanceCompareRequestDto model,
             CancellationToken token = default)
         {
             return RunAsync("Compare", async op =>
@@ -384,7 +384,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                     .ConfigureAwait(false);
                 var probeRepository = new AskJoobyBenchmarkProbeResultRepository(dbContext);
                 var baseline = query.Rows.FirstOrDefault(f => f.Baseline == 1);
-                var rows = new List<AskJoobyBenchmarkComparisonRowDto>();
+                var rows = new List<AskJoobyBenchmarkInstanceComparisonRowDto>();
                 var candidates = new List<BenchmarkCandidate>();
                 var inputs = new List<BenchmarkViabilityInput>();
 
@@ -397,7 +397,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                     var cost = Cost(row.InputPricePerMillion, row.OutputPricePerMillion,
                         (long)(row.MeanInputTokensPerAsk * row.Asks), (long)(row.MeanOutputTokensPerAsk * row.Asks));
 
-                    rows.Add(new AskJoobyBenchmarkComparisonRowDto
+                    rows.Add(new AskJoobyBenchmarkInstanceComparisonRowDto
                     {
                         InstanceGuid = row.InstanceGuid,
                         ProfileName = row.ProfileName,
@@ -429,7 +429,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                         Verdict = verdict is null ? null : AskJoobyBenchmarkInstanceMapper.ToDto(verdict),
                         Probes =
                         [
-                            .. probes.Select(s => new AskJoobyBenchmarkProbeOutcomeDto
+                            .. probes.Select(s => new AskJoobyBenchmarkInstanceProbeOutcomeDto
                                 { ProbeId = s.ProbeId, OutcomeId = s.OutcomeId })
                         ],
                         Areas = []
@@ -453,7 +453,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
 
                 op.Rows(rows.Count);
 
-                return new AskJoobyBenchmarkComparisonDto
+                return new AskJoobyBenchmarkInstanceComparisonDto
                 {
                     Rows = rows,
                     Recommendation =
@@ -489,7 +489,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
         }
 
         [Description("Removes one finished run from the list. A run that is pending or running cannot be removed.")]
-        [ServiceOperation("AskJoobyBenchmarkInstanceDelete", OperationKind.Delete, Idempotent = true)]
+        [ServiceOperation("AskJoobyBenchmarkInstanceDelete", OperationKind.Delete, Idempotent = true,
+            Destructive = true)]
         public Task<bool> DeleteAsync(
             [Description("The guid of the run.")] Guid guid,
             CancellationToken token = default)
@@ -510,7 +511,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             });
         }
 
-        public async Task<string> ExportCsvAsync(AskJoobyBenchmarkCompareRequestDto model,
+        public async Task<string> ExportCsvAsync(AskJoobyBenchmarkInstanceCompareRequestDto model,
             CancellationToken token = default)
         {
             var comparison = await CompareAsync(model, token).ConfigureAwait(false);
@@ -547,7 +548,8 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             return value is { } v ? v.ToString("0.####", CultureInfo.InvariantCulture) : string.Empty;
         }
 
-        private async Task<AskJoobyBenchmarkViabilityDto> ViabilityOfAsync(Data.Poco.AskJoobyBenchmarkInstance instance,
+        private async Task<AskJoobyBenchmarkInstanceViabilityDto> ViabilityOfAsync(
+            Data.Poco.AskJoobyBenchmarkInstance instance,
             CancellationToken token)
         {
             var baselineProfile = (await profiles.GetAsync(token).ConfigureAwait(false))

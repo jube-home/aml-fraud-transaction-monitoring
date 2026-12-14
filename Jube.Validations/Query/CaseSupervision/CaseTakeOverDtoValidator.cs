@@ -18,7 +18,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Query.CaseSupervision
 {
-    public sealed class CaseTakeOverDtoValidator : AbstractValidator<CaseTakeOverDto>
+    public sealed class CaseTakeOverDtoValidator : AbstractValidator<CaseSupervisionTakeOverDto>
     {
         public const int MaxReasonLength = 500;
 

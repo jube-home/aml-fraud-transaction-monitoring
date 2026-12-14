@@ -45,6 +45,6 @@ namespace Jube.Dto.Repository.PreservationOperation
 
         [Description("What an export carries. Its password is not read.")]
         [Key(4)]
-        public ImportExportOptionsDto? Export { get; set; }
+        public PreservationImportExportOptionsDto? Export { get; set; }
     }
 }

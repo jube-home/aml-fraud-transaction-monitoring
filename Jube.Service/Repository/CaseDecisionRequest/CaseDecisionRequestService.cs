@@ -83,7 +83,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 LogManager.GetLogger("Jube.Audit"), token);
         }
 
-        internal static async Task<CaseDecisionRequestService> CreateAsync(DbContext dbContext, string? userName, ILog log,
+        internal static async Task<CaseDecisionRequestService> CreateAsync(DbContext dbContext, string? userName,
+            ILog log,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus, ILog auditLog,
             CancellationToken token = default)
         {
@@ -115,7 +116,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             var permissionValidation = await PermissionValidation.CreateAsync(dbContext, userName, log, token)
                 .ConfigureAwait(false);
 
-            return new CaseDecisionRequestService(dbContext, userName, resolvedTenantRegistryId.Value, permissionValidation, log,
+            return new CaseDecisionRequestService(dbContext, userName, resolvedTenantRegistryId.Value,
+                permissionValidation, log,
                 auditLog, serviceChangeBus, strings);
         }
 
@@ -127,8 +129,11 @@ namespace Jube.Service.Repository.CaseDecisionRequest
         [ServiceOperation("CaseDecisionRequestList", OperationKind.Read, Idempotent = true)]
         public Task<List<CaseDecisionRequestDto>> ListAsync(
             [Description("Optional case id.")] int? caseId,
-            [Description("Optional state: 1 pending, 2 applied, 3 rejected, 4 expired, 5 failed, 6 withdrawn.")] int? state,
-            [Description("Optional kind: 1 close, 2 status move, 3 reopen, 4 hold release, 5 hold refusal, 6 form, 7 macro, 8 note.")] int? kind,
+            [Description("Optional state: 1 pending, 2 applied, 3 rejected, 4 expired, 5 failed, 6 withdrawn.")]
+            int? state,
+            [Description(
+                "Optional kind: 1 close, 2 status move, 3 reopen, 4 hold release, 5 hold refusal, 6 form, 7 macro, 8 note.")]
+            int? kind,
             CancellationToken token = default)
         {
             return RunAsync("List", casePermissions, async op =>
@@ -228,7 +233,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
                 detail.DefinitionKey = instance.DefinitionKey;
                 detail.DefinitionName = (await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .GetNamesByDefinitionKeysAsync([instance.DefinitionKey], token).ConfigureAwait(false))
+                        .GetNamesByDefinitionKeysAsync([instance.DefinitionKey], token).ConfigureAwait(false))
                     .GetValueOrDefault(instance.DefinitionKey);
                 detail.VersionNumber = version?.VersionNumber ?? 0;
                 detail.DiagramXml = version?.Content;
@@ -251,12 +256,15 @@ namespace Jube.Service.Repository.CaseDecisionRequest
 
                 try
                 {
-                    detail.Activities = [.. (await engine.GetActivityHistoryAsync(instance.EngineInstanceId, token)
-                        .ConfigureAwait(false)).Select(a => new ProcessActivityDto
-                    {
-                        ActivityId = a.ActivityId, Name = a.ActivityName, Type = a.ActivityType,
-                        Cancelled = a.Cancelled, StartTime = a.StartTime, EndTime = a.EndTime
-                    })];
+                    detail.Activities =
+                    [
+                        .. (await engine.GetActivityHistoryAsync(instance.EngineInstanceId, token)
+                            .ConfigureAwait(false)).Select(a => new ProcessInstanceActivityDto
+                        {
+                            ActivityId = a.ActivityId, Name = a.ActivityName, Type = a.ActivityType,
+                            Cancelled = a.Cancelled, StartTime = a.StartTime, EndTime = a.EndTime
+                        })
+                    ];
 
                     detail.EngineReachable = true;
                 }
@@ -277,7 +285,7 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                      "status move, a payment hold release and so on), with who asked and when they expire. " +
                      "Approving is a human act no tool performs.")]
         [ServiceOperation("CaseDecisionRequestListWaiting", OperationKind.Read, Idempotent = true)]
-        public Task<List<CaseDecisionWaitingDto>> ListWaitingAsync(CancellationToken token = default)
+        public Task<List<CaseDecisionRequestWaitingDto>> ListWaitingAsync(CancellationToken token = default)
         {
             return RunAsync("ListWaiting", casePermissions, async op =>
             {
@@ -293,14 +301,15 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                     .GetByIdsAsync(instanceIds, token).ConfigureAwait(false);
 
                 var names = await new ProcessDefinitionRepository(dbContext, tenantRegistryId, userName)
-                    .GetNamesByDefinitionKeysAsync([.. instances.Select(i => i.DefinitionKey)], token).ConfigureAwait(false);
+                    .GetNamesByDefinitionKeysAsync([.. instances.Select(i => i.DefinitionKey)], token)
+                    .ConfigureAwait(false);
 
                 var approvers = new CaseDecisionApprovers(dbContext, tenantRegistryId);
-                var result = new List<CaseDecisionWaitingDto>(rows.Count);
+                var result = new List<CaseDecisionRequestWaitingDto>(rows.Count);
 
                 foreach (var row in rows)
                 {
-                    var item = new CaseDecisionWaitingDto
+                    var item = new CaseDecisionRequestWaitingDto
                     {
                         Id = row.Id,
                         CaseId = row.CaseId,
@@ -347,7 +356,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
             {
                 ArgumentNullException.ThrowIfNull(model);
 
-                await EnsureValidAsync("Create", () => createValidator.ValidateAsync(model, token)).ConfigureAwait(false);
+                await EnsureValidAsync("Create", () => createValidator.ValidateAsync(model, token))
+                    .ConfigureAwait(false);
 
                 var payload = (model.PayloadJson ?? string.Empty).Trim();
 
@@ -362,14 +372,14 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                 var fingerprint = CaseDecisionFingerprint.Of(existing);
 
                 var saved = await repository.InsertPendingAsync(new Poco
-                {
-                    TenantRegistryId = tenantRegistryId,
-                    CaseId = model.CaseId,
-                    KindId = (short)model.Kind,
-                    PayloadJson = payload,
-                    FingerprintJson = fingerprint,
-                    Requester = userName
-                }, token).ConfigureAwait(false)
+                            {
+                                TenantRegistryId = tenantRegistryId,
+                                CaseId = model.CaseId,
+                                KindId = (short)model.Kind,
+                                PayloadJson = payload,
+                                FingerprintJson = fingerprint,
+                                Requester = userName
+                            }, token).ConfigureAwait(false)
                             ?? throw new ConflictException(strings[CaseDecisionRequestResources.AlreadyPending]);
 
                 op.Entity((int)Math.Min(saved.Id, int.MaxValue));
@@ -383,7 +393,8 @@ namespace Jube.Service.Repository.CaseDecisionRequest
                      "so the process stops deciding it.")]
         [ServiceOperation("CaseDecisionRequestWithdraw", OperationKind.Write)]
         public Task<CaseDecisionRequestDto> WithdrawAsync(
-            [Description("The withdrawal: the numeric id of the request and the reason, at most 2000 characters.")] CaseDecisionRequestWithdrawDto? model, CancellationToken token = default)
+            [Description("The withdrawal: the numeric id of the request and the reason, at most 2000 characters.")]
+            CaseDecisionRequestWithdrawDto? model, CancellationToken token = default)
         {
             return RunAsync("Withdraw", casePermissions, async op =>
             {

@@ -586,6 +586,16 @@ Database.
 |-------------------------------------------------------------------|------|-------------------------------------------------------------------|
 | `Get_Priorities_ArePermissionedAndLeakNothingAboutWorkflowsAsync` | Fact | Get priorities are permissioned and leak nothing about workflows. |
 
+### PenTestCaseWorkflowRiskSummary
+
+`Jube.Test.Security.Case.PenTestCaseWorkflowRiskSummary` — 3 tests. Category: PenTest. Collection: Database.
+
+| Test                                                                                                | Kind | Verifies                                                                                                                                   |
+|-----------------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| `RiskSummary_AnonymousUnprivilegedAndTenantlessCallersAreRefusedAsync`                              | Fact | Anonymous, garbage bearer, no permission and no tenant callers are refused the ranking summary of a case workflow.                         |
+| `RiskSummary_AnotherTenantsWorkflowIsIndistinguishableFromAMissingWorkflowAsync`                    | Fact | The owner reads their own summary, another tenant's workflow answers exactly like a missing one in both directions and a read changes nothing. |
+| `RiskSummary_HostileIdentifiersVerbsAndMissingAntiforgeryAreRefusedWithoutA5xxAsync`                | Fact | Hostile identifiers are client errors, write verbs and a tokenless post are refused, and no refused call changes the workflow.             |
+
 ### PenTestCaseWorkflowRole
 
 `Jube.Test.Security.Case.PenTestCaseWorkflowRole` — 6 tests. Category: PenTest. Collection: Database.
@@ -854,6 +864,14 @@ Database.
 | `EverySensitiveRouteHasASpecificPenTest`     | Fact | Every sensitive route has a specific pen test.      |
 | `TheSensitiveRegistryHasNoStaleEntries`      | Fact | The sensitive registry has no stale entries.        |
 | `TheSensitiveRoutesAreFoundOnTheRunningHost` | Fact | The sensitive routes are found on the running host. |
+
+### PenTestVersionHistoryEveryGroupTenancy
+
+`Jube.Test.Security.EntityApproval.PenTestVersionHistoryEveryGroupTenancy` — 1 test. Category: PenTest. Collection: Database.
+
+| Test                                                                                           | Kind   | Verifies                                                                                                                                                             |
+|------------------------------------------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `EveryHistoryGroup_ArchivedVersionsOfOneTenantsRowsAreNotReadableByAnotherTenantAsync`          | Theory | For every version history group on the running host, archived versions the owning tenant can read are refused or empty for another tenant by parent, latest, date range and version id. |
 
 ### PenTestVersionHistoryTenancy
 
@@ -1453,6 +1471,16 @@ Database.
 | `Matrix_EveryRouteEveryRoleAsync`                          | Fact | Matrix every route every role.                              |
 | `Post_CredentialVariable_NeverNamesAnythingButTheTenantsHookVariableAsync` | Fact | A release hook credential variable never names anything but the tenant's hook variable. |
 | `Post_ReleaseUrl_RefusesAHostThatIsInternalOrNotWrittenOutLiterallyAsync` | Fact | A release address that is internal or not written out literally is refused. |
+
+### PenTestModelReleaseHookValidate
+
+`Jube.Test.Security.Model.PenTestModelReleaseHookValidate` — 3 tests. Category: PenTest. Collection: Database.
+
+| Test                                                                                              | Kind | Verifies                                                                                                                                  |
+|---------------------------------------------------------------------------------------------------|------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| `Validate_AnonymousUnprivilegedAndOtherPermissionCallersAreRefusedAndNothingPersistsAsync`        | Fact | Anonymous, garbage bearer, no permission, no tenant, unknown and every-permission-but-69 callers are refused and no release hook is written. |
+| `Validate_AForeignModelAnswersLikeAMissingModelAndWritesNothingAsync`                             | Fact | A release hook naming another tenant's model is indistinguishable from one naming a missing model in status and body, and nothing is written. |
+| `Validate_HostileBodiesAndFieldsAreRefusedCleanlyAndNothingPersistsAsync`                         | Fact | Malformed, oversized and type confused bodies, hostile field values and wrong verbs never cause a server error and nothing is written.   |
 
 ### PenTestModelTag
 

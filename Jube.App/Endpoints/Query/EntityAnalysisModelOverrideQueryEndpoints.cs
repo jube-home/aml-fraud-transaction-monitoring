@@ -47,12 +47,12 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("Values", GetValuesAsync)
                 .RequirePermission(EntityAnalysisModelOverrideQueryService.RequiredPermissions)
-                .Produces<List<EntityAnalysisModelOverrideValueQueryDto>>()
+                .Produces<List<EntityAnalysisModelOverrideQueryValueDto>>()
                 .WithName("EntityAnalysisModelOverrideQueryGetValues");
 
             group.MapGet("Keys", GetKeysAsync)
                 .RequirePermission(EntityAnalysisModelOverrideQueryService.RequiredPermissions)
-                .Produces<List<EntityAnalysisModelOverrideKeyQueryDto>>()
+                .Produces<List<EntityAnalysisModelOverrideQueryKeyDto>>()
                 .WithName("EntityAnalysisModelOverrideQueryGetKeys");
         }
 

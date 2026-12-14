@@ -592,6 +592,58 @@ namespace Jube.Test.Retention
         }
 
         [Fact]
+        public async Task
+            GatewayRuleCounterHistoryUploadScanEventsAndCaseSearchExecutionsAreRemovedWhenOldAndKeptWhenRecentAsync()
+        {
+            await using var dbContext = fx.GetDbContext();
+
+            cleanups.Add(async db =>
+            {
+                await ExecAsync(db,
+                    "DELETE FROM \"EntityAnalysisModelGatewayRuleCounterHistory\" WHERE \"Instance\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
+                await ExecAsync(db, "DELETE FROM \"UploadScanEvent\" WHERE \"Instance\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
+                await ExecAsync(db,
+                    "DELETE FROM \"SessionCaseSearchCompiledSqlExecution\" WHERE \"CreatedUser\" LIKE @m",
+                    new DataParameter("m", marker + "%"));
+            });
+
+            foreach (var (label, created) in new[] { ("old", old), ("future", future) })
+            {
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"EntityAnalysisModelGatewayRuleCounterHistory\" (\"EvaluationCounter\", \"ActivationCounter\", \"CreatedDate\", \"Instance\") VALUES (1, 1, @c, @m)",
+                    new DataParameter("c", created), new DataParameter("m", marker + label));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"UploadScanEvent\" (\"Guid\", \"CreatedDate\", \"SourceId\", \"OutcomeId\", \"ProviderId\", \"DurationMilliseconds\", \"Instance\") VALUES (@g, @c, 1, 2, 1, 1, @m)",
+                    new DataParameter("g", Guid.NewGuid()), new DataParameter("c", created),
+                    new DataParameter("m", marker + label));
+                await ExecAsync(dbContext,
+                    "INSERT INTO \"SessionCaseSearchCompiledSqlExecution\" (\"CreatedUser\", \"CreatedDate\", \"ResponseTime\", \"Records\") VALUES (@m, @c, 1, 1)",
+                    new DataParameter("m", marker + label), new DataParameter("c", created));
+            }
+
+            await RunPurgeAsync(new Dictionary<string, string>
+            {
+                ["RuleCounterHistoryRetentionDays"] = TenYears, ["SecurityEventRetentionDays"] = TenYears,
+                ["OperationalLogRetentionDays"] = TenYears
+            });
+
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"Instance\" FROM \"EntityAnalysisModelGatewayRuleCounterHistory\" WHERE \"Instance\" LIKE @m",
+                    new DataParameter("m", marker + "%")))
+                .Should().Equal(marker + "future");
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"Instance\" FROM \"UploadScanEvent\" WHERE \"Instance\" LIKE @m",
+                    new DataParameter("m", marker + "%")))
+                .Should().Equal(marker + "future");
+            (await dbContext.QueryToListAsync<string>(
+                    "SELECT \"CreatedUser\" FROM \"SessionCaseSearchCompiledSqlExecution\" WHERE \"CreatedUser\" LIKE @m",
+                    new DataParameter("m", marker + "%")))
+                .Should().Equal(marker + "future");
+        }
+
+        [Fact]
         public async Task EveryPurgeDateIndexAndTheForeignKeyIndexesTheMigrationsAddExistAndAreValidAsync()
         {
             await using var dbContext = fx.GetDbContext();
@@ -614,7 +666,10 @@ namespace Jube.Test.Retention
                 ("CaseServiceLevelBreach", "BreachedDate"), ("UserInTenantSwitchLog", "SwitchedDate"),
                 ("UserNotification", "CreatedDate"), ("AskJoobyRun", "CreatedDate"), ("AskJoobyRouting", "CreatedDate"),
                 ("AskJoobyAgentGuardRejection", "CreatedDate"), ("AskJoobyMessage", "CreatedDate"),
-                ("EntityAnalysisModelActivationRuleCounterHistory", "CreatedDate"), ("Case", "ClosedDate"),
+                ("EntityAnalysisModelActivationRuleCounterHistory", "CreatedDate"),
+                ("EntityAnalysisModelGatewayRuleCounterHistory", "CreatedDate"),
+                ("SessionCaseSearchCompiledSqlExecution", "CreatedDate"), ("UploadScanEvent", "CreatedDate"),
+                ("Case", "ClosedDate"),
                 ("CaseNote", "AskJoobyConversationId"), ("CaseAgentRun", "AskJoobyConversationId"),
                 ("EntityAnalysisModelEngineSnapshot", "CreatedDate"), ("CaseKeyJournalTagJob", "FinishedDate"),
                 ("GraphEdge", "FromNodeId"), ("GraphEdge", "ToNodeId"), ("ProcessInstance", "DefinitionVersionId"),

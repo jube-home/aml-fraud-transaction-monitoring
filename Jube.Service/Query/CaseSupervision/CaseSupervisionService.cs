@@ -147,7 +147,8 @@ namespace Jube.Service.Query.CaseSupervision
 
                 var cases = new CaseRepository(dbContext);
 
-                var holds = (await cases.GetByCaseWorkflowGuidLockedOpenOnlyAsync(workflowGuid, token).ConfigureAwait(false))
+                var holds = (await cases.GetByCaseWorkflowGuidLockedOpenOnlyAsync(workflowGuid, token)
+                        .ConfigureAwait(false))
                     .Select(c => new { User = c.LockedUser!, c.LockedDate }).ToList();
 
                 var unassigned = await cases.CountByCaseWorkflowGuidUnlockedOpenOnlyAsync(workflowGuid, token)
@@ -171,7 +172,7 @@ namespace Jube.Service.Query.CaseSupervision
                     var done = closed.Where(c => c.User == name && c.CreatedDate.HasValue && c.ClosedDate.HasValue)
                         .Select(c => Math.Max(0, (c.ClosedDate!.Value - c.CreatedDate!.Value).TotalMinutes)).ToList();
 
-                    return new CaseAnalystWorkloadDto
+                    return new CaseSupervisionAnalystWorkloadDto
                     {
                         User = name,
                         Holding = mine.Count,
@@ -209,7 +210,7 @@ namespace Jube.Service.Query.CaseSupervision
                      "on them for at least the given minutes, longest idle first, capped at 200. Activity is " +
                      "any event on the case, or the lock itself when nothing has happened since.")]
         [ServiceOperation("CaseSupervisionStuckLocks", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseStuckLockDto>> StuckLocksAsync(
+        public async Task<List<CaseSupervisionStuckLockDto>> StuckLocksAsync(
             [Description("Guid of the Case Workflow.")]
             Guid caseWorkflowGuid,
             [Description("The minutes a lock must have been idle to be listed. Defaults to 120.")]
@@ -232,11 +233,11 @@ namespace Jube.Service.Query.CaseSupervision
                     .ExecuteAsync(caseWorkflowGuid, token).ConfigureAwait(false);
 
                 var stuck = locked.Select(c => new
-                    {
-                        Row = c,
-                        Last = new[] { c.LastEvent, c.LockedDate }.Where(d => d.HasValue)
-                            .Select(d => d!.Value).DefaultIfEmpty(c.CreatedDate ?? now).Max()
-                    }).Where(c => c.Last <= cutoff).OrderBy(c => c.Last).Take(MaxStuckLocks).ToList();
+                {
+                    Row = c,
+                    Last = new[] { c.LastEvent, c.LockedDate }.Where(d => d.HasValue)
+                        .Select(d => d!.Value).DefaultIfEmpty(c.CreatedDate ?? now).Max()
+                }).Where(c => c.Last <= cutoff).OrderBy(c => c.Last).Take(MaxStuckLocks).ToList();
 
                 var ids = stuck.Select(s => s.Row.Id).ToList();
 
@@ -247,26 +248,29 @@ namespace Jube.Service.Query.CaseSupervision
 
                 op.Rows(stuck.Count);
 
-                return [..stuck.Select(s =>
-                {
-                    var assessment = assessments.GetValueOrDefault(s.Row.Id);
-
-                    return new CaseStuckLockDto
+                return
+                [
+                    .. stuck.Select(s =>
                     {
-                        CaseId = s.Row.Id,
-                        CaseKey = s.Row.CaseKey,
-                        CaseKeyValue = s.Row.CaseKeyValue,
-                        StatusName = s.Row.StatusName,
-                        LockedUser = s.Row.LockedUser,
-                        LockedDate = s.Row.LockedDate.HasValue
-                            ? new DateTimeOffset(DateTime.SpecifyKind(s.Row.LockedDate.Value, DateTimeKind.Utc))
-                            : null,
-                        LastActivityDate = new DateTimeOffset(DateTime.SpecifyKind(s.Last, DateTimeKind.Utc)),
-                        IdleMinutes = Math.Max(0, (now - s.Last).TotalMinutes),
-                        Priority = assessment?.Priority ?? 0,
-                        Lane = assessment?.LaneId ?? 0
-                    };
-                })];
+                        var assessment = assessments.GetValueOrDefault(s.Row.Id);
+
+                        return new CaseSupervisionStuckLockDto
+                        {
+                            CaseId = s.Row.Id,
+                            CaseKey = s.Row.CaseKey,
+                            CaseKeyValue = s.Row.CaseKeyValue,
+                            StatusName = s.Row.StatusName,
+                            LockedUser = s.Row.LockedUser,
+                            LockedDate = s.Row.LockedDate.HasValue
+                                ? new DateTimeOffset(DateTime.SpecifyKind(s.Row.LockedDate.Value, DateTimeKind.Utc))
+                                : null,
+                            LastActivityDate = new DateTimeOffset(DateTime.SpecifyKind(s.Last, DateTimeKind.Utc)),
+                            IdleMinutes = Math.Max(0, (now - s.Last).TotalMinutes),
+                            Priority = assessment?.Priority ?? 0,
+                            Lane = assessment?.LaneId ?? 0
+                        };
+                    })
+                ];
             }
             catch (Exception ex) when (Classify(op, ex))
             {
@@ -277,7 +281,7 @@ namespace Jube.Service.Query.CaseSupervision
         [Description("Releases the lock held on an open case so that anyone may take it, recording who broke it " +
                      "and why in the case journal. The case must be open and locked.")]
         [ServiceOperation("CaseSupervisionBreakLock", OperationKind.Write)]
-        public async Task BreakLockAsync(CaseBreakLockDto? model, CancellationToken token = default)
+        public async Task BreakLockAsync(CaseSupervisionBreakLockDto? model, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSupervision", "BreakLock", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -286,7 +290,8 @@ namespace Jube.Service.Query.CaseSupervision
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(await new CaseBreakLockDtoValidator(strings).ValidateAsync(model, token).ConfigureAwait(false));
+                Validate(await new CaseBreakLockDtoValidator(strings).ValidateAsync(model, token)
+                    .ConfigureAwait(false));
 
                 var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
@@ -335,9 +340,9 @@ namespace Jube.Service.Query.CaseSupervision
                      "the caller means to work it; use CaseSupervisionReassign to hand it to another analyst " +
                      "instead. Returns who held it before.")]
         [ServiceOperation("CaseSupervisionTakeOver", OperationKind.Write)]
-        public async Task<CaseTakeOverResultDto> TakeOverAsync(
+        public async Task<CaseSupervisionTakeOverResultDto> TakeOverAsync(
             [Description("The take-over request: the numeric case id and the reason it is being taken, required.")]
-            CaseTakeOverDto? model,
+            CaseSupervisionTakeOverDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSupervision", "TakeOver", userName, tenantRegistryId, auditLog,
@@ -384,7 +389,8 @@ namespace Jube.Service.Query.CaseSupervision
                 try
                 {
                     var changed = await new CaseRepository(dbContext)
-                        .UpdateLockedUserAsync(existing.Id, holder, userName, DateTime.UtcNow, token).ConfigureAwait(false);
+                        .UpdateLockedUserAsync(existing.Id, holder, userName, DateTime.UtcNow, token)
+                        .ConfigureAwait(false);
 
                     if (changed == 0)
                     {
@@ -433,7 +439,7 @@ namespace Jube.Service.Query.CaseSupervision
                 op.Subject(existing.Id);
                 op.Updated();
 
-                return new CaseTakeOverResultDto { PreviousHolder = holder };
+                return new CaseSupervisionTakeOverResultDto { PreviousHolder = holder };
             }
             catch (Exception ex) when (Classify(op, ex))
             {
@@ -445,8 +451,8 @@ namespace Jube.Service.Query.CaseSupervision
                      "the handover in the case journal. The analyst must be in the tenant, hold the Read Write " +
                      "Case permission and have a role granted both the workflow and the status the case is in, so " +
                      "that the case does not vanish from their view.")]
-        [ServiceOperation("CaseSupervisionReassign", OperationKind.Write)]
-        public async Task ReassignAsync(CaseReassignDto? model, CancellationToken token = default)
+        [ServiceOperation("CaseSupervisionReassign", OperationKind.Write, Idempotent = true)]
+        public async Task ReassignAsync(CaseSupervisionReassignDto? model, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSupervision", "Reassign", userName, tenantRegistryId, auditLog,
                 log, serviceChangeBus);
@@ -473,7 +479,7 @@ namespace Jube.Service.Query.CaseSupervision
                 {
                     throw new DtoValidationException(new ValidationResult(
                     [
-                        new ValidationFailure(nameof(CaseReassignDto.ToUser),
+                        new ValidationFailure(nameof(CaseSupervisionReassignDto.ToUser),
                             strings[CaseSupervisionResources.AnalystNotEligible]) { ErrorCode = "AnalystNotEligible" }
                     ]));
                 }
@@ -516,8 +522,9 @@ namespace Jube.Service.Query.CaseSupervision
                      "CaseSupervisionGetLegalHold to read the state first.")]
         [ServiceOperation("CaseSupervisionSetLegalHold", OperationKind.Write, Idempotent = true)]
         public async Task SetLegalHoldAsync(
-            [Description("The legal hold request: the numeric case id, true to place the hold or false to lift it, and the reason (required when placing it).")]
-            CaseLegalHoldDto? model,
+            [Description(
+                "The legal hold request: the numeric case id, true to place the hold or false to lift it, and the reason (required when placing it).")]
+            CaseSupervisionLegalHoldDto? model,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSupervision", "LegalHold", userName, tenantRegistryId, auditLog,
@@ -527,20 +534,23 @@ namespace Jube.Service.Query.CaseSupervision
             {
                 ArgumentNullException.ThrowIfNull(model);
                 EnsurePermitted();
-                Validate(await new CaseLegalHoldDtoValidator(strings).ValidateAsync(model, token).ConfigureAwait(false));
+                Validate(await new CaseLegalHoldDtoValidator(strings).ValidateAsync(model, token)
+                    .ConfigureAwait(false));
 
                 var existing = await GetCaseAsync(model.CaseId, token).ConfigureAwait(false);
 
                 if (existing.LegalHold == 1 && !permissionValidation.Validate(filingApprovePermissions)
-                    && (IsFilingHold(existing)
-                        || await new CaseReportRepository(dbContext, tenantRegistryId)
-                            .ExistsFiledByCaseIdAsync(existing.Id, token).ConfigureAwait(false)))
+                                            && (IsFilingHold(existing)
+                                                || await new CaseReportRepository(dbContext, tenantRegistryId)
+                                                    .ExistsFiledByCaseIdAsync(existing.Id, token)
+                                                    .ConfigureAwait(false)))
                 {
                     throw new ConflictException(strings[CaseSupervisionResources.CaseChanged]);
                 }
 
                 var changed = await new CaseRepository(dbContext)
-                    .UpdateLegalHoldAsync(existing.Id, (byte?)(model.Hold ? 1 : 0), model.Hold ? model.Reason!.Trim() : null,
+                    .UpdateLegalHoldAsync(existing.Id, (byte?)(model.Hold ? 1 : 0),
+                        model.Hold ? model.Reason!.Trim() : null,
                         userName, DateTime.UtcNow, existing.LegalHold, existing.LegalHoldReason, token)
                     .ConfigureAwait(false);
 
@@ -573,7 +583,7 @@ namespace Jube.Service.Query.CaseSupervision
         [Description("Says whether a case is under legal hold, since when, and for what reason. Returns the " +
                      "state with the hold flag false when it is not held.")]
         [ServiceOperation("CaseSupervisionGetLegalHold", OperationKind.Read, Idempotent = true)]
-        public async Task<CaseLegalHoldStateDto> GetLegalHoldAsync(
+        public async Task<CaseSupervisionLegalHoldStateDto> GetLegalHoldAsync(
             [Description("Numeric identifier of the case.")]
             int caseId,
             CancellationToken token = default)
@@ -592,10 +602,11 @@ namespace Jube.Service.Query.CaseSupervision
                 if (existing.LegalHold == 1 && IsFilingHold(existing)
                                             && !permissionValidation.Validate(filingViewPermissions))
                 {
-                    return new CaseLegalHoldStateDto { Hold = true, Reason = null, User = null, Date = null };
+                    return new CaseSupervisionLegalHoldStateDto
+                        { Hold = true, Reason = null, User = null, Date = null };
                 }
 
-                return new CaseLegalHoldStateDto
+                return new CaseSupervisionLegalHoldStateDto
                 {
                     Hold = existing.LegalHold == 1,
                     Reason = existing.LegalHold == 1 ? existing.LegalHoldReason : null,
@@ -620,7 +631,8 @@ namespace Jube.Service.Query.CaseSupervision
         private Task<List<string>> EligibleAsync(Guid caseWorkflowGuid, Guid? statusGuid,
             CancellationToken token)
         {
-            return new GetCaseEligibleAnalystsQuery(dbContext).ExecuteAsync(tenantRegistryId, caseWorkflowGuid, statusGuid, token);
+            return new GetCaseEligibleAnalystsQuery(dbContext).ExecuteAsync(tenantRegistryId, caseWorkflowGuid,
+                statusGuid, token);
         }
 
         private async Task EnsureWorkflowAsync(Guid caseWorkflowGuid, CancellationToken token)

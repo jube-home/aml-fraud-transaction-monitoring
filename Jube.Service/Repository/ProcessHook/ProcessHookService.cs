@@ -117,10 +117,10 @@ namespace Jube.Service.Repository.ProcessHook
         [Description(
             "Lists the platform events a case event can listen to and the variables each event exposes to the process it starts. Read-only.")]
         [ServiceOperation("ProcessHookListEvents", OperationKind.Read, Idempotent = true)]
-        public Task<List<ProcessEventDto>> ListEventsAsync(CancellationToken token = default)
+        public Task<List<ProcessHookEventDto>> ListEventsAsync(CancellationToken token = default)
         {
             return RunAsync("ListEvents", administerPermissions, _ => Task.FromResult(ProcessEventCatalogue.Kinds
-                .Select(kind => new ProcessEventDto
+                .Select(kind => new ProcessHookEventDto
                 {
                     Kind = (int)kind,
                     Name = ProcessEventCatalogue.Name(kind),

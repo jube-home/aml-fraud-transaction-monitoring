@@ -33,7 +33,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                 ["Sanction"] = ("sanction", JournalActivationPathGroup.Sanction)
             };
 
-        public static List<JournalActivationCardDto> Build(IEnumerable<JournalActivationRow> rows,
+        public static List<CaseKeyJournalActivationCardDto> Build(IEnumerable<JournalActivationRow> rows,
             ISet<string> visibleNames, IReadOnlyDictionary<string, IReadOnlyList<JournalRuleInput>> ruleInputs)
         {
             ArgumentNullException.ThrowIfNull(rows);
@@ -85,7 +85,8 @@ namespace Jube.Service.Query.CaseKeyJournal
             return cards;
         }
 
-        public static (List<JournalActivationDriverDto> Drivers, int Other) DriversOf(JournalAdaptationDto adaptation)
+        public static (List<CaseKeyJournalActivationDriverDto> Drivers, int Other) DriversOf(
+            CaseKeyJournalAdaptationDto adaptation)
         {
             ArgumentNullException.ThrowIfNull(adaptation);
 
@@ -106,15 +107,15 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             return ([
                 .. top.OrderByDescending(item => Math.Abs(item.Signed!.Value)).Select(item =>
-                    new JournalActivationDriverDto
+                    new CaseKeyJournalActivationDriverDto
                         { Label = item.HumanLabel ?? item.Name!, Signed = item.Signed!.Value })
             ], visible.Count - top.Count);
         }
 
-        private static JournalActivationCardDto Card(JournalActivationModelState model)
+        private static CaseKeyJournalActivationCardDto Card(JournalActivationModelState model)
         {
             var adaptation = model.Adaptation;
-            var card = new JournalActivationCardDto
+            var card = new CaseKeyJournalActivationCardDto
             {
                 KindId = (int)JournalActivationCardKind.Model,
                 SourceId = adaptation.SourceId,
@@ -146,11 +147,11 @@ namespace Jube.Service.Query.CaseKeyJournal
             return card;
         }
 
-        private static JournalActivationCardDto Card(string name, JournalActivationRuleState rule,
+        private static CaseKeyJournalActivationCardDto Card(string name, JournalActivationRuleState rule,
             ISet<string> visibleNames,
             IReadOnlyList<JournalRuleInput> inputs)
         {
-            var card = new JournalActivationCardDto
+            var card = new CaseKeyJournalActivationCardDto
             {
                 KindId = (int)JournalActivationCardKind.Rule,
                 Name = name,
@@ -182,7 +183,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                         or JTokenType.Date
                     } token)
                 {
-                    card.Path.Add(new JournalActivationPathDto
+                    card.Path.Add(new CaseKeyJournalActivationPathDto
                     {
                         GroupId = (int)facet.Group, Name = input.Name, Value = JournalLensReader.Typed(token)
                     });

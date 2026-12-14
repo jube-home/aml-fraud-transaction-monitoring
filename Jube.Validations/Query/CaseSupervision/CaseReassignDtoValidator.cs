@@ -18,7 +18,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Jube.Validations.Query.CaseSupervision
 {
-    public sealed class CaseReassignDtoValidator : AbstractValidator<CaseReassignDto>
+    public sealed class CaseReassignDtoValidator : AbstractValidator<CaseSupervisionReassignDto>
     {
         public const int MaxUserLength = 256;
 

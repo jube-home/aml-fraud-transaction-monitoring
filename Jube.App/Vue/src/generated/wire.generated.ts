@@ -15,7 +15,7 @@ import { dict, many, rows } from '../api/wireRuntime'
 
 type Decoder = (value: unknown) => unknown
 
-export const typesHash = '67541D1B5F44C216'
+export const typesHash = 'D1FB0CA6EF3A8860'
 
 function d_Jube_App_Endpoints_ExhaustiveSearchInstanceSetActiveRequest(value: unknown): unknown {
   if (value == null) return value
@@ -4238,7 +4238,7 @@ function d_Jube_Dto_Query_CaseChecklist_CaseChecklistDto(value: unknown): unknow
     reconciledDate: a[6] ?? null,
     override: d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideDto(a[7] ?? null),
     complete: a[8] ?? null,
-    openSteps: ((v) => many(v, d_Jube_Dto_Query_CaseChecklist_CaseOpenStepDto))(a[9] ?? null),
+    openSteps: ((v) => many(v, d_Jube_Dto_Query_CaseChecklist_CaseChecklistOpenStepDto))(a[9] ?? null),
     openStepsUnavailable: a[10] ?? null,
   }
 }
@@ -4286,6 +4286,17 @@ function d_Jube_Dto_Query_CaseChecklist_CaseChecklistItemDto(value: unknown): un
   }
 }
 
+function d_Jube_Dto_Query_CaseChecklist_CaseChecklistOpenStepDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    taskId: a[0] ?? null,
+    stepName: a[1] ?? null,
+    processName: a[2] ?? null,
+    assignee: a[3] ?? null,
+  }
+}
+
 function d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -4304,17 +4315,6 @@ function d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideRequestDto(value: u
   const a = value as unknown[]
   return {
     reason: a[0] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseChecklist_CaseOpenStepDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    taskId: a[0] ?? null,
-    stepName: a[1] ?? null,
-    processName: a[2] ?? null,
-    assignee: a[3] ?? null,
   }
 }
 
@@ -4403,28 +4403,51 @@ function d_Jube_Dto_Query_CaseJournal_CaseJournalDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_CaseKeyJournal_BoxSummary(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationCardDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    q1: a[0] ?? null,
-    median: a[1] ?? null,
-    q3: a[2] ?? null,
-    lowerFence: a[3] ?? null,
-    upperFence: a[4] ?? null,
-    outliers: a[5] ?? null,
+    kindId: a[0] ?? null,
+    sourceId: a[1] ?? null,
+    name: a[2] ?? null,
+    humanLabel: a[3] ?? null,
+    fired: a[4] ?? null,
+    forced: a[5] ?? null,
+    anchorId: a[6] ?? null,
+    anchorDate: a[7] ?? null,
+    value: a[8] ?? null,
+    threshold: a[9] ?? null,
+    calibrated: a[10] ?? null,
+    bandId: a[11] ?? null,
+    observedRate: a[12] ?? null,
+    expectedRate: a[13] ?? null,
+    bandSample: a[14] ?? null,
+    modelName: a[15] ?? null,
+    modelVersion: a[16] ?? null,
+    drivers: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationDriverDto))(a[17] ?? null),
+    otherDrivers: a[18] ?? null,
+    path: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationPathDto))(a[19] ?? null),
+    hiddenPath: a[20] ?? null,
+    shadow: a[21] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_CaseKeyJournal_Burst(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationDriverDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    windowHours: a[0] ?? null,
-    max: a[1] ?? null,
-    at: a[2] ?? null,
-    median: a[3] ?? null,
-    ratio: a[4] ?? null,
+    label: a[0] ?? null,
+    signed: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationPathDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    groupId: a[0] ?? null,
+    name: a[1] ?? null,
+    value: a[2] ?? null,
   }
 }
 
@@ -4432,8 +4455,64 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationsDto(value: unk
   if (value == null) return value
   const a = value as unknown[]
   return {
-    meta: d_Jube_Dto_Query_CaseKeyJournal_JournalActivationsMetaDto(a[0] ?? null),
-    cards: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalActivationCardDto))(a[1] ?? null),
+    meta: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationsMetaDto(a[0] ?? null),
+    cards: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationCardDto))(a[1] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationsMetaDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    key: a[0] ?? null,
+    value: a[1] ?? null,
+    caseWorkflowGuid: a[2] ?? null,
+    rowCount: a[3] ?? null,
+    limit: a[4] ?? null,
+    truncated: a[5] ?? null,
+    from: a[6] ?? null,
+    to: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    sourceId: a[0] ?? null,
+    name: a[1] ?? null,
+    value: a[2] ?? null,
+    error: a[3] ?? null,
+    humanLabel: a[4] ?? null,
+    narrative: a[5] ?? null,
+    model: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationModelDto(a[6] ?? null),
+    result: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationResultDto(a[7] ?? null),
+    calibration: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCalibrationDto(a[8] ?? null),
+    contribution: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalContributionDto(a[9] ?? null),
+    journey: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalJourneyNodeDto))(a[10] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationModelDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    family: a[1] ?? null,
+    version: a[2] ?? null,
+    artifactHash: a[3] ?? null,
+    trainedDate: a[4] ?? null,
+    featureCount: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationResultDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    threshold: a[0] ?? null,
+    activated: a[1] ?? null,
+    expectedPositiveRate: a[2] ?? null,
   }
 }
 
@@ -4441,19 +4520,50 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsDto(value: unkno
   if (value == null) return value
   const a = value as unknown[]
   return {
-    meta: d_Jube_Dto_Query_CaseKeyJournal_JournalAnalyticsMetaDto(a[0] ?? null),
-    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalAnalyticsFieldDto))(a[1] ?? null),
-    summary: d_Jube_Dto_Query_CaseKeyJournal_JournalSummary(a[2] ?? null),
-    notable: d_Jube_Dto_Query_CaseKeyJournal_NotableReport(a[3] ?? null),
-    progression: d_Jube_Dto_Query_CaseKeyJournal_ProgressionReport(a[4] ?? null),
-    distributions: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_DistributionReport))(a[5] ?? null),
-    velocity: d_Jube_Dto_Query_CaseKeyJournal_VelocityReport(a[6] ?? null),
-    gaps: d_Jube_Dto_Query_CaseKeyJournal_GapReport(a[7] ?? null),
-    novelty: d_Jube_Dto_Query_CaseKeyJournal_NoveltyReport(a[8] ?? null),
-    counterparties: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CounterpartyProfile))(a[9] ?? null),
-    correlation: d_Jube_Dto_Query_CaseKeyJournal_CorrelationReport(a[10] ?? null),
-    drift: d_Jube_Dto_Query_CaseKeyJournal_DriftReport(a[11] ?? null),
-    peers: d_Jube_Dto_Query_CaseKeyJournal_JournalPeersDto(a[12] ?? null),
+    meta: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsMetaDto(a[0] ?? null),
+    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsFieldDto))(a[1] ?? null),
+    summary: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalSummary(a[2] ?? null),
+    notable: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableReport(a[3] ?? null),
+    progression: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionReport(a[4] ?? null),
+    distributions: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDistributionReport))(a[5] ?? null),
+    velocity: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalVelocityReport(a[6] ?? null),
+    gaps: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalGapReport(a[7] ?? null),
+    novelty: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNoveltyReport(a[8] ?? null),
+    counterparties: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCounterpartyProfile))(a[9] ?? null),
+    correlation: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCorrelationReport(a[10] ?? null),
+    drift: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDriftReport(a[11] ?? null),
+    peers: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPeersDto(a[12] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsFieldDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    title: a[1] ?? null,
+    lens: a[2] ?? null,
+    group: a[3] ?? null,
+    roleId: a[4] ?? null,
+    roleInferred: a[5] ?? null,
+    kind: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsMetaDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    key: a[0] ?? null,
+    value: a[1] ?? null,
+    caseWorkflowGuid: a[2] ?? null,
+    rowCount: a[3] ?? null,
+    limit: a[4] ?? null,
+    truncated: a[5] ?? null,
+    from: a[6] ?? null,
+    to: a[7] ?? null,
+    lowConfidence: a[8] ?? null,
+    sections: a[9] ?? null,
   }
 }
 
@@ -4515,6 +4625,59 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAroundRowDto(value: unkno
   }
 }
 
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalBoxSummary(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    q1: a[0] ?? null,
+    median: a[1] ?? null,
+    q3: a[2] ?? null,
+    lowerFence: a[3] ?? null,
+    upperFence: a[4] ?? null,
+    outliers: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalBurst(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    windowHours: a[0] ?? null,
+    max: a[1] ?? null,
+    at: a[2] ?? null,
+    median: a[3] ?? null,
+    ratio: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCalibrationBandDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    lower: a[0] ?? null,
+    upper: a[1] ?? null,
+    expected: a[2] ?? null,
+    observed: a[3] ?? null,
+    count: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCalibrationDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    space: a[0] ?? null,
+    calibrated: a[1] ?? null,
+    method: a[2] ?? null,
+    validatedDate: a[3] ?? null,
+    sample: a[4] ?? null,
+    brier: a[5] ?? null,
+    intercept: a[6] ?? null,
+    slope: a[7] ?? null,
+    bands: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCalibrationBandDto))(a[8] ?? null),
+  }
+}
+
 function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalChartRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -4540,6 +4703,132 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalColumnDto(value: unknown)
   }
 }
 
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalContributionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    space: a[0] ?? null,
+    method: a[1] ?? null,
+    exact: a[2] ?? null,
+    baseValue: a[3] ?? null,
+    items: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalContributionItemDto))(a[4] ?? null),
+    hiddenItems: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalContributionItemDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    weight: a[1] ?? null,
+    direction: a[2] ?? null,
+    significance: a[3] ?? null,
+    source: a[4] ?? null,
+    humanLabel: a[5] ?? null,
+    signed: a[6] ?? null,
+    hidden: a[7] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCorrelationPair(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    first: a[0] ?? null,
+    second: a[1] ?? null,
+    r: a[2] ?? null,
+    pairs: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCorrelationReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    fields: a[0] ?? null,
+    matrix: a[1] ?? null,
+    strong: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCorrelationPair))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCounterpartyEntry(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    value: a[0] ?? null,
+    count: a[1] ?? null,
+    share: a[2] ?? null,
+    amount: a[3] ?? null,
+    firstSeen: a[4] ?? null,
+    lastSeen: a[5] ?? null,
+    new: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCounterpartyProfile(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    distinct: a[1] ?? null,
+    concentration: a[2] ?? null,
+    newCount: a[3] ?? null,
+    top: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCounterpartyEntry))(a[4] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDistributionBin(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    from: a[0] ?? null,
+    to: a[1] ?? null,
+    count: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDistributionReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    count: a[1] ?? null,
+    min: a[2] ?? null,
+    max: a[3] ?? null,
+    mean: a[4] ?? null,
+    median: a[5] ?? null,
+    p5: a[6] ?? null,
+    p95: a[7] ?? null,
+    bins: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDistributionBin))(a[8] ?? null),
+    box: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalBoxSummary(a[9] ?? null),
+    latest: a[10] ?? null,
+    latestPercentile: a[11] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDormancy(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    hours: a[0] ?? null,
+    from: a[1] ?? null,
+    to: a[2] ?? null,
+    eventsInNextDay: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDriftReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    splitAt: a[0] ?? null,
+    prior: a[1] ?? null,
+    recent: a[2] ?? null,
+    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldDrift))(a[3] ?? null),
+  }
+}
+
 function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDrillKeyDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -4558,6 +4847,81 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDto(value: unknown): unkn
     columns: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalColumnDto))(a[1] ?? null),
     lenses: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalLensDto))(a[2] ?? null),
     rows: ((v) => rows(v, null))(a[3] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldDrift(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    statistic: a[1] ?? null,
+    critical: a[2] ?? null,
+    drifted: a[3] ?? null,
+    priorMedian: a[4] ?? null,
+    recentMedian: a[5] ?? null,
+    shift: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldNorm(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    count: a[1] ?? null,
+    median: a[2] ?? null,
+    scale: a[3] ?? null,
+    confident: a[4] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldSummary(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    count: a[1] ?? null,
+    sum: a[2] ?? null,
+    mean: a[3] ?? null,
+    median: a[4] ?? null,
+    max: a[5] ?? null,
+    latest: a[6] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalGapBin(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    label: a[0] ?? null,
+    fromMinutes: a[1] ?? null,
+    toMinutes: a[2] ?? null,
+    count: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalGapReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    bins: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalGapBin))(a[0] ?? null),
+    medianHours: a[1] ?? null,
+    longest: d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDormancy(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalJourneyNodeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    feature: a[0] ?? null,
+    operator: a[1] ?? null,
+    threshold: a[2] ?? null,
+    thresholdCategory: a[3] ?? null,
+    source: a[4] ?? null,
+    humanLabel: a[5] ?? null,
+    hidden: a[6] ?? null,
   }
 }
 
@@ -4599,6 +4963,67 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalMetaDto(value: unknown): 
   }
 }
 
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNewValue(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    value: a[0] ?? null,
+    firstSeen: a[1] ?? null,
+    eventId: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableReason(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    value: a[1] ?? null,
+    median: a[2] ?? null,
+    z: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    norms: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldNorm))(a[0] ?? null),
+    rows: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableRow))(a[1] ?? null),
+    lowConfidenceFields: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableRow(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    score: a[1] ?? null,
+    worst: a[2] ?? null,
+    reasons: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableReason))(a[3] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNoveltyField(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    distinct: a[1] ?? null,
+    recent: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNewValue))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNoveltyReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNoveltyField))(a[0] ?? null),
+    rows: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPayloadDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -4606,6 +5031,40 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPayloadDto(value: unknown
     id: a[0] ?? null,
     entityAnalysisModelInstanceEntryGuid: a[1] ?? null,
     fields: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPeerComparison(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    keyMedian: a[1] ?? null,
+    keyRows: a[2] ?? null,
+    peerMedian: a[3] ?? null,
+    peerScale: a[4] ?? null,
+    peerQ1: a[5] ?? null,
+    peerQ3: a[6] ?? null,
+    peerKeys: a[7] ?? null,
+    z: a[8] ?? null,
+    percentile: a[9] ?? null,
+    direction: a[10] ?? null,
+    lowConfidence: a[11] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPeersDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    available: a[0] ?? null,
+    reason: a[1] ?? null,
+    computedDate: a[2] ?? null,
+    windowDays: a[3] ?? null,
+    segment: a[4] ?? null,
+    segmentValue: a[5] ?? null,
+    segmentFallback: a[6] ?? null,
+    comparisons: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPeerComparison))(a[7] ?? null),
   }
 }
 
@@ -4624,6 +5083,37 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPinsDto(value: unknown): 
   const a = value as unknown[]
   return {
     transactions: a[0] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionPoint(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    start: a[0] ?? null,
+    median: a[1] ?? null,
+    count: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionReport(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    bucket: a[0] ?? null,
+    series: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionSeries))(a[1] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionSeries(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    field: a[0] ?? null,
+    points: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionPoint))(a[1] ?? null),
+    latest: a[2] ?? null,
+    previousMedian: a[3] ?? null,
+    change: a[4] ?? null,
   }
 }
 
@@ -4690,6 +5180,21 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalRequestDto(value: unknown
     merge: a[11] ?? null,
     filter: a[12] ?? null,
     archiveIds: a[13] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalSummary(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    count: a[0] ?? null,
+    first: a[1] ?? null,
+    last: a[2] ?? null,
+    activeDays: a[3] ?? null,
+    activations: a[4] ?? null,
+    activationRows: a[5] ?? null,
+    maxElevation: a[6] ?? null,
+    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldSummary))(a[7] ?? null),
   }
 }
 
@@ -4883,6 +5388,16 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTrackRequestDto(value: un
   }
 }
 
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionActivationDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    forced: a[1] ?? null,
+    shadow: a[2] ?? null,
+  }
+}
+
 function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionChartRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -4908,10 +5423,22 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionDto(value: unk
     entryKeyValue: a[7] ?? null,
     modelName: a[8] ?? null,
     tags: a[9] ?? null,
-    activations: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionActivationDto))(a[10] ?? null),
-    values: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionValueDto))(a[11] ?? null),
-    keys: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionKeyDto))(a[12] ?? null),
-    adaptations: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationDto))(a[13] ?? null),
+    activations: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionActivationDto))(a[10] ?? null),
+    values: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionValueDto))(a[11] ?? null),
+    keys: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionKeyDto))(a[12] ?? null),
+    adaptations: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationDto))(a[13] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionKeyDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    value: a[1] ?? null,
+    drill: a[2] ?? null,
+    payloadKey: a[3] ?? null,
+    dataTypeId: a[4] ?? null,
   }
 }
 
@@ -4921,6 +5448,16 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionRequestDto(val
   return {
     caseWorkflowGuid: a[0] ?? null,
     id: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionValueDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    group: a[0] ?? null,
+    name: a[1] ?? null,
+    value: a[2] ?? null,
   }
 }
 
@@ -4952,549 +5489,12 @@ function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTravelSummaryDto(value: u
   }
 }
 
-function d_Jube_Dto_Query_CaseKeyJournal_CorrelationPair(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    first: a[0] ?? null,
-    second: a[1] ?? null,
-    r: a[2] ?? null,
-    pairs: a[3] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_CorrelationReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    fields: a[0] ?? null,
-    matrix: a[1] ?? null,
-    strong: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CorrelationPair))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_CounterpartyEntry(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    value: a[0] ?? null,
-    count: a[1] ?? null,
-    share: a[2] ?? null,
-    amount: a[3] ?? null,
-    firstSeen: a[4] ?? null,
-    lastSeen: a[5] ?? null,
-    new: a[6] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_CounterpartyProfile(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    distinct: a[1] ?? null,
-    concentration: a[2] ?? null,
-    newCount: a[3] ?? null,
-    top: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CounterpartyEntry))(a[4] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_DistributionBin(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    from: a[0] ?? null,
-    to: a[1] ?? null,
-    count: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_DistributionReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    count: a[1] ?? null,
-    min: a[2] ?? null,
-    max: a[3] ?? null,
-    mean: a[4] ?? null,
-    median: a[5] ?? null,
-    p5: a[6] ?? null,
-    p95: a[7] ?? null,
-    bins: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_DistributionBin))(a[8] ?? null),
-    box: d_Jube_Dto_Query_CaseKeyJournal_BoxSummary(a[9] ?? null),
-    latest: a[10] ?? null,
-    latestPercentile: a[11] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_Dormancy(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    hours: a[0] ?? null,
-    from: a[1] ?? null,
-    to: a[2] ?? null,
-    eventsInNextDay: a[3] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_DriftReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    splitAt: a[0] ?? null,
-    prior: a[1] ?? null,
-    recent: a[2] ?? null,
-    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_FieldDrift))(a[3] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_FieldDrift(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    statistic: a[1] ?? null,
-    critical: a[2] ?? null,
-    drifted: a[3] ?? null,
-    priorMedian: a[4] ?? null,
-    recentMedian: a[5] ?? null,
-    shift: a[6] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_FieldNorm(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    count: a[1] ?? null,
-    median: a[2] ?? null,
-    scale: a[3] ?? null,
-    confident: a[4] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_FieldSummary(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    count: a[1] ?? null,
-    sum: a[2] ?? null,
-    mean: a[3] ?? null,
-    median: a[4] ?? null,
-    max: a[5] ?? null,
-    latest: a[6] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_GapBin(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    label: a[0] ?? null,
-    fromMinutes: a[1] ?? null,
-    toMinutes: a[2] ?? null,
-    count: a[3] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_GapReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    bins: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_GapBin))(a[0] ?? null),
-    medianHours: a[1] ?? null,
-    longest: d_Jube_Dto_Query_CaseKeyJournal_Dormancy(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalActivationCardDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    kindId: a[0] ?? null,
-    sourceId: a[1] ?? null,
-    name: a[2] ?? null,
-    humanLabel: a[3] ?? null,
-    fired: a[4] ?? null,
-    forced: a[5] ?? null,
-    anchorId: a[6] ?? null,
-    anchorDate: a[7] ?? null,
-    value: a[8] ?? null,
-    threshold: a[9] ?? null,
-    calibrated: a[10] ?? null,
-    bandId: a[11] ?? null,
-    observedRate: a[12] ?? null,
-    expectedRate: a[13] ?? null,
-    bandSample: a[14] ?? null,
-    modelName: a[15] ?? null,
-    modelVersion: a[16] ?? null,
-    drivers: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalActivationDriverDto))(a[17] ?? null),
-    otherDrivers: a[18] ?? null,
-    path: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalActivationPathDto))(a[19] ?? null),
-    hiddenPath: a[20] ?? null,
-    shadow: a[21] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalActivationDriverDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    label: a[0] ?? null,
-    signed: a[1] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalActivationPathDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    groupId: a[0] ?? null,
-    name: a[1] ?? null,
-    value: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalActivationsMetaDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    key: a[0] ?? null,
-    value: a[1] ?? null,
-    caseWorkflowGuid: a[2] ?? null,
-    rowCount: a[3] ?? null,
-    limit: a[4] ?? null,
-    truncated: a[5] ?? null,
-    from: a[6] ?? null,
-    to: a[7] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    sourceId: a[0] ?? null,
-    name: a[1] ?? null,
-    value: a[2] ?? null,
-    error: a[3] ?? null,
-    humanLabel: a[4] ?? null,
-    narrative: a[5] ?? null,
-    model: d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationModelDto(a[6] ?? null),
-    result: d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationResultDto(a[7] ?? null),
-    calibration: d_Jube_Dto_Query_CaseKeyJournal_JournalCalibrationDto(a[8] ?? null),
-    contribution: d_Jube_Dto_Query_CaseKeyJournal_JournalContributionDto(a[9] ?? null),
-    journey: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalJourneyNodeDto))(a[10] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationModelDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    name: a[0] ?? null,
-    family: a[1] ?? null,
-    version: a[2] ?? null,
-    artifactHash: a[3] ?? null,
-    trainedDate: a[4] ?? null,
-    featureCount: a[5] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationResultDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    threshold: a[0] ?? null,
-    activated: a[1] ?? null,
-    expectedPositiveRate: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalAnalyticsFieldDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    name: a[0] ?? null,
-    title: a[1] ?? null,
-    lens: a[2] ?? null,
-    group: a[3] ?? null,
-    roleId: a[4] ?? null,
-    roleInferred: a[5] ?? null,
-    kind: a[6] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalAnalyticsMetaDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    key: a[0] ?? null,
-    value: a[1] ?? null,
-    caseWorkflowGuid: a[2] ?? null,
-    rowCount: a[3] ?? null,
-    limit: a[4] ?? null,
-    truncated: a[5] ?? null,
-    from: a[6] ?? null,
-    to: a[7] ?? null,
-    lowConfidence: a[8] ?? null,
-    sections: a[9] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalCalibrationBandDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    lower: a[0] ?? null,
-    upper: a[1] ?? null,
-    expected: a[2] ?? null,
-    observed: a[3] ?? null,
-    count: a[4] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalCalibrationDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    space: a[0] ?? null,
-    calibrated: a[1] ?? null,
-    method: a[2] ?? null,
-    validatedDate: a[3] ?? null,
-    sample: a[4] ?? null,
-    brier: a[5] ?? null,
-    intercept: a[6] ?? null,
-    slope: a[7] ?? null,
-    bands: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalCalibrationBandDto))(a[8] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalContributionDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    space: a[0] ?? null,
-    method: a[1] ?? null,
-    exact: a[2] ?? null,
-    baseValue: a[3] ?? null,
-    items: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_JournalContributionItemDto))(a[4] ?? null),
-    hiddenItems: a[5] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalContributionItemDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    name: a[0] ?? null,
-    weight: a[1] ?? null,
-    direction: a[2] ?? null,
-    significance: a[3] ?? null,
-    source: a[4] ?? null,
-    humanLabel: a[5] ?? null,
-    signed: a[6] ?? null,
-    hidden: a[7] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalJourneyNodeDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    feature: a[0] ?? null,
-    operator: a[1] ?? null,
-    threshold: a[2] ?? null,
-    thresholdCategory: a[3] ?? null,
-    source: a[4] ?? null,
-    humanLabel: a[5] ?? null,
-    hidden: a[6] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalPeersDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    available: a[0] ?? null,
-    reason: a[1] ?? null,
-    computedDate: a[2] ?? null,
-    windowDays: a[3] ?? null,
-    segment: a[4] ?? null,
-    segmentValue: a[5] ?? null,
-    segmentFallback: a[6] ?? null,
-    comparisons: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_PeerComparison))(a[7] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalSummary(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    count: a[0] ?? null,
-    first: a[1] ?? null,
-    last: a[2] ?? null,
-    activeDays: a[3] ?? null,
-    activations: a[4] ?? null,
-    activationRows: a[5] ?? null,
-    maxElevation: a[6] ?? null,
-    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_FieldSummary))(a[7] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionActivationDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    name: a[0] ?? null,
-    forced: a[1] ?? null,
-    shadow: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionKeyDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    name: a[0] ?? null,
-    value: a[1] ?? null,
-    drill: a[2] ?? null,
-    payloadKey: a[3] ?? null,
-    dataTypeId: a[4] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionValueDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    group: a[0] ?? null,
-    name: a[1] ?? null,
-    value: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_NewValue(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    value: a[0] ?? null,
-    firstSeen: a[1] ?? null,
-    eventId: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_NotableReason(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    value: a[1] ?? null,
-    median: a[2] ?? null,
-    z: a[3] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_NotableReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    norms: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_FieldNorm))(a[0] ?? null),
-    rows: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_NotableRow))(a[1] ?? null),
-    lowConfidenceFields: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_NotableRow(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    id: a[0] ?? null,
-    score: a[1] ?? null,
-    worst: a[2] ?? null,
-    reasons: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_NotableReason))(a[3] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_NoveltyField(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    distinct: a[1] ?? null,
-    recent: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_NewValue))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_NoveltyReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    fields: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_NoveltyField))(a[0] ?? null),
-    rows: a[1] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_PeerComparison(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    keyMedian: a[1] ?? null,
-    keyRows: a[2] ?? null,
-    peerMedian: a[3] ?? null,
-    peerScale: a[4] ?? null,
-    peerQ1: a[5] ?? null,
-    peerQ3: a[6] ?? null,
-    peerKeys: a[7] ?? null,
-    z: a[8] ?? null,
-    percentile: a[9] ?? null,
-    direction: a[10] ?? null,
-    lowConfidence: a[11] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_ProgressionPoint(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    start: a[0] ?? null,
-    median: a[1] ?? null,
-    count: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_ProgressionReport(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    bucket: a[0] ?? null,
-    series: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_ProgressionSeries))(a[1] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_ProgressionSeries(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    field: a[0] ?? null,
-    points: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_ProgressionPoint))(a[1] ?? null),
-    latest: a[2] ?? null,
-    previousMedian: a[3] ?? null,
-    change: a[4] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseKeyJournal_VelocityReport(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalVelocityReport(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     hourByWeekday: a[0] ?? null,
-    bursts: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_Burst))(a[1] ?? null),
+    bursts: ((v) => many(v, d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalBurst))(a[1] ?? null),
   }
 }
 
@@ -5523,69 +5523,24 @@ function d_Jube_Dto_Query_CaseNoteByCaseKeyValue_CaseNoteByCaseKeyValueDto(value
   }
 }
 
-function d_Jube_Dto_Query_CaseSearch_CaseAttentionDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSearch_CaseSearchAttentionDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     needed: a[0] ?? null,
-    reasons: ((v) => many(v, d_Jube_Dto_Query_CaseSearch_CaseAttentionReasonDto))(a[1] ?? null),
+    reasons: ((v) => many(v, d_Jube_Dto_Query_CaseSearch_CaseSearchAttentionReasonDto))(a[1] ?? null),
     lastViewedDate: a[2] ?? null,
     changesSince: a[3] ?? null,
     priorityRise: a[4] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_CaseSearch_CaseAttentionReasonDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSearch_CaseSearchAttentionReasonDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     code: a[0] ?? null,
     text: a[1] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseSearch_CaseRiskMatrixCellDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    likelihoodBand: a[0] ?? null,
-    impact: a[1] ?? null,
-    cases: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseSearch_CaseRiskMatrixDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    total: a[0] ?? null,
-    cells: ((v) => many(v, d_Jube_Dto_Query_CaseSearch_CaseRiskMatrixCellDto))(a[1] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseSearch_CaseRiskSnapshotDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    assessed: a[0] ?? null,
-    sequence: a[1] ?? null,
-    lane: a[2] ?? null,
-    laneName: a[3] ?? null,
-    laneReason: a[4] ?? null,
-    likelihood: a[5] ?? null,
-    likelihoodBand: a[6] ?? null,
-    likelihoodBandName: a[7] ?? null,
-    impact: a[8] ?? null,
-    impactName: a[9] ?? null,
-    priority: a[10] ?? null,
-    expectedHarm: a[11] ?? null,
-    method: a[12] ?? null,
-    evidenceCount: a[13] ?? null,
-    nextDeadline: a[14] ?? null,
-    deadlineBreached: a[15] ?? null,
-    topDriver: a[16] ?? null,
-    topDriverFamily: a[17] ?? null,
-    assessedDate: a[18] ?? null,
   }
 }
 
@@ -5643,12 +5598,57 @@ function d_Jube_Dto_Query_CaseSearch_CaseSearchRequestDto(value: unknown): unkno
   }
 }
 
+function d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixCellDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    likelihoodBand: a[0] ?? null,
+    impact: a[1] ?? null,
+    cases: a[2] ?? null,
+  }
+}
+
 function d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixChartRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     request: d_Jube_Dto_Query_CaseSearch_CaseSearchRequestDto(a[0] ?? null),
     dark: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    total: a[0] ?? null,
+    cells: ((v) => many(v, d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixCellDto))(a[1] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseSearch_CaseSearchRiskSnapshotDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    assessed: a[0] ?? null,
+    sequence: a[1] ?? null,
+    lane: a[2] ?? null,
+    laneName: a[3] ?? null,
+    laneReason: a[4] ?? null,
+    likelihood: a[5] ?? null,
+    likelihoodBand: a[6] ?? null,
+    likelihoodBandName: a[7] ?? null,
+    impact: a[8] ?? null,
+    impactName: a[9] ?? null,
+    priority: a[10] ?? null,
+    expectedHarm: a[11] ?? null,
+    method: a[12] ?? null,
+    evidenceCount: a[13] ?? null,
+    nextDeadline: a[14] ?? null,
+    deadlineBreached: a[15] ?? null,
+    topDriver: a[16] ?? null,
+    topDriverFamily: a[17] ?? null,
+    assessedDate: a[18] ?? null,
   }
 }
 
@@ -5678,9 +5678,9 @@ function d_Jube_Dto_Query_CaseSearch_CaseSearchRowDto(value: unknown): unknown {
     diaryType: a[19] ?? null,
     qaSample: a[20] ?? null,
     value: a[21] ?? null,
-    risk: d_Jube_Dto_Query_CaseSearch_CaseRiskSnapshotDto(a[22] ?? null),
-    attention: d_Jube_Dto_Query_CaseSearch_CaseAttentionDto(a[23] ?? null),
-    serviceLevel: d_Jube_Dto_Query_CaseSearch_CaseServiceLevelDto(a[24] ?? null),
+    risk: d_Jube_Dto_Query_CaseSearch_CaseSearchRiskSnapshotDto(a[22] ?? null),
+    attention: d_Jube_Dto_Query_CaseSearch_CaseSearchAttentionDto(a[23] ?? null),
+    serviceLevel: d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelDto(a[24] ?? null),
     firstViewedDate: a[25] ?? null,
     firstViewedBy: a[26] ?? null,
     firstOwnedDate: a[27] ?? null,
@@ -5694,18 +5694,18 @@ function d_Jube_Dto_Query_CaseSearch_CaseSearchRowDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_CaseSearch_CaseServiceLevelDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     state: a[0] ?? null,
     stateName: a[1] ?? null,
-    worst: d_Jube_Dto_Query_CaseSearch_CaseServiceLevelMeasureDto(a[2] ?? null),
-    measures: ((v) => many(v, d_Jube_Dto_Query_CaseSearch_CaseServiceLevelMeasureDto))(a[3] ?? null),
+    worst: d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelMeasureDto(a[2] ?? null),
+    measures: ((v) => many(v, d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelMeasureDto))(a[3] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_CaseSearch_CaseServiceLevelMeasureDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelMeasureDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5720,7 +5720,7 @@ function d_Jube_Dto_Query_CaseSearch_CaseServiceLevelMeasureDto(value: unknown):
   }
 }
 
-function d_Jube_Dto_Query_CaseSearch_CaseSkimDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSearch_CaseSearchSkimDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5730,7 +5730,7 @@ function d_Jube_Dto_Query_CaseSearch_CaseSkimDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_CaseSearch_CaseWorkflowChoiceDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSearch_CaseSearchWorkflowChoiceDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5738,34 +5738,6 @@ function d_Jube_Dto_Query_CaseSearch_CaseWorkflowChoiceDto(value: unknown): unkn
     name: a[1] ?? null,
     modelName: a[2] ?? null,
     modelGuid: a[3] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseSimilarity_CaseSimilarNeighbourDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    caseId: a[0] ?? null,
-    caseKey: a[1] ?? null,
-    caseKeyValue: a[2] ?? null,
-    status: a[3] ?? null,
-    closedStatusId: a[4] ?? null,
-    outcomeId: a[5] ?? null,
-    createdDate: a[6] ?? null,
-    closedDate: a[7] ?? null,
-    bandId: a[8] ?? null,
-    score: a[9] ?? null,
-    linked: a[10] ?? null,
-    reasons: ((v) => many(v, d_Jube_Dto_Query_CaseSimilarity_CaseSimilarReasonDto))(a[11] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseSimilarity_CaseSimilarReasonDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    kindId: a[0] ?? null,
-    name: a[1] ?? null,
   }
 }
 
@@ -5780,12 +5752,40 @@ function d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityDto(value: unknown): unkn
     confirmed: a[4] ?? null,
     open: a[5] ?? null,
     enoughToJudge: a[6] ?? null,
-    neighbours: ((v) => many(v, d_Jube_Dto_Query_CaseSimilarity_CaseSimilarNeighbourDto))(a[7] ?? null),
+    neighbours: ((v) => many(v, d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityNeighbourDto))(a[7] ?? null),
     enabled: a[8] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseChecklistSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityNeighbourDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseId: a[0] ?? null,
+    caseKey: a[1] ?? null,
+    caseKeyValue: a[2] ?? null,
+    status: a[3] ?? null,
+    closedStatusId: a[4] ?? null,
+    outcomeId: a[5] ?? null,
+    createdDate: a[6] ?? null,
+    closedDate: a[7] ?? null,
+    bandId: a[8] ?? null,
+    score: a[9] ?? null,
+    linked: a[10] ?? null,
+    reasons: ((v) => many(v, d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityReasonDto))(a[11] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityReasonDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    kindId: a[0] ?? null,
+    name: a[1] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryChecklistSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5798,7 +5798,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseChecklistSummaryDto(value: unknown): u
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseContributionDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryContributionDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5816,7 +5816,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseContributionDto(value: unknown): unkno
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseDeltaDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryDeltaDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5824,11 +5824,31 @@ function d_Jube_Dto_Query_CaseSummary_CaseDeltaDto(value: unknown): unknown {
     lastViewedDate: a[1] ?? null,
     priorityThen: a[2] ?? null,
     priorityNow: a[3] ?? null,
-    changes: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseEventSummaryDto))(a[4] ?? null),
+    changes: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseSummaryEventSummaryDto))(a[4] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseEventSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    case: d_Jube_Dto_Query_CaseSearch_CaseSearchRowDto(a[0] ?? null),
+    contributions: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseSummaryContributionDto))(a[1] ?? null),
+    baseRate: a[2] ?? null,
+    impact: d_Jube_Dto_Query_CaseSummary_CaseSummaryImpactComponentsDto(a[3] ?? null),
+    riskHistory: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseSummaryRiskHistoryItemDto))(a[4] ?? null),
+    stays: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseSummaryStayDto))(a[5] ?? null),
+    recentEvents: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseSummaryEventSummaryDto))(a[6] ?? null),
+    notes: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseSummaryNoteSummaryDto))(a[7] ?? null),
+    research: ((v) => many(v, d_Jube_Dto_Repository_CaseResearch_CaseResearchDto))(a[8] ?? null),
+    keyHistory: d_Jube_Dto_Query_CaseSummary_CaseSummaryKeyHistoryDto(a[9] ?? null),
+    checklist: d_Jube_Dto_Query_CaseSummary_CaseSummaryChecklistSummaryDto(a[10] ?? null),
+    since: d_Jube_Dto_Query_CaseSummary_CaseSummaryDeltaDto(a[11] ?? null),
+    narrative: d_Jube_Dto_Query_CaseSummary_CaseSummaryNarrativeSummaryDto(a[12] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryEventSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5842,7 +5862,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseEventSummaryDto(value: unknown): unkno
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseImpactComponentsDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryImpactComponentsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5855,7 +5875,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseImpactComponentsDto(value: unknown): u
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseKeyHistoryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryKeyHistoryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5866,7 +5886,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseKeyHistoryDto(value: unknown): unknown
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseNarrativeSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryNarrativeSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5879,7 +5899,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseNarrativeSummaryDto(value: unknown): u
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseNoteSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryNoteSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5890,7 +5910,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseNoteSummaryDto(value: unknown): unknow
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseRiskHistoryItemDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryRiskHistoryItemDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5904,7 +5924,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseRiskHistoryItemDto(value: unknown): un
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseStayDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSummary_CaseSummaryStayDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5920,26 +5940,6 @@ function d_Jube_Dto_Query_CaseSummary_CaseStayDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_CaseSummary_CaseSummaryDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    case: d_Jube_Dto_Query_CaseSearch_CaseSearchRowDto(a[0] ?? null),
-    contributions: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseContributionDto))(a[1] ?? null),
-    baseRate: a[2] ?? null,
-    impact: d_Jube_Dto_Query_CaseSummary_CaseImpactComponentsDto(a[3] ?? null),
-    riskHistory: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseRiskHistoryItemDto))(a[4] ?? null),
-    stays: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseStayDto))(a[5] ?? null),
-    recentEvents: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseEventSummaryDto))(a[6] ?? null),
-    notes: ((v) => many(v, d_Jube_Dto_Query_CaseSummary_CaseNoteSummaryDto))(a[7] ?? null),
-    research: ((v) => many(v, d_Jube_Dto_Repository_CaseResearch_CaseResearchDto))(a[8] ?? null),
-    keyHistory: d_Jube_Dto_Query_CaseSummary_CaseKeyHistoryDto(a[9] ?? null),
-    checklist: d_Jube_Dto_Query_CaseSummary_CaseChecklistSummaryDto(a[10] ?? null),
-    since: d_Jube_Dto_Query_CaseSummary_CaseDeltaDto(a[11] ?? null),
-    narrative: d_Jube_Dto_Query_CaseSummary_CaseNarrativeSummaryDto(a[12] ?? null),
-  }
-}
-
 function d_Jube_Dto_Query_CaseSummary_CaseSummaryWaterfallRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -5949,7 +5949,7 @@ function d_Jube_Dto_Query_CaseSummary_CaseSummaryWaterfallRequestDto(value: unkn
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseAnalystWorkloadDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionAnalystWorkloadDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5963,7 +5963,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseAnalystWorkloadDto(value: unknown)
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseBreakLockDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionBreakLockDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5972,7 +5972,20 @@ function d_Jube_Dto_Query_CaseSupervision_CaseBreakLockDto(value: unknown): unkn
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseLegalHoldDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseWorkflowGuid: a[0] ?? null,
+    from: a[1] ?? null,
+    to: a[2] ?? null,
+    unassigned: a[3] ?? null,
+    held: a[4] ?? null,
+    analysts: ((v) => many(v, d_Jube_Dto_Query_CaseSupervision_CaseSupervisionAnalystWorkloadDto))(a[5] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionLegalHoldDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5982,7 +5995,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseLegalHoldDto(value: unknown): unkn
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseLegalHoldStateDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionLegalHoldStateDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -5993,7 +6006,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseLegalHoldStateDto(value: unknown):
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseReassignDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionReassignDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6002,7 +6015,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseReassignDto(value: unknown): unkno
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseStuckLockDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionStuckLockDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6019,7 +6032,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseStuckLockDto(value: unknown): unkn
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseStuckLocksRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionStuckLocksRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6028,20 +6041,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseStuckLocksRequestDto(value: unknow
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    caseWorkflowGuid: a[0] ?? null,
-    from: a[1] ?? null,
-    to: a[2] ?? null,
-    unassigned: a[3] ?? null,
-    held: a[4] ?? null,
-    analysts: ((v) => many(v, d_Jube_Dto_Query_CaseSupervision_CaseAnalystWorkloadDto))(a[5] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_CaseSupervision_CaseTakeOverDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionTakeOverDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6050,7 +6050,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseTakeOverDto(value: unknown): unkno
   }
 }
 
-function d_Jube_Dto_Query_CaseSupervision_CaseTakeOverResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSupervision_CaseSupervisionTakeOverResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6058,31 +6058,7 @@ function d_Jube_Dto_Query_CaseSupervision_CaseTakeOverResultDto(value: unknown):
   }
 }
 
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidateTransactionDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    archiveId: a[0] ?? null,
-    referenceDate: a[1] ?? null,
-    responseElevation: a[2] ?? null,
-    activationCount: a[3] ?? null,
-    activations: a[4] ?? null,
-    laneKey: a[5] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesRequestDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    caseId: a[0] ?? null,
-    key: a[1] ?? null,
-    value: a[2] ?? null,
-    merge: a[3] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionInForceDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesInForceDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6100,7 +6076,7 @@ function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionInForceDto(va
   }
 }
 
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionKeyDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesKeyDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6111,7 +6087,7 @@ function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionKeyDto(value:
   }
 }
 
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionLaneCountDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesLaneCountDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6121,7 +6097,7 @@ function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionLaneCountDto(
   }
 }
 
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionReasonDraftDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesReasonDraftDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6129,7 +6105,31 @@ function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionReasonDraftDt
   }
 }
 
-function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionValueDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseId: a[0] ?? null,
+    key: a[1] ?? null,
+    value: a[2] ?? null,
+    merge: a[3] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesTransactionDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    archiveId: a[0] ?? null,
+    referenceDate: a[1] ?? null,
+    responseElevation: a[2] ?? null,
+    activationCount: a[3] ?? null,
+    activations: a[4] ?? null,
+    laneKey: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesValueDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6137,7 +6137,7 @@ function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionValueDto(valu
     count: a[1] ?? null,
     firstSeenDate: a[2] ?? null,
     lastSeenDate: a[3] ?? null,
-    lanes: ((v) => many(v, d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionLaneCountDto))(a[4] ?? null),
+    lanes: ((v) => many(v, d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesLaneCountDto))(a[4] ?? null),
     widerCountStateId: a[5] ?? null,
     widerTransactions: a[6] ?? null,
     widerKeys: a[7] ?? null,
@@ -6145,7 +6145,7 @@ function d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionValueDto(valu
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDispatchDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionDispatchDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6168,7 +6168,7 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDispatchDto(v
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDispatchesDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionDispatchesDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6185,7 +6185,7 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecut
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntriesRenderDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntriesRenderDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6193,7 +6193,7 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntriesRe
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryValueDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntryValueDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6202,7 +6202,7 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryValu
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryViewDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntryViewDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6212,12 +6212,12 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryView
     createdUser: a[3] ?? null,
     createdDate: a[4] ?? null,
     html: a[5] ?? null,
-    otherValues: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryValueDto))(a[6] ?? null),
+    otherValues: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntryValueDto))(a[6] ?? null),
     error: a[7] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormFieldDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormFieldDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6227,7 +6227,7 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormFieldDto(
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormRenderDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormRenderDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6238,17 +6238,17 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormRenderDto
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormRenderResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormRenderResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     html: a[0] ?? null,
     visibleFields: a[1] ?? null,
-    fields: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormFieldDto))(a[2] ?? null),
+    fields: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormFieldDto))(a[2] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlColumnDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlColumnDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6257,7 +6257,7 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlColumnDto(
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlTestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlTestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6266,13 +6266,13 @@ function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlTestDto(va
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlTestResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlTestResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     ok: a[0] ?? null,
     error: a[1] ?? null,
-    columns: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlColumnDto))(a[2] ?? null),
+    columns: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlColumnDto))(a[2] ?? null),
     rows: ((v) => rows(v, null))(a[3] ?? null),
     rowCount: a[4] ?? null,
     truncated: a[5] ?? null,
@@ -6302,7 +6302,17 @@ function d_Jube_Dto_Query_CaseWorkflowMacroExecution_CaseWorkflowMacroExecutionD
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSettingDto(value: unknown): unknown {
+function d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSummaryDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    caseWorkflowGuid: a[0] ?? null,
+    learningGapId: a[1] ?? null,
+    settings: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSummarySettingDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSummarySettingDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6312,17 +6322,7 @@ function d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSettingDto(val
   }
 }
 
-function d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSummaryDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    caseWorkflowGuid: a[0] ?? null,
-    learningGapId: a[1] ?? null,
-    settings: ((v) => many(v, d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSettingDto))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_Completions_CompletionDto(value: unknown): unknown {
+function d_Jube_Dto_Query_Completions_CompletionsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6353,16 +6353,16 @@ function d_Jube_Dto_Query_EntityAnalysisModelActivationRuleOverrideQuery_EntityA
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestExplainRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestExplainRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto(a[0] ?? null),
+    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestRequestDto(a[0] ?? null),
     entityAnalysisModelInstanceEntryGuid: a[1] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestExplanationDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestExplanationDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6376,12 +6376,12 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestExplanationDto(val
     fired: a[7] ?? null,
     ruleError: a[8] ?? null,
     positive: a[9] ?? null,
-    values: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestValueDto))(a[10] ?? null),
+    values: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestValueDto))(a[10] ?? null),
     errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[11] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestFieldsDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestFieldsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6390,7 +6390,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestFieldsDto(value: u
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestInstanceDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestInstanceDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6408,7 +6408,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestInstanceDto(value:
     startedDate: a[11] ?? null,
     completedDate: a[12] ?? null,
     error: a[13] ?? null,
-    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto(a[14] ?? null),
+    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestRequestDto(a[14] ?? null),
     fired: a[15] ?? null,
     positives: a[16] ?? null,
     truePositives: a[17] ?? null,
@@ -6418,7 +6418,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestInstanceDto(value:
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6436,7 +6436,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto(value: 
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6460,16 +6460,16 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestResultDto(value: u
     falseNegatives: a[17] ?? null,
     trueNegatives: a[18] ?? null,
     durationMicroseconds: a[19] ?? null,
-    tagsInSample: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTagCountDto))(a[20] ?? null),
-    truePositiveSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto))(a[21] ?? null),
-    falsePositiveSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto))(a[22] ?? null),
-    falseNegativeSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto))(a[23] ?? null),
-    errorSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto))(a[24] ?? null),
+    tagsInSample: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTagCountDto))(a[20] ?? null),
+    truePositiveSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSampleDto))(a[21] ?? null),
+    falsePositiveSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSampleDto))(a[22] ?? null),
+    falseNegativeSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSampleDto))(a[23] ?? null),
+    errorSamples: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSampleDto))(a[24] ?? null),
     errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[25] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSampleDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6482,27 +6482,27 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto(value: u
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSubmitRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSubmitRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto(a[0] ?? null),
+    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestRequestDto(a[0] ?? null),
     windowInterval: a[1] ?? null,
     windowValue: a[2] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSubmitResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSubmitResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     valid: a[0] ?? null,
-    instance: d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestInstanceDto(a[1] ?? null),
+    instance: d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestInstanceDto(a[1] ?? null),
     errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[2] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTagCountDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTagCountDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6511,27 +6511,27 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTagCountDto(value:
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto(a[0] ?? null),
+    request: d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestRequestDto(a[0] ?? null),
     placeholder: a[1] ?? null,
     candidates: a[2] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     valid: a[0] ?? null,
-    variants: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneVariantDto))(a[1] ?? null),
+    variants: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneVariantDto))(a[1] ?? null),
     errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[2] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneVariantDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneVariantDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6548,7 +6548,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneVariantDto(val
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestValueDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestValueDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6557,44 +6557,12 @@ function d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestValueDto(value: un
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelDependency_DependencyImpactDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    entity: d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto(a[0] ?? null),
-    dependents: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto))(a[1] ?? null),
-    directDependents: a[2] ?? null,
-    deleteBlocked: a[3] ?? null,
-    errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[4] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelDependency_DependencyIssuesDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    dangling: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto))(a[0] ?? null),
-    onInactiveTargets: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto))(a[1] ?? null),
-    unreferenced: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelDependency_DependencyListDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    entity: d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto(a[0] ?? null),
-    dependencies: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto))(a[1] ?? null),
-    errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    dependent: d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto(a[0] ?? null),
-    target: d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto(a[1] ?? null),
+    dependent: d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto(a[0] ?? null),
+    target: d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto(a[1] ?? null),
     dependencyKind: a[2] ?? null,
     name: a[3] ?? null,
     line: a[4] ?? null,
@@ -6603,7 +6571,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto(value
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6614,7 +6582,39 @@ function d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto(value: un
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_AbstractionSimulationResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyImpactDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    entity: d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto(a[0] ?? null),
+    dependents: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyDto))(a[1] ?? null),
+    directDependents: a[2] ?? null,
+    deleteBlocked: a[3] ?? null,
+    errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[4] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyIssuesDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    dangling: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyDto))(a[0] ?? null),
+    onInactiveTargets: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyDto))(a[1] ?? null),
+    unreferenced: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyListDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    entity: d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto(a[0] ?? null),
+    dependencies: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyDto))(a[1] ?? null),
+    errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_EntityAnalysisModelHistorySimulationAbstractionResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6638,7 +6638,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_AbstractionSimula
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_TtlCounterValueResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_EntityAnalysisModelHistorySimulationTtlCounterValueResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6653,58 +6653,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_TtlCounterValueRe
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineInstanceStateDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    instance: a[0] ?? null,
-    started: a[1] ?? null,
-    capturedDate: a[2] ?? null,
-    loaded: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineLoadedCountDto))(a[3] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineLoadedCountDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    kind: a[0] ?? null,
-    count: a[1] ?? null,
-    entities: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineLoadedEntityDto))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineLoadedEntityDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    id: a[0] ?? null,
-    name: a[1] ?? null,
-    guid: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineNodeDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    instance: a[0] ?? null,
-    heartbeatDate: a[1] ?? null,
-    synchronisedDate: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineStateDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    source: a[0] ?? null,
-    nodes: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineNodeDto))(a[1] ?? null),
-    instances: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineInstanceStateDto))(a[2] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_IntegrityCheckDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityCheckDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6719,22 +6668,63 @@ function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_IntegrityCheckDto(value: 
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_IntegrityModelDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineInstanceStateDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    instance: a[0] ?? null,
+    started: a[1] ?? null,
+    capturedDate: a[2] ?? null,
+    loaded: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineLoadedCountDto))(a[3] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineLoadedCountDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    kind: a[0] ?? null,
+    count: a[1] ?? null,
+    entities: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineLoadedEntityDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineLoadedEntityDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     id: a[0] ?? null,
     name: a[1] ?? null,
-    active: a[2] ?? null,
+    guid: a[2] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineNodeDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    nodes: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphNodeDto))(a[0] ?? null),
-    edges: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphEdgeDto))(a[1] ?? null),
+    instance: a[0] ?? null,
+    heartbeatDate: a[1] ?? null,
+    synchronisedDate: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineStateDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    source: a[0] ?? null,
+    nodes: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineNodeDto))(a[1] ?? null),
+    instances: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineInstanceStateDto))(a[2] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    nodes: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphNodeDto))(a[0] ?? null),
+    edges: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphEdgeDto))(a[1] ?? null),
     truncated: a[2] ?? null,
     maxNodes: a[3] ?? null,
     focus: a[4] ?? null,
@@ -6742,7 +6732,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphDto(value: unkn
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphEdgeDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphEdgeDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6753,7 +6743,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphEdgeDto(value: 
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphNodeDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphNodeDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6767,7 +6757,17 @@ function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphNodeDto(value: 
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelIntegrityReportDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityModelDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    name: a[1] ?? null,
+    active: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityReportDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6778,11 +6778,11 @@ function d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelIntegrityReportDto(v
     errors: a[4] ?? null,
     warnings: a[5] ?? null,
     infos: a[6] ?? null,
-    checks: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_IntegrityCheckDto))(a[7] ?? null),
+    checks: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityCheckDto))(a[7] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6791,13 +6791,13 @@ function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContext
     referenceDate: a[2] ?? null,
     entryId: a[3] ?? null,
     entityAnalysisModelInstanceEntryGuid: a[4] ?? null,
-    values: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextValueDto))(a[5] ?? null),
-    stages: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextStageDto))(a[6] ?? null),
+    values: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextValueDto))(a[5] ?? null),
+    stages: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextStageDto))(a[6] ?? null),
     errors: a[7] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextFromArchiveDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextFromArchiveDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6806,7 +6806,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContext
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextFromRequestJsonDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextFromRequestJsonDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6815,16 +6815,16 @@ function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContext
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextOverlayDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextOverlayDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    context: d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextDto(a[0] ?? null),
+    context: d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextDto(a[0] ?? null),
     values: a[1] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextStageDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextStageDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6834,7 +6834,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContext
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextValueDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextValueDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6856,22 +6856,6 @@ function d_Jube_Dto_Query_EntityAnalysisModelNumericRequestXPathNames_EntityAnal
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideKeyQueryDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    overrideKey: a[0] ?? null,
-    enabledOnModels: a[1] ?? null,
-    values: a[2] ?? null,
-    overrides: a[3] ?? null,
-    forced: a[4] ?? null,
-    activationRules: a[5] ?? null,
-    allActivationRules: a[6] ?? null,
-    nextExpiryDate: a[7] ?? null,
-    lastCreatedDate: a[8] ?? null,
-  }
-}
-
 function d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -6887,7 +6871,23 @@ function d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOv
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideValueQueryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryKeyDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    overrideKey: a[0] ?? null,
+    enabledOnModels: a[1] ?? null,
+    values: a[2] ?? null,
+    overrides: a[3] ?? null,
+    forced: a[4] ?? null,
+    activationRules: a[5] ?? null,
+    allActivationRules: a[6] ?? null,
+    nextExpiryDate: a[7] ?? null,
+    lastCreatedDate: a[8] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryValueDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6924,7 +6924,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelSynchronisationNodeStatusEntries_En
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6943,7 +6943,7 @@ function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowDto(value: unk
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowIntervalDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowIntervalDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -6952,12 +6952,12 @@ function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowIntervalDto(va
   }
 }
 
-function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowKindDto(value: unknown): unknown {
+function d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowKindDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     kind: a[0] ?? null,
-    intervals: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowIntervalDto))(a[1] ?? null),
+    intervals: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowIntervalDto))(a[1] ?? null),
     arithmetic: a[2] ?? null,
   }
 }
@@ -7130,7 +7130,7 @@ function d_Jube_Dto_Query_ExhaustiveSearchInstancePromotionHistory_ExhaustiveSea
   }
 }
 
-function d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceListQuery_ExhaustiveSearchInstanceTrialInstanceDetailDto(value: unknown): unknown {
+function d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceListQuery_ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7269,7 +7269,7 @@ function d_Jube_Dto_Query_ExhaustiveSearchInstanceVariableStatistics_ExhaustiveS
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormApprovalDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelApprovalDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7278,7 +7278,7 @@ function d_Jube_Dto_Query_FormModel_FormApprovalDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormChildDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelChildDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7292,7 +7292,7 @@ function d_Jube_Dto_Query_FormModel_FormChildDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormConditionDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelConditionDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7303,7 +7303,27 @@ function d_Jube_Dto_Query_FormModel_FormConditionDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormEditorDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    area: a[0] ?? null,
+    operations: a[1] ?? null,
+    endpoint: a[2] ?? null,
+    approval: d_Jube_Dto_Query_FormModel_FormModelApprovalDto(a[3] ?? null),
+    roles: d_Jube_Dto_Query_FormModel_FormModelRolesDto(a[4] ?? null),
+    values: d_Jube_Dto_Query_FormModel_FormModelValuesDto(a[5] ?? null),
+    editors: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelEditorDto))(a[6] ?? null),
+    keys: d_Jube_Dto_Query_FormModel_FormModelKeysDto(a[7] ?? null),
+    lockFields: a[8] ?? null,
+    groups: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelGroupDto))(a[9] ?? null),
+    fields: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelFieldDto))(a[10] ?? null),
+    listColumns: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelListColumnDto))(a[11] ?? null),
+    children: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelChildDto))(a[12] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_FormModel_FormModelEditorDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7311,11 +7331,11 @@ function d_Jube_Dto_Query_FormModel_FormEditorDto(value: unknown): unknown {
     parseType: a[1] ?? null,
     roles: a[2] ?? null,
     reads: a[3] ?? null,
-    parameterSets: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormParameterSetDto))(a[4] ?? null),
+    parameterSets: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelParameterSetDto))(a[4] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormFieldDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelFieldDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7332,7 +7352,7 @@ function d_Jube_Dto_Query_FormModel_FormFieldDto(value: unknown): unknown {
     placeholder: a[10] ?? null,
     help: a[11] ?? null,
     editor: a[12] ?? null,
-    lookup: d_Jube_Dto_Query_FormModel_FormLookupDto(a[13] ?? null),
+    lookup: d_Jube_Dto_Query_FormModel_FormModelLookupDto(a[13] ?? null),
     newDefault: a[14] ?? null,
     required: a[15] ?? null,
     minLength: a[16] ?? null,
@@ -7342,15 +7362,15 @@ function d_Jube_Dto_Query_FormModel_FormFieldDto(value: unknown): unknown {
     exclusiveMin: a[20] ?? null,
     exclusiveMax: a[21] ?? null,
     patterns: a[22] ?? null,
-    options: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormOptionDto))(a[23] ?? null),
-    visibleWhen: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormConditionDto))(a[24] ?? null),
-    requiredWhen: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormConditionDto))(a[25] ?? null),
-    enabledWhen: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormConditionDto))(a[26] ?? null),
+    options: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelOptionDto))(a[23] ?? null),
+    visibleWhen: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelConditionDto))(a[24] ?? null),
+    requiredWhen: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelConditionDto))(a[25] ?? null),
+    enabledWhen: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelConditionDto))(a[26] ?? null),
     token: a[27] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormGroupDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelGroupDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7361,7 +7381,7 @@ function d_Jube_Dto_Query_FormModel_FormGroupDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormKeysDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelKeysDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7371,7 +7391,7 @@ function d_Jube_Dto_Query_FormModel_FormKeysDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormListColumnDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelListColumnDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7384,7 +7404,7 @@ function d_Jube_Dto_Query_FormModel_FormListColumnDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormLookupDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelLookupDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7397,27 +7417,7 @@ function d_Jube_Dto_Query_FormModel_FormLookupDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormModelDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    area: a[0] ?? null,
-    operations: a[1] ?? null,
-    endpoint: a[2] ?? null,
-    approval: d_Jube_Dto_Query_FormModel_FormApprovalDto(a[3] ?? null),
-    roles: d_Jube_Dto_Query_FormModel_FormRolesDto(a[4] ?? null),
-    values: d_Jube_Dto_Query_FormModel_FormValuesDto(a[5] ?? null),
-    editors: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormEditorDto))(a[6] ?? null),
-    keys: d_Jube_Dto_Query_FormModel_FormKeysDto(a[7] ?? null),
-    lockFields: a[8] ?? null,
-    groups: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormGroupDto))(a[9] ?? null),
-    fields: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormFieldDto))(a[10] ?? null),
-    listColumns: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormListColumnDto))(a[11] ?? null),
-    children: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormChildDto))(a[12] ?? null),
-  }
-}
-
-function d_Jube_Dto_Query_FormModel_FormOptionDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelOptionDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7427,7 +7427,7 @@ function d_Jube_Dto_Query_FormModel_FormOptionDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormParameterDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelParameterDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7442,7 +7442,7 @@ function d_Jube_Dto_Query_FormModel_FormParameterDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormParameterSetDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelParameterSetDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7450,11 +7450,11 @@ function d_Jube_Dto_Query_FormModel_FormParameterSetDto(value: unknown): unknown
     name: a[1] ?? null,
     description: a[2] ?? null,
     orderSensitive: a[3] ?? null,
-    parameters: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormParameterDto))(a[4] ?? null),
+    parameters: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelParameterDto))(a[4] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormRolesDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelRolesDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7464,7 +7464,7 @@ function d_Jube_Dto_Query_FormModel_FormRolesDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormValueFieldDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelValueFieldDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7474,7 +7474,7 @@ function d_Jube_Dto_Query_FormModel_FormValueFieldDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_FormModel_FormValuesDto(value: unknown): unknown {
+function d_Jube_Dto_Query_FormModel_FormModelValuesDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -7482,7 +7482,7 @@ function d_Jube_Dto_Query_FormModel_FormValuesDto(value: unknown): unknown {
     endpoint: a[1] ?? null,
     parentField: a[2] ?? null,
     parentKind: a[3] ?? null,
-    fields: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormValueFieldDto))(a[4] ?? null),
+    fields: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelValueFieldDto))(a[4] ?? null),
   }
 }
 
@@ -8050,7 +8050,7 @@ function d_Jube_Dto_Query_Graph_GraphTimeStripRequestDto(value: unknown): unknow
   }
 }
 
-function d_Jube_Dto_Query_GridModel_GridColumnDto(value: unknown): unknown {
+function d_Jube_Dto_Query_GridModel_GridModelColumnDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8068,18 +8068,6 @@ function d_Jube_Dto_Query_GridModel_GridColumnDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_GridModel_GridFilterDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    param: a[0] ?? null,
-    label: a[1] ?? null,
-    kind: a[2] ?? null,
-    options: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormOptionDto))(a[3] ?? null),
-    lookup: a[4] ?? null,
-  }
-}
-
 function d_Jube_Dto_Query_GridModel_GridModelDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -8093,9 +8081,21 @@ function d_Jube_Dto_Query_GridModel_GridModelDto(value: unknown): unknown {
     take: a[6] ?? null,
     timeField: a[7] ?? null,
     windowMinutes: a[8] ?? null,
-    search: d_Jube_Dto_Query_GridModel_GridFilterDto(a[9] ?? null),
-    filters: ((v) => many(v, d_Jube_Dto_Query_GridModel_GridFilterDto))(a[10] ?? null),
-    columns: ((v) => many(v, d_Jube_Dto_Query_GridModel_GridColumnDto))(a[11] ?? null),
+    search: d_Jube_Dto_Query_GridModel_GridModelFilterDto(a[9] ?? null),
+    filters: ((v) => many(v, d_Jube_Dto_Query_GridModel_GridModelFilterDto))(a[10] ?? null),
+    columns: ((v) => many(v, d_Jube_Dto_Query_GridModel_GridModelColumnDto))(a[11] ?? null),
+  }
+}
+
+function d_Jube_Dto_Query_GridModel_GridModelFilterDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    param: a[0] ?? null,
+    label: a[1] ?? null,
+    kind: a[2] ?? null,
+    options: ((v) => many(v, d_Jube_Dto_Query_FormModel_FormModelOptionDto))(a[3] ?? null),
+    lookup: a[4] ?? null,
   }
 }
 
@@ -8151,7 +8151,7 @@ function d_Jube_Dto_Query_Health_HealthRequestDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_Icons_IconDto(value: unknown): unknown {
+function d_Jube_Dto_Query_Icons_IconsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8182,7 +8182,7 @@ function d_Jube_Dto_Query_InboundQueue_InboundQueueDepthDto(value: unknown): unk
   }
 }
 
-function d_Jube_Dto_Query_ModelGovernance_ModelDriftObservationDto(value: unknown): unknown {
+function d_Jube_Dto_Query_ModelGovernance_ModelGovernanceDriftObservationDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8248,18 +8248,18 @@ function d_Jube_Dto_Query_ModelGovernance_ModelGovernanceRecordDto(value: unknow
   }
 }
 
-function d_Jube_Dto_Query_ModelGovernance_ModelSignalAnalysisDto(value: unknown): unknown {
+function d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalAnalysisDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     days: a[0] ?? null,
     from: a[1] ?? null,
     tags: a[2] ?? null,
-    rows: ((v) => many(v, d_Jube_Dto_Query_ModelGovernance_ModelSignalRowDto))(a[3] ?? null),
+    rows: ((v) => many(v, d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalRowDto))(a[3] ?? null),
   }
 }
 
-function d_Jube_Dto_Query_ModelGovernance_ModelSignalChartRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalChartRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8271,7 +8271,7 @@ function d_Jube_Dto_Query_ModelGovernance_ModelSignalChartRequestDto(value: unkn
   }
 }
 
-function d_Jube_Dto_Query_ModelGovernance_ModelSignalRowDto(value: unknown): unknown {
+function d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalRowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8291,7 +8291,7 @@ function d_Jube_Dto_Query_ModelGovernance_ModelSignalRowDto(value: unknown): unk
   }
 }
 
-function d_Jube_Dto_Query_Parser_ParseRuleErrorSpanDto(value: unknown): unknown {
+function d_Jube_Dto_Query_Parser_ParserParseRuleErrorSpanDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8305,7 +8305,7 @@ function d_Jube_Dto_Query_Parser_ParseRuleErrorSpanDto(value: unknown): unknown 
   }
 }
 
-function d_Jube_Dto_Query_Parser_ParseRuleRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Query_Parser_ParserParseRuleRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8315,12 +8315,12 @@ function d_Jube_Dto_Query_Parser_ParseRuleRequestDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_Parser_ParseRuleResultDto(value: unknown): unknown {
+function d_Jube_Dto_Query_Parser_ParserParseRuleResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     message: a[0] ?? null,
-    errorSpans: ((v) => many(v, d_Jube_Dto_Query_Parser_ParseRuleErrorSpanDto))(a[1] ?? null),
+    errorSpans: ((v) => many(v, d_Jube_Dto_Query_Parser_ParserParseRuleErrorSpanDto))(a[1] ?? null),
   }
 }
 
@@ -8419,7 +8419,7 @@ function d_Jube_Dto_Query_PaymentHold_PaymentHoldResultDto(value: unknown): unkn
   }
 }
 
-function d_Jube_Dto_Query_QueryBuilder_BuilderOperatorArgumentDto(value: unknown): unknown {
+function d_Jube_Dto_Query_QueryBuilder_QueryBuilderOperatorArgumentDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8429,52 +8429,52 @@ function d_Jube_Dto_Query_QueryBuilder_BuilderOperatorArgumentDto(value: unknown
   }
 }
 
-function d_Jube_Dto_Query_QueryBuilder_BuilderOperatorDto(value: unknown): unknown {
+function d_Jube_Dto_Query_QueryBuilder_QueryBuilderOperatorDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     type: a[0] ?? null,
     label: a[1] ?? null,
     group: a[2] ?? null,
-    arguments: ((v) => many(v, d_Jube_Dto_Query_QueryBuilder_BuilderOperatorArgumentDto))(a[3] ?? null),
+    arguments: ((v) => many(v, d_Jube_Dto_Query_QueryBuilder_QueryBuilderOperatorArgumentDto))(a[3] ?? null),
     applyTo: a[4] ?? null,
     template: a[5] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_RuleVocabulary_RuleWordDto(value: unknown): unknown {
+function d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     name: a[0] ?? null,
     kind: a[1] ?? null,
-    overloads: ((v) => many(v, d_Jube_Dto_Query_RuleVocabulary_RuleWordOverloadDto))(a[2] ?? null),
+    overloads: ((v) => many(v, d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordOverloadDto))(a[2] ?? null),
     description: a[3] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_RuleVocabulary_RuleWordOverloadDto(value: unknown): unknown {
+function d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordOverloadDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     signature: a[0] ?? null,
     receiverType: a[1] ?? null,
     returnType: a[2] ?? null,
-    parameters: ((v) => many(v, d_Jube_Dto_Query_RuleVocabulary_RuleWordParameterDto))(a[3] ?? null),
+    parameters: ((v) => many(v, d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordParameterDto))(a[3] ?? null),
     description: a[4] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_RuleVocabulary_RuleWordPageDto(value: unknown): unknown {
+function d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordPageDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    items: ((v) => many(v, d_Jube_Dto_Query_RuleVocabulary_RuleWordSummaryDto))(a[0] ?? null),
+    items: ((v) => many(v, d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordSummaryDto))(a[0] ?? null),
     more: a[1] ?? null,
   }
 }
 
-function d_Jube_Dto_Query_RuleVocabulary_RuleWordParameterDto(value: unknown): unknown {
+function d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordParameterDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8486,7 +8486,7 @@ function d_Jube_Dto_Query_RuleVocabulary_RuleWordParameterDto(value: unknown): u
   }
 }
 
-function d_Jube_Dto_Query_RuleVocabulary_RuleWordSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8553,7 +8553,7 @@ function d_Jube_Dto_Query_Svirfd_SvirfdStatusDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_TreeChildren_CasesWorkflowTreeChildDto(value: unknown): unknown {
+function d_Jube_Dto_Query_TreeChildren_TreeChildrenCasesWorkflowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8564,7 +8564,7 @@ function d_Jube_Dto_Query_TreeChildren_CasesWorkflowTreeChildDto(value: unknown)
   }
 }
 
-function d_Jube_Dto_Query_TreeChildren_EntityAnalysisModelTreeChildDto(value: unknown): unknown {
+function d_Jube_Dto_Query_TreeChildren_TreeChildrenEntityAnalysisModelDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8577,7 +8577,7 @@ function d_Jube_Dto_Query_TreeChildren_EntityAnalysisModelTreeChildDto(value: un
   }
 }
 
-function d_Jube_Dto_Query_TreeChildren_RoleRegistryTreeChildDto(value: unknown): unknown {
+function d_Jube_Dto_Query_TreeChildren_TreeChildrenRoleRegistryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8588,7 +8588,7 @@ function d_Jube_Dto_Query_TreeChildren_RoleRegistryTreeChildDto(value: unknown):
   }
 }
 
-function d_Jube_Dto_Query_TreeChildren_VisualisationRegistryTreeChildDto(value: unknown): unknown {
+function d_Jube_Dto_Query_TreeChildren_TreeChildrenVisualisationRegistryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8616,33 +8616,13 @@ function d_Jube_Dto_Query_VisualisationRegistrySummary_VisualisationRegistrySumm
   }
 }
 
-function d_Jube_Dto_Query_WireSchema_WireFieldDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    index: a[0] ?? null,
-    name: a[1] ?? null,
-    type: a[2] ?? null,
-  }
-}
-
-function d_Jube_Dto_Query_WireSchema_WireRouteDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    method: a[0] ?? null,
-    template: a[1] ?? null,
-    shape: a[2] ?? null,
-  }
-}
-
 function d_Jube_Dto_Query_WireSchema_WireSchemaDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
     hash: a[0] ?? null,
-    types: ((v) => dict(v, d_Jube_Dto_Query_WireSchema_WireTypeDto))(a[1] ?? null),
-    routes: ((v) => many(v, d_Jube_Dto_Query_WireSchema_WireRouteDto))(a[2] ?? null),
+    types: ((v) => dict(v, d_Jube_Dto_Query_WireSchema_WireSchemaTypeDto))(a[1] ?? null),
+    routes: ((v) => many(v, d_Jube_Dto_Query_WireSchema_WireSchemaRouteDto))(a[2] ?? null),
     modeId: a[3] ?? null,
     encryption: a[4] ?? null,
     encryptionPublicKey: a[5] ?? null,
@@ -8652,11 +8632,31 @@ function d_Jube_Dto_Query_WireSchema_WireSchemaDto(value: unknown): unknown {
   }
 }
 
-function d_Jube_Dto_Query_WireSchema_WireTypeDto(value: unknown): unknown {
+function d_Jube_Dto_Query_WireSchema_WireSchemaFieldDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    fields: ((v) => many(v, d_Jube_Dto_Query_WireSchema_WireFieldDto))(a[0] ?? null),
+    index: a[0] ?? null,
+    name: a[1] ?? null,
+    type: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_WireSchema_WireSchemaRouteDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    method: a[0] ?? null,
+    template: a[1] ?? null,
+    shape: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Query_WireSchema_WireSchemaTypeDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    fields: ((v) => many(v, d_Jube_Dto_Query_WireSchema_WireSchemaFieldDto))(a[0] ?? null),
   }
 }
 
@@ -8772,7 +8772,22 @@ function d_Jube_Dto_Repository_ArchiveKeyReindex_ArchiveKeyReindexModelSummaryDt
   }
 }
 
-function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFieldCountersDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    readDate: a[0] ?? null,
+    archiveKeyTable: d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsTableStatisticsDto(a[1] ?? null),
+    archiveTable: d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsTableStatisticsDto(a[2] ?? null),
+    keysPerArchivedTransaction: a[3] ?? null,
+    indexes: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsIndexStatisticsDto))(a[4] ?? null),
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsFindingDto))(a[5] ?? null),
+    keyEstimates: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsKeyEstimateDto))(a[6] ?? null),
+    fields: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsFieldCountersDto))(a[7] ?? null),
+  }
+}
+
+function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsFieldCountersDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8793,7 +8808,7 @@ function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFieldCountersDto(v
   }
 }
 
-function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFindingDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsFindingDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8806,7 +8821,7 @@ function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFindingDto(value: 
   }
 }
 
-function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyIndexStatisticsDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsIndexStatisticsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8820,7 +8835,7 @@ function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyIndexStatisticsDto
   }
 }
 
-function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyKeyEstimateDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsKeyEstimateDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8830,22 +8845,7 @@ function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyKeyEstimateDto(val
   }
 }
 
-function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    readDate: a[0] ?? null,
-    archiveKeyTable: d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyTableStatisticsDto(a[1] ?? null),
-    archiveTable: d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyTableStatisticsDto(a[2] ?? null),
-    keysPerArchivedTransaction: a[3] ?? null,
-    indexes: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyIndexStatisticsDto))(a[4] ?? null),
-    findings: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFindingDto))(a[5] ?? null),
-    keyEstimates: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyKeyEstimateDto))(a[6] ?? null),
-    fields: ((v) => many(v, d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFieldCountersDto))(a[7] ?? null),
-  }
-}
-
-function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyTableStatisticsDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsTableStatisticsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8859,7 +8859,7 @@ function d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyTableStatisticsDto
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkAskResultDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceAskResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8894,7 +8894,7 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkAskRes
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkCompareRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceCompareRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8902,17 +8902,17 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkCompar
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkComparisonDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceComparisonDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    rows: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkComparisonRowDto))(a[0] ?? null),
-    recommendation: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRecommendationCellDto))(a[1] ?? null),
+    rows: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceComparisonRowDto))(a[0] ?? null),
+    recommendation: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRecommendationCellDto))(a[1] ?? null),
     passRateBar: a[2] ?? null,
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkComparisonRowDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceComparisonRowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -8941,20 +8941,10 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkCompar
     probesWarned: a[22] ?? null,
     probesFailed: a[23] ?? null,
     blockingFailures: a[24] ?? null,
-    verdict: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRoleVerdictDto(a[25] ?? null),
-    probes: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeOutcomeDto))(a[26] ?? null),
-    areas: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryRowDto))(a[27] ?? null),
-    viability: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityDto(a[28] ?? null),
-  }
-}
-
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkErrorCountDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    errorKindId: a[0] ?? null,
-    errorKind: a[1] ?? null,
-    count: a[2] ?? null,
+    verdict: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRoleVerdictDto(a[25] ?? null),
+    probes: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceProbeOutcomeDto))(a[26] ?? null),
+    areas: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryRowDto))(a[27] ?? null),
+    viability: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityDto(a[28] ?? null),
   }
 }
 
@@ -9006,20 +8996,17 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstan
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceErrorCountDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    profileGuid: a[0] ?? null,
-    kindId: a[1] ?? null,
-    repeats: a[2] ?? null,
-    areaIds: a[3] ?? null,
-    askIds: a[4] ?? null,
-    confirmExternalEgress: a[5] ?? null,
+    errorKindId: a[0] ?? null,
+    errorKind: a[1] ?? null,
+    count: a[2] ?? null,
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeOutcomeDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceProbeOutcomeDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9028,7 +9015,7 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeO
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeResultDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceProbeResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9049,7 +9036,7 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeR
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRecommendationCellDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRecommendationCellDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9061,7 +9048,20 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRecomm
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRoleVerdictDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRequestDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    profileGuid: a[0] ?? null,
+    kindId: a[1] ?? null,
+    repeats: a[2] ?? null,
+    areaIds: a[3] ?? null,
+    askIds: a[4] ?? null,
+    confirmExternalEgress: a[5] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRoleVerdictDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9072,20 +9072,20 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRoleVe
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    overall: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryRowDto(a[0] ?? null),
-    areas: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryRowDto))(a[1] ?? null),
-    erroredByKind: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkErrorCountDto))(a[2] ?? null),
-    verdict: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRoleVerdictDto(a[3] ?? null),
+    overall: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryRowDto(a[0] ?? null),
+    areas: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryRowDto))(a[1] ?? null),
+    erroredByKind: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceErrorCountDto))(a[2] ?? null),
+    verdict: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRoleVerdictDto(a[3] ?? null),
     cost: a[4] ?? null,
-    viability: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityDto(a[5] ?? null),
+    viability: d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityDto(a[5] ?? null),
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryRowDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryRowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9105,7 +9105,7 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummar
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityComponentDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityComponentDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9115,7 +9115,7 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabil
   }
 }
 
-function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9125,7 +9125,7 @@ function d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabil
     noBaseline: a[3] ?? null,
     tooFewAsks: a[4] ?? null,
     gateFailures: a[5] ?? null,
-    components: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityComponentDto))(a[6] ?? null),
+    components: ((v) => many(v, d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityComponentDto))(a[6] ?? null),
     version: a[7] ?? null,
     baselineWeak: a[8] ?? null,
     partial: a[9] ?? null,
@@ -9599,9 +9599,9 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDetailDto(
     definitionKey: a[1] ?? null,
     versionNumber: a[2] ?? null,
     diagramXml: a[3] ?? null,
-    activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto))(a[4] ?? null),
+    activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceActivityDto))(a[4] ?? null),
     engineReachable: a[5] ?? null,
-    reviewers: ((v) => many(v, d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto))(a[6] ?? null),
+    reviewers: ((v) => many(v, d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestReviewerDto))(a[6] ?? null),
     definitionName: a[7] ?? null,
     stepName: a[8] ?? null,
     waitingOnKind: a[9] ?? null,
@@ -9635,6 +9635,15 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDto(value:
   }
 }
 
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestReviewerDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    user: a[0] ?? null,
+    date: a[1] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestSearchDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -9645,25 +9654,7 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestSearchDto(
   }
 }
 
-function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWithdrawDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    id: a[0] ?? null,
-    reason: a[1] ?? null,
-  }
-}
-
-function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    user: a[0] ?? null,
-    date: a[1] ?? null,
-  }
-}
-
-function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionWaitingDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWaitingDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -9684,6 +9675,15 @@ function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionWaitingDto(value:
     approverCount: a[14] ?? null,
     requesterIsOnlyApprover: a[15] ?? null,
     hasIncident: a[16] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWithdrawDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    reason: a[1] ?? null,
   }
 }
 
@@ -10986,24 +10986,6 @@ function d_Jube_Dto_Repository_EntityAnalysisModelSynchronisationSchedule_Entity
   }
 }
 
-function d_Jube_Dto_Repository_EntityRiskRating_EntityRiskEvidenceDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    closedCases: a[0] ?? null,
-    confirmedCases: a[1] ?? null,
-    confirmedWithinYear: a[2] ?? null,
-    newestConfirmedDate: a[3] ?? null,
-    openCases: a[4] ?? null,
-    distanceToConfirmed: a[5] ?? null,
-    sanctionMatches: a[6] ?? null,
-    sanctionMatchesNotExempted: a[7] ?? null,
-    suggestedTierId: a[8] ?? null,
-    factorIds: a[9] ?? null,
-    openCaseId: a[10] ?? null,
-  }
-}
-
 function d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingByKeyRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -11036,6 +11018,24 @@ function d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingDto(value: unkno
     reviewByDate: a[7] ?? null,
     createdUser: a[8] ?? null,
     createdDate: a[9] ?? null,
+    openCaseId: a[10] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingEvidenceDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    closedCases: a[0] ?? null,
+    confirmedCases: a[1] ?? null,
+    confirmedWithinYear: a[2] ?? null,
+    newestConfirmedDate: a[3] ?? null,
+    openCases: a[4] ?? null,
+    distanceToConfirmed: a[5] ?? null,
+    sanctionMatches: a[6] ?? null,
+    sanctionMatchesNotExempted: a[7] ?? null,
+    suggestedTierId: a[8] ?? null,
+    factorIds: a[9] ?? null,
     openCaseId: a[10] ?? null,
   }
 }
@@ -11087,7 +11087,7 @@ function d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingRequestDto(value
     decidedDate: a[13] ?? null,
     decisionNote: a[14] ?? null,
     suggestedTierId: a[15] ?? null,
-    evidence: d_Jube_Dto_Repository_EntityRiskRating_EntityRiskEvidenceDto(a[16] ?? null),
+    evidence: d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingEvidenceDto(a[16] ?? null),
   }
 }
 
@@ -11207,7 +11207,7 @@ function d_Jube_Dto_Repository_Erasure_ErasureSubjectDto(value: unknown): unknow
   }
 }
 
-function d_Jube_Dto_Repository_Erasure_SubjectExportDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_Erasure_ErasureSubjectExportDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -11216,11 +11216,11 @@ function d_Jube_Dto_Repository_Erasure_SubjectExportDto(value: unknown): unknown
     generatedDate: a[2] ?? null,
     generatedUser: a[3] ?? null,
     truncated: a[4] ?? null,
-    transactions: ((v) => many(v, d_Jube_Dto_Repository_Erasure_SubjectExportTransactionDto))(a[5] ?? null),
+    transactions: ((v) => many(v, d_Jube_Dto_Repository_Erasure_ErasureSubjectExportTransactionDto))(a[5] ?? null),
   }
 }
 
-function d_Jube_Dto_Repository_Erasure_SubjectExportTransactionDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_Erasure_ErasureSubjectExportTransactionDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -11280,7 +11280,7 @@ function d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderInstanceRequ
   }
 }
 
-function d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderResultDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderInstanceResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -11406,15 +11406,6 @@ function d_Jube_Dto_Repository_GraphRegistry_GraphRegistryDto(value: unknown): u
   }
 }
 
-function d_Jube_Dto_Repository_GraphRegistryEdge_GraphIconDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    name: a[0] ?? null,
-    label: a[1] ?? null,
-  }
-}
-
 function d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -11464,6 +11455,15 @@ function d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeFieldDto(value
     key: a[0] ?? null,
     label: a[1] ?? null,
     reportTable: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeIconDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    name: a[0] ?? null,
+    label: a[1] ?? null,
   }
 }
 
@@ -11592,23 +11592,6 @@ function d_Jube_Dto_Repository_PlatformHold_PlatformHoldVersionDto(value: unknow
   }
 }
 
-function d_Jube_Dto_Repository_Preservation_ImportExportOptionsDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    password: a[0] ?? null,
-    exhaustive: a[1] ?? null,
-    lists: a[2] ?? null,
-    dictionaries: a[3] ?? null,
-    visualisations: a[4] ?? null,
-    roles: a[5] ?? null,
-    advancedAnalytics: a[6] ?? null,
-    exhaustiveTrainingDetail: a[7] ?? null,
-    datasetUploadContent: a[8] ?? null,
-    exhaustiveDatasetRows: a[9] ?? null,
-  }
-}
-
 function d_Jube_Dto_Repository_Preservation_PreservationDiffChangeDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -11680,6 +11663,23 @@ function d_Jube_Dto_Repository_Preservation_PreservationDiffSideDto(value: unkno
     snapshotId: a[0] ?? null,
     label: a[1] ?? null,
     createdDate: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_Preservation_PreservationImportExportOptionsDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    password: a[0] ?? null,
+    exhaustive: a[1] ?? null,
+    lists: a[2] ?? null,
+    dictionaries: a[3] ?? null,
+    visualisations: a[4] ?? null,
+    roles: a[5] ?? null,
+    advancedAnalytics: a[6] ?? null,
+    exhaustiveTrainingDetail: a[7] ?? null,
+    datasetUploadContent: a[8] ?? null,
+    exhaustiveDatasetRows: a[9] ?? null,
   }
 }
 
@@ -11809,7 +11809,7 @@ function d_Jube_Dto_Repository_PreservationOperation_PreservationOperationReques
     packageGuid: a[1] ?? null,
     password: a[2] ?? null,
     skipInvalidProcessDefinitions: a[3] ?? null,
-    export: d_Jube_Dto_Repository_Preservation_ImportExportOptionsDto(a[4] ?? null),
+    export: d_Jube_Dto_Repository_Preservation_PreservationImportExportOptionsDto(a[4] ?? null),
   }
 }
 
@@ -11927,7 +11927,7 @@ function d_Jube_Dto_Repository_ProcessBacktest_ProcessBacktestResultDto(value: u
   const a = value as unknown[]
   return {
     ran: a[0] ?? null,
-    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[1] ?? null),
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionGuardFindingDto))(a[1] ?? null),
     sampled: a[2] ?? null,
     completed: a[3] ?? null,
     stopped: a[4] ?? null,
@@ -12086,7 +12086,7 @@ function d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogSearchDto(va
   }
 }
 
-function d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionCaseFormDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12122,6 +12122,18 @@ function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDto(value: unk
   }
 }
 
+function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionGuardFindingDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    code: a[0] ?? null,
+    message: a[1] ?? null,
+    line: a[2] ?? null,
+    column: a[3] ?? null,
+    isWarning: a[4] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionSubmitRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -12148,7 +12160,7 @@ function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadResultDt
   return {
     accepted: a[0] ?? null,
     version: d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto(a[1] ?? null),
-    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[2] ?? null),
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionGuardFindingDto))(a[2] ?? null),
   }
 }
 
@@ -12181,19 +12193,7 @@ function d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto(val
     createdUser: a[22] ?? null,
     createdDate: a[23] ?? null,
     content: a[24] ?? null,
-    warnings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[25] ?? null),
-  }
-}
-
-function d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    code: a[0] ?? null,
-    message: a[1] ?? null,
-    line: a[2] ?? null,
-    column: a[3] ?? null,
-    isWarning: a[4] ?? null,
+    warnings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionGuardFindingDto))(a[25] ?? null),
   }
 }
 
@@ -12254,7 +12254,7 @@ function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunResultDto(value: unkno
   const a = value as unknown[]
   return {
     ran: a[0] ?? null,
-    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto))(a[1] ?? null),
+    findings: ((v) => many(v, d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionGuardFindingDto))(a[1] ?? null),
     completed: a[2] ?? null,
     outcome: a[3] ?? null,
     outcomeElementId: a[4] ?? null,
@@ -12315,16 +12315,6 @@ function d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunVersionRequestDto(valu
   }
 }
 
-function d_Jube_Dto_Repository_ProcessHook_ProcessEventDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    kind: a[0] ?? null,
-    name: a[1] ?? null,
-    variables: a[2] ?? null,
-  }
-}
-
 function d_Jube_Dto_Repository_ProcessHook_ProcessHookDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -12351,7 +12341,17 @@ function d_Jube_Dto_Repository_ProcessHook_ProcessHookDto(value: unknown): unkno
   }
 }
 
-function d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessHook_ProcessHookEventDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    kind: a[0] ?? null,
+    name: a[1] ?? null,
+    variables: a[2] ?? null,
+  }
+}
+
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceActivityDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12361,20 +12361,6 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto(value: unknown
     cancelled: a[3] ?? null,
     startTime: a[4] ?? null,
     endTime: a[5] ?? null,
-  }
-}
-
-function d_Jube_Dto_Repository_ProcessInstance_ProcessIncidentDto(value: unknown): unknown {
-  if (value == null) return value
-  const a = value as unknown[]
-  return {
-    id: a[0] ?? null,
-    type: a[1] ?? null,
-    message: a[2] ?? null,
-    activityId: a[3] ?? null,
-    timestamp: a[4] ?? null,
-    open: a[5] ?? null,
-    canRetry: a[6] ?? null,
   }
 }
 
@@ -12393,10 +12379,10 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDetailDto(value: u
     instance: d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto(a[0] ?? null),
     diagramXml: a[1] ?? null,
     versionNumber: a[2] ?? null,
-    activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto))(a[3] ?? null),
-    incidents: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessIncidentDto))(a[4] ?? null),
-    steps: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto))(a[5] ?? null),
-    variables: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto))(a[6] ?? null),
+    activities: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceActivityDto))(a[3] ?? null),
+    incidents: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceIncidentDto))(a[4] ?? null),
+    steps: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStepDto))(a[5] ?? null),
+    variables: ((v) => many(v, d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceVariableDto))(a[6] ?? null),
     engineReachable: a[7] ?? null,
   }
 }
@@ -12418,6 +12404,20 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto(value: unknown
   }
 }
 
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceIncidentDto(value: unknown): unknown {
+  if (value == null) return value
+  const a = value as unknown[]
+  return {
+    id: a[0] ?? null,
+    type: a[1] ?? null,
+    message: a[2] ?? null,
+    activityId: a[3] ?? null,
+    timestamp: a[4] ?? null,
+    open: a[5] ?? null,
+    canRetry: a[6] ?? null,
+  }
+}
+
 function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceSearchDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
@@ -12427,7 +12427,7 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceSearchDto(value: u
   }
 }
 
-function d_Jube_Dto_Repository_ProcessInstance_ProcessStartRequestDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStartRequestDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12439,7 +12439,7 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessStartRequestDto(value: unk
   }
 }
 
-function d_Jube_Dto_Repository_ProcessInstance_ProcessStartResultDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStartResultDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12450,7 +12450,7 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessStartResultDto(value: unkn
   }
 }
 
-function d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStepDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12466,7 +12466,7 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto(value: unknown): u
   }
 }
 
-function d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceVariableDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12476,7 +12476,7 @@ function d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto(value: unknown
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMap_ProcessCaseStateDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMap_ProcessMapCaseStateDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12535,7 +12535,7 @@ function d_Jube_Dto_Repository_ProcessMap_ProcessMapNodeDto(value: unknown): unk
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringBacklogDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12547,7 +12547,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto(value: unknow
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringDecisionLogSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12556,7 +12556,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto(va
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringDefinitionSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12568,7 +12568,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto(val
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12583,7 +12583,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionDto(value: unkno
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSearchDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionSearchDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12593,7 +12593,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSearchDto(value:
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12603,7 +12603,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto(value
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEngineStatusDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12615,7 +12615,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto(value: u
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringLoadDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12625,7 +12625,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto(value: unknown):
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringMetricsDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12641,7 +12641,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto(value: unknow
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxRowDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringOutboxRowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12658,7 +12658,7 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxRowDto(value: unkn
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringOutboxSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12670,24 +12670,24 @@ function d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto(value: 
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessStatusDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringStatusDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
-    engine: d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto(a[0] ?? null),
-    load: d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto(a[1] ?? null),
-    backlog: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto))(a[2] ?? null),
-    outbox: d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto(a[3] ?? null),
-    steps: d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto(a[4] ?? null),
+    engine: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEngineStatusDto(a[0] ?? null),
+    load: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringLoadDto(a[1] ?? null),
+    backlog: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringBacklogDto))(a[2] ?? null),
+    outbox: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringOutboxSummaryDto(a[3] ?? null),
+    steps: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringStepSummaryDto(a[4] ?? null),
     enabledHooks: a[5] ?? null,
-    definitions: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto))(a[6] ?? null),
-    metrics: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto(a[7] ?? null),
-    emissions: d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto(a[100] ?? null),
-    decisionLog: d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto(a[101] ?? null),
+    definitions: ((v) => many(v, d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringDefinitionSummaryDto))(a[6] ?? null),
+    metrics: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringMetricsDto(a[7] ?? null),
+    emissions: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionSummaryDto(a[100] ?? null),
+    decisionLog: d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringDecisionLogSummaryDto(a[101] ?? null),
   }
 }
 
-function d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringStepSummaryDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -12806,7 +12806,7 @@ function d_Jube_Dto_Repository_ProcessSearch_ProcessSearchRowDto(value: unknown)
   }
 }
 
-function d_Jube_Dto_Repository_ProcessSearch_ProcessStatisticsRowDto(value: unknown): unknown {
+function d_Jube_Dto_Repository_ProcessSearch_ProcessSearchStatisticsRowDto(value: unknown): unknown {
   if (value == null) return value
   const a = value as unknown[]
   return {
@@ -13918,7 +13918,7 @@ function d_Jube_Dto_RuleExecution_InlineScriptExecutionResultDto(value: unknown)
     compiled: a[0] ?? null,
     errors: ((v) => many(v, d_Jube_Dto_Validation_ValidationErrorDto))(a[1] ?? null),
     succeeded: a[2] ?? null,
-    properties: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextValueDto))(a[3] ?? null),
+    properties: ((v) => many(v, d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextValueDto))(a[3] ?? null),
     runtimeError: a[4] ?? null,
     timedOut: a[5] ?? null,
     durationMicroseconds: a[6] ?? null,
@@ -14588,9 +14588,9 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.CaseChecklist.CaseChecklistGroupDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistGroupDto,
   'Jube.Dto.Query.CaseChecklist.CaseChecklistHistoryEntryDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistHistoryEntryDto,
   'Jube.Dto.Query.CaseChecklist.CaseChecklistItemDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistItemDto,
+  'Jube.Dto.Query.CaseChecklist.CaseChecklistOpenStepDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistOpenStepDto,
   'Jube.Dto.Query.CaseChecklist.CaseChecklistOverrideDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideDto,
   'Jube.Dto.Query.CaseChecklist.CaseChecklistOverrideRequestDto': d_Jube_Dto_Query_CaseChecklist_CaseChecklistOverrideRequestDto,
-  'Jube.Dto.Query.CaseChecklist.CaseOpenStepDto': d_Jube_Dto_Query_CaseChecklist_CaseOpenStepDto,
   'Jube.Dto.Query.CaseDiary.CaseDiaryClearDto': d_Jube_Dto_Query_CaseDiary_CaseDiaryClearDto,
   'Jube.Dto.Query.CaseDiary.CaseDiarySetDto': d_Jube_Dto_Query_CaseDiary_CaseDiarySetDto,
   'Jube.Dto.Query.CaseEventByCaseKeyValue.CaseEventByCaseKeyValueDto': d_Jube_Dto_Query_CaseEventByCaseKeyValue_CaseEventByCaseKeyValueDto,
@@ -14598,28 +14598,67 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.CaseHold.CaseHoldDecisionResultDto': d_Jube_Dto_Query_CaseHold_CaseHoldDecisionResultDto,
   'Jube.Dto.Query.CaseHold.CaseHoldDto': d_Jube_Dto_Query_CaseHold_CaseHoldDto,
   'Jube.Dto.Query.CaseJournal.CaseJournalDto': d_Jube_Dto_Query_CaseJournal_CaseJournalDto,
-  'Jube.Dto.Query.CaseKeyJournal.BoxSummary': d_Jube_Dto_Query_CaseKeyJournal_BoxSummary,
-  'Jube.Dto.Query.CaseKeyJournal.Burst': d_Jube_Dto_Query_CaseKeyJournal_Burst,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalActivationCardDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationCardDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalActivationDriverDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationDriverDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalActivationPathDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationPathDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalActivationsDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationsDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalActivationsMetaDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalActivationsMetaDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAdaptationDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAdaptationModelDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationModelDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAdaptationResultDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAdaptationResultDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAnalyticsDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAnalyticsFieldDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsFieldDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAnalyticsMetaDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsMetaDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAnalyticsRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAnalyticsRequestDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAroundDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAroundDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAroundGroupDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAroundGroupDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalAroundRowDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalAroundRowDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalBoxSummary': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalBoxSummary,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalBurst': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalBurst,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalCalibrationBandDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCalibrationBandDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalCalibrationDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCalibrationDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalChartRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalChartRequestDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalColumnDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalColumnDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalContributionDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalContributionDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalContributionItemDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalContributionItemDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalCorrelationPair': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCorrelationPair,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalCorrelationReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCorrelationReport,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalCounterpartyEntry': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCounterpartyEntry,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalCounterpartyProfile': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalCounterpartyProfile,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalDistributionBin': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDistributionBin,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalDistributionReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDistributionReport,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalDormancy': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDormancy,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalDriftReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDriftReport,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalDrillKeyDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDrillKeyDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalFieldDrift': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldDrift,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalFieldNorm': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldNorm,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalFieldSummary': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalFieldSummary,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalGapBin': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalGapBin,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalGapReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalGapReport,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalJourneyNodeDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalJourneyNodeDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalLensDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalLensDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalLocationDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalLocationDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalMetaDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalMetaDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalNewValue': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNewValue,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalNotableReason': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableReason,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalNotableReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableReport,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalNotableRow': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNotableRow,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalNoveltyField': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNoveltyField,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalNoveltyReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalNoveltyReport,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPayloadDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPayloadDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPeerComparison': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPeerComparison,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPeersDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPeersDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPinRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPinRequestDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalPinsDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalPinsDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalProgressionPoint': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionPoint,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalProgressionReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionReport,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalProgressionSeries': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalProgressionSeries,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalReplayDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalReplayDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalReplayRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalReplayRequestDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalReplaysDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalReplaysDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalRequestDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalSummary': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalSummary,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalSvirfdDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalSvirfdDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalSvirfdRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalSvirfdRequestDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTagDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTagDto,
@@ -14634,167 +14673,128 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTrackDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTrackDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTrackMetaDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTrackMetaDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTrackRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTrackRequestDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionActivationDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionActivationDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionChartRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionChartRequestDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionKeyDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionKeyDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionRequestDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionRequestDto,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTransactionValueDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTransactionValueDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTravelLegDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTravelLegDto,
   'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalTravelSummaryDto': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalTravelSummaryDto,
-  'Jube.Dto.Query.CaseKeyJournal.CorrelationPair': d_Jube_Dto_Query_CaseKeyJournal_CorrelationPair,
-  'Jube.Dto.Query.CaseKeyJournal.CorrelationReport': d_Jube_Dto_Query_CaseKeyJournal_CorrelationReport,
-  'Jube.Dto.Query.CaseKeyJournal.CounterpartyEntry': d_Jube_Dto_Query_CaseKeyJournal_CounterpartyEntry,
-  'Jube.Dto.Query.CaseKeyJournal.CounterpartyProfile': d_Jube_Dto_Query_CaseKeyJournal_CounterpartyProfile,
-  'Jube.Dto.Query.CaseKeyJournal.DistributionBin': d_Jube_Dto_Query_CaseKeyJournal_DistributionBin,
-  'Jube.Dto.Query.CaseKeyJournal.DistributionReport': d_Jube_Dto_Query_CaseKeyJournal_DistributionReport,
-  'Jube.Dto.Query.CaseKeyJournal.Dormancy': d_Jube_Dto_Query_CaseKeyJournal_Dormancy,
-  'Jube.Dto.Query.CaseKeyJournal.DriftReport': d_Jube_Dto_Query_CaseKeyJournal_DriftReport,
-  'Jube.Dto.Query.CaseKeyJournal.FieldDrift': d_Jube_Dto_Query_CaseKeyJournal_FieldDrift,
-  'Jube.Dto.Query.CaseKeyJournal.FieldNorm': d_Jube_Dto_Query_CaseKeyJournal_FieldNorm,
-  'Jube.Dto.Query.CaseKeyJournal.FieldSummary': d_Jube_Dto_Query_CaseKeyJournal_FieldSummary,
-  'Jube.Dto.Query.CaseKeyJournal.GapBin': d_Jube_Dto_Query_CaseKeyJournal_GapBin,
-  'Jube.Dto.Query.CaseKeyJournal.GapReport': d_Jube_Dto_Query_CaseKeyJournal_GapReport,
-  'Jube.Dto.Query.CaseKeyJournal.JournalActivationCardDto': d_Jube_Dto_Query_CaseKeyJournal_JournalActivationCardDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalActivationDriverDto': d_Jube_Dto_Query_CaseKeyJournal_JournalActivationDriverDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalActivationPathDto': d_Jube_Dto_Query_CaseKeyJournal_JournalActivationPathDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalActivationsMetaDto': d_Jube_Dto_Query_CaseKeyJournal_JournalActivationsMetaDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalAdaptationDto': d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalAdaptationModelDto': d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationModelDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalAdaptationResultDto': d_Jube_Dto_Query_CaseKeyJournal_JournalAdaptationResultDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalAnalyticsFieldDto': d_Jube_Dto_Query_CaseKeyJournal_JournalAnalyticsFieldDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalAnalyticsMetaDto': d_Jube_Dto_Query_CaseKeyJournal_JournalAnalyticsMetaDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalCalibrationBandDto': d_Jube_Dto_Query_CaseKeyJournal_JournalCalibrationBandDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalCalibrationDto': d_Jube_Dto_Query_CaseKeyJournal_JournalCalibrationDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalContributionDto': d_Jube_Dto_Query_CaseKeyJournal_JournalContributionDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalContributionItemDto': d_Jube_Dto_Query_CaseKeyJournal_JournalContributionItemDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalJourneyNodeDto': d_Jube_Dto_Query_CaseKeyJournal_JournalJourneyNodeDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalPeersDto': d_Jube_Dto_Query_CaseKeyJournal_JournalPeersDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalSummary': d_Jube_Dto_Query_CaseKeyJournal_JournalSummary,
-  'Jube.Dto.Query.CaseKeyJournal.JournalTransactionActivationDto': d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionActivationDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalTransactionKeyDto': d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionKeyDto,
-  'Jube.Dto.Query.CaseKeyJournal.JournalTransactionValueDto': d_Jube_Dto_Query_CaseKeyJournal_JournalTransactionValueDto,
-  'Jube.Dto.Query.CaseKeyJournal.NewValue': d_Jube_Dto_Query_CaseKeyJournal_NewValue,
-  'Jube.Dto.Query.CaseKeyJournal.NotableReason': d_Jube_Dto_Query_CaseKeyJournal_NotableReason,
-  'Jube.Dto.Query.CaseKeyJournal.NotableReport': d_Jube_Dto_Query_CaseKeyJournal_NotableReport,
-  'Jube.Dto.Query.CaseKeyJournal.NotableRow': d_Jube_Dto_Query_CaseKeyJournal_NotableRow,
-  'Jube.Dto.Query.CaseKeyJournal.NoveltyField': d_Jube_Dto_Query_CaseKeyJournal_NoveltyField,
-  'Jube.Dto.Query.CaseKeyJournal.NoveltyReport': d_Jube_Dto_Query_CaseKeyJournal_NoveltyReport,
-  'Jube.Dto.Query.CaseKeyJournal.PeerComparison': d_Jube_Dto_Query_CaseKeyJournal_PeerComparison,
-  'Jube.Dto.Query.CaseKeyJournal.ProgressionPoint': d_Jube_Dto_Query_CaseKeyJournal_ProgressionPoint,
-  'Jube.Dto.Query.CaseKeyJournal.ProgressionReport': d_Jube_Dto_Query_CaseKeyJournal_ProgressionReport,
-  'Jube.Dto.Query.CaseKeyJournal.ProgressionSeries': d_Jube_Dto_Query_CaseKeyJournal_ProgressionSeries,
-  'Jube.Dto.Query.CaseKeyJournal.VelocityReport': d_Jube_Dto_Query_CaseKeyJournal_VelocityReport,
+  'Jube.Dto.Query.CaseKeyJournal.CaseKeyJournalVelocityReport': d_Jube_Dto_Query_CaseKeyJournal_CaseKeyJournalVelocityReport,
   'Jube.Dto.Query.CaseNoteByCaseKeyValue.CaseNoteByCaseKeyValueDto': d_Jube_Dto_Query_CaseNoteByCaseKeyValue_CaseNoteByCaseKeyValueDto,
-  'Jube.Dto.Query.CaseSearch.CaseAttentionDto': d_Jube_Dto_Query_CaseSearch_CaseAttentionDto,
-  'Jube.Dto.Query.CaseSearch.CaseAttentionReasonDto': d_Jube_Dto_Query_CaseSearch_CaseAttentionReasonDto,
-  'Jube.Dto.Query.CaseSearch.CaseRiskMatrixCellDto': d_Jube_Dto_Query_CaseSearch_CaseRiskMatrixCellDto,
-  'Jube.Dto.Query.CaseSearch.CaseRiskMatrixDto': d_Jube_Dto_Query_CaseSearch_CaseRiskMatrixDto,
-  'Jube.Dto.Query.CaseSearch.CaseRiskSnapshotDto': d_Jube_Dto_Query_CaseSearch_CaseRiskSnapshotDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchAttentionDto': d_Jube_Dto_Query_CaseSearch_CaseSearchAttentionDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchAttentionReasonDto': d_Jube_Dto_Query_CaseSearch_CaseSearchAttentionReasonDto,
   'Jube.Dto.Query.CaseSearch.CaseSearchColumnDto': d_Jube_Dto_Query_CaseSearch_CaseSearchColumnDto,
   'Jube.Dto.Query.CaseSearch.CaseSearchCountDto': d_Jube_Dto_Query_CaseSearch_CaseSearchCountDto,
   'Jube.Dto.Query.CaseSearch.CaseSearchPageDto': d_Jube_Dto_Query_CaseSearch_CaseSearchPageDto,
   'Jube.Dto.Query.CaseSearch.CaseSearchRequestDto': d_Jube_Dto_Query_CaseSearch_CaseSearchRequestDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchRiskMatrixCellDto': d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixCellDto,
   'Jube.Dto.Query.CaseSearch.CaseSearchRiskMatrixChartRequestDto': d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixChartRequestDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchRiskMatrixDto': d_Jube_Dto_Query_CaseSearch_CaseSearchRiskMatrixDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchRiskSnapshotDto': d_Jube_Dto_Query_CaseSearch_CaseSearchRiskSnapshotDto,
   'Jube.Dto.Query.CaseSearch.CaseSearchRowDto': d_Jube_Dto_Query_CaseSearch_CaseSearchRowDto,
-  'Jube.Dto.Query.CaseSearch.CaseServiceLevelDto': d_Jube_Dto_Query_CaseSearch_CaseServiceLevelDto,
-  'Jube.Dto.Query.CaseSearch.CaseServiceLevelMeasureDto': d_Jube_Dto_Query_CaseSearch_CaseServiceLevelMeasureDto,
-  'Jube.Dto.Query.CaseSearch.CaseSkimDto': d_Jube_Dto_Query_CaseSearch_CaseSkimDto,
-  'Jube.Dto.Query.CaseSearch.CaseWorkflowChoiceDto': d_Jube_Dto_Query_CaseSearch_CaseWorkflowChoiceDto,
-  'Jube.Dto.Query.CaseSimilarity.CaseSimilarNeighbourDto': d_Jube_Dto_Query_CaseSimilarity_CaseSimilarNeighbourDto,
-  'Jube.Dto.Query.CaseSimilarity.CaseSimilarReasonDto': d_Jube_Dto_Query_CaseSimilarity_CaseSimilarReasonDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchServiceLevelDto': d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchServiceLevelMeasureDto': d_Jube_Dto_Query_CaseSearch_CaseSearchServiceLevelMeasureDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchSkimDto': d_Jube_Dto_Query_CaseSearch_CaseSearchSkimDto,
+  'Jube.Dto.Query.CaseSearch.CaseSearchWorkflowChoiceDto': d_Jube_Dto_Query_CaseSearch_CaseSearchWorkflowChoiceDto,
   'Jube.Dto.Query.CaseSimilarity.CaseSimilarityDto': d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityDto,
-  'Jube.Dto.Query.CaseSummary.CaseChecklistSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseChecklistSummaryDto,
-  'Jube.Dto.Query.CaseSummary.CaseContributionDto': d_Jube_Dto_Query_CaseSummary_CaseContributionDto,
-  'Jube.Dto.Query.CaseSummary.CaseDeltaDto': d_Jube_Dto_Query_CaseSummary_CaseDeltaDto,
-  'Jube.Dto.Query.CaseSummary.CaseEventSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseEventSummaryDto,
-  'Jube.Dto.Query.CaseSummary.CaseImpactComponentsDto': d_Jube_Dto_Query_CaseSummary_CaseImpactComponentsDto,
-  'Jube.Dto.Query.CaseSummary.CaseKeyHistoryDto': d_Jube_Dto_Query_CaseSummary_CaseKeyHistoryDto,
-  'Jube.Dto.Query.CaseSummary.CaseNarrativeSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseNarrativeSummaryDto,
-  'Jube.Dto.Query.CaseSummary.CaseNoteSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseNoteSummaryDto,
-  'Jube.Dto.Query.CaseSummary.CaseRiskHistoryItemDto': d_Jube_Dto_Query_CaseSummary_CaseRiskHistoryItemDto,
-  'Jube.Dto.Query.CaseSummary.CaseStayDto': d_Jube_Dto_Query_CaseSummary_CaseStayDto,
+  'Jube.Dto.Query.CaseSimilarity.CaseSimilarityNeighbourDto': d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityNeighbourDto,
+  'Jube.Dto.Query.CaseSimilarity.CaseSimilarityReasonDto': d_Jube_Dto_Query_CaseSimilarity_CaseSimilarityReasonDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryChecklistSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryChecklistSummaryDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryContributionDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryContributionDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryDeltaDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryDeltaDto,
   'Jube.Dto.Query.CaseSummary.CaseSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryEventSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryEventSummaryDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryImpactComponentsDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryImpactComponentsDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryKeyHistoryDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryKeyHistoryDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryNarrativeSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryNarrativeSummaryDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryNoteSummaryDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryNoteSummaryDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryRiskHistoryItemDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryRiskHistoryItemDto,
+  'Jube.Dto.Query.CaseSummary.CaseSummaryStayDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryStayDto,
   'Jube.Dto.Query.CaseSummary.CaseSummaryWaterfallRequestDto': d_Jube_Dto_Query_CaseSummary_CaseSummaryWaterfallRequestDto,
-  'Jube.Dto.Query.CaseSupervision.CaseAnalystWorkloadDto': d_Jube_Dto_Query_CaseSupervision_CaseAnalystWorkloadDto,
-  'Jube.Dto.Query.CaseSupervision.CaseBreakLockDto': d_Jube_Dto_Query_CaseSupervision_CaseBreakLockDto,
-  'Jube.Dto.Query.CaseSupervision.CaseLegalHoldDto': d_Jube_Dto_Query_CaseSupervision_CaseLegalHoldDto,
-  'Jube.Dto.Query.CaseSupervision.CaseLegalHoldStateDto': d_Jube_Dto_Query_CaseSupervision_CaseLegalHoldStateDto,
-  'Jube.Dto.Query.CaseSupervision.CaseReassignDto': d_Jube_Dto_Query_CaseSupervision_CaseReassignDto,
-  'Jube.Dto.Query.CaseSupervision.CaseStuckLockDto': d_Jube_Dto_Query_CaseSupervision_CaseStuckLockDto,
-  'Jube.Dto.Query.CaseSupervision.CaseStuckLocksRequestDto': d_Jube_Dto_Query_CaseSupervision_CaseStuckLocksRequestDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionAnalystWorkloadDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionAnalystWorkloadDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionBreakLockDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionBreakLockDto,
   'Jube.Dto.Query.CaseSupervision.CaseSupervisionDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionDto,
-  'Jube.Dto.Query.CaseSupervision.CaseTakeOverDto': d_Jube_Dto_Query_CaseSupervision_CaseTakeOverDto,
-  'Jube.Dto.Query.CaseSupervision.CaseTakeOverResultDto': d_Jube_Dto_Query_CaseSupervision_CaseTakeOverResultDto,
-  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidateTransactionDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidateTransactionDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionLegalHoldDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionLegalHoldDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionLegalHoldStateDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionLegalHoldStateDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionReassignDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionReassignDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionStuckLockDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionStuckLockDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionStuckLocksRequestDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionStuckLocksRequestDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionTakeOverDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionTakeOverDto,
+  'Jube.Dto.Query.CaseSupervision.CaseSupervisionTakeOverResultDto': d_Jube_Dto_Query_CaseSupervision_CaseSupervisionTakeOverResultDto,
+  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesInForceDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesInForceDto,
+  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesKeyDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesKeyDto,
+  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesLaneCountDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesLaneCountDto,
+  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesReasonDraftDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesReasonDraftDto,
   'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesRequestDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesRequestDto,
-  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionInForceDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionInForceDto,
-  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionKeyDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionKeyDto,
-  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionLaneCountDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionLaneCountDto,
-  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionReasonDraftDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionReasonDraftDto,
-  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionValueDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionValueDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDispatchDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDispatchDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDispatchesDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDispatchesDto,
+  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesTransactionDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesTransactionDto,
+  'Jube.Dto.Query.CaseSuppressionCandidates.CaseSuppressionCandidatesValueDto': d_Jube_Dto_Query_CaseSuppressionCandidates_CaseSuppressionCandidatesValueDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDispatchDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionDispatchDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDispatchesDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionDispatchesDto,
   'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowFormEntriesRenderDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntriesRenderDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowFormEntryValueDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryValueDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowFormEntryViewDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormEntryViewDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowFormFieldDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormFieldDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowFormRenderDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormRenderDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowFormRenderResultDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowFormRenderResultDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowSqlColumnDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlColumnDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowSqlTestDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlTestDto,
-  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowSqlTestResultDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowSqlTestResultDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormEntriesRenderDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntriesRenderDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormEntryValueDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntryValueDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormEntryViewDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormEntryViewDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormFieldDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormFieldDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormRenderDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormRenderDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionFormRenderResultDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionFormRenderResultDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionSqlColumnDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlColumnDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionSqlTestDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlTestDto,
+  'Jube.Dto.Query.CaseWorkflowDisplayExecution.CaseWorkflowDisplayExecutionSqlTestResultDto': d_Jube_Dto_Query_CaseWorkflowDisplayExecution_CaseWorkflowDisplayExecutionSqlTestResultDto,
   'Jube.Dto.Query.CaseWorkflowFormEntryByCaseKeyValue.CaseWorkflowFormEntryByCaseKeyValueDto': d_Jube_Dto_Query_CaseWorkflowFormEntryByCaseKeyValue_CaseWorkflowFormEntryByCaseKeyValueDto,
   'Jube.Dto.Query.CaseWorkflowMacroExecution.CaseWorkflowMacroExecutionDto': d_Jube_Dto_Query_CaseWorkflowMacroExecution_CaseWorkflowMacroExecutionDto,
-  'Jube.Dto.Query.CaseWorkflowRiskSummary.CaseWorkflowRiskSettingDto': d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSettingDto,
   'Jube.Dto.Query.CaseWorkflowRiskSummary.CaseWorkflowRiskSummaryDto': d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSummaryDto,
-  'Jube.Dto.Query.Completions.CompletionDto': d_Jube_Dto_Query_Completions_CompletionDto,
+  'Jube.Dto.Query.CaseWorkflowRiskSummary.CaseWorkflowRiskSummarySettingDto': d_Jube_Dto_Query_CaseWorkflowRiskSummary_CaseWorkflowRiskSummarySettingDto,
+  'Jube.Dto.Query.Completions.CompletionsDto': d_Jube_Dto_Query_Completions_CompletionsDto,
   'Jube.Dto.Query.EntityAnalysisModelActivationRuleOverrideQuery.EntityAnalysisModelActivationRuleOverrideQueryDto': d_Jube_Dto_Query_EntityAnalysisModelActivationRuleOverrideQuery_EntityAnalysisModelActivationRuleOverrideQueryDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestExplainRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestExplainRequestDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestExplanationDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestExplanationDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestFieldsDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestFieldsDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestInstanceDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestInstanceDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestRequestDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestResultDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestResultDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestSampleDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSampleDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestSubmitRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSubmitRequestDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestSubmitResultDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestSubmitResultDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestTagCountDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTagCountDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestTuneRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneRequestDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestTuneResultDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneResultDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestTuneVariantDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestTuneVariantDto,
-  'Jube.Dto.Query.EntityAnalysisModelBacktest.BacktestValueDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_BacktestValueDto,
-  'Jube.Dto.Query.EntityAnalysisModelDependency.DependencyImpactDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_DependencyImpactDto,
-  'Jube.Dto.Query.EntityAnalysisModelDependency.DependencyIssuesDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_DependencyIssuesDto,
-  'Jube.Dto.Query.EntityAnalysisModelDependency.DependencyListDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_DependencyListDto,
-  'Jube.Dto.Query.EntityAnalysisModelDependency.ModelDependencyDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelDependencyDto,
-  'Jube.Dto.Query.EntityAnalysisModelDependency.ModelEntityDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_ModelEntityDto,
-  'Jube.Dto.Query.EntityAnalysisModelHistorySimulation.AbstractionSimulationResultDto': d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_AbstractionSimulationResultDto,
-  'Jube.Dto.Query.EntityAnalysisModelHistorySimulation.TtlCounterValueResultDto': d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_TtlCounterValueResultDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EngineInstanceStateDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineInstanceStateDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EngineLoadedCountDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineLoadedCountDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EngineLoadedEntityDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineLoadedEntityDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EngineNodeDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineNodeDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EngineStateDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EngineStateDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.IntegrityCheckDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_IntegrityCheckDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.IntegrityModelDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_IntegrityModelDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.ModelGraphDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.ModelGraphEdgeDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphEdgeDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.ModelGraphNodeDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelGraphNodeDto,
-  'Jube.Dto.Query.EntityAnalysisModelIntegrity.ModelIntegrityReportDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_ModelIntegrityReportDto,
-  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.InvocationContextDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextDto,
-  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.InvocationContextFromArchiveDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextFromArchiveDto,
-  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.InvocationContextFromRequestJsonDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextFromRequestJsonDto,
-  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.InvocationContextOverlayDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextOverlayDto,
-  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.InvocationContextStageDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextStageDto,
-  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.InvocationContextValueDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_InvocationContextValueDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestExplainRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestExplainRequestDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestExplanationDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestExplanationDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestFieldsDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestFieldsDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestInstanceDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestInstanceDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestRequestDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestResultDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestResultDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestSampleDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSampleDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestSubmitRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSubmitRequestDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestSubmitResultDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestSubmitResultDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTagCountDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTagCountDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneRequestDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneRequestDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneResultDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneResultDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestTuneVariantDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestTuneVariantDto,
+  'Jube.Dto.Query.EntityAnalysisModelBacktest.EntityAnalysisModelBacktestValueDto': d_Jube_Dto_Query_EntityAnalysisModelBacktest_EntityAnalysisModelBacktestValueDto,
+  'Jube.Dto.Query.EntityAnalysisModelDependency.EntityAnalysisModelDependencyDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyDto,
+  'Jube.Dto.Query.EntityAnalysisModelDependency.EntityAnalysisModelDependencyEntityDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyEntityDto,
+  'Jube.Dto.Query.EntityAnalysisModelDependency.EntityAnalysisModelDependencyImpactDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyImpactDto,
+  'Jube.Dto.Query.EntityAnalysisModelDependency.EntityAnalysisModelDependencyIssuesDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyIssuesDto,
+  'Jube.Dto.Query.EntityAnalysisModelDependency.EntityAnalysisModelDependencyListDto': d_Jube_Dto_Query_EntityAnalysisModelDependency_EntityAnalysisModelDependencyListDto,
+  'Jube.Dto.Query.EntityAnalysisModelHistorySimulation.EntityAnalysisModelHistorySimulationAbstractionResultDto': d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_EntityAnalysisModelHistorySimulationAbstractionResultDto,
+  'Jube.Dto.Query.EntityAnalysisModelHistorySimulation.EntityAnalysisModelHistorySimulationTtlCounterValueResultDto': d_Jube_Dto_Query_EntityAnalysisModelHistorySimulation_EntityAnalysisModelHistorySimulationTtlCounterValueResultDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityCheckDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityCheckDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityEngineInstanceStateDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineInstanceStateDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityEngineLoadedCountDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineLoadedCountDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityEngineLoadedEntityDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineLoadedEntityDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityEngineNodeDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineNodeDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityEngineStateDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityEngineStateDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityGraphDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityGraphEdgeDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphEdgeDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityGraphNodeDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityGraphNodeDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityModelDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityModelDto,
+  'Jube.Dto.Query.EntityAnalysisModelIntegrity.EntityAnalysisModelIntegrityReportDto': d_Jube_Dto_Query_EntityAnalysisModelIntegrity_EntityAnalysisModelIntegrityReportDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextFromArchiveDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextFromArchiveDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextFromRequestJsonDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextFromRequestJsonDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextOverlayDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextOverlayDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextStageDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextStageDto,
+  'Jube.Dto.Query.EntityAnalysisModelInvocationContext.EntityAnalysisModelInvocationContextValueDto': d_Jube_Dto_Query_EntityAnalysisModelInvocationContext_EntityAnalysisModelInvocationContextValueDto,
   'Jube.Dto.Query.EntityAnalysisModelNumericRequestXPathNames.EntityAnalysisModelNumericRequestXPathNamesDto': d_Jube_Dto_Query_EntityAnalysisModelNumericRequestXPathNames_EntityAnalysisModelNumericRequestXPathNamesDto,
-  'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideKeyQueryDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideKeyQueryDto,
   'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideQueryDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryDto,
-  'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideValueQueryDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideValueQueryDto,
+  'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideQueryKeyDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryKeyDto,
+  'Jube.Dto.Query.EntityAnalysisModelOverrideQuery.EntityAnalysisModelOverrideQueryValueDto': d_Jube_Dto_Query_EntityAnalysisModelOverrideQuery_EntityAnalysisModelOverrideQueryValueDto,
   'Jube.Dto.Query.EntityAnalysisModelSample.EntityAnalysisModelSampleOptionsDto': d_Jube_Dto_Query_EntityAnalysisModelSample_EntityAnalysisModelSampleOptionsDto,
   'Jube.Dto.Query.EntityAnalysisModelSynchronisationNodeStatusEntries.EntityAnalysisModelSynchronisationNodeStatusEntriesDto': d_Jube_Dto_Query_EntityAnalysisModelSynchronisationNodeStatusEntries_EntityAnalysisModelSynchronisationNodeStatusEntriesDto,
-  'Jube.Dto.Query.EntityAnalysisModelTimeWindow.TimeWindowDto': d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowDto,
-  'Jube.Dto.Query.EntityAnalysisModelTimeWindow.TimeWindowIntervalDto': d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowIntervalDto,
-  'Jube.Dto.Query.EntityAnalysisModelTimeWindow.TimeWindowKindDto': d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_TimeWindowKindDto,
+  'Jube.Dto.Query.EntityAnalysisModelTimeWindow.EntityAnalysisModelTimeWindowDto': d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowDto,
+  'Jube.Dto.Query.EntityAnalysisModelTimeWindow.EntityAnalysisModelTimeWindowIntervalDto': d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowIntervalDto,
+  'Jube.Dto.Query.EntityAnalysisModelTimeWindow.EntityAnalysisModelTimeWindowKindDto': d_Jube_Dto_Query_EntityAnalysisModelTimeWindow_EntityAnalysisModelTimeWindowKindDto,
   'Jube.Dto.Query.EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataType.EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeDto': d_Jube_Dto_Query_EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataType_EntityAnalysisRequestXPathInlineScriptNamesByStringIntegerFloatDataTypeDto,
   'Jube.Dto.Query.ExhaustiveNarrative.ExhaustiveNarrativeDto': d_Jube_Dto_Query_ExhaustiveNarrative_ExhaustiveNarrativeDto,
   'Jube.Dto.Query.ExhaustiveSearchInstancePromotedTrialInstanceConfusion.ExhaustiveSearchInstancePromotedTrialInstanceConfusionDto': d_Jube_Dto_Query_ExhaustiveSearchInstancePromotedTrialInstanceConfusion_ExhaustiveSearchInstancePromotedTrialInstanceConfusionDto,
@@ -14806,7 +14806,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription.ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionDto': d_Jube_Dto_Query_ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription_ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionDto,
   'Jube.Dto.Query.ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription.ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionHistogramValueDto': d_Jube_Dto_Query_ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescription_ExhaustiveSearchInstancePromotedTrialInstanceVariablePrescriptionHistogramValueDto,
   'Jube.Dto.Query.ExhaustiveSearchInstancePromotionHistory.ExhaustiveSearchInstancePromotionHistoryDto': d_Jube_Dto_Query_ExhaustiveSearchInstancePromotionHistory_ExhaustiveSearchInstancePromotionHistoryDto,
-  'Jube.Dto.Query.ExhaustiveSearchInstanceTrialInstanceListQuery.ExhaustiveSearchInstanceTrialInstanceDetailDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceListQuery_ExhaustiveSearchInstanceTrialInstanceDetailDto,
+  'Jube.Dto.Query.ExhaustiveSearchInstanceTrialInstanceListQuery.ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceListQuery_ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto,
   'Jube.Dto.Query.ExhaustiveSearchInstanceTrialInstanceListQuery.ExhaustiveSearchInstanceTrialInstanceListQueryDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceListQuery_ExhaustiveSearchInstanceTrialInstanceListQueryDto,
   'Jube.Dto.Query.ExhaustiveSearchInstanceTrialInstanceVariable.ExhaustiveSearchInstanceTrialInstanceVariableDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceVariable_ExhaustiveSearchInstanceTrialInstanceVariableDto,
   'Jube.Dto.Query.ExhaustiveSearchInstanceTrialInstanceVariableVariance.ExhaustiveSearchInstanceTrialInstanceVariableVarianceDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceTrialInstanceVariableVariance_ExhaustiveSearchInstanceTrialInstanceVariableVarianceDto,
@@ -14816,22 +14816,22 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.ExhaustiveSearchInstanceVariableStatistics.ExhaustiveSearchInstanceVariableStatisticsBinDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceVariableStatistics_ExhaustiveSearchInstanceVariableStatisticsBinDto,
   'Jube.Dto.Query.ExhaustiveSearchInstanceVariableStatistics.ExhaustiveSearchInstanceVariableStatisticsDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceVariableStatistics_ExhaustiveSearchInstanceVariableStatisticsDto,
   'Jube.Dto.Query.ExhaustiveSearchInstanceVariableStatistics.ExhaustiveSearchInstanceVariableStatisticsSummaryDto': d_Jube_Dto_Query_ExhaustiveSearchInstanceVariableStatistics_ExhaustiveSearchInstanceVariableStatisticsSummaryDto,
-  'Jube.Dto.Query.FormModel.FormApprovalDto': d_Jube_Dto_Query_FormModel_FormApprovalDto,
-  'Jube.Dto.Query.FormModel.FormChildDto': d_Jube_Dto_Query_FormModel_FormChildDto,
-  'Jube.Dto.Query.FormModel.FormConditionDto': d_Jube_Dto_Query_FormModel_FormConditionDto,
-  'Jube.Dto.Query.FormModel.FormEditorDto': d_Jube_Dto_Query_FormModel_FormEditorDto,
-  'Jube.Dto.Query.FormModel.FormFieldDto': d_Jube_Dto_Query_FormModel_FormFieldDto,
-  'Jube.Dto.Query.FormModel.FormGroupDto': d_Jube_Dto_Query_FormModel_FormGroupDto,
-  'Jube.Dto.Query.FormModel.FormKeysDto': d_Jube_Dto_Query_FormModel_FormKeysDto,
-  'Jube.Dto.Query.FormModel.FormListColumnDto': d_Jube_Dto_Query_FormModel_FormListColumnDto,
-  'Jube.Dto.Query.FormModel.FormLookupDto': d_Jube_Dto_Query_FormModel_FormLookupDto,
+  'Jube.Dto.Query.FormModel.FormModelApprovalDto': d_Jube_Dto_Query_FormModel_FormModelApprovalDto,
+  'Jube.Dto.Query.FormModel.FormModelChildDto': d_Jube_Dto_Query_FormModel_FormModelChildDto,
+  'Jube.Dto.Query.FormModel.FormModelConditionDto': d_Jube_Dto_Query_FormModel_FormModelConditionDto,
   'Jube.Dto.Query.FormModel.FormModelDto': d_Jube_Dto_Query_FormModel_FormModelDto,
-  'Jube.Dto.Query.FormModel.FormOptionDto': d_Jube_Dto_Query_FormModel_FormOptionDto,
-  'Jube.Dto.Query.FormModel.FormParameterDto': d_Jube_Dto_Query_FormModel_FormParameterDto,
-  'Jube.Dto.Query.FormModel.FormParameterSetDto': d_Jube_Dto_Query_FormModel_FormParameterSetDto,
-  'Jube.Dto.Query.FormModel.FormRolesDto': d_Jube_Dto_Query_FormModel_FormRolesDto,
-  'Jube.Dto.Query.FormModel.FormValueFieldDto': d_Jube_Dto_Query_FormModel_FormValueFieldDto,
-  'Jube.Dto.Query.FormModel.FormValuesDto': d_Jube_Dto_Query_FormModel_FormValuesDto,
+  'Jube.Dto.Query.FormModel.FormModelEditorDto': d_Jube_Dto_Query_FormModel_FormModelEditorDto,
+  'Jube.Dto.Query.FormModel.FormModelFieldDto': d_Jube_Dto_Query_FormModel_FormModelFieldDto,
+  'Jube.Dto.Query.FormModel.FormModelGroupDto': d_Jube_Dto_Query_FormModel_FormModelGroupDto,
+  'Jube.Dto.Query.FormModel.FormModelKeysDto': d_Jube_Dto_Query_FormModel_FormModelKeysDto,
+  'Jube.Dto.Query.FormModel.FormModelListColumnDto': d_Jube_Dto_Query_FormModel_FormModelListColumnDto,
+  'Jube.Dto.Query.FormModel.FormModelLookupDto': d_Jube_Dto_Query_FormModel_FormModelLookupDto,
+  'Jube.Dto.Query.FormModel.FormModelOptionDto': d_Jube_Dto_Query_FormModel_FormModelOptionDto,
+  'Jube.Dto.Query.FormModel.FormModelParameterDto': d_Jube_Dto_Query_FormModel_FormModelParameterDto,
+  'Jube.Dto.Query.FormModel.FormModelParameterSetDto': d_Jube_Dto_Query_FormModel_FormModelParameterSetDto,
+  'Jube.Dto.Query.FormModel.FormModelRolesDto': d_Jube_Dto_Query_FormModel_FormModelRolesDto,
+  'Jube.Dto.Query.FormModel.FormModelValueFieldDto': d_Jube_Dto_Query_FormModel_FormModelValueFieldDto,
+  'Jube.Dto.Query.FormModel.FormModelValuesDto': d_Jube_Dto_Query_FormModel_FormModelValuesDto,
   'Jube.Dto.Query.Graph.GraphAnchorDto': d_Jube_Dto_Query_Graph_GraphAnchorDto,
   'Jube.Dto.Query.Graph.GraphCaptureRequestDto': d_Jube_Dto_Query_Graph_GraphCaptureRequestDto,
   'Jube.Dto.Query.Graph.GraphCaptureResultDto': d_Jube_Dto_Query_Graph_GraphCaptureResultDto,
@@ -14872,25 +14872,25 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.Graph.GraphRenderRequestDto': d_Jube_Dto_Query_Graph_GraphRenderRequestDto,
   'Jube.Dto.Query.Graph.GraphRenderResultDto': d_Jube_Dto_Query_Graph_GraphRenderResultDto,
   'Jube.Dto.Query.Graph.GraphTimeStripRequestDto': d_Jube_Dto_Query_Graph_GraphTimeStripRequestDto,
-  'Jube.Dto.Query.GridModel.GridColumnDto': d_Jube_Dto_Query_GridModel_GridColumnDto,
-  'Jube.Dto.Query.GridModel.GridFilterDto': d_Jube_Dto_Query_GridModel_GridFilterDto,
+  'Jube.Dto.Query.GridModel.GridModelColumnDto': d_Jube_Dto_Query_GridModel_GridModelColumnDto,
   'Jube.Dto.Query.GridModel.GridModelDto': d_Jube_Dto_Query_GridModel_GridModelDto,
+  'Jube.Dto.Query.GridModel.GridModelFilterDto': d_Jube_Dto_Query_GridModel_GridModelFilterDto,
   'Jube.Dto.Query.Health.HealthCheckDto': d_Jube_Dto_Query_Health_HealthCheckDto,
   'Jube.Dto.Query.Health.HealthDto': d_Jube_Dto_Query_Health_HealthDto,
   'Jube.Dto.Query.Health.HealthRequestDto': d_Jube_Dto_Query_Health_HealthRequestDto,
-  'Jube.Dto.Query.Icons.IconDto': d_Jube_Dto_Query_Icons_IconDto,
+  'Jube.Dto.Query.Icons.IconsDto': d_Jube_Dto_Query_Icons_IconsDto,
   'Jube.Dto.Query.InboundQueue.InboundQueueDeadDto': d_Jube_Dto_Query_InboundQueue_InboundQueueDeadDto,
   'Jube.Dto.Query.InboundQueue.InboundQueueDepthDto': d_Jube_Dto_Query_InboundQueue_InboundQueueDepthDto,
-  'Jube.Dto.Query.ModelGovernance.ModelDriftObservationDto': d_Jube_Dto_Query_ModelGovernance_ModelDriftObservationDto,
+  'Jube.Dto.Query.ModelGovernance.ModelGovernanceDriftObservationDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceDriftObservationDto,
   'Jube.Dto.Query.ModelGovernance.ModelGovernanceHistoryDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceHistoryDto,
   'Jube.Dto.Query.ModelGovernance.ModelGovernanceInventoryRowDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceInventoryRowDto,
   'Jube.Dto.Query.ModelGovernance.ModelGovernanceRecordDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceRecordDto,
-  'Jube.Dto.Query.ModelGovernance.ModelSignalAnalysisDto': d_Jube_Dto_Query_ModelGovernance_ModelSignalAnalysisDto,
-  'Jube.Dto.Query.ModelGovernance.ModelSignalChartRequestDto': d_Jube_Dto_Query_ModelGovernance_ModelSignalChartRequestDto,
-  'Jube.Dto.Query.ModelGovernance.ModelSignalRowDto': d_Jube_Dto_Query_ModelGovernance_ModelSignalRowDto,
-  'Jube.Dto.Query.Parser.ParseRuleErrorSpanDto': d_Jube_Dto_Query_Parser_ParseRuleErrorSpanDto,
-  'Jube.Dto.Query.Parser.ParseRuleRequestDto': d_Jube_Dto_Query_Parser_ParseRuleRequestDto,
-  'Jube.Dto.Query.Parser.ParseRuleResultDto': d_Jube_Dto_Query_Parser_ParseRuleResultDto,
+  'Jube.Dto.Query.ModelGovernance.ModelGovernanceSignalAnalysisDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalAnalysisDto,
+  'Jube.Dto.Query.ModelGovernance.ModelGovernanceSignalChartRequestDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalChartRequestDto,
+  'Jube.Dto.Query.ModelGovernance.ModelGovernanceSignalRowDto': d_Jube_Dto_Query_ModelGovernance_ModelGovernanceSignalRowDto,
+  'Jube.Dto.Query.Parser.ParserParseRuleErrorSpanDto': d_Jube_Dto_Query_Parser_ParserParseRuleErrorSpanDto,
+  'Jube.Dto.Query.Parser.ParserParseRuleRequestDto': d_Jube_Dto_Query_Parser_ParserParseRuleRequestDto,
+  'Jube.Dto.Query.Parser.ParserParseRuleResultDto': d_Jube_Dto_Query_Parser_ParserParseRuleResultDto,
   'Jube.Dto.Query.PaymentHold.PaymentHoldDto': d_Jube_Dto_Query_PaymentHold_PaymentHoldDto,
   'Jube.Dto.Query.PaymentHold.PaymentHoldPageDto': d_Jube_Dto_Query_PaymentHold_PaymentHoldPageDto,
   'Jube.Dto.Query.PaymentHold.PaymentHoldRangeDto': d_Jube_Dto_Query_PaymentHold_PaymentHoldRangeDto,
@@ -14898,53 +14898,53 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Query.PaymentHold.PaymentHoldRequestCreateDto': d_Jube_Dto_Query_PaymentHold_PaymentHoldRequestCreateDto,
   'Jube.Dto.Query.PaymentHold.PaymentHoldRequestDto': d_Jube_Dto_Query_PaymentHold_PaymentHoldRequestDto,
   'Jube.Dto.Query.PaymentHold.PaymentHoldResultDto': d_Jube_Dto_Query_PaymentHold_PaymentHoldResultDto,
-  'Jube.Dto.Query.QueryBuilder.BuilderOperatorArgumentDto': d_Jube_Dto_Query_QueryBuilder_BuilderOperatorArgumentDto,
-  'Jube.Dto.Query.QueryBuilder.BuilderOperatorDto': d_Jube_Dto_Query_QueryBuilder_BuilderOperatorDto,
-  'Jube.Dto.Query.RuleVocabulary.RuleWordDto': d_Jube_Dto_Query_RuleVocabulary_RuleWordDto,
-  'Jube.Dto.Query.RuleVocabulary.RuleWordOverloadDto': d_Jube_Dto_Query_RuleVocabulary_RuleWordOverloadDto,
-  'Jube.Dto.Query.RuleVocabulary.RuleWordPageDto': d_Jube_Dto_Query_RuleVocabulary_RuleWordPageDto,
-  'Jube.Dto.Query.RuleVocabulary.RuleWordParameterDto': d_Jube_Dto_Query_RuleVocabulary_RuleWordParameterDto,
-  'Jube.Dto.Query.RuleVocabulary.RuleWordSummaryDto': d_Jube_Dto_Query_RuleVocabulary_RuleWordSummaryDto,
+  'Jube.Dto.Query.QueryBuilder.QueryBuilderOperatorArgumentDto': d_Jube_Dto_Query_QueryBuilder_QueryBuilderOperatorArgumentDto,
+  'Jube.Dto.Query.QueryBuilder.QueryBuilderOperatorDto': d_Jube_Dto_Query_QueryBuilder_QueryBuilderOperatorDto,
+  'Jube.Dto.Query.RuleVocabulary.RuleVocabularyWordDto': d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordDto,
+  'Jube.Dto.Query.RuleVocabulary.RuleVocabularyWordOverloadDto': d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordOverloadDto,
+  'Jube.Dto.Query.RuleVocabulary.RuleVocabularyWordPageDto': d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordPageDto,
+  'Jube.Dto.Query.RuleVocabulary.RuleVocabularyWordParameterDto': d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordParameterDto,
+  'Jube.Dto.Query.RuleVocabulary.RuleVocabularyWordSummaryDto': d_Jube_Dto_Query_RuleVocabulary_RuleVocabularyWordSummaryDto,
   'Jube.Dto.Query.Svirfd.SvirfdDriftItemDto': d_Jube_Dto_Query_Svirfd_SvirfdDriftItemDto,
   'Jube.Dto.Query.Svirfd.SvirfdLookupDto': d_Jube_Dto_Query_Svirfd_SvirfdLookupDto,
   'Jube.Dto.Query.Svirfd.SvirfdNarrativeGroupDto': d_Jube_Dto_Query_Svirfd_SvirfdNarrativeGroupDto,
   'Jube.Dto.Query.Svirfd.SvirfdStatusDto': d_Jube_Dto_Query_Svirfd_SvirfdStatusDto,
-  'Jube.Dto.Query.TreeChildren.CasesWorkflowTreeChildDto': d_Jube_Dto_Query_TreeChildren_CasesWorkflowTreeChildDto,
-  'Jube.Dto.Query.TreeChildren.EntityAnalysisModelTreeChildDto': d_Jube_Dto_Query_TreeChildren_EntityAnalysisModelTreeChildDto,
-  'Jube.Dto.Query.TreeChildren.RoleRegistryTreeChildDto': d_Jube_Dto_Query_TreeChildren_RoleRegistryTreeChildDto,
-  'Jube.Dto.Query.TreeChildren.VisualisationRegistryTreeChildDto': d_Jube_Dto_Query_TreeChildren_VisualisationRegistryTreeChildDto,
+  'Jube.Dto.Query.TreeChildren.TreeChildrenCasesWorkflowDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenCasesWorkflowDto,
+  'Jube.Dto.Query.TreeChildren.TreeChildrenEntityAnalysisModelDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenEntityAnalysisModelDto,
+  'Jube.Dto.Query.TreeChildren.TreeChildrenRoleRegistryDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenRoleRegistryDto,
+  'Jube.Dto.Query.TreeChildren.TreeChildrenVisualisationRegistryDto': d_Jube_Dto_Query_TreeChildren_TreeChildrenVisualisationRegistryDto,
   'Jube.Dto.Query.VisualisationRegistrySummary.VisualisationRegistrySummaryDto': d_Jube_Dto_Query_VisualisationRegistrySummary_VisualisationRegistrySummaryDto,
-  'Jube.Dto.Query.WireSchema.WireFieldDto': d_Jube_Dto_Query_WireSchema_WireFieldDto,
-  'Jube.Dto.Query.WireSchema.WireRouteDto': d_Jube_Dto_Query_WireSchema_WireRouteDto,
   'Jube.Dto.Query.WireSchema.WireSchemaDto': d_Jube_Dto_Query_WireSchema_WireSchemaDto,
-  'Jube.Dto.Query.WireSchema.WireTypeDto': d_Jube_Dto_Query_WireSchema_WireTypeDto,
+  'Jube.Dto.Query.WireSchema.WireSchemaFieldDto': d_Jube_Dto_Query_WireSchema_WireSchemaFieldDto,
+  'Jube.Dto.Query.WireSchema.WireSchemaRouteDto': d_Jube_Dto_Query_WireSchema_WireSchemaRouteDto,
+  'Jube.Dto.Query.WireSchema.WireSchemaTypeDto': d_Jube_Dto_Query_WireSchema_WireSchemaTypeDto,
   'Jube.Dto.Repository.ActivationWatcher.ActivationWatcherDto': d_Jube_Dto_Repository_ActivationWatcher_ActivationWatcherDto,
   'Jube.Dto.Repository.Archive.ArchiveTagDto': d_Jube_Dto_Repository_Archive_ArchiveTagDto,
   'Jube.Dto.Repository.ArchiveKeyReindex.ArchiveKeyReindexDto': d_Jube_Dto_Repository_ArchiveKeyReindex_ArchiveKeyReindexDto,
   'Jube.Dto.Repository.ArchiveKeyReindex.ArchiveKeyReindexFieldRequestDto': d_Jube_Dto_Repository_ArchiveKeyReindex_ArchiveKeyReindexFieldRequestDto,
   'Jube.Dto.Repository.ArchiveKeyReindex.ArchiveKeyReindexFieldStatusDto': d_Jube_Dto_Repository_ArchiveKeyReindex_ArchiveKeyReindexFieldStatusDto,
   'Jube.Dto.Repository.ArchiveKeyReindex.ArchiveKeyReindexModelSummaryDto': d_Jube_Dto_Repository_ArchiveKeyReindex_ArchiveKeyReindexModelSummaryDto,
-  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyFieldCountersDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFieldCountersDto,
-  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyFindingDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyFindingDto,
-  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyIndexStatisticsDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyIndexStatisticsDto,
-  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyKeyEstimateDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyKeyEstimateDto,
   'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsDto,
-  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyTableStatisticsDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyTableStatisticsDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkAskResultDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkAskResultDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkCompareRequestDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkCompareRequestDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkComparisonDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkComparisonDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkComparisonRowDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkComparisonRowDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkErrorCountDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkErrorCountDto,
+  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsFieldCountersDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsFieldCountersDto,
+  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsFindingDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsFindingDto,
+  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsIndexStatisticsDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsIndexStatisticsDto,
+  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsKeyEstimateDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsKeyEstimateDto,
+  'Jube.Dto.Repository.ArchiveKeyStatistics.ArchiveKeyStatisticsTableStatisticsDto': d_Jube_Dto_Repository_ArchiveKeyStatistics_ArchiveKeyStatisticsTableStatisticsDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceAskResultDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceAskResultDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceCompareRequestDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceCompareRequestDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceComparisonDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceComparisonDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceComparisonRowDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceComparisonRowDto,
   'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceErrorCountDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceErrorCountDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceProbeOutcomeDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceProbeOutcomeDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceProbeResultDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceProbeResultDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceRecommendationCellDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRecommendationCellDto,
   'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceRequestDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRequestDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkProbeOutcomeDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeOutcomeDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkProbeResultDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkProbeResultDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkRecommendationCellDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRecommendationCellDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkRoleVerdictDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkRoleVerdictDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkSummaryDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkSummaryRowDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkSummaryRowDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkViabilityComponentDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityComponentDto,
-  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkViabilityDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkViabilityDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceRoleVerdictDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceRoleVerdictDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceSummaryDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceSummaryRowDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceSummaryRowDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceViabilityComponentDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityComponentDto,
+  'Jube.Dto.Repository.AskJoobyBenchmarkInstance.AskJoobyBenchmarkInstanceViabilityDto': d_Jube_Dto_Repository_AskJoobyBenchmarkInstance_AskJoobyBenchmarkInstanceViabilityDto,
   'Jube.Dto.Repository.AskJoobyModelProfile.AskJoobyModelProfileDto': d_Jube_Dto_Repository_AskJoobyModelProfile_AskJoobyModelProfileDto,
   'Jube.Dto.Repository.AskJoobyModelProfile.AskJoobyModelProfileKeyDto': d_Jube_Dto_Repository_AskJoobyModelProfile_AskJoobyModelProfileKeyDto,
   'Jube.Dto.Repository.AskJoobyPromptAddition.AskJoobyPromptAdditionChangeDto': d_Jube_Dto_Repository_AskJoobyPromptAddition_AskJoobyPromptAdditionChangeDto,
@@ -14978,10 +14978,10 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestCreateDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestCreateDto,
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestDetailDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDetailDto,
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestReviewerDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestReviewerDto,
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestSearchDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestSearchDto,
+  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestWaitingDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWaitingDto,
   'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionRequestWithdrawDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionRequestWithdrawDto,
-  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionReviewerDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionReviewerDto,
-  'Jube.Dto.Repository.CaseDecisionRequest.CaseDecisionWaitingDto': d_Jube_Dto_Repository_CaseDecisionRequest_CaseDecisionWaitingDto,
   'Jube.Dto.Repository.CaseFile.CaseFileDto': d_Jube_Dto_Repository_CaseFile_CaseFileDto,
   'Jube.Dto.Repository.CaseFile.CaseFileUploadRequestDto': d_Jube_Dto_Repository_CaseFile_CaseFileUploadRequestDto,
   'Jube.Dto.Repository.CaseLink.CaseLinkDto': d_Jube_Dto_Repository_CaseLink_CaseLinkDto,
@@ -15063,10 +15063,10 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdDto': d_Jube_Dto_Repository_EntityAnalysisModelSvirfd_EntityAnalysisModelSvirfdDto,
   'Jube.Dto.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdFieldDto': d_Jube_Dto_Repository_EntityAnalysisModelSvirfd_EntityAnalysisModelSvirfdFieldDto,
   'Jube.Dto.Repository.EntityAnalysisModelSynchronisationSchedule.EntityAnalysisModelSynchronisationScheduleDto': d_Jube_Dto_Repository_EntityAnalysisModelSynchronisationSchedule_EntityAnalysisModelSynchronisationScheduleDto,
-  'Jube.Dto.Repository.EntityRiskRating.EntityRiskEvidenceDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskEvidenceDto,
   'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingByKeyRequestDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingByKeyRequestDto,
   'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingDecisionDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingDecisionDto,
   'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingDto,
+  'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingEvidenceDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingEvidenceDto,
   'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingHistoryDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingHistoryDto,
   'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingImportDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingImportDto,
   'Jube.Dto.Repository.EntityRiskRating.EntityRiskRatingImportResultDto': d_Jube_Dto_Repository_EntityRiskRating_EntityRiskRatingImportResultDto,
@@ -15080,21 +15080,21 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.Erasure.ErasureRequestCreateDto': d_Jube_Dto_Repository_Erasure_ErasureRequestCreateDto,
   'Jube.Dto.Repository.Erasure.ErasureRequestDto': d_Jube_Dto_Repository_Erasure_ErasureRequestDto,
   'Jube.Dto.Repository.Erasure.ErasureSubjectDto': d_Jube_Dto_Repository_Erasure_ErasureSubjectDto,
-  'Jube.Dto.Repository.Erasure.SubjectExportDto': d_Jube_Dto_Repository_Erasure_SubjectExportDto,
-  'Jube.Dto.Repository.Erasure.SubjectExportTransactionDto': d_Jube_Dto_Repository_Erasure_SubjectExportTransactionDto,
+  'Jube.Dto.Repository.Erasure.ErasureSubjectExportDto': d_Jube_Dto_Repository_Erasure_ErasureSubjectExportDto,
+  'Jube.Dto.Repository.Erasure.ErasureSubjectExportTransactionDto': d_Jube_Dto_Repository_Erasure_ErasureSubjectExportTransactionDto,
   'Jube.Dto.Repository.ExhaustiveSearchInstancePromotedTrialInstance.ExhaustiveSearchInstancePromotedTrialInstanceDto': d_Jube_Dto_Repository_ExhaustiveSearchInstancePromotedTrialInstance_ExhaustiveSearchInstancePromotedTrialInstanceDto,
   'Jube.Dto.Repository.FirstResponderInstance.FirstResponderInstanceDto': d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderInstanceDto,
   'Jube.Dto.Repository.FirstResponderInstance.FirstResponderInstanceRequestDto': d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderInstanceRequestDto,
-  'Jube.Dto.Repository.FirstResponderInstance.FirstResponderResultDto': d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderResultDto,
+  'Jube.Dto.Repository.FirstResponderInstance.FirstResponderInstanceResultDto': d_Jube_Dto_Repository_FirstResponderInstance_FirstResponderInstanceResultDto,
   'Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdChangeDto': d_Jube_Dto_Repository_FirstResponderThreshold_FirstResponderThresholdChangeDto,
   'Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdListDto': d_Jube_Dto_Repository_FirstResponderThreshold_FirstResponderThresholdListDto,
   'Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdRevertDto': d_Jube_Dto_Repository_FirstResponderThreshold_FirstResponderThresholdRevertDto,
   'Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdVersionDto': d_Jube_Dto_Repository_FirstResponderThreshold_FirstResponderThresholdVersionDto,
   'Jube.Dto.Repository.FirstResponderThreshold.FirstResponderThresholdViewDto': d_Jube_Dto_Repository_FirstResponderThreshold_FirstResponderThresholdViewDto,
   'Jube.Dto.Repository.GraphRegistry.GraphRegistryDto': d_Jube_Dto_Repository_GraphRegistry_GraphRegistryDto,
-  'Jube.Dto.Repository.GraphRegistryEdge.GraphIconDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphIconDto,
   'Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeDto,
   'Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeFieldDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeFieldDto,
+  'Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeIconDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeIconDto,
   'Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeKeyDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeKeyDto,
   'Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeModelDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeModelDto,
   'Jube.Dto.Repository.GraphRegistryEdge.GraphRegistryEdgeNodeDto': d_Jube_Dto_Repository_GraphRegistryEdge_GraphRegistryEdgeNodeDto,
@@ -15106,13 +15106,13 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.PlatformHold.PlatformHoldRequestDto': d_Jube_Dto_Repository_PlatformHold_PlatformHoldRequestDto,
   'Jube.Dto.Repository.PlatformHold.PlatformHoldStatusDto': d_Jube_Dto_Repository_PlatformHold_PlatformHoldStatusDto,
   'Jube.Dto.Repository.PlatformHold.PlatformHoldVersionDto': d_Jube_Dto_Repository_PlatformHold_PlatformHoldVersionDto,
-  'Jube.Dto.Repository.Preservation.ImportExportOptionsDto': d_Jube_Dto_Repository_Preservation_ImportExportOptionsDto,
   'Jube.Dto.Repository.Preservation.PreservationDiffChangeDto': d_Jube_Dto_Repository_Preservation_PreservationDiffChangeDto,
   'Jube.Dto.Repository.Preservation.PreservationDiffDto': d_Jube_Dto_Repository_Preservation_PreservationDiffDto,
   'Jube.Dto.Repository.Preservation.PreservationDiffEntryDto': d_Jube_Dto_Repository_Preservation_PreservationDiffEntryDto,
   'Jube.Dto.Repository.Preservation.PreservationDiffRequestDto': d_Jube_Dto_Repository_Preservation_PreservationDiffRequestDto,
   'Jube.Dto.Repository.Preservation.PreservationDiffSectionDto': d_Jube_Dto_Repository_Preservation_PreservationDiffSectionDto,
   'Jube.Dto.Repository.Preservation.PreservationDiffSideDto': d_Jube_Dto_Repository_Preservation_PreservationDiffSideDto,
+  'Jube.Dto.Repository.Preservation.PreservationImportExportOptionsDto': d_Jube_Dto_Repository_Preservation_PreservationImportExportOptionsDto,
   'Jube.Dto.Repository.Preservation.PreservationImportPreviewDto': d_Jube_Dto_Repository_Preservation_PreservationImportPreviewDto,
   'Jube.Dto.Repository.Preservation.PreservationImportRequestDto': d_Jube_Dto_Repository_Preservation_PreservationImportRequestDto,
   'Jube.Dto.Repository.Preservation.PreservationImportResultDto': d_Jube_Dto_Repository_Preservation_PreservationImportResultDto,
@@ -15145,14 +15145,14 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogInputDto': d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogInputDto,
   'Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogOutputDto': d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogOutputDto,
   'Jube.Dto.Repository.ProcessDecisionLog.ProcessDecisionLogSearchDto': d_Jube_Dto_Repository_ProcessDecisionLog_ProcessDecisionLogSearchDto,
-  'Jube.Dto.Repository.ProcessDefinition.ProcessCaseFormDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessCaseFormDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionCaseFormDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionCaseFormDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDecisionRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDecisionRequestDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionDto,
+  'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionGuardFindingDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionGuardFindingDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionSubmitRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionSubmitRequestDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadRequestDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadRequestDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionUploadResultDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionUploadResultDto,
   'Jube.Dto.Repository.ProcessDefinition.ProcessDefinitionVersionDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessDefinitionVersionDto,
-  'Jube.Dto.Repository.ProcessDefinition.ProcessGuardFindingDto': d_Jube_Dto_Repository_ProcessDefinition_ProcessGuardFindingDto,
   'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunDecisionDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunDecisionDto,
   'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunOptionDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunOptionDto,
   'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunPairDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunPairDto,
@@ -15163,36 +15163,36 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunStepDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunStepDto,
   'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunUnreachedDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunUnreachedDto,
   'Jube.Dto.Repository.ProcessDryRun.ProcessDryRunVersionRequestDto': d_Jube_Dto_Repository_ProcessDryRun_ProcessDryRunVersionRequestDto,
-  'Jube.Dto.Repository.ProcessHook.ProcessEventDto': d_Jube_Dto_Repository_ProcessHook_ProcessEventDto,
   'Jube.Dto.Repository.ProcessHook.ProcessHookDto': d_Jube_Dto_Repository_ProcessHook_ProcessHookDto,
-  'Jube.Dto.Repository.ProcessInstance.ProcessActivityDto': d_Jube_Dto_Repository_ProcessInstance_ProcessActivityDto,
-  'Jube.Dto.Repository.ProcessInstance.ProcessIncidentDto': d_Jube_Dto_Repository_ProcessInstance_ProcessIncidentDto,
+  'Jube.Dto.Repository.ProcessHook.ProcessHookEventDto': d_Jube_Dto_Repository_ProcessHook_ProcessHookEventDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceActivityDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceActivityDto,
   'Jube.Dto.Repository.ProcessInstance.ProcessInstanceCancelDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceCancelDto,
   'Jube.Dto.Repository.ProcessInstance.ProcessInstanceDetailDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDetailDto,
   'Jube.Dto.Repository.ProcessInstance.ProcessInstanceDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceIncidentDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceIncidentDto,
   'Jube.Dto.Repository.ProcessInstance.ProcessInstanceSearchDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceSearchDto,
-  'Jube.Dto.Repository.ProcessInstance.ProcessStartRequestDto': d_Jube_Dto_Repository_ProcessInstance_ProcessStartRequestDto,
-  'Jube.Dto.Repository.ProcessInstance.ProcessStartResultDto': d_Jube_Dto_Repository_ProcessInstance_ProcessStartResultDto,
-  'Jube.Dto.Repository.ProcessInstance.ProcessStepDto': d_Jube_Dto_Repository_ProcessInstance_ProcessStepDto,
-  'Jube.Dto.Repository.ProcessInstance.ProcessVariableDto': d_Jube_Dto_Repository_ProcessInstance_ProcessVariableDto,
-  'Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto': d_Jube_Dto_Repository_ProcessMap_ProcessCaseStateDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceStartRequestDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStartRequestDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceStartResultDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStartResultDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceStepDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceStepDto,
+  'Jube.Dto.Repository.ProcessInstance.ProcessInstanceVariableDto': d_Jube_Dto_Repository_ProcessInstance_ProcessInstanceVariableDto,
+  'Jube.Dto.Repository.ProcessMap.ProcessMapCaseStateDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapCaseStateDto,
   'Jube.Dto.Repository.ProcessMap.ProcessMapDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapDto,
   'Jube.Dto.Repository.ProcessMap.ProcessMapEdgeDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapEdgeDto,
   'Jube.Dto.Repository.ProcessMap.ProcessMapHostDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapHostDto,
   'Jube.Dto.Repository.ProcessMap.ProcessMapNodeDto': d_Jube_Dto_Repository_ProcessMap_ProcessMapNodeDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessBacklogDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessBacklogDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessDecisionLogSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessDecisionLogSummaryDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessDefinitionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessDefinitionSummaryDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionSearchDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSearchDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessEmissionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEmissionSummaryDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessEngineStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessEngineStatusDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessLoadDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessLoadDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessMetricsDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMetricsDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessOutboxRowDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxRowDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessOutboxSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessOutboxSummaryDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessStatusDto,
-  'Jube.Dto.Repository.ProcessMonitoring.ProcessStepSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessStepSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringBacklogDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringBacklogDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringDecisionLogSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringDecisionLogSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringDefinitionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringDefinitionSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringEmissionDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringEmissionSearchDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionSearchDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringEmissionSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEmissionSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringEngineStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringEngineStatusDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringLoadDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringLoadDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringMetricsDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringMetricsDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringOutboxRowDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringOutboxRowDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringOutboxSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringOutboxSummaryDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringStatusDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringStatusDto,
+  'Jube.Dto.Repository.ProcessMonitoring.ProcessMonitoringStepSummaryDto': d_Jube_Dto_Repository_ProcessMonitoring_ProcessMonitoringStepSummaryDto,
   'Jube.Dto.Repository.ProcessOffer.ProcessOfferCaseDto': d_Jube_Dto_Repository_ProcessOffer_ProcessOfferCaseDto,
   'Jube.Dto.Repository.ProcessOffer.ProcessOfferDto': d_Jube_Dto_Repository_ProcessOffer_ProcessOfferDto,
   'Jube.Dto.Repository.ProcessOffer.ProcessOfferReplaceDto': d_Jube_Dto_Repository_ProcessOffer_ProcessOfferReplaceDto,
@@ -15200,7 +15200,7 @@ export const decoders: Record<string, Decoder> = {
   'Jube.Dto.Repository.ProcessSearch.ProcessSearchRequestDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchRequestDto,
   'Jube.Dto.Repository.ProcessSearch.ProcessSearchResultDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchResultDto,
   'Jube.Dto.Repository.ProcessSearch.ProcessSearchRowDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchRowDto,
-  'Jube.Dto.Repository.ProcessSearch.ProcessStatisticsRowDto': d_Jube_Dto_Repository_ProcessSearch_ProcessStatisticsRowDto,
+  'Jube.Dto.Repository.ProcessSearch.ProcessSearchStatisticsRowDto': d_Jube_Dto_Repository_ProcessSearch_ProcessSearchStatisticsRowDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskCompleteResultDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskCompleteResultDto,
   'Jube.Dto.Repository.ProcessTask.ProcessTaskDiagramDto': d_Jube_Dto_Repository_ProcessTask_ProcessTaskDiagramDto,

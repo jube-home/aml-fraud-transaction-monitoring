@@ -26,7 +26,7 @@ namespace Jube.App.Wire
 {
     public static class WireDefaults
     {
-        public static Dictionary<string, object> Of(Type type, IReadOnlyList<WireFieldDto> fields)
+        public static Dictionary<string, object> Of(Type type, IReadOnlyList<WireSchemaFieldDto> fields)
         {
             var defaults = new Dictionary<string, object>(StringComparer.Ordinal);
             var instance = Construct(type);

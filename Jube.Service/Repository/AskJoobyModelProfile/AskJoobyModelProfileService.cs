@@ -181,7 +181,7 @@ namespace Jube.Service.Repository.AskJoobyModelProfile
         }
 
         [Description("Changes a model profile. Runs already requested keep the values they were started with.")]
-        [ServiceOperation("AskJoobyModelProfileUpdate", OperationKind.Write)]
+        [ServiceOperation("AskJoobyModelProfileUpdate", OperationKind.Write, Idempotent = true)]
         public Task<AskJoobyModelProfileDto> UpdateAsync(
             [Description("The model profile with its guid and the new values.")]
             AskJoobyModelProfileDto model,
@@ -208,7 +208,7 @@ namespace Jube.Service.Repository.AskJoobyModelProfile
 
         [Description(
             "Removes a model profile and the key stored for it. Refused while a run of it is pending or running.")]
-        [ServiceOperation("AskJoobyModelProfileDelete", OperationKind.Delete, Idempotent = true)]
+        [ServiceOperation("AskJoobyModelProfileDelete", OperationKind.Delete, Idempotent = true, Destructive = true)]
         public Task<bool> DeleteAsync(
             [Description("The guid of the model profile.")]
             Guid guid,

@@ -526,6 +526,18 @@ ROWS = [
         ["AskJoobyBenchmarkInstanceList", "AskJoobyBenchmarkInstanceSummary", "AskJoobyBenchmarkInstanceCompare", "AskJoobyBenchmarkInstanceListAskResults"],
         "Compare the last two benchmark runs and tell me which model clears the bar for a 16 GB card.",
         limits="landlord only; asks lost to provider errors are reported apart and are not counted as failures", evidence="the pass rate of each run, the asks lost to errors, and the model recommended per role", expect=["AskJoobyBenchmarkInstanceCompare"], budget=(5, 1)),
+    row("processes.map", "processes", "Show what starts each process on a model or case workflow and which cases have a process running", "read",
+        ["ProcessMapGet", "ProcessMapGetByCaseWorkflowGuid", "ProcessMapListCaseStates"],
+        "What starts a process on the Restricted status of the payment hold case workflow, and which of cases 1021 and 1022 have a process running?",
+        evidence="the models, statuses, forms and hooks that start a process with the instances running, and the running count per case", budget=(5, 3), via="catalogue"),
+    row("observability.load-balancer-health", "observability", "Say which application servers the load balancer sees as up and whether each can be reached", "read",
+        ["HAProxyServerStatusList", "HAProxyReachabilityProbeList"],
+        "Which servers behind the load balancer are down, and can the load balancer reach each of them?",
+        limits="landlord only", evidence="the server status and reachability rows, newest first", budget=(4, 2), via="catalogue"),
+    row("models.engine-state-and-dependencies", "models", "Say what the engine is running for a model and read its dependency graph", "read",
+        ["EntityAnalysisModelIntegrityEngineState", "EntityAnalysisModelIntegrityGraph"],
+        "What is the engine running for the detailed account transactions model, and what does its rule depend on?",
+        evidence="the engine instances, versions and sync state, and the nodes and edges of the dependency graph", budget=(5, 2), via="catalogue"),
 ]
 
 GAPS = [
@@ -615,7 +627,7 @@ def render_md(rows, inventory):
     out.append("# What Ask Jooby can and cannot do\n")
     out.append("This page sets out, area by area, which tasks Ask Jooby can carry out for you, which it can only partly carry out, and which it cannot. It follows from the tools the agents hold, which are listed in the [Tool Inventory](../AgentHierarchy/tool-inventory.md), and from permissions: Ask Jooby never does more than the person asking is permitted to do.\n")
     out.append("| Status | What it means | Tasks |\n|--------|---------------|-------|\n| can | Every step of the task has a tool. | %d |\n| partly | A tool exists but reads only, needs your confirmation or a second person's approval, is limited to the landlord, or reaches the data only through SQL. | %d |\n| cannot | No tool exists. Ask Jooby says so and names where you do it yourself. | %d |\n" % (counts.get("can", 0), counts.get("partly", 0), counts.get("cannot", 0)))
-    out.append("The status says what the tools allow, not how well a particular model uses them. A tool that changes anything stops and waits for you to approve the change, as described in [Using Ask Jooby](Using.md#changes-need-your-approval).\n")
+    out.append("The status says what the tools allow, not how well a particular model uses them. A tool that changes anything stops and waits for you to approve the change, as described in [Using Ask Jooby](index.html#changes-need-your-approval).\n")
     for area, title in AREAS:
         rs = [r for r in rows if r["area"] == area]
         if not rs:
@@ -668,7 +680,7 @@ ROUTES = {
     "GA-066": "process-operations", "GA-067": "process-observer", "GA-068": "process-operations",
     "GA-070": "model-admin", "GA-080": "model-support", "GA-082": "access-admin",
     "GA-084": "case-workflow-inspector",
-    "GA-092": "ask-jooby-model-benchmark", "GA-093": "ask-jooby-model-benchmark",
+    "GA-092": "ask-jooby-model-benchmark", "GA-093": "ask-jooby-model-benchmark", "GA-094": "process-map",
 }
 
 

@@ -73,7 +73,7 @@ namespace Jube.Service.Charts
             };
         }
 
-        public static string RiskMatrix(CaseRiskMatrixDto matrix, bool dark, IStringLocalizer? strings = null)
+        public static string RiskMatrix(CaseSearchRiskMatrixDto matrix, bool dark, IStringLocalizer? strings = null)
         {
             ArgumentNullException.ThrowIfNull(matrix);
 

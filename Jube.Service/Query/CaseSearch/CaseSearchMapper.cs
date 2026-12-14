@@ -68,13 +68,13 @@ namespace Jube.Service.Query.CaseSearch
             ColumnValues = CaseSearchColumnMapper.Values(columns ?? [], row.Extras)
         };
 
-        public static CaseRiskSnapshotDto Risk(GetCaseTriagePageQueryRowDto row) => row.RiskSequence is null
-            ? new CaseRiskSnapshotDto
+        public static CaseSearchRiskSnapshotDto Risk(GetCaseTriagePageQueryRowDto row) => row.RiskSequence is null
+            ? new CaseSearchRiskSnapshotDto
             {
                 Assessed = false, Lane = (int)CaseRiskLane.Standard,
                 LaneName = EnumText.Of<CaseRiskLane>((int)CaseRiskLane.Standard)
             }
-            : new CaseRiskSnapshotDto
+            : new CaseSearchRiskSnapshotDto
             {
                 Assessed = true,
                 Sequence = row.RiskSequence.Value,
@@ -97,9 +97,9 @@ namespace Jube.Service.Query.CaseSearch
                 AssessedDate = Utc(row.RiskDate)
             };
 
-        public static CaseAttentionDto Attention(GetCaseTriagePageQueryRowDto row)
+        public static CaseSearchAttentionDto Attention(GetCaseTriagePageQueryRowDto row)
         {
-            var reasons = new List<CaseAttentionReasonDto>();
+            var reasons = new List<CaseSearchAttentionReasonDto>();
 
             if (!row.Attention)
             {
@@ -140,9 +140,9 @@ namespace Jube.Service.Query.CaseSearch
             return Result();
 
             void Add(CaseAttentionReason reason, string text) =>
-                reasons.Add(new CaseAttentionReasonDto { Code = (int)reason, Text = text });
+                reasons.Add(new CaseSearchAttentionReasonDto { Code = (int)reason, Text = text });
 
-            CaseAttentionDto Result() => new()
+            CaseSearchAttentionDto Result() => new()
             {
                 Needed = row.Attention,
                 Reasons = reasons,
@@ -152,7 +152,7 @@ namespace Jube.Service.Query.CaseSearch
             };
         }
 
-        public static CaseServiceLevelDto ServiceLevel(GetCaseTriagePageQueryRowDto row,
+        public static CaseSearchServiceLevelDto ServiceLevel(GetCaseTriagePageQueryRowDto row,
             GetCaseTriageEnrichmentQueryDto? enrichment, DateTime now)
         {
             var assessment = ServiceLevelCalculator.Assess(new ServiceLevelInputs(now, row.CreatedDate,
@@ -160,7 +160,7 @@ namespace Jube.Service.Query.CaseSearch
                 enrichment?.FirstOwnedDate, enrichment?.StayEnteredDate, row.FirstViewTargetMinutes,
                 row.OwnershipTargetMinutes, row.ResolutionTargetMinutes, row.MaxDwellMinutes));
 
-            return new CaseServiceLevelDto
+            return new CaseSearchServiceLevelDto
             {
                 State = (int)assessment.State,
                 StateName = StateName(assessment.State),
@@ -169,7 +169,7 @@ namespace Jube.Service.Query.CaseSearch
             };
         }
 
-        private static CaseServiceLevelMeasureDto Measure(ServiceLevelMeasure measure) => new()
+        private static CaseSearchServiceLevelMeasureDto Measure(ServiceLevelMeasure measure) => new()
         {
             Dimension = (int)measure.Dimension,
             DimensionName = measure.Dimension switch

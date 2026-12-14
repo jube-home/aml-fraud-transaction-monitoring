@@ -42,7 +42,7 @@ namespace Jube.Test.Middlewares
             app = builder.Build();
             app.UseRouting();
             var group = app.MapGroup("/api/Rows").RefuseNullBody();
-            group.MapPost("", (WireRouteDto? body) => TypedResults.Ok(body?.Template ?? "reached-with-null"));
+            group.MapPost("", (WireSchemaRouteDto? body) => TypedResults.Ok(body?.Template ?? "reached-with-null"));
             group.MapGet("", () => TypedResults.Ok("read"));
 
             await app.StartAsync();
@@ -73,7 +73,8 @@ namespace Jube.Test.Middlewares
         [Fact]
         public async Task ARealBodyAndABodylessReadPassThroughTheFilterAsync()
         {
-            var good = await client.PostAsync("/api/Rows", Json("{\"method\":\"GET\",\"template\":\"t\",\"shape\":\"s\"}"));
+            var good = await client.PostAsync("/api/Rows",
+                Json("{\"method\":\"GET\",\"template\":\"t\",\"shape\":\"s\"}"));
             var read = await client.GetAsync("/api/Rows");
 
             good.StatusCode.Should().Be(HttpStatusCode.OK);

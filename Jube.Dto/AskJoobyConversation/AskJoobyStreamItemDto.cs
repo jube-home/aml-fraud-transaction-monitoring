@@ -34,8 +34,12 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyStreamItemDto
     {
+        [Description("Which kind of item this is, as listed on the type. Defaults to \"Text\".")]
         [Key(0)]
         public string Kind { get; set; } = "Text";
+
+        [Description("The content of the item: the reply token for Kind \"Text\", or the narration, title or " +
+                     "localised summary the Kind carries.")]
         [Key(1)]
         public string Text { get; set; } = string.Empty;
 
@@ -137,9 +141,10 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(19)]
         public int? ResumeFromRunId { get; set; }
 
-        [Description("Kind \"Health\" only: how well the run is going, with the reasons and how much of each limit it has used. " +
-                     "Sent whenever the grade, the effort or a meter changes, and once more when the run ends, live only. " +
-                     "It only informs and never stops or steers a run.")]
+        [Description(
+            "Kind \"Health\" only: how well the run is going, with the reasons and how much of each limit it has used. " +
+            "Sent whenever the grade, the effort or a meter changes, and once more when the run ends, live only. " +
+            "It only informs and never stops or steers a run.")]
         [Key(20)]
         public AskJoobyTurnHealthDto? Health { get; set; }
     }

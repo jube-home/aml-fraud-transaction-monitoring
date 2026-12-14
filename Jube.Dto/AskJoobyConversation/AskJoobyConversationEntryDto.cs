@@ -27,6 +27,8 @@ namespace Jube.Dto.AskJoobyConversation
     [MessagePackObject]
     public class AskJoobyConversationEntryDto
     {
+        [Description("Which kind of entry this is: \"Message\", \"Step\", \"Thought\" or \"Delegation\". " +
+                     "Defaults to \"Message\".")]
         [Key(0)]
         public string Kind { get; set; } = "Message";
 
@@ -39,8 +41,11 @@ namespace Jube.Dto.AskJoobyConversation
         [Key(2)]
         public string? Role { get; set; }
 
+        [Description("The text of the message, or the narration of the step, thought or delegation.")]
         [Key(3)]
         public string Text { get; set; } = string.Empty;
+
+        [Description("UTC time the entry was recorded; null where none was kept.")]
         [Key(4)]
         public DateTimeOffset? CreatedDate { get; set; }
 

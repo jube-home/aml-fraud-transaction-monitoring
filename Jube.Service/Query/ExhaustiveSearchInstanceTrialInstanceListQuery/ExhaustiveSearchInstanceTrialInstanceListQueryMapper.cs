@@ -37,7 +37,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceListQuery
             return value.HasValue && double.IsFinite(value.Value) ? value : null;
         }
 
-        public static ExhaustiveSearchInstanceTrialInstanceDetailDto? ToDetailDto(
+        public static ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto? ToDetailDto(
             ExhaustiveSearchInstanceTrialInstance? source)
         {
             if (source is null)
@@ -45,7 +45,7 @@ namespace Jube.Service.Query.ExhaustiveSearchInstanceTrialInstanceListQuery
                 return null;
             }
 
-            return new ExhaustiveSearchInstanceTrialInstanceDetailDto
+            return new ExhaustiveSearchInstanceTrialInstanceListQueryDetailDto
             {
                 Id = source.Id,
                 Kind = source.KindId?.ToString(),

@@ -176,7 +176,10 @@ namespace Jube.Service.Query.Graph
         [Description("Returns one detected pattern with its members and their roles, the anchor node and the archive " +
                      "ids of the transactions that form it. Read-only.")]
         [ServiceOperation("GraphPatternGet", OperationKind.Read, Idempotent = true)]
-        public async Task<GraphPatternDto> GetPatternAsync(long id, CancellationToken token = default)
+        public async Task<GraphPatternDto> GetPatternAsync(
+            [Description("Numeric identifier of the pattern, from GraphPatternList.")]
+            long id,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("Graph", "PatternGet", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -298,7 +301,10 @@ namespace Jube.Service.Query.Graph
                      "size, density, confirmed and closed case counts among members and the ratio to the tenant " +
                      "confirmed rate. Read-only.")]
         [ServiceOperation("GraphCommunityList", OperationKind.Read, Idempotent = true)]
-        public async Task<List<GraphCommunityDto>> GetCommunitiesAsync(int? limit, CancellationToken token = default)
+        public async Task<List<GraphCommunityDto>> GetCommunitiesAsync(
+            [Description("Maximum number of communities to return. Clamped to between 1 and 500; null means 100.")]
+            int? limit,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("Graph", "CommunityList", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -334,7 +340,10 @@ namespace Jube.Service.Query.Graph
 
         [Description("Returns one community with its most central members by PageRank. Read-only.")]
         [ServiceOperation("GraphCommunityGet", OperationKind.Read, Idempotent = true)]
-        public async Task<GraphCommunityDto> GetCommunityAsync(long id, CancellationToken token = default)
+        public async Task<GraphCommunityDto> GetCommunityAsync(
+            [Description("Numeric identifier of the community, from GraphCommunityList.")]
+            long id,
+            CancellationToken token = default)
         {
             using var op = OperationScope.Start("Graph", "CommunityGet", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);

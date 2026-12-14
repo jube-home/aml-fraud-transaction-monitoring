@@ -116,7 +116,7 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                      "pipeline stage marked not computed. Fill it with the Overlay operation to build a context " +
                      "by hand. Nothing is stored or invoked.")]
         [ServiceOperation("EntityAnalysisModelInvocationContextBlank", OperationKind.Read, Idempotent = true)]
-        public Task<InvocationContextDto> BlankAsync(
+        public Task<EntityAnalysisModelInvocationContextDto> BlankAsync(
             [Description("Id of the Entity Analysis Model; must belong to the caller's tenant.")]
             int entityAnalysisModelId,
             CancellationToken token = default)
@@ -140,9 +140,9 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                      "that store or notify are never performed. Nothing is stored or invoked.")]
         [ServiceOperation("EntityAnalysisModelInvocationContextFromRequestJson", OperationKind.Read,
             Idempotent = true)]
-        public Task<InvocationContextDto> FromRequestJsonAsync(
+        public Task<EntityAnalysisModelInvocationContextDto> FromRequestJsonAsync(
             [Description("The model and the request JSON.")]
-            InvocationContextFromRequestJsonDto? request,
+            EntityAnalysisModelInvocationContextFromRequestJsonDto? request,
             CancellationToken token = default)
         {
             return RunAsync("FromRequestJson", authoringPermissions, async () =>
@@ -156,6 +156,7 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                     throw new InvalidRequestException(strings[EntityAnalysisModelInvocationContextResources
                         .RequestJsonNotForXmlModel]);
                 }
+
                 var fields = await FieldsAsync(model.Id, token).ConfigureAwait(false);
                 var requestFields = await RequestFieldsAsync(model.Id, token).ConfigureAwait(false);
 
@@ -173,9 +174,9 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                      "to ask whether a new or changed rule would have fired on a real transaction. Nothing is " +
                      "stored or invoked.")]
         [ServiceOperation("EntityAnalysisModelInvocationContextFromArchive", OperationKind.Read, Idempotent = true)]
-        public Task<InvocationContextDto> FromArchiveAsync(
+        public Task<EntityAnalysisModelInvocationContextDto> FromArchiveAsync(
             [Description("The model and the archived transaction's Guid.")]
-            InvocationContextFromArchiveDto? request,
+            EntityAnalysisModelInvocationContextFromArchiveDto? request,
             CancellationToken token = default)
         {
             return RunAsync("FromArchive", archivePermissions, async () =>
@@ -205,9 +206,9 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
                      "is checked against the name's data type; unknown names and unreadable values are listed in " +
                      "Errors and left unchanged. Nothing is stored.")]
         [ServiceOperation("EntityAnalysisModelInvocationContextOverlay", OperationKind.Read, Idempotent = true)]
-        public Task<InvocationContextDto> OverlayAsync(
+        public Task<EntityAnalysisModelInvocationContextDto> OverlayAsync(
             [Description("The context and the values to set.")]
-            InvocationContextOverlayDto? request,
+            EntityAnalysisModelInvocationContextOverlayDto? request,
             CancellationToken token = default)
         {
             return RunAsync("Overlay", authoringPermissions, async () =>
@@ -223,8 +224,8 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
             }, token);
         }
 
-        private async Task<InvocationContextDto> RunAsync(string operation, int[] permissions,
-            Func<Task<InvocationContextDto>> body, CancellationToken token)
+        private async Task<EntityAnalysisModelInvocationContextDto> RunAsync(string operation, int[] permissions,
+            Func<Task<EntityAnalysisModelInvocationContextDto>> body, CancellationToken token)
         {
             using var op = OperationScope.Start("EntityAnalysisModelInvocationContext", operation, userName,
                 tenantRegistryId, auditLog, log, serviceChangeBus);
@@ -315,11 +316,11 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
             return
             [
                 .. (await new GetEntityAnalysisModelFieldByEntityAnalysisModelIdParseTypeIdQuery(dbContext,
-                            tenantRegistryId)
-                        .ExecuteAsync(entityAnalysisModelId, ContextParseType, false, token).ConfigureAwait(false))
-                    .Where(f => f.JQueryBuilderDataType != "list" && f.Name.Contains('.'))
-                    .GroupBy(f => f.Name)
-                    .Select(g => new InvocationContextField(g.Key, g.First().Group, g.First().JQueryBuilderDataType))
+                        tenantRegistryId)
+                    .ExecuteAsync(entityAnalysisModelId, ContextParseType, false, token).ConfigureAwait(false))
+                .Where(f => f.JQueryBuilderDataType != "list" && f.Name.Contains('.'))
+                .GroupBy(f => f.Name)
+                .Select(g => new InvocationContextField(g.Key, g.First().Group, g.First().JQueryBuilderDataType))
             ];
         }
 
@@ -328,11 +329,11 @@ namespace Jube.Service.Query.EntityAnalysisModelInvocationContext
             return
             [
                 .. (await new EntityAnalysisModelRequestXpathRepository(dbContext, tenantRegistryId)
-                        .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
-                        .ConfigureAwait(false))
-                    .Where(x => x.Active == 1 && !string.IsNullOrEmpty(x.Name))
-                    .Select(x => new RequestField(x.Name, x.XPath, x.DataTypeId ?? 1, x.DefaultValue,
-                        x.EncryptionId is 1 or 2))
+                    .GetByEntityAnalysisModelIdOrderByIdAsync(entityAnalysisModelId, token: token)
+                    .ConfigureAwait(false))
+                .Where(x => x.Active == 1 && !string.IsNullOrEmpty(x.Name))
+                .Select(x => new RequestField(x.Name, x.XPath, x.DataTypeId ?? 1, x.DefaultValue,
+                    x.EncryptionId is 1 or 2))
             ];
         }
 

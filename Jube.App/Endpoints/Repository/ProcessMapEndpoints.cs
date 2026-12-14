@@ -80,7 +80,7 @@ namespace Jube.App.Endpoints.Repository
                 .WithName("ProcessMapByCaseWorkflowGuidSvg");
 
             group.MapPost("CaseStates", CaseStatesAsync)
-                .Produces<List<ProcessCaseStateDto>>()
+                .Produces<List<ProcessMapCaseStateDto>>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("ProcessMapCaseStates");
@@ -160,7 +160,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await ProcessMapService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, serviceChangeBus, token);
+                    stringLocalizerFactory, serviceChangeBus, token: token);
 
                 var found = await map(service);
 
@@ -189,7 +189,7 @@ namespace Jube.App.Endpoints.Repository
             try
             {
                 var service = await ProcessMapService.CreateAsync(dbContext, user, log,
-                    stringLocalizerFactory, serviceChangeBus, token);
+                    stringLocalizerFactory, serviceChangeBus, token: token);
                 var mine = new HashSet<int>();
                 var engine = httpContext.RequestServices.GetService<IProcessEngine>();
                 var tenants = httpContext.RequestServices.GetService<IProcessTenantMapper>();

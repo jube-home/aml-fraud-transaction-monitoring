@@ -41,11 +41,11 @@ namespace Jube.App.Endpoints.Query
 
             group.MapPost("", ParseAsync)
                 .RequirePermission(ParserService.RequiredPermissions)
-                .Produces<ParseRuleResultDto>()
+                .Produces<ParserParseRuleResultDto>()
                 .WithName("ParserParse");
         }
 
-        private static async Task<IResult> ParseAsync(ParseRuleRequestDto parseRuleRequestDto,
+        private static async Task<IResult> ParseAsync(ParserParseRuleRequestDto parseRuleRequestDto,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)

@@ -82,8 +82,8 @@ namespace Jube.Service.Query.GridModel
                 .Where(property => property.GetIndexParameters().Length == 0)
                 .ToList();
 
-            var columns = new List<GridColumnDto>();
-            var filters = new List<GridFilterDto>();
+            var columns = new List<GridModelColumnDto>();
+            var filters = new List<GridModelFilterDto>();
             string? timeField = null;
             var window = 60;
 
@@ -94,7 +94,7 @@ namespace Jube.Service.Query.GridModel
                 var clientType = FormModelRegistry.ClientType(property.PropertyType);
                 var field = FormModelRegistry.CamelCase(property.Name);
 
-                columns.Add(new GridColumnDto
+                columns.Add(new GridModelColumnDto
                 {
                     Field = field,
                     Title = list?.Title ?? FormModelRegistry.FieldLabel(property.Name),
@@ -113,7 +113,7 @@ namespace Jube.Service.Query.GridModel
                 {
                     var options = FormModelRegistry.Choices(property, failures);
 
-                    filters.Add(new GridFilterDto
+                    filters.Add(new GridModelFilterDto
                     {
                         Param = filter.Param ?? field,
                         Label = filter.Label ?? FormModelRegistry.FieldLabel(property.Name),
@@ -147,7 +147,7 @@ namespace Jube.Service.Query.GridModel
                     continue;
                 }
 
-                var choices = new List<FormOptionDto>();
+                var choices = new List<FormModelOptionDto>();
 
                 foreach (var choice in declared.Choices)
                 {
@@ -161,7 +161,7 @@ namespace Jube.Service.Query.GridModel
                         continue;
                     }
 
-                    choices.Add(new FormOptionDto
+                    choices.Add(new FormModelOptionDto
                     {
                         Key = $"{area}.{declared.Param}.{value}",
                         Value = value,
@@ -169,7 +169,7 @@ namespace Jube.Service.Query.GridModel
                     });
                 }
 
-                filters.Add(new GridFilterDto
+                filters.Add(new GridModelFilterDto
                 {
                     Param = declared.Param,
                     Label = declared.Label ?? FormModelRegistry.FieldLabel(declared.Param),
@@ -193,7 +193,7 @@ namespace Jube.Service.Query.GridModel
                     continue;
                 }
 
-                columns.Add(new GridColumnDto
+                columns.Add(new GridModelColumnDto
                 {
                     Field = ratio.Name,
                     Title = ratio.Title ?? FormModelRegistry.FieldLabel(ratio.Name),
@@ -232,7 +232,7 @@ namespace Jube.Service.Query.GridModel
                 WindowMinutes = window,
                 Search = search == null
                     ? null
-                    : new GridFilterDto { Param = search.Param, Label = search.Label ?? "Search", Kind = "text" },
+                    : new GridModelFilterDto { Param = search.Param, Label = search.Label ?? "Search", Kind = "text" },
                 Filters = filters,
                 Columns =
                 [

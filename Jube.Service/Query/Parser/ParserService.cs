@@ -109,9 +109,9 @@ namespace Jube.Service.Query.Parser
                      "scripts and other named entities of an Entity Analysis Model in the caller's tenant. Returns " +
                      "'Compiled', or 'Error' with the located error spans. Nothing is stored or executed.")]
         [ServiceOperation("ParserParse", OperationKind.Read, Idempotent = true)]
-        public async Task<ParseRuleResultDto> ParseAsync(
+        public async Task<ParserParseRuleResultDto> ParseAsync(
             [Description("The rule type, rule text and the Entity Analysis Model to parse against.")]
-            ParseRuleRequestDto request,
+            ParserParseRuleRequestDto request,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("Parser", "Parse", userName, tenantRegistryId, auditLog, log,
@@ -149,15 +149,16 @@ namespace Jube.Service.Query.Parser
                 op.Error(ex);
                 log.Error(ex.ToString());
 
-                return new ParseRuleResultDto { Message = "Error" };
+                return new ParserParseRuleResultDto { Message = "Error" };
             }
         }
 
-        private async Task<ParseRuleResultDto> ParseCoreAsync(ParseRuleRequestDto request, CancellationToken token)
+        private async Task<ParserParseRuleResultDto> ParseCoreAsync(ParserParseRuleRequestDto request,
+            CancellationToken token)
         {
             if (request.RuleText is { Length: > RuleParse.MaximumRuleTextLength })
             {
-                return new ParseRuleResultDto
+                return new ParserParseRuleResultDto
                 {
                     Message = "Error",
                     ErrorSpans = ParserMapper.ToDto([RuleParse.TooLong()])
@@ -170,7 +171,7 @@ namespace Jube.Service.Query.Parser
             var result = RuleParse.Execute(request.RuleText, request.RuleParseType, environment, log,
                 RuleParse.DefaultReferences());
 
-            return new ParseRuleResultDto
+            return new ParserParseRuleResultDto
             {
                 Message = result.Message,
                 ErrorSpans = result.ErrorSpans.Count > 0 ? ParserMapper.ToDto(result.ErrorSpans) : null

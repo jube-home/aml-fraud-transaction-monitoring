@@ -71,7 +71,7 @@ namespace Jube.Test.Process
 
         private static int ReviewedReads => ExpectedReads;
 
-        private const int ExpectedReads = 709;
+        private const int ExpectedReads = 712;
 
         [Fact]
         public void ReadsAreAllowedExceptWhatAgentsCannotBindOrOnlyTheOperatorMayUse()

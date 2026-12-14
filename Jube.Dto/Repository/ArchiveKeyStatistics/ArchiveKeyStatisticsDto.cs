@@ -32,11 +32,11 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
 
         [Description("The Archive Keys table.")]
         [Key(1)]
-        public ArchiveKeyTableStatisticsDto? ArchiveKeyTable { get; set; }
+        public ArchiveKeyStatisticsTableStatisticsDto? ArchiveKeyTable { get; set; }
 
         [Description("The archive table the keys are built from.")]
         [Key(2)]
-        public ArchiveKeyTableStatisticsDto? ArchiveTable { get; set; }
+        public ArchiveKeyStatisticsTableStatisticsDto? ArchiveTable { get; set; }
 
         [Description(
             "The estimated number of keys per archived transaction: the estimated rows of the Archive Keys over the estimated rows of the archive.")]
@@ -45,21 +45,21 @@ namespace Jube.Dto.Repository.ArchiveKeyStatistics
 
         [Description("The indexes on the Archive Keys table.")]
         [Key(4)]
-        public List<ArchiveKeyIndexStatisticsDto> Indexes { get; set; } = [];
+        public List<ArchiveKeyStatisticsIndexStatisticsDto> Indexes { get; set; } = [];
 
         [Description(
             "What was found, most pressing first, each with a code, a severity, a sentence, what it means and what to do. Empty when nothing was found.")]
         [Key(5)]
-        public List<ArchiveKeyFindingDto> Findings { get; set; } = [];
+        public List<ArchiveKeyStatisticsFindingDto> Findings { get; set; } = [];
 
         [Description(
             "The estimated rows for the most common key names across every tenant, from the database statistics, not counted.")]
         [Key(6)]
-        public List<ArchiveKeyKeyEstimateDto> KeyEstimates { get; set; } = [];
+        public List<ArchiveKeyStatisticsKeyEstimateDto> KeyEstimates { get; set; } = [];
 
         [Description(
             "The exact counts the last build of each field stored, with the archived record and date they are true as of.")]
         [Key(7)]
-        public List<ArchiveKeyFieldCountersDto> Fields { get; set; } = [];
+        public List<ArchiveKeyStatisticsFieldCountersDto> Fields { get; set; } = [];
     }
 }

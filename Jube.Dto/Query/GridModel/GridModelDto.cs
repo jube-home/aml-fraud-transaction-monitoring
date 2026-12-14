@@ -45,9 +45,7 @@ namespace Jube.Dto.Query.GridModel
         [Key(4)]
         public string SortField { get; set; } = string.Empty;
 
-        [Description("asc or desc.")]
-        [Key(5)]
-        public string SortDirection { get; set; } = "desc";
+        [Description("asc or desc.")] [Key(5)] public string SortDirection { get; set; } = "desc";
 
         [Description("The most rows asked for at once.")]
         [Key(6)]
@@ -63,15 +61,15 @@ namespace Jube.Dto.Query.GridModel
 
         [Description("The query parameter and label of the free-text search; null when there is none.")]
         [Key(9)]
-        public GridFilterDto? Search { get; set; }
+        public GridModelFilterDto? Search { get; set; }
 
         [Description("The filters, in display order.")]
         [Key(10)]
-        public List<GridFilterDto> Filters { get; set; } = [];
+        public List<GridModelFilterDto> Filters { get; set; } = [];
 
         [Description("The columns, in display order.")]
         [Key(11)]
-        public List<GridColumnDto> Columns { get; set; } = [];
+        public List<GridModelColumnDto> Columns { get; set; } = [];
 
         public GridModelDto Copy()
         {

@@ -29,12 +29,13 @@ namespace Jube.Dto.Query.CaseWorkflowRiskSummary
         [Key(0)]
         public Guid CaseWorkflowGuid { get; set; }
 
-        [Description("What the statuses of the workflow are missing for case risk to learn: 0 nothing, 1 no status records any outcome, 2 no status records a confirmed outcome, 3 no status records a not confirmed outcome.")]
+        [Description(
+            "What the statuses of the workflow are missing for case risk to learn: 0 nothing, 1 no status records any outcome, 2 no status records a confirmed outcome, 3 no status records a not confirmed outcome.")]
         [Key(1)]
         public int LearningGapId { get; set; }
 
         [Description("Each ranking setting with the value in force.")]
         [Key(2)]
-        public List<CaseWorkflowRiskSettingDto> Settings { get; set; } = [];
+        public List<CaseWorkflowRiskSummarySettingDto> Settings { get; set; } = [];
     }
 }

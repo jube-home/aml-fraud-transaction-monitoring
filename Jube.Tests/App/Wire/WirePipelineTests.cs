@@ -88,9 +88,9 @@ namespace Jube.Test.App.Wire
             return MessagePackSerializer.Serialize(value, WireSerializer.Options);
         }
 
-        private static WireRouteDto Route(string template)
+        private static WireSchemaRouteDto Route(string template)
         {
-            return new WireRouteDto { Method = "GET", Template = template, Shape = "x" };
+            return new WireSchemaRouteDto { Method = "GET", Template = template, Shape = "x" };
         }
 
         [Fact]
@@ -106,13 +106,13 @@ namespace Jube.Test.App.Wire
                 downstream = await reader.ReadToEndAsync();
             }));
 
-            var context = Context(Pack(Route("api/Ordinary")), WireMediaType.MessagePack, typeof(WireRouteDto));
+            var context = Context(Pack(Route("api/Ordinary")), WireMediaType.MessagePack, typeof(WireSchemaRouteDto));
 
             await pipeline.InvokeAsync(context);
 
             context.Response.StatusCode.Should().Be(StatusCodes.Status200OK);
             contentType.Should().Be("application/json");
-            JsonSerializer.Deserialize<WireRouteDto>(downstream ?? string.Empty, web)!.Template.Should()
+            JsonSerializer.Deserialize<WireSchemaRouteDto>(downstream ?? string.Empty, web)!.Template.Should()
                 .Be("api/Ordinary");
         }
 
@@ -131,7 +131,7 @@ namespace Jube.Test.App.Wire
                 return Task.CompletedTask;
             }));
 
-            var context = Context(Pack(Route(attack)), WireMediaType.MessagePack, typeof(WireRouteDto));
+            var context = Context(Pack(Route(attack)), WireMediaType.MessagePack, typeof(WireSchemaRouteDto));
 
             await pipeline.InvokeAsync(context);
 
@@ -145,8 +145,8 @@ namespace Jube.Test.App.Wire
             const string attack = "<script>alert(1)</script>";
             var json = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(Route(attack), web));
 
-            var viaJson = Context(json, "application/json", typeof(WireRouteDto));
-            var viaPack = Context(Pack(Route(attack)), WireMediaType.MessagePack, typeof(WireRouteDto));
+            var viaJson = Context(json, "application/json", typeof(WireSchemaRouteDto));
+            var viaPack = Context(Pack(Route(attack)), WireMediaType.MessagePack, typeof(WireSchemaRouteDto));
 
             var pipeline = Transcoder(Waf(_ => Task.CompletedTask));
 
@@ -160,7 +160,8 @@ namespace Jube.Test.App.Wire
         public async Task ANilBodyIsRejectedLikeTheJsonNullLiteralAsync()
         {
             var reached = false;
-            var context = Context(Pack<WireRouteDto?>(null), WireMediaType.MessagePack, typeof(WireRouteDto));
+            var context = Context(Pack<WireSchemaRouteDto?>(null), WireMediaType.MessagePack,
+                typeof(WireSchemaRouteDto));
 
             await Transcoder(_ =>
             {
@@ -180,7 +181,7 @@ namespace Jube.Test.App.Wire
         public async Task MalformedBytesAreRejectedAs400WithoutReachingTheEndpointAsync(byte[] bytes)
         {
             var reached = false;
-            var context = Context(bytes, WireMediaType.MessagePack, typeof(WireRouteDto));
+            var context = Context(bytes, WireMediaType.MessagePack, typeof(WireSchemaRouteDto));
 
             await Transcoder(_ =>
             {
@@ -223,7 +224,7 @@ namespace Jube.Test.App.Wire
             System.Array.Fill(bytes, (byte)0x91);
             bytes[^1] = 0xc0;
             var reached = false;
-            var context = Context(bytes, WireMediaType.MessagePack, typeof(WireRouteDto));
+            var context = Context(bytes, WireMediaType.MessagePack, typeof(WireSchemaRouteDto));
 
             await Transcoder(_ =>
             {
@@ -258,7 +259,7 @@ namespace Jube.Test.App.Wire
         {
             var json = "{\"template\":\"a\"}"u8.ToArray();
             string? downstream = null;
-            var context = Context(json, "application/json", typeof(WireRouteDto));
+            var context = Context(json, "application/json", typeof(WireSchemaRouteDto));
 
             await Transcoder(async ctx =>
             {

@@ -68,28 +68,28 @@ namespace Jube.Test.Service.Query.TreeChildren
             }
         }
 
-        private static Child ToChild(EntityAnalysisModelTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenEntityAnalysisModelDto d) =>
             new(d.Key, d.Name, d.Color, d.EntityAnalysisModelId, d.EntityAnalysisModelGuid, d.Deleted);
 
-        private static Child ToChild(VisualisationRegistryTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenVisualisationRegistryDto d) =>
             new(d.Key, d.Name, d.Color, d.VisualisationRegistryId, null);
 
-        private static Child ToChild(RoleRegistryTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenRoleRegistryDto d) =>
             new(d.Key, d.Name, d.Color, null, d.RoleRegistryGuid);
 
-        private static Child ToChild(CasesWorkflowTreeChildDto d) =>
+        private static Child ToChild(TreeChildrenCasesWorkflowDto d) =>
             new(d.Key, d.Name, d.Color, d.CasesWorkflowId, null);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<EntityAnalysisModelTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenEntityAnalysisModelDto>>> call) =>
             NormAsync(call, ToChild);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<VisualisationRegistryTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenVisualisationRegistryDto>>> call) =>
             NormAsync(call, ToChild);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<RoleRegistryTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenRoleRegistryDto>>> call) =>
             NormAsync(call, ToChild);
 
-        private static Task<List<Child>> NormAsync(Func<Task<List<CasesWorkflowTreeChildDto>>> call) =>
+        private static Task<List<Child>> NormAsync(Func<Task<List<TreeChildrenCasesWorkflowDto>>> call) =>
             NormAsync(call, ToChild);
 
         private static async Task<List<Child>> NormAsync<T>(Func<Task<List<T>>> call, Func<T, Child> map) =>
@@ -537,14 +537,14 @@ namespace Jube.Test.Service.Query.TreeChildren
         {
             var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
-            Property(new EntityAnalysisModelTreeChildDto(), options).Should()
+            Property(new TreeChildrenEntityAnalysisModelDto(), options).Should()
                 .BeEquivalentTo("entityAnalysisModelId", "entityAnalysisModelGuid", "key", "name", "color", "deleted");
 
-            Property(new VisualisationRegistryTreeChildDto(), options).Should()
+            Property(new TreeChildrenVisualisationRegistryDto(), options).Should()
                 .BeEquivalentTo("visualisationRegistryId", "key", "name", "color");
-            Property(new RoleRegistryTreeChildDto(), options).Should()
+            Property(new TreeChildrenRoleRegistryDto(), options).Should()
                 .BeEquivalentTo("roleRegistryGuid", "key", "name", "color");
-            Property(new CasesWorkflowTreeChildDto(), options).Should()
+            Property(new TreeChildrenCasesWorkflowDto(), options).Should()
                 .BeEquivalentTo("casesWorkflowId", "key", "name", "color");
         }
 

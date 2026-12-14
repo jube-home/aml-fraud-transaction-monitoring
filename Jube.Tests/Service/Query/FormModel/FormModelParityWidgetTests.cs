@@ -28,7 +28,7 @@ namespace Jube.Test.Service.Query.FormModel
             FormModelRegistry.Build(typeof(FormEndpointAttribute).Assembly,
                 typeof(EntityAnalysisModelTagDtoValidator).Assembly);
 
-        private static FormFieldDto Field(string area, string name)
+        private static FormModelFieldDto Field(string area, string name)
         {
             registry.TryGet(area, out var model).Should().BeTrue();
 

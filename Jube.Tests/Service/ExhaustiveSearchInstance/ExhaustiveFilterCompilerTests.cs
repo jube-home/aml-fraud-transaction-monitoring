@@ -208,10 +208,10 @@ namespace Jube.Test.Service.ExhaustiveSearchInstance
         {
             var offered = ExhaustiveFilterFields.ToFields(
             [
-                new CompletionDto { Name = "A", Field = "first", DataType = "string" },
-                new CompletionDto { Name = "A", Field = "second", DataType = "string" },
-                new CompletionDto { Name = "B", Field = "b", DataType = "datetime" },
-                new CompletionDto { Name = "C", Field = "c", DataType = "boolean" }
+                new CompletionsDto { Name = "A", Field = "first", DataType = "string" },
+                new CompletionsDto { Name = "A", Field = "second", DataType = "string" },
+                new CompletionsDto { Name = "B", Field = "b", DataType = "datetime" },
+                new CompletionsDto { Name = "C", Field = "c", DataType = "boolean" }
             ]);
 
             offered.Should().BeEquivalentTo(new List<CompletionSqlField>

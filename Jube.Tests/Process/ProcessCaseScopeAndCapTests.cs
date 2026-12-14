@@ -64,10 +64,10 @@ namespace Jube.Test.Process
                 TestDynamicEnvironment.Create(settings), CancellationToken.None);
         }
 
-        private static Task<ProcessStartResultDto> StartAsync(
+        private static Task<ProcessInstanceStartResultDto> StartAsync(
             ProcessInstanceService service, string businessKey, Guid? requestId = null)
         {
-            return service.StartAsync(new ProcessStartRequestDto
+            return service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = ProcessKey,
                 BusinessKey = businessKey,
@@ -80,9 +80,9 @@ namespace Jube.Test.Process
             await using var dbContext = Fixture.GetDbContext();
 
             var version = await (from v in dbContext.ProcessDefinitionVersion
-                                 join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
-                                 where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessKey
-                                 select v.Id).FirstAsync();
+                join d in dbContext.ProcessDefinition on v.ProcessDefinitionId equals d.Id
+                where d.TenantRegistryId == world.Tenant && d.DefinitionKey == ProcessKey
+                select v.Id).FirstAsync();
 
             return await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
             {
@@ -133,12 +133,15 @@ namespace Jube.Test.Process
             var world = await SeedAsync(bind: false);
             var outsider = await OutsiderAsync(world);
 
-            var hidden = await ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider, TestLog.NoOp,
+            var hidden = await ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider,
+                TestLog.NoOp,
                 localizers, new NullServiceChangeBus());
 
-            (await Record.ExceptionAsync(() => hidden.ForCaseAsync(world.CaseId))).Should().BeOfType<NotFoundException>();
+            (await Record.ExceptionAsync(() => hidden.ForCaseAsync(world.CaseId))).Should()
+                .BeOfType<NotFoundException>();
 
-            var seen = await ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator, TestLog.NoOp,
+            var seen = await ProcessOfferService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Administrator, TestLog.NoOp,
                 localizers, new NullServiceChangeBus());
 
             (await Record.ExceptionAsync(() => seen.ForCaseAsync(world.CaseId))).Should().BeNull();
@@ -152,14 +155,18 @@ namespace Jube.Test.Process
 
             await InsertInstanceAsync(world, world.CaseId.ToString());
 
-            var outsiderStates = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider,
-                TestLog.NoOp, localizers, new NullServiceChangeBus())).CaseStatesAsync([world.CaseId], new HashSet<int> { world.CaseId });
+            var outsiderStates = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                    outsider,
+                    TestLog.NoOp, localizers, new NullServiceChangeBus()))
+                .CaseStatesAsync([world.CaseId], new HashSet<int> { world.CaseId });
 
             outsiderStates.Single().Running.Should().Be(0);
             outsiderStates.Single().WaitingOnMe.Should().BeFalse();
 
-            var adminStates = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
-                TestLog.NoOp, localizers, new NullServiceChangeBus())).CaseStatesAsync([world.CaseId], new HashSet<int>());
+            var adminStates = await (await ProcessMapService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                    world.Administrator,
+                    TestLog.NoOp, localizers, new NullServiceChangeBus()))
+                .CaseStatesAsync([world.CaseId], new HashSet<int>());
 
             adminStates.Single().Running.Should().Be(1);
         }
@@ -173,19 +180,22 @@ namespace Jube.Test.Process
             var onCase = await InsertInstanceAsync(world, world.CaseId.ToString());
             var plain = await InsertInstanceAsync(world, "not-a-case");
 
-            var seeing = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), world.Administrator,
+            var seeing = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                world.Administrator,
                 TestLog.NoOp, localizers, new NullServiceChangeBus())).SearchAsync(new ProcessSearchRequestDto());
 
             seeing.Rows.Select(r => r.InstanceId).Should().Contain([onCase, plain]);
             seeing.Rows.Single(r => r.InstanceId == onCase).CaseKeyValue.Should().NotBeNull();
 
-            var blind = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider,
+            var blind = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                outsider,
                 TestLog.NoOp, localizers, new NullServiceChangeBus())).SearchAsync(new ProcessSearchRequestDto());
 
             blind.Rows.Select(r => r.InstanceId).Should().Equal(plain);
             blind.Rows.Should().OnlyContain(r => r.CaseKeyValue == null);
 
-            var byKey = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()), outsider, TestLog.NoOp,
+            var byKey = await (await ProcessSearchService.CreateAsync(Track(Fixture.GetApplicationDbContext()),
+                    outsider, TestLog.NoOp,
                     localizers, new NullServiceChangeBus()))
                 .SearchAsync(new ProcessSearchRequestDto
                 {
@@ -227,7 +237,8 @@ namespace Jube.Test.Process
 
             (await StartAsync(service, "ceiling-1")).AlreadyStarted.Should().BeFalse();
 
-            (await Record.ExceptionAsync(() => StartAsync(service, "ceiling-2"))).Should().BeOfType<ConflictException>();
+            (await Record.ExceptionAsync(() => StartAsync(service, "ceiling-2"))).Should()
+                .BeOfType<ConflictException>();
 
             var roomy = await InstanceServiceAsync(world.Administrator, concurrent: "50");
 

@@ -369,7 +369,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 var dto = new CaseKeyJournalActivationsDto
                 {
-                    Meta = new JournalActivationsMetaDto
+                    Meta = new CaseKeyJournalActivationsMetaDto
                     {
                         Key = request.Key!,
                         Value = request.Value!,
@@ -507,22 +507,24 @@ namespace Jube.Service.Query.CaseKeyJournal
                 !string.IsNullOrEmpty(value));
         }
 
-        private static JournalPeersDto BuildPeers(JournalPeerSet peers, List<JournalEvent> events,
+        private static CaseKeyJournalPeersDto BuildPeers(JournalPeerSet peers, List<CaseKeyJournalEvent> events,
             List<string> measures)
         {
             if (peers.Rows.Count == 0)
             {
-                return new JournalPeersDto { Available = false, Reason = "NotComputed" };
+                return new CaseKeyJournalPeersDto { Available = false, Reason = "NotComputed" };
             }
 
             var byField = peers.Rows.ToDictionary(row => row.Field, StringComparer.Ordinal);
             var comparisons = measures.Where(byField.ContainsKey).Select(field =>
                 {
                     var row = byField[field];
-                    var bins = JArray.Parse(row.Bins).Select(bin => new DistributionBin(bin.Value<double>("From"),
+                    var bins = JArray.Parse(row.Bins).Select(bin => new CaseKeyJournalDistributionBin(
+                        bin.Value<double>("From"),
                         bin.Value<double>("To"), bin.Value<int>("Count"))).ToList();
 
-                    var peer = new PeerDistribution(row.Field, row.Segment, row.KeyCount, row.RowCount, row.Median,
+                    var peer = new CaseKeyJournalPeerDistribution(row.Field, row.Segment, row.KeyCount, row.RowCount,
+                        row.Median,
                         row.Scale, row.Q1, row.Q3, row.Minimum, row.Maximum, row.Mean, bins);
 
                     return PeerComparisonCalculator.Compare(peer,
@@ -532,7 +534,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
             var used = peers.Rows.Where(row => comparisons.Any(c => c.Field == row.Field)).ToList();
 
-            return new JournalPeersDto
+            return new CaseKeyJournalPeersDto
             {
                 Available = comparisons.Count > 0,
                 Reason = comparisons.Count > 0 ? null : "NoMeasures",
@@ -597,7 +599,7 @@ namespace Jube.Service.Query.CaseKeyJournal
                     or (int)JournalFieldRole.Identifier
                     or (int)JournalFieldRole.Geography).ToList();
 
-            var events = new List<JournalEvent>();
+            var events = new List<CaseKeyJournalEvent>();
 
             for (var index = 0; index < records.Count; index++)
             {
@@ -624,14 +626,15 @@ namespace Jube.Service.Query.CaseKeyJournal
                     }
                 }
 
-                events.Add(new JournalEvent(record.Id, DateTime.SpecifyKind(at, DateTimeKind.Utc), values, labels,
+                events.Add(new CaseKeyJournalEvent(record.Id, DateTime.SpecifyKind(at, DateTimeKind.Utc), values,
+                    labels,
                     JournalLensReader.VisibleActivations(documents[index]).Count, record.ResponseElevation));
             }
 
             var names = measures.Select(c => c.Name).ToList();
             var dto = new CaseKeyJournalAnalyticsDto
             {
-                Meta = new JournalAnalyticsMetaDto
+                Meta = new CaseKeyJournalAnalyticsMetaDto
                 {
                     Key = request.Key!,
                     Value = request.Value!,
@@ -715,9 +718,9 @@ namespace Jube.Service.Query.CaseKeyJournal
             return dto;
         }
 
-        private static JournalAnalyticsFieldDto Field(CaseKeyJournalColumnDto column, string kind)
+        private static CaseKeyJournalAnalyticsFieldDto Field(CaseKeyJournalColumnDto column, string kind)
         {
-            return new JournalAnalyticsFieldDto
+            return new CaseKeyJournalAnalyticsFieldDto
             {
                 Name = column.Name,
                 Title = column.Title,
@@ -832,7 +835,7 @@ namespace Jube.Service.Query.CaseKeyJournal
 
                 var dto = new CaseKeyJournalActivationsDto
                 {
-                    Meta = new JournalActivationsMetaDto
+                    Meta = new CaseKeyJournalActivationsMetaDto
                     {
                         Key = string.Empty,
                         Value = record.EntryKeyValue ?? string.Empty,

@@ -48,11 +48,11 @@ namespace Jube.Service.Repository.FirstResponderInstance
             };
         }
 
-        internal static FirstResponderResultDto ToDto(FirstResponderResult model, IStringLocalizer catalogue)
+        internal static FirstResponderInstanceResultDto ToDto(FirstResponderResult model, IStringLocalizer catalogue)
         {
             var known = FirstResponderCatalogue.TryGet(model.CheckKey, out var check);
 
-            return new FirstResponderResultDto
+            return new FirstResponderInstanceResultDto
             {
                 Id = model.Id,
                 CheckKey = model.CheckKey,

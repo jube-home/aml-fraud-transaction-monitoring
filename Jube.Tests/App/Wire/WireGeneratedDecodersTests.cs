@@ -26,38 +26,38 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireGeneratedDecodersTests
     {
-        private const string Route = "Jube.Dto.Query.WireSchema.WireRouteDto";
-        private const string Field = "Jube.Dto.Query.WireSchema.WireFieldDto";
-        private const string Type = "Jube.Dto.Query.WireSchema.WireTypeDto";
+        private const string Route = "Jube.Dto.Query.WireSchema.WireSchemaRouteDto";
+        private const string Field = "Jube.Dto.Query.WireSchema.WireSchemaFieldDto";
+        private const string Type = "Jube.Dto.Query.WireSchema.WireSchemaTypeDto";
 
         private static WireSchemaDto Synthetic()
         {
             return new WireSchemaDto
             {
                 TypesHash = "0123456789abcdef",
-                Types = new Dictionary<string, WireTypeDto>
+                Types = new Dictionary<string, WireSchemaTypeDto>
                 {
                     [Route] = new() { Fields = [] },
                     [Field] = new()
                     {
                         Fields =
                         [
-                            new WireFieldDto { Index = 0, Name = "index", Type = "int" },
-                            new WireFieldDto { Index = 1, Name = "my-name", Type = "string" },
-                            new WireFieldDto { Index = 2, Name = "__proto__", Type = "string" }
+                            new WireSchemaFieldDto { Index = 0, Name = "index", Type = "int" },
+                            new WireSchemaFieldDto { Index = 1, Name = "my-name", Type = "string" },
+                            new WireSchemaFieldDto { Index = 2, Name = "__proto__", Type = "string" }
                         ]
                     },
                     [Type] = new()
                     {
                         Fields =
                         [
-                            new WireFieldDto { Index = 0, Name = "fields", Type = Field + "[]" },
-                            new WireFieldDto { Index = 1, Name = "byName", Type = Field + "{}" },
-                            new WireFieldDto { Index = 2, Name = "grid", Type = "any{}#" },
-                            new WireFieldDto { Index = 3, Name = "matrix", Type = Field + "[][]" },
-                            new WireFieldDto { Index = 4, Name = "plain", Type = "int[]" },
-                            new WireFieldDto { Index = 5, Name = "first", Type = Field + "?" },
-                            new WireFieldDto { Index = 7, Name = "later", Type = "date" }
+                            new WireSchemaFieldDto { Index = 0, Name = "fields", Type = Field + "[]" },
+                            new WireSchemaFieldDto { Index = 1, Name = "byName", Type = Field + "{}" },
+                            new WireSchemaFieldDto { Index = 2, Name = "grid", Type = "any{}#" },
+                            new WireSchemaFieldDto { Index = 3, Name = "matrix", Type = Field + "[][]" },
+                            new WireSchemaFieldDto { Index = 4, Name = "plain", Type = "int[]" },
+                            new WireSchemaFieldDto { Index = 5, Name = "first", Type = Field + "?" },
+                            new WireSchemaFieldDto { Index = 7, Name = "later", Type = "date" }
                         ]
                     },
                     ["Some.Other.Assembly.Type"] = new() { Fields = [] }
@@ -90,8 +90,9 @@ namespace Jube.Test.App.Wire
             var text = WireTypeScriptGenerator.Files(Synthetic())[WireTypeScriptGenerator.DecodersFile];
 
             text.Should().Contain("export const typesHash = '0123456789abcdef'");
-            text.Should().Contain("function d_Jube_Dto_Query_WireSchema_WireRouteDto(value: unknown): unknown {\n" +
-                                  "  if (value == null) return value\n  return {}\n}");
+            text.Should().Contain(
+                "function d_Jube_Dto_Query_WireSchema_WireSchemaRouteDto(value: unknown): unknown {\n" +
+                "  if (value == null) return value\n  return {}\n}");
             text.Should().Contain("    index: a[0] ?? null,\n    'my-name': a[1] ?? null,\n" +
                                   "    ['__proto__']: a[2] ?? null,\n");
         }
@@ -100,7 +101,7 @@ namespace Jube.Test.App.Wire
         public void ListsMapsRowGridsAndNestedListsAreComposedAndPlainMembersAreReadDirectly()
         {
             var text = WireTypeScriptGenerator.Files(Synthetic())[WireTypeScriptGenerator.DecodersFile];
-            const string field = "d_Jube_Dto_Query_WireSchema_WireFieldDto";
+            const string field = "d_Jube_Dto_Query_WireSchema_WireSchemaFieldDto";
 
             text.Should().Contain($"fields: ((v) => many(v, {field}))(a[0] ?? null),");
             text.Should().Contain($"byName: ((v) => dict(v, {field}))(a[1] ?? null),");
@@ -117,7 +118,7 @@ namespace Jube.Test.App.Wire
             var text = WireTypeScriptGenerator.Files(Synthetic())[WireTypeScriptGenerator.DecodersFile];
 
             text.Should().NotContain("Some.Other.Assembly");
-            text.Should().Contain($"  '{Route}': d_Jube_Dto_Query_WireSchema_WireRouteDto,");
+            text.Should().Contain($"  '{Route}': d_Jube_Dto_Query_WireSchema_WireSchemaRouteDto,");
             text.Should().EndWith("}\n");
         }
 
@@ -144,7 +145,8 @@ namespace Jube.Test.App.Wire
         public void AShapeThatNamesATypeOutsideTheDtoAssemblyStopsTheBuildInsteadOfSkippingAConversion()
         {
             var schema = Synthetic();
-            schema.Types[Field].Fields.Add(new WireFieldDto { Index = 3, Name = "stray", Type = "Some.Other.Type" });
+            schema.Types[Field].Fields.Add(new WireSchemaFieldDto
+                { Index = 3, Name = "stray", Type = "Some.Other.Type" });
 
             var act = () => WireTypeScriptGenerator.Files(schema);
 

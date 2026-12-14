@@ -97,16 +97,16 @@ namespace Jube.Test.App.Wire
 
             var group = wire.MapGroup("/api/Rows").RequireAuthorization();
 
-            group.MapGet("", () => TypedResults.Ok(new List<WireRouteDto>
+            group.MapGet("", () => TypedResults.Ok(new List<WireSchemaRouteDto>
                 {
                     new() { Method = "GET", Template = "secret-template", Shape = "s" }
                 }))
-                .Produces<List<WireRouteDto>>();
+                .Produces<List<WireSchemaRouteDto>>();
             group.MapGet("Large", () => TypedResults.Ok(Enumerable.Range(0, 80).Select(i =>
-                    new WireRouteDto { Method = "GET", Template = "large-" + i % 4, Shape = "s" }).ToList()))
-                .Produces<List<WireRouteDto>>();
-            group.MapPost("", (WireRouteDto body) => TypedResults.Ok(body)).Produces<WireRouteDto>();
-            group.MapPost("Reject", (WireRouteDto _) => TypedResults.BadRequest(new { error = "nope-secret" }));
+                    new WireSchemaRouteDto { Method = "GET", Template = "large-" + i % 4, Shape = "s" }).ToList()))
+                .Produces<List<WireSchemaRouteDto>>();
+            group.MapPost("", (WireSchemaRouteDto body) => TypedResults.Ok(body)).Produces<WireSchemaRouteDto>();
+            group.MapPost("Reject", (WireSchemaRouteDto _) => TypedResults.BadRequest(new { error = "nope-secret" }));
 
             app.Services.GetRequiredService<WireTypeRegistry>().Attach(((IEndpointRouteBuilder)app).DataSources);
 
@@ -187,7 +187,7 @@ namespace Jube.Test.App.Wire
         public async Task AJsonBodyRoundTripsAndNeitherDirectionIsReadableOnTheWireAsync()
         {
             var (response, envelope) = await SendAsync(HttpMethod.Post, "/api/Rows", plaintext: Json(
-                new WireRouteDto { Method = "POST", Template = "visible-only-inside", Shape = "s" }));
+                new WireSchemaRouteDto { Method = "POST", Template = "visible-only-inside", Shape = "s" }));
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
@@ -197,7 +197,7 @@ namespace Jube.Test.App.Wire
             var plain = await OpenAsync(response, envelope);
             response.Headers.GetValues(WireMediaType.InnerHeader).Single().Should()
                 .StartWith(WireMediaType.MessagePack);
-            MessagePackSerializer.Deserialize<WireRouteDto>(plain, WireSerializer.Options).Template
+            MessagePackSerializer.Deserialize<WireSchemaRouteDto>(plain, WireSerializer.Options).Template
                 .Should().Be("visible-only-inside");
         }
 
@@ -213,7 +213,7 @@ namespace Jube.Test.App.Wire
 
             WireSerializer.IsLz4Block(plain).Should().BeTrue();
             (await response.Content.ReadAsByteArrayAsync()).Length.Should().BeLessThan(80 * 30);
-            MessagePackSerializer.Deserialize<List<WireRouteDto>>(plain, WireSerializer.Lz4Options)
+            MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(plain, WireSerializer.Lz4Options)
                 .Should().HaveCount(80);
         }
 
@@ -221,12 +221,12 @@ namespace Jube.Test.App.Wire
         public async Task AMessagePackBodyAlsoRoundTripsInsideTheEnvelopeAsync()
         {
             var body = MessagePackSerializer.Serialize(
-                new WireRouteDto { Method = "POST", Template = "packed", Shape = "s" }, WireSerializer.Options);
+                new WireSchemaRouteDto { Method = "POST", Template = "packed", Shape = "s" }, WireSerializer.Options);
 
             var (response, envelope) = await SendAsync(HttpMethod.Post, "/api/Rows", WireMediaType.MessagePack, body);
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
-            MessagePackSerializer.Deserialize<WireRouteDto>(await OpenAsync(response, envelope),
+            MessagePackSerializer.Deserialize<WireSchemaRouteDto>(await OpenAsync(response, envelope),
                 WireSerializer.Options).Template.Should().Be("packed");
         }
 
@@ -239,7 +239,7 @@ namespace Jube.Test.App.Wire
             Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync())
                 .Should().NotContain("secret-template");
 
-            MessagePackSerializer.Deserialize<List<WireRouteDto>>(await OpenAsync(response, envelope),
+            MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(await OpenAsync(response, envelope),
                 WireSerializer.Options).Single().Template.Should().Be("secret-template");
         }
 
@@ -247,7 +247,7 @@ namespace Jube.Test.App.Wire
         public async Task AnErrorResponseIsEncryptedTooAndKeepsItsStatusAsync()
         {
             var (response, envelope) = await SendAsync(HttpMethod.Post, "/api/Rows/Reject",
-                plaintext: Json(new WireRouteDto { Method = "x", Template = "y", Shape = "z" }));
+                plaintext: Json(new WireSchemaRouteDto { Method = "x", Template = "y", Shape = "z" }));
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             Encoding.UTF8.GetString(await OpenAsync(response, envelope)).Should().Contain("nope-secret");
@@ -266,7 +266,7 @@ namespace Jube.Test.App.Wire
         public async Task ATamperedBodyIsRejectedAsync()
         {
             var (response, _) = await SendAsync(HttpMethod.Post, "/api/Rows",
-                plaintext: Json(new WireRouteDto { Method = "a", Template = "b", Shape = "c" }),
+                plaintext: Json(new WireSchemaRouteDto { Method = "a", Template = "b", Shape = "c" }),
                 tamper: async request =>
                 {
                     var bytes = await request.Content!.ReadAsByteArrayAsync();
@@ -283,7 +283,7 @@ namespace Jube.Test.App.Wire
         public async Task ABodySealedForAnotherPathCannotBeReplayedAtThisOneAsync()
         {
             var (response, _) = await SendAsync(HttpMethod.Post, "/api/Rows",
-                plaintext: Json(new WireRouteDto { Method = "a", Template = "b", Shape = "c" }),
+                plaintext: Json(new WireSchemaRouteDto { Method = "a", Template = "b", Shape = "c" }),
                 signedPath: "/api/Rows/Reject");
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -393,7 +393,7 @@ namespace Jube.Test.App.Wire
         public async Task AnAttackInsideAnEncryptedBodyIsStillBlockedByTheWafAsync(string attack)
         {
             var (response, _) = await SendAsync(HttpMethod.Post, "/api/Rows",
-                plaintext: Json(new WireRouteDto { Method = "a", Template = attack, Shape = "c" }));
+                plaintext: Json(new WireSchemaRouteDto { Method = "a", Template = attack, Shape = "c" }));
 
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }

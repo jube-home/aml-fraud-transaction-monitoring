@@ -23,7 +23,8 @@ namespace Jube.Service.Query.ModelGovernance
         public const int MinimumDays = 1;
         public const int MaximumDays = 366;
 
-        public static ModelSignalAnalysisDto Build(int days, DateTime from, IReadOnlyCollection<string?> modelTags,
+        public static ModelGovernanceSignalAnalysisDto Build(int days, DateTime from,
+            IReadOnlyCollection<string?> modelTags,
             IReadOnlyCollection<string> rules, IReadOnlyCollection<GetModelMonitoringThresholdsQueryDto> thresholds,
             IReadOnlyCollection<GetModelSignalAnalysisQueryDto> counted)
         {
@@ -53,7 +54,7 @@ namespace Jube.Service.Query.ModelGovernance
             ];
 
             var bySignal = counted.ToLookup(c => (c.SourceId, c.Name ?? string.Empty, c.Month ?? string.Empty));
-            var rows = new List<ModelSignalRowDto>();
+            var rows = new List<ModelGovernanceSignalRowDto>();
 
             foreach (var signal in signals)
             {
@@ -70,7 +71,7 @@ namespace Jube.Service.Query.ModelGovernance
 
                     transactions.TryGetValue(month, out var processed);
 
-                    rows.Add(new ModelSignalRowDto
+                    rows.Add(new ModelGovernanceSignalRowDto
                     {
                         SourceId = signal.SourceId, Name = signal.Name, Month = month,
                         ModelKindId = signal.Score?.KindId, ModelGuid = signal.Score?.ModelGuid,
@@ -85,7 +86,7 @@ namespace Jube.Service.Query.ModelGovernance
                 }
             }
 
-            return new ModelSignalAnalysisDto
+            return new ModelGovernanceSignalAnalysisDto
             {
                 Days = days, From = DateTime.SpecifyKind(from, DateTimeKind.Utc), Tags = tags, Rows = rows
             };

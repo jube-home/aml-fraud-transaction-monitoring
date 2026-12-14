@@ -55,7 +55,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("StuckLocks", StuckLocksAsync)
                 .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<System.Collections.Generic.List<CaseStuckLockDto>>()
+                .Produces<System.Collections.Generic.List<CaseSupervisionStuckLockDto>>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
@@ -74,7 +74,7 @@ namespace Jube.App.Endpoints.Query
 
             group.MapGet("LegalHold/{caseId:int}", GetLegalHoldAsync)
                 .RequirePermission(CaseSupervisionService.RequiredPermissions)
-                .Produces<CaseLegalHoldStateDto>()
+                .Produces<CaseSupervisionLegalHoldStateDto>()
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .Produces((int)HttpStatusCode.InternalServerError)
@@ -93,7 +93,7 @@ namespace Jube.App.Endpoints.Query
             group.MapPost("TakeOver", TakeOverAsync)
                 .RequirePermission(CaseSupervisionService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<CaseTakeOverResultDto>()
+                .Produces<CaseSupervisionTakeOverResultDto>()
                 .Produces<ValidationResult>((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.NotFound)
                 .Produces((int)HttpStatusCode.Conflict)
@@ -118,12 +118,13 @@ namespace Jube.App.Endpoints.Query
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
         {
-            return ExecuteAsync("POST", $"{Base}/Workload", httpContext, log, dynamicEnvironment, stringLocalizerFactory,
+            return ExecuteAsync("POST", $"{Base}/Workload", httpContext, log, dynamicEnvironment,
+                stringLocalizerFactory,
                 serviceChangeBus, async service => TypedResults.Ok(await service.WorkloadAsync(request, token)),
                 token);
         }
 
-        private static Task<IResult> StuckLocksAsync([FromBody] CaseStuckLocksRequestDto request,
+        private static Task<IResult> StuckLocksAsync([FromBody] CaseSupervisionStuckLocksRequestDto request,
             HttpContext httpContext, ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -134,7 +135,8 @@ namespace Jube.App.Endpoints.Query
                     request.IdleMinutes ?? CaseSupervisionService.DefaultIdleMinutes, token)), token);
         }
 
-        private static Task<IResult> BreakLockAsync([FromBody] CaseBreakLockDto model, HttpContext httpContext,
+        private static Task<IResult> BreakLockAsync([FromBody] CaseSupervisionBreakLockDto model,
+            HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -158,7 +160,8 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.GetLegalHoldAsync(caseId, token)), token);
         }
 
-        private static Task<IResult> LegalHoldAsync([FromBody] CaseLegalHoldDto model, HttpContext httpContext,
+        private static Task<IResult> LegalHoldAsync([FromBody] CaseSupervisionLegalHoldDto model,
+            HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -172,7 +175,7 @@ namespace Jube.App.Endpoints.Query
                 }, token);
         }
 
-        private static Task<IResult> TakeOverAsync([FromBody] CaseTakeOverDto model, HttpContext httpContext,
+        private static Task<IResult> TakeOverAsync([FromBody] CaseSupervisionTakeOverDto model, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)
@@ -182,7 +185,7 @@ namespace Jube.App.Endpoints.Query
                 async service => TypedResults.Ok(await service.TakeOverAsync(model, token)), token);
         }
 
-        private static Task<IResult> ReassignAsync([FromBody] CaseReassignDto model, HttpContext httpContext,
+        private static Task<IResult> ReassignAsync([FromBody] CaseSupervisionReassignDto model, HttpContext httpContext,
             ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
             IStringLocalizerFactory stringLocalizerFactory, IServiceChangeBus serviceChangeBus,
             CancellationToken token)

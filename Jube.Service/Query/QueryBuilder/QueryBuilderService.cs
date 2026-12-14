@@ -21,18 +21,18 @@ namespace Jube.Service.Query.QueryBuilder
 {
     public sealed class QueryBuilderService
     {
-        private static readonly List<BuilderOperatorDto> catalogue =
+        private static readonly List<QueryBuilderOperatorDto> catalogue =
         [
             .. BuilderOperators.All
                 .Where(builderOperator => builderOperator.Template != null)
-                .Select(builderOperator => new BuilderOperatorDto
+                .Select(builderOperator => new QueryBuilderOperatorDto
                 {
                     Type = builderOperator.Type,
                     Label = builderOperator.Label,
                     Group = builderOperator.Group,
                     Arguments =
                     [
-                        .. builderOperator.Arguments.Select(argument => new BuilderOperatorArgumentDto
+                        .. builderOperator.Arguments.Select(argument => new QueryBuilderOperatorArgumentDto
                         {
                             Name = argument.Name,
                             Kind = argument.Kind.ToString().ToLowerInvariant(),
@@ -46,7 +46,7 @@ namespace Jube.Service.Query.QueryBuilder
 
         private static readonly int[] requiredPermissions = [];
         public static IReadOnlyList<int> RequiredPermissions => requiredPermissions;
-        public static IReadOnlyList<BuilderOperatorDto> All => catalogue;
+        public static IReadOnlyList<QueryBuilderOperatorDto> All => catalogue;
 
         public static Task<QueryBuilderService> CreateAsync()
         {
@@ -58,7 +58,7 @@ namespace Jube.Service.Query.QueryBuilder
                      "build actually has, so an operator absent from this list cannot be used in a rule however " +
                      "it may be described elsewhere. Read it before writing or validating a rule fragment.")]
         [ServiceOperation("QueryBuilderOperatorsList", OperationKind.Read, Idempotent = true)]
-        public Task<List<BuilderOperatorDto>> ListAsync(CancellationToken token = default)
+        public Task<List<QueryBuilderOperatorDto>> ListAsync(CancellationToken token = default)
         {
             token.ThrowIfCancellationRequested();
 

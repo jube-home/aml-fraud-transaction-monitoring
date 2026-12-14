@@ -20,7 +20,7 @@ namespace Jube.CaseRisk.Journal
     {
         public static readonly double[] EdgesMinutes = [1, 5, 15, 60, 360, 1440, 4320, 10080, 43200];
 
-        public static GapReport Compute(IReadOnlyList<JournalEvent> events)
+        public static CaseKeyJournalGapReport Compute(IReadOnlyList<CaseKeyJournalEvent> events)
         {
             var times = events.Select(e => DateTime.SpecifyKind(e.At, DateTimeKind.Utc)).OrderBy(at => at).ToArray();
             var gaps = new List<double>();
@@ -44,22 +44,24 @@ namespace Jube.CaseRisk.Journal
                 counts[slot]++;
             }
 
-            var bins = Enumerable.Range(0, counts.Length).Select(slot => new GapBin(Label(slot),
+            var bins = Enumerable.Range(0, counts.Length).Select(slot => new CaseKeyJournalGapBin(Label(slot),
                 slot == 0 ? 0 : EdgesMinutes[slot - 1], slot == EdgesMinutes.Length ? null : EdgesMinutes[slot],
                 counts[slot])).ToList();
 
             if (gaps.Count == 0)
             {
-                return new GapReport(bins, 0, null);
+                return new CaseKeyJournalGapReport(bins, 0, null);
             }
 
             var longestIndex = gaps.IndexOf(gaps.Max()) + 1;
             var from = times[longestIndex - 1];
             var to = times[longestIndex];
 
-            var longest = new Dormancy(gaps.Max() / 60, from, to, times.Count(at => at >= to && at < to.AddDays(1)));
+            var longest = new CaseKeyJournalDormancy(gaps.Max() / 60, from, to,
+                times.Count(at => at >= to && at < to.AddDays(1)));
 
-            return new GapReport(bins, RobustStatistics.Quantile(RobustStatistics.Sorted(gaps), 0.5) / 60, longest);
+            return new CaseKeyJournalGapReport(bins, RobustStatistics.Quantile(RobustStatistics.Sorted(gaps), 0.5) / 60,
+                longest);
         }
 
         public static string Label(int slot)

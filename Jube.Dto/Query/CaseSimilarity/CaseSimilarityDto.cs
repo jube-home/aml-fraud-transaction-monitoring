@@ -21,11 +21,13 @@ using MessagePack;
 
 namespace Jube.Dto.Query.CaseSimilarity
 {
-    [Description("The cases of the same workflow that resemble a case, and how the closed ones were decided. Informational only: similarity never changes a case's ranking.")]
+    [Description(
+        "The cases of the same workflow that resemble a case, and how the closed ones were decided. Informational only: similarity never changes a case's ranking.")]
     [MessagePackObject]
     public class CaseSimilarityDto
     {
-        [Description("False while the case has not yet been compared, because the similarity sweep has not reached it.")]
+        [Description(
+            "False while the case has not yet been compared, because the similarity sweep has not reached it.")]
         [Key(0)]
         public bool Built { get; set; }
 
@@ -55,9 +57,10 @@ namespace Jube.Dto.Query.CaseSimilarity
 
         [Description("The most similar cases, most alike first.")]
         [Key(7)]
-        public List<CaseSimilarNeighbourDto> Neighbours { get; set; } = [];
+        public List<CaseSimilarityNeighbourDto> Neighbours { get; set; } = [];
 
-        [Description("False when the installation has no CaseSimilarityHashingKey, in which case no case is ever compared.")]
+        [Description(
+            "False when the installation has no CaseSimilarityHashingKey, in which case no case is ever compared.")]
         [Key(8)]
         public bool Enabled { get; set; } = true;
     }

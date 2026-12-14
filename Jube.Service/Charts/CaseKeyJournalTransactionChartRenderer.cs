@@ -27,7 +27,8 @@ namespace Jube.Service.Charts
     {
         public const int MaximumItems = 15;
 
-        public static string Render(CaseKeyJournalTransactionChart kind, JournalAdaptationDto adaptation, bool dark,
+        public static string Render(CaseKeyJournalTransactionChart kind, CaseKeyJournalAdaptationDto adaptation,
+            bool dark,
             IStringLocalizer? strings = null)
         {
             ArgumentNullException.ThrowIfNull(adaptation);
@@ -44,7 +45,8 @@ namespace Jube.Service.Charts
             };
         }
 
-        public static string Label(JournalContributionItemDto item) => item.HumanLabel ?? item.Name ?? string.Empty;
+        public static string Label(CaseKeyJournalContributionItemDto item) =>
+            item.HumanLabel ?? item.Name ?? string.Empty;
 
         private static string T(IStringLocalizer? strings, string key, string english, params object[] arguments) =>
             ChartText.Of(strings, key, english, arguments);
@@ -55,7 +57,8 @@ namespace Jube.Service.Charts
             T(strings, CaseKeyJournalChartResources.BaseSubtitle, "From the base value of {0}", Number(baseValue)) +
             (space is not null ? T(strings, CaseKeyJournalChartResources.InSpace, " in {0}", space) : string.Empty);
 
-        private static string Contribution(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
+        private static string Contribution(CaseKeyJournalAdaptationDto adaptation, ThemeMode theme,
+            IStringLocalizer? strings)
         {
             var contribution = adaptation.Contribution;
             var items = (contribution?.Items ?? [])
@@ -107,7 +110,7 @@ namespace Jube.Service.Charts
                     : T(strings, CaseKeyJournalChartResources.Score, "Score")).Render();
         }
 
-        private static string Gauge(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
+        private static string Gauge(CaseKeyJournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
         {
             if (adaptation.Value is not { } value)
             {
@@ -137,7 +140,8 @@ namespace Jube.Service.Charts
                 .Render();
         }
 
-        private static string Drivers(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
+        private static string Drivers(CaseKeyJournalAdaptationDto adaptation, ThemeMode theme,
+            IStringLocalizer? strings)
         {
             var contribution = adaptation.Contribution;
             var (drivers, other) = JournalActivationCards.DriversOf(adaptation);
@@ -201,7 +205,8 @@ namespace Jube.Service.Charts
             }
         }
 
-        private static string Calibration(JournalAdaptationDto adaptation, ThemeMode theme, IStringLocalizer? strings)
+        private static string Calibration(CaseKeyJournalAdaptationDto adaptation, ThemeMode theme,
+            IStringLocalizer? strings)
         {
             var bands = (adaptation.Calibration?.Bands ?? [])
                 .Where(band => band is { Expected: not null, Observed: not null }).ToList();

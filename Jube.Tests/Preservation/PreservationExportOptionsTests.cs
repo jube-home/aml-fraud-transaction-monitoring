@@ -82,7 +82,10 @@ namespace Jube.Test.Preservation
         public void EveryOptionIsOnInEveryDefault()
         {
             foreach (var options in new object[]
-                         { new ImportExportOptionsDto(), new ExportOptions(), new PreservationSnapshotRequestDto() })
+                     {
+                         new PreservationImportExportOptionsDto(), new ExportOptions(),
+                         new PreservationSnapshotRequestDto()
+                     })
             {
                 options.GetType().GetProperties().Where(w => w.PropertyType == typeof(bool))
                     .Should().OnlyContain(o => (bool)o.GetValue(options)!);
@@ -590,7 +593,7 @@ namespace Jube.Test.Preservation
             var page = OptionFlagPattern().Matches(body)
                 .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value == "true");
 
-            var dto = new ImportExportOptionsDto();
+            var dto = new PreservationImportExportOptionsDto();
             var snapshot = new PreservationSnapshotRequestDto();
             var library = new ExportOptions();
 
@@ -598,7 +601,8 @@ namespace Jube.Test.Preservation
             {
                 var property = char.ToUpperInvariant(name[0]) + name[1..];
 
-                typeof(ImportExportOptionsDto).GetProperty(property)!.GetValue(dto).Should().Be(value, property);
+                typeof(PreservationImportExportOptionsDto).GetProperty(property)!.GetValue(dto).Should()
+                    .Be(value, property);
                 typeof(ExportOptions).GetProperty(property)!.GetValue(library).Should().Be(value, property);
 
                 if (typeof(PreservationSnapshotRequestDto).GetProperty(property) is { } onSnapshot)

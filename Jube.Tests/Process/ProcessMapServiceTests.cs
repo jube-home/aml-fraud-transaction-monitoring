@@ -47,6 +47,31 @@ namespace Jube.Test.Process
                 .FirstAsync();
         }
 
+        private async Task InsertRunningInstanceAsync(GovernedDecisionWorld world)
+        {
+            await using var dbContext = Fixture.GetDbContext();
+
+            var version = await dbContext.ProcessDefinitionVersion
+                // ReSharper disable once AccessToDisposedClosure
+                .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
+                                                                 && d.TenantRegistryId == world.Tenant))
+                .Select(s => s.Id).FirstAsync();
+
+            await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
+            {
+                Guid = Guid.NewGuid(),
+                TenantRegistryId = world.Tenant,
+                DefinitionKey = ProcessKey,
+                DefinitionVersionId = version,
+                BusinessKey = world.CaseId.ToString(),
+                DedupKey = $"map:{Guid.NewGuid():N}",
+                EngineInstanceId = $"map-{Guid.NewGuid():N}",
+                StartedUser = world.Requester,
+                CreatedDate = DateTime.UtcNow,
+                StateId = 1
+            });
+        }
+
         [Fact]
         public async Task TheMapShowsTheModelItsWorkflowTheBoundProcessAndWhoStartsOrDecidesAsync()
         {
@@ -78,37 +103,37 @@ namespace Jube.Test.Process
         {
             var world = await SeedAsync();
 
-            await using (var dbContext = Fixture.GetDbContext())
-            {
-                var version = await dbContext.ProcessDefinitionVersion
-                    // ReSharper disable once AccessToDisposedClosure
-                    .Where(w => dbContext.ProcessDefinition.Any(d => d.Id == w.ProcessDefinitionId
-                                                                     && d.TenantRegistryId == world.Tenant))
-                    .Select(s => s.Id).FirstAsync();
-
-                await dbContext.InsertWithInt64IdentityAsync(new ProcessInstance
-                {
-                    Guid = Guid.NewGuid(),
-                    TenantRegistryId = world.Tenant,
-                    DefinitionKey = ProcessKey,
-                    DefinitionVersionId = version,
-                    BusinessKey = world.CaseId.ToString(),
-                    DedupKey = $"map:{Guid.NewGuid():N}",
-                    EngineInstanceId = $"map-{Guid.NewGuid():N}",
-                    StartedUser = world.Requester,
-                    CreatedDate = DateTime.UtcNow,
-                    StateId = 1
-                });
-            }
+            await InsertRunningInstanceAsync(world);
 
             var service = await ServiceAsync(world.Administrator);
             var states = await service.CaseStatesAsync([world.CaseId, world.CaseId + 1000],
                 new HashSet<int> { world.CaseId + 1000 });
 
             states.Single(s => s.CaseId == world.CaseId).Should()
-                .Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(s => s.Running == 1 && !s.WaitingOnMe);
+                .Match<Jube.Dto.Repository.ProcessMap.ProcessMapCaseStateDto>(s => s.Running == 1 && !s.WaitingOnMe);
             states.Single(s => s.CaseId == world.CaseId + 1000).Should()
-                .Match<Jube.Dto.Repository.ProcessMap.ProcessCaseStateDto>(s => s.Running == 0 && s.WaitingOnMe);
+                .Match<Jube.Dto.Repository.ProcessMap.ProcessMapCaseStateDto>(s => s.Running == 0 && s.WaitingOnMe);
+        }
+
+        [Fact]
+        public async Task
+            TheAgentReadOfTheCaseStatesCountsRunningInstancesAndNeverMarksATaskWaitingWithoutAnEngineAsync()
+        {
+            var world = await SeedAsync();
+
+            await InsertRunningInstanceAsync(world);
+
+            var states = await (await ServiceAsync(world.Administrator)).ListCaseStatesAsync(
+                [world.CaseId, world.CaseId, world.CaseId + 1000]);
+
+            states.Should().HaveCount(2);
+            states.Single(s => s.CaseId == world.CaseId).Should()
+                .Match<Jube.Dto.Repository.ProcessMap.ProcessMapCaseStateDto>(s => s.Running == 1 && !s.WaitingOnMe);
+            states.Single(s => s.CaseId == world.CaseId + 1000).Running.Should().Be(0);
+
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester))
+                    .ListCaseStatesAsync([world.CaseId])))
+                .Should().BeOfType<ForbiddenException>();
         }
 
         [Fact]
@@ -119,7 +144,7 @@ namespace Jube.Test.Process
             (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Administrator)).CaseStatesAsync(
                 [.. Enumerable.Range(1, 201)], new HashSet<int>()))).Should().BeOfType<DtoValidationException>();
 
-            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).GetAsync(null)))
+            (await Record.ExceptionAsync(async () => await (await ServiceAsync(world.Requester)).GetAsync()))
                 .Should().BeOfType<ForbiddenException>();
         }
     }

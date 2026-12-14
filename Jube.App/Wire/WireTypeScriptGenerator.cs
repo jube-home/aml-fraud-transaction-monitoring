@@ -39,7 +39,7 @@ namespace Jube.App.Wire
         public static IReadOnlyDictionary<string, string> Files(WireSchemaDto schema,
             IReadOnlySet<string> include = null)
         {
-            var types = new SortedDictionary<string, WireTypeDto>(
+            var types = new SortedDictionary<string, WireSchemaTypeDto>(
                 schema.Types.Where(type => include?.Contains(type.Key) ?? WireTypeRegistry.IsDtoType(type.Key))
                     .ToDictionary(type => type.Key, type => type.Value), StringComparer.Ordinal);
 
@@ -82,13 +82,13 @@ namespace Jube.App.Wire
             return stale;
         }
 
-        private static string TypesJson(string typesHash, SortedDictionary<string, WireTypeDto> types)
+        private static string TypesJson(string typesHash, SortedDictionary<string, WireSchemaTypeDto> types)
         {
             return JsonSerializer.Serialize(new { typesHash, types },
                 typesJsonOptions) + "\n";
         }
 
-        private static string Decoders(string typesHash, SortedDictionary<string, WireTypeDto> types)
+        private static string Decoders(string typesHash, SortedDictionary<string, WireSchemaTypeDto> types)
         {
             var names = Names(types.Keys);
             var text = new StringBuilder();
@@ -134,7 +134,7 @@ namespace Jube.App.Wire
             return text.ToString();
         }
 
-        private static string Read(WireFieldDto field, Dictionary<string, string> names)
+        private static string Read(WireSchemaFieldDto field, Dictionary<string, string> names)
         {
             var cell = $"a[{field.Index}] ?? null";
             var convert = ConvertFor(field.Type, names);

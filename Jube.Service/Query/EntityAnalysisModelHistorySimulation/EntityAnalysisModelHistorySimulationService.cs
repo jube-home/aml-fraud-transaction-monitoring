@@ -127,11 +127,11 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
                      "key it returns the value the engine would read from the cache. Nothing is stored.")]
         [ServiceOperation("EntityAnalysisModelHistorySimulationAbstractionAggregation", OperationKind.Read,
             Idempotent = true)]
-        public async Task<AbstractionSimulationResultDto> AbstractionAggregationAsync(
+        public async Task<EntityAnalysisModelHistorySimulationAbstractionResultDto> AbstractionAggregationAsync(
             [Description("The abstraction rule to simulate; it need not be saved.")]
             EntityAnalysisModelAbstractionRuleDto? rule,
             [Description("The invocation context of the transaction, built for the rule's model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelHistorySimulation", "AbstractionAggregation",
@@ -180,11 +180,11 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
                      "Nothing is stored or incremented.")]
         [ServiceOperation("EntityAnalysisModelHistorySimulationTtlCounterValue", OperationKind.Read,
             Idempotent = true)]
-        public async Task<TtlCounterValueResultDto> TtlCounterValueAsync(
+        public async Task<EntityAnalysisModelHistorySimulationTtlCounterValueResultDto> TtlCounterValueAsync(
             [Description("Id of the TTL counter.")]
             int entityAnalysisModelTtlCounterId,
             [Description("The invocation context of the transaction, built for the counter's model.")]
-            InvocationContextDto? context,
+            EntityAnalysisModelInvocationContextDto? context,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("EntityAnalysisModelHistorySimulation", "TtlCounterValue",
@@ -228,10 +228,12 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
             }
         }
 
-        private async Task<AbstractionSimulationResultDto> SimulateAbstractionAsync(
-            EntityAnalysisModelAbstractionRuleDto rule, InvocationContextDto context, CancellationToken token)
+        private async Task<EntityAnalysisModelHistorySimulationAbstractionResultDto> SimulateAbstractionAsync(
+            EntityAnalysisModelAbstractionRuleDto rule, EntityAnalysisModelInvocationContextDto context,
+            CancellationToken token)
         {
-            var result = new AbstractionSimulationResultDto { SearchKey = rule.SearchKey ?? string.Empty };
+            var result = new EntityAnalysisModelHistorySimulationAbstractionResultDto
+                { SearchKey = rule.SearchKey ?? string.Empty };
             var model = await RequireModelAsync(rule.EntityAnalysisModelId, token).ConfigureAwait(false);
 
             if (context.EntityAnalysisModelId != model.Id)
@@ -386,8 +388,9 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
             return result;
         }
 
-        private async Task<TtlCounterValueResultDto> ReadTtlCounterAsync(int entityAnalysisModelTtlCounterId,
-            InvocationContextDto context, CancellationToken token)
+        private async Task<EntityAnalysisModelHistorySimulationTtlCounterValueResultDto> ReadTtlCounterAsync(
+            int entityAnalysisModelTtlCounterId,
+            EntityAnalysisModelInvocationContextDto context, CancellationToken token)
         {
             var counter = await new EntityAnalysisModelTtlCounterRepository(dbContext, tenantRegistryId)
                 .GetByIdAsync(entityAnalysisModelTtlCounterId, token).ConfigureAwait(false);
@@ -399,7 +402,7 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
 
             var model = await RequireModelAsync(counter.EntityAnalysisModelId.Value, token).ConfigureAwait(false);
 
-            var result = new TtlCounterValueResultDto
+            var result = new EntityAnalysisModelHistorySimulationTtlCounterValueResultDto
             {
                 Name = counter.Name ?? string.Empty,
                 DataName = counter.TtlCounterDataName ?? string.Empty,
@@ -480,7 +483,7 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
             return result;
         }
 
-        private static string? ContextValue(InvocationContextDto context, string name)
+        private static string? ContextValue(EntityAnalysisModelInvocationContextDto context, string name)
         {
             return context.Values.FirstOrDefault(v => v.Name == name)?.Value;
         }
@@ -499,7 +502,8 @@ namespace Jube.Service.Query.EntityAnalysisModelHistorySimulation
             return model;
         }
 
-        private static AbstractionSimulationResultDto Refused(AbstractionSimulationResultDto result,
+        private static EntityAnalysisModelHistorySimulationAbstractionResultDto Refused(
+            EntityAnalysisModelHistorySimulationAbstractionResultDto result,
             string propertyName, string errorCode, string message)
         {
             result.Errors = [Error(propertyName, errorCode, message)];

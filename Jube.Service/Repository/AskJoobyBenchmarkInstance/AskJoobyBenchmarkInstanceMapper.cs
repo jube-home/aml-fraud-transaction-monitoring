@@ -79,10 +79,10 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkProbeResultDto ToDto(AskJoobyBenchmarkProbeResult model,
+        internal static AskJoobyBenchmarkInstanceProbeResultDto ToDto(AskJoobyBenchmarkProbeResult model,
             IStringLocalizer probes)
         {
-            return new AskJoobyBenchmarkProbeResultDto
+            return new AskJoobyBenchmarkInstanceProbeResultDto
             {
                 ProbeId = model.ProbeId,
                 Title = AskJoobyBenchmarkText.ProbeTitle(probes, model.ProbeId),
@@ -101,11 +101,12 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkAskResultDto ToDto(AskJoobyBenchmarkAskResult model, IStringLocalizer strings)
+        internal static AskJoobyBenchmarkInstanceAskResultDto ToDto(AskJoobyBenchmarkAskResult model,
+            IStringLocalizer strings)
         {
             corpus.Value.TryGetValue(model.AskId, out var ask);
 
-            return new AskJoobyBenchmarkAskResultDto
+            return new AskJoobyBenchmarkInstanceAskResultDto
             {
                 AskId = model.AskId,
                 Ask = ask?.Ask,
@@ -144,9 +145,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkSummaryRowDto ToDto(GetAskJoobyBenchmarkSummaryRowDto row)
+        internal static AskJoobyBenchmarkInstanceSummaryRowDto ToDto(GetAskJoobyBenchmarkSummaryRowDto row)
         {
-            return new AskJoobyBenchmarkSummaryRowDto
+            return new AskJoobyBenchmarkInstanceSummaryRowDto
             {
                 AreaId = row.AreaId,
                 Asks = row.Asks,
@@ -164,10 +165,10 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkErrorCountDto ToDto(GetAskJoobyBenchmarkSummaryErrorDto row,
+        internal static AskJoobyBenchmarkInstanceErrorCountDto ToDto(GetAskJoobyBenchmarkSummaryErrorDto row,
             IStringLocalizer strings)
         {
-            return new AskJoobyBenchmarkErrorCountDto
+            return new AskJoobyBenchmarkInstanceErrorCountDto
             {
                 ErrorKindId = row.ErrorKindId,
                 ErrorKind = AskJoobyBenchmarkText.AskError(strings, row.ErrorKindId),
@@ -175,9 +176,9 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkViabilityDto ToDto(BenchmarkViabilityResult result)
+        internal static AskJoobyBenchmarkInstanceViabilityDto ToDto(BenchmarkViabilityResult result)
         {
-            return new AskJoobyBenchmarkViabilityDto
+            return new AskJoobyBenchmarkInstanceViabilityDto
             {
                 Score = result.Score,
                 Low = result.Low,
@@ -187,7 +188,7 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
                 GateFailures = [.. result.GateFailures],
                 Components =
                 [
-                    .. result.Components.Select(s => new AskJoobyBenchmarkViabilityComponentDto
+                    .. result.Components.Select(s => new AskJoobyBenchmarkInstanceViabilityComponentDto
                         { Name = s.Name, Weight = s.Weight, Value = s.Value })
                 ],
                 Version = result.Version,
@@ -196,18 +197,18 @@ namespace Jube.Service.Repository.AskJoobyBenchmarkInstance
             };
         }
 
-        internal static AskJoobyBenchmarkRoleVerdictDto ToDto(RoleVerdict verdict)
+        internal static AskJoobyBenchmarkInstanceRoleVerdictDto ToDto(RoleVerdict verdict)
         {
-            return new AskJoobyBenchmarkRoleVerdictDto
+            return new AskJoobyBenchmarkInstanceRoleVerdictDto
             {
                 MainChat = verdict.MainChat, Validator = verdict.Validator, Utility = verdict.Utility,
                 JsonSteps = verdict.JsonSteps
             };
         }
 
-        internal static AskJoobyBenchmarkRecommendationCellDto ToDto(RecommendationCell cell)
+        internal static AskJoobyBenchmarkInstanceRecommendationCellDto ToDto(RecommendationCell cell)
         {
-            return new AskJoobyBenchmarkRecommendationCellDto
+            return new AskJoobyBenchmarkInstanceRecommendationCellDto
             {
                 RoleId = (int)cell.Role,
                 MemoryTierId = cell.MemoryTierId,

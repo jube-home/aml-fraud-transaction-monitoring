@@ -48,6 +48,6 @@ namespace Jube.Dto.Query.CaseSupervision
         [Description("Every analyst who can work the workflow, busiest first, plus anyone else with activity or a " +
                      "hold in it.")]
         [Key(5)]
-        public List<CaseAnalystWorkloadDto> Analysts { get; set; } = [];
+        public List<CaseSupervisionAnalystWorkloadDto> Analysts { get; set; } = [];
     }
 }

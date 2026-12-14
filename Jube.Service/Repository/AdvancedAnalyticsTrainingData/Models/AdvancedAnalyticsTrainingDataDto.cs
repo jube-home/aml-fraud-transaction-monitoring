@@ -11,6 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
+using System.ComponentModel;
+
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable NotAccessedPositionalProperty.Global
@@ -20,15 +22,35 @@ namespace Jube.Service.Repository.AdvancedAnalyticsTrainingData.Models
 {
     public sealed class AdvancedAnalyticsTrainingDataDto
     {
+        [Description("Guid that identifies the prepared training data in the cache; pass it to the training " +
+                     "tools.")]
         public Guid CachePointer { get; init; }
+
+        [Description("Number of rows in the prepared training data.")]
         public int Rows { get; init; }
+
+        [Description("Number of columns in the prepared training data, the label column included as the last.")]
         public int Columns { get; init; }
+
+        [Description("Zero-based index of the label column, which is always the last column.")]
         public int LabelColumn { get; init; }
+
+        [Description("Names of the predictor columns, in the order the model receives them.")]
         public IReadOnlyList<string> VariableNames { get; init; } = [];
+
+        [Description("Name of the column that held the outcome, 0 or 1 in every row.")]
         public string LabelColumnName { get; init; } = string.Empty;
+
+        [Description("Size of the prepared training data in the cache, in bytes.")]
         public long SizeBytes { get; init; }
+
+        [Description("UTC time after which the cached training data is dropped and must be prepared again.")]
         public DateTime ExpiryDate { get; init; }
+
+        [Description("Number of blank cells in the source table, which the missing value policy handled.")]
         public int MissingValues { get; init; }
+
+        [Description("Number of rows whose label is 1.")]
         public int PositiveLabels { get; init; }
     }
 }

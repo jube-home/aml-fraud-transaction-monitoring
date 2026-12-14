@@ -34,6 +34,6 @@ namespace Jube.Dto.Repository.ProcessDefinition
 
         [Description("What the guard found wrong, empty when the document was accepted.")]
         [Key(2)]
-        public List<ProcessGuardFindingDto> Findings { get; set; } = [];
+        public List<ProcessDefinitionGuardFindingDto> Findings { get; set; } = [];
     }
 }

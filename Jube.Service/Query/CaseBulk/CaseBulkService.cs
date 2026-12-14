@@ -219,7 +219,8 @@ namespace Jube.Service.Query.CaseBulk
 
                 try
                 {
-                    await supervisionService.ReassignAsync(new CaseReassignDto { CaseId = id, ToUser = model.ToUser },
+                    await supervisionService.ReassignAsync(
+                        new CaseSupervisionReassignDto { CaseId = id, ToUser = model.ToUser },
                         token).ConfigureAwait(false);
                     items.Add(Done(id));
                 }

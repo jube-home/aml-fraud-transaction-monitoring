@@ -259,7 +259,7 @@ namespace Jube.Service.Query.CaseSearch
                      "assessed under band zero. It shows where the load sits: many Possible and Low cases suggest a " +
                      "noisy rule, and any Very likely and Severe case not yet in progress is a problem.")]
         [ServiceOperation("CaseSearchRiskMatrix", OperationKind.Read, Idempotent = true)]
-        public async Task<CaseRiskMatrixDto> RiskMatrixAsync(CaseSearchRequestDto? request,
+        public async Task<CaseSearchRiskMatrixDto> RiskMatrixAsync(CaseSearchRequestDto? request,
             CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSearch", "RiskMatrix", userName, tenantRegistryId, auditLog,
@@ -277,12 +277,12 @@ namespace Jube.Service.Query.CaseSearch
 
                 op.Rows(matrix.Cells.Count);
 
-                return new CaseRiskMatrixDto
+                return new CaseSearchRiskMatrixDto
                 {
                     Total = matrix.Cells.Sum(c => c.Cases),
                     Cells =
                     [
-                        .. matrix.Cells.Select(c => new CaseRiskMatrixCellDto
+                        .. matrix.Cells.Select(c => new CaseSearchRiskMatrixCellDto
                         {
                             LikelihoodBand = c.LikelihoodBandId,
                             Impact = c.ImpactId,
@@ -303,7 +303,7 @@ namespace Jube.Service.Query.CaseSearch
                      "Returns the case taken, the identifiers of the next cases to prefetch and how many remain. " +
                      "Returned cases come first.")]
         [ServiceOperation("CaseSearchSkim", OperationKind.Write, Idempotent = false)]
-        public async Task<CaseSkimDto> SkimAsync(CaseSearchRequestDto? request, CancellationToken token = default)
+        public async Task<CaseSearchSkimDto> SkimAsync(CaseSearchRequestDto? request, CancellationToken token = default)
         {
             using var op = OperationScope.Start("CaseSearch", "Skim", userName, tenantRegistryId, auditLog, log,
                 serviceChangeBus);
@@ -355,7 +355,7 @@ namespace Jube.Service.Query.CaseSearch
                     op.Entity(candidate.CaseId);
                     op.Rows(1);
 
-                    return new CaseSkimDto
+                    return new CaseSearchSkimDto
                     {
                         Case = CaseSearchMapper.ToDto(candidate, enrichment.GetValueOrDefault(candidate.CaseId),
                             DateTime.UtcNow),
@@ -370,7 +370,7 @@ namespace Jube.Service.Query.CaseSearch
 
                 op.Rows(0);
 
-                return new CaseSkimDto { Case = null, Remaining = 0 };
+                return new CaseSearchSkimDto { Case = null, Remaining = 0 };
             }
             catch (Exception ex) when (Classify(op, ex))
             {
@@ -382,7 +382,7 @@ namespace Jube.Service.Query.CaseSearch
                      "Returns an empty list when the caller has access to none. Use it to find the workflow " +
                      "guid that CaseSearchRun and the case counts ask for.")]
         [ServiceOperation("CaseSearchWorkflows", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseWorkflowChoiceDto>> WorkflowsAsync(CancellationToken token = default)
+        public async Task<List<CaseSearchWorkflowChoiceDto>> WorkflowsAsync(CancellationToken token = default)
         {
             EnsurePermitted();
 
@@ -391,7 +391,7 @@ namespace Jube.Service.Query.CaseSearch
 
             return
             [
-                .. rows.Select(r => new CaseWorkflowChoiceDto
+                .. rows.Select(r => new CaseSearchWorkflowChoiceDto
                     { Guid = r.Guid, Name = r.Name, ModelName = r.ModelName, ModelGuid = r.ModelGuid })
             ];
         }

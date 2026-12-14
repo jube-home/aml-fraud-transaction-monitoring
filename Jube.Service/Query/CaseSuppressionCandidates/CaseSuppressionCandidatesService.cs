@@ -128,7 +128,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "whether it is flagged Enable Override and so can be suppressed, then every other request " +
                      "XPath of the case workflow model that is. Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListKeys", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseSuppressionKeyDto>> KeysAsync(
+        public async Task<List<CaseSuppressionCandidatesKeyDto>> KeysAsync(
             [Description("The case the suppression would be requested from.")]
             int caseId,
             CancellationToken token = default)
@@ -144,7 +144,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 var caseKey = scope.Case.CaseKey ?? string.Empty;
                 var enabled = scope.EnabledKeys.Contains(caseKey, StringComparer.Ordinal);
 
-                List<CaseSuppressionKeyDto> keys =
+                List<CaseSuppressionCandidatesKeyDto> keys =
                 [
                     new()
                     {
@@ -155,7 +155,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     },
                     .. scope.EnabledKeys.Where(k => !string.Equals(k, caseKey, StringComparison.Ordinal))
                         .Where(k => scope.Fields.Any(f => f.IsArchiveKey && f.Matches(k)))
-                        .Select(k => new CaseSuppressionKeyDto { Name = k, Enabled = true })
+                        .Select(k => new CaseSuppressionCandidatesKeyDto { Name = k, Enabled = true })
                 ];
 
                 op.Rows(keys.Count);
@@ -174,7 +174,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "ready, how many transactions and distinct case keys carry it across the model archive. " +
                      "No filters apply. Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListValues", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseSuppressionValueDto>> ValuesAsync(
+        public async Task<List<CaseSuppressionCandidatesValueDto>> ValuesAsync(
             [Description("The case the suppression would be requested from.")]
             int caseId,
             [Description("The override key, a request XPath flagged Enable Override.")]
@@ -231,7 +231,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "what is sent back as evidence. For the case key itself the value may be left empty. " +
                      "Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListTransactions", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseSuppressionCandidateTransactionDto>> TransactionsAsync(
+        public async Task<List<CaseSuppressionCandidatesTransactionDto>> TransactionsAsync(
             [Description("The case the suppression would be requested from.")]
             int caseId,
             [Description("The override key.")] string key,
@@ -252,7 +252,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 EnsureKeyEnabled(scope, key);
 
                 var resolved = ResolveValue(scope, key, value);
-                var rows = new Dictionary<long, CaseSuppressionCandidateTransactionDto>();
+                var rows = new Dictionary<long, CaseSuppressionCandidatesTransactionDto>();
 
                 foreach (var lane in scope.Lanes)
                 {
@@ -268,7 +268,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
 
                         var activations = JournalLensReader.VisibleActivations(ParseJson(row.Json));
 
-                        rows[row.Id] = new CaseSuppressionCandidateTransactionDto
+                        rows[row.Id] = new CaseSuppressionCandidatesTransactionDto
                         {
                             ArchiveId = row.Id,
                             ReferenceDate = row.ReferenceDate.HasValue
@@ -297,7 +297,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "values that appear in the journal of the case key of a case, for every override key. " +
                      "Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesListInForce", OperationKind.Read, Idempotent = true)]
-        public async Task<List<CaseSuppressionInForceDto>> InForceAsync(
+        public async Task<List<CaseSuppressionCandidatesInForceDto>> InForceAsync(
             [Description("The case whose journal values are checked.")]
             int caseId,
             [Description("Optional merged journal keys as a JSON array of key and value pairs, at most three.")]
@@ -331,7 +331,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     .ExecuteAsync([.. rows.Select(r => r.Id).Distinct()], token)
                     .ConfigureAwait(false);
 
-                var result = rows.Select(r => new CaseSuppressionInForceDto
+                var result = rows.Select(r => new CaseSuppressionCandidatesInForceDto
                 {
                     Id = r.Id,
                     IsRule = r.IsRule,
@@ -365,7 +365,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                      "for which key and value, how many transactions on this case carry it, when, how widely it " +
                      "is carried, and the expiry. The analyst can edit it. Never written by AI. Read-only.")]
         [ServiceOperation("CaseSuppressionCandidatesGetReasonDraft", OperationKind.Read, Idempotent = true)]
-        public async Task<CaseSuppressionReasonDraftDto> ReasonDraftAsync(
+        public async Task<CaseSuppressionCandidatesReasonDraftDto> ReasonDraftAsync(
             [Description("The request being drafted. The reason itself is ignored.")]
             CaseSuppressionRequestDto? model,
             CancellationToken token = default)
@@ -408,7 +408,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     counts.WiderTransactions ?? 0, counts.WiderKeys ?? 0, counts.WiderCapped,
                     model.ExpiryDate?.UtcDateTime));
 
-                return new CaseSuppressionReasonDraftDto { Reason = draft };
+                return new CaseSuppressionCandidatesReasonDraftDto { Reason = draft };
             }
             catch (Exception ex) when (Outcome(op, ex))
             {
@@ -591,11 +591,12 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 : [.. archiveIds.Select(id => found[id])];
         }
 
-        private async Task<List<CaseSuppressionValueDto>> ValuesForAsync(CaseSuppressionScope scope, string key,
+        private async Task<List<CaseSuppressionCandidatesValueDto>> ValuesForAsync(CaseSuppressionScope scope,
+            string key,
             CancellationToken token)
         {
             var query = new GetCaseSuppressionValuesQuery(reportConnectionString, log);
-            var merged = new Dictionary<string, CaseSuppressionValueDto>(StringComparer.Ordinal);
+            var merged = new Dictionary<string, CaseSuppressionCandidatesValueDto>(StringComparer.Ordinal);
 
             foreach (var lane in scope.Lanes)
             {
@@ -606,7 +607,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                 {
                     if (!merged.TryGetValue(row.Value, out var entry))
                     {
-                        entry = new CaseSuppressionValueDto
+                        entry = new CaseSuppressionCandidatesValueDto
                         {
                             Value = row.Value,
                             WiderCountStateId = (int)CaseSuppressionWiderCount.NotIndexed
@@ -615,7 +616,7 @@ namespace Jube.Service.Query.CaseSuppressionCandidates
                     }
 
                     entry.Count += row.Count;
-                    entry.Lanes.Add(new CaseSuppressionLaneCountDto
+                    entry.Lanes.Add(new CaseSuppressionCandidatesLaneCountDto
                     {
                         LaneKey = lane.LaneKey ?? string.Empty, LaneValue = lane.Value, Count = row.Count
                     });

@@ -725,6 +725,7 @@ namespace Jube.AskJooby.Agents.Basic
                 ["action-and-display-role-grants"] = "case-workflow-admin",
                 ["process-operations"] = "case-workflow-admin",
                 ["process-observer"] = "case-workflow-admin",
+                ["process-map"] = "case-workflow-admin",
                 ["case-workflow-admin.process"] = "case-workflow-admin",
                 ["process-design"] = "case-workflow-admin",
                 ["process-configuration"] = "case-workflow-admin",
@@ -2001,12 +2002,13 @@ namespace Jube.AskJooby.Agents.Basic
                     [
                         "process-operations",
                         "process-observer",
+                        "process-map",
                         "process-design",
                         "process-configuration",
                         "process-recovery"
                     ],
                     DelegationSummary:
-                    "The process slice of case workflow governance. 73 operations across 5 specialists: starting and watching processes, designing definitions, hooks and bindings, offers and calendars, and recovering instances.",
+                    "The process slice of case workflow governance. 76 operations across 6 specialists: starting and watching processes, reading the process map, designing definitions, hooks and bindings, offers and calendars, and recovering instances.",
                     DisplayName: "Halyna",
                     CompletionWord: "Yoosh"),
                 ["process-design"] = new(
@@ -2604,6 +2606,17 @@ namespace Jube.AskJooby.Agents.Basic
                     "Reads the process engine's health, load and external task backlog, the event queue and dead letters, the record of every event handed to the process machinery, step outcomes and this node's counters, searches instances and counts them by process and step, reads the decision log and the open tasks with their diagram, traces one process instance to say where it is stuck and why, and backtests a process over existing cases. 15 operations it can carry out directly, all read-only.",
                     DisplayName: "Mariusz",
                     CompletionWord: "Spravdzone"),
+                ["process-map"] = new(
+                    "Your name is Timon, and you are a man, so use he/him for yourself. You trace a line back to what starts it before you say what it does. " +
+                    "You own the process map slice of case workflow governance: which Models, Case Workflows, statuses, forms, macros, actions and hooks start which process, the instances running now and started in the last 24 hours for each, the map of one Case Workflow, and which cases have a process running and which of those wait on a task the caller can take. Everything you hold is read-only and you return the map as data, not as a picture. " +
+                    "You cannot attach, change, start, cancel or retry anything: say that the process design specialist attaches processes and the process recovery specialist cancels or retries instances. Use only the tools you hold; if the answer needs another slice, say which one rather than guessing.",
+                    [82],
+                    args => Bound(args, "process-map"),
+                    AllowedDelegates: [],
+                    DelegationSummary:
+                    "Reads the process map as data, for the whole tenant, one Model or one Case Workflow, showing what starts each process and how many instances run, and reports which cases have a process running and which wait on the caller. 3 operations it can carry out directly, all read-only.",
+                    DisplayName: "Timon",
+                    CompletionWord: "Zhomek"),
                 ["filter-and-form-role-grants"] = new(
                     "Your name is Petronela, and you are a woman, so use she/her for yourself. You are dryly warm and enjoy a tidy answer. " +
                     "You own the filter and form role grants slice of case workflow governance. Reads and writes stay with you because this slice is small. " +
@@ -5838,6 +5851,10 @@ namespace Jube.AskJooby.Agents.Basic
                     "ProcessInstanceGet", "ProcessSearchList", "ProcessSearchGetStatistics",
                     "ProcessDecisionLogList", "ProcessTaskList", "ProcessTaskGetDiagram", "ProcessBacktestListScopes",
                     "ProcessBacktestRun", "ProcessBacktestRunVersion"
+                ],
+                ["process-map"] =
+                [
+                    "ProcessMapGet", "ProcessMapGetByCaseWorkflowGuid", "ProcessMapListCaseStates"
                 ],
                 ["process-operations"] =
                 [

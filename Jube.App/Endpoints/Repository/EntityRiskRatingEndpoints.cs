@@ -51,7 +51,7 @@ namespace Jube.App.Endpoints.Repository
             group.MapPost("Evidence", EvidenceAsync)
                 .RequirePermission(EntityRiskRatingService.RequiredPermissions)
                 .ValidateAntiforgeryForCookieSessions()
-                .Produces<EntityRiskEvidenceDto>()
+                .Produces<EntityRiskRatingEvidenceDto>()
                 .Produces((int)HttpStatusCode.BadRequest)
                 .Produces((int)HttpStatusCode.Forbidden)
                 .WithName("EntityRiskRatingEvidence");
@@ -130,7 +130,8 @@ namespace Jube.App.Endpoints.Repository
             IServiceChangeBus bus, CancellationToken token)
         {
             return ExecuteAsync(httpContext, log, dynamicEnvironment, stringLocalizerFactory, bus,
-                async service => TypedResults.Ok(await service.GetAsync(request.KeyName, request.KeyValue, token)), token);
+                async service => TypedResults.Ok(await service.GetAsync(request.KeyName, request.KeyValue, token)),
+                token);
         }
 
         private static Task<IResult> EvidenceAsync([FromBody] EntityRiskRatingByKeyRequestDto request,
@@ -204,7 +205,8 @@ namespace Jube.App.Endpoints.Repository
         }
 
         private static Task<IResult> ImportAsync([FromBody] EntityRiskRatingImportDto model, HttpContext httpContext,
-            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment, IStringLocalizerFactory stringLocalizerFactory,
+            ILog log, DynamicEnvironment.DynamicEnvironment dynamicEnvironment,
+            IStringLocalizerFactory stringLocalizerFactory,
             IServiceChangeBus bus,
             CancellationToken token)
         {

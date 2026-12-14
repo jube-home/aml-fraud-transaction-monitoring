@@ -17,11 +17,12 @@ namespace Jube.CaseRisk.Journal
 {
     public static class JournalSummaryCalculator
     {
-        public static JournalSummary Compute(IReadOnlyList<JournalEvent> events, IReadOnlyList<string> measures)
+        public static CaseKeyJournalSummary Compute(IReadOnlyList<CaseKeyJournalEvent> events,
+            IReadOnlyList<string> measures)
         {
             if (events.Count == 0)
             {
-                return new JournalSummary(0, null, null, 0, 0, 0, 0, []);
+                return new CaseKeyJournalSummary(0, null, null, 0, 0, 0, 0, []);
             }
 
             var fields = measures
@@ -30,14 +31,14 @@ namespace Jube.CaseRisk.Journal
                 .Select(item => (item.Field, item.Present,
                     Values: item.Present.Select(e => e.Measures[item.Field]).Where(double.IsFinite).ToArray()))
                 .Where(item => item.Values.Length > 0)
-                .Select(item => new FieldSummary(item.Field, item.Values.Length, item.Values.Sum(),
+                .Select(item => new CaseKeyJournalFieldSummary(item.Field, item.Values.Length, item.Values.Sum(),
                     item.Values.Average(), RobustStatistics.Quantile(RobustStatistics.Sorted(item.Values), 0.5),
                     item.Values.Max(),
                     item.Present.OrderByDescending(e => e.At).ThenByDescending(e => e.Id).First()
                         .Measures[item.Field]))
                 .ToList();
 
-            return new JournalSummary(events.Count, events.Min(e => e.At), events.Max(e => e.At),
+            return new CaseKeyJournalSummary(events.Count, events.Min(e => e.At), events.Max(e => e.At),
                 events.Select(e => e.At.Date).Distinct().Count(), events.Sum(e => e.Activations),
                 events.Count(e => e.Activations > 0), events.Max(e => e.Elevation), fields);
         }

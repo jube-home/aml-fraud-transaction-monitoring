@@ -27,7 +27,7 @@ namespace Jube.Test.App.Wire
     [Trait("Category", "Unit")]
     public sealed class WireResponseFilterTests
     {
-        private static readonly List<WireRouteDto> rows = [new() { Method = "GET", Template = "a", Shape = "b" }];
+        private static readonly List<WireSchemaRouteDto> rows = [new() { Method = "GET", Template = "a", Shape = "b" }];
 
         private static async Task<object> RunAsync(object endpointResult, bool acceptMessagePack,
             HttpContext? context = null)
@@ -74,11 +74,11 @@ namespace Jube.Test.App.Wire
 
             context.Response.ContentType.Should().Be(WireMediaType.MessagePack);
             context.Response.Headers[WireMediaType.ShapeHeader].ToString()
-                .Should().Be(typeof(WireRouteDto).FullName + "[]");
+                .Should().Be(typeof(WireSchemaRouteDto).FullName + "[]");
             context.Response.Headers[WireMediaType.SchemaHeader].ToString().Should().HaveLength(16);
             context.Response.Headers.Vary.ToString().Should().Contain("Accept");
 
-            var decoded = MessagePackSerializer.Deserialize<List<WireRouteDto>>(
+            var decoded = MessagePackSerializer.Deserialize<List<WireSchemaRouteDto>>(
                 ((MemoryStream)context.Response.Body).ToArray(), WireSerializer.Options);
             decoded.Single().Template.Should().Be("a");
         }

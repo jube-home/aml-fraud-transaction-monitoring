@@ -23,7 +23,7 @@ namespace Jube.Test.CaseRisk.Journal
     [Trait("Category", "Unit")]
     public sealed class CorrelationCalculatorTests
     {
-        private static System.Collections.Generic.List<JournalEvent> Pairs(System.Func<int, double> other)
+        private static System.Collections.Generic.List<CaseKeyJournalEvent> Pairs(System.Func<int, double> other)
         {
             return
             [

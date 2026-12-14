@@ -118,7 +118,7 @@ namespace Jube.Test.Preservation
             ??
             "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=SuperSecretPasswordToChangeForPg;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;";
 
-        private static ImportExportOptionsDto Options(bool content = false)
+        private static PreservationImportExportOptionsDto Options(bool content = false)
         {
             return PreservationHarness.ExportOptionsFor(true, false, uploadContent: content);
         }

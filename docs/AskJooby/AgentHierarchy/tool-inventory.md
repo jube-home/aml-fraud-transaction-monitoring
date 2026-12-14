@@ -452,6 +452,9 @@ each agent's whole toolbox.
 | `ProcessMonitoringListOutbox`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
 | `ProcessMonitoringListEmission`                                                               | Read   | `process-observer`                                            | 86                                                                                              |
 | `ProcessMonitoringGetMetrics`                                                                 | Read   | `process-observer`                                            | 86                                                                                              |
+| `ProcessMapGet`                                                                     | Read   | `process-map`                                                 | 82                                                                                              |
+| `ProcessMapGetByCaseWorkflowGuid`                                                   | Read   | `process-map`                                                 | 82                                                                                              |
+| `ProcessMapListCaseStates`                                                          | Read   | `process-map`                                                 | 82                                                                                              |
 | `ProcessInstanceGet`                                                                | Read   | `process-observer`                                            | 82                                                                                              |
 | `CaseUpdate`                                                                        | Write  | `case-record-and-files`                                       | 1                                                                                               |
 | `CaseWorkflowActionCount`                                                           | Read   | `case-workflow-action-inspector`                              | 22                                                                                              |
@@ -6725,6 +6728,42 @@ Returns this node's process counters since it started: instances started, steps 
 - **Permission source:** `ProcessMonitoringService.RequiredPermissions`
 - **Service:** `ProcessMonitoringService`
 - **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMonitoring.cs`
+
+### ProcessMapGet
+
+`ProcessMapGet` is a **read** operation, idempotent, non-destructive.
+
+Returns the process map of the tenant as data: the Models, Case Workflows, statuses, forms, macros, actions and hooks that start a process, the processes they start and the lines between them, with instances running now and started in the last 24 hours. Optionally for one Model. Data, not the drawn picture.
+
+- **Owning agent:** `process-map` (Process Map) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Permission source:** `ProcessMapService.RequiredPermissions`
+- **Service:** `ProcessMapService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMap.cs`
+
+### ProcessMapGetByCaseWorkflowGuid
+
+`ProcessMapGetByCaseWorkflowGuid` is a **read** operation, idempotent, non-destructive.
+
+Returns the process map of one Case Workflow as data: what starts a process on its statuses, forms, macros, actions and hooks, the processes started and the instances running now and in the last 24 hours. Empty when the Case Workflow is unknown.
+
+- **Owning agent:** `process-map` (Process Map) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Permission source:** `ProcessMapService.RequiredPermissions`
+- **Service:** `ProcessMapService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMap.cs`
+
+### ProcessMapListCaseStates
+
+`ProcessMapListCaseStates` is a **read** operation, idempotent, non-destructive.
+
+For up to 200 case ids, says how many process instances are running for each case the caller may see and whether one waits on a process task the caller can take.
+
+- **Owning agent:** `process-map` (Process Map) in the Case Workflow Governance domain
+- **Access:** permission 82
+- **Permission source:** `ProcessMapService.RequiredPermissions`
+- **Service:** `ProcessMapService`
+- **Declared in:** `Jube.Service/Agent/ServiceToolCatalogue/ServiceToolCatalogue.ProcessMap.cs`
 
 ### ProcessInstanceGet
 

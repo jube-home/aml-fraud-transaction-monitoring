@@ -32,7 +32,8 @@ namespace Jube.Service.Query.CaseSimilarity
             };
         }
 
-        public static List<CaseSimilarReasonDto> From(SimilarityResult result, Func<SimilarityComponent, double> weight,
+        public static List<CaseSimilarityReasonDto> From(SimilarityResult result,
+            Func<SimilarityComponent, double> weight,
             int take)
         {
             return
@@ -45,7 +46,7 @@ namespace Jube.Service.Query.CaseSimilarity
                     .Select(component => (component.Kind, Name: NameOf(component)))
                     .Distinct()
                     .Take(take)
-                    .Select(reason => new CaseSimilarReasonDto { KindId = (byte)reason.Kind, Name = reason.Name })
+                    .Select(reason => new CaseSimilarityReasonDto { KindId = (byte)reason.Kind, Name = reason.Name })
             ];
         }
 

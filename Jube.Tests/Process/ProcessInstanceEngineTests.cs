@@ -128,7 +128,7 @@ namespace Jube.Test.Process
             var service = await ProcessInstanceService.CreateAsync(fx.GetDbContext(), starter, TestLog.NoOp,
                 localizers, new NullServiceChangeBus(), engine, mapper);
 
-            var started = await service.StartAsync(new ProcessStartRequestDto
+            var started = await service.StartAsync(new ProcessInstanceStartRequestDto
             {
                 DefinitionKey = "contract",
                 BusinessKey = "case-" + Guid.NewGuid().ToString("N")[..8],

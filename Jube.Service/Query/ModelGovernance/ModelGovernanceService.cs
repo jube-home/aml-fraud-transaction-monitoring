@@ -149,7 +149,7 @@ namespace Jube.Service.Query.ModelGovernance
                 var models = await new GetModelGovernanceInventoryQuery(dbContext)
                     .ExecuteAsync(tenantRegistryId, token).ConfigureAwait(false);
                 var records = (await new GetCurrentModelGovernanceRecordsQuery(dbContext, tenantRegistryId)
-                    .ExecuteAsync(token).ConfigureAwait(false))
+                        .ExecuteAsync(token).ConfigureAwait(false))
                     .ToDictionary(r => (r.KindId, r.ModelGuid));
                 var drifted = (await new GetModelDriftSignificantDatesQuery(dbContext)
                         .ExecuteAsync(tenantRegistryId, token).ConfigureAwait(false))
@@ -207,17 +207,18 @@ namespace Jube.Service.Query.ModelGovernance
                      "statement is empty when none was recorded.")]
         [ServiceOperation("ModelGovernanceGet", OperationKind.Read, Idempotent = true)]
         public async Task<ModelGovernanceHistoryDto> GetAsync(
-            [Description("Kind of model: 1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
+            [Description(
+                "Kind of model: 1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation.")]
             int kindId,
-            [Description("Guid of the model.")]
-            Guid modelGuid,
+            [Description("Guid of the model.")] Guid modelGuid,
             CancellationToken token = default)
         {
             EnsurePermitted();
             await SubjectAsync(kindId, modelGuid, token).ConfigureAwait(false);
 
             var history = (await new ModelGovernanceRecordRepository(dbContext, tenantRegistryId)
-                .GetByKindIdModelGuidOrderByVersionDescAsync((short)kindId, modelGuid, 50, token).ConfigureAwait(false))
+                    .GetByKindIdModelGuidOrderByVersionDescAsync((short)kindId, modelGuid, 50, token)
+                    .ConfigureAwait(false))
                 .Select(ModelGovernanceMapper.ToDto).ToList();
 
             return new ModelGovernanceHistoryDto { Current = history.FirstOrDefault(), History = history };
@@ -255,7 +256,8 @@ namespace Jube.Service.Query.ModelGovernance
                      "and the new one becomes current; calling it twice records two versions.")]
         [ServiceOperation("ModelGovernanceSet", OperationKind.Write)]
         public async Task<ModelGovernanceRecordDto> SetAsync(
-            [Description("The statement: kind (1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation), model guid, owner, intended purpose, risk tier (1 Low, 2 Medium, 3 High), human oversight and an optional next review date in UTC.")]
+            [Description(
+                "The statement: kind (1 Entity analysis model, 2 Exhaustive adaptation, 3 Advanced Analytics trained model, 4 HTTP Adaptation), model guid, owner, intended purpose, risk tier (1 Low, 2 Medium, 3 High), human oversight and an optional next review date in UTC.")]
             ModelGovernanceRecordDto? model,
             CancellationToken token = default)
         {
@@ -283,12 +285,14 @@ namespace Jube.Service.Query.ModelGovernance
                 await SubjectAsync(model.KindId, model.ModelGuid, token).ConfigureAwait(false);
 
                 var owner = (await OwnerNamesAsync(token).ConfigureAwait(false))
-                    .FirstOrDefault(name => string.Equals(name, requestedOwner, StringComparison.OrdinalIgnoreCase))
-                    ?? throw new DtoValidationException(new ValidationResult(
-                    [
-                        new ValidationFailure(nameof(ModelGovernanceRecordDto.OwnerUser),
-                            strings[ModelGovernanceResources.OwnerUserNotAUser]) { ErrorCode = "OwnerUserNotAUser" }
-                    ]));
+                            .FirstOrDefault(name =>
+                                string.Equals(name, requestedOwner, StringComparison.OrdinalIgnoreCase))
+                            ?? throw new DtoValidationException(new ValidationResult(
+                            [
+                                new ValidationFailure(nameof(ModelGovernanceRecordDto.OwnerUser),
+                                        strings[ModelGovernanceResources.OwnerUserNotAUser])
+                                    { ErrorCode = "OwnerUserNotAUser" }
+                            ]));
 
                 var repository = new ModelGovernanceRecordRepository(dbContext, tenantRegistryId);
                 var current = await repository.GetLastByKindIdModelGuidAsync((short)model.KindId, model.ModelGuid,
@@ -326,7 +330,7 @@ namespace Jube.Service.Query.ModelGovernance
                      "scored 1 or 0), newest first, against both the sliding " +
                      "baseline and the fixed baseline of the live version.")]
         [ServiceOperation("ModelGovernanceListDriftObservations", OperationKind.Read, Idempotent = true)]
-        public async Task<List<ModelDriftObservationDto>> DriftObservationsAsync(
+        public async Task<List<ModelGovernanceDriftObservationDto>> DriftObservationsAsync(
             [Description("Guid of the entity analysis model.")]
             Guid modelGuid,
             CancellationToken token = default)
@@ -365,10 +369,11 @@ namespace Jube.Service.Query.ModelGovernance
                      "many carry each transaction tag and how many carry none. Tags are whatever the model defines; a " +
                      "tag is not assumed to mean fraud.")]
         [ServiceOperation("ModelGovernanceGetSignalAnalysis", OperationKind.Read, Idempotent = true)]
-        public async Task<ModelSignalAnalysisDto> SignalAnalysisAsync(
+        public async Task<ModelGovernanceSignalAnalysisDto> SignalAnalysisAsync(
             [Description("Guid of the entity analysis model.")]
             Guid modelGuid,
-            [Description("Days the period covers, ending now, from 1 to 366. The Governance view offers 30, 90 and 365.")]
+            [Description(
+                "Days the period covers, ending now, from 1 to 366. The Governance view offers 30, 90 and 365.")]
             int days,
             CancellationToken token = default)
         {
