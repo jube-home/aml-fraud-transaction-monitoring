@@ -35,7 +35,11 @@ select * from "SanctionEntrySource"
 By default there are four file definitions in place and enabled, alongside their locations on the internet:
 
 * US Office Of Foreign Assets Control (OFAC) Specially Designated National (SDN).
-* Bank of England (BOE) Sanctions.
+* Bank of England (BOE) Sanctions, which is the UK list. OFSI closed its Consolidated List on 28 January 2026 and its
+  old download URL answers HTTP 409, so this definition now reads a ConList.csv in OFSI's 2022 column layout rebuilt
+  daily from the official UK Sanctions List (FCDO, Open Government Licence v3.0) at
+  https://github.com/Mattbusel/ofsi-conlist-compat/releases/latest/download/ConList.csv, with Reference Index 35 (the
+  Group ID).
 * European Union (EU) Sanctions.
 * US Office Of Foreign Assets Control (OFAC) Specially Designated National (SDN) alternative names.
 
