@@ -114,6 +114,51 @@ namespace Jube.Test.Engine.Sanctions
         }
 
         [Fact]
+        public async Task ImportAsyncLoadsEachNameOfAUsRestrictedPartiesFileAsync()
+        {
+            using var parser = NewParser(
+                "RECORD_ID,NAME,NAME_TYPE,DATA_SOURCE,LIST_NAME,LISTED_ON,PARENT_NAME,SOURCE_URL\n" +
+                "us_dod_1260h-shenzhen-dji-technology-co-ltd,\"Shenzhen DJI Technology Co., Ltd.\",PRIMARY,US_DOD_1260H,DoD Chinese Military Companies (Section 1260H),2026-06-10,,https://www.federalregister.gov/d/2026-11571\n" +
+                "us_dod_1260h-shenzhen-dji-technology-co-ltd,DJI,ALIAS,US_DOD_1260H,DoD Chinese Military Companies (Section 1260H),2026-06-10,,https://www.federalregister.gov/d/2026-11571\n" +
+                "us_far_889-hangzhou-hikvision-digital-technology-company,Hangzhou Hikvision Digital Technology Company,PRIMARY,US_FAR_889,Section 889 covered telecommunications and video surveillance companies,2019-08-13,,https://www.ecfr.gov/current/title-48/section-52.204-25\n");
+            var capture = new Capture();
+
+            var result = await SanctionEntryFileImporter.ImportAsync(parser, 1, "1", 0, 1,
+                capture.OnRecordAsync, capture.OnRejectedAsync, noOpLog);
+
+            capture.Rejections.Should().BeEmpty();
+            capture.Records.Select(s => s.ElementValue).Should().Equal("Shenzhen DJI Technology Co., Ltd.", "DJI",
+                "Hangzhou Hikvision Digital Technology Company");
+            capture.Records[1].Reference.Should().Be(capture.Records[0].Reference,
+                "an alias row carries the record id of its primary name");
+            result.TotalRows.Should().Be(3, "the header row is skipped");
+            result.Hashes.Should().HaveCount(3, "a primary name and its alias are separate entries");
+        }
+
+        [Fact]
+        public async Task ImportAsyncLoadsAConListFileWithTheBoeSourceSettingsAsync()
+        {
+            using var parser = NewParser(
+                "Last Updated,14/12/2026\n" +
+                "Name 6,Name 1,Name 2,Name 3,Name 4,Name 5,Title,Name Non-Latin Script,Non-Latin Script Type,Non-Latin Script Language,DOB,Town of Birth,Country of Birth,Nationality,Passport Number,Passport Details,National Identification Number,National Identification Details,Position,Address 1,Address 2,Address 3,Address 4,Address 5,Address 6,Post/Zip Code,Country,Other Information,Group Type,Alias Type,Alias Quality,Regime,Listed On,UK Sanctions List Date Designated,Last Updated,Group ID\n" +
+                "KONY,Joseph,,,,,,,,,00/00/1959,\"(1) Palaro Village, Palaro Parish (2) Odek\",Uganda,,,,,,Commander,,,,,,Basse-Kotto,,Central African Republic,\"(UK Sanctions List Ref):CAF0010. (UN Ref):CFi.009. Founder of the LRA, which has abducted civilians.\",Individual,Primary name,,Central African Republic,07/03/2016,07/03/2016,01/02/2021,13344\n" +
+                "KONY,Joseph,,,,,,,,,00/00/1961,\"(1) Palaro Village, Palaro Parish (2) Odek\",Uganda,,,,,,Commander,,,,,,Basse-Kotto,,Central African Republic,\"(UK Sanctions List Ref):CAF0010. (UN Ref):CFi.009. Founder of the LRA, which has abducted civilians.\",Individual,Primary name,,Central African Republic,07/03/2016,07/03/2016,01/02/2021,13344\n" +
+                "KONY,Josef,,,,,,,,,00/00/1959,\"(1) Palaro Village, Palaro Parish (2) Odek\",Uganda,,,,,,Commander,,,,,,Basse-Kotto,,Central African Republic,\"(UK Sanctions List Ref):CAF0010. (UN Ref):CFi.009. Founder of the LRA, which has abducted civilians.\",Individual,AKA,Good quality,Central African Republic,07/03/2016,07/03/2016,01/02/2021,13344\n");
+            var capture = new Capture();
+
+            var result = await SanctionEntryFileImporter.ImportAsync(parser, 1, "0,1,2,3,4,5",
+                35, 2,
+                capture.OnRecordAsync, capture.OnRejectedAsync, noOpLog);
+
+            capture.Rejections.Should().BeEmpty();
+            capture.Records.Select(s => s.Reference).Should().OnlyContain(r => r == "13344",
+                "column 35 of the 2022 layout is the Group ID");
+            capture.Records.Select(s => s.ElementValue.Trim()).Distinct().Should().Equal("KONY Joseph", "KONY Josef");
+            result.TotalRows.Should().Be(3, "the Last Updated line and the header are skipped");
+            result.Hashes.Should().HaveCount(2, "rows that repeat a name for another date of birth are one entry");
+        }
+
+        [Fact]
         public async Task ImportAsyncCombinesMultipleColumnsWhenMultiPartStringIndexListsSeveralIndicesAsync()
         {
             using var parser = NewParser("1,John,Middle,Smith\n");
