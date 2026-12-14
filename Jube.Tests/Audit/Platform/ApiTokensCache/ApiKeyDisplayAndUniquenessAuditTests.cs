@@ -11,10 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Xunit;
 
 namespace Jube.Test.Audit.Platform.ApiTokensCache

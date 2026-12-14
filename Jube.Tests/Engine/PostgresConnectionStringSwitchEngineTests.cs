@@ -27,6 +27,7 @@ using Jube.Service.EnvironmentSettingRefresh;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
@@ -67,7 +68,7 @@ namespace Jube.Test.Engine
 
             await using (var admin = new NpgsqlConnection(AdminConnectionString()))
             {
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var drop =
                     new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseB}\" WITH (FORCE)", admin);
                 await drop.ExecuteNonQueryAsync();
@@ -107,7 +108,7 @@ namespace Jube.Test.Engine
                 NpgsqlConnection.ClearAllPools();
 
                 await using var admin = new NpgsqlConnection(AdminConnectionString());
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
 
                 await using (var terminate = new NpgsqlCommand(
                                  "select pg_terminate_backend(pid) from pg_stat_activity " +
@@ -133,25 +134,16 @@ namespace Jube.Test.Engine
             }
         }
 
-        private static async Task WaitUntilAsync(Func<Task<bool>> condition, string because, int seconds = 90)
+        private static Task WaitUntilAsync(Func<Task<bool>> condition, string because, int seconds = 90)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(seconds);
-
-            while (!await condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(100, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, because, TimeSpan.FromSeconds(seconds),
+                TimeSpan.FromMilliseconds(100));
         }
 
         private static async Task<long> ArchiveRowsAsync(string connectionString, IReadOnlyCollection<Guid> guids)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "select count(*) from \"Archive\" where \"EntityAnalysisModelInstanceEntryGuid\" = any(@guids)",
@@ -164,7 +156,7 @@ namespace Jube.Test.Engine
         private static async Task<DateTime?> SynchronisedDateAsync(string connectionString, int tenantRegistryId)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "select \"SynchronisedDate\" from \"EntityAnalysisModelSynchronisationNodeStatusEntry\" " +

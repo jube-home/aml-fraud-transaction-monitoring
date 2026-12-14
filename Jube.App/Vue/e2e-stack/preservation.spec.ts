@@ -43,7 +43,12 @@ test('a package exported from one tenant imports into another, and a snapshot is
   await page.getByTestId('crud-new').click()
   await page.getByTestId('field-name').fill(tenant)
   await page.getByTestId('field-active').check()
+  const created = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/TenantRegistry') && response.request().method() === 'POST',
+  )
   await page.getByTestId('crud-save').click()
+  expect((await created).ok()).toBe(true)
   await expect(page.getByTestId('field-name')).toHaveValue(tenant)
 
   await switchTo(page, tenant)

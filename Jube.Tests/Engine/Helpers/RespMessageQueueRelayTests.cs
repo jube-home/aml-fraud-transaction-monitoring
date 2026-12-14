@@ -23,6 +23,7 @@ using Jube.Engine.Helpers;
 using Jube.RespMessageQueue;
 using Jube.RespMessageQueue.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.RespMessageQueue.Models;
 using Xunit;
 
@@ -79,15 +80,9 @@ namespace Jube.Test.Engine.Helpers
                    && !processing.Any(a => a.ToString().Contains(marker));
         }
 
-        private static async Task UntilAsync(Func<Task<bool>> condition)
+        private static Task UntilAsync(Func<Task<bool>> condition)
         {
-            var deadline = DateTime.UtcNow + patience;
-
-            while (!await condition())
-            {
-                DateTime.UtcNow.Should().BeBefore(deadline, "the condition should have become true");
-                await Task.Delay(20, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, "the condition should have become true", patience);
         }
 
         [RespFact]

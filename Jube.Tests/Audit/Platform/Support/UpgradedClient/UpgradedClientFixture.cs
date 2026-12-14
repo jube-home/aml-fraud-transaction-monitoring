@@ -17,6 +17,7 @@ using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure.SeedStateDatabase;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Migrations;
 using Npgsql;
 using Xunit;
@@ -32,7 +33,10 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
         public const string AuthorUser = "zzclient.author";
         public const string ServiceUser = "zzclient.service";
 
-        public SeedStateDatabase Database { get; private set; } = null!;
+        private SeedStateDatabase? database;
+
+        public SeedStateDatabase Database =>
+            database ?? throw new InvalidOperationException("The fixture's database was not created.");
 
         public IReadOnlyList<ClientCaseFacts> CasesBefore { get; private set; } = [];
 
@@ -57,7 +61,7 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
         {
             var state = UpgradeState.Named("client-example-untouched");
 
-            Database = await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
+            database = await SeedStateDatabase.CreateAsync(state.AsSeedState(), state.Fixture, state.Dump);
 
             WorkflowGuid = Guid.Parse(await Database.ScalarAsync<string>(
                                           $"""select "Guid"::text from "CaseWorkflow" where "Name" = '{WorkflowName}' and coalesce("Deleted", 0) = 0""") ??
@@ -80,7 +84,10 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
 
         public async Task DisposeAsync()
         {
-            await Database.DisposeAsync();
+            if (database is not null)
+            {
+                await database.DisposeAsync();
+            }
         }
 
         private void ReadManifest()
@@ -100,7 +107,7 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
             var permissions = new Dictionary<string, int[]>();
 
             await using var connection = new NpgsqlConnection(Database.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand("""
                                                         select u."Name", coalesce(array_agg(distinct p."PermissionSpecificationId")
@@ -128,7 +135,7 @@ namespace Jube.Test.Audit.Platform.Support.UpgradedClient
             var cases = new List<ClientCaseFacts>();
 
             await using var connection = new NpgsqlConnection(Database.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand($"""
                                                          select c."Id", c."CaseKey", c."CaseKeyValue", c."CaseWorkflowStatusGuid"::text,

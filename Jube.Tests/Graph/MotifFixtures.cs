@@ -13,7 +13,7 @@
 
 using System;
 using System.Collections.Generic;
-using Jube.Graph.Motifs.Models;
+using Jube.Analytics.Graph.Motifs.Models;
 
 namespace Jube.Test.Graph
 {

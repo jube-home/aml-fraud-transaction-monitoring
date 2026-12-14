@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using System;
 using System.Collections.Generic;
@@ -19,7 +18,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.Cache.Resp.CacheUserRegistryApiKey;
 using Jube.Test.Audit.Platform.Support;
 using Jube.Test.Infrastructure;
@@ -34,19 +33,19 @@ namespace Jube.Test.Audit.Platform.ApiTokensCache
     [Collection("Database")]
     public sealed class ApiTokensCacheRefreshAuditTests(DatabaseFixture fixture)
     {
-        private Jube.ApiTokensCache.ApiTokensCache Build()
+        private Jube.Service.ApiTokensCache.ApiTokensCache Build()
         {
             var cacheService = TestCacheService.Create(out var resp);
             cacheService.CacheUserRegistryApiKeyRepository = new CacheUserRegistryApiKeyRepository(resp, TestLog.NoOp);
 
             var environment = PlatformEnvironment.Create(fixture.ConnectionString);
 
-            return new Jube.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
+            return new Jube.Service.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
         }
 
-        private static Task RefreshAsync(Jube.ApiTokensCache.ApiTokensCache cache)
+        private static Task RefreshAsync(Jube.Service.ApiTokensCache.ApiTokensCache cache)
         {
-            var method = typeof(Jube.ApiTokensCache.ApiTokensCache).GetMethod("FetchKeysFromDatabaseAsync",
+            var method = typeof(Jube.Service.ApiTokensCache.ApiTokensCache).GetMethod("FetchKeysFromDatabaseAsync",
                 BindingFlags.Instance | BindingFlags.NonPublic)!;
 
             return (Task)method.Invoke(cache, [CancellationToken.None])!;

@@ -12,7 +12,7 @@
  */
 
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.Test.Audit.Platform.Support;
 using Xunit;
 

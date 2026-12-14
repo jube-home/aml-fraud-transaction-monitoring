@@ -19,20 +19,25 @@ using Jube.Data.Poco;
 using Jube.Data.Query.GetGraphCommunityLabelsQuery;
 using Jube.Data.Query.GetGraphConfirmedSeedsQuery;
 using Jube.Data.Repository;
-using Jube.Graph.Algorithms;
+using Jube.Analytics.Graph.Algorithms;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphCommunityJob(ConnectionStringSource connectionString, ILog log, double resolution, int maximumEdges)
+    public sealed class GraphCommunityJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        double resolution,
+        int maximumEdges)
     {
         public const int MinimumCommunitySize = 3;
         private const string Cycle = "Communities";
 
         public async Task<GraphCommunityResult> RunOnceAsync(CancellationToken token = default)
         {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
             var tenants = await GraphAlgorithmSupport.TenantsAsync(dbContext, token).ConfigureAwait(false);
             var nodes = 0;
             var communities = 0;
@@ -63,7 +68,8 @@ namespace Jube.Service.Query.Graph.Jobs
                 }
                 finally
                 {
-                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None).ConfigureAwait(false);
+                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None)
+                        .ConfigureAwait(false);
                 }
             }
 
@@ -129,10 +135,13 @@ namespace Jube.Service.Query.Graph.Jobs
             var pageRank = PageRank.Compute(directed);
             var (hub, authority) = Hits.Compute(directed);
             var (_, clustering) = Triangles.Count(graph);
-            var seeds = (await new GetGraphConfirmedSeedsQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false))
+            var seeds = (await new GetGraphConfirmedSeedsQuery(dbContext).ExecuteAsync(tenant, token)
+                    .ConfigureAwait(false))
                 .ToDictionary(s => s.NodeId);
             var tenantClosed = seeds.Values.Sum(s => s.Closed);
-            var tenantRate = tenantClosed == 0 ? (double?)null : seeds.Values.Sum(s => s.Confirmed) / (double)tenantClosed;
+            var tenantRate = tenantClosed == 0
+                ? (double?)null
+                : seeds.Values.Sum(s => s.Confirmed) / (double)tenantClosed;
             var componentRoot = new Dictionary<int, long>();
             var communityRows = new Dictionary<int, long>();
             var now = DateTime.UtcNow;
@@ -169,7 +178,8 @@ namespace Jube.Service.Query.Graph.Jobs
                     TenantRegistryId = tenant, Size = size, Density = density, ConfirmedCount = confirmed,
                     ClosedCount = closed, ConfirmedRate = rate,
                     TenantRateRatio = rate.HasValue && tenantRate is > 0 ? rate / tenantRate : null,
-                    Label = string.Join(", ", labels.Select(l => string.Format(CultureInfo.InvariantCulture, "{0} x{1}", l.Key, l.Count))),
+                    Label = string.Join(", ",
+                        labels.Select(l => string.Format(CultureInfo.InvariantCulture, "{0} x{1}", l.Key, l.Count))),
                     ComputedDate = now, Deleted = 0
                 }, token).ConfigureAwait(false);
                 communityRows[group.Key] = id;

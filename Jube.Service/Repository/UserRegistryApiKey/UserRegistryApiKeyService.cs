@@ -1,4 +1,4 @@
-﻿﻿﻿/* Copyright (C) 2022-present Jube Holdings Limited.
+﻿/* Copyright (C) 2022-present Jube Holdings Limited.
  *
  * This file is part of Jube™ software.
  *
@@ -12,7 +12,7 @@
  */
 
 using System.ComponentModel;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.UserRegistryApiKey;
@@ -238,7 +238,8 @@ namespace Jube.Service.Repository.UserRegistryApiKey
                 {
                     if (log.IsWarnEnabled)
                     {
-                        log.Warn($"UserRegistryApiKey.Insert: ApiHmacKey is not set, so no key was issued user={userName}");
+                        log.Warn(
+                            $"UserRegistryApiKey.Insert: ApiHmacKey is not set, so no key was issued user={userName}");
                     }
 
                     throw new KeyIntegrityException(strings[UserRegistryApiKeyResources.ApiHmacKeyNotSet]);
@@ -347,7 +348,8 @@ namespace Jube.Service.Repository.UserRegistryApiKey
                     return;
                 }
 
-                if (!await guard.MayActAsUserAsync(existingAnyTenant.UserRegistryId.GetValueOrDefault(), token).ConfigureAwait(false))
+                if (!await guard.MayActAsUserAsync(existingAnyTenant.UserRegistryId.GetValueOrDefault(), token)
+                        .ConfigureAwait(false))
                 {
                     if (log.IsWarnEnabled)
                     {

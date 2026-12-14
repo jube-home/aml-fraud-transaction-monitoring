@@ -82,10 +82,14 @@ test('the Decide worked example, from open to next case, on ACC-778', async ({ p
   await expect(research).toBeVisible()
   await expect(research.getByTestId('case-research-source-row')).toHaveCount(2)
 
+  await page.getByTestId('case-decide-tab-note').click()
+  await page.getByRole('tab', { name: 'Your findings' }).click()
   const finding = page.getByTestId('case-decide-finding').filter({ hasText: note })
   const toggle = finding.getByTestId('case-note-finding-toggle')
   await toggle.click()
   await expect(toggle).not.toHaveText('Mark as finding')
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeHidden()
 
   await page.getByTestId('case-decide-tab-process').click()
   const start = page.getByTestId('case-process-start-dialog')
@@ -116,14 +120,18 @@ test('the Decide worked example, from open to next case, on ACC-778', async ({ p
   await expect(second.getByTestId('case-note-add')).toBeHidden()
   await second.getByTestId('case-decide-tab-overrides').click()
   const requests = second.getByRole('dialog')
-  await expect(requests).toContainText('Awaiting approval')
-  const detail = requests.getByTestId('overrides-detail')
-  if (!(await detail.isVisible()))
-    await requests
-      .getByRole('button', { name: /Awaiting approval/ })
-      .first()
-      .click()
-  await detail.getByTestId('grid-action-approve').click()
+  await expect(requests.getByTestId(/^overrides-row-/).first()).toContainText('Awaiting approval')
+  await second.keyboard.press('Escape')
+
+  await second.goto('/models')
+  const waiting = second.getByTestId('models-waiting')
+  const requested = waiting.getByRole('row').filter({ hasText: 'ACC-778' })
+  await requested.first().getByTestId('grid-expand').click()
+  await second.locator('[data-testid^="waiting-approve-"]').first().click()
+  await expect(requested).toHaveCount(0)
+
+  await second.goto(address)
+  await second.getByTestId('case-decide-tab-overrides').click()
   await expect(requests.getByTestId(/^overrides-row-/).first()).toContainText('Approved')
   await second.context().close()
 

@@ -11,11 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.HttpHeaders;
+using Jube.App.HttpHeaders;
 using Jube.Migrations.Branches.GitHubIssueBranch139;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ConnectionLeak;

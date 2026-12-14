@@ -20,19 +20,25 @@ Every operation is also listed flat, one entry each, in [tool-inventory.md](tool
 backstop for this tree: when routing by meaning fails, an exact operation name, a service name or a permission number
 resolves there instead.
 
+The same tree is also written as one JSON file, [agent-hierarchy.json](agent-hierarchy.json), for anything that draws
+the hierarchy rather than reads it; the map on www.jube.io is drawn from it. The build of `Jube.App` writes the file
+from this page and the tool inventory (`--agent-hierarchy-map`, and `--agent-hierarchy-check` under CI), so it is
+never edited by hand. The same step writes [facts.json](../../facts.json), the handful of counts (agents, tools,
+operations by kind) that other pages and the website quote, so that a count is read from there and never retyped.
+
 ## Shape
 
 |                                      |                                                                                                     |
 |--------------------------------------|-----------------------------------------------------------------------------------------------------|
-| tools assigned                       | 1736, over 1362 distinct operations                                                                  |
-| leaf agents                          | 231                                                                                                 |
+| tools assigned                       | 1768, over 1396 distinct operations                                                                  |
+| leaf agents                          | 233                                                                                                 |
 | supervisors                          | 42                                                                                                  |
-| leaves attached straight to a domain | 17                                                                                                  |
+| leaves attached straight to a domain | 23                                                                                                  |
 | domains                              | 10                                                                                                  |
 | delegation hops                      | root → domain → supervisor → leaf is three hops and the web researcher a fourth, so the default `AskJoobyMaxSpawnDepth` (`RunContext.MaxDepth`) is 4; a collapsed slice is two |
 | widest fan-out                       | 10 at the root and 9 below it, counting cross-domain reach; `RunContext.MaxFanOut` caps one spawn call at 8, not the roster |
 | largest toolbox                      | 15                                                                                                  |
-| shared reads                         | 374 assignments, all idempotent and non-destructive; no change is shared                            |
+| shared reads                         | 372 assignments, all idempotent and non-destructive; no change is shared                            |
 
 ### Cross-domain reach
 

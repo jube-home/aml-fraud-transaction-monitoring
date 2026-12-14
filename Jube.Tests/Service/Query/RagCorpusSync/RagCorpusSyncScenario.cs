@@ -21,6 +21,7 @@ using Jube.Service.Query.RagCorpusSync;
 using Jube.Service.Query.RagCorpusSync.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 
 namespace Jube.Test.Service.Query.RagCorpusSync
@@ -102,7 +103,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             var rows = new Dictionary<string, RagChunkRow>(StringComparer.Ordinal);
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand($"""
                                                          SELECT "Hash", "ParentHash", "SourceFile", "StartLine", "EndLine", "Deleted", "DeletedUser",
@@ -151,7 +152,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             string? sourceRoute = null, string? sourceHash = null)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand($"""
                                                          INSERT INTO "{Schema}"."AskJoobyRagChunk"
@@ -197,7 +198,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         public async Task<int> NonQueryAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             command.CommandTimeout = 1800;
@@ -208,7 +209,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
         public async Task<T> ScalarAsync<T>(string sql)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
 

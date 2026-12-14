@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the gate's evidence: what ran, what passed, and what ZAP found, as Markdown.
 
-  evidence.py <results dir> <zap dir> [<soak dir>]
+  evidence.py <results dir> <zap dir> [<soak dir>] [<journeys dir>]
 
 Reads the job results from NEEDS (the workflow's toJSON(needs)), every first-run.trx and retry-run.trx under the
 results directory, every report-<pass>.json and coverage-<pass>.json under the zap directory (what each pass tested, and every alert type with whether it is gating and whether accepted.json explains it), and the soak's summary.md. The output goes to the run's job summary,
@@ -19,6 +19,7 @@ NS = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
 
 results_dir, zap_dir = sys.argv[1:3]
 soak_dir = sys.argv[3] if len(sys.argv) > 3 else ""
+journeys_dir = sys.argv[4] if len(sys.argv) > 4 else ""
 needs = json.loads(os.environ.get("NEEDS", "{}"))
 server = os.environ.get("GITHUB_SERVER_URL", "")
 repository = os.environ.get("GITHUB_REPOSITORY", "")
@@ -100,5 +101,11 @@ if soak_summary and os.path.exists(soak_summary):
     lines += ["## Soak", "", open(soak_summary).read().strip(), ""]
 elif soak_dir:
     lines += ["## Soak", "", "No soak summary: the soak did not run to its verdict in this gate.", ""]
+
+journeys_summary = os.path.join(journeys_dir, "summary.md") if journeys_dir else ""
+if journeys_summary and os.path.exists(journeys_summary):
+    lines += ["## Journeys", "", open(journeys_summary).read().strip(), ""]
+elif journeys_dir:
+    lines += ["## Journeys", "", "No journeys summary: the journeys did not run to their end in this gate.", ""]
 
 print("\n".join(lines))

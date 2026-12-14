@@ -14,7 +14,7 @@
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.Cache.Resp.CacheUserRegistryApiKey;
 using Jube.Test.Infrastructure;
 using StackExchange.Redis;
@@ -27,14 +27,15 @@ namespace Jube.Test.Audit.Platform.ApiTokensCache
     {
         private const string Secret = "ZzTestHmacSecret0123456789";
 
-        private static (Jube.ApiTokensCache.ApiTokensCache Cache, CacheUserRegistryApiKeyRepository Repository) Build()
+        private static (Jube.Service.ApiTokensCache.ApiTokensCache Cache, CacheUserRegistryApiKeyRepository Repository)
+            Build()
         {
             var cacheService = TestCacheService.Create(out var resp);
             cacheService.CacheUserRegistryApiKeyRepository = new CacheUserRegistryApiKeyRepository(resp, TestLog.NoOp);
 
             var environment = TestDynamicEnvironment.Create(new Dictionary<string, string> { ["ApiHmacKey"] = Secret });
 
-            return (new Jube.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService),
+            return (new Jube.Service.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService),
                 cacheService.CacheUserRegistryApiKeyRepository);
         }
 

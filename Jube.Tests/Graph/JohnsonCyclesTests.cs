@@ -13,8 +13,8 @@
 
 using System.Collections.Generic;
 using FluentAssertions;
-using Jube.Graph.Algorithms;
-using Jube.Graph.Model;
+using Jube.Analytics.Graph.Algorithms;
+using Jube.Analytics.Graph.Model;
 using Xunit;
 
 namespace Jube.Test.Graph

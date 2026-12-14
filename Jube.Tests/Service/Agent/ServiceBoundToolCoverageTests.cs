@@ -132,7 +132,8 @@ namespace Jube.Test.Service.Agent
         {
             var bound = BindAll(fx, false);
 
-            var empty = bound.Where(p => p.Value.Count == 0).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
+            var empty = bound.Where(p => p.Value.Count == 0).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal)
+                .ToList();
 
             empty.Should().BeEmpty(
                 "an agent that binds nothing is registered but useless: " + string.Join(", ", empty));
@@ -192,7 +193,7 @@ namespace Jube.Test.Service.Agent
             skipped.Should().BeEquivalentTo(notBindableYet,
                 "narrowing this set is progress and widening it is a regression, so it is asserted exactly");
 
-            boundNames.Count.Should().Be(1173);
+            boundNames.Count.Should().Be(1176);
         }
 
         private static ServiceAgentBindingContext ContextWith(DatabaseFixture fx,

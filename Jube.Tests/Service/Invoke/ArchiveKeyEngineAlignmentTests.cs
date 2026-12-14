@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -33,8 +32,10 @@ namespace Jube.Test.Service.Invoke
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class ArchiveKeyEngineAlignmentTests(InvokeModelFixture fixture, DatabaseFixture database)
-        : IClassFixture<InvokeModelFixture>, IAsyncLifetime
+    public sealed class ArchiveKeyEngineAlignmentTests(
+        ArchiveKeyEngineAdaptationFixture fixture,
+        DatabaseFixture database)
+        : IClassFixture<ArchiveKeyEngineAdaptationFixture>, IAsyncLifetime
     {
         private const string ClaimedBy = "ZzEngineAlignmentNode";
 

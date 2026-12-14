@@ -13,7 +13,7 @@
 
 using Jube.Data.Poco;
 using Jube.Dto.Repository.CaseReport;
-using Jube.RegulatoryReport.Models;
+using Jube.Service.RegulatoryReport.Models;
 
 namespace Jube.Service.Repository.CaseReport
 {

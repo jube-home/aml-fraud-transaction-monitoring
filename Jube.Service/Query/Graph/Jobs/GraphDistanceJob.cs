@@ -19,8 +19,8 @@ using Jube.Data.Query.GetGraphConfirmedSeedsQuery;
 using Jube.Data.Query.GetGraphTagSeedsQuery;
 using Jube.Dto.Options;
 using Jube.Data.Repository;
-using Jube.Graph.Algorithms;
-using Jube.Graph.Model;
+using Jube.Analytics.Graph.Algorithms;
+using Jube.Analytics.Graph.Model;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
 using Jube.Data.Query.MarkCaseRiskRecheckByGraphNodeIdsQuery;
@@ -33,7 +33,8 @@ namespace Jube.Service.Query.Graph.Jobs
 
         public async Task<GraphDistanceResult> RunOnceAsync(CancellationToken token = default)
         {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
             var tenants = await GraphAlgorithmSupport.TenantsAsync(dbContext, token).ConfigureAwait(false);
             var seeds = 0;
             var nodes = 0;
@@ -61,7 +62,8 @@ namespace Jube.Service.Query.Graph.Jobs
                 }
                 finally
                 {
-                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None).ConfigureAwait(false);
+                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None)
+                        .ConfigureAwait(false);
                 }
             }
 
@@ -107,7 +109,8 @@ namespace Jube.Service.Query.Graph.Jobs
             var (graph, _, _) = await GraphAlgorithmSupport.LoadAsync(dbContext, tenant, maximumEdges, token)
                 .ConfigureAwait(false);
             await new ClearGraphNodeDistancesQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
-            var outcomes = await new GetGraphConfirmedSeedsQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
+            var outcomes = await new GetGraphConfirmedSeedsQuery(dbContext).ExecuteAsync(tenant, token)
+                .ConfigureAwait(false);
             var confirmed = new List<int>();
             var notConfirmed = new List<int>();
 
@@ -163,7 +166,8 @@ namespace Jube.Service.Query.Graph.Jobs
             return (confirmed.Count + notConfirmed.Count + tagged, touched.Length);
         }
 
-        private async Task<int> TagsAsync(DbContext dbContext, int tenant, CompressedGraph graph, CancellationToken token)
+        private async Task<int> TagsAsync(DbContext dbContext, int tenant, CompressedGraph graph,
+            CancellationToken token)
         {
             var seeds = await new GetGraphTagSeedsQuery(dbContext).ExecuteAsync(tenant, token).ConfigureAwait(false);
             var repository = new GraphNodeTagRepository(dbContext, tenant);
@@ -171,7 +175,8 @@ namespace Jube.Service.Query.Graph.Jobs
             await repository.DeleteTagsNotInAsync(tags, token).ConfigureAwait(false);
             var seedCount = 0;
 
-            foreach (var group in seeds.GroupBy(s => s.Tag, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+            foreach (var group in seeds.GroupBy(s => s.Tag, StringComparer.Ordinal)
+                         .OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 token.ThrowIfCancellationRequested();
                 var indices = new List<int>();

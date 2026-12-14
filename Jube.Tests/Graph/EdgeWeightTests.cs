@@ -13,7 +13,7 @@
 
 using System;
 using FluentAssertions;
-using Jube.Graph.Weights;
+using Jube.Analytics.Graph.Weights;
 using Xunit;
 
 namespace Jube.Test.Graph

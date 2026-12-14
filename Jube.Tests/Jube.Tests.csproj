@@ -38,14 +38,12 @@
         <ProjectReference Include="..\Jube.Charting\Jube.Charting.csproj"/>
         <ProjectReference Include="..\Jube.CLI\Jube.CLI.csproj"/>
         <ProjectReference Include="..\Jube.Cache\Jube.Cache.csproj"/>
-        <ProjectReference Include="..\Jube.RegulatoryReport\Jube.RegulatoryReport.csproj"/>
         <ProjectReference Include="..\Jube.Cryptography\Jube.Cryptography.csproj"/>
         <ProjectReference Include="..\Jube.Data\Jube.Data.csproj"/>
         <ProjectReference Include="..\Jube.Dictionary\Jube.Dictionary.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
         <ProjectReference Include="..\Jube.DynamicEnvironment\Jube.DynamicEnvironment.csproj"/>
         <ProjectReference Include="..\Jube.Engine\Jube.Engine.csproj"/>
-        <ProjectReference Include="..\Jube.Graph\Jube.Graph.csproj"/>
         <ProjectReference Include="..\Jube.HttpAdaptationProtocol\Jube.HttpAdaptationProtocol.csproj"/>
         <ProjectReference Include="..\Jube.GraphRecallProtocol\Jube.GraphRecallProtocol.csproj"/>
         <ProjectReference Include="..\Jube.Monitoring\Jube.Monitoring.csproj"/>
@@ -57,9 +55,6 @@
         <ProjectReference Include="..\Jube.Resources\Jube.Resources.csproj"/>
         <ProjectReference Include="..\Jube.Service\Jube.Service.csproj"/>
         <ProjectReference Include="..\Jube.Process\Jube.Process.csproj"/>
-        <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
-        <ProjectReference Include="..\Jube.Process.Fluxnova\Jube.Process.Fluxnova.csproj"/>
-        <ProjectReference Include="..\Jube.Process.Guard\Jube.Process.Guard.csproj"/>
         <ProjectReference Include="..\Jube.Rag\Jube.Rag.csproj"/>
         <ProjectReference Include="..\Jube.Schema\Jube.Schema.csproj"/>
         <ProjectReference Include="..\Jube.Svirfd\Jube.Svirfd.csproj"/>

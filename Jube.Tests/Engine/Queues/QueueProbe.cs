@@ -17,7 +17,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Data.Repository.Models;
 using Jube.Engine.BackgroundTasks.TaskStarters.QueueWork;
@@ -25,6 +24,7 @@ using Jube.Engine.Helpers;
 using Jube.RespMessageQueue;
 using Jube.RespMessageQueue.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB.Data;
 
 namespace Jube.Test.Engine.Queues
@@ -74,15 +74,9 @@ namespace Jube.Test.Engine.Queues
             }
         }
 
-        public static async Task UntilAsync(Func<Task<bool>> condition)
+        public static Task UntilAsync(Func<Task<bool>> condition)
         {
-            var deadline = DateTime.UtcNow + patience;
-
-            while (!await condition())
-            {
-                DateTime.UtcNow.Should().BeBefore(deadline, "the condition should have become true");
-                await Task.Delay(50);
-            }
+            return TransientStep.UntilAsync(condition, "the condition should have become true", patience);
         }
 
         public static async Task<bool> SettledAsync<T>(RespMessageQueue<T> queue, RespMessageQueueOwner owner)

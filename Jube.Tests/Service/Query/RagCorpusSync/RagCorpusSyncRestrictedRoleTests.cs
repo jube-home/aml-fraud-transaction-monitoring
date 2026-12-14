@@ -17,6 +17,7 @@ using Jube.Rag.Building.Models;
 using Jube.Service.Query.RagCorpusSync.Models;
 using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -49,7 +50,7 @@ namespace Jube.Test.Service.Query.RagCorpusSync
             {
                 // ReSharper disable once AccessToDisposedClosure
                 await using var connection = new NpgsqlConnection(scenario.ApplicationConnectionString);
-                await connection.OpenAsync();
+                await TransientStep.OpenAsync(connection);
                 await using var command = new NpgsqlCommand("DELETE FROM \"AskJoobyRagChunk\" WHERE \"Id\" = -1", connection);
                 await command.ExecuteNonQueryAsync();
             };

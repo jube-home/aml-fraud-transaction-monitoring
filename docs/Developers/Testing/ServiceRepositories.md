@@ -460,14 +460,13 @@ Category: Service. Collection: Database.
 
 ### CaseSearchFilterServiceBoundaryTests
 
-`Jube.Test.Service.Repository.CaseSearchFilter.CaseSearchFilterServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseSearchFilter.CaseSearchFilterServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseWorkflowServiceTests
@@ -2446,7 +2445,7 @@ Service. Collection: Database.
 
 ### FormValidatorEngineTests
 
-`Jube.Test.Service.Repository.CaseWorkflowFormValidator.FormValidatorEngineTests` — 21 tests. Category: Unit.
+`Jube.Test.Service.Repository.CaseWorkflowFormValidator.FormValidatorEngineTests` — 21 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                                                   | Kind | Verifies                                                                                             |
 |----------------------------------------------------------------------------------------|------|------------------------------------------------------------------------------------------------------|
@@ -2496,14 +2495,13 @@ Service. Collection: Database.
 
 ### CaseWorkflowChecklistServiceBoundaryTests
 
-`Jube.Test.Service.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseWorkflowChecklist.CaseWorkflowChecklistServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseWorkflowChecklistItemServiceTests
@@ -2545,14 +2543,13 @@ Service. Collection: Database.
 
 ### CaseWorkflowChecklistItemServiceBoundaryTests
 
-`Jube.Test.Service.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseWorkflowChecklistItem.CaseWorkflowChecklistItemServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### SeededCaseChecklistTests
@@ -2596,14 +2593,13 @@ Service. Collection: Database.
 
 ### CaseWorkflowFormValidatorServiceBoundaryTests
 
-`Jube.Test.Service.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseWorkflowFormValidator.CaseWorkflowFormValidatorServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### EntityAnalysisModelReleaseHookServiceTests
@@ -2640,14 +2636,13 @@ Service. Collection: Database.
 
 ### EntityAnalysisModelReleaseHookServiceBoundaryTests
 
-`Jube.Test.Service.Repository.EntityAnalysisModelReleaseHook.EntityAnalysisModelReleaseHookServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.EntityAnalysisModelReleaseHook.EntityAnalysisModelReleaseHookServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### TemplateTextTests
@@ -2716,14 +2711,13 @@ Category: Service. Collection: Database.
 
 ### GraphRegistryServiceBoundaryTests
 
-`Jube.Test.Service.Repository.GraphRegistry.GraphRegistryServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.GraphRegistry.GraphRegistryServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### EntityAnalysisModelSvirfdServiceTests
@@ -2754,14 +2748,13 @@ Service. Collection: Database.
 
 ### EntityAnalysisModelSvirfdServiceBoundaryTests
 
-`Jube.Test.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.EntityAnalysisModelSvirfd.EntityAnalysisModelSvirfdServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### EntityAnalysisModelGraphRecallServiceTests
@@ -2792,14 +2785,13 @@ Category: Service. Collection: Database.
 
 ### EntityAnalysisModelGraphRecallServiceBoundaryTests
 
-`Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.EntityAnalysisModelGraphRecall.EntityAnalysisModelGraphRecallServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### GraphRegistryEdgeServiceTests
@@ -2837,14 +2829,13 @@ Category: Service. Collection: Database.
 
 ### GraphRegistryEdgeServiceBoundaryTests
 
-`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.GraphRegistryEdge.GraphRegistryEdgeServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseTagServiceTests
@@ -2962,14 +2953,13 @@ Category: Service. Collection: Database.
 
 ### CaseLinkServiceBoundaryTests
 
-`Jube.Test.Service.Repository.CaseLink.CaseLinkServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseLink.CaseLinkServiceBoundaryTests` — 3 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 
 ### CaseAgentRunServiceTests
 
@@ -3003,14 +2993,13 @@ Category: Service. Collection: Database.
 
 ### CaseQaReviewServiceBoundaryTests
 
-`Jube.Test.Service.Repository.CaseQaReview.CaseQaReviewServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.CaseQaReview.CaseQaReviewServiceBoundaryTests` — 3 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 
 ### CaseAnalystAssessmentServiceTests
 
@@ -3168,14 +3157,13 @@ Category: Service. Collection: Database.
 
 ### EntityRiskRatingServiceBoundaryTests
 
-`Jube.Test.Service.Repository.EntityRiskRating.EntityRiskRatingServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.EntityRiskRating.EntityRiskRatingServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### CaseReportServiceTests
@@ -3252,14 +3240,13 @@ Category: Service. Collection: Database.
 
 ### ErasureServiceBoundaryTests
 
-`Jube.Test.Service.Repository.Erasure.ErasureServiceBoundaryTests` — 5 tests. Category: Service. Collection: Database.
+`Jube.Test.Service.Repository.Erasure.ErasureServiceBoundaryTests` — 4 tests. Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
 | `NullOrBlankUserNameThrowsNotAuthenticatedBeforeAnyQueryAsync` | Theory | A null, empty or blank user name is refused with the NotAuthenticated code and a warning, never an error. |
 | `AUserWithNoTenantThrowsNotAuthenticatedAsync` | Fact | A user who resolves to no tenant is refused as not authenticated. |
 | `AnUnknownUserThrowsNotAuthenticatedAsync` | Fact | A user the system does not know is refused as not authenticated. |
-| `APreCancelledTokenOnAReadThrowsOperationCanceledAsync` | Fact | A read with a token that is already cancelled throws operation cancelled. |
 | `AReadWritesExactlyOneAuditLineAndPublishesNoChangeEventAsync` | Fact | A read writes exactly one audit line naming the operation and publishes no change event. |
 
 ### ErasureProcessResidueTests

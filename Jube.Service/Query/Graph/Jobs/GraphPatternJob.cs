@@ -15,15 +15,19 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.GetGraphPatternEventsQuery;
 using Jube.Data.Repository;
-using Jube.Graph.Motifs;
-using Jube.Graph.Motifs.Models;
+using Jube.Analytics.Graph.Motifs;
+using Jube.Analytics.Graph.Motifs.Models;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
 using Newtonsoft.Json;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphPatternJob(ConnectionStringSource connectionString, ILog log, int windowDays, int maximumEvents,
+    public sealed class GraphPatternJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        int windowDays,
+        int maximumEvents,
         double structuringThreshold)
     {
         public const int MaximumStoredArchiveIds = 1000;
@@ -33,7 +37,8 @@ namespace Jube.Service.Query.Graph.Jobs
 
         public async Task<GraphPatternResult> RunOnceAsync(CancellationToken token = default)
         {
-            await using var dbContext = DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
+            await using var dbContext =
+                DataConnectionDbContext.GetResilientDbContextDataConnection(connectionString, log);
             var tenants = await GraphAlgorithmSupport.TenantsAsync(dbContext, token).ConfigureAwait(false);
             var events = 0;
             var patterns = 0;
@@ -61,7 +66,8 @@ namespace Jube.Service.Query.Graph.Jobs
                 }
                 finally
                 {
-                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None).ConfigureAwait(false);
+                    await GraphAlgorithmSupport.UnlockAsync(dbContext, Cycle, tenant, CancellationToken.None)
+                        .ConfigureAwait(false);
                 }
             }
 
@@ -71,7 +77,8 @@ namespace Jube.Service.Query.Graph.Jobs
         public async Task<(int Events, int Patterns)> RunTenantAsync(DbContext dbContext, int tenant, DateTime now,
             CancellationToken token = default)
         {
-            var rows = await new GetGraphPatternEventsQuery(dbContext).ExecuteAsync(tenant, now.AddDays(-windowDays), now,
+            var rows = await new GetGraphPatternEventsQuery(dbContext).ExecuteAsync(tenant, now.AddDays(-windowDays),
+                now,
                 maximumEvents, token).ConfigureAwait(false);
 
             if (rows.Count == 0)
@@ -80,7 +87,8 @@ namespace Jube.Service.Query.Graph.Jobs
             }
 
             var events = rows.Select(r => new GraphEvent(r.FromNodeId, r.ToNodeId,
-                new DateTimeOffset(DateTime.SpecifyKind(r.OccurredDate, DateTimeKind.Utc)), r.Amount, r.ArchiveId)).ToList();
+                    new DateTimeOffset(DateTime.SpecifyKind(r.OccurredDate, DateTimeKind.Utc)), r.Amount, r.ArchiveId))
+                .ToList();
             var found = Detect(events);
             var repository = new GraphPatternRepository(dbContext, tenant);
             var written = 0;
@@ -90,20 +98,20 @@ namespace Jube.Service.Query.Graph.Jobs
             {
                 token.ThrowIfCancellationRequested();
                 await repository.UpsertAsync(new GraphPattern
-                {
-                    TenantRegistryId = tenant,
-                    KindId = (byte)instance.Kind,
-                    AnchorNodeId = instance.AnchorNode,
-                    Score = instance.Score,
-                    WindowFrom = instance.Window.From.UtcDateTime,
-                    WindowTo = instance.Window.To.UtcDateTime,
-                    Parameters = JsonConvert.SerializeObject(instance.Parameters),
-                    ArchiveIds = [.. instance.ArchiveIds.TakeLast(MaximumStoredArchiveIds)],
-                    MemberCount = instance.Members.Count,
-                    StateId = 1,
-                    FirstDetectedDate = now,
-                    LastDetectedDate = now
-                }, [.. instance.Members.Take(MaximumStoredMembers).Select(m => (m.NodeId, m.Role))], token)
+                    {
+                        TenantRegistryId = tenant,
+                        KindId = (byte)instance.Kind,
+                        AnchorNodeId = instance.AnchorNode,
+                        Score = instance.Score,
+                        WindowFrom = instance.Window.From.UtcDateTime,
+                        WindowTo = instance.Window.To.UtcDateTime,
+                        Parameters = JsonConvert.SerializeObject(instance.Parameters),
+                        ArchiveIds = [.. instance.ArchiveIds.TakeLast(MaximumStoredArchiveIds)],
+                        MemberCount = instance.Members.Count,
+                        StateId = 1,
+                        FirstDetectedDate = now,
+                        LastDetectedDate = now
+                    }, [.. instance.Members.Take(MaximumStoredMembers).Select(m => (m.NodeId, m.Role))], token)
                     .ConfigureAwait(false);
                 written++;
             }

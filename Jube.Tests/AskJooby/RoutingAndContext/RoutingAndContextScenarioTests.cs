@@ -28,6 +28,7 @@ using Jube.Service.AskJoobyConversation;
 using Jube.Service.AskJoobyConversation.Models;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB.Async;
 using Xunit;
 
@@ -276,7 +277,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var turn = await scenario.RunAsync(client, noEnvironment, LastAsk, tenant, user,
                 embedder: new ScriptedEmbeddingGenerator(), existingConversationId: conversation);
 
-            (await Eventually.HoldsAsync(() => CompactedAsync(conversation), TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => CompactedAsync(conversation), TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var all = await MessagesAsync(conversation);
@@ -295,7 +296,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             window[0].Content.Should().Contain("Dataset 9 is confirmed.");
             window[0].Content.Should().EndWith("## Last user ask (verbatim)\n" + LastAsk);
 
-            (await Eventually.HoldsAsync(async () =>
+            (await TransientStep.HoldsAsync(async () =>
                     (await EventsAsync(turn.RootRunId!.Value, AskJoobyTurnEventKind.Compacted)).Count > 0,
                 TimeSpan.FromSeconds(30))).Should().BeTrue();
 
@@ -313,7 +314,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var turn = await scenario.RunAsync(client, noEnvironment, LastAsk, tenant, user,
                 embedder: new ScriptedEmbeddingGenerator(), existingConversationId: conversation);
 
-            (await Eventually.HoldsAsync(async () =>
+            (await TransientStep.HoldsAsync(async () =>
                     (await EventsAsync(turn.RootRunId!.Value, AskJoobyTurnEventKind.CompactionFailed)).Count > 0,
                 TimeSpan.FromSeconds(30))).Should().BeTrue();
 
@@ -339,7 +340,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
                 new Dictionary<string, string> { ["AskJoobyCompactionTimeoutSeconds"] = "1" }, LastAsk, tenant, user,
                 embedder: new ScriptedEmbeddingGenerator(), existingConversationId: conversation);
 
-            (await Eventually.HoldsAsync(async () =>
+            (await TransientStep.HoldsAsync(async () =>
                     (await EventsAsync(turn.RootRunId!.Value, AskJoobyTurnEventKind.CompactionFailed)).Count > 0,
                 TimeSpan.FromSeconds(30))).Should().BeTrue();
 
@@ -358,7 +359,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
             var turn = await scenario.RunAsync(client, noEnvironment, LastAsk, tenant, user,
                 embedder: new ScriptedEmbeddingGenerator(), existingConversationId: conversation);
 
-            (await Eventually.HoldsAsync(async () =>
+            (await TransientStep.HoldsAsync(async () =>
                     (await EventsAsync(turn.RootRunId!.Value, AskJoobyTurnEventKind.CompactionFailed)).Count > 0,
                 TimeSpan.FromSeconds(30))).Should().BeTrue();
 
@@ -379,7 +380,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
                 new Dictionary<string, string> { ["AskJoobyStructuredSummary"] = "False" }, LastAsk, tenant, user,
                 embedder: new ScriptedEmbeddingGenerator(), existingConversationId: conversation);
 
-            (await Eventually.HoldsAsync(() => CompactedAsync(conversation), TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => CompactedAsync(conversation), TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var window = ConversationWindow.Select(await MessagesAsync(conversation));
@@ -398,7 +399,7 @@ namespace Jube.Test.AskJooby.RoutingAndContext
                 new Dictionary<string, string> { ["AskJoobyCompactionKeepVerbatimMessages"] = "10" }, LastAsk, tenant,
                 user, embedder: new ScriptedEmbeddingGenerator(), existingConversationId: conversation);
 
-            (await Eventually.HoldsAsync(() => CompactedAsync(conversation), TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => CompactedAsync(conversation), TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             ConversationWindow.Select(await MessagesAsync(conversation)).Should().HaveCount(11);

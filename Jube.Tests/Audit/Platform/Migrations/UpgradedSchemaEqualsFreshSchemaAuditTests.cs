@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -32,7 +33,7 @@ namespace Jube.Test.Audit.Platform.Migrations
             var rows = new HashSet<string>(StringComparer.Ordinal);
 
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             await using var reader = await command.ExecuteReaderAsync();

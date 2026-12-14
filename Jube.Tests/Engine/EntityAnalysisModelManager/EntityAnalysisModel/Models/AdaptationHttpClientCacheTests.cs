@@ -16,6 +16,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 using AdaptationHttpClientCache =
     Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models.Models.AdaptationHttpClientCache;
@@ -25,12 +26,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
     [Trait("Category", "Unit")]
     public sealed class AdaptationHttpClientCacheTests
     {
-        private static async Task WaitUntilAsync(Func<bool> condition)
+        private static Task<bool> WaitUntilAsync(Func<bool> condition)
         {
-            for (var i = 0; i < 200 && !condition(); i++)
-            {
-                await Task.Delay(25);
-            }
+            return TransientStep.HoldsAsync(condition, TimeSpan.FromSeconds(30));
         }
 
         [Fact]

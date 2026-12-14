@@ -13,7 +13,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using Jube.Graph.Model;
+using Jube.Analytics.Graph.Model;
 
 namespace Jube.Test.Graph
 {

@@ -20,6 +20,7 @@ using FluentAssertions;
 using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Migrations.Branches.VueVapor.Helpers.Exceptions;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using StackExchange.Redis;
 using Xunit;
 
@@ -41,7 +42,8 @@ namespace Jube.Test.Migrations
         {
             if (!string.IsNullOrWhiteSpace(ConnectionString))
             {
-                multiplexer = await ConnectionMultiplexer.ConnectAsync(ConnectionString);
+                multiplexer = await TransientStep.RetryAsync(() => ConnectionMultiplexer.ConnectAsync(ConnectionString),
+                    TransientFault.Resp);
             }
         }
 
@@ -204,7 +206,8 @@ namespace Jube.Test.Migrations
         public async Task ASetOrADeleteTheServerRefusesLosesNothingAsync()
         {
             var connectionString = Environment.GetEnvironmentVariable(RespAclFactAttribute.Variable)!;
-            await using var administrator = await ConnectionMultiplexer.ConnectAsync(connectionString);
+            await using var administrator = await TransientStep.RetryAsync(
+                () => ConnectionMultiplexer.ConnectAsync(connectionString), TransientFault.Resp);
 
             foreach (var command in new[] { "set", "hdel" })
             {

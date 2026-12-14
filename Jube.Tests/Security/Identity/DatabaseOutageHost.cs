@@ -22,7 +22,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.App.Middlewares;
 using Jube.App.Middlewares.Models;
 using Jube.Service.Invoke.Models;
@@ -82,8 +82,8 @@ public sealed class DatabaseOutageHost : IAsyncDisposable
         var userStates = new ApiKeyUserStateCache(dynamicEnvironment, TestLog.NoOp, null, time, loader);
 
         var apiKeys = new ConcurrentDictionary<string, byte>();
-        var tokens = (ApiTokensCache.ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
-            typeof(ApiTokensCache.ApiTokensCache));
+        var tokens = (ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
+            typeof(ApiTokensCache));
         Set(tokens, "apiKeys", apiKeys);
         Set(tokens, "dynamicEnvironment", dynamicEnvironment);
 

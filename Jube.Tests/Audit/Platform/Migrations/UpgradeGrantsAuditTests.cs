@@ -15,6 +15,7 @@
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Audit.Platform.Support;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 
 namespace Jube.Test.Audit.Platform.Migrations
@@ -29,7 +30,7 @@ namespace Jube.Test.Audit.Platform.Migrations
             const string sql = "select count(*) from information_schema.tables where table_schema = (select table_schema from information_schema.tables where table_name = 'TenantRegistry' order by table_schema = 'public' limit 1) and table_type = 'BASE TABLE' and table_name not like 'seedstate%' and table_name !~ '_[0-9]{6}$' and table_name not in ('VisualisationRegistryDatasourceRole', 'VisualisationRegistryParameterRole')";
 
             var fresh = new Npgsql.NpgsqlConnection(System.Environment.GetEnvironmentVariable("JubeTestConnectionString"));
-            await fresh.OpenAsync();
+            await TransientStep.OpenAsync(fresh);
             await using var command = new Npgsql.NpgsqlCommand(sql, fresh);
             var freshCount = System.Convert.ToInt32(await command.ExecuteScalarAsync());
             await fresh.DisposeAsync();

@@ -16,13 +16,13 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using RabbitMQ.Client;
 using Xunit;
@@ -43,7 +43,7 @@ namespace Jube.Test.Service.ModelScaffolding
         private static async Task ExecuteAsync(string sql, int modelId)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("model", modelId);
@@ -58,7 +58,7 @@ namespace Jube.Test.Service.ModelScaffolding
             while (DateTime.UtcNow < deadline)
             {
                 await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-                await connection.OpenAsync();
+                await TransientStep.OpenAsync(connection);
 
                 await using var command = new NpgsqlCommand(
                     "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid",
@@ -81,14 +81,7 @@ namespace Jube.Test.Service.ModelScaffolding
         private static (HttpListener Listener, ConcurrentQueue<(string Path, string Header)> Received) Receiver(
             out int port)
         {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
-
-            var listener = new HttpListener();
-            listener.Prefixes.Add($"http://127.0.0.1:{port}/");
-            listener.Start();
+            var listener = LoopbackHttpListener.Start(out port);
             var received = new ConcurrentQueue<(string, string)>();
 
             _ = Task.Run(async () =>

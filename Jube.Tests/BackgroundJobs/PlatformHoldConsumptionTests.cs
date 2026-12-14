@@ -19,6 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.BackgroundJobs.PlatformHold;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 
 namespace Jube.Test.BackgroundJobs
@@ -56,19 +57,9 @@ namespace Jube.Test.BackgroundJobs
                 errors.Enqueue);
         }
 
-        private static async Task UntilAsync(Func<bool> condition)
+        private static Task UntilAsync(Func<bool> condition)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("The condition was not met.");
-                }
-
-                await Task.Delay(10, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, "the condition to be met");
         }
 
         [Fact]

@@ -19,6 +19,7 @@ using Jube.Test.DefaultTemplates.Provision.Support;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -127,7 +128,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
         private async Task<List<string>> TreeAsync(int tenantId)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(Tree, connection);
             command.CommandTimeout = 120;
             command.Parameters.AddWithValue("tenant", tenantId);

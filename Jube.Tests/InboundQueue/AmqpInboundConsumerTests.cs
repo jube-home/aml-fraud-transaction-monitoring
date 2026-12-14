@@ -22,6 +22,7 @@ using FluentAssertions;
 using Jube.Engine.InboundQueue;
 using Jube.Engine.InboundQueue.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using RabbitMQ.Client;
 using Xunit;
 
@@ -111,21 +112,9 @@ namespace Jube.Test.InboundQueue
             return (declared.MessageCount, declared.ConsumerCount);
         }
 
-        private static async Task<bool> UntilAsync(Func<bool> condition, int seconds = 10)
+        private static Task<bool> UntilAsync(Func<bool> condition, int seconds = 10)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(seconds);
-
-            while (DateTime.UtcNow < deadline)
-            {
-                if (condition())
-                {
-                    return true;
-                }
-
-                await Task.Delay(50);
-            }
-
-            return condition();
+            return TransientStep.HoldsAsync(condition, TimeSpan.FromSeconds(seconds));
         }
 
         [BrokerFact]

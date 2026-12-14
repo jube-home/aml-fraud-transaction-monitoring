@@ -20,6 +20,7 @@ using Jube.Data.Query;
 using Jube.Data.Query.Models;
 using Jube.Data.Repository.Models;
 using Jube.Test.Audit.Platform.Support;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -34,7 +35,7 @@ namespace Jube.Test.Audit.Platform.Migrations
             var rows = new List<EntityApprovalRow>();
 
             await using var connection = new NpgsqlConnection(fixture.Database.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand($"""
                 select "EntityId","EntityVersion","StateId","CreatedUser","Note","ReturnedNote","RequiredApprovals"

@@ -16,7 +16,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
+using Jube.Process.Guard;
 using Jube.Service.Process.Library;
+using Jube.Service.Process.Tools;
+using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using LinqToDB.Data;
 using Xunit;
@@ -43,6 +46,23 @@ namespace Jube.Test.Migrations
             {
                 await context.DisposeAsync();
             }
+        }
+
+        private async Task SeedAsync()
+        {
+            var tenant = await Db.ExecuteAsync<int?>("""
+                                                     select m."TenantRegistryId" from "EntityAnalysisModel" m
+                                                     where m."Guid" = '90c425fd-101a-420b-91d1-cb7a24a969cc'::uuid and coalesce(m."Deleted", 0) = 0
+                                                     """);
+
+            if (tenant is not null)
+            {
+                await new ProcessLibraryInstaller(Db, new ProcessDefinitionGuard(tools: ProcessToolRegistry.Default),
+                        TestLog.NoOp)
+                    .InstallTenantAsync(tenant.Value);
+            }
+
+            await new ProcessDemonstrationSeeder(Db).SeedAsync();
         }
 
         [Fact]
@@ -116,7 +136,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task OffersAreSeededForTheDemonstrationStatusesAndWorkflowAndSeedingAgainAddsNothingAsync()
         {
-            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+            await SeedAsync();
 
             const string count = """
                                  select count(*)::int from "ProcessOffer" o
@@ -139,7 +159,7 @@ namespace Jube.Test.Migrations
 
             var before = await Db.ExecuteAsync<int>("select count(*)::int from \"ProcessOffer\"");
 
-            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+            await SeedAsync();
 
             (await Db.ExecuteAsync<int>("select count(*)::int from \"ProcessOffer\"")).Should().Be(before);
         }
@@ -155,7 +175,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task TheStartFormIsSeededOnceInTheDemonstrationWorkflowWithRolesAndOffersAsync()
         {
-            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+            await SeedAsync();
 
             var forms = await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"CaseWorkflowForm\" where \"Guid\" = @guid::uuid",
@@ -185,7 +205,7 @@ namespace Jube.Test.Migrations
 
             before.Should().BeGreaterThan(0);
 
-            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+            await SeedAsync();
 
             (await Db.ExecuteAsync<int>(offers)).Should().Be(before);
             (await Db.ExecuteAsync<int>(
@@ -196,7 +216,7 @@ namespace Jube.Test.Migrations
         [Fact]
         public async Task PrcCasesAreSeededOnceWithoutChecklistItemsAndTheClosedOnesAreClosedAsync()
         {
-            await new ProcessDemonstrationSeeder(Db).SeedAsync();
+            await SeedAsync();
 
             var open = await Db.ExecuteAsync<int>(
                 "select count(*)::int from \"Case\" where \"CaseKeyValue\" like 'PRC-CLOSE-%'");

@@ -248,11 +248,13 @@ Every record in the archive passed the gateway when it first arrived. A replay d
 
 {% comment %}SHOT id=reprocessing-hub-card
      route=/models
-     steps=open-default-model, scroll-to-hub:Reprocessing
+     steps=open-default-model, scroll-to:Reprocessing
      frame=page
      state=the Reprocessing hub card of the default model listing one Reprocessing Filter with its name, whether it is Active, its sample and its window
      conveys=Reprocessing Filters are listed on the hub card of the model, and a run is requested of one of them
      alt=The Reprocessing hub card of a model listing a single Reprocessing Filter with its name, its Active switch, its sample and its window{% endcomment %}
+
+![The Reprocessing hub card of a model listing a single Reprocessing Filter with its name, its Active switch, its sample and its window](reprocessing-hub-card.png)
 
 {% comment %}SHOT id=reprocessing-activation-rule-enable
      route=/models
@@ -261,6 +263,8 @@ Every record in the archive passed the gateway when it first arrived. A replay d
      state=the Output and sampling group of an Activation Rule showing the switch Enable reprocessing switched on
      conveys=the Activation Rules whose outcome a replay records are those flagged Enable reprocessing
      alt=The Output and sampling group of an Activation Rule record with the Enable reprocessing switch on{% endcomment %}
+
+![The Output and sampling group of an Activation Rule record with the Enable reprocessing switch on](reprocessing-activation-rule-enable.png)
 
 ## Permissions and security
 

@@ -24,6 +24,7 @@ using Jube.Dto.Options;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Service.Invoke.Models;
 using LinqToDB;
 using LinqToDB.Async;
@@ -117,7 +118,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
 
@@ -585,7 +586,7 @@ namespace Jube.Test.Service.Invoke
             for (var attempt = 0; attempt < 120 && stored == null; attempt++)
             {
                 await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-                await connection.OpenAsync();
+                await TransientStep.OpenAsync(connection);
 
                 await using var command = new NpgsqlCommand(
                     "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @g LIMIT 1",

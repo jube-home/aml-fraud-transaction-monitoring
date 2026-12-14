@@ -25,6 +25,7 @@ using Jube.Test.DefaultTemplates.Provision.Support;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.Reactivity;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
@@ -201,7 +202,7 @@ namespace Jube.Test.DefaultTemplates.Process.Support
         public async Task<string> ScalarAsync(string statement, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(Fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using (var create = new NpgsqlCommand(DefaultProvisionSql.Process, connection))
             {
@@ -221,7 +222,7 @@ namespace Jube.Test.DefaultTemplates.Process.Support
         public async Task ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(Fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)
@@ -235,7 +236,7 @@ namespace Jube.Test.DefaultTemplates.Process.Support
         public async Task<T> QueryAsync<T>(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(Fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)

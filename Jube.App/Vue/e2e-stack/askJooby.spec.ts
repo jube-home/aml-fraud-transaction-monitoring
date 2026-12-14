@@ -64,7 +64,9 @@ test.describe('Ask Jooby switched off', () => {
     await page.getByRole('grid').first().getByTestId('grid-action-open').first().click()
     await expect(page.locator('deep-chat').first()).toBeVisible()
     await page.goto('/administration/ask-jooby/runs')
-    await expect(page).toHaveURL(/\/administration\/ask-jooby\/conversations$/)
+    await expect(page).toHaveURL(
+      /\/administration\/hubs\/askJooby\?path=section:askJoobyConversations$/,
+    )
     await expect(page.getByTestId('conversations-live-count')).toBeVisible()
     await expect(page.getByRole('grid').first().getByRole('row').nth(1)).toBeVisible()
   })

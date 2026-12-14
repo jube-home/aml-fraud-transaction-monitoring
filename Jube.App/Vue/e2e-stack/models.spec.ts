@@ -72,7 +72,7 @@ test.describe('models', () => {
   test('an Exhaustive Adaptation with a training data filter is submitted and reopens clean', async ({
     page,
   }) => {
-    const name = `E4 exhaustive ${stamp}`
+    const name = `E4_exhaustive_${stamp}`
     await page.goto('/models?path=EntityAnalysisModel:1')
     await page.getByTestId('hub-add-ExhaustiveSearchInstance').click()
     await page.getByTestId('field-name').fill(name)

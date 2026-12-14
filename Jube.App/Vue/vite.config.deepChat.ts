@@ -26,6 +26,35 @@ export function withoutRemoteScriptNotice(code: string): string | null {
   return code.includes(remoteScriptNotice) ? code.replace(remoteScriptNotice, '') : null
 }
 
+const emptyBubbleMarkup = `e.innerHTML = '<div style="color:#00000000">.</div>'`
+const emptyBubbleNodes =
+  '(e.replaceChildren(document.createElement("div")), (e.firstElementChild.textContent = "."), (e.firstElementChild.style.color = "#00000000"))'
+const scrollArrowMarkup = '<span style="font-size: 1.2rem; user-select: none;">&darr;</span>'
+const scrollArrowClassed = '<span class="jooby-scroll-arrow">&darr;</span>'
+const inlineStyleMarkup = /<[a-z]+\b[^<>]*?\sstyle\s*=\s*\\*["']/gi
+const exportButtonStyle = ' style=\\"margin-top: 5px\\"'
+const tableCell = /^<t[dh]"/
+
+export function inlineStyleMarkups(code: string): string[] {
+  return [...code.matchAll(inlineStyleMarkup)]
+    .map((match) => match[0])
+    .filter((markup) => !tableCell.test(markup))
+}
+
+export function withoutInlineStyleMarkup(code: string): string | null {
+  if (
+    !code.includes(emptyBubbleMarkup) ||
+    !code.includes(scrollArrowMarkup) ||
+    !code.includes(exportButtonStyle)
+  )
+    return null
+
+  return code
+    .replace(emptyBubbleMarkup, emptyBubbleNodes)
+    .replace(scrollArrowMarkup, scrollArrowClassed)
+    .replace(exportButtonStyle, '')
+}
+
 export function deepChatWithoutRemoteScriptNotice(): Plugin {
   return {
     name: 'jube-deep-chat-without-remote-script-notice',
@@ -41,7 +70,15 @@ export function deepChatWithoutRemoteScriptNotice(): Plugin {
         )
       }
 
-      return { code: transformed, map: null }
+      const styled = withoutInlineStyleMarkup(transformed)
+
+      if (styled === null) {
+        this.error(
+          'deep-chat no longer builds its empty message bubble or its scroll arrow from the markup this plugin replaces; check its bundle for markup carrying a style attribute, which the content security policy refuses, before changing the plugin',
+        )
+      }
+
+      return { code: styled, map: null }
     },
     generateBundle(_, bundle) {
       for (const output of Object.values(bundle)) {

@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Seeding;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Npgsql;
@@ -56,7 +57,7 @@ namespace Jube.Test.DefaultTemplates.Role
             int? tenant = null)
         {
             await using var connection = new NpgsqlConnection(Fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using (var create = new NpgsqlCommand(sql, connection))
             {

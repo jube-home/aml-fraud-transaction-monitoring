@@ -25,7 +25,7 @@ using Jube.Data.Query.GetGraphReprocessedEntriesQuery;
 using Jube.Data.Query.GetIndexValidByNameQuery;
 using Jube.Data.Repository.Models;
 using Jube.Data.Repository;
-using Jube.Graph.Weights;
+using Jube.Analytics.Graph.Weights;
 using Jube.Service.Query.Graph.Jobs.Models;
 using log4net;
 using Jube.Data.Query.UpsertGraphNodesQuery;
@@ -34,8 +34,14 @@ using Jube.Service.Repository.ArchiveKeyStatistics;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
-    public sealed class GraphBuildJob(ConnectionStringSource connectionString, ILog log, int batchSize, int maximumBatchesPerCycle,
-        int retentionDays, double referenceAmount, bool requireArchiveKeyIndex)
+    public sealed class GraphBuildJob(
+        ConnectionStringSource connectionString,
+        ILog log,
+        int batchSize,
+        int maximumBatchesPerCycle,
+        int retentionDays,
+        double referenceAmount,
+        bool requireArchiveKeyIndex)
     {
         public const string ArchiveKeyIndexName = "IX_ArchiveKey_EntryGuid";
         private const int ReprocessLimit = 500;
@@ -72,7 +78,8 @@ namespace Jube.Service.Query.Graph.Jobs
 
                 try
                 {
-                    var active = (await new GraphRegistryEdgeRepository(dbContext, tenant).GetOrderByIdActiveOnlyAsync(token)
+                    var active = (await new GraphRegistryEdgeRepository(dbContext, tenant)
+                            .GetOrderByIdActiveOnlyAsync(token)
                             .ConfigureAwait(false))
                         .Where(d => d is { KindId: 1 or 2 or 3, FromKey: not null, ToKey: not null })
                         .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90,
@@ -85,7 +92,8 @@ namespace Jube.Service.Query.Graph.Jobs
                     }
 
                     definitions += active.Count;
-                    var outcome = await BuildTenantAsync(dbContext, tenant, active, horizon, token).ConfigureAwait(false);
+                    var outcome = await BuildTenantAsync(dbContext, tenant, active, horizon, token)
+                        .ConfigureAwait(false);
                     batches += outcome.Batches;
                     events += outcome.Events;
                     exhausted |= outcome.Batches >= maximumBatchesPerCycle;
@@ -156,7 +164,8 @@ namespace Jube.Service.Query.Graph.Jobs
             CancellationToken token)
         {
             var states = new GraphBuildStateRepository(dbContext, tenant);
-            var state = await states.GetOrInsertByGraphRegistryEdgeGuidAsync(definitionGuid, token).ConfigureAwait(false);
+            var state = await states.GetOrInsertByGraphRegistryEdgeGuidAsync(definitionGuid, token)
+                .ConfigureAwait(false);
             var batches = 0;
 
             while (batches < maximumBatchesPerCycle)
@@ -189,7 +198,8 @@ namespace Jube.Service.Query.Graph.Jobs
 
                     return new GraphEdgeDelta(definitionGuid, GraphCaseEdge.KindId, 0,
                         nodeIds[(c.CaseKey, c.CaseKeyValue)],
-                        nodeIds[(GraphCaseEdge.NodeKey, c.CaseId.ToString(CultureInfo.InvariantCulture))], 1, 0, at, at, 1,
+                        nodeIds[(GraphCaseEdge.NodeKey, c.CaseId.ToString(CultureInfo.InvariantCulture))], 1, 0, at, at,
+                        1,
                         0, at, GraphCaseEdge.HalfLifeDays, 1);
                 }).ToList();
                 await new UpsertGraphEdgesQuery(dbContext, tenant).ExecuteAsync(deltas, token).ConfigureAwait(false);
@@ -218,10 +228,10 @@ namespace Jube.Service.Query.Graph.Jobs
             return
             [
                 .. (await new GraphRegistryEdgeRepository(dbContext, tenant).GetOrderByIdActiveOnlyAsync(token)
-                        .ConfigureAwait(false))
-                    .Where(d => d is { KindId: 1 or 2 or 3, FromKey: not null, ToKey: not null })
-                    .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90,
-                        d.KindPrior ?? 1, d.Restricted ?? 0))
+                    .ConfigureAwait(false))
+                .Where(d => d is { KindId: 1 or 2 or 3, FromKey: not null, ToKey: not null })
+                .Select(d => new GraphBuildDefinition(d.Guid, d.KindId!.Value, d.HalfLifeDays ?? 90,
+                    d.KindPrior ?? 1, d.Restricted ?? 0))
             ];
         }
 
@@ -282,7 +292,9 @@ namespace Jube.Service.Query.Graph.Jobs
 
                     var full = window.Count == batchSize;
                     var lastGuid = window[^1].EntityAnalysisModelInstanceEntryGuid;
-                    var included = full ? [.. window.Where(r => r.EntityAnalysisModelInstanceEntryGuid != lastGuid)] : window;
+                    var included = full
+                        ? [.. window.Where(r => r.EntityAnalysisModelInstanceEntryGuid != lastGuid)]
+                        : window;
 
                     if (included.Count == 0)
                     {
@@ -368,7 +380,8 @@ namespace Jube.Service.Query.Graph.Jobs
             CancellationToken token)
         {
             var rows = pairs.Where(p => !string.IsNullOrEmpty(p.FromValue) && !string.IsNullOrEmpty(p.ToValue)
-                                        && !(p.FromKey == p.ToKey && p.FromValue == p.ToValue))
+                                                                           && !(p.FromKey == p.ToKey &&
+                                                                               p.FromValue == p.ToValue))
                 .GroupBy(p => (p.Definition, p.ArchiveId, p.FromValue, p.ToValue))
                 .Select(g => g.First())
                 .ToList();
@@ -395,8 +408,11 @@ namespace Jube.Service.Query.Graph.Jobs
                     .Select(e => (definitionByEdge[e.GraphEdgeId], e.EntityAnalysisModelInstanceEntryGuid,
                         e.ArchiveKeyVersion ?? 1))
                     .ToHashSet();
-                rows = [.. rows.Where(r => !applied.Contains((r.Definition, r.EntityAnalysisModelInstanceEntryGuid,
-                    r.KeyVersion ?? 1)))];
+                rows =
+                [
+                    .. rows.Where(r => !applied.Contains((r.Definition, r.EntityAnalysisModelInstanceEntryGuid,
+                        r.KeyVersion ?? 1)))
+                ];
             }
 
             if (rows.Count == 0)
@@ -466,7 +482,8 @@ namespace Jube.Service.Query.Graph.Jobs
         public async Task<int> ReprocessTenantAsync(DbContext dbContext, int tenant,
             IReadOnlyList<GraphBuildDefinition> definitions, CancellationToken token = default)
         {
-            var entries = await new GetGraphReprocessedEntriesQuery(dbContext).ExecuteAsync(tenant, ReprocessLimit, token)
+            var entries = await new GetGraphReprocessedEntriesQuery(dbContext)
+                .ExecuteAsync(tenant, ReprocessLimit, token)
                 .ConfigureAwait(false);
 
             if (entries.Count == 0)

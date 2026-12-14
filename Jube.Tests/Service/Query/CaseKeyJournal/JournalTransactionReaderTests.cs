@@ -186,7 +186,7 @@ namespace Jube.Test.Service.Query.CaseKeyJournal
         }
 
         [Fact]
-        public void TheNamesAXPathMakesVisibleIncludeItsLastPathSegment()
+        public void TheNamesAnXPathMakesVisibleIncludeItsLastPathSegment()
         {
             var names = JournalTransactionReader.VisibleNames(
             [

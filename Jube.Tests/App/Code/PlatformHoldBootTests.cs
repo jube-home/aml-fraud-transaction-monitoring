@@ -20,6 +20,7 @@ using Jube.Data.Context;
 using Jube.Data.Repository;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -59,7 +60,7 @@ namespace Jube.Test.App.Code
 
             await using (var admin = new NpgsqlConnection(builder.ConnectionString))
             {
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var create = new NpgsqlCommand($"create database {scratch}", admin);
                 await create.ExecuteNonQueryAsync();
             }
@@ -80,7 +81,7 @@ namespace Jube.Test.App.Code
                 builder.Database = new NpgsqlConnectionStringBuilder(connectionString).Database;
 
                 await using var admin = new NpgsqlConnection(builder.ConnectionString);
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var drop = new NpgsqlCommand($"drop database if exists {scratch} with (force)", admin);
                 await drop.ExecuteNonQueryAsync();
             }
@@ -161,6 +162,7 @@ namespace Jube.Test.App.Code
             });
 
             await Task.Delay(1000);
+            await TransientStep.HoldsAsync(() => Volatile.Read(ref migrated), TimeSpan.FromSeconds(30));
 
             Volatile.Read(ref migrated).Should().BeTrue("the migrations run whether or not the platform is held");
             Volatile.Read(ref started).Should().BeFalse("nothing else starts while held");

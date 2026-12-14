@@ -24,6 +24,7 @@ using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Reprocessing;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
@@ -162,19 +163,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             return names.Contains("Reprocessing") || names.Contains("Invoke");
         }
 
-        private static async Task WaitUntilAsync(Func<Task<bool>> condition, string because)
+        private static Task WaitUntilAsync(Func<Task<bool>> condition, string because)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(60);
-
-            while (!await condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(20, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, because, TimeSpan.FromSeconds(60));
         }
 
         [Fact]

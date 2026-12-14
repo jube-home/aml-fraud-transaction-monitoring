@@ -18,6 +18,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Jube.CLI.RespMigration;
 using Jube.CLI.RespMigration.Models;
+using Jube.Test.Infrastructure.Transient;
 using StackExchange.Redis;
 
 namespace Jube.Test.Infrastructure
@@ -67,8 +68,10 @@ namespace Jube.Test.Infrastructure
             var sourceString = WithDatabase(Environment.GetEnvironmentVariable(RespFactAttribute.Variable)!);
             var targetString = WithDatabase(Environment.GetEnvironmentVariable(RespTargetFactAttribute.Variable)!);
 
-            var sourceMultiplexer = await ConnectionMultiplexer.ConnectAsync(sourceString);
-            var targetMultiplexer = await ConnectionMultiplexer.ConnectAsync(targetString);
+            var sourceMultiplexer = await TransientStep.RetryAsync(
+                () => ConnectionMultiplexer.ConnectAsync(sourceString), TransientFault.Resp);
+            var targetMultiplexer = await TransientStep.RetryAsync(
+                () => ConnectionMultiplexer.ConnectAsync(targetString), TransientFault.Resp);
 
             await RemoveOwnKeysAsync(sourceMultiplexer);
             await RemoveOwnKeysAsync(targetMultiplexer);

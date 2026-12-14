@@ -20,13 +20,13 @@ each agent's whole toolbox.
 
 |                                                               |      |
 |---------------------------------------------------------------|------|
-| operations                                                    | 1381 |
-| read                                                          | 992  |
-| write                                                         | 322  |
+| operations                                                    | 1396 |
+| read                                                          | 1002 |
+| write                                                         | 327  |
 | delete                                                        | 67   |
-| landlord only                                                 | 119  |
-| owning agents                                                 | 231  |
-| read assignments including an Author's reads of its own slice | 1157 |
+| landlord only                                                 | 133  |
+| owning agents                                                 | 233  |
+| read assignments including an Author's reads of its own slice | 1367 |
 
 ## Index
 

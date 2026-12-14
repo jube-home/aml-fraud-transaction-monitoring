@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Service.Process;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 
 namespace Jube.Test.Process
@@ -55,6 +56,7 @@ namespace Jube.Test.Process
             bus.Of("CaseDecisionRequest").Should().ContainSingle("the first change goes out immediately");
 
             await Task.Delay(700);
+            await TransientStep.HoldsAsync(() => bus.Of("CaseDecisionRequest").Count >= 2, TimeSpan.FromSeconds(30));
 
             var all = bus.Of("CaseDecisionRequest");
 
@@ -74,6 +76,9 @@ namespace Jube.Test.Process
             announcer.AnnounceDecision(1, 5);
 
             await Task.Delay(700);
+            await TransientStep.HoldsAsync(
+                () => bus.Of("CaseDecisionRequest").Count(e => e.TenantRegistryId == 1) >= 2,
+                TimeSpan.FromSeconds(30));
 
             bus.Of("CaseDecisionRequest").Count(e => e.TenantRegistryId == 1).Should().Be(2);
             bus.Of("CaseDecisionRequest").Count(e => e.TenantRegistryId == 2).Should().Be(1);
@@ -99,6 +104,7 @@ namespace Jube.Test.Process
             bus.Events.Should().HaveCount(3);
 
             await Task.Delay(900);
+            await TransientStep.HoldsAsync(() => bus.Events.Count >= 6, TimeSpan.FromSeconds(30));
 
             bus.Events.Should().HaveCount(6, "the trailing set does not schedule another");
             bus.Events.Skip(3).Select(e => e.Area).Should().BeEquivalentTo("ProcessTask", "ProcessInstance",
@@ -118,6 +124,7 @@ namespace Jube.Test.Process
             }
 
             await Task.Delay(900);
+            await TransientStep.HoldsAsync(() => bus.Of("ProcessTask").Count >= 6, TimeSpan.FromSeconds(30));
 
             bus.Of("ProcessTask").Should().HaveCount(6);
         }
@@ -158,6 +165,7 @@ namespace Jube.Test.Process
             announcer.AnnounceProcess(2, 21);
 
             await Task.Delay(900);
+            await TransientStep.HoldsAsync(() => bus.Of("ProcessTask").Count >= 6, TimeSpan.FromSeconds(30));
 
             var tasks = bus.Of("ProcessTask");
 

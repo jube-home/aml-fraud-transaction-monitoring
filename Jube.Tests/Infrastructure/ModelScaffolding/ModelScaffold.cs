@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Query.ApproveEntireModelQuery;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Npgsql;
@@ -198,7 +199,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
 
             await using (var connection = new NpgsqlConnection(ConnectionString))
             {
-                await connection.OpenAsync().ConfigureAwait(false);
+                await TransientStep.OpenAsync(connection).ConfigureAwait(false);
                 await using var transaction = await connection.BeginTransactionAsync().ConfigureAwait(false);
 
                 (ModelId, IdMap) = await ModelGraphCopier.CopyAsync(connection, transaction, Options,
@@ -283,7 +284,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
             }
 
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync().ConfigureAwait(false);
+            await TransientStep.OpenAsync(connection).ConfigureAwait(false);
 
             foreach (var id in ScheduleIds)
             {

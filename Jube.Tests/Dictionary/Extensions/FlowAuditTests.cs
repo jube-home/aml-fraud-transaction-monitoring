@@ -21,6 +21,7 @@ using Xunit;
 namespace Jube.Test.Dictionary.Extensions
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class FlowAuditTests
     {
         [Fact]

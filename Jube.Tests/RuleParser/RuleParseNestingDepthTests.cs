@@ -24,6 +24,7 @@ using Xunit;
 namespace Jube.Test.RuleParser
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class RuleParseNestingDepthTests
     {
         private static string ParenCalls(int depth)

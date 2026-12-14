@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Data.Reporting;
 using Jube.Service.DynamicSql;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using log4net;
 using Npgsql;
 using Xunit;
@@ -97,7 +98,7 @@ namespace Jube.Test.AskJooby
             var unprotected = new List<string>();
 
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "select table_name from information_schema.tables where table_schema = current_schema() "

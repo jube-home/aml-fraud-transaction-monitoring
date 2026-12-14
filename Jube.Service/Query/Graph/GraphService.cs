@@ -29,8 +29,8 @@ using Jube.Data.Query.GetGraphNodeCasesQuery;
 using Jube.Data.Repository;
 using Jube.Dto.Query.Graph;
 using Jube.Dto.Options;
-using Jube.Graph.Model;
-using Jube.Graph.Relevance;
+using Jube.Analytics.Graph.Model;
+using Jube.Analytics.Graph.Relevance;
 using Jube.Resources;
 using Jube.Service.Charts;
 using Jube.Service.Agent.Models;
@@ -1035,7 +1035,10 @@ namespace Jube.Service.Query.Graph
             "the window, as an SVG whose bars carry their time range, for the brush and the playback cursor. " +
             "Read-only.")]
         [ServiceOperation("GraphTimeStripSvg", OperationKind.Read, Idempotent = true)]
-        public async Task<string> GetTimeStripSvgAsync(GraphNeighbourhoodRequestDto? request,
+        public async Task<string> GetTimeStripSvgAsync(
+            [Description("The neighbourhood to draw the strip for: the same request GraphNeighbourhood takes, " +
+                         "with its graph, key, value, hops, fan out and time window.")]
+            GraphNeighbourhoodRequestDto? request,
             [Description("Number of bars the window is divided into; null means 48.")]
             int? bins,
             [Description("True to draw for a dark theme, false for a light one.")]

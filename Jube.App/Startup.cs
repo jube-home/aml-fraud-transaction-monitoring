@@ -80,7 +80,7 @@ using Jube.Engine.EntityAnalysisModelInvoke.ImplicitAsync.Interfaces;
 using Jube.Engine.Helpers;
 using Jube.Engine.Observability;
 using Jube.Engine.Observability.RespHighAvailability;
-using Jube.HttpHeaders;
+using Jube.App.HttpHeaders;
 using Jube.Migrations.Baseline;
 using Jube.Migrations.Maintenance;
 using Jube.Migrations.Upgrade;
@@ -1604,7 +1604,7 @@ namespace Jube.App
             DynamicEnvironment.DynamicEnvironment dynamicEnvironment, CacheService cacheService,
             TaskCoordinator taskCoordinator)
         {
-            var apiTokensCache = new ApiTokensCache.ApiTokensCache(log, dynamicEnvironment, cacheService);
+            var apiTokensCache = new Service.ApiTokensCache.ApiTokensCache(log, dynamicEnvironment, cacheService);
             _ = taskCoordinator.RunAsync("InstantiateApiTokensCache", _ => apiTokensCache.StartAsync(taskCoordinator));
             services.AddSingleton(apiTokensCache);
             var apiKeyUserStateCache = new ApiKeyUserStateCache(dynamicEnvironment, log, cacheService);
@@ -3150,8 +3150,9 @@ namespace Jube.App
                 }
 
                 var logicalCores = Environment.ProcessorCount;
-                var workerThreads = logicalCores * 2;
-                var ioThreads = logicalCores * 4;
+                ThreadPool.GetMinThreads(out var currentWorkerThreads, out var currentIoThreads);
+                var workerThreads = Math.Max(currentWorkerThreads, logicalCores * 2);
+                var ioThreads = Math.Max(currentIoThreads, logicalCores * 4);
                 ThreadPool.SetMinThreads(workerThreads, ioThreads);
             }
         }

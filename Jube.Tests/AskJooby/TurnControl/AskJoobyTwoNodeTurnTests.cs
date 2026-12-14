@@ -22,6 +22,7 @@ using Jube.Service.Reactivity.Interfaces;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB.Async;
 using StackExchange.Redis;
 using Xunit;
@@ -85,7 +86,7 @@ namespace Jube.Test.AskJooby.TurnControl
             var turn = RunningTurn.Start(await nodeA.ServiceAsync(owner, Env(5, pollSeconds)), conversation,
                 TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => clientA.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => clientA.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -120,7 +121,7 @@ namespace Jube.Test.AskJooby.TurnControl
             var turn = RunningTurn.Start(await nodeA.ServiceAsync(owner, Env(5, pollSeconds)), conversation,
                 TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => clientA.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => clientA.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var serviceB = await nodeB.ServiceAsync(owner, Env(5, pollSeconds));
@@ -146,7 +147,7 @@ namespace Jube.Test.AskJooby.TurnControl
                 messages.Should().ContainSingle().Which.IsNudge.Should().BeTrue();
             }
 
-            (await Eventually.HoldsAsync(async () => (await CommandsAsync(conversation))
+            (await TransientStep.HoldsAsync(async () => (await CommandsAsync(conversation))
                     .Any(a => a is { KindId: (short)AskJoobyTurnCommandKind.Steer, ConsumedDate: not null }),
                 TimeSpan.FromSeconds(Bound))).Should().BeTrue("node A consumed the steer exactly once");
 
@@ -176,7 +177,7 @@ namespace Jube.Test.AskJooby.TurnControl
             var turn = RunningTurn.Start(await nodeA.ServiceAsync(owner, Env(5, pollSeconds)), conversation,
                 TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => clientA.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => clientA.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -184,7 +185,7 @@ namespace Jube.Test.AskJooby.TurnControl
             (await (await nodeB.ControlAsync(administrator)).SteerAsync(root, "restrict it to GB cases"))
                 .Outcome.Should().Be("Accepted");
 
-            (await Eventually.HoldsAsync(async () => (await EventsAsync(root))
+            (await TransientStep.HoldsAsync(async () => (await EventsAsync(root))
                     .Any(a => a.KindId == (short)AskJoobyTurnEventKind.UserSteer),
                 TimeSpan.FromSeconds(Bound))).Should().BeTrue();
 

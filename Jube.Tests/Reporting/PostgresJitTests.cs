@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Data.Reporting;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -31,7 +32,7 @@ namespace Jube.Test.Reporting
         private async Task<string> ServerDefaultAsync()
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             return (string)(await new NpgsqlCommand("show jit", connection).ExecuteScalarAsync())!;
         }

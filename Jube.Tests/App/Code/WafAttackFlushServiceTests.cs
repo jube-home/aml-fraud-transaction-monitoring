@@ -74,5 +74,51 @@ namespace Jube.Test.App.Code
                 await dbContext.WafAttack.Where(w => w.Route == route).DeleteAsync();
             }
         }
+
+        [Fact]
+        public async Task AnAttackCarryingANulCharacterIsStoredWithTheCharacterMadeVisibleAsync()
+        {
+            var route = $"/waf-nul-flush/{Guid.NewGuid():N}";
+
+            var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
+            {
+                ["ConnectionString"] = fx.ConnectionString,
+                ["WafEnabled"] = "True",
+                ["WafFlushInterval"] = "h",
+                ["WafFlushIntervalValue"] = "1"
+            });
+
+            WafAttackCapture.Enqueue(new WafAttackCaptureEntry
+            {
+                CreatedDate = DateTime.UtcNow, Transport = "http", Route = route, Method = "GET",
+                RemoteIp = "127.0.0.1", UserName = "test", SignatureId = 1, SignatureName = "test",
+                Category = "test", MatchedField = "q", MatchedValue = "invoice.pdf\0.exe", Action = "Logged",
+                CorrelationId = Guid.NewGuid().ToString()
+            });
+
+            var service = new WafAttackFlushService(environment, TestLog.NoOp,
+                new Jube.BackgroundJobs.BackgroundJobRegistry());
+            using var drained = new CancellationTokenSource();
+
+            var running = service.StartAsync(drained.Token);
+            await drained.CancelAsync();
+            await running.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            running.IsCanceled.Should().BeTrue();
+
+            await using var dbContext = fx.GetDbContext();
+
+            try
+            {
+                // ReSharper disable once MethodSupportsCancellation
+                (await dbContext.WafAttack.Where(w => w.Route == route).Select(w => w.MatchedValue).ToListAsync())
+                    .Should().Equal(["invoice.pdf\\0.exe"],
+                        "Postgres refuses a NUL in text, and one such attack would otherwise fail the flush of every other");
+            }
+            finally
+            {
+                // ReSharper disable once MethodSupportsCancellation
+                await dbContext.WafAttack.Where(w => w.Route == route).DeleteAsync();
+            }
+        }
     }
 }

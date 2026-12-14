@@ -14,8 +14,8 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using Jube.Graph.Motifs;
-using Jube.Graph.Motifs.Models;
+using Jube.Analytics.Graph.Motifs;
+using Jube.Analytics.Graph.Motifs.Models;
 using Xunit;
 
 namespace Jube.Test.Graph
@@ -38,7 +38,8 @@ namespace Jube.Test.Graph
                     {
                         if (from != to)
                         {
-                            events.Add(new GraphEvent(from, to, start.AddMinutes(round * 30 + (from + to) % 7), 10, ++archive));
+                            events.Add(new GraphEvent(from, to, start.AddMinutes(round * 30 + (from + to) % 7), 10,
+                                ++archive));
                         }
                     }
                 }

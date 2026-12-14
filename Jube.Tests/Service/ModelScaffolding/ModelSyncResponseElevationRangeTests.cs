@@ -15,6 +15,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -28,7 +29,7 @@ namespace Jube.Test.Service.ModelScaffolding
         private static async Task ExecuteAsync(string sql, int modelId)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("model", modelId);

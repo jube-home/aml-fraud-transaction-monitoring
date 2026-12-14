@@ -31,6 +31,7 @@ using Jube.Test.Service.Repository.CaseWorkflowFormValidator.Models;
 namespace Jube.Test.Service.Repository.CaseWorkflowFormValidator
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class FormValidatorEngineTests
     {
         private static FormValidatorRule Rule(CaseWorkflowFormValidatorKind kind, string field,

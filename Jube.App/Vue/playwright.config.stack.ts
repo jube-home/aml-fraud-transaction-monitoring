@@ -20,9 +20,11 @@ if (!process.env.JUBE_STACK_PASSWORD) {
   )
 }
 
+const live = process.env.JUBE_STACK_LIVE === 'true'
+
 export default defineConfig({
   testDir: './e2e-stack',
-  outputDir: 'test-results/stack',
+  outputDir: process.env.JUBE_STACK_OUTPUT ?? 'test-results/stack',
   timeout: 120 * 1000,
   expect: { timeout: 15 * 1000 },
   fullyParallel: false,
@@ -31,7 +33,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
   use: {
-    baseURL: process.env.JUBE_STACK_BASE_URL ?? 'http://127.0.0.1:5591',
+    baseURL: process.env.JUBE_STACK_BASE_URL ?? 'http://127.0.0.1:5001',
     actionTimeout: 15 * 1000,
     colorScheme: 'light',
     locale: 'en-GB',
@@ -45,11 +47,19 @@ export default defineConfig({
       name: 'stack-users',
       testMatch: 'users.setup.ts',
     },
-    {
-      name: 'stack',
-      testMatch: '**/*.spec.ts',
-      dependencies: ['stack-users'],
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
-    },
+    live
+      ? {
+          name: 'live',
+          testMatch: '**/*.live.ts',
+          dependencies: ['stack-users'],
+          retries: 2,
+          use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
+        }
+      : {
+          name: 'stack',
+          testMatch: '**/*.spec.ts',
+          dependencies: ['stack-users'],
+          use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } },
+        },
   ],
 })

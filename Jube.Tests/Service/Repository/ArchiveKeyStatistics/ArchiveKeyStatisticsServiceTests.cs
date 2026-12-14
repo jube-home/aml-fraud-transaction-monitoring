@@ -29,6 +29,7 @@ using Jube.Service.Repository.ArchiveKeyStatistics;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ApplicationRole;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Service.Repository.ArchiveKeyReindex;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -358,7 +359,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyStatistics
             };
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             foreach (var (name, statement) in statements)
             {

@@ -26,6 +26,7 @@ using Jube.Service.Query.ArchiveKeyReindex;
 using Jube.Service.Query.ArchiveKeyReindex.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB.Async;
 using LinqToDB.Data;
 using Newtonsoft.Json;
@@ -180,7 +181,7 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
         public async Task<T> ScalarAsync<T>(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = Command(sql, connection, parameters);
 
             return (T)Convert.ChangeType((await command.ExecuteScalarAsync())!, typeof(T),
@@ -190,7 +191,7 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
         public async Task<int> ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = Command(sql, connection, parameters);
 
             return await command.ExecuteNonQueryAsync();

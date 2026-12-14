@@ -12,6 +12,13 @@
 # file's garbage collector settings, a 4GB heap cap (CI_SOAK_HEAP_LIMIT) so a generation 2 collection happens within
 # minutes, and the outside services off as the performance watch runs them. The default profile is for the test shards.
 #
+# CI_STACK_PROFILE=journeys starts the stack as a person meets it, for the Playwright journeys of ci/journeys.sh: the
+# engine and the process engine on (a Fluxnova container of the stack's own, on the fluxnova schema of its database),
+# the mock endpoints mapped. Ask Jooby is off unless ASKJOOBY_API_KEY is in the environment, in which case it is on
+# against ASKJOOBY_API_ENDPOINT (an OpenAI compatible base address) with the models docker-compose.yml defaults to;
+# the key goes to the application's environment only and is written nowhere. CI_STACK_APP_PORT moves Jube.App off 150NN, and CI_STACK_APP_DIR runs a
+# published application (its Jube.App.dll beside its wwwroot) in place of the build output, which carries no client.
+#
 # Every host started from a stack, the tests' included, runs with configuration reloading off and polling file watchers: each inotify watcher takes an
 # inotify instance, and several shards side by side exhaust the default limit of 128 on Linux.
 # Stack N listens on Postgres 154NN, RESP 163NN and Jube.App 150NN. It never touches a container it did not create
@@ -30,6 +37,7 @@ configuration=${CI_CONFIGURATION:-Release}
 profile=${CI_STACK_PROFILE:-tests}
 image=$(awk '/^  postgres:/{f=1} f&&/image:/{gsub(/"/,"",$2); print $2; exit}' "$root/docker-compose.yml")
 redis_image=$(awk '/^  resp:/{f=1} f&&/image:/{gsub(/"/,"",$2); print $2; exit}' "$root/docker-compose.yml")
+fluxnova_image=$(awk '/^  fluxnova:/{f=1} f&&/image:/{gsub(/"/,"",$2); print $2; exit}' "$root/docker-compose.yml")
 
 printf -v padded '%02d' "$number"
 pg=jube-ci-pg-$number
@@ -37,7 +45,10 @@ resp=jube-ci-resp-$number
 volume=jube-ci-pg-$number
 pg_port=154$padded
 resp_port=163$padded
-app_port=150$padded
+fluxnova=jube-ci-fluxnova-$number
+fluxnova_port=158$padded
+app_port=${CI_STACK_APP_PORT:-150$padded}
+app_dir=${CI_STACK_APP_DIR:-}
 app_pid=$state/app-$number.pid
 app_log=$state/app-$number.log
 password_file=$state/pg-password-$number
@@ -45,7 +56,7 @@ password_file=$state/pg-password-$number
 mkdir -p "$state"
 
 connection_string() {
-  echo "Host=localhost;Port=$pg_port;Database=jube;Search Path=jube,public;Username=postgres;Password=$(cat "$password_file");Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;"
+  echo "Host=localhost;Port=$pg_port;Database=jube;Search Path=jube,public;Username=postgres;Password=$(cat "$password_file");Timeout=60;Pooling=true;Minimum Pool Size=0;Maximum Pool Size=100;"
 }
 
 key() {
@@ -66,7 +77,7 @@ case "$command" in
     cat <<EOF
 export JubeTestConnectionString='$(connection_string)'
 export ConnectionString='$(connection_string)'
-export JubeTestRespConnectionString='localhost:$resp_port,defaultDatabase=1'
+export JubeTestRespConnectionString='localhost:$resp_port,defaultDatabase=1,syncTimeout=30000,asyncTimeout=30000'
 export JWTKey='$(key jwt)'
 export PasswordHashingKey='$(key hashing)'
 export ApiHmacKey='$(key hmac)'
@@ -78,7 +89,7 @@ EOF
     ;;
   down)
     stop_app
-    docker rm -f -v "$pg" "$resp" >/dev/null 2>&1 || true
+    docker rm -f -v "$fluxnova" "$pg" "$resp" >/dev/null 2>&1 || true
     docker volume rm "$volume" >/dev/null 2>&1 || true
     echo "stack $number down"
     exit 0
@@ -98,14 +109,16 @@ EOF
   *) echo "unknown command $command" >&2; exit 2 ;;
 esac
 
-for port in $pg_port $resp_port $app_port; do
+ports=("$pg_port" "$resp_port" "$app_port")
+[[ "$profile" == journeys ]] && ports+=("$fluxnova_port")
+for port in "${ports[@]}"; do
   if ss -ltnH | awk '{print $4}' | grep -qE "[:.]$port\$"; then
     echo "port $port is already in use; stack $number cannot start" >&2
     exit 1
   fi
 done
 
-app_dll=$root/Jube.App/bin/$configuration/net10.0/Jube.App.dll
+app_dll=${app_dir:-$root/Jube.App/bin/$configuration/net10.0}/Jube.App.dll
 [[ -f "$app_dll" ]] || { echo "build first: $app_dll is missing" >&2; exit 1; }
 
 restored=false
@@ -146,6 +159,40 @@ if [[ "$profile" == soak ]]; then
     EnableRagCorpusSync=False EnableSanctionLoaderChangePoll=False EnableSvirfd=False EnableUploadScanProbe=False
     EnableNotification=False DOTNET_gcServer=1 DOTNET_gcConcurrent=1 DOTNET_GCConserveMemory=4
     DOTNET_GCDynamicAdaptationMode=1 DOTNET_GCHeapHardLimit="${CI_SOAK_HEAP_LIMIT:-0x100000000}")
+elif [[ "$profile" == journeys ]]; then
+  engine_password="Journeys_$(key engine | head -c 24)-1x"
+  docker exec "$pg" psql -U postgres -d jube -qc 'CREATE SCHEMA IF NOT EXISTS fluxnova'
+  docker run -d --name "$fluxnova" --add-host=host.docker.internal:host-gateway \
+    -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:$pg_port/jube?currentSchema=fluxnova" \
+    -e SPRING_DATASOURCE_USERNAME=postgres -e SPRING_DATASOURCE_PASSWORD="$(cat "$password_file")" \
+    -e SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver -e SVC_PASSWORD="$engine_password" \
+    -e JAVA_OPTS="-Xms128m -Xmx384m" \
+    -v "$root/Jube.Process/engine/production.yml":/fluxnova/configuration/production.yml:ro \
+    -p "127.0.0.1:$fluxnova_port:8080" --entrypoint /fluxnova/start.sh "$fluxnova_image" --rest --production >/dev/null
+  for attempt in $(seq 1 90); do
+    curl -s -f -o /dev/null -u "jubesvc:$engine_password" "http://127.0.0.1:$fluxnova_port/engine-rest/engine" && break
+    (( attempt == 90 )) && { echo "the process engine of stack $number did not answer within three minutes" >&2; docker logs --tail 50 "$fluxnova" >&2; exit 1; }
+    sleep 2
+  done
+  app_env=(EnableProcess=True ProcessEngineUrl="http://127.0.0.1:$fluxnova_port/engine-rest"
+    ProcessEnginePassword="$engine_password" EnableServiceChangeStream=True EnableMockEndpoints=True WafEnabled=False
+    EnableOpenTelemetry=False JUBE_HOOK_ALLOWED_HOSTS="127.0.0.1,localhost")
+  if [[ -n "${ASKJOOBY_API_KEY:-}" ]]; then
+    inference=${ASKJOOBY_API_ENDPOINT:-https://openrouter.ai/api/v1}
+    app_env+=(EnableAskJooby=True EnableRagCorpusSync=True
+      AskJoobyApiEndpoint="$inference" AskJoobyApiKey="$ASKJOOBY_API_KEY"
+      AskJoobyModel="${ASKJOOBY_MODEL:-qwen/qwen3.8-27b}" AskJoobyThinkingDialect="${ASKJOOBY_THINKING_DIALECT:-4}"
+      AskJoobyValidationApiEndpoint="$inference" AskJoobyValidationApiKey="$ASKJOOBY_API_KEY"
+      AskJoobyValidationModel="${ASKJOOBY_VALIDATION_MODEL:-google/gemma-4-26b-a4b-it}"
+      AskJoobyAiAnalysisApiEndpoint="$inference" AskJoobyAiAnalysisApiKey="$ASKJOOBY_API_KEY"
+      AskJoobyAiAnalysisModel="${ASKJOOBY_VALIDATION_MODEL:-google/gemma-4-26b-a4b-it}"
+      AskJoobyEmbeddingApiEndpoint="$inference" AskJoobyEmbeddingApiKey="$ASKJOOBY_API_KEY"
+      AskJoobyEmbeddingModel="${ASKJOOBY_EMBEDDING_MODEL:-baai/bge-m3}"
+      AskJoobyRerankerApiEndpoint="${ASKJOOBY_RERANKER_ENDPOINT:-$inference/rerank}" AskJoobyRerankerApiKey="$ASKJOOBY_API_KEY"
+      AskJoobyRerankerModel="${ASKJOOBY_RERANKER_MODEL:-qwen/qwen3-reranker-0.6b}")
+  else
+    app_env+=(EnableAskJooby=False EnableRagCorpusSync=False)
+  fi
 else
   app_env=(EnableEngine=False EnableAskJooby=False EnableProcess=False EnableRagCorpusSync=False EnableMockEndpoints=True
     EnableOpenTelemetry=False WafEnabled=False EnableUploadScan=False EnableSanctionLoader=False EnableSvirfd=False EnableExhaustiveInstanceDatasetUploadJobs=False EnableSanctionEntryImportJobs=False EnableCaseKeyJournalTagJobs=False EnableArchiveKeyReindex=False)
@@ -154,7 +201,7 @@ fi
 stop_app
 cs=$(connection_string)
 (
-  cd "$root/Jube.App"
+  cd "${app_dir:-$root/Jube.App}"
   env ConnectionString="$cs" MigrationConnectionString="$cs" ReportConnectionString="$cs" PurgeConnectionString="$cs" \
     RespConnectionString="localhost:$resp_port" \
     JWTKey="$(key jwt)" PasswordHashingKey="$(key hashing)" ApiHmacKey="$(key hmac)" \

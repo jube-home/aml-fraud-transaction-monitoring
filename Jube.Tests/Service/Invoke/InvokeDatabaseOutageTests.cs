@@ -32,6 +32,7 @@ using Jube.RespMessageQueue;
 using Jube.RespMessageQueue.Models;
 using Jube.Service.Invoke;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Infrastructure.ModelScaffolding;
 using Jube.Test.Security.Identity;
 using Microsoft.Extensions.Localization;
@@ -244,20 +245,29 @@ namespace Jube.Test.Service.Invoke
 
         private async Task<int> RecallAsync(string userName)
         {
-            var model = fixture.Engine.FindActiveModel(Model.ModelGuid).Required();
-            var instance = new ExhaustiveModel { Guid = Guid.NewGuid() };
-            model.Snapshot.ExhaustiveModels.Add(instance);
-
-            try
+            for (var attempt = 1;; attempt++)
             {
-                var result = await Service(userName).ExhaustiveSearchInstanceAsync(instance.Guid.ToString(),
-                    _ => Task.FromResult(new MemoryStream([.. "not json"u8])));
+                var snapshot = fixture.Engine.FindActiveModel(Model.ModelGuid).Required().Snapshot;
+                var instance = new ExhaustiveModel { Guid = Guid.NewGuid() };
+                snapshot.ExhaustiveModels.Add(instance);
 
-                return result.IsForbid ? 403 : result.StatusCode;
-            }
-            finally
-            {
-                model.Snapshot.ExhaustiveModels.Remove(instance);
+                try
+                {
+                    var result = await Service(userName).ExhaustiveSearchInstanceAsync(instance.Guid.ToString(),
+                        _ => Task.FromResult(new MemoryStream([.. "not json"u8])));
+
+                    var replaced = !ReferenceEquals(snapshot,
+                        fixture.Engine.FindActiveModel(Model.ModelGuid).Required().Snapshot);
+
+                    if (!replaced || attempt == TransientStep.Attempts)
+                    {
+                        return result.IsForbid ? 403 : result.StatusCode;
+                    }
+                }
+                finally
+                {
+                    snapshot.ExhaustiveModels.Remove(instance);
+                }
             }
         }
 

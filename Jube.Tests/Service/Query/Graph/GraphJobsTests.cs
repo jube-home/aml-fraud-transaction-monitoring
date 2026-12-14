@@ -22,6 +22,7 @@ using Jube.Data.Query.CreateGraphEdgeEventPartitionQuery;
 using Jube.Service.Query.Graph.Jobs;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
@@ -310,7 +311,7 @@ namespace Jube.Test.Service.Query.Graph
 
             try
             {
-                await blocker.OpenAsync();
+                await TransientStep.OpenAsync(blocker);
                 await new NpgsqlCommand($"begin; insert into \"{table}\" (\"KeyValueInteger\") values (1)", blocker)
                     .ExecuteNonQueryAsync();
 
@@ -341,7 +342,7 @@ namespace Jube.Test.Service.Query.Graph
                     .Single().Should().Be(0, "no invalid index is left behind by a timed out create");
 
                 await using var other = new NpgsqlConnection(connectionString);
-                await other.OpenAsync();
+                await TransientStep.OpenAsync(other);
                 await using var attempt = new NpgsqlCommand("select pg_try_advisory_lock(@key)", other);
                 attempt.Parameters.AddWithValue("key", GraphArchiveKeyIndexJob.AdvisoryLock);
                 (await attempt.ExecuteScalarAsync()).Should().Be(true, "the advisory lock was released in finally");

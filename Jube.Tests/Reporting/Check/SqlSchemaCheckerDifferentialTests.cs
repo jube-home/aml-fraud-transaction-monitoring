@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Query.GetPostgresSchemaSnapshotQuery;
 using Jube.Data.Reporting.Check;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -49,7 +50,7 @@ namespace Jube.Test.Reporting.Check
         private static async Task ExecuteScriptAsync(string script)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(script, connection);
             await command.ExecuteNonQueryAsync();
         }
@@ -57,7 +58,7 @@ namespace Jube.Test.Reporting.Check
         private static async Task<string?> DatabaseRejectionAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
             command.CommandTimeout = 10;
 

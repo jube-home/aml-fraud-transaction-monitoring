@@ -31,6 +31,7 @@ using EntityAnalysisModelHttpAdaptation =
 namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class EntityAnalysisModelHttpAdaptationTests
     {
         private static readonly JsonSerializerSettings settings = new();

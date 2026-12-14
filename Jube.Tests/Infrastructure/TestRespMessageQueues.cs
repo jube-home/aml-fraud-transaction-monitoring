@@ -27,7 +27,7 @@ namespace Jube.Test.Infrastructure
     public static class TestRespMessageQueues
     {
         private static readonly Lazy<ConnectionMultiplexer> multiplexer = new(() => ConnectionMultiplexer.Connect(
-            Environment.GetEnvironmentVariable(RespFactAttribute.Variable) ?? "localhost,defaultDatabase=1"));
+            Environment.GetEnvironmentVariable(RespFactAttribute.Variable) ?? "localhost,defaultDatabase=1,syncTimeout=30000,asyncTimeout=30000"));
 
         private static readonly Lazy<RespMessageQueueConnection> connection = new(() => new RespMessageQueueConnection(
             new RespConnectionHolder(multiplexer.Value),

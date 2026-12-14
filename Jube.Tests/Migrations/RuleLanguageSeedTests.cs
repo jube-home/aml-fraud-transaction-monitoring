@@ -24,6 +24,7 @@ using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Parser;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Newtonsoft.Json.Linq;
 using Npgsql;
 using Xunit;
@@ -101,7 +102,7 @@ namespace Jube.Test.Migrations
         private async Task InRolledBackTransactionAsync(Func<NpgsqlConnection, Task> act)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var transaction = await connection.BeginTransactionAsync();
 
             await act(connection);
@@ -116,7 +117,7 @@ namespace Jube.Test.Migrations
             var anchors = await new GetSeedAnchorsQuery(anchorContext).ExecuteAsync();
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand($"""
                 select t."Id", t."Name", t."EntityAnalysisModelId", m."TenantRegistryId", coalesce(t."Active", 0),
                     (select count(*) from "EntityApproval" a where a."EntityApprovalKindId" = @kind and a."EntityId" = t."Id"

@@ -15,9 +15,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
-using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
+using Jube.Test.Infrastructure.Transient;
 
 // ReSharper disable ClassNeverInstantiated.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
@@ -28,18 +28,13 @@ namespace Jube.Test.Service.Query.CaseHold.Models
 {
     internal sealed class Receiver : IDisposable
     {
-        private readonly HttpListener listener = new();
+        private readonly HttpListener listener;
         private readonly List<ReceivedCall> calls = [];
 
         public Receiver(int status = 200)
         {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
+            listener = LoopbackHttpListener.Start(out var port);
             BaseUrl = $"http://127.0.0.1:{port}";
-            listener.Prefixes.Add(BaseUrl + "/");
-            listener.Start();
 
             _ = Task.Run(async () =>
             {

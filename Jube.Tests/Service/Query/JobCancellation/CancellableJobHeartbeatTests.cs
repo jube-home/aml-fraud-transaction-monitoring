@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Service.Query.JobCancellation;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 
 namespace Jube.Test.Service.Query.JobCancellation
@@ -39,7 +40,8 @@ namespace Jube.Test.Service.Query.JobCancellation
 
             requested = true;
 
-            await Task.Delay(TimeSpan.FromSeconds(1));
+            // ReSharper disable once AccessToDisposedClosure
+            await TransientStep.HoldsAsync(() => heartbeat.Token.IsCancellationRequested, TimeSpan.FromSeconds(30));
 
             heartbeat.Token.IsCancellationRequested.Should().BeTrue();
             heartbeat.CancelRequested.Should().BeTrue();
@@ -73,6 +75,7 @@ namespace Jube.Test.Service.Query.JobCancellation
                              }, _ => Task.FromResult(false)))
             {
                 await Task.Delay(TimeSpan.FromSeconds(1));
+                await TransientStep.HoldsAsync(() => Volatile.Read(ref beats) > 2, TimeSpan.FromSeconds(30));
 
                 heartbeat.Token.IsCancellationRequested.Should().BeFalse();
             }

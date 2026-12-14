@@ -24,6 +24,7 @@ using Xunit;
 namespace Jube.Test.Waf
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class WafInspectorTests
     {
         private static Jube.DynamicEnvironment.DynamicEnvironment GenerousBudget()

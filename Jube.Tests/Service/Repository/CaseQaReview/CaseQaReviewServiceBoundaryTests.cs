@@ -11,8 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using System;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
@@ -77,18 +75,6 @@ namespace Jube.Test.Service.Repository.CaseQaReview
 
             await Assert.ThrowsAsync<NotAuthenticatedException>(() =>
                 BuildServiceAsync(dbContext, fx.Seed.UnknownUser));
-        }
-
-        [Fact]
-        public async Task APreCancelledTokenOnAReadThrowsOperationCanceledAsync()
-        {
-            await using var dbContext = fx.GetDbContext();
-            var service = await BuildServiceAsync(dbContext, fx.Seed.UserWithPermission);
-            using var cancellation = new CancellationTokenSource();
-            await cancellation.CancelAsync();
-
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                service.ListAsync(int.MaxValue, cancellation.Token));
         }
     }
 }

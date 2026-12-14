@@ -34,6 +34,7 @@ using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysi
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Response
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class ResponseScriptRunnerTests
     {
         private const string PlatformJson =

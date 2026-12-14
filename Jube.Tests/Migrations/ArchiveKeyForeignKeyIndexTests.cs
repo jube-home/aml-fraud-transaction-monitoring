@@ -15,6 +15,7 @@
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -28,7 +29,7 @@ namespace Jube.Test.Migrations
         public async Task TheArchiveForeignKeyHasAPlainIndexLeadingWithTheGuidBecausePartialIndexesCannotAnswerItAsync()
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand("""
                 select count(*)

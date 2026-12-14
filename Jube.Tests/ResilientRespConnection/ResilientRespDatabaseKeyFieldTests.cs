@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.ResilientRespConnection;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Polly;
 using StackExchange.Redis;
 using Xunit;
@@ -35,7 +36,8 @@ namespace Jube.Test.ResilientRespConnection
 
             if (!string.IsNullOrWhiteSpace(connectionString))
             {
-                multiplexer = await ConnectionMultiplexer.ConnectAsync(connectionString);
+                multiplexer = await TransientStep.RetryAsync(() => ConnectionMultiplexer.ConnectAsync(connectionString),
+                    TransientFault.Resp);
             }
         }
 

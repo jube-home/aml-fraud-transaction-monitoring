@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
@@ -40,7 +39,7 @@ namespace Jube.Test.Audit.Platform.ApiTokensCache
             cacheService.CacheUserRegistryApiKeyRepository = new CacheUserRegistryApiKeyRepository(resp, TestLog.NoOp);
             var environment = TestDynamicEnvironment.Create(new Dictionary<string, string>
                 { ["ApiHmacKey"] = "ZzTestHmacSecret0123456789" });
-            var cache = new Jube.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
+            var cache = new Jube.Service.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
 
             var act = () => cache.ValidateApiKeyAndReturnAuthenticatedUser(key!);
 

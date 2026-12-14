@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 using Fixture = Jube.Test.Infrastructure.DatabaseFixture.DatabaseFixture;
@@ -32,7 +33,7 @@ namespace Jube.Test.Service.ModelScaffolding
         private static async Task<NpgsqlConnection> OpenAsync()
         {
             var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             return connection;
         }

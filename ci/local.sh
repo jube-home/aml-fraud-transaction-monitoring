@@ -9,7 +9,8 @@
 #   ci/local.sh zap [pass...]        stand up the ZAP stack, run the passes (default: the workflow's matrix), gate
 #                                    them, write .ci/zap/evidence.md, tear it down
 #   ci/local.sh soak [knee]          the soak, or with knee the calibration of its rate (see ci/soak.sh), stack 41
-#   ci/local.sh all                  lint, build, both suites, soak, images, every ZAP pass
+#   ci/local.sh journeys             the Playwright stack suite against a running stack (see ci/journeys.sh), stack 42
+#   ci/local.sh all                  lint, build, both suites, soak, journeys, images, every ZAP pass
 #
 # The filters and shard counts are read out of .github/workflows/pull-request.yml, so they cannot drift from CI.
 # The dev stack must be down for zap: the compose services keep their fixed container names.
@@ -95,6 +96,7 @@ case "${1:-}" in
   tests) shift; tests "$@" ;;
   images) ci/images.sh ;;
   soak) shift; ci/soak.sh "$@" ;;
+  journeys) ci/journeys.sh ;;
   zap) shift; zap "$@" ;;
   all)
     lint
@@ -102,8 +104,9 @@ case "${1:-}" in
     tests units-and-services 3
     tests pen-test 2
     ci/soak.sh
+    ci/journeys.sh
     ci/images.sh
     zap
     ;;
-  *) sed -n '2,15p' "$0"; exit 2 ;;
+  *) sed -n '2,16p' "$0"; exit 2 ;;
 esac

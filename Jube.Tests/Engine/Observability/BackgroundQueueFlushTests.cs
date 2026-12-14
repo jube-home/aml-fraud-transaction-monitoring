@@ -231,6 +231,7 @@ namespace Jube.Test.Engine.Observability
         {
             var log = new TestLog();
             var connection = BackgroundQueueFlushConnectionStub.Create(false);
+            ThrottledLogger.Reset("BackgroundQueue.SamplerFailed:AMQP:jubeNotifications");
 
             var rows = BackgroundQueueFlush.SampleAmqp(connection, log);
 

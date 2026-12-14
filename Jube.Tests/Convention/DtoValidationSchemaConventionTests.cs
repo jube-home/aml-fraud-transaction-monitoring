@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -127,7 +128,7 @@ namespace Jube.Test.Convention
         private async Task<List<T>> QueryAsync<T>(string sql, Func<NpgsqlDataReader, T> read)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
             await using var reader = await command.ExecuteReaderAsync();
             var rows = new List<T>();

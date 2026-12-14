@@ -22,7 +22,7 @@ using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Dto.Repository.CaseReport;
-using Jube.RegulatoryReport;
+using Jube.Service.RegulatoryReport;
 using Jube.Service.Observability;
 using Jube.Service.Reactivity.Interfaces;
 using Jube.Service.Security;

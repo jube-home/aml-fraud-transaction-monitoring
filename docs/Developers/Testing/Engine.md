@@ -1797,7 +1797,7 @@ Unit.
 
 ### ResponseScriptRunnerTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.Response.ResponseScriptRunnerTests` — 29 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Response.ResponseScriptRunnerTests` — 29 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                                                      | Kind   | Verifies                                                                                             |
 |-------------------------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------|
@@ -1950,7 +1950,7 @@ Unit.
 
 ### InlineScriptRunnerTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation.InlineScriptRunnerTests` — 4 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation.InlineScriptRunnerTests` — 4 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                       | Kind | Verifies                                                      |
 |------------------------------------------------------------|------|---------------------------------------------------------------|
@@ -1992,7 +1992,7 @@ Unit.
 
 ### RuleRunnerTests
 
-`Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation.RuleRunnerTests` — 7 tests. Category: Unit.
+`Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation.RuleRunnerTests` — 7 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                                 | Kind   | Verifies                                                               |
 |----------------------------------------------------------------------|--------|------------------------------------------------------------------------|

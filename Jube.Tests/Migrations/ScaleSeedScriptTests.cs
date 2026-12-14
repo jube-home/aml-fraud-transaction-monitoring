@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Data.Context;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB.Data;
 using Npgsql;
 using Xunit;
@@ -108,7 +109,7 @@ namespace Jube.Test.Migrations
             var script = await File.ReadAllTextAsync(Path.Combine(SqlScriptSteps.SolutionDirectory(), SeedPath));
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using (var settings = new NpgsqlCommand(
                              "select set_config('jube.scale_archive', @a, false), set_config('jube.scale_cases', @c, false)", connection))
@@ -211,7 +212,7 @@ namespace Jube.Test.Migrations
             var lines = (await File.ReadAllTextAsync(Path.Combine(SqlScriptSteps.SolutionDirectory(), BenchmarkPath))).Split('\n');
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             var variables = new Dictionary<string, string>(StringComparer.Ordinal);
             var statements = new List<string>();

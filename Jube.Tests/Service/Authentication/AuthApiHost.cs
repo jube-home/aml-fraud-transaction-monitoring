@@ -102,8 +102,8 @@ public sealed class AuthApiHost : IAsyncDisposable
         }
 
         builder.Services.AddSingleton(
-            (ApiTokensCache.ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
-                typeof(ApiTokensCache.ApiTokensCache)));
+            (Jube.Service.ApiTokensCache.ApiTokensCache)RuntimeHelpers.GetUninitializedObject(
+                typeof(Jube.Service.ApiTokensCache.ApiTokensCache)));
 
         builder.Services.AddSingleton<ApiKeyUserStateCache>();
 

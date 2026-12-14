@@ -28,8 +28,10 @@ namespace Jube.Test.Rag.Building
         [InlineData("Jube.Engine/Helpers/Hashing.cs", "model-admin")]
         [InlineData("docs/Configuration/CaseManagement/index.md", "case-analyst")]
         [InlineData("docs/Configuration/Environment.md", "platform-ops")]
-        [InlineData("Jube.Process.Fluxnova/Models/Deployment.cs", "case-workflow-admin")]
-        [InlineData("Jube.Process.Fluxnova/FluxnovaClient.cs", "case-workflow-admin")]
+        [InlineData("Jube.Process/Fluxnova/Models/Deployment.cs", "case-workflow-admin")]
+        [InlineData("Jube.Process/Fluxnova/FluxnovaClient.cs", "case-workflow-admin")]
+        [InlineData("Jube.Process/Abstractions/Models/ActivityHistoryItem.cs", "case-workflow-admin")]
+        [InlineData("Jube.Process/Guard/Models/ExpressionNode.cs", "case-workflow-admin")]
         [InlineData("Jube.R/Server.cs", "model-risk")]
         [InlineData("Jube.AskJooby/Agents/Basic/AgentDefinitions.cs", "assistant-admin")]
         public void ASourceIsPlacedInTheDomainOfItsDeepestSegmentThatARuleNames(string sourcePath, string domain)

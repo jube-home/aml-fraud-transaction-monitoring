@@ -20,6 +20,7 @@ using Jube.Dto.Options;
 using Jube.Service.Query.ArchiveKeyReindex;
 using Jube.Service.Query.ArchiveKeyReindex.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Npgsql;
@@ -302,7 +303,7 @@ namespace Jube.Test.Service.Query.ArchiveKeyReindex
             await using (scenario)
             {
                 await using var holder = new NpgsqlConnection(fx.ConnectionString);
-                await holder.OpenAsync();
+                await TransientStep.OpenAsync(holder);
 
                 await using (var take = new NpgsqlCommand($"select pg_advisory_lock({ArchiveKeyReindexJob.AdvisoryLockKey})",
                                  holder))

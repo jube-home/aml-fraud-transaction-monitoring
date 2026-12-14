@@ -16,6 +16,7 @@ using FluentAssertions;
 using Jube.Migrations.Maintenance;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -42,7 +43,7 @@ namespace Jube.Test.Migrations
         private async Task ExecuteAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync();
         }
@@ -50,7 +51,7 @@ namespace Jube.Test.Migrations
         private async Task<bool> HasStatisticsAsync(string table)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(
                 "SELECT count(*) FROM pg_stat_user_tables WHERE relname = @t AND (last_analyze IS NOT NULL OR last_autoanalyze IS NOT NULL)",
                 connection);

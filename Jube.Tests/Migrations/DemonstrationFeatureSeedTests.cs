@@ -21,6 +21,7 @@ using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Service.Charts.Datasource.Template;
 using Jube.Service.Charts.Datasource.Template.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -106,7 +107,7 @@ namespace Jube.Test.Migrations
         private async Task InRolledBackTransactionAsync(Func<NpgsqlConnection, Task> act)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var transaction = await connection.BeginTransactionAsync();
 
             await act(connection);
@@ -389,7 +390,7 @@ namespace Jube.Test.Migrations
         public async Task TheSqlOfTheSeededCaseRecordsRunsAndTheirTemplatesCompileAsync()
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             var caseId = await TextAsync(connection,
                 "select min(\"Id\") from \"Case\" where \"CaseKeyValue\" = 'ACC-441'");

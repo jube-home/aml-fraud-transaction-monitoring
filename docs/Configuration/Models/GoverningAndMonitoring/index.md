@@ -139,6 +139,8 @@ Opening a row gives the same columns for each month of the period, newest first,
      conveys=rules and scores are read against the same tags, and a score breaches a threshold where a rule activates
      alt=The Rules and scores card with a grid of Activation Rules and a grid of scores, each with a column for every tag{% endcomment %}
 
+![The Rules and scores card with a grid of Activation Rules and a grid of scores, each with a column for every tag](models-governing-rules-and-scores.png)
+
 ### The breach in the engine
 
 The engine takes the approved monitoring thresholds of a model when the model is synchronised, so an approved threshold applies from the next synchronisation. For every transaction it compares each score that was computed with its threshold, after the adaptations and before the Activation Rules, and writes the result to the `thresholdBreach` element of the archived payload:

@@ -116,6 +116,8 @@ conveys=each limit is listed with its value, source and default, and is opened w
 alt=The Ask Jooby settings list filtered to the Run limits group, each limit with its value, source and default and an
 Edit button{% endcomment %}
 
+![The Ask Jooby settings list filtered to the Run limits group, each limit with its value, source and default and an Edit button](ask-jooby-settings-run-limits.png)
+
 - **Search.** The box in the header of the card finds a setting by any part of its name, label, description or group.
 - **The count.** The heading of the list shows how many settings there are and, when any is overridden in the
   application for the tenant, how many are changed.

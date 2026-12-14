@@ -22,6 +22,7 @@ using Jube.Data.Query.Models;
 using Jube.Data.Repository.Models;
 using Jube.Test.Audit.Platform.Support;
 using Jube.Test.Infrastructure.SeedStateDatabase;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -120,7 +121,7 @@ namespace Jube.Test.Audit.Platform.Migrations
             var effective = new Dictionary<string, int>();
 
             await using var connection = new NpgsqlConnection(database.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             for (var kind = 1; kind <= kindTables.Length; kind++)
             {

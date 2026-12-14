@@ -75,7 +75,7 @@ namespace Jube.Test.Engine.BackgroundTasks
                 ran = true;
 
                 return Task.CompletedTask;
-            }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
+            }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
 
             ran.Should().BeTrue("a throwing message must not leak its slot");
         }
@@ -98,7 +98,7 @@ namespace Jube.Test.Engine.BackgroundTasks
 
             await stop.CancelAsync();
             // ReSharper disable once MethodSupportsCancellation
-            await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+            await waiting.WaitAsync(TimeSpan.FromSeconds(30));
             release.SetResult();
             await held;
 

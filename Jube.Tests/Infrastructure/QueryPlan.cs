@@ -17,6 +17,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 
 namespace Jube.Test.Infrastructure
@@ -49,7 +50,7 @@ namespace Jube.Test.Infrastructure
             params NpgsqlParameter[] parameters)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + sql, connection);
             command.CommandTimeout = 300;

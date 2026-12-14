@@ -17,6 +17,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Jube.Test.Infrastructure.Transient;
 using StackExchange.Redis;
 
 namespace Jube.Test.Infrastructure
@@ -54,7 +55,7 @@ namespace Jube.Test.Infrastructure
         {
             foreach (var chunk in entries.Chunk(Chunk))
             {
-                await database.HashSetAsync(key, chunk);
+                await TransientStep.RetryAsync(() => database.HashSetAsync(key, chunk), TransientFault.Resp);
             }
 
             return entries.ToDictionary(entry => entry.Name.ToString(), entry => Fingerprint(entry.Value));
@@ -72,8 +73,12 @@ namespace Jube.Test.Infrastructure
         {
             foreach (var chunk in expected.Chunk(Chunk))
             {
-                var strings = await Task.WhenAll(chunk.Select(pair => database.StringGetAsync($"{key}:{pair.Key}")));
-                var fields = await database.HashGetAsync(key, [.. chunk.Select(pair => (RedisValue)pair.Key)]);
+                RedisValue[] names = [.. chunk.Select(pair => (RedisValue)pair.Key)];
+                var strings = await TransientStep.RetryAsync(
+                    () => Task.WhenAll(chunk.Select(pair => database.StringGetAsync($"{key}:{pair.Key}"))),
+                    TransientFault.Resp);
+                var fields = await TransientStep.RetryAsync(() => database.HashGetAsync(key, names),
+                    TransientFault.Resp);
 
                 for (var i = 0; i < chunk.Length; i++)
                 {
@@ -90,11 +95,14 @@ namespace Jube.Test.Infrastructure
         {
             var database = multiplexer.GetDatabase();
 
-            (await database.KeyExistsAsync(key)).Should().BeFalse($"the hash {key} is gone once emptied");
+            (await TransientStep.RetryAsync(() => database.KeyExistsAsync(key), TransientFault.Resp)).Should()
+                .BeFalse($"the hash {key} is gone once emptied");
 
             foreach (var chunk in expected.Chunk(Chunk))
             {
-                var strings = await Task.WhenAll(chunk.Select(pair => database.StringGetAsync($"{key}:{pair.Key}")));
+                var strings = await TransientStep.RetryAsync(
+                    () => Task.WhenAll(chunk.Select(pair => database.StringGetAsync($"{key}:{pair.Key}"))),
+                    TransientFault.Resp);
 
                 for (var i = 0; i < chunk.Length; i++)
                 {
@@ -127,7 +135,8 @@ namespace Jube.Test.Infrastructure
 
             foreach (var chunk in keys.Chunk(Chunk))
             {
-                await Task.WhenAll(chunk.Select(key => database.KeyDeleteAsync(key)));
+                await TransientStep.RetryAsync(() => Task.WhenAll(chunk.Select(key => database.KeyDeleteAsync(key))),
+                    TransientFault.Resp);
             }
         }
     }

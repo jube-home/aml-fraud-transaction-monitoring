@@ -11,7 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -37,8 +36,10 @@ namespace Jube.Test.Service.Invoke
 {
     [Trait("Category", "Service")]
     [Collection("Database")]
-    public sealed class ArchiveKeyEngineReprocessingTests(InvokeModelFixture fixture, DatabaseFixture database)
-        : IClassFixture<InvokeModelFixture>, IAsyncLifetime
+    public sealed class ArchiveKeyEngineReprocessingTests(
+        ArchiveKeyEngineAdaptationFixture fixture,
+        DatabaseFixture database)
+        : IClassFixture<ArchiveKeyEngineAdaptationFixture>, IAsyncLifetime
     {
         private const string ClaimedBy = "ZzEngineReprocessingNode";
 
@@ -161,21 +162,23 @@ namespace Jube.Test.Service.Invoke
         {
             await using var dbContext = Db();
 
-            var ruleId = await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.EntityAnalysisModelReprocessingRule
-            {
-                EntityAnalysisModelId = Model.ModelId, Name = "Reprocess" + Guid.NewGuid().ToString("N")[..8],
-                RuleScriptTypeId = 2,
-                CoderRuleScript = "If (Payload.CurrencyAmount > 50) Then\n   Return True\nEnd If",
-                BuilderRuleScript = "", Json = "{}", ReprocessingInterval = "y", ReprocessingValue = 10,
-                ReprocessingSample = 100, Active = 1, Deleted = 0, Priority = 1, Version = 1,
-                CreatedDate = DateTime.UtcNow, CreatedUser = "Test"
-            });
+            var ruleId = await dbContext.InsertWithInt32IdentityAsync(
+                new Jube.Data.Poco.EntityAnalysisModelReprocessingRule
+                {
+                    EntityAnalysisModelId = Model.ModelId, Name = "Reprocess" + Guid.NewGuid().ToString("N")[..8],
+                    RuleScriptTypeId = 2,
+                    CoderRuleScript = "If (Payload.CurrencyAmount > 50) Then\n   Return True\nEnd If",
+                    BuilderRuleScript = "", Json = "{}", ReprocessingInterval = "y", ReprocessingValue = 10,
+                    ReprocessingSample = 100, Active = 1, Deleted = 0, Priority = 1, Version = 1,
+                    CreatedDate = DateTime.UtcNow, CreatedUser = "Test"
+                });
 
-            return await dbContext.InsertWithInt32IdentityAsync(new Jube.Data.Poco.EntityAnalysisModelReprocessingRuleInstance
-            {
-                EntityAnalysisModelReprocessingRuleId = ruleId, StatusId = 0, CreatedDate = DateTime.UtcNow,
-                CreatedUser = "Test", Deleted = 0, Version = 1
-            });
+            return await dbContext.InsertWithInt32IdentityAsync(
+                new Jube.Data.Poco.EntityAnalysisModelReprocessingRuleInstance
+                {
+                    EntityAnalysisModelReprocessingRuleId = ruleId, StatusId = 0, CreatedDate = DateTime.UtcNow,
+                    CreatedUser = "Test", Deleted = 0, Version = 1
+                });
         }
 
         private async Task<ReprocessingRunResult> RunAsync()

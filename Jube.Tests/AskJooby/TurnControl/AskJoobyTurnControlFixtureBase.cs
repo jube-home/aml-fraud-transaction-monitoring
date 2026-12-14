@@ -21,6 +21,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository.Models;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
@@ -70,7 +71,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
         protected async Task<int> RootRunAsync(int conversation)
         {
-            var found = await Eventually.HoldsAsync(async () =>
+            var found = await TransientStep.HoldsAsync(async () =>
             {
                 await using var db = Fixture.GetDbContext();
 

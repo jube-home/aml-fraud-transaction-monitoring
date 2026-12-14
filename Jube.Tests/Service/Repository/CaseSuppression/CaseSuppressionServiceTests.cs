@@ -409,11 +409,10 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             await using var caseKeyOff = await CaseSuppressionSeed.CreateAsync(fx, caseKeyEnabled: false);
             var (makerB, _) = await UsersAsync(caseKeyOff);
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(caseKeyOff, makerB, CaseKey(caseKeyOff)))).Should()
                 .ThrowAsync<RefusedException>();
+            // ReSharper restore AccessToDisposedClosure
 
             await using var db = fx.GetDbContext();
 
@@ -524,11 +523,10 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var withForce = await seed.UserAsync(1, 2, 62);
             var approver = await seed.UserAsync(1, 70);
 
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             await ((Func<Task>)(() => RequestAsync(seed, withoutForce, Transaction(seed, 1)))).Should()
                 .ThrowAsync<RefusedException>();
+            // ReSharper restore AccessToDisposedClosure
 
             var saved = await RequestAsync(seed, withForce, Transaction(seed, 1));
 
@@ -570,6 +568,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             results.Where((_, i) => i % 2 == 1).Should().OnlyContain(r => r == (int)CaseSuppressionSource.User);
             AgentInvocationScope.Active.Should().BeFalse();
 
+            // ReSharper disable once SeparateLocalFunctionsWithJumpStatement
             async Task<int> WriteAsync(int index)
             {
                 var agent = index % 2 == 0;
@@ -702,12 +701,11 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var saved = await RequestAsync(seed, maker);
 
             await using var db = fx.GetDbContext();
+            // ReSharper disable AccessToDisposedClosure
             await db.GetTable<Data.Poco.EntityAnalysisModelRequestXpath>()
-                // ReSharper disable once AccessToDisposedClosure
-                // ReSharper disable once AccessToDisposedClosure
-                // ReSharper disable once AccessToDisposedClosure
                 .Where(w => w.EntityAnalysisModelId == seed.Case.ModelId && w.Name == seed.IpKey)
                 .Set(s => s.EnableOverride, (byte)0).UpdateAsync();
+            // ReSharper restore AccessToDisposedClosure
 
             await ((Func<Task>)(() => ApproveAsync(approver, saved.Id))).Should().ThrowAsync<ServiceException>();
 
@@ -898,11 +896,10 @@ namespace Jube.Test.Service.Repository.CaseSuppression
                     w.EntityAnalysisModelGuid == seed.ModelGuid))
                 .Should().Be(1);
 
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             await ((Func<Task>)(() => AppliedRequestAsync(seed, maker, Transaction(seed, 1)))).Should()
                 .ThrowAsync<RefusedException>();
+            // ReSharper restore AccessToDisposedClosure
 
             // ReSharper disable once AccessToDisposedClosure
             var refused = await db.CaseSuppression.Where(w => w.CaseId == seed.Case.CaseId)
@@ -1138,16 +1135,14 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             await using var db = fx.GetDbContext();
             var service = await CandidatesAsync(db, maker);
 
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(seed.Case.CaseId, seed.IpKey, null))).Should()
                 .ThrowAsync<RefusedException>();
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper restore AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(seed.Case.CaseId, seed.Case.CaseKey, "not json"))).Should()
                 .ThrowAsync<DtoValidationException>();
+            // ReSharper restore AccessToDisposedClosure
             // ReSharper disable once AccessToDisposedClosure
             await ((Func<Task>)(() => service.ValuesAsync(seed.Case.CaseId, "bad key'--", null))).Should()
                 .ThrowAsync<RefusedException>();
@@ -1167,10 +1162,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var rows = await service.TransactionsAsync(seed.Case.CaseId, seed.IpKey, seed.Ip, null);
 
             rows.Select(r => r.ArchiveId).Should().BeEquivalentTo(seed.IpArchiveIds);
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             rows.Should().NotContain(r => r.ArchiveId == seed.ForeignArchiveId || r.ArchiveId == seed.OtherIpArchiveId);
+            // ReSharper restore AccessToDisposedClosure
 
             var caseKey = await service.TransactionsAsync(seed.Case.CaseId, seed.Case.CaseKey, null, null);
 
@@ -1196,10 +1190,9 @@ namespace Jube.Test.Service.Repository.CaseSuppression
             var rows = await (await CandidatesAsync(db, maker)).InForceAsync(seed.Case.CaseId, null);
 
             rows.Should().Contain(r => r.OverrideKeyValue == "192.0.2.99" && r.OriginCaseId == null && !r.IsRule);
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
+            // ReSharper disable AccessToDisposedClosure
             rows.Should().Contain(r => r.OverrideKeyValue == seed.Ip && r.IsRule && r.OriginCaseId == seed.Case.CaseId);
+            // ReSharper restore AccessToDisposedClosure
         }
 
         [Fact]
@@ -1244,7 +1237,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var services = new ServiceCollection();
             services.AddSingleton<ILog>(TestLog.NoOp);
-            services.AddSingleton(localizers);
+            services.AddSingleton<IStringLocalizerFactory>(localizers);
             services.AddSingleton<Jube.Service.Reactivity.Interfaces.IServiceChangeBus>(new NullServiceChangeBus());
             services.AddSingleton(Environment());
             services.AddSingleton(new EngineJsonSerializationHelper());
@@ -1288,7 +1281,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var services = new ServiceCollection();
             services.AddSingleton<ILog>(TestLog.NoOp);
-            services.AddSingleton(localizers);
+            services.AddSingleton<IStringLocalizerFactory>(localizers);
             services.AddSingleton<Jube.Service.Reactivity.Interfaces.IServiceChangeBus>(new NullServiceChangeBus());
             services.AddSingleton(Environment());
             services.AddSingleton(new EngineJsonSerializationHelper());
@@ -1734,7 +1727,7 @@ namespace Jube.Test.Service.Repository.CaseSuppression
 
             var services = new ServiceCollection();
             services.AddSingleton<ILog>(TestLog.NoOp);
-            services.AddSingleton(localizers);
+            services.AddSingleton<IStringLocalizerFactory>(localizers);
             services.AddSingleton<Jube.Service.Reactivity.Interfaces.IServiceChangeBus>(new NullServiceChangeBus());
             services.AddSingleton(Environment());
 

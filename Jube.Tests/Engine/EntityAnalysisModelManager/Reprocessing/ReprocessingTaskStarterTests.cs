@@ -24,6 +24,7 @@ using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters;
 using Jube.Engine.EntityAnalysisModelManager.BackgroundTasks.TaskStarters.Reprocessing;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
@@ -535,7 +536,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.Reprocessing
             var modelGuid = fixture.Shared.ModelGuid;
 
             await using var multiplexer =
-                await ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true");
+                await TransientStep.RetryAsync(
+                    () => ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true"),
+                    TransientFault.Resp);
 
             var database = multiplexer.GetDatabase();
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);

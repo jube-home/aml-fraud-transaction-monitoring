@@ -352,7 +352,7 @@ The Start card holds three tiles, one for each kind of thing that can be started
 
 {% comment %}SHOT id=case-lightbox-form
      route=/cases
-     steps=open-demo-case, open-decide-tile:Form, choose:ExampleForm
+     steps=open-demo-case, open-decide-tile:Form, select:Choose a form=ExampleForm
      frame=dialog
      state=the lightbox of the demonstration form ExampleForm on the demonstration case C-2, opened from the Form tile with ExampleForm chosen and not submitted, headed Form with the choice of form and ExampleForm drawn beneath, showing its one field, Example textbox element, empty, above Cancel and Submit form
      conveys=a form is chosen in a lightbox and then drawn, laid out as its author designed it

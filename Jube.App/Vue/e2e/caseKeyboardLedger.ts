@@ -1175,6 +1175,9 @@ export const lightboxes: Lightbox[] = [
     setup: async (page) => {
       await permit(page, [1, 18])
       await detailWith(page, { locked: true, lockedUser: 'sam' })
+      await page.route('**/api/CaseSupervision/TakeOver', (route) =>
+        route.fulfill({ json: { previousHolder: 'sam' } }),
+      )
     },
     open: key('s'),
     fill: (dialog) => dialog.getByTestId('case-takeover-reason').fill('Covering for Sam'),
@@ -1190,6 +1193,9 @@ export const lightboxes: Lightbox[] = [
     setup: async (page) => {
       await permit(page, [1, 82])
       await offerProcess(page)
+      await page.route('**/api/ProcessInstance/Start', (route) =>
+        route.fulfill({ json: { instanceId: 7, alreadyStarted: false } }),
+      )
     },
     open: key('p'),
     fill: async (dialog) => {
@@ -1226,6 +1232,9 @@ export const lightboxes: Lightbox[] = [
     setup: async (page) => {
       await permit(page, [1, 83])
       await waitingStep(page)
+      await page.route('**/api/ProcessTask/task-1/Complete', (route) =>
+        route.fulfill({ json: { alreadyCompleted: false, formEntryId: null } }),
+      )
     },
     open: key('.'),
     path: /\/ProcessTask\/task-1\//,

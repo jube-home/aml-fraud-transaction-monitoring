@@ -14,8 +14,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Jube.Graph.Model;
-using Jube.Graph.Relevance;
+using Jube.Analytics.Graph.Model;
+using Jube.Analytics.Graph.Relevance;
 using Xunit;
 
 namespace Jube.Test.Graph

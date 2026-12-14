@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using Jube.Dto.Hold;
 using Jube.Dto.Options;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 using Jube.Data.Helpers;
@@ -40,7 +41,7 @@ namespace Jube.Test.Service.ModelScaffolding
         private static async Task ExecuteAsync(string sql, int modelId, params (string Name, object Value)[] values)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("model", modelId);
@@ -56,7 +57,7 @@ namespace Jube.Test.Service.ModelScaffolding
         private static async Task<string?> ArchiveJsonAsync(string guid)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid",

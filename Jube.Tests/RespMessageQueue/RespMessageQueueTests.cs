@@ -25,6 +25,7 @@ using Jube.RespMessageQueue.Exceptions;
 using Jube.RespMessageQueue.Models;
 using Jube.ResilientRespConnection;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.RespMessageQueue.Models;
 using MessagePack;
 using StackExchange.Redis;
@@ -512,15 +513,9 @@ namespace Jube.Test.RespMessageQueue
             (await observer.Database.KeyExistsAsync(key)).Should().BeFalse();
         }
 
-        private static async Task UntilAsync(Func<Task<bool>> condition)
+        private static Task UntilAsync(Func<Task<bool>> condition)
         {
-            var deadline = DateTime.UtcNow + patience;
-
-            while (!await condition())
-            {
-                DateTime.UtcNow.Should().BeBefore(deadline, "the condition should have become true");
-                await Task.Delay(50);
-            }
+            return TransientStep.UntilAsync(condition, "the condition should have become true", patience);
         }
     }
 }

@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.Migrations.Upgrade;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -53,7 +54,7 @@ namespace Jube.Test.Migrations.Upgrade
             var table = "MigrationLockProbe" + Guid.NewGuid().ToString("N")[..8];
 
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using (var create = new NpgsqlCommand($"create table \"{table}\" (\"Id\" integer)", connection))
             {

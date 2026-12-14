@@ -17,28 +17,41 @@ namespace Jube.Rag.Building
     {
         private static readonly HashSet<string> generic = new(StringComparer.OrdinalIgnoreCase)
         {
-            "Models", "Interfaces", "Exceptions", "Helpers", "Code", "Basic", "index", "Support", "Fixtures"
+            "Models", "Interfaces", "Exceptions", "Helpers", "Code", "Basic", "index", "Support", "Fixtures",
+            "Abstractions"
         };
 
         private static readonly (string Domain, string[] Prefixes)[] rules =
         [
-            ("case-workflow-admin", ["CaseWorkflow", "Process$", "ProcessEngine", "ProcessTemplate", "ProcessInstance",
-                "ProcessDefinition", "ProcessTask", "ProcessOutbox", "ProcessDecision", "ProcessCatalogue", "ProcessFeature",
-                "Fluxnova", "Bpmn", "WorkingCalendar"]),
-            ("model-risk", ["ModelDrift", "Exhaustive", "AdvancedAnalytics", "Analytics", "AnalyticalMethodology",
-                "Accord", "Backtest", "HttpAdaptation", "Adaptation", "GraphRecall", "Drift", "Training", "R$"]),
+            ("case-workflow-admin", [
+                "CaseWorkflow", "Process$", "ProcessEngine", "ProcessTemplate", "ProcessInstance",
+                "ProcessDefinition", "ProcessTask", "ProcessOutbox", "ProcessDecision", "ProcessCatalogue",
+                "ProcessFeature",
+                "Fluxnova", "Bpmn", "WorkingCalendar"
+            ]),
+            ("model-risk", [
+                "ModelDrift", "Exhaustive", "AdvancedAnalytics", "Analytics", "AnalyticalMethodology",
+                "Accord", "Backtest", "HttpAdaptation", "Adaptation", "GraphRecall", "Drift", "Training", "R$"
+            ]),
             ("assistant-admin", ["AskJooby", "Rag", "Pasture"]),
             ("case-analyst", ["Case", "Sanction", "Activation", "Suppression", "Narrative"]),
             ("data-analyst", ["Visualisation", "Charting", "Dashboard", "Report", "RegulatoryReport", "Graph"]),
-            ("access-admin", ["User", "Role", "Permission", "Tenant", "Security", "Mfa", "ApiToken", "ApiKey",
-                "Authentication", "SignIn", "Cryptography", "Tokenisation", "Preservation"]),
+            ("access-admin", [
+                "User", "Role", "Permission", "Tenant", "Security", "Mfa", "ApiToken", "ApiKey",
+                "Authentication", "SignIn", "Cryptography", "Tokenisation", "Preservation"
+            ]),
             ("model-support", ["List", "Dictionary", "Tag", "Reprocess", "Sandbox", "InlineScript", "Script"]),
-            ("model-admin", ["EntityAnalysisModel", "Model", "Engine", "Invoke", "Parser", "Abstraction", "Gateway",
-                "TtlCounter", "TTLCounter", "RuleTaxonomy", "Rule", "Archive"]),
-            ("platform-ops", ["Cluster", "Cache", "RespMessage", "RespConnection", "RespMetric", "RespCall", "Resilient", "Monitoring", "OpenTelemetry", "Observability",
+            ("model-admin", [
+                "EntityAnalysisModel", "Model", "Engine", "Invoke", "Parser", "Abstraction", "Gateway",
+                "TtlCounter", "TTLCounter", "RuleTaxonomy", "Rule", "Archive"
+            ]),
+            ("platform-ops", [
+                "Cluster", "Cache", "RespMessage", "RespConnection", "RespMetric", "RespCall", "Resilient",
+                "Monitoring", "OpenTelemetry", "Observability",
                 "HealthCheck", "Helm", "DynamicEnvironment", "BackgroundJobs", "Migrations", "Migration", "docker",
                 "PlatformHold", "Svirfd", "LoadTest", "Configuration", "Garnet", "Redis", "Postgres", "Patroni",
-                "Etcd", "Queue", "Counter"])
+                "Etcd", "Queue", "Counter"
+            ])
         ];
 
         public static byte? Resolve(string sourcePath)

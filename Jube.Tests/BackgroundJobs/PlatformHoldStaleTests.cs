@@ -13,7 +13,6 @@
 
 using System;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.BackgroundJobs.PlatformHold;
@@ -22,6 +21,7 @@ using Jube.Data.Poco;
 using Jube.Data.Repository;
 using Jube.Data.Repository.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Xunit;
@@ -63,21 +63,6 @@ namespace Jube.Test.BackgroundJobs
 
             await using var dbContext = DataConnectionDbContext.GetNgpsqlDbContextDataConnection(connectionString);
             await dbContext.EntityAnalysisModelBacktestInstance.Where(w => w.Id == instanceId).DeleteAsync();
-        }
-
-        private static async Task WaitUntilAsync(Func<bool> condition, string because)
-        {
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(10, CancellationToken.None);
-            }
         }
 
         private async Task<short> StatusAsync()
@@ -127,7 +112,7 @@ namespace Jube.Test.BackgroundJobs
 
             var window = TimeSpan.FromMilliseconds(50);
 
-            await WaitUntilAsync(() => !PlatformHoldStale.InGrace(DateTime.UtcNow, window),
+            await TransientStep.UntilAsync(() => !PlatformHoldStale.InGrace(DateTime.UtcNow, window),
                 "the window since the release to pass");
 
             var now = DateTime.UtcNow;
@@ -149,7 +134,7 @@ namespace Jube.Test.BackgroundJobs
             (await StatusAsync()).Should().Be((short)BacktestInstanceStatus.Running,
                 "the heartbeat is two hours old but the release was moments ago");
 
-            await WaitUntilAsync(() => !PlatformHoldStale.InGrace(DateTime.UtcNow, stale),
+            await TransientStep.UntilAsync(() => !PlatformHoldStale.InGrace(DateTime.UtcNow, stale),
                 "the window since the release to pass");
 
             await RecoverAsync(stale);

@@ -14,11 +14,11 @@
 using System;
 using System.Linq;
 using System.Net;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -47,7 +47,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
         private static async Task<long> LiveNodeRowsAsync()
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "select count(*) from \"EntityAnalysisModelSynchronisationNodeStatusEntry\" " +
@@ -60,7 +60,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
         private static async Task RetireNodeRowsAsync()
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "update \"EntityAnalysisModelSynchronisationNodeStatusEntry\" set \"Deleted\" = 1, " +
@@ -71,19 +71,9 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager
             await command.ExecuteNonQueryAsync();
         }
 
-        private static async Task WaitUntilAsync(Func<bool> condition, string because)
+        private static Task WaitUntilAsync(Func<bool> condition, string because)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(60);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(20, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, because, TimeSpan.FromSeconds(60));
         }
 
         [Fact]

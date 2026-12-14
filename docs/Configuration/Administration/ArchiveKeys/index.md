@@ -65,6 +65,8 @@ An index that has not been read since the statistics of the database were last r
      conveys=the Archive Keys of a model are read beside it: its fields, then the figures, what needs attention and the storage of the platform
      alt=The Archive Keys view of a model with a list of fields with status badges and progress, then the figures, a table of what was found with its priority and a Storage section{% endcomment %}
 
+![The Archive Keys view of a model with a list of fields with status badges and progress, then the figures, a table of what was found with its priority and a Storage section](administration-archive-keys-page.png)
+
 ## The fields
 
 Each row is one field of the model that writes Archive Keys. Select Open to see it in full. The list can be narrowed to one status. While any field is in progress the view looks again every few seconds, and otherwise every fifteen.
@@ -99,6 +101,8 @@ Opening a row shows the field in full: its tenant, model, key and kind, who requ
      state=the record of one field with its status badge, Write history again, the facts and the counts
      conveys=one field shows exactly what the last walk did and offers to do it again
      alt=The record of an Archive Key field with a History written badge, a Write history again button, a list of facts and the counts of the last walk{% endcomment %}
+
+![The record of an Archive Key field with a History written badge, a Write history again button, a list of facts and the counts of the last walk](administration-archive-keys-field.png)
 
 ### Write history again
 

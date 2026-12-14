@@ -16,7 +16,7 @@ using Jube.Data.Query.GetGraphEdgeListForAlgorithmsQuery;
 using Jube.Data.Query.ReleaseAdvisoryLockQuery;
 using Jube.Data.Query.TryAcquireAdvisoryLockQuery;
 using Jube.Data.Repository;
-using Jube.Graph.Model;
+using Jube.Analytics.Graph.Model;
 
 namespace Jube.Service.Query.Graph.Jobs
 {
@@ -37,14 +37,18 @@ namespace Jube.Service.Query.Graph.Jobs
             return new ReleaseAdvisoryLockQuery(dbContext).ExecuteAsync($"Graph:{cycle}:{tenant}", token);
         }
 
-        public static async Task<(CompressedGraph Undirected, CompressedGraph Directed, List<GetGraphEdgeListForAlgorithmsQueryDto> Edges)>
+        public static async Task<(CompressedGraph Undirected, CompressedGraph Directed,
+                List<GetGraphEdgeListForAlgorithmsQueryDto> Edges)>
             LoadAsync(DbContext dbContext, int tenant, int maximumEdges, CancellationToken token)
         {
-            var edges = await new GetGraphEdgeListForAlgorithmsQuery(dbContext).ExecuteAsync(tenant, maximumEdges, token)
+            var edges = await new GetGraphEdgeListForAlgorithmsQuery(dbContext)
+                .ExecuteAsync(tenant, maximumEdges, token)
                 .ConfigureAwait(false);
-            var tuples = edges.Select(e => (e.FromNodeId, e.ToNodeId, Math.Max(e.Weight, 1e-6f), (byte)e.KindId)).ToList();
+            var tuples = edges.Select(e => (e.FromNodeId, e.ToNodeId, Math.Max(e.Weight, 1e-6f), (byte)e.KindId))
+                .ToList();
 
-            return (CompressedGraphBuilder.FromEdges(tuples, true), CompressedGraphBuilder.FromEdges(tuples, false), edges);
+            return (CompressedGraphBuilder.FromEdges(tuples, true), CompressedGraphBuilder.FromEdges(tuples, false),
+                edges);
         }
     }
 }

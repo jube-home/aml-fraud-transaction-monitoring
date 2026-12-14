@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using StackExchange.Redis;
 
 namespace Jube.Test.Service.Reprocessing
@@ -25,7 +26,9 @@ namespace Jube.Test.Service.Reprocessing
         public static async Task<SortedDictionary<string, string>> TakeAsync(ModelScaffold scaffold, string contains)
         {
             await using var multiplexer =
-                await ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true");
+                await TransientStep.RetryAsync(
+                    () => ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true"),
+                    TransientFault.Resp);
 
             var database = multiplexer.GetDatabase();
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);
@@ -50,7 +53,9 @@ namespace Jube.Test.Service.Reprocessing
         public static async Task<int> DeleteAsync(ModelScaffold scaffold, string contains)
         {
             await using var multiplexer =
-                await ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true");
+                await TransientStep.RetryAsync(
+                    () => ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true"),
+                    TransientFault.Resp);
 
             var database = multiplexer.GetDatabase();
             var server = multiplexer.GetServer(multiplexer.GetEndPoints()[0]);

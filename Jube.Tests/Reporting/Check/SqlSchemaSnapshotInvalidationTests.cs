@@ -18,6 +18,7 @@ using Jube.Data.Reporting.Check;
 using Jube.Service.Reactivity;
 using Jube.Service.Reactivity.Models;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -45,7 +46,7 @@ namespace Jube.Test.Reporting.Check
         private async Task ExecuteAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync();
         }

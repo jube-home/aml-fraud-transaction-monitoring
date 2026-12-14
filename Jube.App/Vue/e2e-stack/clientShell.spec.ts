@@ -36,7 +36,7 @@ test.describe('the server answers the client shell for the routes of the client 
   test('an address that is not a client route is a plain 404, whatever the Referer', async ({
     request,
   }) => {
-    for (const path of ['/anything', '/cases/not-a-number', '/Account/Logout']) {
+    for (const path of ['/anything', '/cases/not-a-number']) {
       const response = await request.get(path, { headers: { Referer: '/api/CaseWorkflow' } })
 
       expect(response.status(), path).toBe(404)

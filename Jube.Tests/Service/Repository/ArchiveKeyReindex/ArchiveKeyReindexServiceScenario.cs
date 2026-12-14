@@ -22,6 +22,7 @@ using Jube.Service.Reactivity;
 using Jube.Service.Repository.ArchiveKeyReindex;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
@@ -127,7 +128,7 @@ namespace Jube.Test.Service.Repository.ArchiveKeyReindex
         public async Task ExecuteAsync(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)

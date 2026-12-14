@@ -24,6 +24,7 @@ using Jube.Service.Query.ArchiveKeyFields.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Service.Invoke.Models;
 using Newtonsoft.Json.Linq;
 using Npgsql;
@@ -311,7 +312,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task ApplySeedAsync()
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var transaction = await connection.BeginTransactionAsync();
 
@@ -334,7 +335,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task<string?> ArchiveJsonAsync(string guid)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid",
@@ -381,7 +382,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task<long> CountAsync(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)

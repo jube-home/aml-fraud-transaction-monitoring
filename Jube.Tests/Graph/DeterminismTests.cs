@@ -14,11 +14,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Jube.Graph.Algorithms;
-using Jube.Graph.Model;
-using Jube.Graph.Motifs;
-using Jube.Graph.Motifs.Models;
-using Jube.Graph.Relevance;
+using Jube.Analytics.Graph.Algorithms;
+using Jube.Analytics.Graph.Model;
+using Jube.Analytics.Graph.Motifs;
+using Jube.Analytics.Graph.Motifs.Models;
+using Jube.Analytics.Graph.Relevance;
 using Xunit;
 
 namespace Jube.Test.Graph

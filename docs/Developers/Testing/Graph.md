@@ -8,10 +8,10 @@ grand_parent: Developers
 
 # Graph
 
-Tests of `Jube.Graph`, the pure graph algorithm library behind network analysis: compressed graphs, edge weights,
+Tests of `Jube.Analytics/Graph`, the pure graph algorithm code behind network analysis: compressed graphs, edge weights,
 communities, centralities, bounded search, motif detectors and relevance.
 
-## Jube.Graph
+## Jube.Analytics/Graph
 
 ### BoundedBfsTests
 

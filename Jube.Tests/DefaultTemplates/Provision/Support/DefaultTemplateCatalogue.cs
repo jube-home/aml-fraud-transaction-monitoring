@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 
 namespace Jube.Test.DefaultTemplates.Provision.Support
@@ -53,7 +54,7 @@ namespace Jube.Test.DefaultTemplates.Provision.Support
             params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)

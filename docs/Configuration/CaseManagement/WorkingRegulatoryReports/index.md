@@ -8,7 +8,7 @@ grand_parent: Configuration
 
 # Working Regulatory Reports
 
-A regulatory report, being a suspicious activity or transaction report, is filed about a case and exists only as part of that case. It is built by the report engine, `Jube.RegulatoryReport`, from a profile as described in [Regulatory Reporting](../../RegulatoryReporting/index.html), approved by a second person, and then filed with the financial intelligence unit (FIU) outside Jube. Keep in mind that Jube records the filing, and does not transmit it.
+A regulatory report, being a suspicious activity or transaction report, is filed about a case and exists only as part of that case. It is built by the report engine, `Jube.Service/RegulatoryReport`, from a profile as described in [Regulatory Reporting](../../RegulatoryReporting/index.html), approved by a second person, and then filed with the financial intelligence unit (FIU) outside Jube. Keep in mind that Jube records the filing, and does not transmit it.
 
 Put plainly, where an investigation concludes that activity is suspicious, the institution is obliged to tell the authorities, in a file of a format the authority prescribes. This card is where that file is prepared from the case, checked against the format, signed off by a second person, downloaded for uploading to the authority, and where what the authority said in return is written down. The terms used are as follows:
 

@@ -22,6 +22,7 @@ using Jube.Data.Repository;
 using Jube.Service.EnvironmentSettingRefresh;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Npgsql;
@@ -45,7 +46,7 @@ namespace Jube.Test.App.Code
 
             await using (var admin = new NpgsqlConnection(builder.ConnectionString))
             {
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var create = new NpgsqlCommand($"CREATE DATABASE \"{databaseB}\"", admin);
                 await create.ExecuteNonQueryAsync();
             }
@@ -54,7 +55,7 @@ namespace Jube.Test.App.Code
             connectionB = builder.ConnectionString;
 
             await using var connection = new NpgsqlConnection(connectionB);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var ddl = new NpgsqlCommand("""
                 CREATE TABLE "EnvironmentSetting" ("Id" serial PRIMARY KEY, "Guid" uuid NOT NULL, "Instance" varchar(255) NOT NULL,
@@ -79,7 +80,7 @@ namespace Jube.Test.App.Code
 
             await using (var admin = new NpgsqlConnection(builder.ConnectionString))
             {
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseB}\" WITH (FORCE)", admin);
                 await drop.ExecuteNonQueryAsync();
             }

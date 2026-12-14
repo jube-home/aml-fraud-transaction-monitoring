@@ -47,7 +47,9 @@ namespace Jube.TaskCancellation
         {
             var effectiveToken = token ?? cancellationProvider.Token;
 
-            var job = BackgroundJobs.Register(name);
+            // ReSharper disable once InlineTemporaryVariable
+            var registry = BackgroundJobs;
+            var job = registry.Register(name);
             job.Started();
 
             var task = Task.Run(async () =>

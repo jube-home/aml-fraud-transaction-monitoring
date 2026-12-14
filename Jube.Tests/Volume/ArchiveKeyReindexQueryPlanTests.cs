@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.Data.Query.GetArchiveKeyReindexBoundaryQuery;
 using Jube.Data.Query.UpsertArchiveKeyReindexBatchQuery;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Migrations;
 using Npgsql;
 using Xunit;
@@ -50,7 +51,7 @@ namespace Jube.Test.Volume
             string sql, bool withoutSort, params NpgsqlParameter[] parameters)
         {
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             if (withoutSort)
             {

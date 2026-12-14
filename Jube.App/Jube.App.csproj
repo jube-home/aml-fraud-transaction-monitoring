@@ -64,21 +64,16 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Jube.ApiTokensCache\Jube.ApiTokensCache.csproj"/>
         <ProjectReference Include="..\Jube.AskJooby\Jube.AskJooby.csproj"/>
         <ProjectReference Include="..\Jube.Cache\Jube.Cache.csproj"/>
         <ProjectReference Include="..\Jube.Data\Jube.Data.csproj"/>
         <ProjectReference Include="..\Jube.DynamicEnvironment\Jube.DynamicEnvironment.csproj"/>
         <ProjectReference Include="..\Jube.Dto\Jube.Dto.csproj"/>
         <ProjectReference Include="..\Jube.Engine\Jube.Engine.csproj"/>
-        <ProjectReference Include="..\Jube.HttpHeaders\Jube.HttpHeaders.csproj"/>
         <ProjectReference Include="..\Jube.Migrations\Jube.Migrations.csproj"/>
         <ProjectReference Include="..\Jube.Parser\Jube.Parser.csproj"/>
         <ProjectReference Include="..\Jube.Preservation\Jube.Preservation.csproj"/>
         <ProjectReference Include="..\Jube.Process\Jube.Process.csproj"/>
-        <ProjectReference Include="..\Jube.Process.Abstractions\Jube.Process.Abstractions.csproj"/>
-        <ProjectReference Include="..\Jube.Process.Fluxnova\Jube.Process.Fluxnova.csproj"/>
-        <ProjectReference Include="..\Jube.Process.Guard\Jube.Process.Guard.csproj"/>
         <ProjectReference Include="..\Jube.Rag\Jube.Rag.csproj"/>
         <ProjectReference Include="..\Jube.Schema\Jube.Schema.csproj"/>
         <ProjectReference Include="..\Jube.Mfa\Jube.Mfa.csproj"/>
@@ -158,6 +153,25 @@
         </PropertyGroup>
         <Exec Command="dotnet &quot;$(TargetPath)&quot; $(SchemaConstitutionFlag) &quot;$(SchemaRepositoryDirectory)&quot;$(SchemaConstitutionArguments)"/>
         <Touch Files="$(SchemaConstitutionStamp)" AlwaysCreate="true"/>
+    </Target>
+
+    <PropertyGroup>
+        <AgentHierarchyDirectory>$(SchemaRepositoryDirectory)/docs/AskJooby/AgentHierarchy</AgentHierarchyDirectory>
+        <AgentHierarchyMapStamp>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)agent.hierarchy.map.stamp</AgentHierarchyMapStamp>
+    </PropertyGroup>
+
+    <Target Name="BuildAgentHierarchyMap" AfterTargets="Build" BeforeTargets="BuildRagCorpus"
+            Condition="'$(DesignTimeBuild)' != 'true' And '$(AgentHierarchyMap)' != 'false' And Exists('$(AgentHierarchyDirectory)/index.md')"
+            Inputs="$(AgentHierarchyDirectory)/index.md;$(AgentHierarchyDirectory)/tool-inventory.md;$(AgentHierarchyDirectory)/agent-hierarchy.json;$(SchemaRepositoryDirectory)/docs/facts.json;$(TargetPath)"
+            Outputs="$(AgentHierarchyMapStamp)">
+        <PropertyGroup>
+            <AgentHierarchyMapFlag>--agent-hierarchy-map</AgentHierarchyMapFlag>
+            <AgentHierarchyMapFlag Condition="'$(CI)' == 'true' Or '$(AgentHierarchyCheck)' == 'true'">--agent-hierarchy-check</AgentHierarchyMapFlag>
+            <AgentHierarchyMapArguments></AgentHierarchyMapArguments>
+            <AgentHierarchyMapArguments Condition="'$(AgentHierarchyStrictCurrent)' == 'true'">$(AgentHierarchyMapArguments) --strict-current</AgentHierarchyMapArguments>
+        </PropertyGroup>
+        <Exec Command="dotnet &quot;$(TargetPath)&quot; $(AgentHierarchyMapFlag) &quot;$(SchemaRepositoryDirectory)&quot;$(AgentHierarchyMapArguments)"/>
+        <Touch Files="$(AgentHierarchyMapStamp)" AlwaysCreate="true"/>
     </Target>
 
     <PropertyGroup>

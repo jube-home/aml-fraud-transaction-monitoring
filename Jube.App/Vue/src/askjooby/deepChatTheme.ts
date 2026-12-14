@@ -97,6 +97,7 @@ export const auxiliaryStyle = `
   .message-bubble code, .message-bubble pre { direction: ltr; unicode-bidi: isolate; text-align: left; }
   .jooby-pill, .jooby-stamp, .jooby-detail { direction: ltr; unicode-bidi: isolate; }
   .jooby-activity-text { unicode-bidi: plaintext; }
+  .jooby-scroll-arrow { font-size: 1.2rem; user-select: none; }
   .jooby-detail { text-align: left; }
   .jooby-align-left { text-align: left; }
   .jooby-align-center { text-align: center; }

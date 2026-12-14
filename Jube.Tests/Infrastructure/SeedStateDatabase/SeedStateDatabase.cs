@@ -23,6 +23,7 @@ using FluentMigrator.Runner;
 using Jube.Data.Context;
 using Jube.Data.Seeding;
 using Jube.Migrations.Branches.VueVapor;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -185,7 +186,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
             var ensure = EnsureStatement().Match(tail);
 
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using (var setup = new NpgsqlCommand(
                              header + SeedAnchors.Sql + "\n" + ExampleModelDefinition.Sql, connection))
@@ -223,7 +224,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
         public async Task<short?> TargetAsync()
         {
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand("""
                                                         select "TargetId" from "SeedProvenance"
@@ -237,7 +238,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
         public async Task<T?> ScalarAsync<T>(string sql)
         {
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
 
@@ -251,7 +252,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
         public async Task ExecuteAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             command.CommandTimeout = CommandTimeoutSeconds;
@@ -297,7 +298,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
         private async Task ExecuteAdminAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(adminConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync();
@@ -308,7 +309,7 @@ namespace Jube.Test.Infrastructure.SeedStateDatabase
             var rows = new List<string>();
 
             await using var connection = new NpgsqlConnection(ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(sql, connection);
             command.CommandTimeout = CommandTimeoutSeconds;

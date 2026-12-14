@@ -19,6 +19,7 @@ using FluentAssertions;
 using Jube.BackgroundJobs;
 using Jube.TaskCancellation;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 
 // ReSharper disable once CheckNamespace
@@ -31,21 +32,6 @@ namespace Jube.Test.TaskCancellation
         private static string Name()
         {
             return "ZzLoopJobs" + Guid.NewGuid().ToString("N") + ":Cycle";
-        }
-
-        private static async Task WaitUntilAsync(Func<bool> condition, string because)
-        {
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(10, CancellationToken.None);
-            }
         }
 
         [Fact]
@@ -66,14 +52,14 @@ namespace Jube.Test.TaskCancellation
                     return Task.CompletedTask;
                 }, TestLog.NoOp, null, token));
 
-            await WaitUntilAsync(() => Volatile.Read(ref cycles) == 1, "the first cycle");
+            await TransientStep.UntilAsync(() => Volatile.Read(ref cycles) == 1, "the first cycle");
 
             var running = job.Sample();
             running.Workers.Should().Be(1);
             coordinator.BackgroundJobs.All.Should().ContainSingle();
 
             JobWakeSignal.Signal(name);
-            await WaitUntilAsync(() => Volatile.Read(ref cycles) == 2, "the wake signal to start a cycle");
+            await TransientStep.UntilAsync(() => Volatile.Read(ref cycles) == 2, "the wake signal to start a cycle");
 
             provider.Cancel();
 #pragma warning disable VSTHRD003
@@ -102,7 +88,7 @@ namespace Jube.Test.TaskCancellation
                 throw new InvalidOperationException("probe");
             }, log, null, stop.Token);
 
-            await WaitUntilAsync(() => Volatile.Read(ref cycles) >= 3, "the loop to carry on");
+            await TransientStep.UntilAsync(() => Volatile.Read(ref cycles) >= 3, "the loop to carry on");
             await stop.CancelAsync();
             await loop.ContinueWith(_ => { }, CancellationToken.None, TaskContinuationOptions.None,
                 TaskScheduler.Default);

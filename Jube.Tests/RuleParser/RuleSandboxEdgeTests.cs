@@ -30,6 +30,7 @@ using Xunit;
 namespace Jube.Test.RuleParser
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class RuleSandboxEdgeTests
     {
         private static RuleParseResult Parse(string text)

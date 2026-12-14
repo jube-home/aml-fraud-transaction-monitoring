@@ -12,7 +12,7 @@
  */
 
 using FluentAssertions;
-using Jube.Graph.Model;
+using Jube.Analytics.Graph.Model;
 using Xunit;
 
 namespace Jube.Test.Graph

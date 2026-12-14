@@ -36,7 +36,7 @@ namespace Jube.Test.Audit.Platform.Support
         private readonly Func<string, Task<InvokeUserState>> loader;
         private readonly ILog log;
         private readonly CacheUserRegistryApiKeyRepository repository;
-        private readonly Jube.ApiTokensCache.ApiTokensCache tokens;
+        private readonly Jube.Service.ApiTokensCache.ApiTokensCache tokens;
 
         public HybridAuthHandlerHost(Jube.DynamicEnvironment.DynamicEnvironment environment, TestLog log,
             Func<string, Task<InvokeUserState>>? loader = null)
@@ -48,7 +48,7 @@ namespace Jube.Test.Audit.Platform.Support
             var cacheService = TestCacheService.Create(out var resp);
             repository = new CacheUserRegistryApiKeyRepository(resp, TestLog.NoOp);
             cacheService.CacheUserRegistryApiKeyRepository = repository;
-            tokens = new Jube.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
+            tokens = new Jube.Service.ApiTokensCache.ApiTokensCache(TestLog.NoOp, environment, cacheService);
         }
 
         private static Task<InvokeUserState> DefaultLoaderAsync(string user)

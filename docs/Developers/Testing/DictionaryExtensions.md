@@ -351,7 +351,7 @@ volatility and distribution helpers.
 
 ### FlowAuditTests
 
-`Jube.Test.Dictionary.Extensions.FlowAuditTests` — 27 tests. Category: Unit.
+`Jube.Test.Dictionary.Extensions.FlowAuditTests` — 27 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                                | Kind   | Verifies                                                                       |
 |---------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|

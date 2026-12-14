@@ -27,6 +27,7 @@ using Jube.Service.Query.ArchiveKeyReindex;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Service.Invoke.Models;
 using LinqToDB;
 using LinqToDB.Async;
@@ -188,7 +189,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task<List<Guid>> FindAsync(string sql, List<object> tokens)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             for (var i = 0; i < tokens.Count; i++)

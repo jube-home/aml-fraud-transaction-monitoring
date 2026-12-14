@@ -15,6 +15,7 @@ using System;
 using FluentAssertions;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 using System.Threading.Tasks;
 using Jube.Migrations.Branches.VueVapor.Helpers;
@@ -60,7 +61,7 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
     public async Task ApplyingTheProvisionSeedAgainAddsNoRowToTheLibraryTablesOrTheProvenanceAsync(string file)
     {
         await using var connection = new NpgsqlConnection(fx.ConnectionString);
-        await connection.OpenAsync();
+        await TransientStep.OpenAsync(connection);
         await using var transaction = await connection.BeginTransactionAsync();
 
         var before = await TextAsync(connection, Fingerprint);
@@ -82,7 +83,7 @@ public sealed class SeededVisualisationIdempotenceTests(DatabaseFixture fx)
     public async Task AnOperatorEditedCommandSurvivesTheSeedBeingAppliedAgainAsync()
     {
         await using var connection = new NpgsqlConnection(fx.ConnectionString);
-        await connection.OpenAsync();
+        await TransientStep.OpenAsync(connection);
         await using var transaction = await connection.BeginTransactionAsync();
 
         var registry = library.Registries[0];

@@ -24,6 +24,7 @@ using Jube.Data.Query.GetCaseFieldCatalogueByEntityAnalysisModelIdQuery.Models;
 using Jube.Dto.Options;
 using Jube.Migrations.Branches.VueVapor.Helpers.ExtractionSources;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Npgsql;
@@ -165,7 +166,7 @@ namespace Jube.Test.Migrations
         {
             await using var db = fx.GetDbContext();
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             var reader = new ExtractionSourceIndexReader(connection, null);
 
             var models = await db.EntityAnalysisModel
@@ -257,7 +258,7 @@ namespace Jube.Test.Migrations
             var deleted = await ExtractionAsync(db, "payload.Nothing", deleted: 1);
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var transaction = await connection.BeginTransactionAsync();
             var announced = new List<string>();
 

@@ -30,8 +30,7 @@ namespace Jube.Test.Convention
 
         private static readonly string[] roots =
         [
-            "Jube.Data", "Jube.Service", "Jube.App", "Jube.Engine", "Jube.Preservation", "Jube.Process",
-            "Jube.Process.Abstractions", "Jube.Process.Fluxnova", "Jube.Process.Guard"
+            "Jube.Data", "Jube.Service", "Jube.App", "Jube.Engine", "Jube.Preservation", "Jube.Process"
         ];
 
         private static readonly string[] tables =
@@ -39,7 +38,8 @@ namespace Jube.Test.Convention
             "ProcessDefinitionVersion", "ProcessDefinition", "ProcessOffer", "ProcessBinding", "ProcessHook",
             "WorkingCalendarDay", "WorkingCalendarHoliday", "WorkingCalendar", "ProcessTaskClaim",
             "ProcessTaskCompletion", "EntityApproval", "ArchiveKey", "CaseLink", "CaseSearchFilter",
-            "CaseSimilarityComponent", "GraphNodeTag", "AdvancedAnalyticsCache", "VisualisationRegistryDatasourceSeries",
+            "CaseSimilarityComponent", "GraphNodeTag", "AdvancedAnalyticsCache",
+            "VisualisationRegistryDatasourceSeries",
             "EntityAnalysisModelEngineSnapshot", "EntityAnalysisModelSynchronisationNodeStatusEntry", "AskJoobyRagChunk"
         ];
 
@@ -75,7 +75,8 @@ namespace Jube.Test.Convention
 
         private static readonly Regex linqRead = new("dbContext\\.(?:" + tableNames + ")\\b", RegexOptions.Compiled);
 
-        private static readonly Regex rawTable = new("(?:FROM|JOIN|UPDATE)\\s+\"(?:" + tableNames + ")\"", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex rawTable = new("(?:FROM|JOIN|UPDATE)\\s+\"(?:" + tableNames + ")\"",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex rawDelete = new("DELETE\\s+FROM\\s+\"(?:" + tableNames + ")\"",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -141,9 +142,11 @@ namespace Jube.Test.Convention
                     {
                         offenders.Add($"{name}:{LineOf(text, match.Index)} {match.Value} is deleted physically");
                     }
-                    else if (!statement.Contains("UpdateAsync(", StringComparison.Ordinal) && !FiltersDeleted(statement))
+                    else if (!statement.Contains("UpdateAsync(", StringComparison.Ordinal) &&
+                             !FiltersDeleted(statement))
                     {
-                        offenders.Add($"{name}:{LineOf(text, match.Index)} {match.Value} is read with no Deleted filter");
+                        offenders.Add(
+                            $"{name}:{LineOf(text, match.Index)} {match.Value} is read with no Deleted filter");
                     }
                 }
 
@@ -158,7 +161,8 @@ namespace Jube.Test.Convention
 
                     if (!FiltersDeleted(window))
                     {
-                        offenders.Add($"{name}:{LineOf(text, match.Index)} raw SQL on {match.Value} with no Deleted filter");
+                        offenders.Add(
+                            $"{name}:{LineOf(text, match.Index)} raw SQL on {match.Value} with no Deleted filter");
                     }
                 }
             }

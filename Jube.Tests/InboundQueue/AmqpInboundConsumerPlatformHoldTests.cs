@@ -22,6 +22,7 @@ using Jube.BackgroundJobs.PlatformHold;
 using Jube.Engine.InboundQueue;
 using Jube.Engine.InboundQueue.Models;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Xunit;
@@ -56,19 +57,9 @@ namespace Jube.Test.InboundQueue
                 _ => InboundModelState.Ready, invoke ?? ((_, _, _) => Task.FromResult(true)), cancellation.Token, 100);
         }
 
-        private static async Task UntilAsync(Func<bool> condition)
+        private static Task UntilAsync(Func<bool> condition)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("The condition was not met.");
-                }
-
-                await Task.Delay(10, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, "the condition to be met");
         }
 
         private static void Deliver(FakeAmqpChannel fake, ulong tag)

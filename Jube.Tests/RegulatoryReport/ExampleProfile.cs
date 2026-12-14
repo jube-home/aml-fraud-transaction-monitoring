@@ -11,55 +11,57 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-using Jube.RegulatoryReport;
+using Jube.Service.RegulatoryReport;
 
 namespace Jube.Test.RegulatoryReport
 {
     internal static class ExampleProfile
     {
         public const string Schema = """
-            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:report"
-                       xmlns="urn:example:report" elementFormDefault="qualified">
-              <xs:element name="report">
-                <xs:complexType>
-                  <xs:sequence>
-                    <xs:element name="reference" type="xs:string"/>
-                    <xs:element name="submitted" type="xs:dateTime"/>
-                    <xs:element name="reason" type="xs:string" minOccurs="0"/>
-                    <xs:element name="transaction" maxOccurs="unbounded">
-                      <xs:complexType>
-                        <xs:sequence>
-                          <xs:element name="amount" type="xs:decimal"/>
-                          <xs:element name="country" type="xs:string"/>
-                        </xs:sequence>
-                        <xs:attribute name="currency" type="xs:string" use="required"/>
-                      </xs:complexType>
-                    </xs:element>
-                  </xs:sequence>
-                </xs:complexType>
-              </xs:element>
-            </xs:schema>
-            """;
+                                     <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:report"
+                                                xmlns="urn:example:report" elementFormDefault="qualified">
+                                       <xs:element name="report">
+                                         <xs:complexType>
+                                           <xs:sequence>
+                                             <xs:element name="reference" type="xs:string"/>
+                                             <xs:element name="submitted" type="xs:dateTime"/>
+                                             <xs:element name="reason" type="xs:string" minOccurs="0"/>
+                                             <xs:element name="transaction" maxOccurs="unbounded">
+                                               <xs:complexType>
+                                                 <xs:sequence>
+                                                   <xs:element name="amount" type="xs:decimal"/>
+                                                   <xs:element name="country" type="xs:string"/>
+                                                 </xs:sequence>
+                                                 <xs:attribute name="currency" type="xs:string" use="required"/>
+                                               </xs:complexType>
+                                             </xs:element>
+                                           </xs:sequence>
+                                         </xs:complexType>
+                                       </xs:element>
+                                     </xs:schema>
+                                     """;
 
         public const string Template = """
-            <report xmlns="urn:example:report" xmlns:jr="urn:jube:regulatory-report:template:1">
-              <reference jr:value="reference" jr:required="true"/>
-              <submitted jr:value="submitted|date:yyyy-MM-ddTHH:mm:ss" jr:required="true"/>
-              <reason jr:value="reason"/>
-              <transaction jr:each="transactions" jr:required="true" jr:attributes="currency=currency">
-                <amount jr:value="amount|number:0.00" jr:required="true"/>
-                <country jr:value="country|map:countries" jr:required="true"/>
-              </transaction>
-            </report>
-            """;
+                                       <report xmlns="urn:example:report" xmlns:jr="urn:jube:regulatory-report:template:1">
+                                         <reference jr:value="reference" jr:required="true"/>
+                                         <submitted jr:value="submitted|date:yyyy-MM-ddTHH:mm:ss" jr:required="true"/>
+                                         <reason jr:value="reason"/>
+                                         <transaction jr:each="transactions" jr:required="true" jr:attributes="currency=currency">
+                                           <amount jr:value="amount|number:0.00" jr:required="true"/>
+                                           <country jr:value="country|map:countries" jr:required="true"/>
+                                         </transaction>
+                                       </report>
+                                       """;
 
         public static ReportProfile Create(string? template = null, string? schema = null)
         {
             return new ReportProfile("example", template ?? Template,
                 new System.Collections.Generic.Dictionary<string, string> { ["example.xsd"] = schema ?? Schema },
-                new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IReadOnlyDictionary<string, string>>
+                new System.Collections.Generic.Dictionary<string,
+                    System.Collections.Generic.IReadOnlyDictionary<string, string>>
                 {
-                    ["countries"] = new System.Collections.Generic.Dictionary<string, string> { ["United Kingdom"] = "GB", ["Kuwait"] = "KW" }
+                    ["countries"] = new System.Collections.Generic.Dictionary<string, string>
+                        { ["United Kingdom"] = "GB", ["Kuwait"] = "KW" }
                 });
         }
     }

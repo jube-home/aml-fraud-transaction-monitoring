@@ -21,6 +21,7 @@ using Jube.Data.Repository;
 using Jube.Monitoring;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -78,7 +79,7 @@ namespace Jube.Test.Monitoring
 
             await using (var admin = new NpgsqlConnection(builder.ConnectionString))
             {
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var create = new NpgsqlCommand($"create database {scratch}", admin);
                 await create.ExecuteNonQueryAsync();
             }
@@ -96,7 +97,7 @@ namespace Jube.Test.Monitoring
                 builder.Database = new NpgsqlConnectionStringBuilder(connectionString).Database;
 
                 await using var admin = new NpgsqlConnection(builder.ConnectionString);
-                await admin.OpenAsync();
+                await TransientStep.OpenAsync(admin);
                 await using var drop = new NpgsqlCommand($"drop database if exists {scratch} with (force)", admin);
                 await drop.ExecuteNonQueryAsync();
             }

@@ -140,7 +140,7 @@ namespace Jube.Test.AskJooby.TurnControl
             registry.Wake("7");
 
             var released = Environment.TickCount64;
-            await mine.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+            await mine.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             (Environment.TickCount64 - released).Should().BeLessThan(2000);
 
@@ -161,7 +161,7 @@ namespace Jube.Test.AskJooby.TurnControl
             registry.Wake("7");
 
             var started = Environment.TickCount64;
-            await listener.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+            await listener.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             (Environment.TickCount64 - started).Should().BeLessThan(2000,
                 "a wake that arrived before the wait began is not lost");

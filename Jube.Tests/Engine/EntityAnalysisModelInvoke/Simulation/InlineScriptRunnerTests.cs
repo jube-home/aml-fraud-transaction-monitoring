@@ -25,6 +25,7 @@ using Xunit;
 namespace Jube.Test.Engine.EntityAnalysisModelInvoke.Simulation
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class InlineScriptRunnerTests
     {
         private const string Header = """

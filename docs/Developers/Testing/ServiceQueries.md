@@ -495,7 +495,7 @@ Category: Unit.
 | `AFeatureOrAbstractionInputIsNeverHiddenWhateverTheXPathsAre`          | Fact   | A feature or abstraction input is never hidden whatever the x paths are.           |
 | `TheDecisionPathIsInOrderAndHidesTheNodesOnInputsTheCallerCannotSee`   | Fact   | The decision path is in order and hides the nodes on inputs the caller cannot see. |
 | `VisibilityIsNotCaseSensitive`                                         | Fact   | Visibility is not case sensitive.                                                  |
-| `TheNamesAXPathMakesVisibleIncludeItsLastPathSegment`                  | Fact   | The names AX path makes visible include its last path segment.                     |
+| `TheNamesAnXPathMakesVisibleIncludeItsLastPathSegment`                  | Fact   | The names AX path makes visible include its last path segment.                     |
 | `ValuesCarryTheirGroupAndAnHttpAdaptationIsReadByItsValue`             | Fact   | Values carry their group and an http adaptation is read by its value.              |
 | `GraphAndSvirfdRecordsAreFlattenedIntoDottedValuesUnderTheirOwnGroups` | Fact   | Graph and svirfd records are flattened into dotted values under their own groups.  |
 | `OnlyVisibleActivationsAreListedWithTheirForcedFlag`                   | Fact   | Only visible activations are listed with their forced flag.                        |

@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 
 namespace Jube.Test.Engine.Archiving
@@ -67,7 +68,7 @@ namespace Jube.Test.Engine.Archiving
         public static async Task<long> ScalarAsync(string sql, object value)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("value", value);
 
@@ -77,20 +78,15 @@ namespace Jube.Test.Engine.Archiving
         public static async Task ExecuteAsync(string sql)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync();
         }
 
-        public static async Task EventuallyAsync(Func<Task<bool>> condition, string because)
+        public static Task EventuallyAsync(Func<Task<bool>> condition, string because)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(120);
-
-            while (!await condition())
-            {
-                DateTime.UtcNow.Should().BeBefore(deadline, because);
-                await Task.Delay(200);
-            }
+            return TransientStep.UntilAsync(condition, because, TimeSpan.FromSeconds(120),
+                TimeSpan.FromMilliseconds(200));
         }
     }
 }

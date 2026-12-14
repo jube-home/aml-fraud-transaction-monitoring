@@ -91,9 +91,14 @@ namespace Jube.App.Code.Waf
 
         private static string Clean(string value)
         {
-            var redacted = SensitiveTextRedactor.Redact(value);
+            var redacted = Storable(SensitiveTextRedactor.Redact(value));
 
             return redacted is { Length: > MaxStoredTextLength } ? redacted[..MaxStoredTextLength] : redacted;
+        }
+
+        private static string Storable(string value)
+        {
+            return string.IsNullOrEmpty(value) ? value : value.Replace("\0", "\\0", StringComparison.Ordinal);
         }
 
         private static TimeSpan ComputeWindow(string interval, int intervalValue)
@@ -125,16 +130,16 @@ namespace Jube.App.Code.Waf
                 CreatedDate = record.CreatedDate,
                 Transport = record.Transport,
                 Route = Clean(record.Route),
-                Method = record.Method,
-                RemoteIp = record.RemoteIp,
-                UserName = record.UserName,
+                Method = Storable(record.Method),
+                RemoteIp = Storable(record.RemoteIp),
+                UserName = Storable(record.UserName),
                 WafSignatureId = record.SignatureId,
                 SignatureName = record.SignatureName,
                 Category = record.Category,
                 MatchedField = Clean(record.MatchedField),
                 MatchedValue = Clean(record.MatchedValue),
                 Action = record.Action,
-                CorrelationId = record.CorrelationId,
+                CorrelationId = Storable(record.CorrelationId),
                 Instance = instance
             }).ToList();
 

@@ -23,6 +23,7 @@ namespace Jube.Test.CaseFields
     using Jube.Data.Reporting;
     using Jube.Dto.Options;
     using Jube.Test.Infrastructure.DatabaseFixture;
+    using Jube.Test.Infrastructure.Transient;
     using Newtonsoft.Json.Linq;
     using Npgsql;
     using Xunit;
@@ -298,7 +299,7 @@ namespace Jube.Test.CaseFields
             var functions = script[..script.IndexOf("DO $demo$", StringComparison.Ordinal)];
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(
                 functions + "select pg_temp.seed_member_guid(@owner, 'DistanceToConfirmed')", connection);
             command.Parameters.AddWithValue("owner", owner);
@@ -350,7 +351,7 @@ namespace Jube.Test.CaseFields
             PostgresSqlValidator.AssertSelectOnly(sql);
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             for (var i = 0; i < parameters.Count; i++)

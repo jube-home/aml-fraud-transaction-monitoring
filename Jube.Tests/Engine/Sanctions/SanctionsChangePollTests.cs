@@ -22,6 +22,7 @@ using Jube.Data.Poco;
 using Jube.Engine.BackgroundTasks.TaskStarters;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using Xunit;
 
@@ -136,21 +137,9 @@ namespace Jube.Test.Engine.Sanctions
             return ids;
         }
 
-        private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
+        private static Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
         {
-            var stopwatch = Stopwatch.StartNew();
-
-            while (stopwatch.Elapsed < timeout)
-            {
-                if (condition())
-                {
-                    return true;
-                }
-
-                await Task.Delay(50);
-            }
-
-            return condition();
+            return TransientStep.HoldsAsync(condition, timeout);
         }
 
         private bool Cached(int id) => Host.Engine.Context.Sanctions.SanctionsEntries.ContainsKey(id);

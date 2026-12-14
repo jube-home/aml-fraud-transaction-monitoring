@@ -15,7 +15,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.App.Code;
@@ -27,6 +26,7 @@ using Jube.RespMessageQueue.Models;
 using Jube.Service.EnvironmentSettingRefresh;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using LinqToDB.Data;
@@ -65,9 +65,12 @@ namespace Jube.Test.Engine
 
             rowLock = await PlatformHoldRowLock.EnterAsync(connectionA);
 
-            serverA = await ConnectionMultiplexer.ConnectAsync(
-                ModelEngineHost.RespConnectionString + ",allowAdmin=true");
-            serverB = await ConnectionMultiplexer.ConnectAsync(TargetConnectionString + ",allowAdmin=true");
+            serverA = await TransientStep.RetryAsync(
+                () => ConnectionMultiplexer.ConnectAsync(ModelEngineHost.RespConnectionString + ",allowAdmin=true"),
+                TransientFault.Resp);
+            serverB = await TransientStep.RetryAsync(
+                () => ConnectionMultiplexer.ConnectAsync(TargetConnectionString + ",allowAdmin=true"),
+                TransientFault.Resp);
 
             await serverB.GetServer(serverB.GetEndPoints()[0]).FlushDatabaseAsync(Database);
         }
@@ -106,25 +109,16 @@ namespace Jube.Test.Engine
             await rowLock.DisposeAsync();
         }
 
-        private static async Task WaitUntilAsync(Func<Task<bool>> condition, string because, int seconds = 90)
+        private static Task WaitUntilAsync(Func<Task<bool>> condition, string because, int seconds = 90)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(seconds);
-
-            while (!await condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(100, CancellationToken.None);
-            }
+            return TransientStep.UntilAsync(condition, because, TimeSpan.FromSeconds(seconds),
+                TimeSpan.FromMilliseconds(100));
         }
 
         private static async Task<long> ArchiveRowsAsync(string connectionString, IReadOnlyCollection<Guid> guids)
         {
             await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "select count(*) from \"Archive\" where \"EntityAnalysisModelInstanceEntryGuid\" = any(@guids)",

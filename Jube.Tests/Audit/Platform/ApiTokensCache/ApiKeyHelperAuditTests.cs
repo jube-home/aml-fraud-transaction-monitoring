@@ -16,7 +16,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Xunit;
 
 namespace Jube.Test.Audit.Platform.ApiTokensCache

@@ -70,7 +70,7 @@ namespace Jube.Test.Engine.Outage
             var taskCoordinator = new TaskCoordinator(cancellation, engine.Log);
 
             var apiTokensCache =
-                new ApiTokensCache.ApiTokensCache(engine.Log, environment, engine.CacheService);
+                new Jube.Service.ApiTokensCache.ApiTokensCache(engine.Log, environment, engine.CacheService);
             _ = taskCoordinator.RunAsync("InstantiateApiTokensCache",
                 _ => apiTokensCache.StartAsync(taskCoordinator));
 

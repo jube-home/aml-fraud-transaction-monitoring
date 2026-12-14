@@ -21,7 +21,7 @@ namespace Jube.App.Middlewares
     using System.Text;
     using System.Text.Encodings.Web;
     using System.Threading.Tasks;
-    using ApiTokensCache;
+    using Service.ApiTokensCache;
     using Data.Context;
     using Code;
     using Data.Security;

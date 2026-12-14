@@ -21,6 +21,7 @@ using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Models;
 using Jube.Test.DefaultTemplates.SeedIntegrity.Support;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Npgsql;
@@ -144,7 +145,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
 
             await using (var connection = new NpgsqlConnection(fx.ConnectionString))
             {
-                await connection.OpenAsync();
+                await TransientStep.OpenAsync(connection);
                 await using var command = new NpgsqlCommand(text, connection);
                 command.CommandTimeout = 600;
                 await command.ExecuteNonQueryAsync();

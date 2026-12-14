@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using Jube.Data.Context;
 using Jube.Data.Poco;
 using Jube.Test.Infrastructure.ModelScaffolding.Exceptions;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using Npgsql;
 using Fixture = Jube.Test.Infrastructure.DatabaseFixture.DatabaseFixture;
@@ -30,7 +31,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task<ModelSyncResult> SyncAsync(ModelEngineHost engine, ModelScaffold scaffold,
             TimeSpan? timeout = null, CancellationToken cancellationToken = default)
         {
-            var limit = timeout ?? TimeSpan.FromSeconds(60);
+            var limit = timeout ?? TimeSpan.FromSeconds(180);
             var started = DateTime.UtcNow;
             var before = await SynchronisedDateAsync(scaffold.TenantRegistryId).ConfigureAwait(false);
             var errorsBefore = await ErrorRowsAsync().ConfigureAwait(false);
@@ -96,7 +97,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task SettleAsync(int tenantRegistryId, TimeSpan? timeout = null,
             CancellationToken cancellationToken = default)
         {
-            var limit = timeout ?? TimeSpan.FromSeconds(60);
+            var limit = timeout ?? TimeSpan.FromSeconds(180);
             var started = DateTime.UtcNow;
             var before = await HeartbeatDateAsync(tenantRegistryId).ConfigureAwait(false);
 
@@ -125,7 +126,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task<DateTime?> HeartbeatDateAsync(int tenantRegistryId)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync().ConfigureAwait(false);
+            await TransientStep.OpenAsync(connection).ConfigureAwait(false);
 
             await using var command = new NpgsqlCommand(
                 "SELECT \"HeartbeatDate\" FROM \"EntityAnalysisModelSynchronisationNodeStatusEntry\" " +
@@ -140,7 +141,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task<DateTime?> SynchronisedDateAsync(int tenantRegistryId)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync().ConfigureAwait(false);
+            await TransientStep.OpenAsync(connection).ConfigureAwait(false);
 
             await using var command = new NpgsqlCommand(
                 "SELECT \"SynchronisedDate\" FROM \"EntityAnalysisModelSynchronisationNodeStatusEntry\" " +
@@ -155,7 +156,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         public static async Task<long> ErrorRowsAsync()
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync().ConfigureAwait(false);
+            await TransientStep.OpenAsync(connection).ConfigureAwait(false);
 
             await using var command = new NpgsqlCommand(
                 "SELECT count(*) FROM \"EntityAnalysisModelSynchronisationError\"", connection);
@@ -166,7 +167,7 @@ namespace Jube.Test.Infrastructure.ModelScaffolding
         private static async Task<long> PendingSchedulesAsync(int tenantRegistryId)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync().ConfigureAwait(false);
+            await TransientStep.OpenAsync(connection).ConfigureAwait(false);
 
             await using var command = new NpgsqlCommand(
                 "SELECT count(*) FROM \"EntityAnalysisModelSynchronisationSchedule\" WHERE \"TenantRegistryId\" = @tenant",

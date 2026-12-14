@@ -18,6 +18,7 @@ using Jube.Data.Repository;
 using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.DefaultTemplates.Process.Support;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 using Xunit;
 
@@ -83,7 +84,7 @@ namespace Jube.Test.DefaultTemplates.Process
             var before = await CountsAsync(demonstration);
 
             await using var connection = new NpgsqlConnection(fx.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var transaction = await connection.BeginTransactionAsync();
             await using var command = new NpgsqlCommand(
                 SeedScript.ComposeProvisioningDefaultProcesses(SeedScript.Read("ProvisionDefaultProcesses")), connection, transaction);

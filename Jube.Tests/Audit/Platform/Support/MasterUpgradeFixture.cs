@@ -30,7 +30,10 @@ namespace Jube.Test.Audit.Platform.Support
         public const string CaseFileHex = "000102030405060708090a0b0c0d0e0f";
         public const string CaseNoteText = "ZzTest note text";
 
-        public SeedStateDatabase Database { get; private set; } = null!;
+        private SeedStateDatabase? database;
+
+        public SeedStateDatabase Database =>
+            database ?? throw new InvalidOperationException("The fixture's database was not created.");
 
         public string PasswordHash { get; private set; } = string.Empty;
 
@@ -52,7 +55,7 @@ namespace Jube.Test.Audit.Platform.Support
 
         public async Task InitializeAsync()
         {
-            Database = await SeedStateDatabase.CreateAsync(SeedState.Named("intact"));
+            database = await SeedStateDatabase.CreateAsync(SeedState.Named("intact"));
             PasswordHash = HashPassword.Argon2(Password, HashKey);
 
             await InsertMasterRowsAsync();
@@ -61,7 +64,10 @@ namespace Jube.Test.Audit.Platform.Support
 
         public async Task DisposeAsync()
         {
-            await Database.DisposeAsync();
+            if (database is not null)
+            {
+                await database.DisposeAsync();
+            }
         }
 
         private async Task InsertMasterRowsAsync()

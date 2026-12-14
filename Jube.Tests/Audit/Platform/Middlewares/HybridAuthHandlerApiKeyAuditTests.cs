@@ -14,7 +14,7 @@
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.Test.Audit.Platform.Support;
 using Jube.Test.Infrastructure;
 using Microsoft.AspNetCore.Http;
@@ -78,7 +78,8 @@ namespace Jube.Test.Audit.Platform.Middlewares
         public async Task AKnownApiKeyOfABlockedUserFailsAsNotFoundAsync()
         {
             var host = new HybridAuthHandlerHost(PlatformEnvironment.Create(), new TestLog(),
-                _ => Task.FromResult(new Jube.Service.Invoke.Models.InvokeUserState(true, false, new System.Collections.Generic.HashSet<int>(), new System.Collections.Generic.List<int>())));
+                _ => Task.FromResult(new Jube.Service.Invoke.Models.InvokeUserState(true, false,
+                    new System.Collections.Generic.HashSet<int>(), new System.Collections.Generic.List<int>())));
             var issued = ApiKeyHelper.Generate("ZzTestApiUser", PlatformEnvironment.ApiHmacKey);
             host.KnowApiKeyHash(issued.ApiKeyHash);
 

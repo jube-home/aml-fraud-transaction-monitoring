@@ -19,6 +19,7 @@ using Jube.AskJooby.Governance.Models;
 using Jube.Service.AskJoobyConversation.Models;
 using Jube.Test.AskJooby.Scenario;
 using Jube.Test.Infrastructure.DatabaseFixture;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 using Jube.Data.Query.GetAskJoobyRunMonitorListQuery.Models;
 
@@ -44,7 +45,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var turn = RunningTurn.Start(service, conversation, TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -90,7 +91,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var turn = RunningTurn.Start(service, conversation, TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -121,7 +122,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var turn = RunningTurn.Start(service, conversation, TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -155,7 +156,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var turn = RunningTurn.Start(service, conversation, TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -163,7 +164,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             (await control.StopAsync(root)).Outcome.Should().Be("Accepted");
 
-            (await Eventually.HoldsAsync(async () => (await RunRowAsync(root)).StopRequestedDate is not null,
+            (await TransientStep.HoldsAsync(async () => (await RunRowAsync(root)).StopRequestedDate is not null,
                 TimeSpan.FromSeconds(5))).Should().BeTrue();
 
             await Task.Delay(1500);
@@ -223,7 +224,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             var turn = RunningTurn.Start(service, conversation, TurnScenario.DefaultAsk);
 
-            (await Eventually.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
+            (await TransientStep.HoldsAsync(() => client.CallsWithTools.Count >= 2, TimeSpan.FromSeconds(30)))
                 .Should().BeTrue();
 
             var root = await RootRunAsync(conversation);
@@ -231,7 +232,7 @@ namespace Jube.Test.AskJooby.TurnControl
 
             first.Should().NotBeNull("a root run is stamped when it starts");
 
-            (await Eventually.HoldsAsync(async () => (await RunRowAsync(root)).LastActivityDate > first,
+            (await TransientStep.HoldsAsync(async () => (await RunRowAsync(root)).LastActivityDate > first,
                     TimeSpan.FromSeconds(25))).Should()
                 .BeTrue("the supervisor writes the heartbeat about every 10 seconds");
 

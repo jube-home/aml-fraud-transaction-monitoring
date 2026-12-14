@@ -26,6 +26,7 @@ using Jube.Migrations.Branches.VueVapor.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Jube.Test.Service.Invoke.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -213,7 +214,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task ApplySeedAsync()
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var transaction = await connection.BeginTransactionAsync();
 
@@ -243,7 +244,7 @@ namespace Jube.Test.Service.Invoke
             string key)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
 
             await using var command = new NpgsqlCommand(
                 "SELECT \"KeyValueString\", \"KeyValueFloat\", \"KeyValueBoolean\", \"KeyValueLong\" FROM \"ArchiveKey\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid AND \"ProcessingTypeId\" = @type AND \"Key\" = @key AND \"Deleted\" = 0",
@@ -274,7 +275,7 @@ namespace Jube.Test.Service.Invoke
             while (DateTime.UtcNow < deadline && found == null)
             {
                 await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-                await connection.OpenAsync();
+                await TransientStep.OpenAsync(connection);
                 await using var command = new NpgsqlCommand(sql, connection);
                 command.Parameters.AddWithValue(value is Guid ? "guid" : "model", value);
                 found = await command.ExecuteScalarAsync() as string;
@@ -291,7 +292,7 @@ namespace Jube.Test.Service.Invoke
         private static async Task<long> ScalarAsync(string sql, params (string Name, object Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)

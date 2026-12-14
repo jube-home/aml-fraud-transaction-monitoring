@@ -14,7 +14,7 @@
 using System;
 using System.IO;
 using FluentAssertions;
-using Jube.RegulatoryReport;
+using Jube.Service.RegulatoryReport;
 using Xunit;
 
 namespace Jube.Test.RegulatoryReport
@@ -22,7 +22,8 @@ namespace Jube.Test.RegulatoryReport
     [Trait("Category", "Unit")]
     public sealed class ReportProfileLoaderTests : IDisposable
     {
-        private readonly string directory = Path.Combine(Path.GetTempPath(), "jube-profile-" + Guid.NewGuid().ToString("N"));
+        private readonly string directory =
+            Path.Combine(Path.GetTempPath(), "jube-profile-" + Guid.NewGuid().ToString("N"));
 
         public ReportProfileLoaderTests()
         {
@@ -40,9 +41,9 @@ namespace Jube.Test.RegulatoryReport
             File.WriteAllText(Path.Combine(directory, "t.xml"), ExampleProfile.Template);
             File.WriteAllText(Path.Combine(directory, "s.xsd"), ExampleProfile.Schema);
             File.WriteAllText(Path.Combine(directory, "profile.json"), """
-                {"name":"example","description":"d","template":"t.xml","schemas":["s.xsd"],
-                 "codeLists":{"countries":{"Kuwait":"KW"}}}
-                """);
+                                                                       {"name":"example","description":"d","template":"t.xml","schemas":["s.xsd"],
+                                                                        "codeLists":{"countries":{"Kuwait":"KW"}}}
+                                                                       """);
 
             var profile = ReportProfileLoader.Load(directory);
 

@@ -11,11 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Jube.ApiTokensCache;
+using Jube.Service.ApiTokensCache;
 using Jube.Service.Invoke;
 using Jube.Test.Audit.Platform.Support;
 using Jube.Test.Infrastructure;

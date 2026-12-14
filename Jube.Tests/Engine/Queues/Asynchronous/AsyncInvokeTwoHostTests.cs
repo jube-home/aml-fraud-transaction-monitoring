@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Jube.RespMessageQueue.Models;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit;
@@ -86,7 +87,7 @@ namespace Jube.Test.Engine.Queues.Asynchronous
         private static async Task<string> ArchivedJsonAsync(Guid entry)
         {
             await using var connection = new Npgsql.NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new Npgsql.NpgsqlCommand(
                 "SELECT \"Json\"::text FROM \"Archive\" WHERE \"EntityAnalysisModelInstanceEntryGuid\" = @guid",
                 connection);

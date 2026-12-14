@@ -14,7 +14,7 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using Jube.Graph.Algorithms;
+using Jube.Analytics.Graph.Algorithms;
 using Xunit;
 
 namespace Jube.Test.Graph

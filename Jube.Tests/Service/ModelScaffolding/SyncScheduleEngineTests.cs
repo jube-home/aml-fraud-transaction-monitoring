@@ -24,6 +24,7 @@ using Jube.Service.Reactivity;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.DatabaseFixture;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using Microsoft.Extensions.Localization;
@@ -301,21 +302,9 @@ namespace Jube.Test.Service.ModelScaffolding
                 .Should().Be(1);
         }
 
-        private static async Task UntilAsync(Func<Task<bool>> condition, string because)
+        private static Task UntilAsync(Func<Task<bool>> condition, string because)
         {
-            var deadline = DateTime.UtcNow + patience;
-
-            while (DateTime.UtcNow < deadline)
-            {
-                if (await condition())
-                {
-                    return;
-                }
-
-                await Task.Delay(250);
-            }
-
-            throw new TimeoutException($"Timed out waiting until {because}.");
+            return TransientStep.UntilAsync(condition, because, patience, TimeSpan.FromMilliseconds(250));
         }
 
         private async Task<int> SnapshotCountAsync(string instance)

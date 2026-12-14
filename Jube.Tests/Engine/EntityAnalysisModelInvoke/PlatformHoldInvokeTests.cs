@@ -28,6 +28,7 @@ using Jube.Engine.Helpers;
 using Jube.Test.Infrastructure;
 using Jube.Engine.EntityAnalysisModelInvoke.Models;
 using Jube.RespMessageQueue.Models;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 using Context = Jube.Engine.EntityAnalysisModelInvoke.Context.Context;
 using EntityAnalysisModel = Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.EntityAnalysisModel;
@@ -141,30 +142,15 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
                 "ZzIdempotencyKey" + body.GetHashCode());
         }
 
-        private static async Task WaitUntilAsync(Func<bool> condition, string because)
-        {
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(10, CancellationToken.None);
-            }
-        }
-
         private static Task WaitParkedAsync(int atLeast)
         {
-            return WaitUntilAsync(() => PlatformHoldGate.ParkedUnder("Invoke") >= atLeast,
+            return TransientStep.UntilAsync(() => PlatformHoldGate.ParkedUnder("Invoke") >= atLeast,
                 $"{atLeast} callers parked at the invoke gate");
         }
 
         private static Task WaitInFlightAtMostAsync(int baseline)
         {
-            return WaitUntilAsync(() => PlatformHoldGate.Snapshot().InvocationsInFlight <= baseline,
+            return TransientStep.UntilAsync(() => PlatformHoldGate.Snapshot().InvocationsInFlight <= baseline,
                 "the invocations in flight to return to where they began");
         }
 
@@ -244,7 +230,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             PlatformHoldGate.Set(false);
 
-            await WaitUntilAsync(() => model.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter == 1,
+            await TransientStep.UntilAsync(() => model.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter == 1,
                 "the overdue invocation to complete after release");
 
             evaluations.Should().Be(1);
@@ -324,7 +310,7 @@ namespace Jube.Test.Engine.EntityAnalysisModelInvoke
 
             PlatformHoldGate.Set(false);
 
-            await WaitUntilAsync(
+            await TransientStep.UntilAsync(
                 () => model.Counters.ModelImplicitAsyncCompletedAfterTimeoutCounter +
                     model.Counters.ModelImplicitAsyncFaultedAfterTimeoutCounter == 2,
                 "both overdue invocations to settle after release");

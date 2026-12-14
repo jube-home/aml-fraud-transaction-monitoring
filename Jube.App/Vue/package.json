@@ -110,6 +110,18 @@
     "@vue/runtime-vapor": "3.6.0-rc.12",
     "@vue/server-renderer": "3.6.0-rc.12",
     "@vue/shared": "3.6.0-rc.12",
-    "@vue/compat": "3.6.0-rc.12"
+    "@vue/compat": "3.6.0-rc.12",
+    "exceljs": {
+      "archiver": {
+        ".": "^8.0.0",
+        "readdir-glob": "^4.0.0"
+      },
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    },
+    "js-beautify": {
+      "editorconfig": "^4.0.3",
+      "glob": "^15.0.3"
+    }
   }
 }

@@ -18,6 +18,7 @@ using Jube.Data.Query.ApproveEntireModelQuery;
 using Jube.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models;
 using Jube.Test.Infrastructure;
 using Jube.Test.Infrastructure.ModelScaffolding;
+using Jube.Test.Infrastructure.Transient;
 using Npgsql;
 
 namespace Jube.Test.Audit.Pipeline.Support
@@ -29,7 +30,7 @@ namespace Jube.Test.Audit.Pipeline.Support
         public static async Task<long> ScalarAsync(string sql, params (string Name, object? Value)[] parameters)
         {
             await using var connection = new NpgsqlConnection(ModelScaffold.ConnectionString);
-            await connection.OpenAsync();
+            await TransientStep.OpenAsync(connection);
             await using var command = new NpgsqlCommand(sql, connection);
 
             foreach (var (name, value) in parameters)

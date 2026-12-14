@@ -1,0 +1,15 @@
+{
+  "source": "Written by the build of Jube.App; never edited by hand.",
+  "agents": {
+    "domains": 10,
+    "supervisors": 42,
+    "leafAgents": 233,
+    "leavesStraightToDomain": 23,
+    "toolsAssigned": 1768,
+    "operations": 1396,
+    "read": 1002,
+    "write": 327,
+    "delete": 67,
+    "landlordOnly": 133
+  }
+}

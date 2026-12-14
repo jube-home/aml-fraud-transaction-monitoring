@@ -48,9 +48,18 @@ namespace Jube.App
                 return;
             }
 
+            if (AgentHierarchy.AgentHierarchyMapGeneration.Handles(args))
+            {
+                Environment.ExitCode =
+                    AgentHierarchy.AgentHierarchyMapGeneration.Run(args, Console.WriteLine, Console.Error.WriteLine);
+
+                return;
+            }
+
             if (Schema.SchemaConstitutionGeneration.Handles(args))
             {
-                Environment.ExitCode = Schema.SchemaConstitutionGeneration.Run(args, Console.WriteLine, Console.Error.WriteLine);
+                Environment.ExitCode =
+                    Schema.SchemaConstitutionGeneration.Run(args, Console.WriteLine, Console.Error.WriteLine);
 
                 return;
             }

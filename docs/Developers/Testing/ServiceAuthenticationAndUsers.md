@@ -551,7 +551,7 @@ Database.
 
 ### HtmlSanitiserHardeningTests
 
-`Jube.Test.Service.Security.HtmlSanitiserHardeningTests` — 6 tests. Category: Service.
+`Jube.Test.Service.Security.HtmlSanitiserHardeningTests` — 6 tests. Category: Service. Collection: WallClock.
 
 | Test                                                        | Kind   | Verifies                                                             |
 |-------------------------------------------------------------|--------|----------------------------------------------------------------------|

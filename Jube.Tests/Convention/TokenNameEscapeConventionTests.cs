@@ -67,10 +67,13 @@ namespace Jube.Test.Convention
             new(StringComparer.Ordinal)
             {
                 ["Jube.AskJooby/Planning/PlanText.cs"] = (1, InternalKey),
-                ["Jube.Engine/EntityAnalysisModelManager/EntityAnalysisModel/Context/Extensions/SyncEntityAnalysisModelGatewayRulesExtensions.cs"] = (1, GatewayRuleLabel),
-                ["Jube.Engine/EntityAnalysisModelManager/EntityAnalysisModel/Context/Utilities/EntityAnalysisModelRecordMapper.cs"] = (1, ModelLabel),
-                ["Jube.Migrations/Branches/AbstractionCalculationCoderOnly/AbstractionCalculationScriptBuilder.cs"] = (1, PreFlattenMigration),
-                ["Jube.Process.Abstractions/ProcessVariableNames.cs"] = (1, ProcessVariablePrefix),
+                ["Jube.Engine/EntityAnalysisModelManager/EntityAnalysisModel/Context/Extensions/SyncEntityAnalysisModelGatewayRulesExtensions.cs"] =
+                    (1, GatewayRuleLabel),
+                ["Jube.Engine/EntityAnalysisModelManager/EntityAnalysisModel/Context/Utilities/EntityAnalysisModelRecordMapper.cs"] =
+                    (1, ModelLabel),
+                ["Jube.Migrations/Branches/AbstractionCalculationCoderOnly/AbstractionCalculationScriptBuilder.cs"] =
+                    (1, PreFlattenMigration),
+                ["Jube.Process/Abstractions/ProcessVariableNames.cs"] = (1, ProcessVariablePrefix),
                 ["Jube.Service/Charts/Datasource/Template/VersionOneTemplateReader.cs"] = (1, FormFieldName)
             };
 

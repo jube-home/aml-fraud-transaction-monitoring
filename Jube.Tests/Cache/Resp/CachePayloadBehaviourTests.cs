@@ -24,6 +24,7 @@ using Jube.Data.Poco;
 using Jube.Dictionary;
 using Jube.TaskCancellation;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using LinqToDB;
 using LinqToDB.Async;
 using StackExchange.Redis;
@@ -126,12 +127,7 @@ namespace Jube.Test.Cache.Resp
 
         private static async Task EventuallyAsync(Func<bool> condition)
         {
-            for (var i = 0; i < 200 && !condition(); i++)
-            {
-                await Task.Delay(50);
-            }
-
-            condition().Should().BeTrue();
+            (await TransientStep.HoldsAsync(condition, TimeSpan.FromSeconds(10))).Should().BeTrue();
         }
 
         [RespTheory]

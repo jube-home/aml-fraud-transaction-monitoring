@@ -86,6 +86,7 @@ test.describe('the pages that once needed eval work under the content security p
     await expect(pane.locator('.rules-group-container').first()).toBeAttached({ timeout: 30_000 })
     if (await coder.getByTestId('builder-locked').isVisible()) {
       await coder.getByTestId('builder-reset').click()
+      await page.getByRole('button', { name: 'Reset to builder' }).last().click()
     }
     await builderDrawn(pane)
     await addRule(pane)

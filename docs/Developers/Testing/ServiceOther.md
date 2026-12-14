@@ -96,6 +96,20 @@ Tests of the remaining service surface: agent helpers, extension methods and sha
 | `EveryMutatingToolIsFlaggedForConfirmationAndNoReadIs`        | Fact | Every mutating tool is flagged for confirmation and no read is.          |
 | `EveryToolCitesThePermissionSourceItWasReadFrom`              | Fact | Every tool cites the permission source it was read from.                 |
 
+### AgentHierarchyMapTests
+
+`Jube.Test.Service.Agent.AgentHierarchyMapTests` — 7 tests. Category: Unit.
+
+| Test                                                     | Kind | Verifies                                                            |
+|----------------------------------------------------------|------|---------------------------------------------------------------------|
+| `TheMapIsPresentBesideTheHierarchyItIsWrittenFrom`       | Fact | The map is present beside the hierarchy it is written from.         |
+| `TheMapIsWhatTheBuildWouldWriteFromTheHierarchyToday`    | Fact | The map is what the build would write from the hierarchy today.     |
+| `TheFactsFileIsWhatTheBuildWouldWriteFromTheMapToday`    | Fact | The facts file is what the build would write from the map today.    |
+| `TheMapNamesExactlyTheLeafAgentsOfTheHierarchy`          | Fact | The map names exactly the leaf agents of the hierarchy.             |
+| `EveryLeafAgentInTheMapHoldsTheToolsTheHierarchyGivesIt` | Fact | Every leaf agent in the map holds the tools the hierarchy gives it. |
+| `EveryToolInTheMapCarriesItsKindAndADescription`         | Fact | Every tool in the map carries its kind and a description.           |
+| `TheShapeTheMapReportsIsTheShapeOfTheHierarchy`          | Fact | The shape the map reports is the shape of the hierarchy.            |
+
 ### FilterOperationCoverageTests
 
 `Jube.Test.Service.Agent.FilterOperationCoverageTests` — 3 tests. Category: Unit.

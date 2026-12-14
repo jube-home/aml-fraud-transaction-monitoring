@@ -15,25 +15,20 @@ using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
-using System.Net.Sockets;
 using System.Threading.Tasks;
+using Jube.Test.Infrastructure.Transient;
 
 namespace Jube.Test.Engine.Outage
 {
     public sealed class WebhookRecordingEndpoint : IDisposable
     {
-        private readonly HttpListener listener = new();
+        private readonly HttpListener listener;
 
         public WebhookRecordingEndpoint()
         {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-            probe.Stop();
+            listener = LoopbackHttpListener.Start(out var port);
 
             Url = $"http://127.0.0.1:{port}/hook";
-            listener.Prefixes.Add($"http://127.0.0.1:{port}/");
-            listener.Start();
             _ = ServeAsync();
         }
 

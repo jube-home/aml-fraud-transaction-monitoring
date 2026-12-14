@@ -50,7 +50,7 @@ rule text.
 
 ### RuleSandboxEdgeTests
 
-`Jube.Test.RuleParser.RuleSandboxEdgeTests` — 9 tests. Category: Unit.
+`Jube.Test.RuleParser.RuleSandboxEdgeTests` — 9 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                                    | Kind   | Verifies                                                                       |
 |-------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
@@ -442,7 +442,7 @@ rule text.
 
 ### RuleParseNestingDepthTests
 
-`Jube.Test.RuleParser.RuleParseNestingDepthTests` — 7 tests. Category: Unit.
+`Jube.Test.RuleParser.RuleParseNestingDepthTests` — 7 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                              | Kind   | Verifies                                                                    |
 |-------------------------------------------------------------------|--------|-----------------------------------------------------------------------------|

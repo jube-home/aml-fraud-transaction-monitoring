@@ -20,6 +20,7 @@ using Jube.Cache.Orchestrator;
 using Jube.Data.Repository.Models;
 using Jube.TaskCancellation;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -549,9 +550,11 @@ namespace Jube.Test.Cache.Orchestrator
                 _ => instance.Orchestrator.StartAsync(coordinator));
 
             await Task.Delay(1500, CancellationToken.None);
+            await TransientStep.HoldsAsync(() => harness.Etcd.Find(harness.Keys.Observer("app1")) is not null,
+                TimeSpan.FromSeconds(30));
             var observed = harness.Etcd.Find(harness.Keys.Observer("app1"));
             cancellation.Cancel();
-            await running.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
+            await running.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
 
             observed.Should().NotBeNull();
             harness.Etcd.Find(harness.Keys.Observer("app1")).Should().BeNull();

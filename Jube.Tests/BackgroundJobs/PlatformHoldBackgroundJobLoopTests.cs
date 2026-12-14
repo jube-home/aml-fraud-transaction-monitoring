@@ -18,6 +18,7 @@ using FluentAssertions;
 using Jube.BackgroundJobs;
 using Jube.BackgroundJobs.PlatformHold;
 using Jube.Test.Infrastructure;
+using Jube.Test.Infrastructure.Transient;
 using Xunit;
 
 namespace Jube.Test.BackgroundJobs
@@ -43,21 +44,6 @@ namespace Jube.Test.BackgroundJobs
                 cycle, TestLog.NoOp, null, token);
         }
 
-        private static async Task WaitUntilAsync(Func<bool> condition, string because)
-        {
-            var deadline = DateTime.UtcNow.AddSeconds(30);
-
-            while (!condition())
-            {
-                if (DateTime.UtcNow > deadline)
-                {
-                    throw new TimeoutException("Gave up waiting for: " + because);
-                }
-
-                await Task.Delay(10, CancellationToken.None);
-            }
-        }
-
         [Fact]
         public async Task AHeldLoopParksBeforeStartingARunAndResumesOnReleaseAsync()
         {
@@ -77,7 +63,7 @@ namespace Jube.Test.BackgroundJobs
                 return Task.CompletedTask;
             }, cts.Token);
 
-            await WaitUntilAsync(() => PlatformHoldGate.ParkedUnder(name) > 0,
+            await TransientStep.UntilAsync(() => PlatformHoldGate.ParkedUnder(name) > 0,
                 "the loop to park at the gate");
             await Task.Delay(100, CancellationToken.None);
 
@@ -86,11 +72,11 @@ namespace Jube.Test.BackgroundJobs
 
             PlatformHoldGate.Set(false);
 
-            await WaitUntilAsync(() => Volatile.Read(ref cycles) >= 3, "the loop to resume after release");
+            await TransientStep.UntilAsync(() => Volatile.Read(ref cycles) >= 3, "the loop to resume after release");
 
             PlatformHoldGate.Set(true);
 
-            await WaitUntilAsync(() => PlatformHoldGate.ParkedUnder(name) > 0,
+            await TransientStep.UntilAsync(() => PlatformHoldGate.ParkedUnder(name) > 0,
                 "the loop to park again when the hold returns");
 
             var parkedAt = Volatile.Read(ref cycles);
@@ -116,7 +102,8 @@ namespace Jube.Test.BackgroundJobs
             using var cts = new CancellationTokenSource();
             var loop = RunLoopAsync(registry, name, (_, _) => Task.CompletedTask, cts.Token);
 
-            await WaitUntilAsync(() => PlatformHoldGate.ParkedUnder(name) > 0, "the loop to park at the gate");
+            await TransientStep.UntilAsync(() => PlatformHoldGate.ParkedUnder(name) > 0,
+                "the loop to park at the gate");
 
             await cts.CancelAsync();
             await FluentActions.Awaiting(() => loop.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None)).Should()
@@ -143,7 +130,7 @@ namespace Jube.Test.BackgroundJobs
                     return Task.CompletedTask;
                 }, TestLog.NoOp, cts.Token);
 
-            await WaitUntilAsync(() => Volatile.Read(ref cycles) >= 3, "the loop to run while held");
+            await TransientStep.UntilAsync(() => Volatile.Read(ref cycles) >= 3, "the loop to run while held");
             PlatformHoldGate.ParkedUnder(name).Should().Be(0);
 
             await cts.CancelAsync();
