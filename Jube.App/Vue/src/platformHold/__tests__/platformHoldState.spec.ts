@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {QueryClient} from '@tanstack/vue-query'
-import {createMemoryHistory} from 'vue-router'
-import {createAppRouter} from '../../router'
-import {ApiError} from '../../api/useApi'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/vue-query'
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '../../router'
+import { ApiError } from '../../api/useApi'
 import {
   createPlatformHoldHandler,
   heldDestination,
@@ -40,29 +40,29 @@ afterEach(() => {
 
 describe('where a held platform sends someone', () => {
   it('sends the landlord to the platform hold page', async () => {
-    expect(await heldDestination(clientFor({landlord: true}), '/cases')).toEqual({
+    expect(await heldDestination(clientFor({ landlord: true }), '/cases')).toEqual({
       name: 'adminPlatformHold',
     })
   })
 
   it('sends everyone else to maintenance and remembers where they were', async () => {
-    expect(await heldDestination(clientFor({landlord: false}), '/cases/12')).toEqual({
+    expect(await heldDestination(clientFor({ landlord: false }), '/cases/12')).toEqual({
       name: 'maintenance',
-      query: {redirect: '/cases/12'},
+      query: { redirect: '/cases/12' },
     })
   })
 
   it('sends someone who is not signed in to sign in', async () => {
     expect(await heldDestination(clientFor(new ApiError(401, undefined)), '/cases')).toEqual({
       name: 'login',
-      query: {redirect: '/cases'},
+      query: { redirect: '/cases' },
     })
   })
 
   it('sends someone to maintenance when who they are cannot be read', async () => {
     expect(await heldDestination(clientFor(new ApiError(0, undefined)), '/cases')).toEqual({
       name: 'maintenance',
-      query: {redirect: '/cases'},
+      query: { redirect: '/cases' },
     })
   })
 
@@ -92,7 +92,7 @@ describe('the platform hold handler', () => {
   }
 
   it('notes the hold and moves a non-landlord from the page they were on to maintenance', async () => {
-    const client = clientFor({landlord: false})
+    const client = clientFor({ landlord: false })
     const router = await routerAt('/cases', client)
 
     createPlatformHoldHandler(router, client)()
@@ -104,7 +104,7 @@ describe('the platform hold handler', () => {
   })
 
   it('moves a landlord to the platform hold page', async () => {
-    const client = clientFor({landlord: true})
+    const client = clientFor({ landlord: true })
     const router = await routerAt('/cases', client)
 
     createPlatformHoldHandler(router, client)()
@@ -115,10 +115,10 @@ describe('the platform hold handler', () => {
   it.each(['adminHubPlatform', 'maintenance', 'login'])(
     'leaves someone on %s where they are',
     async (name) => {
-      const client = clientFor({landlord: false})
+      const client = clientFor({ landlord: false })
       const router = await routerAt('/', client)
 
-      await router.push({name})
+      await router.push({ name })
       createPlatformHoldHandler(router, client)()
       await Promise.resolve()
 
@@ -137,7 +137,7 @@ describe('the router guard while held', () => {
   }
 
   it('lets a navigation through when the platform is not held', async () => {
-    const router = await routerFor({landlord: false})
+    const router = await routerFor({ landlord: false })
 
     await router.push('/cases')
 
@@ -145,7 +145,7 @@ describe('the router guard while held', () => {
   })
 
   it('turns a non-landlord away from every shell page to maintenance', async () => {
-    const router = await routerFor({landlord: false})
+    const router = await routerFor({ landlord: false })
 
     notePlatformHold(true)
     await router.push('/models')
@@ -155,7 +155,7 @@ describe('the router guard while held', () => {
   })
 
   it('turns a landlord away from every page but the two it needs and the hub', async () => {
-    const router = await routerFor({landlord: true})
+    const router = await routerFor({ landlord: true })
 
     notePlatformHold(true)
     await router.push('/administration/security')
@@ -173,7 +173,7 @@ describe('the router guard while held', () => {
   })
 
   it('opens the maintenance page and the sign-in page to anyone', async () => {
-    const router = await routerFor({landlord: false})
+    const router = await routerFor({ landlord: false })
 
     notePlatformHold(true)
     await router.push('/maintenance')

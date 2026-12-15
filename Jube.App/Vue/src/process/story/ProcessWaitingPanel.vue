@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueries, useQuery} from '@tanstack/vue-query'
-import {ListTodo} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueries, useQuery } from '@tanstack/vue-query'
+import { ListTodo } from 'lucide-vue-next'
 import DataGrid from '../../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../../components/dataGridTypes'
+import type { GridActionEvent, GridColumn } from '../../components/dataGridTypes'
 import PanelCard from '../../components/PanelCard.vue'
-import {useFormat} from '../../composables/useFormat'
-import {usePagerLabels} from '../../composables/usePagerLabels'
-import {directionFor} from '../../i18n'
-import {definitionLabel} from '../definitionName'
-import {processApi, processListKey, processVersionsKey, statusPending} from '../processApi'
+import { useFormat } from '../../composables/useFormat'
+import { usePagerLabels } from '../../composables/usePagerLabels'
+import { directionFor } from '../../i18n'
+import { definitionLabel } from '../definitionName'
+import { processApi, processListKey, processVersionsKey, statusPending } from '../processApi'
 
 const emit = defineEmits<{ open: [definitionId: number, versionId: number | undefined] }>()
 
@@ -37,8 +37,8 @@ interface WaitingRow {
   versionId: number | undefined
 }
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
 
@@ -78,7 +78,7 @@ const rows = computed<WaitingRow[]>(() =>
       name: definitionLabel(definition.name, definition.definitionKey),
       definitionKey: definition.definitionKey,
       kindLabel: t(`process.kinds.${definition.kind}`),
-      version: t('process.versionLabel', {version: definition.latestVersionNumber}),
+      version: t('process.versionLabel', { version: definition.latestVersionNumber }),
       submitted: [
         pending?.submittedUser ?? '',
         pending?.submittedDate ? dateTime(pending.submittedDate) : '',
@@ -110,17 +110,17 @@ function nameCell(row: object): HTMLElement {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('process.name'), minWidth: 260, draw: nameCell},
-  {field: 'kindLabel', title: t('process.kind'), width: 160},
-  {field: 'version', title: t('process.version'), width: 120, mono: true},
-  {field: 'submitted', title: t('process.submittedBy'), minWidth: 240},
+  { field: 'name', title: t('process.name'), minWidth: 260, draw: nameCell },
+  { field: 'kindLabel', title: t('process.kind'), width: 160 },
+  { field: 'version', title: t('process.version'), width: 120, mono: true },
+  { field: 'submitted', title: t('process.submittedBy'), minWidth: 240 },
   {
     field: '',
     title: t('process.actions'),
     hiddenTitle: t('process.actions'),
     width: 120,
     pinned: true,
-    actions: () => [{id: 'review', label: t('models.waiting.review')}],
+    actions: () => [{ id: 'review', label: t('models.waiting.review') }],
   },
 ])
 
@@ -140,13 +140,13 @@ function onAction(event: GridActionEvent): void {
     data-testid="process-waiting"
   >
     <template #icon>
-      <ListTodo class="size-4"/>
+      <ListTodo class="size-4" />
     </template>
     <template #actions>
       <span
         class="badge badge-warning badge-sm font-mono tabular-nums"
         data-testid="process-waiting-count"
-      >{{ rows.length }}</span
+        >{{ rows.length }}</span
       >
     </template>
     <DataGrid

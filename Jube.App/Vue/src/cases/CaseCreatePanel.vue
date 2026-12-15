@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
 import ApiAlert from '../components/ApiAlert.vue'
-import {casesApi} from './api'
+import { casesApi } from './api'
 
 const props = defineProps<{ workflow: string }>()
 const emit = defineEmits<{ created: [caseId: number]; close: []; dirty: [dirty: boolean] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const client = useQueryClient()
 const chosenStatus = ref('')
 const caseKey = ref('')
@@ -74,7 +74,7 @@ const create = useMutation({
     caseKey.value = ''
     caseKeyValue.value = ''
     emit('dirty', false)
-    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('created', created.id)
   },
 })

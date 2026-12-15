@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import EntityRatingBadge from '../EntityRatingBadge.vue'
 
 let harness: Harness | undefined
@@ -28,29 +28,29 @@ async function mount(current: object | null, requests: object[]): Promise<void> 
     [
       'GET',
       /^\/api\/Me$/,
-      () => ({status: 200, body: {userName: 'alex', permissions: [1], landlord: false}}),
+      () => ({ status: 200, body: { userName: 'alex', permissions: [1], landlord: false } }),
     ],
-    ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({status: 200, body: requests})],
+    ['GET', /\/api\/EntityRiskRating\/Requests$/, () => ({ status: 200, body: requests })],
     [
       'POST',
       /\/api\/EntityRiskRating\/ByKey$/,
-      () => ({status: 200, body: {current, history: []}}),
+      () => ({ status: 200, body: { current, history: [] } }),
     ],
   ])
-  harness = await mountWith(EntityRatingBadge, {keyName: 'AccountId', keyValue: 'A-1'})
+  harness = await mountWith(EntityRatingBadge, { keyName: 'AccountId', keyValue: 'A-1' })
   await harness.settle()
 }
 
 describe('EntityRatingBadge', () => {
   it('shows a rated key', async () => {
-    await mount({tierId: 3, reason: 'Adverse media'}, [])
+    await mount({ tierId: 3, reason: 'Adverse media' }, [])
 
     expect(harness!.byTestId('entity-rating-badge')!.className).toContain('badge-error')
     expect(harness!.root.querySelector('[data-testid="entity-rating-pending"]')).toBeNull()
   })
 
   it('shows an unrated key with a proposal waiting', async () => {
-    await mount(null, [{stateId: 1, keyName: 'AccountId', keyValue: 'A-1'}])
+    await mount(null, [{ stateId: 1, keyName: 'AccountId', keyValue: 'A-1' }])
 
     expect(harness!.byTestId('entity-rating-badge')!.className).toContain('badge-ghost')
     expect(harness!.byTestId('entity-rating-pending')).not.toBeNull()

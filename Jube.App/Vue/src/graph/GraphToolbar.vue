@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Banknote,
   Camera,
@@ -25,10 +25,10 @@ import {
   Waypoints,
   Workflow,
 } from 'lucide-vue-next'
-import type {Component} from 'vue'
-import type {FlowDirection, GraphHops, GraphView} from './address'
-import {defaultFlowTolerance, defaultFlowWindowHours} from './state'
-import type {GraphEdgeDefinition, GraphLayoutId} from './types'
+import type { Component } from 'vue'
+import type { FlowDirection, GraphHops, GraphView } from './address'
+import { defaultFlowTolerance, defaultFlowWindowHours } from './state'
+import type { GraphEdgeDefinition, GraphLayoutId } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -76,15 +76,15 @@ const emit = defineEmits<{
   capture: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const hopChoices: GraphHops[] = [1, 2, 3]
 
 const layouts = computed<{ id: GraphLayoutId; label: string; icon: Component }[]>(() => [
-  {id: 1, label: t('graph.layout.force'), icon: Waypoints},
-  {id: 2, label: t('graph.layout.radial'), icon: Orbit},
-  {id: 3, label: t('graph.layout.flow'), icon: GitBranch},
-  {id: 4, label: t('graph.layout.hierarchy'), icon: Workflow},
+  { id: 1, label: t('graph.layout.force'), icon: Waypoints },
+  { id: 2, label: t('graph.layout.radial'), icon: Orbit },
+  { id: 3, label: t('graph.layout.flow'), icon: GitBranch },
+  { id: 4, label: t('graph.layout.hierarchy'), icon: Workflow },
 ])
 
 const restrictedCount = computed(() => props.definitions.filter((d) => d.restricted).length)
@@ -144,7 +144,7 @@ const flowDisabled = computed(
           data-testid="graph-view-relevance"
           @click="emit('update:view', 'relevance')"
         >
-          <Sparkles class="size-4" aria-hidden="true"/>
+          <Sparkles class="size-4" aria-hidden="true" />
           {{ t('graph.toolbar.relevance') }}
         </button>
         <button
@@ -158,7 +158,7 @@ const flowDisabled = computed(
           :data-testid="`graph-hops-${choice}`"
           @click="emit('update:hops', choice)"
         >
-          {{ t('graph.toolbar.hops', {count: choice}, choice) }}
+          {{ t('graph.toolbar.hops', { count: choice }, choice) }}
         </button>
         <div
           class="tooltip tooltip-bottom"
@@ -175,7 +175,7 @@ const flowDisabled = computed(
             data-testid="graph-view-flow"
             @click="emit('update:view', 'flow')"
           >
-            <Banknote class="size-4" aria-hidden="true"/>
+            <Banknote class="size-4" aria-hidden="true" />
             {{ t('graph.toolbar.flow') }}
           </button>
         </div>
@@ -254,7 +254,7 @@ const flowDisabled = computed(
           :data-testid="`graph-layout-${choice.id}`"
           @click="emit('update:layout', choice.id)"
         >
-          <component :is="choice.icon" class="size-4" aria-hidden="true"/>
+          <component :is="choice.icon" class="size-4" aria-hidden="true" />
           {{ choice.label }}
         </button>
       </div>
@@ -283,7 +283,7 @@ const flowDisabled = computed(
               :data-testid="`graph-edge-${definition.guid}`"
               @change="emit('toggleEdge', definition.guid)"
             />
-            <Lock v-if="definition.restricted" key="lock" class="size-3" aria-hidden="true"/>
+            <Lock v-if="definition.restricted" key="lock" class="size-3" aria-hidden="true" />
             <bdi>{{ definition.name }}</bdi>
           </label>
         </div>
@@ -294,7 +294,7 @@ const flowDisabled = computed(
           :title="t('graph.toolbar.restricted')"
           data-testid="graph-edges-restricted"
         >
-          <Lock class="size-3" aria-hidden="true"/>
+          <Lock class="size-3" aria-hidden="true" />
           {{ t('graph.toolbar.restricted') }}
           <span class="font-mono tabular-nums">{{ restrictedCount }}</span>
         </span>
@@ -317,7 +317,7 @@ const flowDisabled = computed(
           class="badge badge-ghost badge-sm font-mono tabular-nums"
           data-testid="graph-hubs-hidden"
         >
-          {{ t('graph.toolbar.hubsHidden', {count: hiddenHubs}, hiddenHubs) }}
+          {{ t('graph.toolbar.hubsHidden', { count: hiddenHubs }, hiddenHubs) }}
         </span>
       </label>
     </fieldset>
@@ -342,7 +342,7 @@ const flowDisabled = computed(
 
     <div class="ms-auto flex flex-wrap items-center gap-2 self-end">
       <span class="badge badge-ghost badge-sm font-mono tabular-nums" data-testid="graph-nodes">
-        {{ t('graph.toolbar.nodes', {count: nodes, cap}) }}
+        {{ t('graph.toolbar.nodes', { count: nodes, cap }) }}
       </span>
       <button
         type="button"
@@ -352,7 +352,7 @@ const flowDisabled = computed(
         data-testid="graph-explode-toggle"
         @click="emit('update:explode', !explode)"
       >
-        <LayoutList class="size-4" aria-hidden="true"/>
+        <LayoutList class="size-4" aria-hidden="true" />
         {{ t('graph.toolbar.explode') }}
       </button>
       <button
@@ -365,7 +365,7 @@ const flowDisabled = computed(
         @click="emit('capture')"
       >
         <span v-if="capturing" key="busy" class="loading loading-spinner loading-xs"></span>
-        <Camera v-else key="icon" class="size-4" aria-hidden="true"/>
+        <Camera v-else key="icon" class="size-4" aria-hidden="true" />
         {{ capturing ? t('graph.toolbar.capturing') : t('graph.toolbar.capture') }}
       </button>
     </div>

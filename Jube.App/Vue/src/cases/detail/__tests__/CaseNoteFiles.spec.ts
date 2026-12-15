@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const fetchFile = vi.hoisted(() => vi.fn())
 
-vi.mock('../fileApi', () => ({fileApi: {fetch: fetchFile}}))
+vi.mock('../fileApi', () => ({ fileApi: { fetch: fetchFile } }))
 
-import {mountWith, type Harness} from '../../checklist/__tests__/support'
+import { mountWith, type Harness } from '../../checklist/__tests__/support'
 import CaseNoteFiles from '../CaseNoteFiles.vue'
 
 let harness: Harness | undefined
@@ -50,7 +50,7 @@ const view = async () => {
 describe('CaseNoteFiles', () => {
   it('fetches once, shows the file and closes on a second click', async () => {
     fetchFile.mockResolvedValue({
-      blob: new Blob(['hello'], {type: 'text/plain'}),
+      blob: new Blob(['hello'], { type: 'text/plain' }),
       disposition: null,
     })
     await mount('text/plain')
@@ -66,7 +66,7 @@ describe('CaseNoteFiles', () => {
 
   it('trusts the response type, not the listed one', async () => {
     fetchFile.mockResolvedValue({
-      blob: new Blob(['<html>'], {type: 'application/octet-stream'}),
+      blob: new Blob(['<html>'], { type: 'application/octet-stream' }),
       disposition: null,
     })
     await mount('image/png')

@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {useToasts} from '../../stores/toasts'
-import {mapFindings} from './findings'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { useToasts } from '../../stores/toasts'
+import { mapFindings } from './findings'
 import {
   cleanPairs,
   dryRunDecisionKind,
@@ -26,10 +26,10 @@ import {
   type Pair,
   type TryItTarget,
 } from './tryItApi'
-import {toolKind} from '../toolApi'
-import type {TryItMarkers} from './tryItMarkers'
+import { toolKind } from '../toolApi'
+import type { TryItMarkers } from './tryItMarkers'
 import TryItVariables from './TryItVariables.vue'
-import type {ModelerHandle} from './useBpmnModeler'
+import type { ModelerHandle } from './useBpmnModeler'
 
 const props = defineProps<{
   handle: ModelerHandle
@@ -37,7 +37,7 @@ const props = defineProps<{
   target: TryItTarget
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 const variables = ref<Pair[]>([])
@@ -110,12 +110,12 @@ function again(): void {
 }
 
 function choose(id: string, event: Event): void {
-  choices.value = {...choices.value, [id]: (event.target as HTMLSelectElement).value}
+  choices.value = { ...choices.value, [id]: (event.target as HTMLSelectElement).value }
   again()
 }
 
 function supply(id: string, event: Event): void {
-  results.value = {...results.value, [id]: (event.target as HTMLTextAreaElement).value}
+  results.value = { ...results.value, [id]: (event.target as HTMLTextAreaElement).value }
   again()
 }
 
@@ -200,7 +200,7 @@ function accessText(accessId: number): string {
               <code>{{ finding.code }}</code> {{ finding.message }}
             </button>
             <span v-else
-            ><code>{{ finding.code }}</code> {{ finding.message }}</span
+              ><code>{{ finding.code }}</code> {{ finding.message }}</span
             >
           </li>
         </ul>
@@ -213,7 +213,7 @@ function accessText(accessId: number): string {
           class="alert alert-error alert-soft text-sm"
           data-testid="try-dry-problem"
         >
-          <span>{{ t('editor.tryIt.stopped', {message: result.problem.message}) }}</span>
+          <span>{{ t('editor.tryIt.stopped', { message: result.problem.message }) }}</span>
           <button
             v-if="result.problem.elementId !== null"
             type="button"
@@ -229,7 +229,7 @@ function accessText(accessId: number): string {
           class="alert alert-success alert-soft text-sm"
           data-testid="try-dry-outcome"
         >
-          {{ t('editor.tryIt.outcome', {name: result.outcome}) }}
+          {{ t('editor.tryIt.outcome', { name: result.outcome }) }}
         </p>
         <p v-else class="text-sm" data-testid="try-dry-no-outcome">
           {{ t('editor.tryIt.outcomeNone') }}
@@ -247,10 +247,10 @@ function accessText(accessId: number): string {
             class="flex flex-col gap-1 text-sm"
           >
             <span>{{
-                decision.kindId === dryRunDecisionKind.wait
-                  ? t('editor.tryIt.decisionWait', {name: decision.name})
-                  : t('editor.tryIt.decisionTask', {name: decision.name})
-              }}</span>
+              decision.kindId === dryRunDecisionKind.wait
+                ? t('editor.tryIt.decisionWait', { name: decision.name })
+                : t('editor.tryIt.decisionTask', { name: decision.name })
+            }}</span>
             <select
               class="select select-sm w-full"
               :value="choices[decision.elementId] ?? decision.used"
@@ -285,7 +285,7 @@ function accessText(accessId: number): string {
               <span
                 class="badge badge-sm"
                 :class="step.accessId === toolKind.write ? 'badge-warning' : 'badge-ghost'"
-              >{{ accessText(step.accessId) }}</span
+                >{{ accessText(step.accessId) }}</span
               >
             </div>
             <ul v-if="step.arguments.length > 0" class="text-base-content/70 text-xs">
@@ -294,7 +294,7 @@ function accessText(accessId: number): string {
               </li>
             </ul>
             <label class="flex flex-col gap-1 text-xs">
-              <span>{{ t('editor.tryIt.resultFor', {name: step.name}) }}</span>
+              <span>{{ t('editor.tryIt.resultFor', { name: step.name }) }}</span>
               <textarea
                 class="textarea textarea-sm w-full font-mono"
                 rows="2"
@@ -312,7 +312,7 @@ function accessText(accessId: number): string {
                 :data-testid="`try-fail-${step.elementId}`"
                 @change="toggleFailing(step.elementId)"
               />
-              {{ t('editor.tryIt.makeFail', {name: step.name}) }}
+              {{ t('editor.tryIt.makeFail', { name: step.name }) }}
             </label>
           </div>
         </section>

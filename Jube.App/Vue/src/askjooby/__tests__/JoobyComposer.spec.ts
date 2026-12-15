@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {reactive} from 'vue'
-import type {JoobyController, JoobyState} from '../controller'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
+import type { JoobyController, JoobyState } from '../controller'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import JoobyComposer from '../JoobyComposer.vue'
 
 let harness: Harness | undefined
@@ -25,12 +25,12 @@ afterEach(() => {
 })
 
 function paste(target: HTMLElement, files: File[], types: string[]): Event {
-  const event = new Event('paste', {bubbles: true, cancelable: true})
+  const event = new Event('paste', { bubbles: true, cancelable: true })
 
   Object.assign(event, {
     clipboardData: {
       types,
-      items: files.map((file) => ({kind: 'file', getAsFile: () => file})),
+      items: files.map((file) => ({ kind: 'file', getAsFile: () => file })),
     },
   })
   target.dispatchEvent(event)
@@ -39,9 +39,9 @@ function paste(target: HTMLElement, files: File[], types: string[]): Event {
 }
 
 function drag(target: HTMLElement, type: 'dragover' | 'drop', files: File[]): Event {
-  const event = new Event(type, {bubbles: true, cancelable: true})
+  const event = new Event(type, { bubbles: true, cancelable: true })
 
-  Object.assign(event, {dataTransfer: {types: ['Files'], files}})
+  Object.assign(event, { dataTransfer: { types: ['Files'], files } })
   target.dispatchEvent(event)
 
   return event
@@ -52,7 +52,7 @@ async function mountComposer(
   props: { offline?: boolean; attachments?: boolean } = {},
 ) {
   const controller = {
-    state: reactive({busy: false, allowStop: true, stopping: false, pending: [], ...state}),
+    state: reactive({ busy: false, allowStop: true, stopping: false, pending: [], ...state }),
     send: vi.fn().mockResolvedValue(undefined),
     stop: vi.fn(),
     attachFile: vi.fn(),
@@ -70,22 +70,22 @@ async function mountComposer(
   const send = harness.byTestId('composer-send') as HTMLButtonElement
   const type = async (text: string): Promise<void> => {
     box.value = text
-    box.dispatchEvent(new Event('input', {bubbles: true}))
+    box.dispatchEvent(new Event('input', { bubbles: true }))
     await harness!.settle()
   }
   const enter = async (init: KeyboardEventInit = {}): Promise<void> => {
     box.dispatchEvent(
-      new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true, ...init}),
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }),
     )
     await harness!.settle()
   }
 
-  return {controller, box, send, type, enter}
+  return { controller, box, send, type, enter }
 }
 
 describe('JoobyComposer', () => {
   it('sends the typed text once on Enter, shows it and clears the box', async () => {
-    const {controller, box, type, enter} = await mountComposer()
+    const { controller, box, type, enter } = await mountComposer()
 
     await type('How many?')
     await enter()
@@ -95,17 +95,17 @@ describe('JoobyComposer', () => {
   })
 
   it('does not send on Shift and Enter or while composing', async () => {
-    const {controller, type, enter} = await mountComposer()
+    const { controller, type, enter } = await mountComposer()
 
     await type('How many?')
-    await enter({shiftKey: true})
-    await enter({isComposing: true})
+    await enter({ shiftKey: true })
+    await enter({ isComposing: true })
 
     expect(controller.send).not.toHaveBeenCalled()
   })
 
   it('disables send with a reason when empty and enables it once there is text', async () => {
-    const {send, type} = await mountComposer()
+    const { send, type } = await mountComposer()
 
     expect(send.disabled).toBe(true)
     expect(send.parentElement?.getAttribute('data-tip')).toBe('Type a message first.')
@@ -118,14 +118,14 @@ describe('JoobyComposer', () => {
 
   it('allows a ready attachment alone and holds send back while one is uploading', async () => {
     const ready = await mountComposer({
-      pending: [{key: '1', id: 4, name: 'a.csv', uploading: false}],
+      pending: [{ key: '1', id: 4, name: 'a.csv', uploading: false }],
     })
 
     expect(ready.send.disabled).toBe(false)
     harness!.unmount()
 
-    const {send, type} = await mountComposer({
-      pending: [{key: '1', name: 'a.csv', uploading: true}],
+    const { send, type } = await mountComposer({
+      pending: [{ key: '1', name: 'a.csv', uploading: true }],
     })
 
     await type('Go')
@@ -140,7 +140,7 @@ describe('JoobyComposer', () => {
     expect(harness!.byTestId('stop')).toBeNull()
     harness!.unmount()
 
-    const {controller} = await mountComposer({busy: true})
+    const { controller } = await mountComposer({ busy: true })
     ;(harness!.byTestId('stop') as HTMLButtonElement).click()
 
     expect(controller.stop).toHaveBeenCalledOnce()
@@ -152,21 +152,21 @@ describe('JoobyComposer', () => {
     expect(harness!.byTestId('attach')).not.toBeNull()
     harness!.unmount()
 
-    await mountComposer({}, {attachments: false})
+    await mountComposer({}, { attachments: false })
 
     expect(harness!.byTestId('attach')).toBeNull()
   })
 
   it('disables the box when offline', async () => {
-    const {box, send} = await mountComposer({}, {offline: true})
+    const { box, send } = await mountComposer({}, { offline: true })
 
     expect(box.disabled).toBe(true)
     expect(send.disabled).toBe(true)
   })
 
   it('attaches a pasted image under a numbered name and stops the default', async () => {
-    const {controller, box} = await mountComposer()
-    const event = paste(box, [new File(['x'], 'image.png', {type: 'image/png'})], ['Files'])
+    const { controller, box } = await mountComposer()
+    const event = paste(box, [new File(['x'], 'image.png', { type: 'image/png' })], ['Files'])
 
     expect(event.defaultPrevented).toBe(true)
     expect(controller.attachFile.mock.calls.map((call) => (call[0] as File).name)).toEqual([
@@ -175,10 +175,10 @@ describe('JoobyComposer', () => {
   })
 
   it('leaves a text paste alone', async () => {
-    const {controller, box} = await mountComposer()
+    const { controller, box } = await mountComposer()
     const event = paste(
       box,
-      [new File(['x'], 'image.png', {type: 'image/png'})],
+      [new File(['x'], 'image.png', { type: 'image/png' })],
       ['text/plain', 'Files'],
     )
 
@@ -187,7 +187,7 @@ describe('JoobyComposer', () => {
   })
 
   it('attaches dropped files and shows where to drop them', async () => {
-    const {controller} = await mountComposer()
+    const { controller } = await mountComposer()
     const target = harness!.byTestId('composer') as HTMLElement
     const files = [new File(['x'], 'a.pdf')]
 
@@ -203,8 +203,8 @@ describe('JoobyComposer', () => {
   })
 
   it('takes neither paste nor drop where attachments are off', async () => {
-    const {controller, box} = await mountComposer({}, {attachments: false})
-    const files = [new File(['x'], 'image.png', {type: 'image/png'})]
+    const { controller, box } = await mountComposer({}, { attachments: false })
+    const files = [new File(['x'], 'image.png', { type: 'image/png' })]
 
     paste(box, files, ['Files'])
     drag(harness!.byTestId('composer') as HTMLElement, 'drop', files)

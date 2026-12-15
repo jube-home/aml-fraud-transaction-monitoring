@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {decompressBlock} from 'lz4js'
+import { decompressBlock } from 'lz4js'
 
 export const wireCompressionHeader = 'X-Wire-Compression'
 export const lz4Name = 'lz4'

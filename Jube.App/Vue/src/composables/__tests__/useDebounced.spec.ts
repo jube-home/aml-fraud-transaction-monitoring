@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createApp, defineComponent, h, ref, type Ref} from 'vue'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useDebounced} from '../useDebounced'
+import { createApp, defineComponent, h, ref, type Ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useDebounced } from '../useDebounced'
 
 let app: ReturnType<typeof createApp> | undefined
 

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi, useApiOrNull} from '../api/useApi'
-import {cardRequest, datasourceApi} from '../datasource/api'
-import {knownStylesheetVersion} from '../datasource/chartStylesheet'
-import type {CardParameter} from '../datasource/types'
+import { useApi, useApiOrNull } from '../api/useApi'
+import { cardRequest, datasourceApi } from '../datasource/api'
+import { knownStylesheetVersion } from '../datasource/chartStylesheet'
+import type { CardParameter } from '../datasource/types'
 import type {
   DirectoryEntry,
   Layout,
@@ -50,16 +50,16 @@ export const dashboardApi = {
     useApi<Record<string, unknown>>(`/api/VisualisationRegistryDatasource/${id}`),
 
   createParameter: (body: Record<string, unknown>) =>
-    useApi<ParameterDefinition>('/api/VisualisationRegistryParameter', {method: 'POST', body}),
+    useApi<ParameterDefinition>('/api/VisualisationRegistryParameter', { method: 'POST', body }),
 
   updateParameter: (body: Record<string, unknown>) =>
-    useApi<ParameterDefinition>('/api/VisualisationRegistryParameter', {method: 'PUT', body}),
+    useApi<ParameterDefinition>('/api/VisualisationRegistryParameter', { method: 'PUT', body }),
 
   deleteParameter: (id: number) =>
-    useApi<unknown>(`/api/VisualisationRegistryParameter/${id}`, {method: 'DELETE'}),
+    useApi<unknown>(`/api/VisualisationRegistryParameter/${id}`, { method: 'DELETE' }),
 
   updateTile: (body: Record<string, unknown>) =>
-    useApi<TileDefinition>('/api/VisualisationRegistryDatasource', {method: 'PUT', body}),
+    useApi<TileDefinition>('/api/VisualisationRegistryDatasource', { method: 'PUT', body }),
 
   createTile: (body: Record<string, unknown>) =>
     useApi<TileDefinition & { guid: string }>('/api/VisualisationRegistryDatasource', {
@@ -68,10 +68,10 @@ export const dashboardApi = {
     }),
 
   saveLayout: (layout: Layout) =>
-    useApi<Layout>('/api/VisualisationRegistryDatasource/Layout', {method: 'PUT', body: layout}),
+    useApi<Layout>('/api/VisualisationRegistryDatasource/Layout', { method: 'PUT', body: layout }),
 
   deleteTile: (id: number) =>
-    useApi<void>(`/api/VisualisationRegistryDatasource/${id}`, {method: 'DELETE'}),
+    useApi<void>(`/api/VisualisationRegistryDatasource/${id}`, { method: 'DELETE' }),
 
   card: (
     id: number,
@@ -85,7 +85,7 @@ export const dashboardApi = {
       {
         ...cardRequest(parameters, knownStylesheetVersion()),
         ...size,
-        ...(contextId === undefined ? {} : {contextId}),
+        ...(contextId === undefined ? {} : { contextId }),
       },
       signal,
     ),

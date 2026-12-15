@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {modelUnlockPermission, unlockRoute} from '../api'
+import { describe, expect, it } from 'vitest'
+import { modelUnlockPermission, unlockRoute } from '../api'
 
 describe('story api', () => {
   it('unlocks a model through its own route and the model permission', () => {

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {FormModel} from '../../formModel/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { FormModel } from '../../formModel/types'
 import SchemaList from '../SchemaList.vue'
 
 vi.mock('../DataGrid.vue', async () => {
-  const {defineComponent, h} = await import('vue')
+  const { defineComponent, h } = await import('vue')
 
   interface Shown {
     field: string
@@ -28,8 +28,8 @@ vi.mock('../DataGrid.vue', async () => {
   return {
     default: defineComponent({
       props: {
-        columns: {type: Array, default: () => []},
-        rows: {type: Array, default: () => []},
+        columns: { type: Array, default: () => [] },
+        rows: { type: Array, default: () => [] },
       },
       setup: (props) => () =>
         h(
@@ -37,14 +37,14 @@ vi.mock('../DataGrid.vue', async () => {
           (props.rows as Record<string, unknown>[]).map((row) =>
             h(
               'p',
-              {'data-testid': 'cell'},
+              { 'data-testid': 'cell' },
               (props.columns as Shown[]).map((column) =>
                 column.draw
                   ? h('span', {
-                    'data-testid': `drawn-${column.field}`,
-                    ref: (element) =>
-                      (element as Element | null)?.replaceChildren(column.draw!(row)),
-                  })
+                      'data-testid': `drawn-${column.field}`,
+                      ref: (element) =>
+                        (element as Element | null)?.replaceChildren(column.draw!(row)),
+                    })
                   : column.format
                     ? column.format(row[column.field])
                     : String(row[column.field] ?? ''),
@@ -61,7 +61,7 @@ function reprocessingInstances(): FormModel {
     area: 'EntityAnalysisModelReprocessingRuleInstance',
     endpoint: '/api/EntityAnalysisModelReprocessingRuleInstance',
     operations: ['list', 'read'],
-    keys: {id: 'id', naturalKey: null, parent: 'entityAnalysisModelReprocessingRuleId'},
+    keys: { id: 'id', naturalKey: null, parent: 'entityAnalysisModelReprocessingRuleId' },
     lockFields: [],
     groups: [],
     fields: [
@@ -70,9 +70,9 @@ function reprocessingInstances(): FormModel {
         label: 'Status',
         type: 'integer',
         options: [
-          {key: 'ReprocessingInstanceStatus.NotAllocated', value: 0, label: 'Not Allocated'},
-          {key: 'ReprocessingInstanceStatus.Completed', value: 4, label: 'Completed'},
-          {key: 'ReprocessingInstanceStatus.Failed', value: 5, label: 'Failed'},
+          { key: 'ReprocessingInstanceStatus.NotAllocated', value: 0, label: 'Not Allocated' },
+          { key: 'ReprocessingInstanceStatus.Completed', value: 4, label: 'Completed' },
+          { key: 'ReprocessingInstanceStatus.Failed', value: 5, label: 'Failed' },
         ],
         group: '',
         order: 10,
@@ -80,7 +80,7 @@ function reprocessingInstances(): FormModel {
         enabledWhen: [],
       },
     ],
-    listColumns: [{field: 'statusId', title: 'Status', order: 10}],
+    listColumns: [{ field: 'statusId', title: 'Status', order: 10 }],
     children: [],
   } as unknown as FormModel
 }
@@ -97,9 +97,9 @@ describe('SchemaList', () => {
     harness = await mountWith(SchemaList, {
       model: reprocessingInstances(),
       rows: [
-        {id: 1, statusId: 5},
-        {id: 2, statusId: 4},
-        {id: 3, statusId: 0},
+        { id: 1, statusId: 5 },
+        { id: 2, statusId: 4 },
+        { id: 3, statusId: 0 },
       ],
       canOpen: true,
     })
@@ -116,12 +116,12 @@ function lists(): FormModel {
     area: 'EntityAnalysisModelList',
     endpoint: '/api/EntityAnalysisModelList',
     operations: ['list', 'read'],
-    keys: {id: 'id', naturalKey: 'name', parent: 'entityAnalysisModelId'},
-    approval: {kind: 2, historyRoute: '/api/EntityAnalysisModelListVersionHistory'},
+    keys: { id: 'id', naturalKey: 'name', parent: 'entityAnalysisModelId' },
+    approval: { kind: 2, historyRoute: '/api/EntityAnalysisModelListVersionHistory' },
     lockFields: [],
     groups: [],
     fields: [],
-    listColumns: [{field: 'name', title: 'Name', order: 10}],
+    listColumns: [{ field: 'name', title: 'Name', order: 10 }],
     children: [],
   } as unknown as FormModel
 }
@@ -134,20 +134,20 @@ function pills(): string[][] {
 
 describe('SchemaList awaiting approval', () => {
   const rows = [
-    {id: 4, name: 'Countries'},
-    {id: 5, name: 'Merchants'},
-    {id: 6, name: 'Devices'},
-    {id: 7, name: 'Emails'},
+    { id: 4, name: 'Countries' },
+    { id: 5, name: 'Merchants' },
+    { id: 6, name: 'Devices' },
+    { id: 7, name: 'Emails' },
   ]
 
   const awaiting = new Map([
-    [4, {own: true, deletion: false, values: 1}],
-    [5, {own: true, deletion: true, values: 0}],
-    [6, {own: false, deletion: false, values: 2}],
+    [4, { own: true, deletion: false, values: 1 }],
+    [5, { own: true, deletion: true, values: 0 }],
+    [6, { own: false, deletion: false, values: 2 }],
   ])
 
   it('marks each row that awaits approval and opens the record from the pill', async () => {
-    harness = await mountWith(SchemaList, {model: lists(), rows, canOpen: true, awaiting}, [
+    harness = await mountWith(SchemaList, { model: lists(), rows, canOpen: true, awaiting }, [
       'open',
     ])
     await harness.settle()
@@ -165,7 +165,7 @@ describe('SchemaList awaiting approval', () => {
   })
 
   it('draws the pill without a button for a user who may not open the record', async () => {
-    harness = await mountWith(SchemaList, {model: lists(), rows, canOpen: false, awaiting})
+    harness = await mountWith(SchemaList, { model: lists(), rows, canOpen: false, awaiting })
     await harness.settle()
 
     expect(pills()[1]).toEqual(['Deletion awaiting approval'])
@@ -173,7 +173,7 @@ describe('SchemaList awaiting approval', () => {
   })
 
   it('has no approval column where the entries awaiting are not known', async () => {
-    harness = await mountWith(SchemaList, {model: lists(), rows, canOpen: true})
+    harness = await mountWith(SchemaList, { model: lists(), rows, canOpen: true })
     await harness.settle()
 
     expect(document.querySelector('[data-testid="drawn-awaitingApproval"]')).toBeNull()

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {ApiError} from '../../api/useApi'
+import { describe, expect, it } from 'vitest'
+import { ApiError } from '../../api/useApi'
 import {
   defaultExpiry,
   isolate,
@@ -29,7 +29,7 @@ import {
   widerNumber,
   wideReach,
 } from '../state'
-import type {CandidateValue} from '../types'
+import type { CandidateValue } from '../types'
 
 function value(partial: Partial<CandidateValue> = {}): CandidateValue {
   return {
@@ -66,22 +66,22 @@ describe('standingKey and standingTone', () => {
 describe('the wider count', () => {
   it('is known only when it was counted and both figures are present', () => {
     expect(widerKnown(value())).toBe(true)
-    expect(widerKnown(value({widerCountStateId: 2}))).toBe(false)
-    expect(widerKnown(value({widerKeys: null}))).toBe(false)
+    expect(widerKnown(value({ widerCountStateId: 2 }))).toBe(false)
+    expect(widerKnown(value({ widerKeys: null }))).toBe(false)
   })
 
   it('counts the other case keys, not the one in hand', () => {
-    expect(otherKeys({widerKeys: 12})).toBe(11)
-    expect(otherKeys({widerKeys: 1})).toBe(0)
-    expect(otherKeys({widerKeys: null})).toBe(0)
+    expect(otherKeys({ widerKeys: 12 })).toBe(11)
+    expect(otherKeys({ widerKeys: 1 })).toBe(0)
+    expect(otherKeys({ widerKeys: null })).toBe(0)
     expect(wideReach(value())).toBe(11)
-    expect(wideReach(value({widerCountStateId: 2}))).toBe(0)
+    expect(wideReach(value({ widerCountStateId: 2 }))).toBe(0)
   })
 
   it('warns from ten other case keys', () => {
-    expect(isWide(value({widerKeys: 11}))).toBe(true)
-    expect(isWide(value({widerKeys: 10}))).toBe(false)
-    expect(isWide(value({widerCountStateId: 2, widerKeys: 500}))).toBe(false)
+    expect(isWide(value({ widerKeys: 11 }))).toBe(true)
+    expect(isWide(value({ widerKeys: 10 }))).toBe(false)
+    expect(isWide(value({ widerCountStateId: 2, widerKeys: 500 }))).toBe(false)
   })
 
   it('marks a capped figure with a plus and an empty one with nothing', () => {
@@ -118,8 +118,8 @@ describe('laneNames and mergeParameter', () => {
       laneNames(
         value({
           lanes: [
-            {laneKey: '', laneValue: 'A', count: 2},
-            {laneKey: 'AccountId', laneValue: 'B', count: 1},
+            { laneKey: '', laneValue: 'A', count: 2 },
+            { laneKey: 'AccountId', laneValue: 'B', count: 1 },
           ],
         }),
       ),
@@ -128,7 +128,7 @@ describe('laneNames and mergeParameter', () => {
 
   it('sends no merge when there are none and plain key and value pairs otherwise', () => {
     expect(mergeParameter([])).toBeNull()
-    expect(mergeParameter([{key: 'AccountId', value: 'B'}])).toBe(
+    expect(mergeParameter([{ key: 'AccountId', value: 'B' }])).toBe(
       '[{"key":"AccountId","value":"B"}]',
     )
   })
@@ -136,7 +136,7 @@ describe('laneNames and mergeParameter', () => {
 
 describe('refusalText', () => {
   it('uses the server message on a refusal and the fallback otherwise', () => {
-    expect(refusalText(new ApiError(409, {code: 'Refused', message: 'Not allowed'}), 'x')).toBe(
+    expect(refusalText(new ApiError(409, { code: 'Refused', message: 'Not allowed' }), 'x')).toBe(
       'Not allowed',
     )
     expect(refusalText(new ApiError(409, {}), 'fallback')).toBe('fallback')
@@ -145,7 +145,7 @@ describe('refusalText', () => {
     expect(
       refusalText(
         new ApiError(400, {
-          errors: [{propertyName: 'Reason', errorMessage: 'A reason is required.'}],
+          errors: [{ propertyName: 'Reason', errorMessage: 'A reason is required.' }],
         }),
         'x',
       ),

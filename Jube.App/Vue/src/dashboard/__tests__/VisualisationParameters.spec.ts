@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 
 vi.mock('../api', () => ({
-  dashboardApi: {createParameter: vi.fn(), updateParameter: vi.fn(), deleteParameter: vi.fn()},
+  dashboardApi: { createParameter: vi.fn(), updateParameter: vi.fn(), deleteParameter: vi.fn() },
 }))
 
 import VisualisationParameters from '../VisualisationParameters.vue'
-import {auditParameters} from '../parameters'
-import {parameterType, type ParameterDefinition, type TileDefinition} from '../types'
+import { auditParameters } from '../parameters'
+import { parameterType, type ParameterDefinition, type TileDefinition } from '../types'
 
 let harness: Harness | undefined
 
 const definitions: ParameterDefinition[] = [
-  {id: 1, name: 'from', dataTypeId: parameterType.dateTime, defaultValue: '7', required: true},
-  {id: 2, name: 'spare', dataTypeId: parameterType.text, defaultValue: null, required: false},
-  {id: 3, name: 'refunds', dataTypeId: parameterType.flag, defaultValue: '0', required: false},
+  { id: 1, name: 'from', dataTypeId: parameterType.dateTime, defaultValue: '7', required: true },
+  { id: 2, name: 'spare', dataTypeId: parameterType.text, defaultValue: null, required: false },
+  { id: 3, name: 'refunds', dataTypeId: parameterType.flag, defaultValue: '0', required: false },
 ]
 
 const tile = (id: number, command: string): TileDefinition => ({
@@ -46,7 +46,7 @@ async function mount(editable: boolean, shown = definitions): Promise<void> {
     VisualisationParameters,
     {
       definitions: shown,
-      values: {1: '2026-01-01T00:00', 2: '', 3: '1'},
+      values: { 1: '2026-01-01T00:00', 2: '', 3: '1' },
       missing: [],
       editable,
       audit: auditParameters(shown, tiles),

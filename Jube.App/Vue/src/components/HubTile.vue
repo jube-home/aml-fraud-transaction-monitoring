@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, inject, onBeforeUnmount, watchEffect, type Component} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ChevronRight, Plus} from 'lucide-vue-next'
-import {hubDeckKey, hubMatches} from './hubDeck'
+import { computed, inject, onBeforeUnmount, watchEffect, type Component } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ChevronRight, Plus } from 'lucide-vue-next'
+import { hubDeckKey, hubMatches } from './hubDeck'
 
 const props = withDefaults(
   defineProps<{
@@ -32,12 +32,12 @@ const props = withDefaults(
     addLabel?: string
     order?: number
   }>(),
-  {openable: true},
+  { openable: true },
 )
 
 const emit = defineEmits<{ open: []; add: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const deck = inject(hubDeckKey, undefined)
 const deckKey = Symbol('hubTile')
@@ -64,7 +64,7 @@ const tones = {
     :style="order === undefined ? undefined : { order }"
     :data-testid="`hub-${id}`"
   >
-    <component :is="icon" v-if="icon" class="size-5 shrink-0 text-secondary" aria-hidden="true"/>
+    <component :is="icon" v-if="icon" class="size-5 shrink-0 text-secondary" aria-hidden="true" />
     <button
       v-if="openable"
       key="open"
@@ -80,7 +80,7 @@ const tones = {
           class="badge badge-xs shrink-0 font-mono"
           :class="tones[tone ?? 'neutral']"
           :data-testid="`hub-pill-${id}`"
-        >{{ pill }}</span
+          >{{ pill }}</span
         >
         <span class="block min-w-0 truncate text-xs text-secondary" :title="meta">{{ meta }}</span>
       </span>
@@ -93,7 +93,7 @@ const tones = {
           class="badge badge-xs shrink-0 font-mono"
           :class="tones[tone ?? 'neutral']"
           :data-testid="`hub-pill-${id}`"
-        >{{ pill }}</span
+          >{{ pill }}</span
         >
         <span class="block min-w-0 truncate text-xs text-secondary" :title="meta">{{ meta }}</span>
       </span>
@@ -106,16 +106,16 @@ const tones = {
       :aria-label="t('crud.loading')"
     ></span>
     <span v-else-if="failed" key="failed" class="badge badge-sm badge-error shrink-0 font-mono">{{
-        failed
-      }}</span>
+      failed
+    }}</span>
     <span
       v-else-if="count !== undefined"
       key="count"
       class="badge badge-sm badge-ghost shrink-0 font-mono tabular-nums"
       :data-testid="`hub-total-${id}`"
-    >{{ count }}</span
+      >{{ count }}</span
     >
-    <slot/>
+    <slot />
     <button
       v-if="addLabel"
       key="add"
@@ -125,7 +125,7 @@ const tones = {
       :data-testid="`hub-add-${id}`"
       @click="emit('add')"
     >
-      <Plus aria-hidden="true" class="size-4"/>
+      <Plus aria-hidden="true" class="size-4" />
     </button>
     <ChevronRight
       v-if="openable"

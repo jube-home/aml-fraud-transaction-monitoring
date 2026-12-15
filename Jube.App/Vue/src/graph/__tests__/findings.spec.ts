@@ -11,22 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {createPinia} from 'pinia'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { createPinia } from 'pinia'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 import GraphAttentionBand from '../GraphAttentionBand.vue'
 import GraphContextBand from '../GraphContextBand.vue'
 import GraphPatternCard from '../GraphPatternCard.vue'
 import GraphPatternDecideDialog from '../GraphPatternDecideDialog.vue'
 import GraphPatternQueue from '../GraphPatternQueue.vue'
-import {patternStates} from '../state'
-import type {GraphNode, GraphPattern} from '../types'
-import {allowedDecisions, cappedCount, orderQueue, queuePlace} from '../useGraphFindings'
+import { patternStates } from '../state'
+import type { GraphNode, GraphPattern } from '../types'
+import { allowedDecisions, cappedCount, orderQueue, queuePlace } from '../useGraphFindings'
 
-const anchor = {id: 1, key: 'AccountId', value: 'ACC-300'} as GraphNode
+const anchor = { id: 1, key: 'AccountId', value: 'ACC-300' } as GraphNode
 
 function pattern(id: number, patch: Partial<GraphPattern> = {}): GraphPattern {
   return {
@@ -65,12 +65,12 @@ async function mount(
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      {path: '/', component: {}},
-      {path: '/cases/:caseId', name: 'caseDetail', component: {}},
+      { path: '/', component: {} },
+      { path: '/cases/:caseId', name: 'caseDetail', component: {} },
     ],
   })
 
-  mounted = mountVapor(component, {props, events, plugins: [createPinia(), i18n, router]})
+  mounted = mountVapor(component, { props, events, plugins: [createPinia(), i18n, router] })
   await nextTick()
 
   return mounted
@@ -92,16 +92,16 @@ afterEach(() => {
 
 describe('graph findings queue', () => {
   it('reads a count at the list limit as capped and one below it as exact', () => {
-    expect(cappedCount(Array.from({length: 50}, () => 0))).toEqual({count: 50, capped: true})
-    expect(cappedCount(Array.from({length: 49}, () => 0))).toEqual({count: 49, capped: false})
-    expect(cappedCount(undefined)).toEqual({count: 0, capped: false})
+    expect(cappedCount(Array.from({ length: 50 }, () => 0))).toEqual({ count: 50, capped: true })
+    expect(cappedCount(Array.from({ length: 49 }, () => 0))).toEqual({ count: 49, capped: false })
+    expect(cappedCount(undefined)).toEqual({ count: 0, capped: false })
   })
 
   it('orders new patterns first, then by score', () => {
     const queue = orderQueue([
-      pattern(1, {stateId: patternStates.seen, score: 9}),
-      pattern(2, {score: 3}),
-      pattern(3, {score: 8}),
+      pattern(1, { stateId: patternStates.seen, score: 9 }),
+      pattern(2, { score: 3 }),
+      pattern(3, { score: 8 }),
     ])
 
     expect(queue.map((item) => item.id)).toEqual([3, 2, 1])
@@ -110,8 +110,8 @@ describe('graph findings queue', () => {
   it('places a pattern in the queue with its neighbours and the next undecided one', () => {
     const queue = [
       pattern(1),
-      pattern(2, {stateId: patternStates.dismissed}),
-      pattern(3, {stateId: patternStates.seen}),
+      pattern(2, { stateId: patternStates.dismissed }),
+      pattern(3, { stateId: patternStates.seen }),
       pattern(4),
     ]
 
@@ -138,20 +138,20 @@ describe('graph findings queue', () => {
       patternStates.seen,
       patternStates.dismissed,
     ])
-    expect(allowedDecisions(pattern(1, {stateId: patternStates.seen}))).toEqual([
+    expect(allowedDecisions(pattern(1, { stateId: patternStates.seen }))).toEqual([
       patternStates.cased,
       patternStates.dismissed,
     ])
-    expect(allowedDecisions(pattern(1, {stateId: patternStates.dismissed}))).toEqual([
+    expect(allowedDecisions(pattern(1, { stateId: patternStates.dismissed }))).toEqual([
       patternStates.cased,
     ])
-    expect(allowedDecisions(pattern(1, {stateId: patternStates.cased}))).toEqual([])
+    expect(allowedDecisions(pattern(1, { stateId: patternStates.cased }))).toEqual([])
   })
 })
 
 describe('GraphPatternCard', () => {
   it('names the kind in words, never by its enum name, and says what the motif means', async () => {
-    await mount(GraphPatternCard, {pattern: pattern(3), canResolve: true})
+    await mount(GraphPatternCard, { pattern: pattern(3), canResolve: true })
 
     expect(byTestId('graph-pattern-name')!.textContent).toBe('Smurfing, type two')
     expect(byTestId('graph-pattern-3')!.textContent).not.toContain('SmurfTypeTwo')
@@ -161,14 +161,14 @@ describe('GraphPatternCard', () => {
   })
 
   it('falls back to the server name for a kind it does not know', async () => {
-    await mount(GraphPatternCard, {pattern: pattern(3, {kindId: 99, kind: 'Novel motif'})})
+    await mount(GraphPatternCard, { pattern: pattern(3, { kindId: 99, kind: 'Novel motif' }) })
 
     expect(byTestId('graph-pattern-name')!.textContent).toBe('Novel motif')
     expect(byTestId('graph-pattern-meaning')).toBeNull()
   })
 
   it('offers Investigate to everyone and Decide only with the resolve permission', async () => {
-    const card = await mount(GraphPatternCard, {pattern: pattern(3), canResolve: false}, [
+    const card = await mount(GraphPatternCard, { pattern: pattern(3), canResolve: false }, [
       'investigate',
       'decide',
     ])
@@ -177,7 +177,7 @@ describe('GraphPatternCard', () => {
     byTestId('graph-pattern-investigate-3')!.click()
     expect(card.emitted.investigate).toHaveLength(1)
 
-    card.setProps({canResolve: true})
+    card.setProps({ canResolve: true })
     await nextTick()
     byTestId('graph-pattern-decide-3')!.click()
     expect(card.emitted.decide).toHaveLength(1)
@@ -185,7 +185,7 @@ describe('GraphPatternCard', () => {
 
   it('offers no decision on a pattern attached to a case and links to the case', async () => {
     await mount(GraphPatternCard, {
-      pattern: pattern(3, {stateId: patternStates.cased, caseId: 9044}),
+      pattern: pattern(3, { stateId: patternStates.cased, caseId: 9044 }),
       canResolve: true,
     })
 
@@ -198,7 +198,7 @@ describe('GraphPatternQueue', () => {
   it('filters by state and by kind through its events', async () => {
     const queue = await mount(
       GraphPatternQueue,
-      {patterns: [pattern(3)], state: null, kind: null},
+      { patterns: [pattern(3)], state: null, kind: null },
       ['update:state', 'update:kind'],
     )
 
@@ -208,14 +208,14 @@ describe('GraphPatternQueue', () => {
     const kind = byTestId('graph-pattern-kind') as HTMLSelectElement
 
     kind.value = '5'
-    kind.dispatchEvent(new Event('change', {bubbles: true}))
+    kind.dispatchEvent(new Event('change', { bubbles: true }))
     expect(queue.emitted['update:kind']).toEqual([[5]])
   })
 
   it('names the filters when nothing matches and offers to clear them', async () => {
     const queue = await mount(
       GraphPatternQueue,
-      {patterns: [], state: patternStates.cased, kind: null},
+      { patterns: [], state: patternStates.cased, kind: null },
       ['clear'],
     )
 
@@ -247,14 +247,14 @@ describe('GraphPatternQueue', () => {
   })
 
   it('has no period on the new queue', async () => {
-    await mount(GraphPatternQueue, {patterns: [pattern(1)], state: patternStates.new, kind: null})
+    await mount(GraphPatternQueue, { patterns: [pattern(1)], state: patternStates.new, kind: null })
 
     expect(byTestId('graph-pattern-days')).toBeNull()
     expect(byTestId('graph-patterns-more')).toBeNull()
   })
 
   it('fails alone with a retry', async () => {
-    const queue = await mount(GraphPatternQueue, {failed: true, state: null, kind: null}, [
+    const queue = await mount(GraphPatternQueue, { failed: true, state: null, kind: null }, [
       'retry',
     ])
 
@@ -268,9 +268,9 @@ describe('GraphAttentionBand', () => {
     const band = await mount(
       GraphAttentionBand,
       {
-        toReview: {count: 50, capped: true},
-        atRisk: {count: 3, capped: true},
-        hubs: {count: 0, capped: false},
+        toReview: { count: 50, capped: true },
+        atRisk: { count: 3, capped: true },
+        hubs: { count: 0, capped: false },
         explorations: null,
         current: 'patterns',
       },
@@ -300,7 +300,7 @@ describe('GraphContextBand', () => {
         seedKey: 'AccountId',
         seedValue: 'ACC-300',
         index: 1,
-        total: {count: 7, capped: false},
+        total: { count: 7, capped: false },
         hasPrevious: true,
         hasNext: true,
       },
@@ -322,7 +322,7 @@ describe('GraphContextBand', () => {
     const band = await mount(
       GraphContextBand,
       {
-        pattern: pattern(3, {stateId: patternStates.dismissed}),
+        pattern: pattern(3, { stateId: patternStates.dismissed }),
         community: null,
         seedKey: 'AccountId',
         seedValue: 'ACC-300',
@@ -336,7 +336,7 @@ describe('GraphContextBand', () => {
     expect(byTestId('graph-band-next')!.className).toContain('btn-primary')
     expect(byTestId('graph-band-findings')).toBeNull()
 
-    band.setProps({hasNext: false})
+    band.setProps({ hasNext: false })
     await nextTick()
 
     expect(byTestId('graph-band-demand')!.textContent).toContain('Nothing else is waiting')
@@ -362,11 +362,11 @@ describe('GraphPatternDecideDialog', () => {
   async function open(target: GraphPattern, initial: number | null = null): Promise<MountedVapor> {
     const dialog = await mount(
       GraphPatternDecideDialog,
-      {open: false, pattern: target, initial},
+      { open: false, pattern: target, initial },
       ['decide', 'close'],
     )
 
-    dialog.setProps({open: true})
+    dialog.setProps({ open: true })
     await nextTick()
     await nextTick()
 
@@ -377,11 +377,11 @@ describe('GraphPatternDecideDialog', () => {
     const option = byTestId(id) as HTMLInputElement
 
     option.checked = true
-    option.dispatchEvent(new Event('change', {bubbles: true}))
+    option.dispatchEvent(new Event('change', { bubbles: true }))
   }
 
   it('offers only the decisions the state allows', async () => {
-    await open(pattern(3, {stateId: patternStates.seen}))
+    await open(pattern(3, { stateId: patternStates.seen }))
 
     expect(byTestId('graph-pattern-decide-option-seen')).toBeNull()
     expect(byTestId('graph-pattern-decide-option-dismissed')).not.toBeNull()
@@ -410,7 +410,7 @@ describe('GraphPatternDecideDialog', () => {
     const field = byTestId('graph-pattern-case-id') as HTMLInputElement
 
     field.value = '9044'
-    field.dispatchEvent(new Event('input', {bubbles: true}))
+    field.dispatchEvent(new Event('input', { bubbles: true }))
     await nextTick()
 
     byTestId('graph-pattern-decide-confirm')!.click()
@@ -418,7 +418,7 @@ describe('GraphPatternDecideDialog', () => {
   })
 
   it('says a pattern attached to a case cannot be decided again', async () => {
-    await open(pattern(3, {stateId: patternStates.cased, caseId: 9044}))
+    await open(pattern(3, { stateId: patternStates.cased, caseId: 9044 }))
 
     expect(byTestId('graph-pattern-decide-none')).not.toBeNull()
     expect(byTestId('graph-pattern-decide-confirm')).toBeNull()

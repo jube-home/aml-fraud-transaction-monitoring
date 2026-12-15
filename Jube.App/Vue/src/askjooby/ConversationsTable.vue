@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {MessagesSquare} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { MessagesSquare } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import SearchCard from '../components/SearchCard.vue'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
 import CursorPager from '../components/CursorPager.vue'
-import {directionFor} from '../i18n'
+import { directionFor } from '../i18n'
 import {
   conversationColumns,
   type ConversationGridContext,
@@ -45,7 +45,7 @@ import {
   type ConversationFilter,
   type ConversationRow,
 } from './conversationSearchApi'
-import {encodeConversationAddress} from './conversationStoryPath'
+import { encodeConversationAddress } from './conversationStoryPath'
 import {
   filterableHealthFlags,
   healthFlagIds,
@@ -54,24 +54,24 @@ import {
   stopReasonIds,
   stopReasons,
 } from './askJoobyRunMonitorApi'
-import {effortGrades, effortRank, healthLevels, levelRank} from './turnHealth'
+import { effortGrades, effortRank, healthLevels, levelRank } from './turnHealth'
 import ConversationPeek from './ConversationPeek.vue'
 
-const view = defineModel<ConversationsView>('view', {required: true})
+const view = defineModel<ConversationsView>('view', { required: true })
 
 const emit = defineEmits<{
   open: [conversationId: number]
   shown: [count: number]
 }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
 
-const draft = ref<ConversationFilter>({...view.value.applied})
+const draft = ref<ConversationFilter>({ ...view.value.applied })
 const applied = computed(() => view.value.applied)
 const cursors = computed(() => view.value.cursors)
 const cursor = computed(() => cursors.value[cursors.value.length - 1] ?? null)
@@ -103,15 +103,15 @@ watch(
   (count) => {
     if (count !== undefined) emit('shown', count)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function apply(): void {
-  view.value = {applied: {...draft.value}, cursors: [null]}
+  view.value = { applied: { ...draft.value }, cursors: [null] }
 }
 
 function clear(): void {
-  draft.value = {...emptyFilter}
+  draft.value = { ...emptyFilter }
   apply()
 }
 
@@ -119,15 +119,15 @@ function older(): void {
   const next = loaded.data.value?.nextAfterId
 
   if (next !== null && next !== undefined)
-    view.value = {...view.value, cursors: [...cursors.value, next]}
+    view.value = { ...view.value, cursors: [...cursors.value, next] }
 }
 
 function newer(): void {
-  if (cursors.value.length > 1) view.value = {...view.value, cursors: cursors.value.slice(0, -1)}
+  if (cursors.value.length > 1) view.value = { ...view.value, cursors: cursors.value.slice(0, -1) }
 }
 
 function first(): void {
-  view.value = {...view.value, cursors: [null]}
+  view.value = { ...view.value, cursors: [null] }
 }
 
 function when(value: string | null): string {
@@ -138,12 +138,12 @@ function when(value: string | null): string {
   return Number.isNaN(date.getTime())
     ? value
     : new Intl.DateTimeFormat(locale.value, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date)
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(date)
 }
 
 const context = computed<ConversationGridContext>(() => ({
@@ -152,7 +152,7 @@ const context = computed<ConversationGridContext>(() => ({
   href: (conversationId) =>
     router.resolve({
       name: 'adminAskJoobyConversations',
-      query: {path: encodeConversationAddress(conversationId)},
+      query: { path: encodeConversationAddress(conversationId) },
     }).href,
   open: (conversationId) => emit('open', conversationId),
   canReadTranscript: canReadTranscript.value,
@@ -364,7 +364,7 @@ function onAction(event: GridActionEvent): void {
 
     <PanelCard v-else-if="loaded.data.value" key="list" :level="2" flush>
       <template #icon>
-        <MessagesSquare class="size-4"/>
+        <MessagesSquare class="size-4" />
       </template>
       <template #actions>
         <FieldHelp
@@ -379,7 +379,7 @@ function onAction(event: GridActionEvent): void {
           :class="loaded.data.value.liveCount > 0 ? 'badge-info' : 'badge-ghost'"
           data-testid="conversations-live-count"
         >
-          {{ t('askJoobyRuns.liveCount', {count: loaded.data.value.liveCount}) }}
+          {{ t('askJoobyRuns.liveCount', { count: loaded.data.value.liveCount }) }}
         </span>
       </template>
 

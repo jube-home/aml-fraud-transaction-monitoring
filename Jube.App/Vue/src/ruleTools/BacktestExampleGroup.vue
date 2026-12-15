@@ -12,33 +12,33 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import type {BacktestRequest, BacktestSample} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import type { BacktestRequest, BacktestSample } from './types'
 import BacktestExplain from './BacktestExplain.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
-import {useCollapsedCards} from '../preferences/useCollapsedCards'
+import type { GridColumn } from '../components/dataGridTypes'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
 
 const props = defineProps<{ title: string; samples: BacktestSample[]; request: BacktestRequest }>()
 const cards = useCollapsedCards()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
 const rows = computed(() =>
-  props.samples.map((sample) => ({...sample, id: sample.entityAnalysisModelInstanceEntryGuid})),
+  props.samples.map((sample) => ({ ...sample, id: sample.entityAnalysisModelInstanceEntryGuid })),
 )
 
 const yes = (value: unknown) => (value ? t('ruleTools.yes') : t('ruleTools.no'))
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'entryKeyValue', title: t('ruleTools.examples.entry'), minWidth: 200},
+  { field: 'entryKeyValue', title: t('ruleTools.examples.entry'), minWidth: 200 },
   {
     field: 'referenceDate',
     title: t('ruleTools.examples.referenceDate'),
@@ -46,9 +46,9 @@ const columns = computed<GridColumn[]>(() => [
     width: 190,
     format: (value) => (value ? dateTime(new Date(value as string)) : ''),
   },
-  {field: 'fired', title: t('ruleTools.explain.fired'), width: 90, format: yes},
-  {field: 'positive', title: t('ruleTools.explain.positive'), width: 100, format: yes},
-  {field: 'error', title: t('ruleTools.examples.error'), minWidth: 200},
+  { field: 'fired', title: t('ruleTools.explain.fired'), width: 90, format: yes },
+  { field: 'positive', title: t('ruleTools.explain.positive'), width: 100, format: yes },
+  { field: 'error', title: t('ruleTools.examples.error'), minWidth: 200 },
 ])
 </script>
 
@@ -60,7 +60,7 @@ const columns = computed<GridColumn[]>(() => [
     @toggle="cards.toggled(`examples:${title}`, $event)"
   >
     <summary class="collapse-title text-sm font-semibold">
-      {{ title }} ({{ t('ruleTools.examples.count', {count: samples.length}) }})
+      {{ title }} ({{ t('ruleTools.examples.count', { count: samples.length }) }})
     </summary>
     <div class="collapse-content">
       <DataGrid
@@ -72,7 +72,7 @@ const columns = computed<GridColumn[]>(() => [
         :expand-labels="expandLabels"
       >
         <template #summary="{ id: id }">
-          <BacktestExplain :request="request" :guid="String(id)"/>
+          <BacktestExplain :request="request" :guid="String(id)" />
         </template>
       </DataGrid>
     </div>

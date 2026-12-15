@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {bulkLimit} from './bulkApi'
+import { ref } from 'vue'
+import { bulkLimit } from './bulkApi'
 
 export function useCaseSelection() {
   const chosen = new Set<number>()
@@ -51,5 +51,5 @@ export function useCaseSelection() {
     return [...chosen]
   }
 
-  return {count, toggle, has, keepOnly, clear, ids}
+  return { count, toggle, has, keepOnly, clear, ids }
 }

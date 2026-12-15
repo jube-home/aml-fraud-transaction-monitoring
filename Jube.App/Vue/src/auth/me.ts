@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import {noteProcessEngine} from '../api/engineState'
-import {queryKeys} from '../api/queryKeys'
+import { useApi } from '../api/useApi'
+import { noteProcessEngine } from '../api/engineState'
+import { queryKeys } from '../api/queryKeys'
 
 export interface Me {
   userName: string
@@ -30,7 +30,7 @@ export interface Me {
 export const meQueryOptions = {
   queryKey: queryKeys.me(),
   queryFn: async () => {
-    const me = await useApi<Me>('/api/Me', {anonymous: true})
+    const me = await useApi<Me>('/api/Me', { anonymous: true })
 
     noteProcessEngine(me.processEngine !== false)
 

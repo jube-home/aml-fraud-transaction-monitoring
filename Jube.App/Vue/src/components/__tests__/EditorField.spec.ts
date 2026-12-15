@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import {editorSettleKey} from '../../formModel/editorValidityKey'
-import type {FormEditor, FormModel} from '../../formModel/types'
-import {sent} from './editorFieldStubs'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { editorSettleKey } from '../../formModel/editorValidityKey'
+import type { FormEditor, FormModel } from '../../formModel/types'
+import { sent } from './editorFieldStubs'
 
 vi.mock('../BuilderCoder.vue', async () =>
   (await import('./editorFieldStubs')).editorStub('stub-rule', ['change', 'settle']),
@@ -49,7 +49,7 @@ let harness: Harness | undefined
 const model = {
   area: 'Rule',
   endpoint: '/api/Rule',
-  keys: {id: 'id', naturalKey: 'name', parent: 'modelId'},
+  keys: { id: 'id', naturalKey: 'name', parent: 'modelId' },
   editors: [],
   fields: [],
 } as unknown as FormModel
@@ -59,7 +59,7 @@ function editor(
   roles: Record<string, string> = {},
   patch: Partial<FormEditor> = {},
 ): FormEditor {
-  return {kind, parseType: null, roles, reads: {}, ...patch}
+  return { kind, parseType: null, roles, reads: {}, ...patch }
 }
 
 const props = (
@@ -69,7 +69,7 @@ const props = (
 ) => ({
   model,
   editor: e,
-  values: {id: 5, modelId: 3, ...values},
+  values: { id: 5, modelId: 3, ...values },
   ...extra,
 })
 
@@ -82,7 +82,7 @@ afterEach(() => harness?.unmount())
 
 describe('EditorField', () => {
   it('draws a wrapper named for the editor kind', async () => {
-    harness = await mountWith(EditorField, props(editor('caseSql', {sql: 'sql'})))
+    harness = await mountWith(EditorField, props(editor('caseSql', { sql: 'sql' })))
 
     expect(harness.byTestId('editor-caseSql')).not.toBeNull()
     expect(harness.byTestId('stub-case-sql')).not.toBeNull()
@@ -91,27 +91,27 @@ describe('EditorField', () => {
   it('shows a rule builder with the parse type and the model it belongs to', async () => {
     harness = await mountWith(
       EditorField,
-      props(editor('ruleBuilder', {coder: 'coder'}, {parseType: 7}), {coder: 'x > 1'}),
+      props(editor('ruleBuilder', { coder: 'coder' }, { parseType: 7 }), { coder: 'x > 1' }),
     )
 
     const stub = harness.byTestId('stub-rule')!
 
     expect(stub.getAttribute('data-parse-type')).toBe('7')
     expect(stub.getAttribute('data-model-id')).toBe('3')
-    expect(JSON.parse(stub.getAttribute('data-initial')!)).toMatchObject({ruleTextCoder: 'x > 1'})
+    expect(JSON.parse(stub.getAttribute('data-initial')!)).toMatchObject({ ruleTextCoder: 'x > 1' })
   })
 
   it('shows no rule builder when the editor has no parse type', async () => {
-    harness = await mountWith(EditorField, props(editor('ruleBuilder', {coder: 'coder'})))
+    harness = await mountWith(EditorField, props(editor('ruleBuilder', { coder: 'coder' })))
 
     expect(harness.byTestId('stub-rule')).toBeNull()
   })
 
   it('writes a changed rule back as the coder field and leaves unchanged fields alone', async () => {
-    sent.value = {ruleTextCoder: 'x > 2'}
+    sent.value = { ruleTextCoder: 'x > 2' }
     harness = await mountWith(
       EditorField,
-      props(editor('ruleBuilder', {coder: 'coder'}, {parseType: 7}), {coder: 'x > 1'}),
+      props(editor('ruleBuilder', { coder: 'coder' }, { parseType: 7 }), { coder: 'x > 1' }),
       ['change'],
     )
 
@@ -124,10 +124,10 @@ describe('EditorField', () => {
   })
 
   it('does not write a rule that equals what is stored', async () => {
-    sent.value = {ruleTextCoder: 'x > 1'}
+    sent.value = { ruleTextCoder: 'x > 1' }
     harness = await mountWith(
       EditorField,
-      props(editor('ruleBuilder', {coder: 'coder'}, {parseType: 7}), {coder: 'x > 1'}),
+      props(editor('ruleBuilder', { coder: 'coder' }, { parseType: 7 }), { coder: 'x > 1' }),
       ['change'],
     )
 
@@ -140,7 +140,7 @@ describe('EditorField', () => {
     sent.value = 'select 2'
     harness = await mountWith(
       EditorField,
-      props(editor('caseSql', {sql: 'sql'}), {sql: 'select 1'}),
+      props(editor('caseSql', { sql: 'sql' }), { sql: 'select 1' }),
       ['change'],
     )
 
@@ -157,7 +157,7 @@ describe('EditorField', () => {
     sent.value = '<p>b</p>'
     harness = await mountWith(
       EditorField,
-      props(editor('caseTemplate', {html: 'html'}), {html: '<p>a</p>'}),
+      props(editor('caseTemplate', { html: 'html' }), { html: '<p>a</p>' }),
       ['change'],
     )
 
@@ -172,8 +172,8 @@ describe('EditorField', () => {
 
   it('hands the template editor the example of the field it writes', async () => {
     harness = await mountWith(EditorField, {
-      ...props(editor('caseTemplate', {html: 'html'})),
-      model: {...model, fields: [{name: 'html', placeholder: '<p>example</p>'}]},
+      ...props(editor('caseTemplate', { html: 'html' })),
+      model: { ...model, fields: [{ name: 'html', placeholder: '<p>example</p>' }] },
     })
 
     expect(harness.byTestId('stub-case-template')!.getAttribute('data-placeholder')).toBe(
@@ -182,17 +182,17 @@ describe('EditorField', () => {
   })
 
   it('writes the select and filter of the case filter builder to their roles', async () => {
-    sent.value = {selectJson: '{"s":1}', filterJson: '{"f":1}'}
+    sent.value = { selectJson: '{"s":1}', filterJson: '{"f":1}' }
     sent.only = 'change'
     harness = await mountWith(
       EditorField,
-      props(editor('caseFilter', {select: 'sel', filter: 'fil'})),
+      props(editor('caseFilter', { select: 'sel', filter: 'fil' })),
       ['change'],
     )
 
     expect(
       JSON.parse(harness.byTestId('stub-case-filter')!.getAttribute('data-workflow')!),
-    ).toEqual({kind: 'id', value: 3})
+    ).toEqual({ kind: 'id', value: 3 })
 
     harness.byTestId('stub-case-filter')!.click()
 
@@ -205,16 +205,16 @@ describe('EditorField', () => {
   it('settles the normalised case filter without marking the record changed', async () => {
     const settled = vi.fn()
 
-    sent.value = {selectJson: '{"s":1}', filterJson: '{"f":1}'}
+    sent.value = { selectJson: '{"s":1}', filterJson: '{"f":1}' }
     sent.only = 'settle'
     harness = await mountWith(
       EditorField,
-      props(editor('caseFilter', {select: 'sel', filter: 'fil'}), {
+      props(editor('caseFilter', { select: 'sel', filter: 'fil' }), {
         sel: '{ "s": 1 }',
         fil: '{"f":1}',
       }),
       ['change'],
-      [{install: (app) => app.provide(editorSettleKey, settled)}],
+      [{ install: (app) => app.provide(editorSettleKey, settled) }],
     )
 
     harness.byTestId('stub-case-filter')!.click()
@@ -226,15 +226,15 @@ describe('EditorField', () => {
   it('shows the dataset upload only when the source is an uploaded dataset', async () => {
     const dataset = editor(
       'exhaustiveDataset',
-      {csv: 'csv', json: 'json'},
-      {reads: {source: 'source', status: 'status'}},
+      { csv: 'csv', json: 'json' },
+      { reads: { source: 'source', status: 'status' } },
     )
 
-    harness = await mountWith(EditorField, props(dataset, {source: 1}))
+    harness = await mountWith(EditorField, props(dataset, { source: 1 }))
     expect(harness.byTestId('editor-exhaustiveDataset')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(EditorField, props(dataset, {source: 2, csv: 4}))
+    harness = await mountWith(EditorField, props(dataset, { source: 2, csv: 4 }))
     expect(harness.byTestId('stub-dataset')).not.toBeNull()
     expect(
       JSON.parse(harness.byTestId('stub-dataset')!.getAttribute('data-model-value')!),
@@ -244,11 +244,11 @@ describe('EditorField', () => {
   it('locks the dataset upload once the status is past the editable ones', async () => {
     const dataset = editor(
       'exhaustiveDataset',
-      {csv: 'csv', json: 'json'},
-      {reads: {source: 'source', status: 'status'}},
+      { csv: 'csv', json: 'json' },
+      { reads: { source: 'source', status: 'status' } },
     )
 
-    harness = await mountWith(EditorField, props(dataset, {source: 2, status: 40}))
+    harness = await mountWith(EditorField, props(dataset, { source: 2, status: 40 }))
 
     expect(harness.byTestId('stub-dataset')?.getAttribute('data-locked')).toBe('true')
   })
@@ -263,7 +263,7 @@ describe('EditorField', () => {
     }
     const datasource = editor('datasource', roles)
 
-    harness = await mountWith(EditorField, props(datasource, {modelId: 0}))
+    harness = await mountWith(EditorField, props(datasource, { modelId: 0 }))
     expect(harness.byTestId('stub-datasource')).toBeNull()
     harness.unmount()
 
@@ -277,7 +277,7 @@ describe('EditorField', () => {
     }
     harness = await mountWith(
       EditorField,
-      props(datasource, {cmd: 'old', kind: 1, grid: false, tpl: '', map: []}),
+      props(datasource, { cmd: 'old', kind: 1, grid: false, tpl: '', map: [] }),
       ['change'],
     )
 
@@ -292,44 +292,44 @@ describe('EditorField', () => {
   })
 
   it('shows the aggregation parameters of the selected function and not when none is selected', async () => {
-    const set = {value: 2, name: 'Sum', description: '', orderSensitive: false, parameters: []}
+    const set = { value: 2, name: 'Sum', description: '', orderSensitive: false, parameters: [] }
     const parameters = editor(
       'aggregationParameters',
-      {parameters: 'params'},
-      {reads: {function: 'fn'}, parameterSets: [set]},
+      { parameters: 'params' },
+      { reads: { function: 'fn' }, parameterSets: [set] },
     )
 
-    harness = await mountWith(EditorField, props(parameters, {fn: 9}))
+    harness = await mountWith(EditorField, props(parameters, { fn: 9 }))
     expect(harness.byTestId('editor-aggregationParameters')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(EditorField, props(parameters, {fn: 2, params: {alpha: 1}}))
+    harness = await mountWith(EditorField, props(parameters, { fn: 2, params: { alpha: 1 } }))
     expect(
       JSON.parse(harness.byTestId('stub-parameters')!.getAttribute('data-set')!),
-    ).toMatchObject({value: 2})
+    ).toMatchObject({ value: 2 })
     expect(
       JSON.parse(harness.byTestId('stub-parameters')!.getAttribute('data-model-value')!),
-    ).toEqual({alpha: 1})
+    ).toEqual({ alpha: 1 })
   })
 
   it('writes changed aggregation parameters and stores none as null', async () => {
-    const set = {value: 2, name: 'Sum', description: '', orderSensitive: false, parameters: []}
+    const set = { value: 2, name: 'Sum', description: '', orderSensitive: false, parameters: [] }
     const parameters = editor(
       'aggregationParameters',
-      {parameters: 'params'},
-      {reads: {function: 'fn'}, parameterSets: [set]},
+      { parameters: 'params' },
+      { reads: { function: 'fn' }, parameterSets: [set] },
     )
 
-    sent.value = {alpha: 2}
-    harness = await mountWith(EditorField, props(parameters, {fn: 2, params: {alpha: 1}}), [
+    sent.value = { alpha: 2 }
+    harness = await mountWith(EditorField, props(parameters, { fn: 2, params: { alpha: 1 } }), [
       'change',
     ])
     harness.byTestId('stub-parameters')!.click()
-    expect(harness.mounted.emitted.change).toEqual([['params', {alpha: 2}]])
+    expect(harness.mounted.emitted.change).toEqual([['params', { alpha: 2 }]])
     harness.unmount()
 
-    sent.value = {alpha: 1}
-    harness = await mountWith(EditorField, props(parameters, {fn: 2, params: {alpha: 1}}), [
+    sent.value = { alpha: 1 }
+    harness = await mountWith(EditorField, props(parameters, { fn: 2, params: { alpha: 1 } }), [
       'change',
     ])
     harness.byTestId('stub-parameters')!.click()
@@ -338,17 +338,17 @@ describe('EditorField', () => {
 
   const exhaustive = editor(
     'exhaustiveFilter',
-    {filterJson: 'filterJson'},
-    {reads: {source: 'src', csv: 'csv', json: 'jsn'}},
+    { filterJson: 'filterJson' },
+    { reads: { source: 'src', csv: 'csv', json: 'jsn' } },
   )
 
   it('shows the exhaustive filter builder for the model and writes the filter rules alone', async () => {
-    sent.value = {filterJson: '{"a":1}', valid: true}
+    sent.value = { filterJson: '{"a":1}', valid: true }
     harness = await mountWith(EditorField, props(exhaustive), ['change'])
 
     expect(
       JSON.parse(harness.byTestId('stub-exhaustive-filter')!.getAttribute('data-source')!),
-    ).toEqual({kind: 'model', modelId: 3})
+    ).toEqual({ kind: 'model', modelId: 3 })
 
     harness.byTestId('stub-exhaustive-filter')!.click()
 
@@ -361,12 +361,12 @@ describe('EditorField', () => {
   it('settles the normalised filter rules without marking the record changed', async () => {
     const settled = vi.fn()
 
-    sent.value = {filterJson: '{"normalised":true}', valid: true}
+    sent.value = { filterJson: '{"normalised":true}', valid: true }
     harness = await mountWith(
       EditorField,
-      props(exhaustive, {filterJson: '{ "stored": true }'}),
+      props(exhaustive, { filterJson: '{ "stored": true }' }),
       ['change'],
-      [{install: (app) => app.provide(editorSettleKey, settled)}],
+      [{ install: (app) => app.provide(editorSettleKey, settled) }],
     )
     const stub = harness.byTestId('stub-exhaustive-filter')!
 
@@ -380,13 +380,13 @@ describe('EditorField', () => {
   it('lists the errors of a claimed field under the editor and carries its id for focus', async () => {
     const withField = {
       ...model,
-      fields: [{name: 'filterJson'}],
+      fields: [{ name: 'filterJson' }],
     } as unknown as FormModel
 
     harness = await mountWith(EditorField, {
       ...props(exhaustive),
       model: withField,
-      errors: {filterJson: ['Rebuild the filter.'], name: ['Not claimed.']},
+      errors: { filterJson: ['Rebuild the filter.'], name: ['Not claimed.'] },
     })
 
     const root = harness.byTestId('editor-exhaustiveFilter')!
@@ -399,14 +399,14 @@ describe('EditorField', () => {
 
   it('locks the child of a code editor without making it inert, so its text can still be selected and copied', async () => {
     const kinds: [FormEditor, string][] = [
-      [editor('caseSql', {sql: 'sql'}), 'stub-case-sql'],
-      [editor('caseTemplate', {html: 'html'}), 'stub-case-template'],
+      [editor('caseSql', { sql: 'sql' }), 'stub-case-sql'],
+      [editor('caseTemplate', { html: 'html' }), 'stub-case-template'],
       [editor('datasource', {}), 'stub-datasource'],
-      [editor('ruleBuilder', {}, {parseType: 5}), 'stub-rule'],
+      [editor('ruleBuilder', {}, { parseType: 5 }), 'stub-rule'],
     ]
 
     for (const [subject, stub] of kinds) {
-      for (const extra of [{locked: true}, {disabled: true}]) {
+      for (const extra of [{ locked: true }, { disabled: true }]) {
         harness = await mountWith(EditorField, props(subject, {}, extra))
         expect(harness.byTestId(`editor-${subject.kind}`)?.hasAttribute('inert')).toBe(false)
         expect(harness.byTestId(stub)?.getAttribute('data-locked')).toBe('true')
@@ -425,9 +425,9 @@ describe('EditorField', () => {
     harness = await mountWith(
       EditorField,
       props(
-        editor('caseFilter', {select: 'selectJson', filter: 'filterJson'}),
+        editor('caseFilter', { select: 'selectJson', filter: 'filterJson' }),
         {},
-        {locked: true},
+        { locked: true },
       ),
     )
     expect(harness.byTestId('editor-caseFilter')?.hasAttribute('inert')).toBe(true)
@@ -435,7 +435,7 @@ describe('EditorField', () => {
 
     harness = await mountWith(
       EditorField,
-      props(editor('caseFilter', {select: 'selectJson', filter: 'filterJson'})),
+      props(editor('caseFilter', { select: 'selectJson', filter: 'filterJson' })),
     )
     expect(harness.byTestId('editor-caseFilter')?.hasAttribute('inert')).toBe(false)
   })
@@ -443,7 +443,7 @@ describe('EditorField', () => {
   const outcome = (values: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
     mountWith(
       EditorField,
-      props(editor('outcome', {decline: 'decline', hold: 'hold'}), values, extra),
+      props(editor('outcome', { decline: 'decline', hold: 'hold' }), values, extra),
       ['change'],
     )
 
@@ -455,7 +455,7 @@ describe('EditorField', () => {
     [false, true, 'hold'],
     [true, true, 'decline'],
   ])('shows decline %s and hold %s as the one outcome %s', async (decline, hold, chosen) => {
-    harness = await outcome({decline, hold})
+    harness = await outcome({ decline, hold })
 
     const checked = ['none', 'decline', 'hold'].filter((name) => choice(name).checked)
 
@@ -463,7 +463,7 @@ describe('EditorField', () => {
   })
 
   it('turns decline off when hold is chosen', async () => {
-    harness = await outcome({decline: true, hold: false})
+    harness = await outcome({ decline: true, hold: false })
 
     choice('hold').click()
 
@@ -474,7 +474,7 @@ describe('EditorField', () => {
   })
 
   it('turns both off when none is chosen', async () => {
-    harness = await outcome({decline: false, hold: true})
+    harness = await outcome({ decline: false, hold: true })
 
     choice('none').click()
 
@@ -482,7 +482,7 @@ describe('EditorField', () => {
   })
 
   it('offers no choice on a locked record', async () => {
-    harness = await outcome({decline: false, hold: false}, {locked: true})
+    harness = await outcome({ decline: false, hold: false }, { locked: true })
 
     expect(choice('decline').disabled).toBe(true)
   })

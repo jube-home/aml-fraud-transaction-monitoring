@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import type {CardParameter} from '../datasource/types'
+import type { CardParameter } from '../datasource/types'
 import DashboardTile from './DashboardTile.vue'
-import {gridStyle} from './state'
-import type {TileDefinition, VisualisationRegistry} from './types'
+import { gridStyle } from './state'
+import type { TileDefinition, VisualisationRegistry } from './types'
 
 defineProps<{
   registry: VisualisationRegistry

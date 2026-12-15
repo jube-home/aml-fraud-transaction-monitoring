@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {openSharedStream} from '../sharedStream'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { openSharedStream } from '../sharedStream'
 
 class FakeSource {
   static all: FakeSource[] = []
@@ -60,7 +60,7 @@ describe('openSharedStream', () => {
 
   it('opens one connection for two subscribers, relays events and hands over', async () => {
     vi.stubGlobal('EventSource', FakeSource)
-    vi.stubGlobal('navigator', {locks: locks()})
+    vi.stubGlobal('navigator', { locks: locks() })
 
     const first = openSharedStream('/s', ['change'])
     const second = openSharedStream('/s', ['change'])
@@ -70,7 +70,7 @@ describe('openSharedStream', () => {
     await settle()
     expect(FakeSource.all).toHaveLength(1)
 
-    FakeSource.all[0]!.listeners.get('change')!({data: 'one'})
+    FakeSource.all[0]!.listeners.get('change')!({ data: 'one' })
     await settle()
     expect(received).toEqual(['one'])
 

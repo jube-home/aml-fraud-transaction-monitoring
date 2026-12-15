@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import {
   mountWith,
   stubApi,
@@ -20,29 +20,29 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ProcessDefinitionsPage from '../ProcessDefinitionsPage.vue'
-import {useConfirmStore} from '../../stores/confirm'
+import { useConfirmStore } from '../../stores/confirm'
 
 const me = vi.fn()
 const push = vi.fn()
-let query: Record<string, string> = {path: 'section:definitions'}
+let query: Record<string, string> = { path: 'section:definitions' }
 
 vi.mock('vue-router', () => ({
   onBeforeRouteLeave: () => undefined,
   onBeforeRouteUpdate: () => undefined,
-  useRoute: () => ({query: query}),
-  useRouter: () => ({push, replace: vi.fn()}),
+  useRoute: () => ({ query: query }),
+  useRouter: () => ({ push, replace: vi.fn() }),
   RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
+    props: { to: { type: [Object, String], default: '' } },
     setup:
-      (props, {slots}) =>
-        () =>
-          h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
+      (props, { slots }) =>
+      () =>
+        h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-process-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-process-test'], queryFn: () => me() },
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -53,22 +53,22 @@ vi.mock('../../components/DataGrid.vue', async () => ({
 
 vi.mock('../ProcessEditorPage.vue', () => ({
   default: defineComponent({
-    props: {hostedVersionId: {type: Number, default: undefined}},
+    props: { hostedVersionId: { type: Number, default: undefined } },
     setup:
-      (props, {slots}) =>
-        () =>
-          h(
-            'div',
-            {'data-testid': 'editor-stub', 'data-version': String(props.hostedVersionId ?? 'new')},
-            [slots.after?.(), slots.footer?.()],
-          ),
+      (props, { slots }) =>
+      () =>
+        h(
+          'div',
+          { 'data-testid': 'editor-stub', 'data-version': String(props.hostedVersionId ?? 'new') },
+          [slots.after?.(), slots.footer?.()],
+        ),
   }),
 }))
 
 vi.mock('../BpmnPreview.vue', () => ({
   default: defineComponent({
-    props: {xml: {type: String, default: ''}},
-    setup: (props) => () => h('div', {'data-testid': 'preview-stub'}, props.xml.slice(0, 10)),
+    props: { xml: { type: String, default: '' } },
+    setup: (props) => () => h('div', { 'data-testid': 'preview-stub' }, props.xml.slice(0, 10)),
   }),
 }))
 
@@ -76,7 +76,7 @@ let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
 
 afterEach(() => {
-  query = {path: 'section:definitions'}
+  query = { path: 'section:definitions' }
   harness?.unmount()
   harness = undefined
   api?.restore()
@@ -130,9 +130,9 @@ function version(patch: Record<string, unknown> = {}): Record<string, unknown> {
 function routes(extra: StubRoute[] = []): StubRoute[] {
   return [
     ...extra,
-    ['GET', /\/api\/ProcessDefinition$/, () => ({status: 200, body: [definition]})],
-    ['GET', /\/api\/ProcessDefinition\/7\/Versions$/, () => ({status: 200, body: [version()]})],
-    ['GET', /\/api\/ProcessDefinition\/Version\/11$/, () => ({status: 200, body: version()})],
+    ['GET', /\/api\/ProcessDefinition$/, () => ({ status: 200, body: [definition] })],
+    ['GET', /\/api\/ProcessDefinition\/7\/Versions$/, () => ({ status: 200, body: [version()] })],
+    ['GET', /\/api\/ProcessDefinition\/Version\/11$/, () => ({ status: 200, body: version() })],
   ]
 }
 
@@ -148,7 +148,7 @@ async function type(testId: string, value: string): Promise<void> {
   const element = harness!.byTestId(testId) as HTMLInputElement | HTMLTextAreaElement
 
   element.value = value
-  element.dispatchEvent(new Event('input', {bubbles: true}))
+  element.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -158,7 +158,7 @@ async function openVersions(): Promise<void> {
 
 describe('ProcessDefinitionsPage', () => {
   it('denies someone who holds neither permission and loads nothing', async () => {
-    me.mockResolvedValue({userName: 'nobody', permissions: [1], landlord: false})
+    me.mockResolvedValue({ userName: 'nobody', permissions: [1], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
 
@@ -168,7 +168,7 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('lists definitions with a count of those waiting for approval', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
 
@@ -179,7 +179,7 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('has a type column in the definitions grid', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(
       routes([
         [
@@ -188,8 +188,8 @@ describe('ProcessDefinitionsPage', () => {
           () => ({
             status: 200,
             body: [
-              {...definition, processTypeId: 2},
-              {...definition, id: 8, definitionKey: 'older', processTypeId: null},
+              { ...definition, processTypeId: 2 },
+              { ...definition, id: 8, definitionKey: 'older', processTypeId: null },
             ],
           }),
         ],
@@ -205,7 +205,7 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('shows the upload form to an author and the guard findings when a document is refused', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(
       routes([
         [
@@ -255,7 +255,7 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('does not send a document that holds a template marker and says why', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(
       routes([
         [
@@ -293,7 +293,7 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('does not offer a person approval of a version they uploaded or submitted', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [44, 81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [44, 81], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
     await openVersions()
@@ -305,10 +305,10 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('approves a version for a different approver through the approval panel, then refreshes', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(
       routes([
-        ['POST', /\/Version\/11\/Approve$/, () => ({status: 200, body: version({status: 3})})],
+        ['POST', /\/Version\/11\/Approve$/, () => ({ status: 200, body: version({ status: 3 }) })],
       ]),
     )
     harness = await mountWith(ProcessDefinitionsPage, {})
@@ -321,10 +321,10 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('will not reject without a reason', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(
       routes([
-        ['POST', /\/Version\/11\/Reject$/, () => ({status: 200, body: version({status: 4})})],
+        ['POST', /\/Version\/11\/Reject$/, () => ({ status: 200, body: version({ status: 4 }) })],
       ]),
     )
     harness = await mountWith(ProcessDefinitionsPage, {})
@@ -336,20 +336,20 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('needs a run-as user and valid permission ids before a draft can be submitted', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessDefinition$/,
-        () => ({status: 200, body: [{...definition, latestStatus: 1}]}),
+        () => ({ status: 200, body: [{ ...definition, latestStatus: 1 }] }),
       ],
       [
         'GET',
         /\/api\/ProcessDefinition\/7\/Versions$/,
-        () => ({status: 200, body: [version({status: 1, submittedUser: null})]}),
+        () => ({ status: 200, body: [version({ status: 1, submittedUser: null })] }),
       ],
-      ['GET', /\/Version\/11$/, () => ({status: 200, body: version({status: 1})})],
-      ['POST', /\/Version\/11\/Submit$/, () => ({status: 200, body: version()})],
+      ['GET', /\/Version\/11$/, () => ({ status: 200, body: version({ status: 1 }) })],
+      ['POST', /\/Version\/11\/Submit$/, () => ({ status: 200, body: version() })],
     ])
     harness = await mountWith(ProcessDefinitionsPage, {})
     await openVersions()
@@ -369,11 +369,11 @@ describe('ProcessDefinitionsPage', () => {
 
     const submit = api.calls.find((c) => c.path.endsWith('/Version/11/Submit'))
 
-    expect(submit?.body).toEqual({runAsUser: 'svc', requiredPermissions: [81, 82]})
+    expect(submit?.body).toEqual({ runAsUser: 'svc', requiredPermissions: [81, 82] })
   })
 
   it('opens a version from the approval panel and previews a process but not a decision table', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
     await openVersions()
@@ -387,10 +387,10 @@ describe('ProcessDefinitionsPage', () => {
       [
         'GET',
         /\/api\/ProcessDefinition$/,
-        () => ({status: 200, body: [{...definition, kind: 2}]}),
+        () => ({ status: 200, body: [{ ...definition, kind: 2 }] }),
       ],
-      ['GET', /\/7\/Versions$/, () => ({status: 200, body: [version({kind: 2})]})],
-      ['GET', /\/Version\/11$/, () => ({status: 200, body: version({kind: 2})})],
+      ['GET', /\/7\/Versions$/, () => ({ status: 200, body: [version({ kind: 2 })] })],
+      ['GET', /\/Version\/11$/, () => ({ status: 200, body: version({ kind: 2 }) })],
     ])
     harness.unmount()
     harness = await mountWith(ProcessDefinitionsPage, {})
@@ -401,11 +401,11 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('downloads a version as <key>-v<number>.bpmn from its own page', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(routes())
 
     const saved: { name: string; blob: Blob }[] = []
-    const original = {create: URL.createObjectURL, revoke: URL.revokeObjectURL}
+    const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL }
     let last: Blob | null = null
 
     URL.createObjectURL = (blob: Blob | MediaSource) => {
@@ -418,7 +418,7 @@ describe('ProcessDefinitionsPage', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
-      saved.push({name: this.download, blob: last!})
+      saved.push({ name: this.download, blob: last! })
     })
 
     try {
@@ -438,22 +438,22 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('names a decision table download .dmn and offers no editor for it', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessDefinition$/,
-        () => ({status: 200, body: [{...definition, kind: 2}]}),
+        () => ({ status: 200, body: [{ ...definition, kind: 2 }] }),
       ],
       [
         'GET',
         /\/api\/ProcessDefinition\/7\/Versions$/,
-        () => ({status: 200, body: [version({kind: 2})]}),
+        () => ({ status: 200, body: [version({ kind: 2 })] }),
       ],
       [
         'GET',
         /\/api\/ProcessDefinition\/Version\/11$/,
-        () => ({status: 200, body: version({kind: 2})}),
+        () => ({ status: 200, body: version({ kind: 2 }) }),
       ],
     ])
     harness = await mountWith(ProcessDefinitionsPage, {})
@@ -465,7 +465,7 @@ describe('ProcessDefinitionsPage', () => {
   })
 
   it('edits the latest version in the record for an author, and offers New process to nobody else', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
 
@@ -481,7 +481,7 @@ describe('ProcessDefinitionsPage', () => {
     expect(harness.byTestId('process-properties')?.getAttribute('data-version')).toBe('11')
 
     harness.unmount()
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     harness = await mountWith(ProcessDefinitionsPage, {})
 
     expect(harness.byTestId('process-new')).toBeNull()
@@ -493,7 +493,7 @@ describe('ProcessDefinitionsPage', () => {
 })
 
 function unloadBlocked(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
 
   return event.defaultPrevented
@@ -501,7 +501,7 @@ function unloadBlocked(): boolean {
 
 describe('ProcessDefinitionsPage unsaved input', () => {
   it('asks before a definition is opened over a pasted upload', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessDefinitionsPage, {})
     await click_('process-upload-toggle')

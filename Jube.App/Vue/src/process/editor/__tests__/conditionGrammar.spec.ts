@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   ConditionRefused,
   comparisonOf,
   parseCondition,
   type ConditionNode,
 } from '../conditionGrammar'
-import {hasTemplateDelimiter} from '../delimiters'
-import {parseVariables, serialiseVariables, undeclaredVariableIn} from '../processVariables'
-import {readInputs, readOutputs, writeInputs, writeOutputs} from '../moddleAccess'
-import {load} from './support'
+import { hasTemplateDelimiter } from '../delimiters'
+import { parseVariables, serialiseVariables, undeclaredVariableIn } from '../processVariables'
+import { readInputs, readOutputs, writeInputs, writeOutputs } from '../moddleAccess'
+import { load } from './support'
 import fixture from './conditionFixture.json'
 
 const accepted = [
@@ -156,7 +156,7 @@ describe('condition grammar', () => {
   })
 
   it('finds the comparison a flow can be named from', () => {
-    expect(comparisonOf("not empty a and a eq 'x'")).toEqual({variable: 'a', value: 'x'})
+    expect(comparisonOf("not empty a and a eq 'x'")).toEqual({ variable: 'a', value: 'x' })
     expect(comparisonOf('a gt 1')).toBeNull()
     expect(comparisonOf('${a}')).toBeNull()
   })
@@ -182,15 +182,15 @@ describe('neutral document helpers', () => {
     const loaded = await load()
     const task = loaded.element('close')
 
-    writeInputs(loaded.services, task, [{name: 'caseId', value: '', variable: 'caseId'}])
-    writeOutputs(loaded.services, task, [{name: 'note', value: '', variable: 'close_result'}])
+    writeInputs(loaded.services, task, [{ name: 'caseId', value: '', variable: 'caseId' }])
+    writeOutputs(loaded.services, task, [{ name: 'note', value: '', variable: 'close_result' }])
 
     const xml = await loaded.xml()
 
     expect(xml).toContain('jube:variable="caseId"')
     expect(xml).toContain('http://jube.io/schema/process/1.0')
     expect(hasTemplateDelimiter(xml)).toBe(false)
-    expect(readInputs(task)).toEqual([{name: 'caseId', value: '', variable: 'caseId'}])
-    expect(readOutputs(task)).toEqual([{name: 'note', value: '', variable: 'close_result'}])
+    expect(readInputs(task)).toEqual([{ name: 'caseId', value: '', variable: 'caseId' }])
+    expect(readOutputs(task)).toEqual([{ name: 'note', value: '', variable: 'close_result' }])
   })
 })

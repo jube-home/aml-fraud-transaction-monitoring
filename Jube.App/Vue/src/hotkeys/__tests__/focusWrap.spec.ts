@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {tabStops, wrapTab} from '../focusWrap'
+import { afterEach, describe, expect, it } from 'vitest'
+import { tabStops, wrapTab } from '../focusWrap'
 
 function root(html: string): HTMLElement {
   const element = document.createElement('div')
@@ -24,7 +24,7 @@ function root(html: string): HTMLElement {
 }
 
 function tab(shiftKey = false): KeyboardEvent {
-  return new KeyboardEvent('keydown', {key: 'Tab', shiftKey, cancelable: true})
+  return new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true })
 }
 
 afterEach(() => document.body.replaceChildren())
@@ -60,8 +60,8 @@ describe('focusWrap', () => {
     document.getElementById('middle')!.focus()
     expect(wrapTab(event, box)).toBe(false)
     expect(event.defaultPrevented).toBe(false)
-    expect(wrapTab(new KeyboardEvent('keydown', {key: 'Enter'}), box)).toBe(false)
-    expect(wrapTab(new KeyboardEvent('keydown', {key: 'Tab', ctrlKey: true}), box)).toBe(false)
+    expect(wrapTab(new KeyboardEvent('keydown', { key: 'Enter' }), box)).toBe(false)
+    expect(wrapTab(new KeyboardEvent('keydown', { key: 'Tab', ctrlKey: true }), box)).toBe(false)
   })
 
   it('brings the focus back inside when it has left the root', () => {

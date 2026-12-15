@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {localProblems, loopAdvice} from '../diagnostics'
-import {buildVocabulary} from '../typeResolver'
-import {baseWords, cursorWords, fields} from './vocabularyFixture'
+import { describe, expect, it } from 'vitest'
+import { localProblems, loopAdvice } from '../diagnostics'
+import { buildVocabulary } from '../typeResolver'
+import { baseWords, cursorWords, fields } from './vocabularyFixture'
 
 const general = buildVocabulary(baseWords)
 const abstraction = buildVocabulary([...baseWords, ...cursorWords])

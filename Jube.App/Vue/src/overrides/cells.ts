@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {fromLocalInput, isFuture, toLocalInput} from '../composables/localDateTime'
+import { fromLocalInput, isFuture, toLocalInput } from '../composables/localDateTime'
 
 export interface ChoiceCell {
   value: number

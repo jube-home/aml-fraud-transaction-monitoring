@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {resetAntiforgeryToken, setApiHandlers} from '../../api/useApi'
-import {resetWire, setWireSchema} from '../../api/wire'
-import {joobyApi} from '../api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetAntiforgeryToken, setApiHandlers } from '../../api/useApi'
+import { resetWire, setWireSchema } from '../../api/wire'
+import { joobyApi } from '../api'
 
 function headersOf(call: Parameters<typeof fetch> | undefined): Record<string, string> {
   return (call?.[1]?.headers ?? {}) as Record<string, string>
@@ -27,13 +27,13 @@ describe('Ask Jooby mutations carry the antiforgery token', () => {
     vi.stubGlobal('fetch', fetchMock)
     resetAntiforgeryToken()
     resetWire()
-    setWireSchema({hash: 'h', types: {}, routes: []})
+    setWireSchema({ hash: 'h', types: {}, routes: [] })
     setApiHandlers({})
     fetchMock.mockImplementation((input) =>
       Promise.resolve(
         String(input).endsWith('/api/AntiforgeryToken')
-          ? new Response(JSON.stringify({token: 'tok'}), {status: 200})
-          : new Response('{}', {status: 200, headers: {'Content-Type': 'application/json'}}),
+          ? new Response(JSON.stringify({ token: 'tok' }), { status: 200 })
+          : new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
       ),
     )
   })

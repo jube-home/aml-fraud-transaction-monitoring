@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -22,7 +22,7 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import CaseDecide from './CaseActionsHarness.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
 const record = {
   id: 9041,
@@ -64,23 +64,23 @@ async function mount(options: {
     [
       'GET',
       /^\/api\/Me$/,
-      () => ({status: 200, body: {userName: 'alex', permissions: options.permissions}}),
+      () => ({ status: 200, body: { userName: 'alex', permissions: options.permissions } }),
     ],
-    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: view([])})],
+    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
     [
       'GET',
       /CaseWorkflowMacro\//,
-      () => ({status: 200, body: [{id: 7, name: 'Escalate', description: 'Escalates'}]}),
+      () => ({ status: 200, body: [{ id: 7, name: 'Escalate', description: 'Escalates' }] }),
     ],
     [
       'GET',
       /CaseWorkflowForm\//,
-      () => ({status: 200, body: [{id: 4, name: 'Customer contact'}]}),
+      () => ({ status: 200, body: [{ id: 4, name: 'Customer contact' }] }),
     ],
     [
       'POST',
       /^\/api\/CaseSupervision\/TakeOver$/,
-      () => options.takeOver ?? {status: 200, body: {previousHolder: 'sam'}},
+      () => options.takeOver ?? { status: 200, body: { previousHolder: 'sam' } },
     ],
   ] satisfies StubRoute[]
 
@@ -88,7 +88,7 @@ async function mount(options: {
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: {template: '<div></div>'}}],
+    routes: [{ path: '/', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')
@@ -97,7 +97,7 @@ async function mount(options: {
   return mountWith(
     CaseDecide,
     {
-      detail: {...record, ...options.detail} as unknown as CaseDetail,
+      detail: { ...record, ...options.detail } as unknown as CaseDetail,
       row: null,
       userName: options.userName ?? 'alex',
     },
@@ -112,7 +112,7 @@ function tile(testid: string): HTMLButtonElement | null {
 
 describe('CaseDecide owner and take over', () => {
   it('offers Take and no take over when nobody holds the case', async () => {
-    harness = await mount({permissions: [18], detail: {locked: false, lockedUser: null}})
+    harness = await mount({ permissions: [18], detail: { locked: false, lockedUser: null } })
     await harness.settle()
 
     expect(tile('case-take')).not.toBeNull()
@@ -122,7 +122,7 @@ describe('CaseDecide owner and take over', () => {
   })
 
   it('offers Release and no take over when the user holds the case, with every tile enabled', async () => {
-    harness = await mount({permissions: [18], detail: {lockedUser: 'alex'}})
+    harness = await mount({ permissions: [18], detail: { lockedUser: 'alex' } })
     await harness.settle()
 
     expect(tile('case-release')).not.toBeNull()
@@ -134,7 +134,7 @@ describe('CaseDecide owner and take over', () => {
   })
 
   it('offers an enabled Take over to a user with permission 18 when someone else holds the case', async () => {
-    harness = await mount({permissions: [18]})
+    harness = await mount({ permissions: [18] })
     await harness.settle()
 
     expect(tile('case-takeover')!.disabled).toBe(false)
@@ -144,7 +144,7 @@ describe('CaseDecide owner and take over', () => {
   })
 
   it('keeps the annotation tiles enabled and free of the held state while another user holds the case', async () => {
-    harness = await mount({permissions: [18]})
+    harness = await mount({ permissions: [18] })
     await harness.settle()
 
     for (const id of annotationTiles) {
@@ -154,7 +154,7 @@ describe('CaseDecide owner and take over', () => {
   })
 
   it('shows Take over disabled with the permission named, not hidden, when permission 18 is missing', async () => {
-    harness = await mount({permissions: [1]})
+    harness = await mount({ permissions: [1] })
     await harness.settle()
 
     expect(tile('case-takeover')!.disabled).toBe(true)
@@ -172,14 +172,14 @@ describe('CaseDecide owner and take over', () => {
   })
 
   it('offers no take over on a closed case', async () => {
-    harness = await mount({permissions: [18], detail: {closedStatusId: 3}})
+    harness = await mount({ permissions: [18], detail: { closedStatusId: 3 } })
     await harness.settle()
 
     expect(tile('case-takeover')).toBeNull()
   })
 
   it('opens the take over dialog from a material tile and needs a reason before it sends', async () => {
-    harness = await mount({permissions: [18]})
+    harness = await mount({ permissions: [18] })
     await harness.settle()
 
     tile('case-decide-tab-status')!.click()
@@ -195,7 +195,7 @@ describe('CaseDecide owner and take over', () => {
     const reason = harness.byTestId('case-takeover-reason') as HTMLTextAreaElement
 
     reason.value = 'Analyst is on leave'
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
 
     expect(confirm.disabled).toBe(false)
@@ -205,13 +205,13 @@ describe('CaseDecide owner and take over', () => {
 
     const post = stub!.calls.find((call) => call.path === '/api/CaseSupervision/TakeOver')
 
-    expect(post!.body).toEqual({caseId: 9041, reason: 'Analyst is on leave'})
+    expect(post!.body).toEqual({ caseId: 9041, reason: 'Analyst is on leave' })
   })
 
   it('keeps the take over in the footer, last, and shows a refusal in the lightbox', async () => {
     harness = await mount({
       permissions: [18],
-      takeOver: {status: 409, body: {message: 'The case is no longer held.'}},
+      takeOver: { status: 409, body: { message: 'The case is no longer held.' } },
     })
     await harness.settle()
     tile('case-decide-tab-status')!.click()
@@ -224,7 +224,7 @@ describe('CaseDecide owner and take over', () => {
     const reason = harness.byTestId('case-takeover-reason') as HTMLTextAreaElement
 
     reason.value = 'Analyst is on leave'
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     confirm.click()
     await harness.settle()

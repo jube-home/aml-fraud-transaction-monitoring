@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   conversationPeek,
   peekFacts,
@@ -19,8 +19,8 @@ import {
   peekText,
   type ConversationPeekContext,
 } from '../conversationPeek'
-import type {ConversationRow} from '../conversationSearchApi'
-import type {TranscriptEntry} from '../types'
+import type { ConversationRow } from '../conversationSearchApi'
+import type { TranscriptEntry } from '../types'
 
 function conversation(patch: Partial<ConversationRow> = {}): ConversationRow {
   return {
@@ -106,7 +106,7 @@ describe('peekText', () => {
 describe('conversationPeek', () => {
   it('takes the first question and the last answer and adds up the work', () => {
     const view = conversationPeek([
-      message('User', 'First **ask**', {attachments: [{id: 1, name: 'a.csv'}]}),
+      message('User', 'First **ask**', { attachments: [{ id: 1, name: 'a.csv' }] }),
       step,
       step,
       message('Assistant', 'First answer', {
@@ -161,22 +161,22 @@ describe('peekStats', () => {
     ])
 
     expect(peekStats(view, context)).toEqual([
-      {label: 'askJoobyRuns.col.duration', value: '4.9 s'},
-      {label: 'askJoobyConversations.peek.tokensIn', value: '33.1k'},
-      {label: 'askJoobyConversations.peek.tokensOut', value: '357'},
-      {label: 'askJoobyRuns.col.cost', value: '0.0104'},
-      {label: 'askJoobyConversations.peek.steps', value: '1'},
+      { label: 'askJoobyRuns.col.duration', value: '4.9 s' },
+      { label: 'askJoobyConversations.peek.tokensIn', value: '33.1k' },
+      { label: 'askJoobyConversations.peek.tokensOut', value: '357' },
+      { label: 'askJoobyRuns.col.cost', value: '0.0104' },
+      { label: 'askJoobyConversations.peek.steps', value: '1' },
     ])
   })
 
   it('shows a dash for work that is unknown and counts the files when there are any', () => {
     const stats = peekStats(
-      conversationPeek([message('User', 'Ask', {attachments: [{id: 1, name: 'a.csv'}]})]),
+      conversationPeek([message('User', 'Ask', { attachments: [{ id: 1, name: 'a.csv' }] })]),
       context,
     )
 
     expect(stats.slice(0, 4).map((stat) => stat.value)).toEqual(['—', '—', '—', '—'])
-    expect(stats.at(-1)).toEqual({label: 'askJoobyConversations.peek.files', value: '1'})
+    expect(stats.at(-1)).toEqual({ label: 'askJoobyConversations.peek.files', value: '1' })
   })
 })
 
@@ -186,15 +186,15 @@ describe('peekFacts', () => {
   })
 
   it('adds the run as user when there is one', () => {
-    expect(peekFacts(conversation({runAsUser: 'service'}), context)).toEqual([
-      {label: 'askJoobyConversations.col.runAs', value: 'service'},
+    expect(peekFacts(conversation({ runAsUser: 'service' }), context)).toEqual([
+      { label: 'askJoobyConversations.col.runAs', value: 'service' },
     ])
   })
 
   it('adds who deleted it and when for a deleted conversation', () => {
     expect(
       peekFacts(
-        conversation({deleted: true, deletedUser: 'admin', deletedDate: '2026-11-03'}),
+        conversation({ deleted: true, deletedUser: 'admin', deletedDate: '2026-11-03' }),
         context,
       ),
     ).toEqual([

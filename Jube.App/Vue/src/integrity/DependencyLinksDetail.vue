@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {directionFor} from '../i18n'
-import type {DependencyLink} from './model'
-import {entityKindLabel} from './labels'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { directionFor } from '../i18n'
+import type { DependencyLink } from './model'
+import { entityKindLabel } from './labels'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 
 defineProps<{ uses: DependencyLink[]; usedBy: DependencyLink[] }>()
 
-const {t, te, locale} = useI18n()
+const { t, te, locale } = useI18n()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -30,11 +30,11 @@ function entityText(link: DependencyLink): string {
   if (!te('integrity.deps.entityLabel') || !te('integrity.deps.missingName')) return link.entity
 
   return link.missing
-    ? t('integrity.deps.missingName', {name: link.entityName})
+    ? t('integrity.deps.missingName', { name: link.entityName })
     : t('integrity.deps.entityLabel', {
-      kind: entityKindLabel(t, te, link.entityKind),
-      name: link.entityName,
-    })
+        kind: entityKindLabel(t, te, link.entityKind),
+        name: link.entityName,
+      })
 }
 
 function rowsOf(links: DependencyLink[]) {
@@ -46,8 +46,8 @@ function rowsOf(links: DependencyLink[]) {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'entityText', title: t('integrity.deps.col.entity'), minWidth: 220},
-  {field: 'through', title: t('integrity.deps.col.through'), minWidth: 220},
+  { field: 'entityText', title: t('integrity.deps.col.entity'), minWidth: 220 },
+  { field: 'through', title: t('integrity.deps.col.through'), minWidth: 220 },
   {
     field: 'how',
     title: t('integrity.deps.col.how'),

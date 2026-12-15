@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
-import {useQueries} from '@tanstack/vue-query'
-import {integrityApi} from '../integrity/api'
-import type {PendingRow} from '../integrity/types'
-import {modelOverrideArea, ruleOverrideArea} from './forceApproval'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import { useQueries } from '@tanstack/vue-query'
+import { integrityApi } from '../integrity/api'
+import type { PendingRow } from '../integrity/types'
+import { modelOverrideArea, ruleOverrideArea } from './forceApproval'
 
 const overrideKinds = [modelOverrideArea.approval.kind, ruleOverrideArea.approval.kind]
 
@@ -33,5 +33,5 @@ export function useOverridesAwaiting(enabled: MaybeRefOrGetter<boolean>) {
 
   const rows = computed<PendingRow[]>(() => results.value.flatMap((result) => result.data ?? []))
 
-  return {rows}
+  return { rows }
 }

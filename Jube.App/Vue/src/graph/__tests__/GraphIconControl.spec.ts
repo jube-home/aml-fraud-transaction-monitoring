@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {FormField} from '../../formModel/types'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { FormField } from '../../formModel/types'
 import GraphIconControl from '../GraphIconControl.vue'
 
 let harness: Harness | undefined
@@ -45,13 +45,13 @@ async function mountPicker(values: Record<string, unknown>) {
       () => ({
         status: 200,
         body: [
-          {name: 'mail', label: 'Mail'},
-          {name: 'smartphone', label: 'Smartphone'},
+          { name: 'mail', label: 'Mail' },
+          { name: 'smartphone', label: 'Smartphone' },
         ],
       }),
     ],
   ])
-  harness = await mountWith(GraphIconControl, {field, values}, ['change'])
+  harness = await mountWith(GraphIconControl, { field, values }, ['change'])
   await harness.settle()
 }
 
@@ -59,7 +59,7 @@ const options = () => [...harness!.root.querySelectorAll<HTMLElement>('[data-ico
 
 describe('GraphIconControl', () => {
   it('draws the chosen icon on its button', async () => {
-    await mountPicker({fromNodeIcon: 'mail', fromKey: 'AccountId'})
+    await mountPicker({ fromNodeIcon: 'mail', fromKey: 'AccountId' })
 
     const button = harness!.byTestId('field-fromNodeIcon')!
 
@@ -68,13 +68,13 @@ describe('GraphIconControl', () => {
   })
 
   it('shows Automatic when none is chosen', async () => {
-    await mountPicker({fromNodeIcon: null, fromKey: 'AccountId'})
+    await mountPicker({ fromNodeIcon: null, fromKey: 'AccountId' })
 
     expect(harness!.byTestId('field-fromNodeIcon')!.textContent).toContain('Automatic')
   })
 
   it('emits the name of the icon chosen and null for Automatic', async () => {
-    await mountPicker({fromNodeIcon: null, fromKey: 'AccountId'})
+    await mountPicker({ fromNodeIcon: null, fromKey: 'AccountId' })
 
     options()
       .find((option) => option.dataset.icon === 'smartphone')!
@@ -90,7 +90,7 @@ describe('GraphIconControl', () => {
   })
 
   it('narrows the icons by the filter', async () => {
-    await mountPicker({fromNodeIcon: null})
+    await mountPicker({ fromNodeIcon: null })
 
     const filter = harness!.byTestId('icon-filter-fromNodeIcon') as HTMLInputElement
     filter.value = 'smart'

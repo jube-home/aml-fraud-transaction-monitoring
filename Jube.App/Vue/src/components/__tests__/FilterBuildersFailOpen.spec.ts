@@ -11,24 +11,24 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 
 vi.mock('../FilterBuilderIsland.vue', async () => {
-  const {defineComponent, h, onMounted} = await import('vue')
+  const { defineComponent, h, onMounted } = await import('vue')
 
   return {
     default: defineComponent({
       props: {
-        initialRules: {type: null, default: undefined},
-        filters: {type: null, default: undefined},
-        operators: {type: null, default: undefined},
-        testId: {type: String, default: 'island'},
+        initialRules: { type: null, default: undefined },
+        filters: { type: null, default: undefined },
+        operators: { type: null, default: undefined },
+        testId: { type: String, default: 'island' },
       },
       emits: ['ready', 'change', 'restoreFailed', 'loadFailed'],
-      setup(props, {emit, expose}) {
+      setup(props, { emit, expose }) {
         expose({
-          getRules: () => props.initialRules ?? {condition: 'AND', rules: []},
+          getRules: () => props.initialRules ?? { condition: 'AND', rules: [] },
           getSql: () => null,
           hasRules: () =>
             ((props.initialRules as { rules?: unknown[] } | undefined)?.rules ?? []).length > 0,
@@ -78,8 +78,8 @@ afterEach(() => {
 const goneFilter = JSON.stringify({
   condition: 'OR',
   rules: [
-    {id: 'Gone', field: 'Gone', type: 'double', operator: 'greater', value: 1},
-    {id: 'Amount', field: 'Amount', type: 'double', operator: 'greater', value: 2},
+    { id: 'Gone', field: 'Gone', type: 'double', operator: 'greater', value: 1 },
+    { id: 'Amount', field: 'Amount', type: 'double', operator: 'greater', value: 2 },
   ],
 })
 
@@ -92,10 +92,10 @@ const failures = [
 
 describe('the exhaustive filter fails open (G, decision 8)', () => {
   async function open(filterJson: string): Promise<Harness> {
-    api = stubApi([['GET', /Completions/, () => ({status: 200, body: [amount]})]])
+    api = stubApi([['GET', /Completions/, () => ({ status: 200, body: [amount] })]])
     harness = await mountWith(
       ExhaustiveFilterBuilder,
-      {source: {kind: 'model', modelId: 1}, initialValue: {filterJson}},
+      { source: { kind: 'model', modelId: 1 }, initialValue: { filterJson } },
       ['change', 'settle'],
     )
     await harness.settle()
@@ -125,7 +125,7 @@ describe('the exhaustive filter fails open (G, decision 8)', () => {
   it('keeps a clean stored filter as the builder reads it', async () => {
     const clean = JSON.stringify({
       condition: 'AND',
-      rules: [{id: 'Amount', operator: 'greater', value: 2}],
+      rules: [{ id: 'Amount', operator: 'greater', value: 2 }],
     })
     const opened = await open(clean)
 
@@ -140,12 +140,12 @@ describe('the case filter fails open (G, decision 8)', () => {
     selectJson = '{"condition":"AND","rules":[]}',
   ): Promise<Harness> {
     api = stubApi([
-      ['GET', /Completions/, () => ({status: 200, body: [amount]})],
-      ['GET', /CaseWorkflowStatus/, () => ({status: 200, body: []})],
+      ['GET', /Completions/, () => ({ status: 200, body: [amount] })],
+      ['GET', /CaseWorkflowStatus/, () => ({ status: 200, body: [] })],
     ])
     harness = await mountWith(
       CaseFilterBuilder,
-      {caseWorkflow: {kind: 'id', value: 1}, initialValue: {filterJson, selectJson}},
+      { caseWorkflow: { kind: 'id', value: 1 }, initialValue: { filterJson, selectJson } },
       ['change', 'settle'],
     )
     await harness.settle()
@@ -167,7 +167,7 @@ describe('the case filter fails open (G, decision 8)', () => {
   it('keeps the stored order for an unknown field in the select', async () => {
     const select = JSON.stringify({
       condition: 'AND',
-      rules: [{id: 'Gone', operator: 'order', value: 'asc'}],
+      rules: [{ id: 'Gone', operator: 'order', value: 'asc' }],
     })
     const opened = await open('{"condition":"AND","rules":[]}', select)
 

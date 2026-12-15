@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {installDialogStubs, mountWith, type Harness} from '../checklist/__tests__/support'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { installDialogStubs, mountWith, type Harness } from '../checklist/__tests__/support'
 import BulkCloseDialog from '../BulkCloseDialog.vue'
 
 let harness: Harness | undefined
@@ -21,19 +21,19 @@ beforeEach(() => installDialogStubs())
 
 afterEach(() => harness?.unmount())
 
-const props = {open: true, count: 3, busy: false}
+const props = { open: true, count: 3, busy: false }
 
 const reason = () => harness!.byTestId('cases-bulk-close-reason') as HTMLSelectElement
 const note = () => harness!.byTestId('cases-bulk-close-note') as HTMLTextAreaElement
 
 function choose(select: HTMLSelectElement, value: string): void {
   select.value = value
-  select.dispatchEvent(new Event('change', {bubbles: true}))
+  select.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 function type(area: HTMLTextAreaElement, value: string): void {
   area.value = value
-  area.dispatchEvent(new Event('input', {bubbles: true}))
+  area.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 describe('BulkCloseDialog', () => {
@@ -86,21 +86,21 @@ describe('BulkCloseDialog', () => {
   })
 
   it('cannot be confirmed while busy', async () => {
-    harness = await mountWith(BulkCloseDialog, {...props, busy: true})
+    harness = await mountWith(BulkCloseDialog, { ...props, busy: true })
 
     expect((harness.byTestId('cases-bulk-close-confirm') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('forgets the reason and note when it is opened again', async () => {
-    harness = await mountWith(BulkCloseDialog, {...props, open: false})
+    harness = await mountWith(BulkCloseDialog, { ...props, open: false })
 
-    harness.mounted.setProps({open: true})
+    harness.mounted.setProps({ open: true })
     await harness.settle()
     choose(reason(), '5')
     type(note(), 'draft')
-    harness.mounted.setProps({open: false})
+    harness.mounted.setProps({ open: false })
     await harness.settle()
-    harness.mounted.setProps({open: true})
+    harness.mounted.setProps({ open: true })
     await harness.settle()
 
     expect(reason().value).toBe('0')

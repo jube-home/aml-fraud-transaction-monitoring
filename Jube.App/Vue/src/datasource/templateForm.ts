@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {formAttributeAllowed, formTags, restrictClass} from './templateVocabulary'
+import { formAttributeAllowed, formTags, restrictClass } from './templateVocabulary'
 
 export type FieldValues = Record<string, string>
 
@@ -155,7 +155,7 @@ export function collect(root: ParentNode): FieldValues {
 
 export function merge(held: FieldValues, collected: FieldValues): FieldValues {
   return Object.fromEntries(
-    Object.entries({...held, ...collected}).filter(([, value]) => value !== ''),
+    Object.entries({ ...held, ...collected }).filter(([, value]) => value !== ''),
   )
 }
 

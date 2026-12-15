@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useI18n} from 'vue-i18n'
-import type {ApprovalState} from '../approval/model'
+import { useI18n } from 'vue-i18n'
+import type { ApprovalState } from '../approval/model'
 
 export type ApprovalTone = 'success' | 'warning' | 'error' | 'neutral'
 
 export function useApprovalState() {
-  const {t} = useI18n()
+  const { t } = useI18n()
 
   function label(state: ApprovalState): string {
     switch (state) {
@@ -54,5 +54,5 @@ export function useApprovalState() {
     }
   }
 
-  return {label, tone}
+  return { label, tone }
 }

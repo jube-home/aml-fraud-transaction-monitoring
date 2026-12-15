@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type Ref} from 'vue'
-import {useQueries} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {integrityApi} from '../integrity/api'
+import { computed, type Ref } from 'vue'
+import { useQueries } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { integrityApi } from '../integrity/api'
 
 export function usePendingCounts(ids: Ref<number[]>) {
   const results = useQueries({

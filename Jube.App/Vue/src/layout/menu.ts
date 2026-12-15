@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Me} from '../auth/me'
-import {adminHubs, type AdminHub, type AdminHubCard} from './adminHubs'
-import {heldCardKeys, platformHeld} from '../platformHold/platformHoldState'
-import {menuTree, type LandlordRule, type MenuNode} from './menuTree'
+import type { Me } from '../auth/me'
+import { adminHubs, type AdminHub, type AdminHubCard } from './adminHubs'
+import { heldCardKeys, platformHeld } from '../platformHold/platformHoldState'
+import { menuTree, type LandlordRule, type MenuNode } from './menuTree'
 
 interface Gate {
   feature?: MenuNode['feature']
@@ -66,7 +66,7 @@ function visible(node: MenuNode, me: Me, held: boolean): MenuNode | undefined {
     .map((child) => visible(child, me, held))
     .filter((child): child is MenuNode => child !== undefined)
 
-  return children.length > 0 ? {...node, children} : undefined
+  return children.length > 0 ? { ...node, children } : undefined
 }
 
 export function visibleMenu(me: Me | undefined, held: boolean = platformHeld.value): MenuNode[] {

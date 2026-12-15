@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
-import {createPinia} from 'pinia'
-import {createI18nInstance} from '../../i18n'
-import {runInApp, type HostedSetup} from '../../test-support/runInApp'
-import {useCollapsedCards} from '../useCollapsedCards'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
+import { createI18nInstance } from '../../i18n'
+import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import { useCollapsedCards } from '../useCollapsedCards'
 
 const get = vi.hoisted(() => vi.fn())
 const put = vi.hoisted(() => vi.fn())
 
 vi.mock('../api', async (original) => ({
   ...(await original<typeof import('../api')>()),
-  preferenceApi: {get, put},
+  preferenceApi: { get, put },
 }))
 
 let hosted: HostedSetup<ReturnType<typeof useCollapsedCards>> | undefined
@@ -38,13 +38,13 @@ afterEach(() => {
 function mount() {
   hosted = runInApp(
     () => useCollapsedCards(),
-    [createI18nInstance(), createPinia(), [VueQueryPlugin, {queryClient: new QueryClient()}]],
+    [createI18nInstance(), createPinia(), [VueQueryPlugin, { queryClient: new QueryClient() }]],
   )
 
   return hosted.result
 }
 
-const stored = (keys: string[]) => ({key: 'collapsedCards', json: JSON.stringify(keys)})
+const stored = (keys: string[]) => ({ key: 'collapsedCards', json: JSON.stringify(keys) })
 const sent = () => JSON.parse(put.mock.calls.at(-1)![1] as string) as string[]
 
 describe('useCollapsedCards', () => {
@@ -99,7 +99,7 @@ describe('useCollapsedCards', () => {
   })
 
   it('drops the oldest entries rather than exceed what the server accepts', async () => {
-    get.mockResolvedValue(stored(Array.from({length: 400}, (_, i) => `${i}`.padStart(50, 'x'))))
+    get.mockResolvedValue(stored(Array.from({ length: 400 }, (_, i) => `${i}`.padStart(50, 'x'))))
     put.mockResolvedValue({})
     const cards = mount()
 
@@ -114,7 +114,7 @@ describe('useCollapsedCards', () => {
     const cards = mount()
     const details = document.createElement('details')
 
-    cards.toggled('a', {target: details} as unknown as Event, true)
+    cards.toggled('a', { target: details } as unknown as Event, true)
 
     expect(details.open).toBe(true)
     expect(put).not.toHaveBeenCalled()

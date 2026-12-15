@@ -26,13 +26,13 @@ export async function encryptPassword(password: string, publicKey: string | null
   const key = await crypto.subtle.importKey(
     'spki',
     base64ToBytes(pemBody),
-    {name: 'RSA-OAEP', hash: 'SHA-256'},
+    { name: 'RSA-OAEP', hash: 'SHA-256' },
     false,
     ['encrypt'],
   )
 
   const encrypted = await crypto.subtle.encrypt(
-    {name: 'RSA-OAEP'},
+    { name: 'RSA-OAEP' },
     key,
     new TextEncoder().encode(password),
   )

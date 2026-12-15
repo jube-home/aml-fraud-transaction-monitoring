@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import UserRoleCard from '../UserRoleCard.vue'
 
 let harness: Harness | undefined
@@ -35,7 +35,7 @@ function server() {
             area: 'RoleRegistry',
             endpoint: '/api/RoleRegistry',
             operations: ['list'],
-            keys: {id: 'id', parent: null, naturalKey: 'name'},
+            keys: { id: 'id', parent: null, naturalKey: 'name' },
             fields: [],
             lockFields: [],
             children: [],
@@ -49,8 +49,8 @@ function server() {
       () => ({
         status: 200,
         body: [
-          {id: 3, guid: 'g-3', name: 'Analyst'},
-          {id: 4, guid: 'g-4', name: 'Admin'},
+          { id: 3, guid: 'g-3', name: 'Analyst' },
+          { id: 4, guid: 'g-4', name: 'Admin' },
         ],
       }),
     ],
@@ -60,7 +60,7 @@ function server() {
 describe('UserRoleCard', () => {
   it('pills the card with the name of the role the user holds', async () => {
     server()
-    harness = await mountWith(UserRoleCard, {roleGuid: 'g-3', canOpen: true})
+    harness = await mountWith(UserRoleCard, { roleGuid: 'g-3', canOpen: true })
     await harness.settle()
 
     expect(harness.byTestId('hub-pill-role')!.textContent).toBe('Analyst')
@@ -68,7 +68,7 @@ describe('UserRoleCard', () => {
 
   it('says no role when the guid matches none or the user has no role', async () => {
     server()
-    harness = await mountWith(UserRoleCard, {roleGuid: undefined, canOpen: true})
+    harness = await mountWith(UserRoleCard, { roleGuid: undefined, canOpen: true })
     await harness.settle()
 
     expect(harness.byTestId('hub-pill-role')!.textContent).toBe('No role')
@@ -76,7 +76,7 @@ describe('UserRoleCard', () => {
 
   it('opens the role by its id', async () => {
     server()
-    harness = await mountWith(UserRoleCard, {roleGuid: 'g-4', canOpen: true}, ['open'])
+    harness = await mountWith(UserRoleCard, { roleGuid: 'g-4', canOpen: true }, ['open'])
     await harness.settle()
 
     harness.byTestId('hub-open-role')!.click()
@@ -86,13 +86,13 @@ describe('UserRoleCard', () => {
 
   it('cannot be opened without permission or without a role', async () => {
     server()
-    harness = await mountWith(UserRoleCard, {roleGuid: 'g-4', canOpen: false})
+    harness = await mountWith(UserRoleCard, { roleGuid: 'g-4', canOpen: false })
     await harness.settle()
 
     expect(harness.byTestId('hub-open-role')).toBeNull()
 
     harness.unmount()
-    harness = await mountWith(UserRoleCard, {roleGuid: 'nope', canOpen: true})
+    harness = await mountWith(UserRoleCard, { roleGuid: 'nope', canOpen: true })
     await harness.settle()
 
     expect(harness.byTestId('hub-open-role')).toBeNull()

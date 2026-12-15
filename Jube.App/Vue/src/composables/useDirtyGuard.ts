@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {inject, onBeforeUnmount, onMounted} from 'vue'
-import {onBeforeRouteLeave, onBeforeRouteUpdate} from 'vue-router'
-import {dirtyScopeKey} from './dirtyScopeKey'
-import {storyPathOwnerKey} from './storyPathOwnerKey'
-import {useDiscardAsk} from './useDiscardAsk'
+import { inject, onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+import { dirtyScopeKey } from './dirtyScopeKey'
+import { storyPathOwnerKey } from './storyPathOwnerKey'
+import { useDiscardAsk } from './useDiscardAsk'
 
 export function useDirtyGuard(dirty: { readonly value: boolean }, message: () => string): void {
   const discard = useDiscardAsk()

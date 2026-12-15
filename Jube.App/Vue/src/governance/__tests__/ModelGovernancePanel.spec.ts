@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import {useConfirmStore} from '../../stores/confirm'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import { useConfirmStore } from '../../stores/confirm'
 import ModelGovernancePanel from '../ModelGovernancePanel.vue'
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
-  RouterLink: {render: () => null},
+  RouterLink: { render: () => null },
 }))
 
 let harness: Harness | undefined
@@ -57,9 +57,9 @@ const signals = {
   from: '2026-09-01T00:00:00Z',
   tags: ['ConfirmedFraud', 'CustomerVerified'],
   rows: [
-    {...row, sourceId: 0, name: '', fired: 1000, held: 30, declined: 2, tagCounts: [9, 31]},
+    { ...row, sourceId: 0, name: '', fired: 1000, held: 30, declined: 2, tagCounts: [9, 31] },
     row,
-    {...row, month: '2026-11', transactions: 600, observed: 600, fired: 25, tagCounts: [3, 9]},
+    { ...row, month: '2026-11', transactions: 600, observed: 600, fired: 25, tagCounts: [3, 9] },
     {
       ...row,
       sourceId: 1,
@@ -94,18 +94,18 @@ function stubbed(observations: object[] = []) {
       /^\/api\/ModelGovernance$/,
       () => ({
         status: 200,
-        body: [model, {...model, kindId: 2, modelGuid: 'e1', name: 'FraudScore'}],
+        body: [model, { ...model, kindId: 2, modelGuid: 'e1', name: 'FraudScore' }],
       }),
     ],
     [
       'GET',
       /\/api\/ModelGovernance\/ByKindIdModelGuid\//,
-      () => ({status: 200, body: {current: null, history: []}}),
+      () => ({ status: 200, body: { current: null, history: [] } }),
     ],
-    ['GET', /\/api\/ModelGovernance\/Owners$/, () => ({status: 200, body: ['Administrator']})],
-    ['GET', /\/api\/ModelGovernance\/Monitoring\//, () => ({status: 200, body: observations})],
-    ['GET', /\/api\/ModelGovernance\/Signals\/By/, () => ({status: 200, body: signals})],
-    ['POST', /\/api\/ModelGovernance\/Signals\/Chart/, () => ({status: 200, body: ''})],
+    ['GET', /\/api\/ModelGovernance\/Owners$/, () => ({ status: 200, body: ['Administrator'] })],
+    ['GET', /\/api\/ModelGovernance\/Monitoring\//, () => ({ status: 200, body: observations })],
+    ['GET', /\/api\/ModelGovernance\/Signals\/By/, () => ({ status: 200, body: signals })],
+    ['POST', /\/api\/ModelGovernance\/Signals\/Chart/, () => ({ status: 200, body: '' })],
   ])
 }
 
@@ -125,7 +125,7 @@ describe('ModelGovernancePanel', () => {
   it('shows the statement, the totals with a figure per tag, and rules and scores as separate grids', async () => {
     sized()
     stub = stubbed()
-    harness = await mountWith(ModelGovernancePanel, {modelGuid: 'm1'})
+    harness = await mountWith(ModelGovernancePanel, { modelGuid: 'm1' })
     await harness.settle()
 
     expect(harness.byTestId('governance-triggered')).not.toBeNull()
@@ -153,7 +153,7 @@ describe('ModelGovernancePanel', () => {
   it('opens the focused score with its months by tag, its threshold figure and its statement', async () => {
     sized()
     stub = stubbed()
-    harness = await mountWith(ModelGovernancePanel, {modelGuid: 'm1', focus: 'e1'})
+    harness = await mountWith(ModelGovernancePanel, { modelGuid: 'm1', focus: 'e1' })
     await harness.settle()
 
     const months = harness.byTestId('governance-signal-months')!
@@ -185,7 +185,7 @@ describe('ModelGovernancePanel', () => {
   it('reports an edited score statement as unsaved and asks before its row is collapsed', async () => {
     sized()
     stub = stubbed()
-    harness = await mountWith(ModelGovernancePanel, {modelGuid: 'm1', focus: 'e1'}, ['dirty'])
+    harness = await mountWith(ModelGovernancePanel, { modelGuid: 'm1', focus: 'e1' }, ['dirty'])
     await harness.settle()
 
     const drawn = () => new Promise((resolve) => setTimeout(resolve, 80))
@@ -202,7 +202,7 @@ describe('ModelGovernancePanel', () => {
     }
 
     purpose()!.value = 'Scores fraud'
-    purpose()!.dispatchEvent(new Event('input', {bubbles: true}))
+    purpose()!.dispatchEvent(new Event('input', { bubbles: true }))
     await drawn()
 
     expect(harness.mounted.emitted.dirty).toEqual([[true]])

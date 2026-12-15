@@ -20,7 +20,7 @@ export interface SimpleDuration {
 
 export const durationUnits: DurationUnit[] = ['minutes', 'hours', 'days']
 
-const secondsPer: Record<DurationUnit, number> = {minutes: 60, hours: 3600, days: 86400}
+const secondsPer: Record<DurationUnit, number> = { minutes: 60, hours: 3600, days: 86400 }
 
 export const maximumAmount = 9999
 
@@ -50,7 +50,7 @@ export function fromIsoDuration(iso: string | null | undefined): SimpleDuration 
   if (total === 0) return null
 
   for (const unit of ['days', 'hours', 'minutes'] as const) {
-    if (total % secondsPer[unit] === 0) return {amount: total / secondsPer[unit], unit}
+    if (total % secondsPer[unit] === 0) return { amount: total / secondsPer[unit], unit }
   }
 
   return null

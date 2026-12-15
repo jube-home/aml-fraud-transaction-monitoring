@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {RefreshCw} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {useFormat} from '../composables/useFormat'
-import {integrityApi} from './api'
-import {verdictOf} from './model'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { RefreshCw } from 'lucide-vue-next'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { useFormat } from '../composables/useFormat'
+import { integrityApi } from './api'
+import { verdictOf } from './model'
 
 const props = defineProps<{ modelId: number }>()
 
 const emit = defineEmits<{ check: [] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const report = useQuery({
   queryKey: computed(() => queryKeys.integrityReport(props.modelId)),
@@ -92,7 +92,7 @@ const label = computed(() => {
         }}
       </p>
       <p class="font-mono text-xs tabular-nums text-secondary">
-        {{ t('integrity.checked', {when: dateTime(new Date(data.checkedDate))}) }}
+        {{ t('integrity.checked', { when: dateTime(new Date(data.checkedDate)) }) }}
       </p>
     </template>
 
@@ -103,7 +103,7 @@ const label = computed(() => {
       data-testid="integrity-check"
       @click="emit('check')"
     >
-      <RefreshCw aria-hidden="true" class="size-4"/>
+      <RefreshCw aria-hidden="true" class="size-4" />
       {{ t('integrity.check') }}
     </button>
   </div>

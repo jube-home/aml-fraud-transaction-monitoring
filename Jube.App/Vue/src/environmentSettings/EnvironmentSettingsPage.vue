@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {meQueryOptions} from '../auth/me'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { meQueryOptions } from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
-import {useStoryPath} from '../composables/useStoryPath'
+import { useStoryPath } from '../composables/useStoryPath'
 import EnvironmentSettingsStory from './EnvironmentSettingsStory.vue'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 </script>
 
 <template>
@@ -49,6 +49,6 @@ const {start, generation, remember} = useStoryPath()
       {{ t('environmentSettings.denied') }}
     </ApiAlert>
 
-    <EnvironmentSettingsStory v-else :key="`story-${generation}`" :path="start" @path="remember"/>
+    <EnvironmentSettingsStory v-else :key="`story-${generation}`" :path="start" @path="remember" />
   </section>
 </template>

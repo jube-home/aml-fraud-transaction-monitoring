@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const searchPermission = 82
 
 export type SearchState = 'running' | 'completed' | 'all'
 export type SearchSort = 'started' | 'age' | 'due' | 'lastChange'
 
-export const waitKinds = {role: 1, person: 2, timer: 3, message: 4, nothing: 5} as const
+export const waitKinds = { role: 1, person: 2, timer: 3, message: 4, nothing: 5 } as const
 
-export const searchRowState = {running: 1, completed: 2, cancelled: 3} as const
+export const searchRowState = { running: 1, completed: 2, cancelled: 3 } as const
 
 export const searchRowStateNames: Record<number, string> = {
   1: 'RUNNING',
@@ -141,7 +141,7 @@ function single(value: string | null | (string | null)[] | undefined): string {
 }
 
 export function filtersFromQuery(query: Query): SearchFilters {
-  const filters: SearchFilters = {...defaultFilters}
+  const filters: SearchFilters = { ...defaultFilters }
   const state = single(query.state) as SearchState
   const sort = single(query.sort) as SearchSort
 
@@ -196,7 +196,7 @@ export function searchLink(patch: Partial<SearchFilters>): {
   name: string
   query: Record<string, string>
 } {
-  return {name: 'adminProcessInstances', query: queryFromFilters({...defaultFilters, ...patch})}
+  return { name: 'adminProcessInstances', query: queryFromFilters({ ...defaultFilters, ...patch }) }
 }
 
 export function waitingMode(waitingOn: string): string {
@@ -214,11 +214,11 @@ export function waitingName(waitingOn: string): string {
 
 export const searchApi = {
   search: async (request: Record<string, string | number | boolean>) => {
-    return await useApi<SearchResult>(base, {method: 'POST', body: request})
+    return await useApi<SearchResult>(base, { method: 'POST', body: request })
   },
   statistics: async () => {
     const rows = await useApi<StepStatistic[]>(`${base}/Statistics`)
 
-    return rows.map((row) => ({...row, stepName: row.stepName ?? ''}))
+    return rows.map((row) => ({ ...row, stepName: row.stepName ?? '' }))
   },
 }

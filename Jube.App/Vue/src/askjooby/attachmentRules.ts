@@ -28,9 +28,9 @@ const megabyte = 1024 * 1024
 export const attachmentsPerMessage = 5
 
 export const attachmentRules: Record<AttachmentKind, { extensions: string[]; bytes: number }> = {
-  Text: {extensions: ['.txt', '.md', '.csv', '.json', '.log'], bytes: 10 * megabyte},
-  Pdf: {extensions: ['.pdf'], bytes: 10 * megabyte},
-  Image: {extensions: ['.png', '.jpg', '.jpeg', '.gif', '.webp'], bytes: 5 * megabyte},
+  Text: { extensions: ['.txt', '.md', '.csv', '.json', '.log'], bytes: 10 * megabyte },
+  Pdf: { extensions: ['.pdf'], bytes: 10 * megabyte },
+  Image: { extensions: ['.png', '.jpg', '.jpeg', '.gif', '.webp'], bytes: 5 * megabyte },
 }
 
 export const acceptedExtensions = Object.values(attachmentRules).flatMap((rule) => rule.extensions)
@@ -53,7 +53,7 @@ export function kindOf(file: { name: string }): AttachmentKind | undefined {
 export function pastedFile(file: File, number: number): File | undefined {
   const extension = imageExtensions[file.type]
 
-  if (extension) return new File([file], `pasted-${number}${extension}`, {type: file.type})
+  if (extension) return new File([file], `pasted-${number}${extension}`, { type: file.type })
 
   return kindOf(file) ? file : undefined
 }
@@ -66,18 +66,18 @@ export function refusalOf(file: File, pendingCount: number): AttachmentRefusal |
     return {
       key: 'askJooby.errorFileType',
       fallback: `"${name}" is not a file type that can be attached.`,
-      params: {name},
+      params: { name },
     }
 
   if (pendingCount >= attachmentsPerMessage)
     return {
       key: 'askJooby.errorFileCount',
       fallback: `A message can carry at most ${attachmentsPerMessage} files.`,
-      params: {limit: attachmentsPerMessage},
+      params: { limit: attachmentsPerMessage },
     }
 
   if (file.size === 0)
-    return {key: 'askJooby.errorFileEmpty', fallback: `"${name}" is empty.`, params: {name}}
+    return { key: 'askJooby.errorFileEmpty', fallback: `"${name}" is empty.`, params: { name } }
 
   const limit = attachmentRules[kind].bytes / megabyte
 
@@ -85,7 +85,7 @@ export function refusalOf(file: File, pendingCount: number): AttachmentRefusal |
     return {
       key: 'askJooby.errorFileTooLarge',
       fallback: `"${name}" is larger than ${limit} MB.`,
-      params: {name, limit},
+      params: { name, limit },
     }
 
   return undefined

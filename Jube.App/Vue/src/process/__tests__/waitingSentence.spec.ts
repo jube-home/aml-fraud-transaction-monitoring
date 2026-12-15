@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import type {Translate} from '../diagramText'
-import {waitKinds, type SearchRow} from '../searchApi'
-import {waitingSentence} from '../waitingSentence'
+import { describe, expect, it } from 'vitest'
+import type { Translate } from '../diagramText'
+import { waitKinds, type SearchRow } from '../searchApi'
+import { waitingSentence } from '../waitingSentence'
 
 const t: Translate = (key, params) => `${key}${params === undefined ? '' : JSON.stringify(params)}`
 
@@ -45,28 +45,28 @@ function row(overrides: Partial<SearchRow>): SearchRow {
 describe('waitingSentence', () => {
   it('names the role being waited on', () => {
     expect(
-      waitingSentence(t, 'en', row({waitingOnKindId: waitKinds.role, waitingOnName: 'Analyst'})),
+      waitingSentence(t, 'en', row({ waitingOnKindId: waitKinds.role, waitingOnName: 'Analyst' })),
     ).toBe('processInstances.waitingRole{"name":"Analyst"}')
   })
 
   it('names the person being waited on', () => {
     expect(
-      waitingSentence(t, 'en', row({waitingOnKindId: waitKinds.person, waitingOnName: 'Ada'})),
+      waitingSentence(t, 'en', row({ waitingOnKindId: waitKinds.person, waitingOnName: 'Ada' })),
     ).toBe('processInstances.waitingPerson{"name":"Ada"}')
   })
 
   it('says a timer or a message is awaited without a name', () => {
-    expect(waitingSentence(t, 'en', row({waitingOnKindId: waitKinds.timer}))).toBe(
+    expect(waitingSentence(t, 'en', row({ waitingOnKindId: waitKinds.timer }))).toBe(
       'processInstances.waitingTimer',
     )
-    expect(waitingSentence(t, 'en', row({waitingOnKindId: waitKinds.message}))).toBe(
+    expect(waitingSentence(t, 'en', row({ waitingOnKindId: waitKinds.message }))).toBe(
       'processInstances.waitingMessage',
     )
   })
 
   it('says nothing is awaited when the kind is absent or nothing', () => {
     expect(waitingSentence(t, 'en', row({}))).toBe('processInstances.waitingNothing')
-    expect(waitingSentence(t, 'en', row({waitingOnKindId: waitKinds.nothing}))).toBe(
+    expect(waitingSentence(t, 'en', row({ waitingOnKindId: waitKinds.nothing }))).toBe(
       'processInstances.waitingNothing',
     )
   })
@@ -78,7 +78,7 @@ describe('waitingSentence', () => {
       waitingSentence(
         t,
         'en',
-        row({waitingOnKindId: waitKinds.timer, stepName: 'Review', waitingSince: since}),
+        row({ waitingOnKindId: waitKinds.timer, stepName: 'Review', waitingSince: since }),
       ),
     ).toBe(
       'processInstances.waitingTimer: Review, processInstances.waitingFor{"duration":"5 minutes"}',

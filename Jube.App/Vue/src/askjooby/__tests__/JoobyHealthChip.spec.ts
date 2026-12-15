@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createJoobyController, type ChatSurface} from '../controller'
-import type {JoobyApi} from '../api'
-import type {StreamItem} from '../types'
-import type {TurnHealth} from '../turnHealth'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createJoobyController, type ChatSurface } from '../controller'
+import type { JoobyApi } from '../api'
+import type { StreamItem } from '../types'
+import type { TurnHealth } from '../turnHealth'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import JoobyChat from '../JoobyChat.vue'
 
 vi.mock('deep-chat', () => ({}))
@@ -35,15 +35,13 @@ if (!customElements.get('deep-chat')) {
         return this.messages
       }
 
-      updateMessage(): void {
-      }
+      updateMessage(): void {}
 
       clearMessages(): void {
         this.messages = []
       }
 
-      scrollToBottom(): void {
-      }
+      scrollToBottom(): void {}
     },
   )
 }
@@ -69,7 +67,7 @@ function health(patch: Partial<TurnHealth> = {}): TurnHealth {
     advice: 'Continue',
     summary: 'On track.',
     reasons: [],
-    meters: [{key: 'ModelCalls', used: 2, limit: 150, percent: 1}],
+    meters: [{ key: 'ModelCalls', used: 2, limit: 150, percent: 1 }],
     peakLevel: 'OnTrack',
     peakEffort: 'Proportionate',
     ...patch,
@@ -81,10 +79,10 @@ const wandering = health({
   effort: 'Heavy',
   advice: 'StopDelegating',
   reasons: [
-    {code: 'OffPlanSpawns', severity: 'Watching', value: 1, limit: 0, text: '', subject: ''},
-    {code: 'EffortRagSearches', severity: 'Watching', value: 8, limit: 6, text: '', subject: ''},
+    { code: 'OffPlanSpawns', severity: 'Watching', value: 1, limit: 0, text: '', subject: '' },
+    { code: 'EffortRagSearches', severity: 'Watching', value: 8, limit: 6, text: '', subject: '' },
   ],
-  meters: [{key: 'RagSearches', used: 8, limit: 64, percent: 12}],
+  meters: [{ key: 'RagSearches', used: 8, limit: 64, percent: 12 }],
   peakLevel: 'Watching',
   peakEffort: 'Heavy',
 })
@@ -109,7 +107,7 @@ function held(...items: StreamItem[]): { stream: ReturnType<typeof vi.fn>; relea
     })(),
   )
 
-  return {stream, release}
+  return { stream, release }
 }
 
 function controllerWith(
@@ -117,7 +115,7 @@ function controllerWith(
   guidance = vi.fn().mockResolvedValue(undefined),
 ) {
   const api = {
-    create: vi.fn().mockResolvedValue({id: 1, title: null, createdDate: '', updatedDate: null}),
+    create: vi.fn().mockResolvedValue({ id: 1, title: null, createdDate: '', updatedDate: null }),
     messages: vi.fn().mockResolvedValue([]),
     startupStats: vi.fn().mockResolvedValue(null),
     stop: vi.fn().mockResolvedValue(undefined),
@@ -144,16 +142,16 @@ function controllerWith(
 
   controller.attach(surface)
 
-  return {controller, api}
+  return { controller, api }
 }
 
 async function mounted(controller: ReturnType<typeof createJoobyController>): Promise<Harness> {
-  return mountWith(JoobyChat, {controller, landlord: false, offline: false, attachments: false})
+  return mountWith(JoobyChat, { controller, landlord: false, offline: false, attachments: false })
 }
 
 describe('the turn health chip in the chat', () => {
   it('is not there before any health arrives', async () => {
-    const {controller} = controllerWith(vi.fn().mockResolvedValue(itemsOf()))
+    const { controller } = controllerWith(vi.fn().mockResolvedValue(itemsOf()))
 
     harness = await mounted(controller)
 
@@ -161,13 +159,13 @@ describe('the turn health chip in the chat', () => {
   })
 
   it('stays out of the way while the turn is on track and proportionate', async () => {
-    const {controller} = controllerWith(
+    const { controller } = controllerWith(
       vi
         .fn()
         .mockResolvedValue(
           itemsOf(
-            {kind: 'Health', health: health()},
-            {kind: 'Text', text: 'Done.', messageId: 3},
+            { kind: 'Health', health: health() },
+            { kind: 'Text', text: 'Done.', messageId: 3 },
           ),
         ),
     )
@@ -181,11 +179,11 @@ describe('the turn health chip in the chat', () => {
   })
 
   it('appears when the turn is watched, and its popover gives the reasons and the meters in plain words', async () => {
-    const {controller} = controllerWith(
+    const { controller } = controllerWith(
       vi
         .fn()
         .mockResolvedValue(
-          itemsOf({kind: 'Health', health: health()}, {kind: 'Health', health: wandering}),
+          itemsOf({ kind: 'Health', health: health() }, { kind: 'Health', health: wandering }),
         ),
     )
 
@@ -226,11 +224,11 @@ describe('the turn health chip in the chat', () => {
       peakLevel: 'OffTrack',
       peakEffort: 'Extreme',
     })
-    const {controller} = controllerWith(
+    const { controller } = controllerWith(
       vi
         .fn()
         .mockResolvedValue(
-          itemsOf({kind: 'Health', health: wandering}, {kind: 'Health', health: off}),
+          itemsOf({ kind: 'Health', health: wandering }, { kind: 'Health', health: off }),
         ),
     )
 
@@ -247,8 +245,8 @@ describe('the turn health chip in the chat', () => {
 
   it('lets the person stop or steer the turn from the popover while it runs', async () => {
     const guidance = vi.fn().mockResolvedValue(undefined)
-    const {stream, release} = held({kind: 'Health', health: wandering})
-    const {controller, api} = controllerWith(stream, guidance)
+    const { stream, release } = held({ kind: 'Health', health: wandering })
+    const { controller, api } = controllerWith(stream, guidance)
 
     harness = await mounted(controller)
     void controller.send('Why was the rule changed?', false)
@@ -259,7 +257,7 @@ describe('the turn health chip in the chat', () => {
     const input = harness.byTestId('turn-health-steer-text') as HTMLInputElement
 
     input.value = 'Just answer from what you have'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    input.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     ;(harness.byTestId('turn-health-steer') as HTMLButtonElement).click()
     await harness.settle()
@@ -279,12 +277,12 @@ describe('the turn health chip in the chat', () => {
       .fn()
       .mockResolvedValueOnce(
         itemsOf(
-          {kind: 'Health', health: wandering},
-          {kind: 'Text', text: 'Done.', messageId: 3},
+          { kind: 'Health', health: wandering },
+          { kind: 'Text', text: 'Done.', messageId: 3 },
         ),
       )
-      .mockResolvedValueOnce(itemsOf({kind: 'Text', text: 'Again.', messageId: 4}))
-    const {controller} = controllerWith(stream)
+      .mockResolvedValueOnce(itemsOf({ kind: 'Text', text: 'Again.', messageId: 4 }))
+    const { controller } = controllerWith(stream)
 
     harness = await mounted(controller)
     await controller.send('first', false)

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {inject, provide, type InjectionKey, type Ref} from 'vue'
+import { inject, provide, type InjectionKey, type Ref } from 'vue'
 
 const beatActionsKey: InjectionKey<Ref<HTMLElement | null>> = Symbol('beatActions')
 

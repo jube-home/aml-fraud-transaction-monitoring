@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {FormChild, FormModel, RecordValues} from './types'
+import type { FormChild, FormModel, RecordValues } from './types'
 
 export interface OpenedRecord {
   id: number

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {JournalRow} from './types'
+import type { JournalRow } from './types'
 
 export const transactionKey = 'EntityAnalysisModelInstanceEntryGuid'
 
@@ -43,7 +43,7 @@ export function presentTags(
   }
 
   return [...counts.entries()]
-    .map(([name, count]) => ({name, rows: count}))
+    .map(([name, count]) => ({ name, rows: count }))
     .sort((left, right) => left.name.localeCompare(right.name))
 }
 

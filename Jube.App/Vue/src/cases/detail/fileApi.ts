@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApiDownload, type ApiDownload} from '../../api/useApi'
+import { useApiDownload, type ApiDownload } from '../../api/useApi'
 
 export const fileApi = {
   fetch: (id: number): Promise<ApiDownload> =>
-    useApiDownload('/api/CaseFile', {method: 'GET', query: {id}}),
+    useApiDownload('/api/CaseFile', { method: 'GET', query: { id } }),
 }

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {bodyReasons, validationReasons} from '../../api/problems'
-import {ApiError} from '../../api/useApi'
-import {operationsApi, type AttachRequest} from './operationsApi'
+import { bodyReasons, validationReasons } from '../../api/problems'
+import { ApiError } from '../../api/useApi'
+import { operationsApi, type AttachRequest } from './operationsApi'
 
 export interface FailedFile {
   file: File
@@ -43,7 +43,7 @@ export async function attachFiles(
     try {
       await operationsApi.attachFile(request, file)
     } catch (error) {
-      failed.push({file, reason: reasonFor(error, fallback)})
+      failed.push({ file, reason: reasonFor(error, fallback) })
     }
   }
 

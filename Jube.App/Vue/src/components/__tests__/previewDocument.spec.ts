@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {adoptHostStyles, previewBody, previewDocument} from '../previewDocument'
+import { describe, expect, it } from 'vitest'
+import { adoptHostStyles, previewBody, previewDocument } from '../previewDocument'
 
 const hostile = [
   '<p onclick="x()">a</p>',
@@ -22,7 +22,7 @@ const hostile = [
   '<input type="file" name="f">',
 ].join('')
 
-const look = {theme: 'night', dir: 'rtl', lang: 'ar'}
+const look = { theme: 'night', dir: 'rtl', lang: 'ar' }
 
 describe('preview body', () => {
   it('drops everything outside the case page vocabulary', () => {

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import {useConfirmStore} from '../../stores/confirm'
+import { useConfirmStore } from '../../stores/confirm'
 import ConfirmHost from '../ConfirmHost.vue'
 
 let harness: Harness | undefined

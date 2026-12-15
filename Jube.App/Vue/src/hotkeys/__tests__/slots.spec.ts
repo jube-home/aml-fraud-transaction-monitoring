@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {parseSlots, pinSlot, serialiseSlots, slotOf, unpinCommand} from '../slots'
-import {parseRecents, pushRecent, serialiseRecents} from '../recents'
+import { describe, expect, it } from 'vitest'
+import { parseSlots, pinSlot, serialiseSlots, slotOf, unpinCommand } from '../slots'
+import { parseRecents, pushRecent, serialiseRecents } from '../recents'
 
 describe('slots', () => {
   it('round trips and keeps only slots 1 to 9 with a command id and a title', () => {
     const slots = {
-      1: {id: 'decide.note', title: 'Add a note'},
-      9: {id: 'go.cases', title: 'Go to Cases'},
+      1: { id: 'decide.note', title: 'Add a note' },
+      9: { id: 'go.cases', title: 'Go to Cases' },
     }
 
     expect(parseSlots(serialiseSlots(slots))).toEqual(slots)
@@ -27,16 +27,16 @@ describe('slots', () => {
       parseSlots(
         JSON.stringify({
           slots: {
-            '0': {id: 'a', title: 'x'},
-            '10': {id: 'b', title: 'x'},
-            '2': {id: '', title: 'x'},
-            '3': {id: 'c'},
+            '0': { id: 'a', title: 'x' },
+            '10': { id: 'b', title: 'x' },
+            '2': { id: '', title: 'x' },
+            '3': { id: 'c' },
             '4': 'junk',
-            '5': {id: 'd', title: 'Fine'},
+            '5': { id: 'd', title: 'Fine' },
           },
         }),
       ),
-    ).toEqual({5: {id: 'd', title: 'Fine'}})
+    ).toEqual({ 5: { id: 'd', title: 'Fine' } })
   })
 
   it('reads nothing from empty, damaged or foreign data', () => {
@@ -48,18 +48,18 @@ describe('slots', () => {
   })
 
   it('puts a command in one slot at a time and replaces what was in the slot', () => {
-    const start = {1: {id: 'a', title: 'A'}, 2: {id: 'b', title: 'B'}}
-    const moved = pinSlot(start, 3, {id: 'a', title: 'A'})
+    const start = { 1: { id: 'a', title: 'A' }, 2: { id: 'b', title: 'B' } }
+    const moved = pinSlot(start, 3, { id: 'a', title: 'A' })
 
-    expect(moved).toEqual({2: {id: 'b', title: 'B'}, 3: {id: 'a', title: 'A'}})
-    expect(pinSlot(start, 2, {id: 'c', title: 'C'})).toEqual({
-      1: {id: 'a', title: 'A'},
-      2: {id: 'c', title: 'C'},
+    expect(moved).toEqual({ 2: { id: 'b', title: 'B' }, 3: { id: 'a', title: 'A' } })
+    expect(pinSlot(start, 2, { id: 'c', title: 'C' })).toEqual({
+      1: { id: 'a', title: 'A' },
+      2: { id: 'c', title: 'C' },
     })
   })
 
   it('finds the slot of a command and clears it', () => {
-    const slots = {4: {id: 'a', title: 'A'}}
+    const slots = { 4: { id: 'a', title: 'A' } }
 
     expect(slotOf(slots, 'a')).toBe(4)
     expect(slotOf(slots, 'z')).toBeNull()

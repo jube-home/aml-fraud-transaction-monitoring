@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {CircleStop, RefreshCw} from 'lucide-vue-next'
-import {useFormat} from '../composables/useFormat'
-import {canStop, phaseOf} from './model'
-import type {ExhaustiveInstance} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { CircleStop, RefreshCw } from 'lucide-vue-next'
+import { useFormat } from '../composables/useFormat'
+import { canStop, phaseOf } from './model'
+import type { ExhaustiveInstance } from './types'
 
 const props = defineProps<{
   instance: ExhaustiveInstance
@@ -56,8 +56,8 @@ function activate(event: Event): void {
   emit('activate', wanted)
 }
 
-const {t} = useI18n()
-const {dateTime, fixed, number} = useFormat()
+const { t } = useI18n()
+const { dateTime, fixed, number } = useFormat()
 
 const phase = computed(() => phaseOf(props.instance.statusId))
 const stage = computed(() => Math.min(props.instance.statusId, 16))
@@ -149,8 +149,8 @@ const when = (value: string | null) => (value ? dateTime(new Date(value)) : '–
           data-testid="exhaustive-progress"
         ></progress>
         <span class="font-mono tabular-nums">{{
-            t('exhaustive.stage', {stage, total: 16})
-          }}</span>
+          t('exhaustive.stage', { stage, total: 16 })
+        }}</span>
       </div>
     </div>
 
@@ -213,7 +213,7 @@ const when = (value: string | null) => (value ? dateTime(new Date(value)) : '–
         data-testid="exhaustive-refresh"
         @click="emit('refresh')"
       >
-        <RefreshCw aria-hidden="true" class="size-4"/>
+        <RefreshCw aria-hidden="true" class="size-4" />
         {{ t('exhaustive.refresh') }}
       </button>
       <button
@@ -225,7 +225,7 @@ const when = (value: string | null) => (value ? dateTime(new Date(value)) : '–
         data-testid="exhaustive-stop"
         @click="emit('stop')"
       >
-        <CircleStop aria-hidden="true" class="size-4"/>
+        <CircleStop aria-hidden="true" class="size-4" />
         {{ t('exhaustive.stop') }}
       </button>
     </div>

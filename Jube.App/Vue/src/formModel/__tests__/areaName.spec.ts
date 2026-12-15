@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {areaName} from '../areaName'
+import { describe, expect, it } from 'vitest'
+import { areaName } from '../areaName'
 
 describe('areaName', () => {
   it.each([

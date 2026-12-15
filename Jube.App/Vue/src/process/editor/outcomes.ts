@@ -54,7 +54,7 @@ export function parseOutcomes(
 
       const key = part.slice(0, colon).trim()
 
-      return [{key, label: part.slice(colon + 1).trim(), needsReason: reasons.has(key)}]
+      return [{ key, label: part.slice(colon + 1).trim(), needsReason: reasons.has(key) }]
     })
 }
 
@@ -64,7 +64,7 @@ export function serialiseOutcomes(list: Outcome[]): {
 } {
   const usable = list.filter((outcome) => outcome.key.trim() !== '' && outcome.label.trim() !== '')
 
-  if (usable.length === 0) return {outcomes: null, needsReason: null}
+  if (usable.length === 0) return { outcomes: null, needsReason: null }
 
   const reasons = usable
     .filter((outcome) => outcome.needsReason)
@@ -126,7 +126,7 @@ export function parseFormVariables(declared: string | null | undefined): FormVar
 
       return equals <= 0
         ? []
-        : [{variable: part.slice(0, equals).trim(), field: part.slice(equals + 1).trim()}]
+        : [{ variable: part.slice(0, equals).trim(), field: part.slice(equals + 1).trim() }]
     })
 }
 

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {defineComponent, h} from 'vue'
+import { defineComponent, h } from 'vue'
 
 export const payloads: Record<string, unknown[]> = {}
 
@@ -20,39 +20,39 @@ export function areaStub(testid: string, events: string[]) {
     default: defineComponent({
       inheritAttrs: false,
       props: {
-        area: {type: String, default: undefined},
-        root: {type: Object, default: undefined},
-        record: {type: Object, default: undefined},
-        parentId: {type: [Number, String], default: undefined},
-        initialId: {type: Number, default: undefined},
-        backLabel: {type: String, default: undefined},
-        externalNew: {type: Boolean, default: false},
+        area: { type: String, default: undefined },
+        root: { type: Object, default: undefined },
+        record: { type: Object, default: undefined },
+        parentId: { type: [Number, String], default: undefined },
+        initialId: { type: Number, default: undefined },
+        backLabel: { type: String, default: undefined },
+        externalNew: { type: Boolean, default: false },
       },
       emits: events,
       setup:
-        (props, {emit, slots}) =>
-          () =>
-            h(
-              'div',
-              {
-                'data-testid': testid,
-                'data-area': props.area ?? props.root?.area ?? '',
-                'data-record': props.record ? String((props.record as { id: number }).id) : '',
-                'data-parent': String(props.parentId ?? ''),
-                'data-initial': String(props.initialId ?? ''),
-                'data-back': props.backLabel ?? '',
-              },
-              [
-                ...(slots.toolbar ? slots.toolbar() : []),
-                ...events.map((event) =>
-                  h('button', {
-                    type: 'button',
-                    'data-testid': `${testid}-${event}`,
-                    onClick: () => emit(event, ...(payloads[`${testid}-${event}`] ?? [])),
-                  }),
-                ),
-              ],
-            ),
+        (props, { emit, slots }) =>
+        () =>
+          h(
+            'div',
+            {
+              'data-testid': testid,
+              'data-area': props.area ?? props.root?.area ?? '',
+              'data-record': props.record ? String((props.record as { id: number }).id) : '',
+              'data-parent': String(props.parentId ?? ''),
+              'data-initial': String(props.initialId ?? ''),
+              'data-back': props.backLabel ?? '',
+            },
+            [
+              ...(slots.toolbar ? slots.toolbar() : []),
+              ...events.map((event) =>
+                h('button', {
+                  type: 'button',
+                  'data-testid': `${testid}-${event}`,
+                  onClick: () => emit(event, ...(payloads[`${testid}-${event}`] ?? [])),
+                }),
+              ),
+            ],
+          ),
     }),
   }
 }

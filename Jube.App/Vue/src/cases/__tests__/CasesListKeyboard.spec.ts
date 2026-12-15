@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {installHotkeys} from '../../hotkeys/dispatcher'
-import {clearHotkeys} from '../../hotkeys/registry'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installHotkeys } from '../../hotkeys/dispatcher'
+import { clearHotkeys } from '../../hotkeys/registry'
 import {
   installDialogStubs,
   mountWith,
@@ -22,7 +22,7 @@ import {
 } from '../checklist/__tests__/support'
 import CasesFindBox from '../CasesFindBox.vue'
 import CasesList from '../CasesList.vue'
-import {row} from './fixtures'
+import { row } from './fixtures'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -32,7 +32,7 @@ beforeEach(() => {
   installDialogStubs()
   clearHotkeys()
   uninstall = installHotkeys()
-  api = stubApi([['GET', /\/api\/Me/, () => ({status: 200, body: {permissions: []}})]])
+  api = stubApi([['GET', /\/api\/Me/, () => ({ status: 200, body: { permissions: [] } })]])
 })
 
 afterEach(() => {
@@ -46,7 +46,7 @@ afterEach(() => {
 })
 
 function press(key: string, target: EventTarget = window): void {
-  target.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))
+  target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
 }
 
 async function mountList() {
@@ -58,7 +58,7 @@ async function mountList() {
     skip: 0,
     sort: 1,
     generatedAt: '2026-11-21T09:00:00Z',
-    rows: [row({caseId: 11}), row({caseId: 12}), row({caseId: 13})],
+    rows: [row({ caseId: 11 }), row({ caseId: 12 }), row({ caseId: 13 })],
     columns: [],
     filterSorted: false,
   }
@@ -74,12 +74,12 @@ async function mountList() {
   })
   await harness.settle()
 
-  return {open, peek}
+  return { open, peek }
 }
 
 describe('Cases list keyboard', () => {
   it('moves the cursor with j and k, opens with Enter and expands the peek with p', async () => {
-    const {open} = await mountList()
+    const { open } = await mountList()
     const expand = vi.fn()
     const marked = document.createElement('div')
     const button = document.createElement('button')
@@ -107,7 +107,7 @@ describe('Cases list keyboard', () => {
   })
 
   it('moves with the arrow keys too, unless a control has focus', async () => {
-    const {open} = await mountList()
+    const { open } = await mountList()
 
     press('ArrowDown')
     press('ArrowDown')
@@ -125,7 +125,7 @@ describe('Cases list keyboard', () => {
   })
 
   it('does nothing while typing in a field', async () => {
-    const {open, peek} = await mountList()
+    const { open, peek } = await mountList()
     const field = document.createElement('input')
 
     document.body.append(field)
@@ -137,7 +137,7 @@ describe('Cases list keyboard', () => {
   })
 
   it('does nothing while a dialog is open', async () => {
-    const {peek} = await mountList()
+    const { peek } = await mountList()
     const dialog = document.createElement('dialog')
 
     dialog.setAttribute('open', '')
@@ -151,7 +151,7 @@ describe('Cases list keyboard', () => {
   it('is listed in the shortcut registry', async () => {
     await mountList()
 
-    const {activeHotkeys} = await import('../../hotkeys/registry')
+    const { activeHotkeys } = await import('../../hotkeys/registry')
     const ids = activeHotkeys().map((hotkey) => hotkey.id)
 
     expect(ids).toEqual(
@@ -168,7 +168,7 @@ describe('Cases list keyboard', () => {
 
 describe('Cases find box slash key', () => {
   it('focuses the find box and does not type the slash into it', async () => {
-    harness = await mountWith(CasesFindBox, {workflow: 'w1', modelValue: ''})
+    harness = await mountWith(CasesFindBox, { workflow: 'w1', modelValue: '' })
     document.body.append(harness.root)
     press('/')
 

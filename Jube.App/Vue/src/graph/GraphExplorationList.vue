@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Bookmark, FolderOpen, Trash2} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Bookmark, FolderOpen, Trash2 } from 'lucide-vue-next'
 import EmptyState from '../components/EmptyState.vue'
-import {parseGraphAddressText} from './address'
-import type {GraphExploration} from './types'
+import { parseGraphAddressText } from './address'
+import type { GraphExploration } from './types'
 
 withDefaults(
   defineProps<{ explorations?: GraphExploration[]; pending?: boolean; failed?: boolean }>(),
-  {explorations: undefined, pending: false, failed: false},
+  { explorations: undefined, pending: false, failed: false },
 )
 
 const emit = defineEmits<{
@@ -29,13 +29,13 @@ const emit = defineEmits<{
   retry: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function seedOf(exploration: GraphExploration): { key: string; value: string } | null {
   const address = parseGraphAddressText(exploration.address ?? '')
 
   return address.seedKey !== '' && address.seedValue !== ''
-    ? {key: address.seedKey, value: address.seedValue}
+    ? { key: address.seedKey, value: address.seedValue }
     : null
 }
 </script>
@@ -85,7 +85,7 @@ function seedOf(exploration: GraphExploration): { key: string; value: string } |
                 class="grid size-8 shrink-0 place-items-center rounded-field bg-base-200"
                 aria-hidden="true"
               >
-                <Bookmark class="size-4"/>
+                <Bookmark class="size-4" />
               </span>
               <div class="flex min-w-0 flex-1 flex-col">
                 <h3 class="heading-title text-sm">
@@ -94,8 +94,8 @@ function seedOf(exploration: GraphExploration): { key: string; value: string } |
                 <p v-if="seedOf(exploration)" key="seed" class="flex flex-wrap gap-x-2 text-xs">
                   <span class="text-base-content/70">{{ seedOf(exploration)!.key }}</span>
                   <span dir="ltr" class="font-mono font-semibold break-all">{{
-                      seedOf(exploration)!.value
-                    }}</span>
+                    seedOf(exploration)!.value
+                  }}</span>
                 </p>
               </div>
             </header>
@@ -109,7 +109,7 @@ function seedOf(exploration: GraphExploration): { key: string; value: string } |
                 :data-testid="`graph-exploration-open-${exploration.id}`"
                 @click="emit('open', exploration)"
               >
-                <FolderOpen class="size-4" aria-hidden="true"/>
+                <FolderOpen class="size-4" aria-hidden="true" />
                 {{ t('graph.findings.open') }}
               </button>
               <button
@@ -121,7 +121,7 @@ function seedOf(exploration: GraphExploration): { key: string; value: string } |
                 :data-testid="`graph-exploration-delete-${exploration.id}`"
                 @click="emit('remove', exploration)"
               >
-                <Trash2 class="size-4" aria-hidden="true"/>
+                <Trash2 class="size-4" aria-hidden="true" />
                 {{ t('graph.findings.exploration.deleteShort') }}
               </button>
             </div>

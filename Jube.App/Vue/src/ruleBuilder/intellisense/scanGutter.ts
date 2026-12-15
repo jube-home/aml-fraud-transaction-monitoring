@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Extension} from '@codemirror/state'
-import {EditorView, GutterMarker, gutter} from '@codemirror/view'
-import {tokenise} from '../language/tokens'
+import type { Extension } from '@codemirror/state'
+import { EditorView, GutterMarker, gutter } from '@codemirror/view'
+import { tokenise } from '../language/tokens'
 
 export type LineMark = 'stop' | 'skip' | 'answer'
 
@@ -70,13 +70,13 @@ export function scanGutter(labels: Record<LineMark, string>): Extension[] {
       lineMarkerChange: (update) => update.docChanged,
     }),
     EditorView.theme({
-      '.cm-scan-gutter': {width: '1rem'},
+      '.cm-scan-gutter': { width: '1rem' },
       '.cm-scan-gutter .cm-gutterElement': {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       },
-      '.cm-scan-mark': {display: 'inline-block', boxSizing: 'border-box'},
+      '.cm-scan-mark': { display: 'inline-block', boxSizing: 'border-box' },
       '.cm-scan-mark-stop': {
         width: '0.5rem',
         height: '0.5rem',

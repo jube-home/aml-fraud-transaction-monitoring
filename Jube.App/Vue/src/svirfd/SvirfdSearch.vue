@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {describeApiError} from '../api/problems'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {svirfdApi} from './api'
-import {canLookup} from './validate'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { describeApiError } from '../api/problems'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { svirfdApi } from './api'
+import { canLookup } from './validate'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import SvirfdRecord from './SvirfdRecord.vue'
@@ -35,7 +35,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ search: [ip: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const uid = useId()
 
 const draft = ref(props.ip)
@@ -79,7 +79,7 @@ const reasons = computed(() => {
   if (error instanceof ApiError && error.status === 404) return [t('svirfd.notFound')]
   if (error instanceof ApiError && error.status === 400) return [t('svirfd.invalidIp')]
 
-  return describeApiError(error, {failed: t('svirfd.failed'), refused: t('svirfd.forbidden')})
+  return describeApiError(error, { failed: t('svirfd.failed'), refused: t('svirfd.forbidden') })
 })
 </script>
 

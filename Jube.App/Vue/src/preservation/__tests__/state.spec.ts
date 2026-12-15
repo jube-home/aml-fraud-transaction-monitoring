@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   canImport,
   compareDefaults,
@@ -41,7 +41,7 @@ import {
   sectionOf,
   selectedBytes,
 } from '../state'
-import type {Diff, ImportPreview, Snapshot, Summary} from '../types'
+import type { Diff, ImportPreview, Snapshot, Summary } from '../types'
 
 const summary: Summary = {
   totalBytes: 1000,
@@ -49,22 +49,22 @@ const summary: Summary = {
   warnings: [],
   maximumExportBytes: 104857600,
   sections: [
-    {key: 'models', count: 2, rows: 5, bytes: 100},
-    {key: 'approvals', count: 1, rows: 0, bytes: 20},
-    {key: 'lists', count: 1, rows: 3, bytes: 300},
-    {key: 'exhaustive', count: 1, rows: 9, bytes: 5000},
-    {key: 'roles', count: 1, rows: 4, bytes: 40},
-    {key: 'exhaustiveTrainingDetail', count: 7, rows: 8, bytes: 70000},
-    {key: 'exhaustiveDatasetRows', count: 2, rows: 500, bytes: 800},
-    {key: 'datasetUploadContent', count: 1, rows: 0, bytes: 900},
+    { key: 'models', count: 2, rows: 5, bytes: 100 },
+    { key: 'approvals', count: 1, rows: 0, bytes: 20 },
+    { key: 'lists', count: 1, rows: 3, bytes: 300 },
+    { key: 'exhaustive', count: 1, rows: 9, bytes: 5000 },
+    { key: 'roles', count: 1, rows: 4, bytes: 40 },
+    { key: 'exhaustiveTrainingDetail', count: 7, rows: 8, bytes: 70000 },
+    { key: 'exhaustiveDatasetRows', count: 2, rows: 500, bytes: 800 },
+    { key: 'datasetUploadContent', count: 1, rows: 0, bytes: 900 },
   ],
 }
 
 const emptyDiff = (): Diff => ({
   id: 1,
   diffKindId: 3,
-  left: {snapshotId: null, label: 'Live', createdDate: null},
-  right: {snapshotId: null, label: 'x', createdDate: null},
+  left: { snapshotId: null, label: 'Live', createdDate: null },
+  right: { snapshotId: null, label: 'x', createdDate: null },
   identical: false,
   added: 0,
   removed: 0,
@@ -81,15 +81,15 @@ const preview = (blockers: number): ImportPreview => ({
   packageVersion: 2,
   packageGuid: 'g',
   warnings: [],
-  blockers: Array.from({length: blockers}, (_, i) => ({code: `b${i}`, message: 'm'})),
-  orphanedUsers: {count: 0, names: [], importerStaysActive: false},
+  blockers: Array.from({ length: blockers }, (_, i) => ({ code: `b${i}`, message: 'm' })),
+  orphanedUsers: { count: 0, names: [], importerStaysActive: false },
   optionsRecorded: true,
   options: [],
 })
 
 describe('defaultOptions', () => {
   it('carries everything, so that importing the package removes nothing', () => {
-    const {password, ...switches} = defaultOptions()
+    const { password, ...switches } = defaultOptions()
 
     expect(Object.keys(switches).sort()).toEqual([...optionKeys].sort())
     expect(Object.values(switches).every((value) => value)).toBe(true)
@@ -126,23 +126,23 @@ const core = {
 }
 
 describe('the large export options', () => {
-  const on = {...core, exhaustive: true, exhaustiveTrainingDetail: true}
+  const on = { ...core, exhaustive: true, exhaustiveTrainingDetail: true }
 
   it('are available only with Exhaustive', () => {
     expect(largeOptionAvailable('exhaustiveTrainingDetail', on)).toBe(true)
-    expect(largeOptionAvailable('exhaustiveDatasetRows', {...on, exhaustive: false})).toBe(false)
+    expect(largeOptionAvailable('exhaustiveDatasetRows', { ...on, exhaustive: false })).toBe(false)
     expect(largeOptionAvailable('lists', core)).toBe(true)
   })
 
   it('are counted only when carried', () => {
-    expect(selectedBytes(summary, {...on, lists: false, roles: false})).toBe(5120 + 70000)
-    expect(selectedBytes(summary, {...on, exhaustive: false, lists: false, roles: false})).toBe(
+    expect(selectedBytes(summary, { ...on, lists: false, roles: false })).toBe(5120 + 70000)
+    expect(selectedBytes(summary, { ...on, exhaustive: false, lists: false, roles: false })).toBe(
       120,
     )
   })
 
   it('are cleared from what is sent when Exhaustive is off', () => {
-    const sent = exportedOptions({...on, exhaustive: false, datasetUploadContent: true})
+    const sent = exportedOptions({ ...on, exhaustive: false, datasetUploadContent: true })
 
     expect(sent.exhaustiveTrainingDetail).toBe(false)
     expect(sent.datasetUploadContent).toBe(false)
@@ -152,13 +152,13 @@ describe('the large export options', () => {
   it('read the refusal sentence the server sent', () => {
     expect(
       exportRefusalOf({
-        body: {message: 'Too big.', codes: ['ExportRefused', 'PackageTooLarge']},
+        body: { message: 'Too big.', codes: ['ExportRefused', 'PackageTooLarge'] },
       }),
     ).toBe('Too big.')
-    expect(exportRefusalOf({body: ['Too big.', '', ['ExportRefused', 'PackageTooLarge']]})).toBe(
+    expect(exportRefusalOf({ body: ['Too big.', '', ['ExportRefused', 'PackageTooLarge']] })).toBe(
       'Too big.',
     )
-    expect(exportRefusalOf({body: {message: 'x', codes: ['Other']}})).toBeNull()
+    expect(exportRefusalOf({ body: { message: 'x', codes: ['Other'] } })).toBeNull()
     expect(exportRefusalOf(new Error('no body'))).toBeNull()
   })
 })
@@ -169,27 +169,27 @@ describe('selectedBytes', () => {
   })
 
   it('always counts models and approvals and only the switched-on sections', () => {
-    expect(selectedBytes(summary, {...core, lists: false, roles: false})).toBe(120)
+    expect(selectedBytes(summary, { ...core, lists: false, roles: false })).toBe(120)
     expect(selectedBytes(summary, core)).toBe(460)
-    expect(selectedBytes(summary, {...core, exhaustive: true})).toBe(5460)
+    expect(selectedBytes(summary, { ...core, exhaustive: true })).toBe(5460)
   })
 
   it('always counts the process configuration', () => {
     const withProcesses: Summary = {
       ...summary,
-      sections: [...summary.sections, {key: 'processes', count: 2, rows: 6, bytes: 70}],
+      sections: [...summary.sections, { key: 'processes', count: 2, rows: 6, bytes: 70 }],
     }
 
-    expect(selectedBytes(withProcesses, {...core, lists: false, roles: false})).toBe(190)
+    expect(selectedBytes(withProcesses, { ...core, lists: false, roles: false })).toBe(190)
   })
 
   it('always counts the graph configuration', () => {
     const withGraphs: Summary = {
       ...summary,
-      sections: [...summary.sections, {key: 'graphs', count: 1, rows: 3, bytes: 40}],
+      sections: [...summary.sections, { key: 'graphs', count: 1, rows: 3, bytes: 40 }],
     }
 
-    expect(selectedBytes(withGraphs, {...core, lists: false, roles: false})).toBe(160)
+    expect(selectedBytes(withGraphs, { ...core, lists: false, roles: false })).toBe(160)
   })
 
   it('is zero before the summary arrives', () => {
@@ -212,7 +212,7 @@ describe('formatBytes', () => {
 
 describe('changeSummary', () => {
   it('shows a few changes and counts the rest', () => {
-    const changes = Array.from({length: 5}, (_, i) => ({
+    const changes = Array.from({ length: 5 }, (_, i) => ({
       property: `p${i}`,
       before: String(i),
       after: null,
@@ -231,7 +231,7 @@ describe('entryRows', () => {
         section: 'EntityAnalysisModel',
         path: ['EntityAnalysisModel[A]', 'EntityAnalysisModelTag[t]'],
         kindId: 3,
-        changes: [{property: 'Colour', before: 'red', after: 'blue'}],
+        changes: [{ property: 'Colour', before: 'red', after: 'blue' }],
         nestedCount: 0,
       },
       {
@@ -250,18 +250,18 @@ describe('entryRows', () => {
         kindId: 3,
         detail: 'Colour: red → blue',
       },
-      {section: 'RoleRegistry', path: 'RoleRegistry[R]', kindId: 1, detail: '+2'},
+      { section: 'RoleRegistry', path: 'RoleRegistry[R]', kindId: 1, detail: '+2' },
     ])
   })
 })
 
 describe('kindBadge', () => {
-  const labels = {added: 'Added', removed: 'Removed', changed: 'Changed'}
+  const labels = { added: 'Added', removed: 'Removed', changed: 'Changed' }
 
   it('says the change in words with a tone', () => {
-    expect(kindBadge(1, labels)).toEqual({label: 'Added', tone: 'success'})
-    expect(kindBadge(2, labels)).toEqual({label: 'Removed', tone: 'error'})
-    expect(kindBadge(3, labels)).toEqual({label: 'Changed', tone: 'info'})
+    expect(kindBadge(1, labels)).toEqual({ label: 'Added', tone: 'success' })
+    expect(kindBadge(2, labels)).toEqual({ label: 'Removed', tone: 'error' })
+    expect(kindBadge(3, labels)).toEqual({ label: 'Changed', tone: 'info' })
   })
 })
 
@@ -318,7 +318,7 @@ describe('sourceLabel', () => {
 
 describe('snapshotRows', () => {
   it('formats a row and names an unnamed snapshot by its id', () => {
-    const rows = snapshotRows([snapshot(), snapshot({id: 9, name: ' '})], sourceLabels, formats)
+    const rows = snapshotRows([snapshot(), snapshot({ id: 9, name: ' ' })], sourceLabels, formats)
 
     expect(rows[0]).toMatchObject({
       id: 3,
@@ -332,12 +332,12 @@ describe('snapshotRows', () => {
 
   it('leaves unknown figures blank and flags a failed snapshot', () => {
     const [row] = snapshotRows(
-      [snapshot({entityAnalysisModelCount: null, bytes: null, createdDate: null, inError: true})],
+      [snapshot({ entityAnalysisModelCount: null, bytes: null, createdDate: null, inError: true })],
       sourceLabels,
       formats,
     )
 
-    expect(row).toMatchObject({models: '', size: '', taken: '', state: 'Failed', inError: true})
+    expect(row).toMatchObject({ models: '', size: '', taken: '', state: 'Failed', inError: true })
   })
 })
 
@@ -362,20 +362,20 @@ describe('snapshotColumns', () => {
   it('disables every action but delete for a failed snapshot', () => {
     const actions = snapshotColumns(labels).find((column) => column.field === 'actions')?.actions
 
-    expect(actions?.({inError: true}).map((a) => [a.id, a.disabled ?? false])).toEqual([
+    expect(actions?.({ inError: true }).map((a) => [a.id, a.disabled ?? false])).toEqual([
       ['compare', true],
       ['restore', true],
       ['download', true],
       ['remove', false],
     ])
-    expect(actions?.({inError: false}).every((a) => !a.disabled)).toBe(true)
+    expect(actions?.({ inError: false }).every((a) => !a.disabled)).toBe(true)
   })
 
   it('badges a failed state as an error in words', () => {
     const badge = snapshotColumns(labels).find((column) => column.field === 'state')?.badge
 
-    expect(badge?.('Failed')).toEqual({label: 'Failed', tone: 'error'})
-    expect(badge?.('Ready')).toEqual({label: 'Ready', tone: 'neutral'})
+    expect(badge?.('Failed')).toEqual({ label: 'Failed', tone: 'error' })
+    expect(badge?.('Ready')).toEqual({ label: 'Ready', tone: 'neutral' })
   })
 })
 
@@ -388,11 +388,11 @@ describe('compare sides', () => {
   })
 
   it('defaults to the newest usable snapshot against live', () => {
-    expect(compareDefaults([snapshot({id: 8, inError: true}), snapshot({id: 7})])).toEqual({
+    expect(compareDefaults([snapshot({ id: 8, inError: true }), snapshot({ id: 7 })])).toEqual({
       left: '7',
       right: 'live',
     })
-    expect(compareDefaults([])).toEqual({left: 'live', right: 'live'})
+    expect(compareDefaults([])).toEqual({ left: 'live', right: 'live' })
   })
 
   it('needs two different sides', () => {
@@ -406,7 +406,7 @@ describe('passwordAcceptable', () => {
   it('follows the length the server reports', () => {
     expect(passwordAcceptable('elevenchars', summary)).toBe(false)
     expect(passwordAcceptable('twelve-chars', summary)).toBe(true)
-    expect(passwordAcceptable('0123456789', {...summary, minimumPasswordLength: 10})).toBe(true)
+    expect(passwordAcceptable('0123456789', { ...summary, minimumPasswordLength: 10 })).toBe(true)
   })
 
   it('assumes twelve until the server has answered', () => {
@@ -419,13 +419,13 @@ describe('refusalOf', () => {
   it('reads the named reason from an object body', () => {
     expect(
       refusalOf({
-        body: {message: 'Refused.', definitionKey: 'pres-review', codes: ['ElementNotAllowed']},
+        body: { message: 'Refused.', definitionKey: 'pres-review', codes: ['ElementNotAllowed'] },
       }),
-    ).toEqual({message: 'Refused.', definitionKey: 'pres-review', codes: ['ElementNotAllowed']})
+    ).toEqual({ message: 'Refused.', definitionKey: 'pres-review', codes: ['ElementNotAllowed'] })
   })
 
   it('reads the named reason from a positional body', () => {
-    expect(refusalOf({body: ['Refused.', 'pres-review', ['Malformed', 'Empty']]})).toEqual({
+    expect(refusalOf({ body: ['Refused.', 'pres-review', ['Malformed', 'Empty']] })).toEqual({
       message: 'Refused.',
       definitionKey: 'pres-review',
       codes: ['Malformed', 'Empty'],
@@ -433,16 +433,16 @@ describe('refusalOf', () => {
   })
 
   it('accepts a refusal that names only a code', () => {
-    const refusal = {message: 'Nothing was imported.', definitionKey: '', codes: ['Snapshot']}
+    const refusal = { message: 'Nothing was imported.', definitionKey: '', codes: ['Snapshot'] }
 
-    expect(refusalOf({body: refusal})).toEqual(refusal)
-    expect(refusalOf({body: ['Nothing was imported.', '', ['Snapshot']]})).toEqual(refusal)
+    expect(refusalOf({ body: refusal })).toEqual(refusal)
+    expect(refusalOf({ body: ['Nothing was imported.', '', ['Snapshot']] })).toEqual(refusal)
   })
 
   it('is null for a bare 400 with no definition named', () => {
-    expect(refusalOf({body: undefined})).toBeNull()
-    expect(refusalOf({body: {message: 'x'}})).toBeNull()
-    expect(refusalOf({body: ['x', '', []]})).toBeNull()
+    expect(refusalOf({ body: undefined })).toBeNull()
+    expect(refusalOf({ body: { message: 'x' } })).toBeNull()
+    expect(refusalOf({ body: ['x', '', []] })).toBeNull()
     expect(refusalOf(null)).toBeNull()
   })
 })
@@ -457,8 +457,8 @@ describe('the phases of a transfer', () => {
   })
 
   it('follows the status of the operation', () => {
-    expect(phaseOf({statusId: 1} as never)).toBe('waiting')
-    expect(phaseOf({statusId: 2} as never)).toBe('running')
+    expect(phaseOf({ statusId: 1 } as never)).toBe('waiting')
+    expect(phaseOf({ statusId: 2 } as never)).toBe('running')
   })
 })
 
@@ -467,7 +467,7 @@ describe('what an operation or a refused request means to the page', () => {
     outcomeOfOperation({
       statusId,
       errorMessage,
-      refusal: codes.length > 0 ? {message: 'Why.', definitionKey: '', codes} : null,
+      refusal: codes.length > 0 ? { message: 'Why.', definitionKey: '', codes } : null,
     } as never)
 
   it('is nothing for a success and names a cancellation', () => {
@@ -488,14 +488,14 @@ describe('what an operation or a refused request means to the page', () => {
   })
 
   it('maps a refused request', () => {
-    expect(outcomeOfError({status: 403}).problem).toBe('forbidden')
-    expect(outcomeOfError({status: 413}).problem).toBe('too-large')
-    expect(outcomeOfError({status: 400}).problem).toBe('invalid')
-    expect(outcomeOfError({status: 400, body: ['x', '', ['InvalidFile']]}).problem).toBe(
+    expect(outcomeOfError({ status: 403 }).problem).toBe('forbidden')
+    expect(outcomeOfError({ status: 413 }).problem).toBe('too-large')
+    expect(outcomeOfError({ status: 400 }).problem).toBe('invalid')
+    expect(outcomeOfError({ status: 400, body: ['x', '', ['InvalidFile']] }).problem).toBe(
       'invalid',
     )
     expect(
-      outcomeOfError({status: 409, body: ['Full.', '', ['QueueFull']]}).refusal?.message,
+      outcomeOfError({ status: 409, body: ['Full.', '', ['QueueFull']] }).refusal?.message,
     ).toBe('Full.')
     expect(outcomeOfError(new Error('boom')).problem).toBe('failed')
   })

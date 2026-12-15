@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {useJoobyWidgetStore} from '../askjooby/widgetState'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { useJoobyWidgetStore } from '../askjooby/widgetState'
 import {
   Copy,
   GripVertical,
@@ -28,14 +28,14 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import type {CardParameter} from '../datasource/types'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import type { CardParameter } from '../datasource/types'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 import DashboardTile from './DashboardTile.vue'
-import {useAskAvailable} from './useAskAvailable'
-import {dashboardApi} from './api'
+import { useAskAvailable } from './useAskAvailable'
+import { dashboardApi } from './api'
 import {
   addPlacement,
   applyPlacements,
@@ -46,10 +46,10 @@ import {
   resize,
   rowCount,
 } from './layout'
-import {copyOfTile, nextPriority, starterTile, uniqueName} from './newTile'
-import {gridStyle} from './state'
-import type {EditTarget} from './url'
-import type {Placement, TileDefinition, ViewMode, VisualisationRegistry} from './types'
+import { copyOfTile, nextPriority, starterTile, uniqueName } from './newTile'
+import { gridStyle } from './state'
+import type { EditTarget } from './url'
+import type { Placement, TileDefinition, ViewMode, VisualisationRegistry } from './types'
 
 const spareRows = 2
 
@@ -68,21 +68,21 @@ const emit = defineEmits<{
   'update:view': [value: ViewMode]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const queryClient = useQueryClient()
 const widget = useJoobyWidgetStore()
 
 const views = computed(() => [
-  {id: 'edit' as const, label: t('visualisation.edit.view.edit')},
-  {id: 'desktop' as const, label: t('visualisation.edit.view.desktop')},
-  {id: 'tablet' as const, label: t('visualisation.edit.view.tablet')},
-  {id: 'phone' as const, label: t('visualisation.edit.view.phone')},
+  { id: 'edit' as const, label: t('visualisation.edit.view.edit') },
+  { id: 'desktop' as const, label: t('visualisation.edit.view.desktop') },
+  { id: 'tablet' as const, label: t('visualisation.edit.view.tablet') },
+  { id: 'phone' as const, label: t('visualisation.edit.view.phone') },
 ])
 
 const columns = computed(() => Math.max(props.registry.columns, 1))
 const rowHeight = computed(() => Math.max(props.registry.rowHeight, 80))
 
-const base = ref<TileDefinition[]>(props.tiles.map((tile) => ({...tile})))
+const base = ref<TileDefinition[]>(props.tiles.map((tile) => ({ ...tile })))
 const current = ref<Placement[]>(placements(base.value, columns.value))
 const bumps = ref<Record<number, number>>({})
 const canvas = ref<HTMLElement | undefined>()
@@ -106,7 +106,7 @@ useJoobyPageContext(() => ({
   state: `Editing the dashboard "${props.registry.name ?? ''}" (Visualisation Registry id ${props.registry.id}). Tiles, as Datasource id and name: ${
     base.value.map((tile) => `${tile.id} ${tile.name ?? ''}`).join('; ') || 'none yet'
   }.`,
-  record: {visualisationRegistryId: props.registry.id},
+  record: { visualisationRegistryId: props.registry.id },
 }))
 
 watch(
@@ -117,14 +117,14 @@ watch(
         const saved = fresh.find((candidate) => candidate.id === tile.id)
 
         return saved
-          ? {...tile, name: saved.name, version: saved.version, command: saved.command}
+          ? { ...tile, name: saved.name, version: saved.version, command: saved.command }
           : tile
       })
 
       return
     }
 
-    base.value = fresh.map((tile) => ({...tile}))
+    base.value = fresh.map((tile) => ({ ...tile }))
     current.value = placements(base.value, columns.value)
   },
 )
@@ -181,7 +181,7 @@ function travel(target: Placement[]): void {
   })
 
   for (const placement of resized)
-    bumps.value = {...bumps.value, [placement.id]: (bumps.value[placement.id] ?? 0) + 1}
+    bumps.value = { ...bumps.value, [placement.id]: (bumps.value[placement.id] ?? 0) + 1 }
 
   current.value = target
   status.value = 'idle'
@@ -233,7 +233,7 @@ function change(next: Placement[], id: number, resized: boolean): void {
   status.value = 'idle'
   dirty.value = true
 
-  if (resized) bumps.value = {...bumps.value, [id]: (bumps.value[id] ?? 0) + 1}
+  if (resized) bumps.value = { ...bumps.value, [id]: (bumps.value[id] ?? 0) + 1 }
 
   announcement.value = describe(id)
 }
@@ -241,13 +241,13 @@ function change(next: Placement[], id: number, resized: boolean): void {
 function pitch(): { x: number; y: number } {
   const element = canvas.value
 
-  if (!element) return {x: 0, y: 0}
+  if (!element) return { x: 0, y: 0 }
 
   const style = getComputedStyle(element)
   const gap = Number.parseFloat(style.columnGap) || 0
   const track = Number.parseFloat(style.gridTemplateColumns.split(' ')[0] ?? '') || 0
 
-  return {x: track + gap, y: rowHeight.value + (Number.parseFloat(style.rowGap) || 0)}
+  return { x: track + gap, y: rowHeight.value + (Number.parseFloat(style.rowGap) || 0) }
 }
 
 let stop: (() => void) | undefined
@@ -259,8 +259,8 @@ function begin(event: PointerEvent, id: number, mode: 'move' | 'resize'): void {
 
   event.preventDefault()
 
-  const origin = {x: event.clientX, y: event.clientY}
-  const snapshot = current.value.map((entry) => ({...entry}))
+  const origin = { x: event.clientX, y: event.clientY }
+  const snapshot = current.value.map((entry) => ({ ...entry }))
   const size = pitch()
   let moved = false
 
@@ -275,19 +275,19 @@ function begin(event: PointerEvent, id: number, mode: 'move' | 'resize'): void {
     current.value =
       mode === 'move'
         ? move(
-          snapshot,
-          id,
-          placement.col + cells.columns,
-          placement.row + cells.rows,
-          columns.value,
-        )
+            snapshot,
+            id,
+            placement.col + cells.columns,
+            placement.row + cells.rows,
+            columns.value,
+          )
         : resize(
-          snapshot,
-          id,
-          placement.colSpan + cells.columns,
-          placement.rowSpan + cells.rows,
-          columns.value,
-        )
+            snapshot,
+            id,
+            placement.colSpan + cells.columns,
+            placement.rowSpan + cells.rows,
+            columns.value,
+          )
   }
 
   const onUp = (): void => {
@@ -332,7 +332,7 @@ function key(event: KeyboardEvent, id: number): void {
   const placement = placementOf(id)
 
   if (placement.fixed) {
-    announcement.value = t('visualisation.edit.locked', {name: tileOf(id).name ?? ''})
+    announcement.value = t('visualisation.edit.locked', { name: tileOf(id).name ?? '' })
 
     return
   }
@@ -377,7 +377,7 @@ async function save(): Promise<void> {
 
     forget()
     structural.value = false
-    base.value = next.map((tile) => ({...tile, version: versions.get(tile.id) ?? tile.version}))
+    base.value = next.map((tile) => ({ ...tile, version: versions.get(tile.id) ?? tile.version }))
     current.value = placements(base.value, columns.value)
     status.value = 'saved'
     dirty.value = false
@@ -396,7 +396,7 @@ async function reload(): Promise<void> {
     staleTime: 0,
   })
 
-  base.value = fresh.map((tile) => ({...tile}))
+  base.value = fresh.map((tile) => ({ ...tile }))
   discard()
 }
 
@@ -479,7 +479,7 @@ function duplicate(id: number): Promise<void> {
 
     return copyOfTile(
       source,
-      uniqueName(t('visualisation.edit.copyOf', {name: String(source.name ?? '')}), base.value),
+      uniqueName(t('visualisation.edit.copyOf', { name: String(source.name ?? '') }), base.value),
       nextPriority(base.value),
     )
   })
@@ -487,7 +487,7 @@ function duplicate(id: number): Promise<void> {
 
 onBeforeUnmount(() => stop?.())
 
-defineExpose({save, discard})
+defineExpose({ save, discard })
 </script>
 
 <template>
@@ -501,7 +501,7 @@ defineExpose({save, discard})
           data-testid="dashboard-canvas-add"
           @click="addTile"
         >
-          <Plus class="size-4" aria-hidden="true"/>
+          <Plus class="size-4" aria-hidden="true" />
           {{ t('visualisation.edit.add') }}
         </button>
         <button
@@ -512,7 +512,7 @@ defineExpose({save, discard})
           data-testid="dashboard-canvas-ask"
           @click="widget.toggle()"
         >
-          <Sparkles class="size-4" aria-hidden="true"/>
+          <Sparkles class="size-4" aria-hidden="true" />
           {{ t('visualisation.edit.ask') }}
         </button>
         <button
@@ -521,7 +521,7 @@ defineExpose({save, discard})
           data-testid="dashboard-canvas-settings"
           @click="emit('edit', { kind: 'settings' })"
         >
-          <Settings2 class="size-4" aria-hidden="true"/>
+          <Settings2 class="size-4" aria-hidden="true" />
           {{ t('visualisation.edit.settings') }}
         </button>
         <div class="join">
@@ -534,7 +534,7 @@ defineExpose({save, discard})
             data-testid="dashboard-canvas-undo"
             @click="undo"
           >
-            <Undo2 class="size-4 rtl:-scale-x-100" aria-hidden="true"/>
+            <Undo2 class="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -545,7 +545,7 @@ defineExpose({save, discard})
             data-testid="dashboard-canvas-redo"
             @click="redo"
           >
-            <Redo2 class="size-4 rtl:-scale-x-100" aria-hidden="true"/>
+            <Redo2 class="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </button>
         </div>
         <div
@@ -704,7 +704,7 @@ defineExpose({save, discard})
                   :data-testid="`canvas-move-${placement.id}`"
                   @pointerdown="begin($event, placement.id, 'move')"
                 >
-                  <GripVertical class="size-4" aria-hidden="true"/>
+                  <GripVertical class="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -718,7 +718,7 @@ defineExpose({save, discard})
                   :data-testid="`canvas-edit-${placement.id}`"
                   @click="emit('edit', { kind: 'tile', id: placement.id })"
                 >
-                  <Pencil class="size-4" aria-hidden="true"/>
+                  <Pencil class="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -733,7 +733,7 @@ defineExpose({save, discard})
                   :data-testid="`canvas-duplicate-${placement.id}`"
                   @click="duplicate(placement.id)"
                 >
-                  <Copy class="size-4" aria-hidden="true"/>
+                  <Copy class="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -753,10 +753,10 @@ defineExpose({save, discard})
                   @click="remove(placement.id)"
                   @blur="removing = undefined"
                 >
-                  <Trash2 class="size-4" aria-hidden="true"/>
+                  <Trash2 class="size-4" aria-hidden="true" />
                   <span v-if="removing === placement.id">{{
-                      t('visualisation.edit.confirm')
-                    }}</span>
+                    t('visualisation.edit.confirm')
+                  }}</span>
                 </button>
               </div>
 
@@ -767,11 +767,11 @@ defineExpose({save, discard})
                 ]"
               >
                 <bdi dir="ltr">{{
-                    t('visualisation.edit.size', {
-                      columns: placement.colSpan,
-                      rows: placement.rowSpan,
-                    })
-                  }}</bdi>
+                  t('visualisation.edit.size', {
+                    columns: placement.colSpan,
+                    rows: placement.rowSpan,
+                  })
+                }}</bdi>
               </span>
 
               <button
@@ -787,7 +787,7 @@ defineExpose({save, discard})
                 :data-testid="`canvas-resize-${placement.id}`"
                 @pointerdown="begin($event, placement.id, 'resize')"
               >
-                <Maximize2 class="size-3.5 rtl:-scale-x-100" aria-hidden="true"/>
+                <Maximize2 class="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
               </button>
             </div>
           </div>

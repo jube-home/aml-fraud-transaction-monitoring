@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useStoryPath} from '../composables/useStoryPath'
-import {approvePermission, authorPermission} from './processApi'
-import {encodeProcessAddress} from './story/processStoryPath'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useStoryPath } from '../composables/useStoryPath'
+import { approvePermission, authorPermission } from './processApi'
+import { encodeProcessAddress } from './story/processStoryPath'
 import ProcessStory from './story/ProcessStory.vue'
 import ProcessWaitingPanel from './story/ProcessWaitingPanel.vue'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 
 const allowed = computed(() => {
   const path = typeof route.query.path === 'string' ? route.query.path : ''
@@ -87,13 +87,13 @@ function review(definitionId: number, versionId: number | undefined): void {
       class="alert alert-error"
       data-testid="process-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('process.denied') }}</span>
     </div>
 
     <template v-else>
-      <ProcessWaitingPanel v-if="atList" @open="review"/>
-      <ProcessStory :key="generation" :path="entry" @path="remember"/>
+      <ProcessWaitingPanel v-if="atList" @open="review" />
+      <ProcessStory :key="generation" :path="entry" @path="remember" />
     </template>
   </section>
 </template>

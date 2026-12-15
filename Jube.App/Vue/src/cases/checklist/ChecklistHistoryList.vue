@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import CaseActionLauncher from '../detail/CaseActionLauncher.vue'
 import DataGrid from '../../components/DataGrid.vue'
-import type {GridColumn} from '../../components/dataGridTypes'
-import {useFormat} from '../../composables/useFormat'
-import {usePagerLabels} from '../../composables/usePagerLabels'
-import {historyActionKey} from './historyText'
-import type {ChecklistHistoryEntry} from './types'
+import type { GridColumn } from '../../components/dataGridTypes'
+import { useFormat } from '../../composables/useFormat'
+import { usePagerLabels } from '../../composables/usePagerLabels'
+import { historyActionKey } from './historyText'
+import type { ChecklistHistoryEntry } from './types'
 
 defineProps<{ entries: ChecklistHistoryEntry[]; loading: boolean; failed: boolean }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
 const columns = computed<GridColumn[]>(() => [
@@ -48,7 +48,7 @@ const columns = computed<GridColumn[]>(() => [
     minWidth: 140,
     format: (v) => (v ? String(v) : t('caseDetail.checklist.history.system')),
   },
-  {field: 'detail', title: t('caseDetail.checklist.history.columns.detail'), minWidth: 240},
+  { field: 'detail', title: t('caseDetail.checklist.history.columns.detail'), minWidth: 240 },
   {
     field: 'createdDate',
     title: t('caseDetail.checklist.history.columns.when'),
@@ -65,7 +65,7 @@ const columns = computed<GridColumn[]>(() => [
     <div class="flex min-w-0 flex-wrap items-center gap-2">
       <h3 class="text-sm heading-title">{{ t('caseDetail.checklist.history.title') }}</h3>
       <div class="ms-auto flex min-w-0 flex-wrap justify-end gap-2">
-        <CaseActionLauncher action="checklist" density="button" place="history"/>
+        <CaseActionLauncher action="checklist" density="button" place="history" />
       </div>
     </div>
     <div v-if="loading" key="loading" class="skeleton h-24 w-full" role="status">

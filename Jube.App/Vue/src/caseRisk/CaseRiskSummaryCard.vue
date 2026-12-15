@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Gauge, TriangleAlert} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Gauge, TriangleAlert } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import {caseRiskApi, caseRiskSummaryKey, learningGapKey} from './caseRiskApi'
+import { caseRiskApi, caseRiskSummaryKey, learningGapKey } from './caseRiskApi'
 
 const props = defineProps<{ workflow: string; warningOnly?: boolean }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const summary = useQuery({
   queryKey: computed(() => caseRiskSummaryKey(props.workflow)),
@@ -38,7 +38,7 @@ const settings = computed(() => summary.data.value?.settings ?? [])
 <template>
   <div class="flex min-w-0 flex-col gap-3">
     <div v-if="gap" key="gap" role="alert" class="alert alert-warning" data-testid="case-risk-gap">
-      <TriangleAlert class="size-4" aria-hidden="true"/>
+      <TriangleAlert class="size-4" aria-hidden="true" />
       <span>{{ t(gap) }}</span>
     </div>
 
@@ -49,7 +49,7 @@ const settings = computed(() => summary.data.value?.settings ?? [])
       data-testid="case-risk-settings"
     >
       <template #icon>
-        <Gauge class="size-4"/>
+        <Gauge class="size-4" />
       </template>
       <dl class="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
         <div

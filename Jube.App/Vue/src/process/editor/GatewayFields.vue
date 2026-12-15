@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {conditionFor, decodeChoice, encodeChoice, standardOutcomes, verdicts} from './conditions'
-import {conditionProblem} from './conditionGrammar'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { conditionFor, decodeChoice, encodeChoice, standardOutcomes, verdicts } from './conditions'
+import { conditionProblem } from './conditionGrammar'
 import {
   kindOf,
   outgoingFlows,
@@ -29,7 +29,7 @@ import {
   type ElementLike,
   type Services,
 } from './moddleAccess'
-import {parseOutcomes} from './outcomes'
+import { parseOutcomes } from './outcomes'
 
 const props = defineProps<{
   services: Services
@@ -38,7 +38,7 @@ const props = defineProps<{
   elements: ElementLike[]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 interface FlowRow {
   flow: ElementLike
@@ -105,7 +105,7 @@ const agentSteps = computed<AgentStepChoices[]>(() => {
     .filter(
       (element) => kindOf(element) === 'ServiceTask' && readStep(element).startsWith('jube.agent.'),
     )
-    .map((element) => ({id: element.id, name: readName(element) || element.id}))
+    .map((element) => ({ id: element.id, name: readName(element) || element.id }))
 })
 
 function commitCondition(row: FlowRow, event: Event): void {
@@ -167,7 +167,7 @@ const noDefault = computed(() => rows.value.every((row) => !row.isDefault))
           :key="row.flow.id"
           class="flex flex-col gap-1 rounded border p-2"
         >
-          <span class="text-sm font-semibold">{{ t('editor.flowTo', {name: row.label}) }}</span>
+          <span class="text-sm font-semibold">{{ t('editor.flowTo', { name: row.label }) }}</span>
           <label class="flex items-center gap-2 text-sm">
             <input
               type="radio"
@@ -194,7 +194,7 @@ const noDefault = computed(() => rows.value.every((row) => !row.isDefault))
               role="alert"
               class="text-error text-xs"
               :data-testid="`editor-condition-problem-${index}`"
-            >{{ problemOf(row) }}</span
+              >{{ problemOf(row) }}</span
             >
           </label>
           <label v-if="!row.isDefault" class="flex flex-col gap-1 text-xs">

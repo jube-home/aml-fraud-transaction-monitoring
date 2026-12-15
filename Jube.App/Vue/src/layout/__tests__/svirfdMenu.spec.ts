@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {Me} from '../../auth/me'
-import {visibleMenu} from '../menu'
+import { describe, expect, it } from 'vitest'
+import type { Me } from '../../auth/me'
+import { visibleMenu } from '../menu'
 
 function me(permissions: number[], svirfd = true): Me {
   return {

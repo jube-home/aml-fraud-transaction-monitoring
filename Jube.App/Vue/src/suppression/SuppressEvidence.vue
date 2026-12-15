@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
-import {useFormat} from '../composables/useFormat'
-import {tickCell} from './cells'
-import {isolate} from './state'
-import type {CandidateTransaction} from './types'
+import type { GridColumn } from '../components/dataGridTypes'
+import { useFormat } from '../composables/useFormat'
+import { tickCell } from './cells'
+import { isolate } from './state'
+import type { CandidateTransaction } from './types'
 
 const props = defineProps<{
   rows: CandidateTransaction[]
@@ -31,8 +31,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [archiveId: number, on: boolean]; all: []; none: [] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const columns = computed<GridColumn[]>(() => {
   const list: GridColumn[] = []
@@ -66,7 +66,7 @@ const columns = computed<GridColumn[]>(() => {
       align: 'end',
       mono: true,
     },
-    {field: 'activations', title: t('suppression.evidence.fired'), minWidth: 220},
+    { field: 'activations', title: t('suppression.evidence.fired'), minWidth: 220 },
     {
       field: 'laneKey',
       title: t('suppression.evidence.lane'),
@@ -78,14 +78,14 @@ const columns = computed<GridColumn[]>(() => {
   return list
 })
 
-const rows = computed(() => props.rows.map((row) => ({...row, id: row.archiveId})))
+const rows = computed(() => props.rows.map((row) => ({ ...row, id: row.archiveId })))
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-2" data-testid="suppress-evidence">
     <div v-if="tickable" key="actions" class="flex flex-wrap items-center gap-2 text-sm">
       <span data-testid="suppress-evidence-count">
-        {{ t('suppression.evidence.ticked', {n: ticked.length, total: rows.length}) }}
+        {{ t('suppression.evidence.ticked', { n: ticked.length, total: rows.length }) }}
       </span>
       <button
         type="button"

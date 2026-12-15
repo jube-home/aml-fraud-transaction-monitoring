@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {datasourceApi} from '../api'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { datasourceApi } from '../api'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi}))
+vi.mock('../../api/useApi', () => ({ useApi }))
 
 describe('datasourceApi.checkSql', () => {
   afterEach(() => useApi.mockReset())
@@ -24,7 +24,7 @@ describe('datasourceApi.checkSql', () => {
   it('posts the command to the parse-only endpoint and returns the findings', async () => {
     useApi.mockResolvedValue({
       valid: false,
-      findings: [{code: 'SqlUnknownColumn', message: 'm', line: 1, column: 8, suggestion: 'Id'}],
+      findings: [{ code: 'SqlUnknownColumn', message: 'm', line: 1, column: 8, suggestion: 'Id' }],
     })
 
     const result = await datasourceApi.checkSql({
@@ -34,17 +34,17 @@ describe('datasourceApi.checkSql', () => {
 
     expect(useApi).toHaveBeenCalledWith(
       '/api/VisualisationRegistryDatasource/CheckSql',
-      expect.objectContaining({method: 'POST'}),
+      expect.objectContaining({ method: 'POST' }),
     )
     expect(result.valid).toBe(false)
     expect(result.findings[0]?.suggestion).toBe('Id')
   })
 
   it('treats a response without findings as valid with none', async () => {
-    useApi.mockResolvedValue({valid: true})
+    useApi.mockResolvedValue({ valid: true })
 
-    const result = await datasourceApi.checkSql({visualisationRegistryId: 4, command: 'select 1'})
+    const result = await datasourceApi.checkSql({ visualisationRegistryId: 4, command: 'select 1' })
 
-    expect(result).toEqual({valid: true, findings: []})
+    expect(result).toEqual({ valid: true, findings: [] })
   })
 })

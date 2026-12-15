@@ -32,7 +32,7 @@ export const maxDescriptionLength = 1024
 export const prefixLength = 8
 
 export function emptyDraft(): ApiKeyDraft {
-  return {name: '', description: ''}
+  return { name: '', description: '' }
 }
 
 export function draftProblems(draft: ApiKeyDraft): ApiKeyProblem[] {

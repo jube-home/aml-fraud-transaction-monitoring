@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import GridRowSummary from '../../components/GridRowSummary.vue'
-import {useFormat} from '../../composables/useFormat'
+import { useFormat } from '../../composables/useFormat'
 import {
   processApi,
   processVersionKey,
@@ -28,8 +28,8 @@ import BpmnPreview from '../BpmnPreview.vue'
 
 const props = defineProps<{ definition: ProcessDefinition }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const isBpmn = computed(() => props.definition.kind === 1)
 
@@ -80,19 +80,19 @@ const facts = computed<Fact[]>(() => {
     },
     ...(version
       ? [
-        {label: t('process.topics'), value: version.topics.join(', ') || '—', mono: true},
-        {
-          label: t('process.calls'),
-          value: [...version.calledDefinitionKeys, ...version.decisionKeys].join(', ') || '—',
-          mono: true,
-        },
-        {label: t('process.runAs'), value: version.runAsUser ?? '—'},
-        {
-          label: t('process.requiredPermissionsShort'),
-          value: version.requiredPermissions.join(', ') || '—',
-          mono: true,
-        },
-      ]
+          { label: t('process.topics'), value: version.topics.join(', ') || '—', mono: true },
+          {
+            label: t('process.calls'),
+            value: [...version.calledDefinitionKeys, ...version.decisionKeys].join(', ') || '—',
+            mono: true,
+          },
+          { label: t('process.runAs'), value: version.runAsUser ?? '—' },
+          {
+            label: t('process.requiredPermissionsShort'),
+            value: version.requiredPermissions.join(', ') || '—',
+            mono: true,
+          },
+        ]
       : []),
   ]
 })

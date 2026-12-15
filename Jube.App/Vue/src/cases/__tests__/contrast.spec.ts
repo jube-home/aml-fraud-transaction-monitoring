@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {contrastRatio, parseCssColor} from '../contrast'
+import { describe, expect, it } from 'vitest'
+import { contrastRatio, parseCssColor } from '../contrast'
 
 describe('contrast', () => {
   it('parses rgb and rgba computed colours', () => {
-    expect(parseCssColor('rgb(0, 95, 127)')).toEqual({r: 0, g: 95, b: 127})
-    expect(parseCssColor('rgba(255, 255, 255, 0.5)')).toEqual({r: 255, g: 255, b: 255})
-    expect(parseCssColor('rgb(0 95 127)')).toEqual({r: 0, g: 95, b: 127})
+    expect(parseCssColor('rgb(0, 95, 127)')).toEqual({ r: 0, g: 95, b: 127 })
+    expect(parseCssColor('rgba(255, 255, 255, 0.5)')).toEqual({ r: 255, g: 255, b: 255 })
+    expect(parseCssColor('rgb(0 95 127)')).toEqual({ r: 0, g: 95, b: 127 })
   })
 
   it('returns undefined for formats it cannot read', () => {
@@ -26,8 +26,8 @@ describe('contrast', () => {
   })
 
   it('gives 21 for black on white and 1 for identical colours', () => {
-    const black = {r: 0, g: 0, b: 0}
-    const white = {r: 255, g: 255, b: 255}
+    const black = { r: 0, g: 0, b: 0 }
+    const white = { r: 255, g: 255, b: 255 }
 
     expect(contrastRatio(black, white)).toBeCloseTo(21, 5)
     expect(contrastRatio(white, black)).toBeCloseTo(21, 5)
@@ -35,7 +35,7 @@ describe('contrast', () => {
   })
 
   it('matches a known pair', () => {
-    expect(contrastRatio({r: 119, g: 119, b: 119}, {r: 255, g: 255, b: 255})).toBeCloseTo(
+    expect(contrastRatio({ r: 119, g: 119, b: 119 }, { r: 255, g: 255, b: 255 })).toBeCloseTo(
       4.48,
       1,
     )

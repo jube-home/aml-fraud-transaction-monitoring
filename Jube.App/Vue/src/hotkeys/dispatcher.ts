@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {activeHotkeys, type Hotkey} from './registry'
-import {isTyping, matches} from './keys'
+import { ref } from 'vue'
+import { activeHotkeys, type Hotkey } from './registry'
+import { isTyping, matches } from './keys'
 
 export interface Pending {
   prefix: string[]
@@ -33,7 +33,7 @@ let layerSequence = 0
 let timer: ReturnType<typeof setTimeout> | undefined
 
 export function pushLayer(close: () => void): () => void {
-  const layer = {id: layerSequence++, close}
+  const layer = { id: layerSequence++, close }
 
   layers.push(layer)
 
@@ -116,7 +116,7 @@ export function handleKeydown(event: KeyboardEvent): void {
 
   if (candidates.length > 0) {
     event.preventDefault()
-    pending.value = {prefix: [event.key], options: candidates}
+    pending.value = { prefix: [event.key], options: candidates }
     timer = setTimeout(clearPending, chordWindowMilliseconds)
   }
 }

@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {runInQueryApp, settleQueries, type QueryApp} from '../../test-support/runInQueryApp'
+import { ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { runInQueryApp, settleQueries, type QueryApp } from '../../test-support/runInQueryApp'
 
 const status = vi.hoisted(() => vi.fn())
 
-vi.mock('../../approval/api', () => ({approvalApi: {status}}))
+vi.mock('../../approval/api', () => ({ approvalApi: { status } }))
 
-import {useModelApprovals} from '../useModelApprovals'
+import { useModelApprovals } from '../useModelApprovals'
 
 let mounted: QueryApp<unknown> | undefined
 
@@ -35,7 +35,7 @@ afterEach(() => {
 describe('useModelApprovals', () => {
   it('asks for the approval status of each id under the given kind', async () => {
     status.mockImplementation((target: { entityId: number }) =>
-      Promise.resolve({state: `state-${target.entityId}`}),
+      Promise.resolve({ state: `state-${target.entityId}` }),
     )
 
     const app = runInQueryApp(() => useModelApprovals(ref([4, 8]), ref<number | undefined>(2)))
@@ -44,16 +44,16 @@ describe('useModelApprovals', () => {
 
     expect(status).toHaveBeenCalledWith({
       endpoint: '',
-      kind: {kind: 2, historyRoute: ''},
+      kind: { kind: 2, historyRoute: '' },
       entityId: 4,
     })
     expect(status).toHaveBeenCalledWith({
       endpoint: '',
-      kind: {kind: 2, historyRoute: ''},
+      kind: { kind: 2, historyRoute: '' },
       entityId: 8,
     })
-    expect(app.result.value.get(4)).toEqual({state: 'state-4'})
-    expect(app.result.value.get(8)).toEqual({state: 'state-8'})
+    expect(app.result.value.get(4)).toEqual({ state: 'state-4' })
+    expect(app.result.value.get(8)).toEqual({ state: 'state-8' })
   })
 
   it('makes no request and returns an empty map while the kind is unknown', async () => {

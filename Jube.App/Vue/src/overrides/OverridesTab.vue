@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {Info, ShieldAlert} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useJoobyContextStore} from '../stores/joobyContext'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { Info, ShieldAlert } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useJoobyContextStore } from '../stores/joobyContext'
 import OverrideManager from './OverrideManager.vue'
 import StorySpine from '../components/StorySpine.vue'
-import {useOverridesAwaiting} from './useOverridesAwaiting'
-import {awaitingOverrides} from './pendingScope'
+import { useOverridesAwaiting } from './useOverridesAwaiting'
+import { awaitingOverrides } from './pendingScope'
 import {
   forceOverridePermission,
   levelOf,
@@ -36,10 +36,10 @@ import {
   writeAddress,
   type OverrideAddress,
 } from './address'
-import {overrideApi} from './api'
-import type {Beat} from '../story/model'
+import { overrideApi } from './api'
+import type { Beat } from '../story/model'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const joobyContext = useJoobyContextStore()
@@ -64,19 +64,19 @@ const keyRow = computed(() =>
   (keyRows.data.value ?? []).find((row) => row.overrideKey === address.value.key),
 )
 
-const {rows: pendingRows} = useOverridesAwaiting(
+const { rows: pendingRows } = useOverridesAwaiting(
   () => permitted.value && hasPermission(me.data.value, 44, 45),
 )
 
 function awaitingFacts(key?: string, value?: string): Beat['facts'] {
   const count = awaitingOverrides(pendingRows.value, key, value)
 
-  return count > 0 ? [{text: t('models.awaitingFact', {count}), tone: 'warning'}] : []
+  return count > 0 ? [{ text: t('models.awaitingFact', { count }), tone: 'warning' }] : []
 }
 
 const beats = computed<Beat[]>(() =>
   levelsOf(address.value).map((step): Beat => {
-    if (step === 'keys') return {id: 'keys', title: t('nav.override'), facts: awaitingFacts()}
+    if (step === 'keys') return { id: 'keys', title: t('nav.override'), facts: awaitingFacts() }
 
     if (step === 'values') {
       const row = keyRow.value
@@ -88,17 +88,17 @@ const beats = computed<Beat[]>(() =>
         facts: [
           ...(row
             ? [
-              {text: t('override.fact.values', {count: row.values}, row.values)},
-              {text: t('override.fact.overrides', {count: row.overrides}, row.overrides)},
-              ...(row.forced > 0
-                ? [
-                  {
-                    text: t('override.fact.forced', {count: row.forced}, row.forced),
-                    tone: 'warning' as const,
-                  },
-                ]
-                : []),
-            ]
+                { text: t('override.fact.values', { count: row.values }, row.values) },
+                { text: t('override.fact.overrides', { count: row.overrides }, row.overrides) },
+                ...(row.forced > 0
+                  ? [
+                      {
+                        text: t('override.fact.forced', { count: row.forced }, row.forced),
+                        tone: 'warning' as const,
+                      },
+                    ]
+                  : []),
+              ]
             : []),
           ...awaitingFacts(address.value.key),
         ],
@@ -115,7 +115,7 @@ const beats = computed<Beat[]>(() =>
 )
 
 function queryOf(next: OverrideAddress): Record<string, string | undefined> {
-  return {...route.query, ...writeAddress(next)} as Record<string, string | undefined>
+  return { ...route.query, ...writeAddress(next) } as Record<string, string | undefined>
 }
 
 function drill(next: OverrideAddress): void {
@@ -125,21 +125,21 @@ function drill(next: OverrideAddress): void {
 
   written = clean
   address.value = clean
-  void router.push({query: queryOf(clean)})
+  void router.push({ query: queryOf(clean) })
 }
 
 function onChange(scope: { overrideKey: string; overrideKeyValue: string }): void {
-  drill({key: scope.overrideKey, value: scope.overrideKeyValue, model: ''})
+  drill({ key: scope.overrideKey, value: scope.overrideKeyValue, model: '' })
 }
 
 function onExpand(model: string): void {
-  const clean = normalise({...written, model})
+  const clean = normalise({ ...written, model })
 
   if (sameAddress(clean, written)) return
 
   written = clean
   address.value = clean
-  void router.replace({query: queryOf(clean)})
+  void router.replace({ query: queryOf(clean) })
 }
 
 function onReopen(index: number): void {
@@ -168,10 +168,10 @@ watch(
       pageName: 'Override',
       state: current === 'keys' ? 'list' : current === 'values' ? 'search' : 'edit',
       record:
-        current === 'keys' ? undefined : {overrideKey: now.key, overrideKeyValue: now.value},
+        current === 'keys' ? undefined : { overrideKey: now.key, overrideKeyValue: now.value },
     })
   },
-  {immediate: true},
+  { immediate: true },
 )
 </script>
 
@@ -196,7 +196,7 @@ watch(
       class="alert alert-error"
       data-testid="override-me-failed"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('override.page.failed') }}</span>
     </div>
 
@@ -207,7 +207,7 @@ watch(
       class="alert alert-error"
       data-testid="override-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('override.page.denied') }}</span>
     </div>
 
@@ -219,7 +219,7 @@ watch(
           class="flex items-center gap-2 text-sm text-secondary"
           data-testid="override-no-force"
         >
-          <Info class="size-4 shrink-0" aria-hidden="true"/>
+          <Info class="size-4 shrink-0" aria-hidden="true" />
           <span>{{ t('override.page.noForce') }}</span>
         </p>
         <OverrideManager

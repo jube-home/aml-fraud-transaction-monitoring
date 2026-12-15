@@ -36,7 +36,7 @@ import type {
   GraphRegistryEdge,
   GraphWindow,
 } from './types'
-import {fromNodeName, toNodeName} from './edgeEnds'
+import { fromNodeName, toNodeName } from './edgeEnds'
 
 export const maximumHops: GraphHops = 3
 
@@ -70,7 +70,7 @@ export const interestEmphasisFloor = 0.6
 
 export const resolvePermission = 51
 
-export const patternStates = {new: 1, seen: 2, dismissed: 3, cased: 4} as const
+export const patternStates = { new: 1, seen: 2, dismissed: 3, cased: 4 } as const
 
 export const caseNodeKey = 'Case'
 
@@ -102,8 +102,8 @@ export function legendKeys(
   const others = sorted.filter((key) => key !== seed)
 
   return [
-    ...first.map((key) => ({key, seed: true})),
-    ...others.map((key) => ({key, seed: false})),
+    ...first.map((key) => ({ key, seed: true })),
+    ...others.map((key) => ({ key, seed: false })),
   ]
 }
 
@@ -150,20 +150,20 @@ export function nearestTagOf(
   if (!node) return null
 
   if (node.nearestTag && node.nearestTagDistance !== null)
-    return {tag: node.nearestTag, distance: node.nearestTagDistance}
+    return { tag: node.nearestTag, distance: node.nearestTagDistance }
 
   const first = tagChips(node)[0]
 
-  return first ? {tag: first.tag!, distance: first.distance} : null
+  return first ? { tag: first.tag!, distance: first.distance } : null
 }
 
-export const hubPolicies = {hidden: 1, shown: 2} as const
+export const hubPolicies = { hidden: 1, shown: 2 } as const
 
 export function includeHubsByPolicy(hubPolicyId: number | null | undefined): boolean {
   return hubPolicyId === hubPolicies.shown
 }
 
-export const hubOverrides = {none: 0, never: 1, always: 2} as const
+export const hubOverrides = { none: 0, never: 1, always: 2 } as const
 
 export interface GraphState {
   address: GraphAddress
@@ -182,7 +182,7 @@ export const defaultGraphState: GraphState = {
 }
 
 export function withAddress(state: GraphState, address: Partial<GraphAddress>): GraphState {
-  return {...state, address: {...state.address, ...address}}
+  return { ...state, address: { ...state.address, ...address } }
 }
 
 export function expand(state: GraphState, nodeId: string): GraphState {
@@ -190,13 +190,13 @@ export function expand(state: GraphState, nodeId: string): GraphState {
 
   const expanded = [...state.address.expanded, nodeId].slice(-maximumExpanded)
 
-  return withAddress(state, {expanded})
+  return withAddress(state, { expanded })
 }
 
 export function collapse(state: GraphState, nodeId: string): GraphState {
   if (!state.address.expanded.includes(nodeId)) return state
 
-  return withAddress(state, {expanded: state.address.expanded.filter((id) => id !== nodeId)})
+  return withAddress(state, { expanded: state.address.expanded.filter((id) => id !== nodeId) })
 }
 
 export function select(state: GraphState, nodeId: string | null): GraphState {
@@ -210,17 +210,17 @@ export function select(state: GraphState, nodeId: string | null): GraphState {
 }
 
 export function selectEdge(state: GraphState, edgeId: string | null): GraphState {
-  return {...state, selectedEdge: edgeId}
+  return { ...state, selectedEdge: edgeId }
 }
 
 export function setLayout(state: GraphState, layout: GraphLayoutId | null): GraphState {
-  return withAddress(state, {layout})
+  return withAddress(state, { layout })
 }
 
 export function setHops(state: GraphState, hops: number): GraphState {
   const bounded = Math.min(maximumHops, Math.max(1, Math.round(hops))) as GraphHops
 
-  return withAddress(state, {hops: bounded, view: 'hops'})
+  return withAddress(state, { hops: bounded, view: 'hops' })
 }
 
 export function setView(state: GraphState, view: GraphView): GraphState {
@@ -229,11 +229,11 @@ export function setView(state: GraphState, view: GraphView): GraphState {
 
     return withAddress(state, {
       view,
-      flow: {seed: state.address.selected, direction: 'forward'},
+      flow: { seed: state.address.selected, direction: 'forward' },
     })
   }
 
-  return withAddress(state, {view})
+  return withAddress(state, { view })
 }
 
 export function followMoney(
@@ -243,7 +243,7 @@ export function followMoney(
 ): GraphState {
   return withAddress(state, {
     view: 'flow',
-    flow: {seed: nodeId, direction: 'forward'},
+    flow: { seed: nodeId, direction: 'forward' },
     flowArchiveId: archiveId,
     selected: nodeId,
     pathsTo: null,
@@ -253,7 +253,7 @@ export function followMoney(
 export function setFlowDirection(state: GraphState, direction: FlowDirection): GraphState {
   if (!state.address.flow) return state
 
-  return withAddress(state, {flow: {...state.address.flow, direction}})
+  return withAddress(state, { flow: { ...state.address.flow, direction } })
 }
 
 export function setFlowWindowHours(state: GraphState, hours: number | null): GraphState {
@@ -273,25 +273,25 @@ export function setFlowTolerance(state: GraphState, tolerance: number | null): G
       ? null
       : Math.min(maximumFlowTolerance, Math.max(0, Math.round(tolerance * 100) / 100))
 
-  return withAddress(state, {flowTolerance: bounded === defaultFlowTolerance ? null : bounded})
+  return withAddress(state, { flowTolerance: bounded === defaultFlowTolerance ? null : bounded })
 }
 
 export function leaveFlow(state: GraphState): GraphState {
-  return withAddress(state, {view: 'hops', flow: null, flowArchiveId: null})
+  return withAddress(state, { view: 'hops', flow: null, flowArchiveId: null })
 }
 
 export function setPathsTarget(state: GraphState, nodeId: string | null): GraphState {
   if (nodeId !== null && (isCombo(nodeId) || nodeId === state.address.selected)) return state
 
-  return withAddress(state, {pathsTo: nodeId})
+  return withAddress(state, { pathsTo: nodeId })
 }
 
 export function setPattern(state: GraphState, patternId: string | null): GraphState {
-  return withAddress(state, {pattern: patternId, community: null})
+  return withAddress(state, { pattern: patternId, community: null })
 }
 
 export function setCommunity(state: GraphState, communityId: string | null): GraphState {
-  return withAddress(state, {community: communityId, pattern: null})
+  return withAddress(state, { community: communityId, pattern: null })
 }
 
 export function toggleEdge(
@@ -311,7 +311,7 @@ export function toggleEdge(
   const every = definitions.filter((definition) => definition.visible).map((d) => d.guid)
   const all = every.length === next.length && every.every((id) => next.includes(id))
 
-  return withAddress(state, {edges: all ? [] : next})
+  return withAddress(state, { edges: all ? [] : next })
 }
 
 export function activeEdges(address: GraphAddress, definitions: GraphEdgeDefinition[]): string[] {
@@ -323,25 +323,25 @@ export function activeEdges(address: GraphAddress, definitions: GraphEdgeDefinit
 }
 
 export function setWindow(state: GraphState, window: GraphWindow | null): GraphState {
-  return {...withAddress(state, {cursor: null}), window}
+  return { ...withAddress(state, { cursor: null }), window }
 }
 
 export function setCursor(state: GraphState, cursor: number | null): GraphState {
-  return withAddress(state, {cursor})
+  return withAddress(state, { cursor })
 }
 
 export function setMinimumAmount(state: GraphState, amount: number): GraphState {
   const bounded = Number.isFinite(amount) ? Math.min(maximumMinimumAmount, Math.max(0, amount)) : 0
 
-  return {...state, minimumAmount: bounded}
+  return { ...state, minimumAmount: bounded }
 }
 
 export function setIncludeHubs(state: GraphState, includeHubs: boolean): GraphState {
-  return {...state, includeHubs}
+  return { ...state, includeHubs }
 }
 
 export function setExplode(state: GraphState, explode: boolean): GraphState {
-  return withAddress(state, {explode})
+  return withAddress(state, { explode })
 }
 
 export function isCombo(id: string | null): boolean {
@@ -439,7 +439,7 @@ export function windowFromDays(days: number, now: Date): GraphWindow {
   )
   const from = new Date(to.getTime() - days * 86_400_000)
 
-  return {from: from.toISOString(), to: to.toISOString()}
+  return { from: from.toISOString(), to: to.toISOString() }
 }
 
 export function daysOfWindow(window: GraphWindow): number {
@@ -464,7 +464,7 @@ export interface Emphasis {
 }
 
 export function emptyEmphasis(): Emphasis {
-  return {nodes: new Set(), edges: new Set()}
+  return { nodes: new Set(), edges: new Set() }
 }
 
 export function emphasisForPaths(

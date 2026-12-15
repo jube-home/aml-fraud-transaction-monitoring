@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {GridTone} from '../components/dataGridTypes'
+import { useApi } from '../api/useApi'
+import type { GridTone } from '../components/dataGridTypes'
 
 export interface FirstResponderThreshold {
   key: string
@@ -58,7 +58,7 @@ export type FirstResponderThresholdAddress = { kind: 'list' } | { kind: 'thresho
 
 export type ThresholdIssue = 'empty' | 'notNumber' | 'low' | 'high'
 
-export const thresholdSource = {default: 1, override: 2} as const
+export const thresholdSource = { default: 1, override: 2 } as const
 
 export const thresholdActionKeys: Record<number, string> = {
   1: 'firstResponder.thresholds.actions.1',
@@ -89,17 +89,17 @@ export const firstResponderThresholdsApi = {
   ) =>
     useApi<FirstResponderThreshold>(route(key), {
       method: 'PUT',
-      body: {overrideValue, active, changeNote, expectedVersion},
+      body: { overrideValue, active, changeNote, expectedVersion },
     }),
   reset: (key: string, changeNote: string, expectedVersion: number) =>
     useApi<FirstResponderThreshold>(`${route(key)}/Reset`, {
       method: 'POST',
-      body: {changeNote, expectedVersion},
+      body: { changeNote, expectedVersion },
     }),
   revert: (key: string, version: number, changeNote: string, expectedVersion: number) =>
     useApi<FirstResponderThreshold>(`${route(key)}/Revert`, {
       method: 'POST',
-      body: {version, changeNote, expectedVersion},
+      body: { version, changeNote, expectedVersion },
     }),
 }
 
@@ -110,16 +110,16 @@ export function encodeThresholdAddress(address: FirstResponderThresholdAddress):
 export function decodeThresholdAddress(text: string | undefined): FirstResponderThresholdAddress {
   const separator = (text ?? '').indexOf(':')
 
-  if (separator < 0 || text?.slice(0, separator) !== 'threshold') return {kind: 'list'}
+  if (separator < 0 || text?.slice(0, separator) !== 'threshold') return { kind: 'list' }
 
   const raw = text.slice(separator + 1)
 
-  if (raw === '') return {kind: 'list'}
+  if (raw === '') return { kind: 'list' }
 
   try {
-    return {kind: 'threshold', key: decodeURIComponent(raw)}
+    return { kind: 'threshold', key: decodeURIComponent(raw) }
   } catch {
-    return {kind: 'list'}
+    return { kind: 'list' }
   }
 }
 

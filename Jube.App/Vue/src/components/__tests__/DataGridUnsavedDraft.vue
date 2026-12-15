@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useDirtyGuard} from '../../composables/useDirtyGuard'
+import { computed, ref } from 'vue'
+import { useDirtyGuard } from '../../composables/useDirtyGuard'
 
 const text = ref('')
 
@@ -24,5 +24,5 @@ useDirtyGuard(
 </script>
 
 <template>
-  <input v-model="text" data-testid="draft"/>
+  <input v-model="text" data-testid="draft" />
 </template>

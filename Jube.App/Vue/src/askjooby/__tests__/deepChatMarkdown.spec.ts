@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {alignTableCellsByClass, installDeepChatMarkdown} from '../deepChatMarkdown'
+import { afterEach, describe, expect, it } from 'vitest'
+import { alignTableCellsByClass, installDeepChatMarkdown } from '../deepChatMarkdown'
 
 afterEach(() => {
   delete window.remarkable_plugins
@@ -34,13 +34,13 @@ describe('deep-chat markdown', () => {
   it('aligns table cells with a class instead of a style attribute', () => {
     const rules = renderer()
 
-    expect(rules.th_open!([{align: 'center'}], 0)).toBe('<th class="jooby-align-center">')
-    expect(rules.td_open!([{align: 'right'}], 0)).toBe('<td class="jooby-align-right">')
+    expect(rules.th_open!([{ align: 'center' }], 0)).toBe('<th class="jooby-align-center">')
+    expect(rules.td_open!([{ align: 'right' }], 0)).toBe('<td class="jooby-align-right">')
     expect(rules.td_open!([{}], 0)).toBe('<td>')
   })
 
   it('never writes an alignment it does not know into the markup', () => {
-    expect(renderer().td_open!([{align: '"><img src=x>'}], 0)).toBe('<td>')
+    expect(renderer().td_open!([{ align: '"><img src=x>' }], 0)).toBe('<td>')
   })
 
   it('registers the plugin with deep-chat once', () => {

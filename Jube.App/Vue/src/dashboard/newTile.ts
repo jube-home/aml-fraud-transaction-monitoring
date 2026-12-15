@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {TileDefinition} from './types'
+import type { TileDefinition } from './types'
 
 export const starterColumns = 4
 export const starterRows = 2
@@ -72,11 +72,11 @@ export function copyOfTile(
   name: string,
   priority: number,
 ): Record<string, unknown> {
-  const copy: Record<string, unknown> = {...source}
+  const copy: Record<string, unknown> = { ...source }
 
   for (const key of serverOwned) delete copy[key]
 
-  return {...copy, id: 0, locked: false, name, priority, columnStart: 0, rowStart: 0}
+  return { ...copy, id: 0, locked: false, name, priority, columnStart: 0, rowStart: 0 }
 }
 
 export function nextPriority(tiles: TileDefinition[]): number {

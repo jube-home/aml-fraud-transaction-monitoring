@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import {
   change,
   comparisonLabelKey,
@@ -62,7 +62,7 @@ export function changeCell(
 }
 
 export function resultColumns(context: FirstResponderGridContext): GridColumn[] {
-  const {t, number, measure} = context
+  const { t, number, measure } = context
 
   return [
     {
@@ -81,7 +81,7 @@ export function resultColumns(context: FirstResponderGridContext): GridColumn[] 
       badge: (value) => {
         const kind = value === true ? 'ongoing' : 'new'
 
-        return {label: t(departureLabelKey(kind)), tone: departureTone(kind)}
+        return { label: t(departureLabelKey(kind)), tone: departureTone(kind) }
       },
     },
     {
@@ -159,7 +159,7 @@ export function resultColumns(context: FirstResponderGridContext): GridColumn[] 
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{id: 'open', label: t('crud.open')}],
+      actions: () => [{ id: 'open', label: t('crud.open') }],
     },
   ]
 }

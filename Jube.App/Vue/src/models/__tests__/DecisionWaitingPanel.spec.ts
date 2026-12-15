@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import type {DecisionWaiting} from '../../cases/detail/decisionApi'
+import type { DecisionWaiting } from '../../cases/detail/decisionApi'
 import DecisionWaitingPanel from '../DecisionWaitingPanel.vue'
-import {byAttention, decisionWaitingItem, expiresSoon} from '../decisionWaitingGrid'
+import { byAttention, decisionWaitingItem, expiresSoon } from '../decisionWaitingGrid'
 import {
   actionOf,
   cellOf,
@@ -76,28 +76,28 @@ async function mount(
       /^\/api\/Me$/,
       () => ({
         status: 200,
-        body: {userName: 'alex', tenantRegistryId: 1, permissions, landlord: false},
+        body: { userName: 'alex', tenantRegistryId: 1, permissions, landlord: false },
       }),
     ],
-    ['GET', /^\/api\/CaseDecisionRequest\/Waiting$/, () => ({status: 200, body: rows})],
+    ['GET', /^\/api\/CaseDecisionRequest\/Waiting$/, () => ({ status: 200, body: rows })],
     [
       'POST',
       /^\/api\/CaseDecisionRequest\/\d+\/Withdraw$/,
       (call) => {
         withdrawn.push(Number(call.path.split('/')[3]))
 
-        return {status: 200, body: {}}
+        return { status: 200, body: {} }
       },
     ],
   ])
 
-  const page = {template: '<div></div>'}
+  const page = { template: '<div></div>' }
 
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      {path: '/', component: page},
-      {path: '/cases/:caseId', name: 'caseDetail', component: page},
+      { path: '/', component: page },
+      { path: '/cases/:caseId', name: 'caseDetail', component: page },
     ],
   })
 
@@ -126,7 +126,7 @@ describe('DecisionWaitingPanel', () => {
   })
 
   it('flags a request only its own requester could approve', async () => {
-    harness = await mount([row({approverCount: 0, requesterIsOnlyApprover: true})])
+    harness = await mount([row({ approverCount: 0, requesterIsOnlyApprover: true })])
 
     expect(
       cellOf('1', 'attention').querySelector(
@@ -140,9 +140,9 @@ describe('DecisionWaitingPanel', () => {
 
   it('flags a request nobody can approve, one that will expire soon and one whose process is stuck', async () => {
     harness = await mount([
-      row({id: 1, approverCount: 0}),
-      row({id: 2, expiresDate: hours(3)}),
-      row({id: 3, hasIncident: true}),
+      row({ id: 1, approverCount: 0 }),
+      row({ id: 2, expiresDate: hours(3) }),
+      row({ id: 3, hasIncident: true }),
     ])
 
     expect(
@@ -158,9 +158,9 @@ describe('DecisionWaitingPanel', () => {
 
   it('puts the requests that need attention first and then the oldest', async () => {
     harness = await mount([
-      row({id: 1, createdDate: hours(-10)}),
-      row({id: 2, createdDate: hours(-2)}),
-      row({id: 3, createdDate: hours(-1), approverCount: 0}),
+      row({ id: 1, createdDate: hours(-10) }),
+      row({ id: 2, createdDate: hours(-2) }),
+      row({ id: 3, createdDate: hours(-1), approverCount: 0 }),
     ])
 
     expect(gridOrder()).toEqual(['3', '1', '2'])
@@ -168,7 +168,7 @@ describe('DecisionWaitingPanel', () => {
 
   it('says when a request never expires and when the process has not reached a step', async () => {
     harness = await mount([
-      row({expiresDate: null, stepName: null, waitingOnKind: null, waitingOnName: null}),
+      row({ expiresDate: null, stepName: null, waitingOnKind: null, waitingOnName: null }),
     ])
 
     expect(cellOf('1', 'expiresIso').textContent).toBe('Never')
@@ -176,7 +176,7 @@ describe('DecisionWaitingPanel', () => {
   })
 
   it('offers withdraw to the requester and to an administrator of process incidents only', async () => {
-    harness = await mount([row({id: 1, requester: 'alex'}), row({id: 2, requester: 'sam'})])
+    harness = await mount([row({ id: 1, requester: 'alex' }), row({ id: 2, requester: 'sam' })])
 
     expect(cellOf('1', 'actions').querySelectorAll('button')).toHaveLength(2)
     expect(cellOf('2', 'actions').querySelectorAll('button')).toHaveLength(1)
@@ -184,7 +184,7 @@ describe('DecisionWaitingPanel', () => {
     harness.unmount()
     stub?.restore()
 
-    harness = await mount([row({id: 2, requester: 'sam'})], [1, 84])
+    harness = await mount([row({ id: 2, requester: 'sam' })], [1, 84])
 
     expect(cellOf('2', 'actions').querySelectorAll('button')).toHaveLength(2)
   })
@@ -192,7 +192,7 @@ describe('DecisionWaitingPanel', () => {
   it('withdraws a request from the list', async () => {
     const withdrawn: number[] = []
 
-    harness = await mount([row({id: 5})], [1], withdrawn)
+    harness = await mount([row({ id: 5 })], [1], withdrawn)
 
     const buttons = cellOf('5', 'actions').querySelectorAll('button')
 
@@ -231,7 +231,7 @@ describe('decision waiting rows', () => {
 
   it('does not accuse the requester when the people who can approve are not known', () => {
     const item = decisionWaitingItem(
-      row({approversKnown: false, approverCount: 0, requesterIsOnlyApprover: false}),
+      row({ approversKnown: false, approverCount: 0, requesterIsOnlyApprover: false }),
       {
         t,
         nowMs: Date.now(),

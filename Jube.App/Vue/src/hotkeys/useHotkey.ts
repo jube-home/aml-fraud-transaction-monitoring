@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onBeforeUnmount, onMounted, toValue, watch, type MaybeRefOrGetter} from 'vue'
-import {registerCommand, type Command} from './commands'
-import {pushLayer} from './dispatcher'
-import {registerHotkey, type HotkeyOptions} from './registry'
+import { onBeforeUnmount, onMounted, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { registerCommand, type Command } from './commands'
+import { pushLayer } from './dispatcher'
+import { registerHotkey, type HotkeyOptions } from './registry'
 
 export function useHotkey(options: HotkeyOptions): void {
   let release: (() => void) | undefined

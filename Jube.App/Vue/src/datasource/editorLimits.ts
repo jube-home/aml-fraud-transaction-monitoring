@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {EditorState} from '@codemirror/state'
+import { EditorState } from '@codemirror/state'
 
 export const maximumEditorCharacters = 65536
 

@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import type {CaseFilterValue} from './caseFilterValue'
-import {onBeforeUnmount, onMounted, ref, shallowRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {TriangleAlert} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {caseWorkflowKey, filterBuilderApi, type CaseWorkflowRef} from '../filterBuilder/api'
+import type { CaseFilterValue } from './caseFilterValue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { TriangleAlert } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { caseWorkflowKey, filterBuilderApi, type CaseWorkflowRef } from '../filterBuilder/api'
 import {
   caseFilterSets,
   caseSelectOperators,
@@ -28,9 +28,9 @@ import {
   type FilterLabels,
   type SqlFilter,
 } from '../filterBuilder/filters'
-import {emptyGroup, prepareInitialRules, storedJson} from '../filterBuilder/initial'
-import {builderProblem, type Problem} from '../ruleBuilder/problems'
-import type {BuilderGroup, CompileState} from '../ruleBuilder/types'
+import { emptyGroup, prepareInitialRules, storedJson } from '../filterBuilder/initial'
+import { builderProblem, type Problem } from '../ruleBuilder/problems'
+import type { BuilderGroup, CompileState } from '../ruleBuilder/types'
 import BuilderStatus from './BuilderStatus.vue'
 import FilterBuilderIsland from './FilterBuilderIsland.vue'
 
@@ -47,7 +47,7 @@ const emit = defineEmits<{
 
 const settleDelayMs = 600
 
-const {t} = useI18n()
+const { t } = useI18n()
 const queryClient = useQueryClient()
 
 const labels: FilterLabels = {
@@ -233,7 +233,7 @@ function getValue(): CaseFilterValue {
   return currentValue()
 }
 
-defineExpose({getValue})
+defineExpose({ getValue })
 </script>
 
 <template>
@@ -244,7 +244,7 @@ defineExpose({getValue})
       class="alert alert-error"
       data-testid="filter-builder-load-failed"
     >
-      <TriangleAlert aria-hidden="true" class="size-4"/>
+      <TriangleAlert aria-hidden="true" class="size-4" />
       <span>{{ t('filterBuilder.loadFailed') }}</span>
     </div>
 
@@ -296,15 +296,15 @@ defineExpose({getValue})
         class="alert text-sm"
         data-testid="filter-builder-warning"
       >
-        <TriangleAlert aria-hidden="true" class="size-4"/>
+        <TriangleAlert aria-hidden="true" class="size-4" />
         <span>{{
-            dropped.length > 0
-              ? t('filterBuilder.droppedFields', {fields: dropped.join(', ')})
-              : t('filterBuilder.restoreFailed')
-          }}</span>
+          dropped.length > 0
+            ? t('filterBuilder.droppedFields', { fields: dropped.join(', ') })
+            : t('filterBuilder.restoreFailed')
+        }}</span>
       </p>
 
-      <BuilderStatus :state="state" :problems="problems" @select="showProblem"/>
+      <BuilderStatus :state="state" :problems="problems" @select="showProblem" />
     </template>
   </section>
 </template>

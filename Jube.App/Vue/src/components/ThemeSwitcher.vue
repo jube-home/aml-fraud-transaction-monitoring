@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Monitor, Moon, Sun} from 'lucide-vue-next'
-import {useUiStore, type ThemePreference} from '../stores/ui'
+import { useI18n } from 'vue-i18n'
+import { Monitor, Moon, Sun } from 'lucide-vue-next'
+import { useUiStore, type ThemePreference } from '../stores/ui'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const ui = useUiStore()
 
 function choose(value: ThemePreference): void {
@@ -38,7 +38,7 @@ function choose(value: ThemePreference): void {
       data-testid="theme-system"
       @click="choose('system')"
     >
-      <Monitor aria-hidden="true" class="size-4"/>
+      <Monitor aria-hidden="true" class="size-4" />
       <span class="sr-only">{{ t('prefs.themeSystem') }}</span>
     </button>
     <button
@@ -49,7 +49,7 @@ function choose(value: ThemePreference): void {
       data-testid="theme-light"
       @click="choose('light')"
     >
-      <Sun aria-hidden="true" class="size-4"/>
+      <Sun aria-hidden="true" class="size-4" />
       <span class="sr-only">{{ t('prefs.themeLight') }}</span>
     </button>
     <button
@@ -60,7 +60,7 @@ function choose(value: ThemePreference): void {
       data-testid="theme-dark"
       @click="choose('dark')"
     >
-      <Moon aria-hidden="true" class="size-4"/>
+      <Moon aria-hidden="true" class="size-4" />
       <span class="sr-only">{{ t('prefs.themeDark') }}</span>
     </button>
   </div>

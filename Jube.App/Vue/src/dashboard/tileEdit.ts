@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DatasourceValue} from '../datasource/types'
+import type { DatasourceValue } from '../datasource/types'
 
 export function editedTile(
   source: Record<string, unknown>,

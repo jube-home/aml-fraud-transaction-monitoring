@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../cases/checklist/__tests__/support'
 import ErasurePage from '../erasure/ErasurePage.vue'
 import ModelSynchronisation from '../integrity/ModelSynchronisation.vue'
 import HeldPaymentSummary from '../models/holds/HeldPaymentSummary.vue'
 import PlatformHoldPage from '../platformHold/PlatformHoldPage.vue'
 import ReplayResultRecord from '../replay/ReplayResultRecord.vue'
 import ResolutionPanel from '../resolution/ResolutionPanel.vue'
-import {useConfirmStore} from '../stores/confirm'
+import { useConfirmStore } from '../stores/confirm'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -31,10 +31,10 @@ afterEach(() => {
   api = undefined
 })
 
-const me = {userName: 'alex', permissions: [44, 51, 78, 79], landlord: true}
+const me = { userName: 'alex', permissions: [44, 51, 78, 79], landlord: true }
 
 function unsaved(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
 
   return event.defaultPrevented
@@ -45,7 +45,7 @@ async function type(element: Element | null, value: string): Promise<void> {
 
   expect(input).not.toBeNull()
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -65,7 +65,7 @@ async function expectTypedIsUnsaved(selector: string): Promise<void> {
 
 describe('unsaved administration input', () => {
   it('covers the erasure reason', async () => {
-    api = stubApi([['GET', /\/api\/Me$/, () => ({status: 200, body: me})]])
+    api = stubApi([['GET', /\/api\/Me$/, () => ({ status: 200, body: me })]])
     harness = await mountWith(ErasurePage, {})
 
     await expectTypedIsUnsaved('[data-testid="erasure-reason"]')
@@ -73,13 +73,13 @@ describe('unsaved administration input', () => {
 
   it('covers a match note', async () => {
     api = stubApi([
-      ['GET', /\/api\/Me$/, () => ({status: 200, body: me})],
+      ['GET', /\/api\/Me$/, () => ({ status: 200, body: me })],
       [
         'POST',
         /\/api\/GraphEntityMatch$/,
         () => ({
           status: 200,
-          body: [{id: 1, decisionId: 1, sourceId: 1, posterior: 0.5, evidence: null}],
+          body: [{ id: 1, decisionId: 1, sourceId: 1, posterior: 0.5, evidence: null }],
         }),
       ],
     ])
@@ -90,8 +90,8 @@ describe('unsaved administration input', () => {
 
   it('covers the platform hold reason', async () => {
     api = stubApi([
-      ['GET', /\/api\/Me$/, () => ({status: 200, body: me})],
-      ['GET', /\/api\/PlatformHold/, () => ({status: 200, body: {held: false, nodes: []}})],
+      ['GET', /\/api\/Me$/, () => ({ status: 200, body: me })],
+      ['GET', /\/api\/PlatformHold/, () => ({ status: 200, body: { held: false, nodes: [] } })],
     ])
     harness = await mountWith(PlatformHoldPage, {})
 
@@ -103,7 +103,7 @@ describe('unsaved administration input', () => {
       [
         'GET',
         /\/api\/EntityAnalysisModelSynchronisationSchedule/,
-        () => ({status: 200, body: {scheduleDate: null}}),
+        () => ({ status: 200, body: { scheduleDate: null } }),
       ],
     ])
     harness = await mountWith(ModelSynchronisation, {})
@@ -137,17 +137,17 @@ describe('unsaved administration input', () => {
         }),
       ],
     ])
-    const {createMemoryHistory, createRouter} = await import('vue-router')
+    const { createMemoryHistory, createRouter } = await import('vue-router')
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        {path: '/', component: {}},
-        {path: '/cases/:caseId', name: 'caseDetail', component: {}},
+        { path: '/', component: {} },
+        { path: '/cases/:caseId', name: 'caseDetail', component: {} },
       ],
     })
 
     await router.push('/')
-    harness = await mountWith(ReplayResultRecord, {guid: 'g', resultId: 4}, [], [router])
+    harness = await mountWith(ReplayResultRecord, { guid: 'g', resultId: 4 }, [], [router])
 
     await expectTypedIsUnsaved('[data-testid="replay-note"]')
   })

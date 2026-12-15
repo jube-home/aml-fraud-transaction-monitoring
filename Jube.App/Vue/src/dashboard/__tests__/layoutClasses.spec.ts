@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import dashboardSource from '../DashboardGrid.vue?raw'
 import tileSource from '../DashboardTile.vue?raw'
 import markupSource from '../../datasource/JubeMarkup.vue?raw'

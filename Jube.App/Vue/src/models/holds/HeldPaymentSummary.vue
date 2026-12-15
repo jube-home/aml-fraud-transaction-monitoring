@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {useDirtyGuard} from '../../composables/useDirtyGuard'
-import {useDiscardAsk} from '../../composables/useDiscardAsk'
-import {useFormat} from '../../composables/useFormat'
-import {useToasts} from '../../stores/toasts'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { useDirtyGuard } from '../../composables/useDirtyGuard'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
+import { useFormat } from '../../composables/useFormat'
+import { useToasts } from '../../stores/toasts'
 import HoldLegs from '../../cases/detail/HoldLegs.vue'
 import HoldReasonForm from '../../cases/detail/HoldReasonForm.vue'
-import {isPast, stateText} from '../../cases/detail/holdText'
+import { isPast, stateText } from '../../cases/detail/holdText'
 import {
   holdAction,
   holdsApi,
@@ -33,7 +33,7 @@ import {
 
 const props = defineProps<{ modelId: number; hold: ModelHold; canRequest: boolean }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -57,11 +57,11 @@ async function back(): Promise<void> {
 }
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: ['service', 'PaymentHold']})
+  void client.invalidateQueries({ queryKey: ['service', 'PaymentHold'] })
 }
 
 function begin(release: boolean): void {
-  asking.value = {release}
+  asking.value = { release }
   reason.value = ''
 }
 
@@ -103,7 +103,7 @@ const act = useMutation({
 function step(name: RequestStep): void {
   const request = props.hold.request
 
-  if (request) act.mutate({step: name, id: request.id, version: request.version})
+  if (request) act.mutate({ step: name, id: request.id, version: request.version })
 }
 
 function confirm(): void {
@@ -141,11 +141,11 @@ function confirm(): void {
         })
       }}
       <span class="block text-xs text-base-content/70">{{
-          t('caseDetail.hold.decisionReason', {reason: hold.decision.reason ?? ''})
-        }}</span>
+        t('caseDetail.hold.decisionReason', { reason: hold.decision.reason ?? '' })
+      }}</span>
       <span v-if="hold.decision.approvers?.length" class="block text-xs text-base-content/70">{{
-          t('models.holds.approvedBy', {users: hold.decision.approvers.join(', ')})
-        }}</span>
+        t('models.holds.approvedBy', { users: hold.decision.approvers.join(', ') })
+      }}</span>
     </p>
     <HoldLegs
       :legs="hold.legs"
@@ -159,8 +159,8 @@ function confirm(): void {
     >
       <p class="text-sm">
         <span class="badge badge-sm" data-testid="held-payment-request-status">{{
-            t(requestStatusKey(hold.request.statusId))
-          }}</span>
+          t(requestStatusKey(hold.request.statusId))
+        }}</span>
         {{
           t(hold.request.actionId === 1 ? 'models.holds.asksRelease' : 'models.holds.asksRefuse', {
             user: hold.request.maker ?? '',
@@ -168,7 +168,7 @@ function confirm(): void {
         }}
       </p>
       <p class="text-xs">
-        {{ t('caseDetail.hold.decisionReason', {reason: hold.request.reason ?? ''}) }}
+        {{ t('caseDetail.hold.decisionReason', { reason: hold.request.reason ?? '' }) }}
       </p>
       <p v-if="hold.request.note" key="note" class="text-xs text-base-content/70">
         {{ hold.request.note }}

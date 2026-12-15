@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { meQueryOptions } from '../auth/me'
 import SanctionsLoader from '../sanctions/SanctionsLoader.vue'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 const allowed = computed(() => me.data.value?.landlord === true)
 
-useJoobyPageContext(() => ({pageName: 'SanctionsLoader', state: 'readonly', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'SanctionsLoader', state: 'readonly', record: undefined }))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="adminSanctionsLoader-page">
     <h1 class="sr-only">{{ t('nav.adminSanctionsLoader') }}</h1>
-    <SanctionsLoader :allowed="allowed"/>
+    <SanctionsLoader :allowed="allowed" />
   </section>
 </template>

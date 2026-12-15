@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onMounted, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import StorySpine from '../components/StorySpine.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useConfirmStore} from '../stores/confirm'
-import type {Beat} from '../story/model'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useConfirmStore } from '../stores/confirm'
+import type { Beat } from '../story/model'
 import EnvironmentSettingRecord from './EnvironmentSettingRecord.vue'
 import {
   decodeEnvironmentSettingAddress,
@@ -30,10 +30,10 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const confirm = useConfirmStore()
 
-const address = ref<EnvironmentSettingAddress>({kind: 'list'})
+const address = ref<EnvironmentSettingAddress>({ kind: 'list' })
 const instance = ref('')
 const shown = ref<number | undefined>(undefined)
 const dirty = ref(false)
@@ -52,7 +52,7 @@ const beats = computed<Beat[]>(() => {
       id: 'settings',
       title: t('environmentSettings.title'),
       facts:
-        shown.value === undefined ? [] : [{text: t('hierarchy.total', {count: shown.value})}],
+        shown.value === undefined ? [] : [{ text: t('hierarchy.total', { count: shown.value }) }],
     },
   ]
 
@@ -61,7 +61,7 @@ const beats = computed<Beat[]>(() => {
       id: 'setting',
       title: t('environmentSettings.columns.key'),
       name: address.value.key,
-      facts: [{text: address.value.instance}],
+      facts: [{ text: address.value.instance }],
       unsaved: dirty.value,
     })
 
@@ -86,7 +86,7 @@ async function leave(): Promise<void> {
   )
     return
 
-  show({kind: 'list'})
+  show({ kind: 'list' })
 }
 
 function reopen(index: number): void {

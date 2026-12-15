@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRouter} from 'vue-router'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRouter } from 'vue-router'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {caseActionLocation} from './detail/caseLink'
-import {caseLabel} from './labels'
-import {suppressionApi} from '../suppression/api'
-import type {CaseSuppression} from '../suppression/types'
-import {queryKeys} from '../api/queryKeys'
+import { useFormat } from '../composables/useFormat'
+import { caseActionLocation } from './detail/caseLink'
+import { caseLabel } from './labels'
+import { suppressionApi } from '../suppression/api'
+import type { CaseSuppression } from '../suppression/types'
+import { queryKeys } from '../api/queryKeys'
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const router = useRouter()
 
 const awaiting = useQuery({
@@ -42,7 +42,7 @@ function waiting(created: string | null): string {
 
   const days = Math.floor((Date.now() - new Date(created).getTime()) / 86_400_000)
 
-  return days < 1 ? t('suppression.panel.today') : t('suppression.panel.days', {n: days}, days)
+  return days < 1 ? t('suppression.panel.today') : t('suppression.panel.days', { n: days }, days)
 }
 
 function youCan(item: CaseSuppression): string {
@@ -60,12 +60,12 @@ const columns = computed<GridColumn[]>(() => [
     field: 'kind',
     title: t('suppression.panel.kind'),
     width: 150,
-    badge: () => ({label: t('suppression.panel.suppression'), tone: 'neutral'}),
+    badge: () => ({ label: t('suppression.panel.suppression'), tone: 'neutral' }),
   },
-  {field: 'request', title: t('suppression.panel.request'), minWidth: 240, mono: true},
-  {field: 'targets', title: t('suppression.panel.targets'), minWidth: 220},
-  {field: 'createdUser', title: t('suppression.panel.maker'), width: 150},
-  {field: 'caseCode', title: t('suppression.panel.case'), width: 100, mono: true},
+  { field: 'request', title: t('suppression.panel.request'), minWidth: 240, mono: true },
+  { field: 'targets', title: t('suppression.panel.targets'), minWidth: 220 },
+  { field: 'createdUser', title: t('suppression.panel.maker'), width: 150 },
+  { field: 'caseCode', title: t('suppression.panel.case'), width: 100, mono: true },
   {
     field: 'createdDate',
     title: t('suppression.panel.requested'),
@@ -73,14 +73,14 @@ const columns = computed<GridColumn[]>(() => [
     mono: true,
     format: (value) => (value ? dateTime(new Date(String(value))) : ''),
   },
-  {field: 'waiting', title: t('suppression.panel.waiting'), width: 130},
-  {field: 'youCan', title: t('suppression.panel.youCan'), width: 190},
+  { field: 'waiting', title: t('suppression.panel.waiting'), width: 130 },
+  { field: 'youCan', title: t('suppression.panel.youCan'), width: 190 },
   {
     field: 'open',
     title: '',
     hiddenTitle: t('suppression.panel.actions'),
     width: 100,
-    actions: () => [{id: 'open', label: t('suppression.panel.open')}],
+    actions: () => [{ id: 'open', label: t('suppression.panel.open') }],
   },
 ])
 

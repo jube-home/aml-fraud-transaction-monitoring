@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles} from '../deepChatTheme'
+import { describe, expect, it } from 'vitest'
+import { auxiliaryStyle, avatars, chatStyle, inputAreaStyle, messageStyles } from '../deepChatTheme'
 
 const roleNames = [
   'activity',
@@ -89,8 +89,8 @@ describe('avatars', () => {
       'files',
       'who',
     ] as const) {
-      expect(avatars[role].styles.avatar).toEqual({display: 'none'})
-      expect(avatars[role].styles.container).toEqual({display: 'none'})
+      expect(avatars[role].styles.avatar).toEqual({ display: 'none' })
+      expect(avatars[role].styles.container).toEqual({ display: 'none' })
     }
   })
 })

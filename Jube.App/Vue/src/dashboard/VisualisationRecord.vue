@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import type {AreaRoot} from '../areaStory/types'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
 
 const props = defineProps<{ path: string; startNew?: boolean }>()
 const emit = defineEmits<{ exit: []; created: [guid: string | undefined] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const current = ref(props.path)
 
 watch(

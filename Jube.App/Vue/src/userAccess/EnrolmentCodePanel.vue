@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Check, Copy, ShieldCheck} from 'lucide-vue-next'
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Check, Copy, ShieldCheck } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import {useEscapeLayer} from '../hotkeys/useHotkey'
-import {useToasts} from '../stores/toasts'
+import { useEscapeLayer } from '../hotkeys/useHotkey'
+import { useToasts } from '../stores/toasts'
 
 const props = defineProps<{
   returnTo: string
@@ -27,7 +27,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 const codeInput = useTemplateRef<HTMLInputElement>('codeInput')
@@ -72,9 +72,9 @@ function selectCode(event: FocusEvent): void {
     data-testid="enrolment-code-panel"
   >
     <template #icon>
-      <ShieldCheck class="size-4"/>
+      <ShieldCheck class="size-4" />
     </template>
-    <p class="text-sm">{{ t('security.access.codeBody', {name: userName}) }}</p>
+    <p class="text-sm">{{ t('security.access.codeBody', { name: userName }) }}</p>
     <div class="flex flex-col gap-1">
       <label class="label text-sm" for="enrolment-code-value">
         {{ t('security.access.codeLabel') }}
@@ -93,8 +93,8 @@ function selectCode(event: FocusEvent): void {
     </div>
     <div class="flex flex-wrap justify-end gap-2">
       <button type="button" class="btn btn-sm" data-testid="enrolment-code-copy" @click="copyCode">
-        <Check v-if="copied" key="copied" aria-hidden="true" class="size-4"/>
-        <Copy v-else key="copy" aria-hidden="true" class="size-4"/>
+        <Check v-if="copied" key="copied" aria-hidden="true" class="size-4" />
+        <Copy v-else key="copy" aria-hidden="true" class="size-4" />
         {{ copied ? t('security.access.copied') : t('security.access.copy') }}
       </button>
       <button

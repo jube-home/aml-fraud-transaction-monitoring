@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type ComputedRef} from 'vue'
-import type {ElementDetail} from './diagramExplain'
-import type {ProcessInstanceDetail} from './instanceApi'
-import {waitKinds, type SearchRow} from './searchApi'
-import type {ProcessTask} from './taskApi'
+import { computed, type ComputedRef } from 'vue'
+import type { ElementDetail } from './diagramExplain'
+import type { ProcessInstanceDetail } from './instanceApi'
+import { waitKinds, type SearchRow } from './searchApi'
+import type { ProcessTask } from './taskApi'
 
 const waitingKinds = {
   [waitKinds.role]: 'role',
@@ -57,11 +57,11 @@ function applyRow(detail: ElementDetail, row: SearchRow): void {
 }
 
 export function taskDetails(task: ProcessTask, activityId: string): Record<string, ElementDetail> {
-  const detail: ElementDetail = {state: 'waiting'}
+  const detail: ElementDetail = { state: 'waiting' }
 
   applyTask(detail, task)
 
-  return {[activityId]: detail}
+  return { [activityId]: detail }
 }
 
 export function buildInstanceDetails(
@@ -75,15 +75,15 @@ export function buildInstanceDetails(
     const current = details[activity.activityId]
 
     if (activity.cancelled) {
-      if (current === undefined) details[activity.activityId] = {state: 'skipped'}
+      if (current === undefined) details[activity.activityId] = { state: 'skipped' }
 
       continue
     }
 
     if (activity.endTime === null) {
-      details[activity.activityId] = {state: 'waiting', waitingKind: inferredKind(activity.type)}
+      details[activity.activityId] = { state: 'waiting', waitingKind: inferredKind(activity.type) }
     } else if (current === undefined || current.state !== 'waiting') {
-      details[activity.activityId] = {state: 'done', endedAt: activity.endTime}
+      details[activity.activityId] = { state: 'done', endedAt: activity.endTime }
     }
   }
 
@@ -92,7 +92,7 @@ export function buildInstanceDetails(
   )) {
     if (step.activityId === null) continue
 
-    const detail = (details[step.activityId] ??= {state: 'pending'})
+    const detail = (details[step.activityId] ??= { state: 'pending' })
 
     detail.attempts = step.attempts
     detail.stepStatus = step.status
@@ -107,7 +107,7 @@ export function buildInstanceDetails(
   for (const incident of instance.incidents) {
     if (!incident.open || incident.activityId === null) continue
 
-    const detail = (details[incident.activityId] ??= {state: 'pending'})
+    const detail = (details[incident.activityId] ??= { state: 'pending' })
 
     detail.state = 'failed'
     detail.failure = incident.message

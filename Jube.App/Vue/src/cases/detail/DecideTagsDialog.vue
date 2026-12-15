@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Plus, Tag, X} from 'lucide-vue-next'
-import {describeApiError, validationReasons} from '../../api/problems'
-import {queryKeys} from '../../api/queryKeys'
-import {ApiError} from '../../api/useApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Plus, Tag, X } from 'lucide-vue-next'
+import { describeApiError, validationReasons } from '../../api/problems'
+import { queryKeys } from '../../api/queryKeys'
+import { ApiError } from '../../api/useApi'
 import PanelCard from '../../components/PanelCard.vue'
-import {useToasts} from '../../stores/toasts'
-import {caseDetailApi} from './api'
-import {remainingChoices, sameTags, tagNames, withTag, withoutTag} from './caseTags'
-import {caseSubtitle} from './caseSubtitle'
+import { useToasts } from '../../stores/toasts'
+import { caseDetailApi } from './api'
+import { remainingChoices, sameTags, tagNames, withTag, withoutTag } from './caseTags'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import type {CaseDetail, CaseTag} from './types'
+import type { CaseDetail, CaseTag } from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -71,7 +71,7 @@ watch(
 
     if (open && tags.isSuccess.value) seed()
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -96,8 +96,8 @@ const merge = useMutation({
   onSuccess: (result: CaseTag[]) => {
     client.setQueryData(tagsKey.value, result)
     toasts.success(t('caseDetail.tags.saved'))
-    void client.invalidateQueries({queryKey: queryKeys.service('CaseTag')})
-    void client.invalidateQueries({queryKey: ['graph']})
+    void client.invalidateQueries({ queryKey: queryKeys.service('CaseTag') })
+    void client.invalidateQueries({ queryKey: ['graph'] })
     emit('close')
   },
   onError: (error) => {
@@ -109,9 +109,9 @@ const merge = useMutation({
     problem.value =
       reason ||
       (describeApiError(error, {
-          failed: t('caseDetail.decide.refused'),
-          refused: t('caseDetail.decide.refused'),
-        })[0] ??
+        failed: t('caseDetail.decide.refused'),
+        refused: t('caseDetail.decide.refused'),
+      })[0] ??
         '')
   },
 })
@@ -175,7 +175,7 @@ function remove(name: string): void {
               :data-testid="`case-tag-remove-${name}`"
               @click="remove(name)"
             >
-              <X class="size-3" aria-hidden="true"/>
+              <X class="size-3" aria-hidden="true" />
             </button>
           </span>
         </div>
@@ -210,7 +210,7 @@ function remove(name: string): void {
             data-testid="case-tags-add"
             @click="add"
           >
-            <Plus class="size-4" aria-hidden="true"/>
+            <Plus class="size-4" aria-hidden="true" />
             {{ t('caseDetail.tags.add') }}
           </button>
         </div>

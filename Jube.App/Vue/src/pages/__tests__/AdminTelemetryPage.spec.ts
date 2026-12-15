@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h, ref} from 'vue'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import {useConfirmStore} from '../../stores/confirm'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { useConfirmStore } from '../../stores/confirm'
 import AdminTelemetryPage from '../AdminTelemetryPage.vue'
 
 const me = vi.fn()
@@ -29,8 +29,8 @@ vi.mock('vue-router', () => ({
   onBeforeRouteUpdate: (guard: typeof guards.update) => {
     guards.update = guard
   },
-  useRoute: () => ({query: {area: areaQuery}}),
-  useRouter: () => ({replace}),
+  useRoute: () => ({ query: { area: areaQuery } }),
+  useRouter: () => ({ replace }),
 }))
 
 vi.mock('../../auth/me', () => ({
@@ -43,16 +43,16 @@ vi.mock('../../auth/me', () => ({
 const panel = ref(false)
 
 vi.mock('../../components/CrudPanel.vue', async () => {
-  const {inject} = await import('vue')
-  const {dirtyScopeKey} = await import('../../composables/dirtyScopeKey')
+  const { inject } = await import('vue')
+  const { dirtyScopeKey } = await import('../../composables/dirtyScopeKey')
 
   return {
     default: defineComponent({
-      props: {area: {type: String, default: ''}},
+      props: { area: { type: String, default: '' } },
       setup: (props) => {
         inject(dirtyScopeKey, undefined)?.add(panel)
 
-        return () => h('div', {'data-testid': 'crud-panel', 'data-area': props.area})
+        return () => h('div', { 'data-testid': 'crud-panel', 'data-area': props.area })
       },
     }),
   }
@@ -70,7 +70,7 @@ afterEach(() => {
 
 describe('AdminTelemetryPage', () => {
   it('shows the tabs and the first area to the landlord', async () => {
-    me.mockResolvedValue({landlord: true, permissions: []})
+    me.mockResolvedValue({ landlord: true, permissions: [] })
     harness = await mountWith(AdminTelemetryPage, {})
 
     expect(harness.byTestId('adminTelemetry-denied')).toBeNull()
@@ -81,7 +81,7 @@ describe('AdminTelemetryPage', () => {
 
   it('opens the area named in the address for the landlord', async () => {
     areaQuery = 'OpenTelemetryExclude'
-    me.mockResolvedValue({landlord: true, permissions: []})
+    me.mockResolvedValue({ landlord: true, permissions: [] })
     harness = await mountWith(AdminTelemetryPage, {})
 
     expect(harness.byTestId('crud-panel')?.getAttribute('data-area')).toBe('OpenTelemetryExclude')
@@ -90,7 +90,7 @@ describe('AdminTelemetryPage', () => {
   it('denies a tenant user even with every permission and never mounts the panel', async () => {
     me.mockResolvedValue({
       landlord: false,
-      permissions: Array.from({length: 45}, (_, i) => i + 1),
+      permissions: Array.from({ length: 45 }, (_, i) => i + 1),
     })
     harness = await mountWith(AdminTelemetryPage, {})
 
@@ -107,11 +107,11 @@ describe('AdminTelemetryPage', () => {
   })
 
   it('asks before a change of tab drops an unsaved form, and only then', async () => {
-    me.mockResolvedValue({landlord: true, permissions: []})
+    me.mockResolvedValue({ landlord: true, permissions: [] })
     harness = await mountWith(AdminTelemetryPage, {})
     const confirm = useConfirmStore(harness.pinia)
-    const from = {query: {}}
-    const to = {query: {area: 'OpenTelemetryExclude'}}
+    const from = { query: {} }
+    const to = { query: { area: 'OpenTelemetryExclude' } }
 
     expect(guards.update?.(to, from)).toBe(true)
 

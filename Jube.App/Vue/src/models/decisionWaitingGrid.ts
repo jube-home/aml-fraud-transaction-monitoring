@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {durationText, relativeText, type Translate} from '../cases/duration'
-import {waitingOnPerson, waitingOnRole, type DecisionWaiting} from '../cases/detail/decisionApi'
-import type {GridColumn} from '../components/dataGridTypes'
+import { durationText, relativeText, type Translate } from '../cases/duration'
+import { waitingOnPerson, waitingOnRole, type DecisionWaiting } from '../cases/detail/decisionApi'
+import type { GridColumn } from '../components/dataGridTypes'
 
 export interface DecisionWaitingItem {
   rowId: string
@@ -60,7 +60,7 @@ export function decisionWaitingItem(
     administrator: boolean
   },
 ): DecisionWaitingItem {
-  const {t} = context
+  const { t } = context
   const onlyRequester = row.approversKnown && row.requesterIsOnlyApprover
   const nobody = row.approversKnown && !row.requesterIsOnlyApprover && row.approverCount === 0
   const soon = expiresSoon(row.expiresDate, context.nowMs)
@@ -70,9 +70,9 @@ export function decisionWaitingItem(
   if (row.waitingOnName) {
     who =
       row.waitingOnKind === waitingOnRole
-        ? t('decisionWaiting.forRole', {role: row.waitingOnName})
+        ? t('decisionWaiting.forRole', { role: row.waitingOnName })
         : row.waitingOnKind === waitingOnPerson
-          ? t('decisionWaiting.forPerson', {person: row.waitingOnName})
+          ? t('decisionWaiting.forPerson', { person: row.waitingOnName })
           : ''
   }
 
@@ -199,7 +199,7 @@ export function decisionWaitingColumns(
   context: DecisionWaitingContext,
   open: (item: DecisionWaitingItem) => void,
 ): GridColumn[] {
-  const {t} = context
+  const { t } = context
 
   return [
     {
@@ -208,15 +208,15 @@ export function decisionWaitingColumns(
       width: 160,
       draw: (row) => keyCell(row as DecisionWaitingItem, open),
     },
-    {field: 'kindLabel', title: t('decisionWaiting.column.kind'), width: 210},
-    {field: 'process', title: t('decisionWaiting.column.process'), width: 170},
+    { field: 'kindLabel', title: t('decisionWaiting.column.kind'), width: 210 },
+    { field: 'process', title: t('decisionWaiting.column.process'), width: 170 },
     {
       field: 'stepName',
       title: t('decisionWaiting.column.step'),
       minWidth: 220,
       draw: (row) => stepCell(row as DecisionWaitingItem, t),
     },
-    {field: 'requester', title: t('decisionWaiting.column.requester'), width: 140},
+    { field: 'requester', title: t('decisionWaiting.column.requester'), width: 140 },
     {
       field: 'createdIso',
       title: t('decisionWaiting.column.age'),
@@ -224,12 +224,12 @@ export function decisionWaitingColumns(
       format: (value) =>
         value
           ? t('cases.needsAction.ago', {
-            duration: durationText(
-              t,
-              (context.nowMs - new Date(String(value)).getTime()) / 60_000,
-              context.number,
-            ),
-          })
+              duration: durationText(
+                t,
+                (context.nowMs - new Date(String(value)).getTime()) / 60_000,
+                context.number,
+              ),
+            })
           : '',
     },
     {
@@ -254,8 +254,8 @@ export function decisionWaitingColumns(
         const item = row as DecisionWaitingItem
 
         return [
-          {id: 'open', label: t('decisionWaiting.open')},
-          ...(item.mayWithdraw ? [{id: 'withdraw', label: t('decisionWaiting.withdraw')}] : []),
+          { id: 'open', label: t('decisionWaiting.open') },
+          ...(item.mayWithdraw ? [{ id: 'withdraw', label: t('decisionWaiting.withdraw') }] : []),
         ]
       },
     },

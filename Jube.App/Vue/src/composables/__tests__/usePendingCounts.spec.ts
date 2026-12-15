@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {runInQueryApp, settleQueries, type QueryApp} from '../../test-support/runInQueryApp'
+import { ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { runInQueryApp, settleQueries, type QueryApp } from '../../test-support/runInQueryApp'
 
 const pending = vi.hoisted(() => vi.fn())
 
-vi.mock('../../integrity/api', () => ({integrityApi: {pending}}))
+vi.mock('../../integrity/api', () => ({ integrityApi: { pending } }))
 
-import {usePendingCounts} from '../usePendingCounts'
+import { usePendingCounts } from '../usePendingCounts'
 
 let mounted: QueryApp<unknown> | undefined
 

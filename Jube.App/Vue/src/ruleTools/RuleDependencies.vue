@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {directionFor} from '../i18n'
-import {dependentRows, useRows} from './model'
-import {ruleToolsApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { directionFor } from '../i18n'
+import { dependentRows, useRows } from './model'
+import { ruleToolsApi } from './api'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ modelId: number; ruleType: string; ruleId: number | null }>()
 
-const {t, te, locale} = useI18n()
+const { t, te, locale } = useI18n()
 
 const direction = computed(() => directionFor(locale.value))
 const saved = computed(() => props.ruleId !== null)
@@ -57,21 +57,21 @@ const useGrid = computed(() =>
 const usedByGrid = computed(() => dependentRows(usedBy.data.value?.dependents ?? []))
 
 const useColumns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('ruleTools.deps.name'), minWidth: 180},
+  { field: 'name', title: t('ruleTools.deps.name'), minWidth: 180 },
   {
     field: 'entity',
     title: t('ruleTools.deps.entity'),
     minWidth: 220,
     format: (value) => (value ? String(value) : t('ruleTools.deps.doesNotExist')),
   },
-  {field: 'how', title: t('ruleTools.deps.how'), width: 160},
-  {field: 'line', title: t('ruleTools.deps.line'), align: 'end', mono: true, width: 80},
+  { field: 'how', title: t('ruleTools.deps.how'), width: 160 },
+  { field: 'line', title: t('ruleTools.deps.line'), align: 'end', mono: true, width: 80 },
 ])
 
 const usedByColumns = computed<GridColumn[]>(() => [
-  {field: 'entity', title: t('ruleTools.deps.entity'), minWidth: 220},
-  {field: 'through', title: t('ruleTools.deps.through'), minWidth: 200},
-  {field: 'depth', title: t('ruleTools.deps.depth'), align: 'end', mono: true, width: 90},
+  { field: 'entity', title: t('ruleTools.deps.entity'), minWidth: 220 },
+  { field: 'through', title: t('ruleTools.deps.through'), minWidth: 200 },
+  { field: 'depth', title: t('ruleTools.deps.depth'), align: 'end', mono: true, width: 90 },
 ])
 </script>
 

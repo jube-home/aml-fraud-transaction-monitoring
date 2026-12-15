@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {readFileSync} from 'node:fs'
-import {createRequire} from 'node:module'
-import {join} from 'node:path'
-import {describe, expect, it} from 'vitest'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
 import {
   queryBuilderTemplates,
   type FilterSelectScope,
@@ -71,7 +71,7 @@ function settings(overrides: Partial<TemplateSettings> = {}): TemplateSettings {
     display_errors: true,
     display_empty_filter: true,
     select_placeholder: '------',
-    optgroups: {first: 'First group', second: 'Second group'},
+    optgroups: { first: 'First group', second: 'Second group' },
     ...overrides,
   }
 }
@@ -91,10 +91,10 @@ describe('queryBuilderTemplates', () => {
   })
 
   it.each([
-    {level: 1, allow_groups: -1, display_errors: true},
-    {level: 2, allow_groups: -1, display_errors: true},
-    {level: 2, allow_groups: 1, display_errors: false},
-    {level: 1, allow_groups: 0, display_errors: false},
+    { level: 1, allow_groups: -1, display_errors: true },
+    { level: 2, allow_groups: -1, display_errors: true },
+    { level: 2, allow_groups: 1, display_errors: false },
+    { level: 1, allow_groups: 0, display_errors: false },
   ])('renders a group as the stock template does at level $level', (variant) => {
     const scope: GroupScope = {
       group_id: 'builder_group_0',
@@ -115,7 +115,7 @@ describe('queryBuilderTemplates', () => {
     const scope: RuleScope = {
       rule_id: 'builder_rule_3',
       icons,
-      settings: settings({display_errors: errors}),
+      settings: settings({ display_errors: errors }),
       translate,
     }
 
@@ -126,28 +126,28 @@ describe('queryBuilderTemplates', () => {
     {
       name: 'without optgroups',
       filters: [
-        {id: 'Amount', label: 'Amount', optgroup: null},
-        {id: 'Currency', label: 'Currency', optgroup: null, icon: 'icon-currency'},
+        { id: 'Amount', label: 'Amount', optgroup: null },
+        { id: 'Currency', label: 'Currency', optgroup: null, icon: 'icon-currency' },
       ],
       empty: true,
     },
     {
       name: 'with optgroups',
       filters: [
-        {id: 'Amount', label: 'Amount', optgroup: 'first'},
-        {id: 'Currency', label: 'Currency', optgroup: 'first'},
-        {id: 'Country', label: 'Country', optgroup: 'second'},
-        {id: 'Channel', label: 'Channel', optgroup: null},
+        { id: 'Amount', label: 'Amount', optgroup: 'first' },
+        { id: 'Currency', label: 'Currency', optgroup: 'first' },
+        { id: 'Country', label: 'Country', optgroup: 'second' },
+        { id: 'Channel', label: 'Channel', optgroup: null },
       ],
       empty: false,
     },
-    {name: 'with no filters', filters: [], empty: true},
+    { name: 'with no filters', filters: [], empty: true },
   ])('renders the filter select $name as the stock template does', (variant) => {
     const scope: FilterSelectScope = {
-      rule: {id: 'builder_rule_1'},
+      rule: { id: 'builder_rule_1' },
       filters: variant.filters,
       icons,
-      settings: settings({display_empty_filter: variant.empty}),
+      settings: settings({ display_empty_filter: variant.empty }),
       translate,
     }
 
@@ -155,25 +155,25 @@ describe('queryBuilderTemplates', () => {
   })
 
   it.each([
-    {name: 'with a single operator', operators: [{type: 'equal', optgroup: null}]},
+    { name: 'with a single operator', operators: [{ type: 'equal', optgroup: null }] },
     {
       name: 'without optgroups',
       operators: [
-        {type: 'equal', optgroup: null},
-        {type: 'not_equal', optgroup: null, icon: 'icon-not-equal'},
+        { type: 'equal', optgroup: null },
+        { type: 'not_equal', optgroup: null, icon: 'icon-not-equal' },
       ],
     },
     {
       name: 'with optgroups',
       operators: [
-        {type: 'equal', optgroup: 'first'},
-        {type: 'less', optgroup: 'second'},
-        {type: 'greater', optgroup: 'second'},
+        { type: 'equal', optgroup: 'first' },
+        { type: 'less', optgroup: 'second' },
+        { type: 'greater', optgroup: 'second' },
       ],
     },
   ])('renders the operator select $name as the stock template does', (variant) => {
     const scope: OperatorSelectScope = {
-      rule: {id: 'builder_rule_2'},
+      rule: { id: 'builder_rule_2' },
       operators: variant.operators,
       icons,
       settings: settings(),
@@ -191,8 +191,8 @@ describe('queryBuilderTemplates', () => {
         placeholder: 'Choose',
         placeholder_value: '-1',
         values: [
-          {value: 'GBP', label: 'Pound', optgroup: null},
-          {value: 'EUR', label: 'Euro', optgroup: null},
+          { value: 'GBP', label: 'Pound', optgroup: null },
+          { value: 'EUR', label: 'Euro', optgroup: null },
         ],
       },
     },
@@ -201,16 +201,16 @@ describe('queryBuilderTemplates', () => {
       filter: {
         multiple: true,
         values: [
-          {value: 'GB', label: 'Britain', optgroup: 'first'},
-          {value: 'FR', label: 'France', optgroup: 'second'},
-          {value: 'XX', label: 'Other', optgroup: null},
+          { value: 'GB', label: 'Britain', optgroup: 'first' },
+          { value: 'FR', label: 'France', optgroup: 'second' },
+          { value: 'XX', label: 'Other', optgroup: null },
         ],
       },
     },
   ])('renders the value select $name as the stock template does', (variant) => {
     const scope: RuleValueSelectScope = {
       name: 'builder_rule_4_value_0',
-      rule: {id: 'builder_rule_4', filter: variant.filter},
+      rule: { id: 'builder_rule_4', filter: variant.filter },
       icons,
       settings: settings(),
       translate,

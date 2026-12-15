@@ -11,6 +11,6 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {InjectionKey, Ref} from 'vue'
+import type { InjectionKey, Ref } from 'vue'
 
 export const changedFieldsKey: InjectionKey<Ref<string[]>> = Symbol('changedFields')

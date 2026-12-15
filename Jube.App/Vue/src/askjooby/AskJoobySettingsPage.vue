@@ -12,30 +12,30 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import TabStrip from '../components/TabStrip.vue'
-import {useDirtyScope} from '../composables/useDirtyScope'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {joinHubPath, splitHubPath} from '../composables/hubStoryKey'
-import {useStoryPath} from '../composables/useStoryPath'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { joinHubPath, splitHubPath } from '../composables/hubStoryKey'
+import { useStoryPath } from '../composables/useStoryPath'
 import AskJoobySettingsStory from './AskJoobySettingsStory.vue'
-import {readSettingsPermission, writeSettingsPermission} from './askJoobySettingsApi'
+import { readSettingsPermission, writeSettingsPermission } from './askJoobySettingsApi'
 import PromptAdditionsStory from './PromptAdditionsStory.vue'
 
 const keys = ['settings', 'additions'] as const
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 const childDirty = useDirtyScope()
 const discard = useDiscardAsk()
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 
 const allowed = computed(
   () =>
@@ -44,8 +44,8 @@ const allowed = computed(
 )
 
 const tabs = computed(() => [
-  {key: keys[0], label: t('askJoobySettings.tabSettings')},
-  {key: keys[1], label: t('promptAdditions.tab')},
+  { key: keys[0], label: t('askJoobySettings.tabSettings') },
+  { key: keys[1], label: t('promptAdditions.tab') },
 ])
 
 const inStory = computed(() => {
@@ -66,7 +66,7 @@ async function choose(key: string): Promise<void> {
   const section = splitHubPath(raw).section
   const path = section === undefined ? undefined : joinHubPath(section, undefined)
 
-  void router.replace({query: {...route.query, path, tab: key}})
+  void router.replace({ query: { ...route.query, path, tab: key } })
 }
 </script>
 

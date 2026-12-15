@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, inject, provide, ref, shallowRef, watch, type InjectionKey, type Ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter, type RouteLocationRaw} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {refusalText} from '../cases/detail/refusalText'
-import {useToasts} from '../stores/toasts'
+import { computed, inject, provide, ref, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { refusalText } from '../cases/detail/refusalText'
+import { useToasts } from '../stores/toasts'
 import {
   defaultGraphAddress,
   graphAddressText,
@@ -26,10 +26,10 @@ import {
   type GraphAddress,
   type GraphFindingsTab,
 } from './address'
-import {graphApi} from './api'
-import {isCombo, patternStates} from './state'
-import type {GraphCommunity, GraphExploration, GraphNode, GraphPattern} from './types'
-import {discoveryLimit, maximumPatternLimit, useGraphDiscoveryQueries} from './useGraphQueries'
+import { graphApi } from './api'
+import { isCombo, patternStates } from './state'
+import type { GraphCommunity, GraphExploration, GraphNode, GraphPattern } from './types'
+import { discoveryLimit, maximumPatternLimit, useGraphDiscoveryQueries } from './useGraphQueries'
 
 export const communityRiskRatio = 2
 
@@ -44,7 +44,7 @@ export function cappedCount(
 ): GraphCount {
   const count = rows?.length ?? 0
 
-  return {count, capped: count >= limit}
+  return { count, capped: count >= limit }
 }
 
 export function orderQueue(patterns: readonly GraphPattern[]): GraphPattern[] {
@@ -123,7 +123,7 @@ export interface GraphFindingsInput {
 }
 
 export function useGraphFindings(input: GraphFindingsInput) {
-  const {t} = useI18n()
+  const { t } = useI18n()
   const route = useRoute()
   const router = useRouter()
   const toasts = useToasts()
@@ -201,7 +201,7 @@ export function useGraphFindings(input: GraphFindingsInput) {
 
   const selected = useQuery({
     queryKey: computed(() => queryKeys.graphNode(selectedId.value ?? 0)),
-    queryFn: ({signal}) => graphApi.node({nodeId: selectedId.value ?? 0}, signal),
+    queryFn: ({ signal }) => graphApi.node({ nodeId: selectedId.value ?? 0 }, signal),
     enabled: computed(() => input.enabled.value && seeded.value && selectedId.value !== null),
     staleTime: 30_000,
     retry: false,
@@ -229,7 +229,7 @@ export function useGraphFindings(input: GraphFindingsInput) {
     (index) => {
       if (index !== null) lastIndex.value = index
     },
-    {immediate: true},
+    { immediate: true },
   )
 
   const decidedId = ref<number | null>(null)
@@ -265,7 +265,7 @@ export function useGraphFindings(input: GraphFindingsInput) {
   const inspectorHost = shallowRef<HTMLElement | null>(null)
 
   function write(next: GraphAddress): void {
-    void router.replace({query: mergeGraphAddress(route.query, next)})
+    void router.replace({ query: mergeGraphAddress(route.query, next) })
   }
 
   function reseed(seedKey: string, seedValue: string, extra: Partial<GraphAddress> = {}): void {
@@ -283,12 +283,12 @@ export function useGraphFindings(input: GraphFindingsInput) {
       ...extra,
     }
 
-    void router.push({query: mergeGraphAddress(route.query, next)})
+    void router.push({ query: mergeGraphAddress(route.query, next) })
   }
 
   const findingsRoute = computed<RouteLocationRaw>(() => ({
     name: 'graphView',
-    params: {guid: input.guid.value},
+    params: { guid: input.guid.value },
     query: mergeGraphAddress(
       {},
       {
@@ -306,15 +306,15 @@ export function useGraphFindings(input: GraphFindingsInput) {
   }
 
   function setTab(tab: GraphFindingsTab): void {
-    write({...address.value, tab})
+    write({ ...address.value, tab })
   }
 
   function setPatternState(patternState: number | null): void {
-    write({...address.value, patternState})
+    write({ ...address.value, patternState })
   }
 
   function setPatternDays(patternDays: number): void {
-    write({...address.value, patternDays})
+    write({ ...address.value, patternDays })
   }
 
   function clearPatternFilters(): void {
@@ -327,7 +327,7 @@ export function useGraphFindings(input: GraphFindingsInput) {
   }
 
   function setPatternKind(patternKind: number | null): void {
-    write({...address.value, patternKind})
+    write({ ...address.value, patternKind })
   }
 
   function openPattern(target: GraphPattern): void {
@@ -339,7 +339,7 @@ export function useGraphFindings(input: GraphFindingsInput) {
       return
     }
 
-    reseed(anchor.key, anchor.value, {pattern: String(target.id), selected: String(anchor.id)})
+    reseed(anchor.key, anchor.value, { pattern: String(target.id), selected: String(anchor.id) })
   }
 
   async function openCommunity(target: GraphCommunity | number): Promise<void> {
@@ -358,20 +358,20 @@ export function useGraphFindings(input: GraphFindingsInput) {
         return
       }
 
-      reseed(member.key, member.value, {community: String(id), selected: String(member.id)})
+      reseed(member.key, member.value, { community: String(id), selected: String(member.id) })
     } catch (error) {
       toasts.apiError(error)
     }
   }
 
   function openNode(node: GraphNode): void {
-    if (node.key && node.value) reseed(node.key, node.value, {selected: String(node.id)})
+    if (node.key && node.value) reseed(node.key, node.value, { selected: String(node.id) })
   }
 
   function restore(exploration: GraphExploration): void {
     const restored = parseGraphAddressText(exploration.address ?? '')
 
-    write({...restored, registry: input.guid.value})
+    write({ ...restored, registry: input.guid.value })
   }
 
   const decide = useMutation({
@@ -383,9 +383,9 @@ export function useGraphFindings(input: GraphFindingsInput) {
     onSuccess: async (_result, change) => {
       decideTarget.value = null
       if (patternId.value === change.pattern.id) decidedId.value = change.pattern.id
-      await queryClient.invalidateQueries({queryKey: ['graph', 'patterns']})
-      await queryClient.invalidateQueries({queryKey: ['graph', 'pattern']})
-      await queryClient.invalidateQueries({queryKey: ['graph', 'node']})
+      await queryClient.invalidateQueries({ queryKey: ['graph', 'patterns'] })
+      await queryClient.invalidateQueries({ queryKey: ['graph', 'pattern'] })
+      await queryClient.invalidateQueries({ queryKey: ['graph', 'node'] })
       toasts.success(t('graph.findings.decided'))
     },
     onMutate: () => {
@@ -399,12 +399,12 @@ export function useGraphFindings(input: GraphFindingsInput) {
 
   const override = useMutation({
     mutationFn: (change: { node: GraphNode; overrideId: number }) =>
-      graphApi.hubOverride({nodeId: change.node.id, overrideId: change.overrideId}),
+      graphApi.hubOverride({ nodeId: change.node.id, overrideId: change.overrideId }),
     onSuccess: async () => {
       hubTarget.value = null
-      await queryClient.invalidateQueries({queryKey: queryKeys.graphHubs()})
-      await queryClient.invalidateQueries({queryKey: ['graph', 'render']})
-      await queryClient.invalidateQueries({queryKey: ['graph', 'node']})
+      await queryClient.invalidateQueries({ queryKey: queryKeys.graphHubs() })
+      await queryClient.invalidateQueries({ queryKey: ['graph', 'render'] })
+      await queryClient.invalidateQueries({ queryKey: ['graph', 'node'] })
       toasts.success(t('graph.findings.overridden'))
     },
     onMutate: () => {
@@ -422,12 +422,12 @@ export function useGraphFindings(input: GraphFindingsInput) {
         id: 0,
         name,
         graphRegistryGuid: input.guid.value,
-        address: graphAddressText({...address.value, registry: input.guid.value}),
+        address: graphAddressText({ ...address.value, registry: input.guid.value }),
         pinned: null,
       }),
     onSuccess: async () => {
       saveOpen.value = false
-      await queryClient.invalidateQueries({queryKey: queryKeys.graphExplorations()})
+      await queryClient.invalidateQueries({ queryKey: queryKeys.graphExplorations() })
       toasts.success(t('graph.findings.saved'))
     },
     onMutate: () => {
@@ -443,14 +443,14 @@ export function useGraphFindings(input: GraphFindingsInput) {
     mutationFn: (id: number) => graphApi.deleteExploration(id),
     onSuccess: async () => {
       removeTarget.value = null
-      await queryClient.invalidateQueries({queryKey: queryKeys.graphExplorations()})
+      await queryClient.invalidateQueries({ queryKey: queryKeys.graphExplorations() })
       toasts.success(t('graph.findings.removed'))
     },
     onError: (error) => toasts.apiError(error),
   })
 
   function askDecide(target: GraphPattern, stateId: number | null = null): void {
-    decideTarget.value = {pattern: target, stateId}
+    decideTarget.value = { pattern: target, stateId }
   }
 
   function askHub(node: GraphNode): void {
@@ -458,10 +458,10 @@ export function useGraphFindings(input: GraphFindingsInput) {
   }
 
   function refresh(): void {
-    void queryClient.invalidateQueries({queryKey: ['graph', 'patterns']})
-    void queryClient.invalidateQueries({queryKey: ['graph', 'communities']})
-    void queryClient.invalidateQueries({queryKey: queryKeys.graphHubs()})
-    void queryClient.invalidateQueries({queryKey: queryKeys.graphExplorations()})
+    void queryClient.invalidateQueries({ queryKey: ['graph', 'patterns'] })
+    void queryClient.invalidateQueries({ queryKey: ['graph', 'communities'] })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.graphHubs() })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.graphExplorations() })
   }
 
   const refreshing = computed(

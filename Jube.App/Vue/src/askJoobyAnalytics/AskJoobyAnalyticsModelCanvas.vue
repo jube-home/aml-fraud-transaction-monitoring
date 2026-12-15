@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useCanvasSections} from '../canvas/useCanvasSections'
-import {analyticsApi} from './api'
-import {defaultViewedVersion, liveStanding} from './model'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useCanvasSections } from '../canvas/useCanvasSections'
+import { analyticsApi } from './api'
+import { defaultViewedVersion, liveStanding } from './model'
 import AnalyticsDiagram from './AnalyticsDiagram.vue'
 import AnalyticsEvidence from './AnalyticsEvidence.vue'
 import AnalyticsPerformance from './AnalyticsPerformance.vue'
@@ -27,14 +27,14 @@ import AnalyticsVersions from './AnalyticsVersions.vue'
 import AnalyticsVersionStory from './AnalyticsVersionStory.vue'
 import CanvasIndex from '../components/CanvasIndex.vue'
 import PaneToggles from '../components/PaneToggles.vue'
-import {usePanes} from '../composables/usePanes'
+import { usePanes } from '../composables/usePanes'
 import CanvasSection from '../components/CanvasSection.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 
 const props = defineProps<{ modelId: number; instanceName?: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const panes = usePanes('analytics')
 
 const sectionIds = ['versions', 'says', 'performs', 'looks', 'evidence'] as const
@@ -64,26 +64,26 @@ watch(
       viewedId.value = defaultViewedVersion(value)
     }
   },
-  {immediate: true},
+  { immediate: true },
 )
 
-const {opened, pick} = useCanvasSections<SectionId>(
+const { opened, pick } = useCanvasSections<SectionId>(
   'analyticsModel',
   sectionIds,
   computed(() => model.isSuccess.value),
 )
 
 const items = computed(() => [
-  {id: 'versions', label: t('analytics.section.versions')},
-  {id: 'says', label: t('analytics.section.says')},
-  {id: 'performs', label: t('analytics.section.performs')},
-  {id: 'looks', label: t('analytics.section.looks')},
-  {id: 'evidence', label: t('analytics.section.evidence')},
+  { id: 'versions', label: t('analytics.section.versions') },
+  { id: 'says', label: t('analytics.section.says') },
+  { id: 'performs', label: t('analytics.section.performs') },
+  { id: 'looks', label: t('analytics.section.looks') },
+  { id: 'evidence', label: t('analytics.section.evidence') },
 ])
 
 const viewing = computed(() =>
   viewed.value
-    ? t('analytics.hint.viewing', {version: viewed.value.versionNumber})
+    ? t('analytics.hint.viewing', { version: viewed.value.versionNumber })
     : t('analytics.hint.noVersion'),
 )
 
@@ -94,7 +94,7 @@ function backToLive(): void {
 useJoobyPageContext(() => ({
   pageName: 'AdvancedAnalytics',
   state: 'readonly',
-  record: {id: props.modelId, instance: props.instanceName},
+  record: { id: props.modelId, instance: props.instanceName },
 }))
 </script>
 
@@ -133,7 +133,7 @@ useJoobyPageContext(() => ({
         :class="panes.left.value ? 'lg:grid-cols-[13rem_minmax(0,1fr)]' : ''"
       >
         <div v-show="panes.left.value" class="lg:sticky lg:top-24 lg:self-start">
-          <CanvasIndex :items="items" :label="t('analytics.index')" @pick="pick"/>
+          <CanvasIndex :items="items" :label="t('analytics.index')" @pick="pick" />
         </div>
 
         <div class="flex min-w-0 flex-col gap-3">
@@ -170,7 +170,7 @@ useJoobyPageContext(() => ({
             :title="t('analytics.section.performs')"
             :hint="viewing"
           >
-            <AnalyticsPerformance v-if="viewedId !== null" :key="viewedId" :version-id="viewedId"/>
+            <AnalyticsPerformance v-if="viewedId !== null" :key="viewedId" :version-id="viewedId" />
             <p v-else key="none" class="text-sm text-secondary">{{ t('analytics.noVersion') }}</p>
           </CanvasSection>
 
@@ -180,7 +180,7 @@ useJoobyPageContext(() => ({
             :title="t('analytics.section.looks')"
             :hint="viewing"
           >
-            <AnalyticsDiagram v-if="viewedId !== null" :key="viewedId" :version-id="viewedId"/>
+            <AnalyticsDiagram v-if="viewedId !== null" :key="viewedId" :version-id="viewedId" />
             <p v-else key="none" class="text-sm text-secondary">{{ t('analytics.noVersion') }}</p>
           </CanvasSection>
 
@@ -190,7 +190,7 @@ useJoobyPageContext(() => ({
             :title="t('analytics.section.evidence')"
             :hint="viewing"
           >
-            <AnalyticsEvidence v-if="viewedId !== null" :key="viewedId" :version-id="viewedId"/>
+            <AnalyticsEvidence v-if="viewedId !== null" :key="viewedId" :version-id="viewedId" />
             <p v-else key="none" class="text-sm text-secondary">{{ t('analytics.noVersion') }}</p>
           </CanvasSection>
         </div>

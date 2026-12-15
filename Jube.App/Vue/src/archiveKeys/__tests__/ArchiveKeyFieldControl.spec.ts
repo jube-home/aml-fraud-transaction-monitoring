@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import type {Plugin} from 'vue'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import {fieldAreaKey} from '../../formModel/fieldControlsKey'
-import type {FormField} from '../../formModel/types'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { Plugin } from 'vue'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import { fieldAreaKey } from '../../formModel/fieldControlsKey'
+import type { FormField } from '../../formModel/types'
 import ArchiveKeyFieldControl from '../ArchiveKeyFieldControl.vue'
 
 let harness: Harness | undefined
@@ -28,7 +28,7 @@ afterEach(() => {
   api = undefined
 })
 
-const field = {name: 'reportTable', label: 'Archive Key', type: 'boolean'} as unknown as FormField
+const field = { name: 'reportTable', label: 'Archive Key', type: 'boolean' } as unknown as FormField
 
 const guid = '0c000000-0000-4000-8000-000000000001'
 
@@ -46,7 +46,7 @@ const status = (patch: object) => ({
 })
 
 function inArea(area: string): Plugin {
-  return {install: (app) => app.provide(fieldAreaKey, area)}
+  return { install: (app) => app.provide(fieldAreaKey, area) }
 }
 
 async function mountStatus(
@@ -54,10 +54,10 @@ async function mountStatus(
   values: Record<string, unknown> = {},
   area = 'EntityAnalysisModelRequestXPath',
 ) {
-  api = stubApi([['GET', /^\/api\/ArchiveKeyReindex\/ByField\//, () => ({status: 200, body})]])
+  api = stubApi([['GET', /^\/api\/ArchiveKeyReindex\/ByField\//, () => ({ status: 200, body })]])
   harness = await mountWith(
     ArchiveKeyFieldControl,
-    {field, values: {guid, reportTable: true, ...values}},
+    { field, values: { guid, reportTable: true, ...values } },
     [],
     [inArea(area)],
   )
@@ -76,13 +76,13 @@ describe('ArchiveKeyFieldControl', () => {
   })
 
   it('says keys are written for new transactions when flagged and nothing has been recorded yet', async () => {
-    await mountStatus(status({hasRecord: false, statusId: 0, statusPhrase: null}))
+    await mountStatus(status({ hasRecord: false, statusId: 0, statusPhrase: null }))
 
     expect(line()!.textContent).toContain('Keys are written for new transactions')
   })
 
   it('says nothing when not flagged and nothing has been recorded', async () => {
-    await mountStatus(status({hasRecord: false, statusId: 0}), {reportTable: false})
+    await mountStatus(status({ hasRecord: false, statusId: 0 }), { reportTable: false })
 
     expect(line()).toBeNull()
   })
@@ -91,14 +91,14 @@ describe('ArchiveKeyFieldControl', () => {
     [1, 'Awaiting synchronisation'],
     [2, 'Queued'],
   ])('shows the phrase for status %i', async (statusId, phrase) => {
-    await mountStatus(status({statusId, statusPhrase: phrase, completedDate: null}))
+    await mountStatus(status({ statusId, statusPhrase: phrase, completedDate: null }))
 
     expect(line()!.textContent!.trim()).toBe(phrase)
   })
 
   it('shows the phrase and the percentage while writing', async () => {
     await mountStatus(
-      status({statusId: 3, statusPhrase: 'Writing history', percent: 43, completedDate: null}),
+      status({ statusId: 3, statusPhrase: 'Writing history', percent: 43, completedDate: null }),
     )
 
     expect(line()!.textContent!.trim()).toBe('Writing history 43%')
@@ -113,7 +113,7 @@ describe('ArchiveKeyFieldControl', () => {
   })
 
   it('shows the failure sentence as an alert', async () => {
-    await mountStatus(status({statusId: 5, errorMessage: 'The archive could not be read.'}))
+    await mountStatus(status({ statusId: 5, errorMessage: 'The archive could not be read.' }))
 
     expect(line()!.textContent!.trim()).toBe('The archive could not be read.')
     expect(line()!.getAttribute('role')).toBe('alert')
@@ -121,7 +121,7 @@ describe('ArchiveKeyFieldControl', () => {
   })
 
   it('shows nothing for a retired record', async () => {
-    await mountStatus(status({statusId: 6}))
+    await mountStatus(status({ statusId: 6 }))
 
     expect(line()).toBeNull()
   })
@@ -130,7 +130,7 @@ describe('ArchiveKeyFieldControl', () => {
     api = stubApi([])
     harness = await mountWith(
       ArchiveKeyFieldControl,
-      {field, values: {reportTable: true}},
+      { field, values: { reportTable: true } },
       [],
       [inArea('EntityAnalysisModelRequestXPath')],
     )
@@ -144,7 +144,7 @@ describe('ArchiveKeyFieldControl', () => {
     api = stubApi([])
     harness = await mountWith(
       ArchiveKeyFieldControl,
-      {field, values: {guid, reportTable: true}},
+      { field, values: { guid, reportTable: true } },
       [],
       [inArea('EntityAnalysisModelSanction')],
     )

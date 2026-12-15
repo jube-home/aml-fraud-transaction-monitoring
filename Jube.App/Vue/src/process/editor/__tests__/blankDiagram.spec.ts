@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {BpmnModdle} from 'bpmn-moddle'
+import { describe, expect, it } from 'vitest'
+import { BpmnModdle } from 'bpmn-moddle'
 import camunda from 'camunda-bpmn-moddle/resources/camunda.json'
 import {
   blankDiagram,
@@ -24,8 +24,8 @@ import {
 
 describe('blank diagram', () => {
   it('is a start, a user task and an end that the modeller can import, with history declared', async () => {
-    const moddle = new BpmnModdle({camunda})
-    const {rootElement} = await moddle.fromXML(blankDiagram('review-alert', 'Review alert'))
+    const moddle = new BpmnModdle({ camunda })
+    const { rootElement } = await moddle.fromXML(blankDiagram('review-alert', 'Review alert'))
     const process = (rootElement.rootElements as Record<string, unknown>[])[0]!
     const types = (process.flowElements as { $type: string }[]).map((element) => element.$type)
 

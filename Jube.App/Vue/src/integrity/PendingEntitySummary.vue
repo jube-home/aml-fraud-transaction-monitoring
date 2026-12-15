@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {formModelApi} from '../formModel/api'
-import {useFormModels} from '../formModel/useFormModels'
-import type {PendingEntity} from './model'
-import type {StoryStep} from '../story/path'
+import { computed } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { formModelApi } from '../formModel/api'
+import { useFormModels } from '../formModel/useFormModels'
+import type { PendingEntity } from './model'
+import type { StoryStep } from '../story/path'
 import GridRowSummary from '../components/GridRowSummary.vue'
 import RecordSummary from '../components/RecordSummary.vue'
 

@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Search, SlidersHorizontal} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Search, SlidersHorizontal } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {directionFor} from '../i18n'
-import {viewStateFor} from '../story/viewState'
-import {familyLabelKey, unitText} from './firstResponderApi'
+import { useFormat } from '../composables/useFormat'
+import { directionFor } from '../i18n'
+import { viewStateFor } from '../story/viewState'
+import { familyLabelKey, unitText } from './firstResponderApi'
 import {
   firstResponderThresholdsApi,
   groupByFamily,
@@ -32,11 +32,11 @@ import {
   thresholdsKey,
   type FirstResponderThreshold,
 } from './firstResponderThresholdsApi'
-import {thresholdColumns} from './firstResponderThresholdsGrid'
+import { thresholdColumns } from './firstResponderThresholdsGrid'
 
 const emit = defineEmits<{ open: [key: string] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 
 const loaded = useQuery({
@@ -53,7 +53,7 @@ watch(filterText, (text) => {
 })
 
 const direction = computed(() => directionFor(locale.value))
-const columns = computed(() => thresholdColumns({t}))
+const columns = computed(() => thresholdColumns({ t }))
 
 function measure(value: number | null, unit: string): string {
   return value === null ? '–' : `${format.evidenceNumber(value)} ${unitText(unit, t)}`
@@ -82,7 +82,7 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :level="2" flush data-testid="thresholds-card">
     <template #icon>
-      <SlidersHorizontal class="size-4"/>
+      <SlidersHorizontal class="size-4" />
     </template>
     <template #actions>
       <FieldHelp
@@ -92,10 +92,10 @@ function onAction(event: GridActionEvent): void {
       <span
         class="badge badge-sm badge-primary font-mono tabular-nums"
         data-testid="thresholds-count"
-      >{{ rows.length }}</span
+        >{{ rows.length }}</span
       >
       <label class="input input-sm ms-auto w-64 max-w-full">
-        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
         <input
           v-model="filterText"
           type="search"

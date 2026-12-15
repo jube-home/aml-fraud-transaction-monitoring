@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {onMounted, useTemplateRef, watch} from 'vue'
-import {useUiStore} from '../stores/ui'
-import {chartThemeOf} from './chartTheme'
+import { onMounted, useTemplateRef, watch } from 'vue'
+import { useUiStore } from '../stores/ui'
+import { chartThemeOf } from './chartTheme'
 
 const props = defineProps<{
   svg: string
@@ -90,7 +90,7 @@ function mount(): void {
 
 function customise(): void {
   for (const element of host.value?.querySelectorAll<SVGElement>('[data-custom-properties]') ??
-  []) {
+    []) {
     for (const declaration of element.dataset.customProperties?.split(';') ?? []) {
       const match = customProperty.exec(declaration)
 

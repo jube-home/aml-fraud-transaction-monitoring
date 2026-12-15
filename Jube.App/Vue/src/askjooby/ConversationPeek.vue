@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {Download, ExternalLink} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { Download, ExternalLink } from 'lucide-vue-next'
 import GridRowSummary from '../components/GridRowSummary.vue'
 import PanelCard from '../components/PanelCard.vue'
 import {
@@ -30,13 +30,13 @@ import {
   conversationSearchApi,
   type ConversationRow,
 } from './conversationSearchApi'
-import {conversationWhen} from './conversationWhen'
+import { conversationWhen } from './conversationWhen'
 
 const props = defineProps<{ row: ConversationRow }>()
 
 const emit = defineEmits<{ open: [conversationId: number] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 
 const loaded = useQuery({
   queryKey: computed(() => conversationKey(props.row.id)),
@@ -108,7 +108,7 @@ const facts = computed(() => peekFacts(props.row, context.value))
         :to="{ name: 'caseDetail', params: { caseId: row.caseId } }"
         data-testid="conversations-peek-case"
       >
-        {{ t('askJoobyConversations.record.case', {id: row.caseId}) }}
+        {{ t('askJoobyConversations.record.case', { id: row.caseId }) }}
       </RouterLink>
       <RouterLink
         v-if="row.processInstanceId !== null"
@@ -117,7 +117,7 @@ const facts = computed(() => peekFacts(props.row, context.value))
         :to="{ name: 'adminProcessInstance', params: { id: row.processInstanceId } }"
         data-testid="conversations-peek-process"
       >
-        {{ t('askJoobyConversations.record.process', {id: row.processInstanceId}) }}
+        {{ t('askJoobyConversations.record.process', { id: row.processInstanceId }) }}
       </RouterLink>
       <div class="ms-auto flex flex-wrap items-center gap-3">
         <a
@@ -127,7 +127,7 @@ const facts = computed(() => peekFacts(props.row, context.value))
           :href="conversationSearchApi.transcriptUrl(row.id)"
           data-testid="conversations-peek-download"
         >
-          <Download class="size-4" aria-hidden="true"/>
+          <Download class="size-4" aria-hidden="true" />
           {{ t('askJooby.downloadTranscript') }}
         </a>
         <button
@@ -136,7 +136,7 @@ const facts = computed(() => peekFacts(props.row, context.value))
           data-testid="conversations-peek-open"
           @click="emit('open', row.id)"
         >
-          <ExternalLink class="size-4" aria-hidden="true"/>
+          <ExternalLink class="size-4" aria-hidden="true" />
           {{ t('crud.open') }}
         </button>
       </div>

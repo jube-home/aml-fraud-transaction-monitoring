@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {StoryStep} from '../story/path'
+import type { StoryStep } from '../story/path'
 
 export interface AreaAddress {
   rootId: string | undefined
@@ -62,10 +62,10 @@ export function decodeAreaAddress(text: string | undefined, knownRoots: string[]
       recordId === undefined
         ? []
         : rest.flatMap((part): StoryStep[] => {
-          const [area, stepId] = part.split(':')
-          const number = Number(stepId)
+            const [area, stepId] = part.split(':')
+            const number = Number(stepId)
 
-          return area && Number.isInteger(number) && number > 0 ? [{area, id: number}] : []
-        }),
+            return area && Number.isInteger(number) && number > 0 ? [{ area, id: number }] : []
+          }),
   }
 }

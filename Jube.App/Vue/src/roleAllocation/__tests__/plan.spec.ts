@@ -10,23 +10,23 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {changeCount, lookupPath, planRoleChanges} from '../plan'
+import { describe, expect, it } from 'vitest'
+import { changeCount, lookupPath, planRoleChanges } from '../plan'
 
 describe('planRoleChanges', () => {
   it('assigns roles that are wanted but not stored', () => {
-    expect(planRoleChanges([], new Set(['a', 'b']))).toEqual({assign: ['a', 'b'], unassign: []})
+    expect(planRoleChanges([], new Set(['a', 'b']))).toEqual({ assign: ['a', 'b'], unassign: [] })
   })
 
   it('unassigns by assignment id when a stored role is no longer wanted', () => {
-    expect(planRoleChanges([{id: 7, roleRegistryGuid: 'a'}], new Set())).toEqual({
+    expect(planRoleChanges([{ id: 7, roleRegistryGuid: 'a' }], new Set())).toEqual({
       assign: [],
       unassign: [7],
     })
   })
 
   it('does nothing when nothing changed', () => {
-    const changes = planRoleChanges([{id: 7, roleRegistryGuid: 'a'}], new Set(['a']))
+    const changes = planRoleChanges([{ id: 7, roleRegistryGuid: 'a' }], new Set(['a']))
 
     expect(changeCount(changes)).toBe(0)
   })
@@ -35,12 +35,12 @@ describe('planRoleChanges', () => {
     expect(
       planRoleChanges(
         [
-          {id: 7, roleRegistryGuid: 'a'},
-          {id: 8, roleRegistryGuid: 'a'},
+          { id: 7, roleRegistryGuid: 'a' },
+          { id: 8, roleRegistryGuid: 'a' },
         ],
         new Set(['a']),
       ),
-    ).toEqual({assign: [], unassign: [8]})
+    ).toEqual({ assign: [], unassign: [8] })
   })
 })
 

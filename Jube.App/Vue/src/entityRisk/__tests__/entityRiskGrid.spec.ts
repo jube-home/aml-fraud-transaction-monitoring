@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {dueColumns, tierBadge, tierTone} from '../entityRiskGrid'
+import { describe, expect, it } from 'vitest'
+import { dueColumns, tierBadge, tierTone } from '../entityRiskGrid'
 
-const context = {t: (key: string) => key}
+const context = { t: (key: string) => key }
 
 describe('the reviews due columns', () => {
   it('tones a tier high as error, medium as warning and low as success', () => {
     expect([tierTone(3), tierTone(2), tierTone(1)]).toEqual(['error', 'warning', 'success'])
-    expect(tierBadge(3, context)).toEqual({label: 'entityRisk.tiers.3', tone: 'error'})
+    expect(tierBadge(3, context)).toEqual({ label: 'entityRisk.tiers.3', tone: 'error' })
   })
 
   it('splits the key into its name and value and cuts the review date to the day', () => {
@@ -28,6 +28,6 @@ describe('the reviews due columns', () => {
     expect(columns.map((c) => c.field)).toEqual(['keyName', 'keyValue', 'tierId', 'reviewByDate'])
     expect(columns[3]!.format!('2026-03-04T00:00:00Z')).toBe('2026-03-04')
     expect(columns[3]!.format!(null)).toBe('')
-    expect(columns[2]!.badge!(2)).toEqual({label: 'entityRisk.tiers.2', tone: 'warning'})
+    expect(columns[2]!.badge!(2)).toEqual({ label: 'entityRisk.tiers.2', tone: 'warning' })
   })
 })

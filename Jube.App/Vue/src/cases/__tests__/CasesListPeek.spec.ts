@@ -11,25 +11,25 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness} from '../checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, stubApi, type Harness } from '../checklist/__tests__/support'
 import CasesList from '../CasesList.vue'
-import {row} from './fixtures'
+import { row } from './fixtures'
 
 vi.mock('../../components/DataGrid.vue', () => ({
   default: defineComponent({
-    props: {expandedKeys: {type: Array, default: () => []}},
+    props: { expandedKeys: { type: Array, default: () => [] } },
     emits: ['expand'],
-    setup: (props, {emit}) => {
+    setup: (props, { emit }) => {
       const send = (open: boolean) =>
-        emit('expand', {id: 11, row: {}, host: open ? document.createElement('div') : undefined})
+        emit('expand', { id: 11, row: {}, host: open ? document.createElement('div') : undefined })
 
       return () =>
         h('div', [
-          h('span', {'data-testid': 'initial'}, props.expandedKeys.join(',')),
-          h('button', {'data-testid': 'show', onClick: () => send(true)}),
-          h('button', {'data-testid': 'hide', onClick: () => send(false)}),
+          h('span', { 'data-testid': 'initial' }, props.expandedKeys.join(',')),
+          h('button', { 'data-testid': 'show', onClick: () => send(true) }),
+          h('button', { 'data-testid': 'hide', onClick: () => send(false) }),
         ])
     },
   }),
@@ -45,7 +45,7 @@ afterEach(() => {
 
 describe('the cases list peek expansion', () => {
   it('opens the linked case and reports each opening and closing once', async () => {
-    api = stubApi([['GET', /\/api\/Me/, () => ({status: 200, body: {permissions: []}})]])
+    api = stubApi([['GET', /\/api\/Me/, () => ({ status: 200, body: { permissions: [] } })]])
 
     const peek = vi.fn()
     const unpeek = vi.fn()
@@ -58,7 +58,7 @@ describe('the cases list peek expansion', () => {
         skip: 0,
         sort: 1,
         generatedAt: '2026-11-21T09:00:00Z',
-        rows: [row({caseId: 11})],
+        rows: [row({ caseId: 11 })],
         columns: [],
         filterSorted: false,
       },

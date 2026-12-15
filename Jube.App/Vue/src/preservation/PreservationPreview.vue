@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import PreservationDiffView from './PreservationDiffView.vue'
-import type {ImportPreview} from './types'
+import type { ImportPreview } from './types'
 
 defineProps<{ preview: ImportPreview }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function flagKey(key: string): string {
   return key === 'advancedAnalytics' ? 'askJoobyAnalytics' : key
@@ -56,7 +56,7 @@ function flagKey(key: string): string {
     >
       <div class="flex flex-col gap-2">
         <p>
-          {{ t('preservation.preview.orphans', {count: preview.orphanedUsers.count}) }}
+          {{ t('preservation.preview.orphans', { count: preview.orphanedUsers.count }) }}
           {{
             preview.orphanedUsers.importerStaysActive
               ? t('preservation.preview.orphansYou')
@@ -75,10 +75,10 @@ function flagKey(key: string): string {
       {{
         preview.options.length > 0
           ? t('preservation.preview.options', {
-            options: preview.options
-              .map((key) => t(`preservation.flag.${flagKey(key)}`))
-              .join(', '),
-          })
+              options: preview.options
+                .map((key) => t(`preservation.flag.${flagKey(key)}`))
+                .join(', '),
+            })
           : t('preservation.preview.optionsNone')
       }}
     </p>
@@ -86,6 +86,6 @@ function flagKey(key: string): string {
       {{ t('preservation.preview.optionsUnrecorded') }}
     </p>
 
-    <PreservationDiffView :diff="preview.diff" :caption="t('preservation.preview.title')"/>
+    <PreservationDiffView :diff="preview.diff" :caption="t('preservation.preview.title')" />
   </div>
 </template>

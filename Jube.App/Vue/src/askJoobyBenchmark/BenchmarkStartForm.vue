@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {validationReasons} from '../api/problems'
+import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { validationReasons } from '../api/problems'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useToasts} from '../stores/toasts'
+import { useToasts } from '../stores/toasts'
 import {
   areaLabelKey,
   areas,
@@ -34,7 +34,7 @@ const props = defineProps<{ profileGuid: string; runKind: number }>()
 
 const emit = defineEmits<{ started: [guid: string]; cancel: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const uid = useId()
@@ -54,7 +54,7 @@ const start = useMutation({
     ),
   onSuccess: (run) => {
     confirming.value = false
-    void client.invalidateQueries({queryKey: runsKey})
+    void client.invalidateQueries({ queryKey: runsKey })
     emit('started', run.guid)
   },
   onError: (error) => {
@@ -101,8 +101,8 @@ function confirm(): void {
     <div v-if="benchmark" key="options" class="flex flex-col gap-3">
       <fieldset class="fieldset max-w-xs">
         <label class="label" :for="`${uid}-repeats`">{{
-            t('askJoobyBenchmark.start.repeats')
-          }}</label>
+          t('askJoobyBenchmark.start.repeats')
+        }}</label>
         <input
           :id="`${uid}-repeats`"
           v-model.number="repeats"

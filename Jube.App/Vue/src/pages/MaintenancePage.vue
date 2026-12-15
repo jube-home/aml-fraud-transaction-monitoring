@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {watch} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {OctagonPause} from 'lucide-vue-next'
-import {safeReturnAddress} from '../auth/returnAddress'
-import {useSessionActions} from '../auth/session'
+import { watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { OctagonPause } from 'lucide-vue-next'
+import { safeReturnAddress } from '../auth/returnAddress'
+import { useSessionActions } from '../auth/session'
 import {
   platformHoldApi,
   platformHoldStatusKey,
   statusRefreshInterval,
 } from '../platformHold/platformHoldApi'
-import {notePlatformHold} from '../platformHold/platformHoldState'
+import { notePlatformHold } from '../platformHold/platformHoldState'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const {signOut} = useSessionActions()
+const { signOut } = useSessionActions()
 
 const status = useQuery({
   queryKey: platformHoldStatusKey,
@@ -49,7 +49,7 @@ watch(
 
     if (!held) void router.replace(safeReturnAddress(route.query.redirect))
   },
-  {immediate: true},
+  { immediate: true },
 )
 </script>
 
@@ -59,7 +59,7 @@ watch(
     class="flex min-h-screen flex-col items-center justify-center gap-4 bg-base-200 px-4 text-center text-base-content"
     data-testid="maintenance-page"
   >
-    <OctagonPause class="size-12 text-warning" aria-hidden="true"/>
+    <OctagonPause class="size-12 text-warning" aria-hidden="true" />
     <h1 class="text-2xl heading-title text-primary">{{ t('maintenance.title') }}</h1>
     <p class="max-w-prose text-base-content/80">{{ t('maintenance.body') }}</p>
     <p class="text-sm text-base-content/70" role="status" data-testid="maintenance-checking">

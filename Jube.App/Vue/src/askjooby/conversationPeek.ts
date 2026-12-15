@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridSummaryFact, GridSummaryStat} from '../components/gridRowSummaryTypes'
-import {duration, tokens} from './askJoobyRunMonitorApi'
-import type {ConversationRow} from './conversationSearchApi'
-import {unwrapMarkdownBlocks, withoutSvgBlocks, withoutValidationNotes} from './render'
-import {costText} from './turnGrid'
-import type {TranscriptEntry} from './types'
+import type { GridSummaryFact, GridSummaryStat } from '../components/gridRowSummaryTypes'
+import { duration, tokens } from './askJoobyRunMonitorApi'
+import type { ConversationRow } from './conversationSearchApi'
+import { unwrapMarkdownBlocks, withoutSvgBlocks, withoutValidationNotes } from './render'
+import { costText } from './turnGrid'
+import type { TranscriptEntry } from './types'
 
 export interface ConversationPeekView {
   asked: string
@@ -95,10 +95,10 @@ export function peekStats(
   view: ConversationPeekView,
   context: ConversationPeekContext,
 ): GridSummaryStat[] {
-  const {t} = context
+  const { t } = context
 
   return [
-    {label: t('askJoobyRuns.col.duration'), value: duration(view.durationMs) || '—'},
+    { label: t('askJoobyRuns.col.duration'), value: duration(view.durationMs) || '—' },
     {
       label: t('askJoobyConversations.peek.tokensIn'),
       value: view.inputTokens === null ? '—' : tokens(view.inputTokens),
@@ -107,10 +107,10 @@ export function peekStats(
       label: t('askJoobyConversations.peek.tokensOut'),
       value: view.outputTokens === null ? '—' : tokens(view.outputTokens),
     },
-    {label: t('askJoobyRuns.col.cost'), value: costText(view.cost) || '—'},
-    {label: t('askJoobyConversations.peek.steps'), value: String(view.steps)},
+    { label: t('askJoobyRuns.col.cost'), value: costText(view.cost) || '—' },
+    { label: t('askJoobyConversations.peek.steps'), value: String(view.steps) },
     ...(view.files > 0
-      ? [{label: t('askJoobyConversations.peek.files'), value: String(view.files)}]
+      ? [{ label: t('askJoobyConversations.peek.files'), value: String(view.files) }]
       : []),
   ]
 }
@@ -119,22 +119,22 @@ export function peekFacts(
   row: ConversationRow,
   context: ConversationPeekContext,
 ): GridSummaryFact[] {
-  const {t} = context
+  const { t } = context
 
   return [
     ...(row.runAsUser
-      ? [{label: t('askJoobyConversations.col.runAs'), value: row.runAsUser}]
+      ? [{ label: t('askJoobyConversations.col.runAs'), value: row.runAsUser }]
       : []),
     ...(row.deleted
       ? [
-        {
-          label: t('askJoobyConversations.marks.deleted'),
-          value: t('askJoobyConversations.deletedBy', {
-            user: row.deletedUser ?? '—',
-            when: context.when(row.deletedDate),
-          }),
-        },
-      ]
+          {
+            label: t('askJoobyConversations.marks.deleted'),
+            value: t('askJoobyConversations.deletedBy', {
+              user: row.deletedUser ?? '—',
+              when: context.when(row.deletedDate),
+            }),
+          },
+        ]
       : []),
   ]
 }

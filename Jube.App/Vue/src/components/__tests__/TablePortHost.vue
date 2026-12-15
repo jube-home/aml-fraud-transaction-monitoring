@@ -21,9 +21,9 @@ const cell = 'Row'
   <TablePort>
     <table class="table" data-testid="ported-table">
       <tbody>
-      <tr>
-        <td>{{ cell }}</td>
-      </tr>
+        <tr>
+          <td>{{ cell }}</td>
+        </tr>
       </tbody>
     </table>
   </TablePort>

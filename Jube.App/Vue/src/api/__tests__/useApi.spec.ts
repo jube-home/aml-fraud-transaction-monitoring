@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {sessionExpiresAt} from '../../auth/sessionExpiry'
-import {ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiOrNull} from '../useApi'
-import {resetWire, setWireSchema} from '../wire'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { sessionExpiresAt } from '../../auth/sessionExpiry'
+import { ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiOrNull } from '../useApi'
+import { resetWire, setWireSchema } from '../wire'
 
 function respond(status: number, body?: unknown): Response {
-  return new Response(body === undefined ? null : JSON.stringify(body), {status})
+  return new Response(body === undefined ? null : JSON.stringify(body), { status })
 }
 
 describe('useApi', () => {
@@ -27,7 +27,7 @@ describe('useApi', () => {
     vi.stubGlobal('fetch', fetchMock)
     resetAntiforgeryToken()
     resetWire()
-    setWireSchema({hash: 'h', types: {}, routes: []})
+    setWireSchema({ hash: 'h', types: {}, routes: [] })
     setApiHandlers({})
   })
 
@@ -37,11 +37,11 @@ describe('useApi', () => {
   })
 
   it('returns parsed JSON and sends same-origin credentials without an antiforgery header on reads', async () => {
-    fetchMock.mockResolvedValueOnce(respond(200, {value: 1}))
+    fetchMock.mockResolvedValueOnce(respond(200, { value: 1 }))
 
     const result = await useApi<{ value: number }>('/api/Thing')
 
-    expect(result).toEqual({value: 1})
+    expect(result).toEqual({ value: 1 })
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
     const [url, init] = fetchMock.mock.calls[0]!
@@ -54,21 +54,21 @@ describe('useApi', () => {
   it('appends defined query parameters only', async () => {
     fetchMock.mockResolvedValueOnce(respond(200, []))
 
-    await useApi('/api/Thing', {query: {page: 2, q: undefined, active: true}})
+    await useApi('/api/Thing', { query: { page: 2, q: undefined, active: true } })
 
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/Thing?page=2&active=true')
   })
 
   it('fetches an antiforgery token once and sends it on every write', async () => {
-    setWireSchema({hash: 'h', types: {}, routes: []})
+    setWireSchema({ hash: 'h', types: {}, routes: [] })
 
     fetchMock
-      .mockResolvedValueOnce(respond(200, {token: 'tok'}))
-      .mockResolvedValueOnce(respond(200, {ok: true}))
-      .mockResolvedValueOnce(respond(200, {ok: true}))
+      .mockResolvedValueOnce(respond(200, { token: 'tok' }))
+      .mockResolvedValueOnce(respond(200, { ok: true }))
+      .mockResolvedValueOnce(respond(200, { ok: true }))
 
-    await useApi('/api/Thing', {method: 'POST', body: {a: 1}})
-    await useApi('/api/Thing', {method: 'PUT', body: {a: 2}})
+    await useApi('/api/Thing', { method: 'POST', body: { a: 1 } })
+    await useApi('/api/Thing', { method: 'PUT', body: { a: 2 } })
 
     expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/AntiforgeryToken')
@@ -113,9 +113,9 @@ describe('useApi', () => {
       respond(400, {
         isValid: false,
         errors: [
-          {propertyName: 'Name', errorMessage: 'Required'},
-          {propertyName: 'Name', errorMessage: 'Too short'},
-          {propertyName: 'Age', errorMessage: 'Must be positive'},
+          { propertyName: 'Name', errorMessage: 'Required' },
+          { propertyName: 'Name', errorMessage: 'Too short' },
+          { propertyName: 'Age', errorMessage: 'Must be positive' },
         ],
       }),
     )
@@ -129,15 +129,15 @@ describe('useApi', () => {
   })
 
   it('maps ASP.NET problem-details errors onto field names', async () => {
-    fetchMock.mockResolvedValueOnce(respond(422, {errors: {Email: ['Invalid']}}))
+    fetchMock.mockResolvedValueOnce(respond(422, { errors: { Email: ['Invalid'] } }))
 
     const error = (await useApi('/api/Thing').catch((caught: unknown) => caught)) as ApiError
 
-    expect(error.fieldErrors).toEqual({Email: ['Invalid']})
+    expect(error.fieldErrors).toEqual({ Email: ['Invalid'] })
   })
 
   it('leaves field errors empty for non-validation failures', async () => {
-    fetchMock.mockResolvedValueOnce(respond(500, {errors: {Email: ['Invalid']}}))
+    fetchMock.mockResolvedValueOnce(respond(500, { errors: { Email: ['Invalid'] } }))
 
     const error = (await useApi('/api/Thing').catch((caught: unknown) => caught)) as ApiError
 
@@ -146,19 +146,19 @@ describe('useApi', () => {
 
   it('calls the unauthorized handler on 401 and forgets the antiforgery token', async () => {
     const onUnauthorized = vi.fn<() => void>()
-    setApiHandlers({onUnauthorized})
+    setApiHandlers({ onUnauthorized })
     fetchMock
-      .mockResolvedValueOnce(respond(200, {token: 'one'}))
+      .mockResolvedValueOnce(respond(200, { token: 'one' }))
       .mockResolvedValueOnce(respond(401))
-      .mockResolvedValueOnce(respond(200, {token: 'two'}))
+      .mockResolvedValueOnce(respond(200, { token: 'two' }))
       .mockResolvedValueOnce(respond(200, {}))
 
-    await useApi('/api/Thing', {method: 'POST'}).catch(() => undefined)
+    await useApi('/api/Thing', { method: 'POST' }).catch(() => undefined)
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
 
-    await useApi('/api/Thing', {method: 'POST'})
+    await useApi('/api/Thing', { method: 'POST' })
 
-    expect(fetchMock.mock.calls[3]![1]?.headers).toMatchObject({'X-XSRF-TOKEN': 'two'})
+    expect(fetchMock.mock.calls[3]![1]?.headers).toMatchObject({ 'X-XSRF-TOKEN': 'two' })
   })
 
   it('answers null when the row is not found', async () => {
@@ -168,9 +168,9 @@ describe('useApi', () => {
   })
 
   it('answers the row when it is found', async () => {
-    fetchMock.mockResolvedValueOnce(respond(200, {value: 1}))
+    fetchMock.mockResolvedValueOnce(respond(200, { value: 1 }))
 
-    expect(await useApiOrNull<{ value: number }>('/api/Thing/1')).toEqual({value: 1})
+    expect(await useApiOrNull<{ value: number }>('/api/Thing/1')).toEqual({ value: 1 })
   })
 
   it('still refuses when reading a row is forbidden', async () => {
@@ -183,7 +183,7 @@ describe('useApi', () => {
 
   it('does not call the unauthorized handler on 403', async () => {
     const onUnauthorized = vi.fn<() => void>()
-    setApiHandlers({onUnauthorized})
+    setApiHandlers({ onUnauthorized })
     fetchMock.mockResolvedValueOnce(respond(403))
 
     await useApi('/api/Thing').catch(() => undefined)
@@ -211,13 +211,13 @@ describe('useApi', () => {
   it('retries fetching the antiforgery token after it failed', async () => {
     fetchMock
       .mockResolvedValueOnce(respond(500))
-      .mockResolvedValueOnce(respond(200, {token: 'again'}))
+      .mockResolvedValueOnce(respond(200, { token: 'again' }))
       .mockResolvedValueOnce(respond(200, {}))
 
-    await useApi('/api/Thing', {method: 'POST'}).catch(() => undefined)
-    await useApi('/api/Thing', {method: 'POST'})
+    await useApi('/api/Thing', { method: 'POST' }).catch(() => undefined)
+    await useApi('/api/Thing', { method: 'POST' })
 
-    expect(fetchMock.mock.calls[2]![1]?.headers).toMatchObject({'X-XSRF-TOKEN': 'again'})
+    expect(fetchMock.mock.calls[2]![1]?.headers).toMatchObject({ 'X-XSRF-TOKEN': 'again' })
   })
 
   it('holds the session expiry on the client clock when the workstation clock runs ahead of the server', async () => {

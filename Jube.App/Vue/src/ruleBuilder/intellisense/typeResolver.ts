@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Completion, RuleWord, RuleWordOverload} from '../types'
+import type { Completion, RuleWord, RuleWordOverload } from '../types'
 
 export interface Vocabulary {
   words: RuleWord[]
@@ -98,7 +98,7 @@ export function bindReceiver(actual: string, declared: string): Record<string, s
 
   if (!wanted || !given || wanted[1] !== given[1] || !genericName.test(wanted[2]!)) return null
 
-  return {[wanted[2]!]: given[2]!}
+  return { [wanted[2]!]: given[2]! }
 }
 
 export function substituteReturn(returnType: string, bindings: Record<string, string>): string {

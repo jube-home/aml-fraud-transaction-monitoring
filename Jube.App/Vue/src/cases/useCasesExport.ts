@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {buildWorkbook, saveBuffer} from '../export/xlsx'
-import {casesApi} from './api'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { buildWorkbook, saveBuffer } from '../export/xlsx'
+import { casesApi } from './api'
 import {
   exportCap,
   exportColumns,
@@ -24,11 +24,11 @@ import {
   saveText,
   toCsv,
 } from './exportRows'
-import {requestFor, type CasesPageState} from './pageState'
-import type {CaseColumn, CaseRow} from './types'
+import { requestFor, type CasesPageState } from './pageState'
+import type { CaseColumn, CaseRow } from './types'
 
 export function useCasesExport() {
-  const {t} = useI18n()
+  const { t } = useI18n()
   const busy = ref(false)
   const failed = ref(false)
   const capped = ref(false)
@@ -56,7 +56,7 @@ export function useCasesExport() {
 
     capped.value = total > exportCap
 
-    return {rows: rows.slice(0, exportCap), columns}
+    return { rows: rows.slice(0, exportCap), columns }
   }
 
   async function run(kind: 'csv' | 'excel', state: CasesPageState, find = ''): Promise<void> {
@@ -84,5 +84,5 @@ export function useCasesExport() {
     }
   }
 
-  return {busy, failed, capped, run}
+  return { busy, failed, capped, run }
 }

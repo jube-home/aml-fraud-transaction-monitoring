@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Check, Copy, KeyRound, Plus} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
-import {validationReasons} from '../api/problems'
-import {apiKeyApi} from './api'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Check, Copy, KeyRound, Plus } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { validationReasons } from '../api/problems'
+import { apiKeyApi } from './api'
 import {
   draftProblems,
   emptyDraft,
@@ -32,23 +32,23 @@ import {
   type ApiKeyDraft,
   type ApiKeyProblem,
 } from './model'
-import {useFormat} from '../composables/useFormat'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {directionFor} from '../i18n'
-import {useToasts} from '../stores/toasts'
+import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 
 const props = defineProps<{ userRegistryId: number }>()
 
 const emit = defineEmits<{ changed: []; dirty: [dirty: boolean] }>()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -83,19 +83,19 @@ watch(dirty, (value) => emit('dirty', value))
 
 const problemText = computed<Record<ApiKeyProblem, string>>(() => ({
   nameRequired: t('security.apiKeys.nameRequired'),
-  nameTooLong: t('security.apiKeys.nameTooLong', {max: maxNameLength}),
-  descriptionTooLong: t('security.apiKeys.descriptionTooLong', {max: maxDescriptionLength}),
+  nameTooLong: t('security.apiKeys.nameTooLong', { max: maxNameLength }),
+  descriptionTooLong: t('security.apiKeys.descriptionTooLong', { max: maxDescriptionLength }),
 }))
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('security.apiKeys.col.name'), minWidth: 160},
-  {field: 'description', title: t('security.apiKeys.col.description'), minWidth: 200},
+  { field: 'name', title: t('security.apiKeys.col.name'), minWidth: 160 },
+  { field: 'description', title: t('security.apiKeys.col.description'), minWidth: 200 },
   {
     field: 'apiKeyDisplay',
     title: t('security.apiKeys.col.key'),
     width: 170,
     mono: true,
-    format: (value) => t('security.apiKeys.prefix', {prefix: prefixOf(String(value ?? ''))}),
+    format: (value) => t('security.apiKeys.prefix', { prefix: prefixOf(String(value ?? '')) }),
   },
   {
     field: 'createdDate',
@@ -110,7 +110,7 @@ const columns = computed<GridColumn[]>(() => [
     title: t('security.apiKeys.col.actions'),
     width: 120,
     pinned: true,
-    actions: () => [{id: 'revoke', label: t('security.apiKeys.revoke')}],
+    actions: () => [{ id: 'revoke', label: t('security.apiKeys.revoke') }],
   },
 ])
 
@@ -126,7 +126,7 @@ watch(
 )
 
 async function refresh(): Promise<void> {
-  await queryClient.invalidateQueries({queryKey: queryKey.value})
+  await queryClient.invalidateQueries({ queryKey: queryKey.value })
   emit('changed')
 }
 
@@ -242,7 +242,7 @@ function confirmRevoke(): void {
 <template>
   <PanelCard :title="t('security.apiKeys.panelTitle')" data-testid="api-key-panel">
     <template #icon>
-      <KeyRound class="size-4" aria-hidden="true"/>
+      <KeyRound class="size-4" aria-hidden="true" />
     </template>
     <template #actions>
       <button
@@ -252,7 +252,7 @@ function confirmRevoke(): void {
         data-testid="api-key-generate"
         @click="startCreate"
       >
-        <Plus aria-hidden="true" class="size-4"/>
+        <Plus aria-hidden="true" class="size-4" />
         {{ t('security.apiKeys.generate') }}
       </button>
     </template>
@@ -326,7 +326,7 @@ function confirmRevoke(): void {
       </div>
     </form>
 
-    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="api-key-reasons"/>
+    <ProblemAlert v-if="reasons.length > 0" :reasons="reasons" data-testid="api-key-reasons" />
 
     <div
       v-if="revealed"
@@ -336,10 +336,10 @@ function confirmRevoke(): void {
       data-testid="api-key-reveal"
     >
       <div class="flex items-start gap-3">
-        <KeyRound class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
+        <KeyRound class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <div>
           <h3 class="heading-title">
-            {{ t('security.apiKeys.revealTitle', {name: revealed.name}) }}
+            {{ t('security.apiKeys.revealTitle', { name: revealed.name }) }}
           </h3>
           <p class="text-sm">{{ t('security.apiKeys.revealBody') }}</p>
         </div>
@@ -358,8 +358,8 @@ function confirmRevoke(): void {
           @focus="selectKey"
         />
         <button type="button" class="btn btn-sm" data-testid="api-key-copy" @click="copyKey">
-          <Check v-if="copied" key="copied" aria-hidden="true" class="size-4"/>
-          <Copy v-else key="copy" aria-hidden="true" class="size-4"/>
+          <Check v-if="copied" key="copied" aria-hidden="true" class="size-4" />
+          <Copy v-else key="copy" aria-hidden="true" class="size-4" />
           {{ copied ? t('security.apiKeys.copied') : t('security.apiKeys.copy') }}
         </button>
         <button type="button" class="btn btn-sm" data-testid="api-key-done" @click="dismissReveal">

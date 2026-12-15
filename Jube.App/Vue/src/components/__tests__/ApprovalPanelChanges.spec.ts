@@ -11,50 +11,50 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   mountWith,
   stubApi,
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import type {FormModel} from '../../formModel/types'
+import type { FormModel } from '../../formModel/types'
 import ApprovalPanel from '../ApprovalPanel.vue'
 
 vi.mock('../DataGrid.vue', async () => {
-  const {defineComponent, h} = await import('vue')
+  const { defineComponent, h } = await import('vue')
 
   return {
     default: defineComponent({
       props: {
-        rows: {type: Array, default: () => []},
-        rowKey: {type: String, default: 'id'},
-        columns: {type: Array, default: () => []},
-        label: {type: String, default: ''},
-        rowTestId: {type: Function, default: undefined},
+        rows: { type: Array, default: () => [] },
+        rowKey: { type: String, default: 'id' },
+        columns: { type: Array, default: () => [] },
+        label: { type: String, default: '' },
+        rowTestId: { type: Function, default: undefined },
       },
       setup:
-        (props, {slots}) =>
-          () =>
-            h(
-              'div',
-              {'data-testid': 'grid-stub', 'aria-label': props.label},
-              (props.rows as Record<string, unknown>[]).map((row) =>
-                props.rowTestId
-                  ? h(
+        (props, { slots }) =>
+        () =>
+          h(
+            'div',
+            { 'data-testid': 'grid-stub', 'aria-label': props.label },
+            (props.rows as Record<string, unknown>[]).map((row) =>
+              props.rowTestId
+                ? h(
                     'div',
-                    {'data-testid': (props.rowTestId as (row: object) => string)(row)},
+                    { 'data-testid': (props.rowTestId as (row: object) => string)(row) },
                     (props.columns as { draw?: (row: object) => Element }[])
                       .map((column) => column.draw?.(row).textContent)
                       .join(' '),
                   )
-                  : h(
+                : h(
                     'div',
-                    {'data-testid': `row-${String(row.version)}`},
-                    slots.summary?.({row}),
+                    { 'data-testid': `row-${String(row.version)}` },
+                    slots.summary?.({ row }),
                   ),
-              ),
             ),
+          ),
     }),
   }
 })
@@ -71,8 +71,8 @@ afterEach(() => {
 const model = {
   area: 'Rule',
   endpoint: '/api/Rule',
-  approval: {kind: 3, historyRoute: '/api/RuleVersionHistory'},
-  keys: {id: 'id', parent: 'parentId', naturalKey: 'name'},
+  approval: { kind: 3, historyRoute: '/api/RuleVersionHistory' },
+  keys: { id: 'id', parent: 'parentId', naturalKey: 'name' },
   groups: [],
   lockFields: [],
   listColumns: [],
@@ -113,19 +113,19 @@ async function mount(
   history: object[] = [],
 ): Promise<Harness> {
   stub = stubApi([
-    ['GET', /^\/api\/EntityApproval\/Status/, () => ({status: 200, body: status})],
-    ['GET', /^\/api\/EntityApproval\/History/, () => ({status: 200, body: history})],
+    ['GET', /^\/api\/EntityApproval\/Status/, () => ({ status: 200, body: status })],
+    ['GET', /^\/api\/EntityApproval\/History/, () => ({ status: 200, body: history })],
     [
       'GET',
       /^\/api\/RuleVersionHistory\/ByParent\/7$/,
       () => ({
         status: 200,
         body: [
-          {Id: 10, Version: 1, Name: 'Old', CreatedUser: 'maker', CreatedDate: '2026-10-19'},
+          { Id: 10, Version: 1, Name: 'Old', CreatedUser: 'maker', CreatedDate: '2026-10-19' },
         ],
       }),
     ],
-    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [model]})],
+    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [model] })],
     [
       'GET',
       /^\/api\/EntityApproval\/Changes/,
@@ -134,7 +134,7 @@ async function mount(
         body: {
           outcome: 'Changed',
           against: 1,
-          changes: [{field: 'Name', before: 'Old', after: 'New', status: 'Changed', lines: []}],
+          changes: [{ field: 'Name', before: 'Old', after: 'New', status: 'Changed', lines: [] }],
         },
       }),
     ],
@@ -181,13 +181,13 @@ describe('ApprovalPanel as one expandable history', () => {
 
   it('approves the current version with the typed note', async () => {
     harness = await mount(pending, [
-      ['POST', /\/api\/EntityApproval\/Approve$/, () => ({status: 204})],
+      ['POST', /\/api\/EntityApproval\/Approve$/, () => ({ status: 204 })],
     ])
 
     const note = harness.byTestId('approval-note-2') as HTMLInputElement
 
     note.value = 'Checked'
-    note.dispatchEvent(new Event('input', {bubbles: true}))
+    note.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     harness.byTestId('approval-approve-2')!.click()
     await harness.settle()
@@ -201,7 +201,7 @@ describe('ApprovalPanel as one expandable history', () => {
   })
 
   it('offers no decision to a user who cannot approve, but still explains the change', async () => {
-    harness = await mount({...pending, canApprove: false})
+    harness = await mount({ ...pending, canApprove: false })
 
     expect(harness.byTestId('approval-approve-2')).toBeNull()
     expect(harness.byTestId('approval-changes-2')).not.toBeNull()
@@ -219,8 +219,8 @@ describe('ApprovalPanel as one expandable history', () => {
     }
 
     harness = await mount(
-      {...pending, pending: false, rejected: true, canApprove: false},
-      [['POST', /\/api\/Rule\/7\/Resubmit$/, () => ({status: 204})]],
+      { ...pending, pending: false, rejected: true, canApprove: false },
+      [['POST', /\/api\/Rule\/7\/Resubmit$/, () => ({ status: 204 })]],
       [rejection],
     )
 

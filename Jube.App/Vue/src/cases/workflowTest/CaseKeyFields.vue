@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {toRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useCaseKeys} from './useFormTemplate'
+import { toRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useCaseKeys } from './useFormTemplate'
 
 const props = defineProps<{
   caseWorkflowId: number
@@ -28,7 +28,7 @@ const emit = defineEmits<{
   'update:caseKeyValue': [value: string]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const keys = useCaseKeys(toRef(() => props.caseWorkflowId))
 
 const entered = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value

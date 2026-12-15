@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {FormSubmission} from '../cases/detail/operationsApi'
+import { useApi } from '../api/useApi'
+import type { FormSubmission } from '../cases/detail/operationsApi'
 
 export const completePermission = 83
 export const reassignPermission = 84
@@ -80,7 +80,7 @@ export const taskApi = {
   reassign: (taskId: string, user: string, reason: string) =>
     useApi<ProcessTask>(`${base}/${encodeURIComponent(taskId)}/Reassign`, {
       method: 'POST',
-      body: {user, reason},
+      body: { user, reason },
     }),
   complete: (
     taskId: string,

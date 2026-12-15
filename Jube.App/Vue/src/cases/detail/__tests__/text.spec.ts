@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {matchesFormat, plainText} from '../text'
-import type {CaseFieldEntry} from '../types'
+import { describe, expect, it } from 'vitest'
+import { matchesFormat, plainText } from '../text'
+import type { CaseFieldEntry } from '../types'
 
 describe('plainText', () => {
   it('keeps the words and drops the markup', () => {
@@ -34,7 +34,7 @@ describe('plainText', () => {
 
 describe('matchesFormat', () => {
   const entry = (conditional: boolean, exists: boolean) =>
-    ({conditionalRegularExpressionFormatting: conditional, existsMatch: exists}) as CaseFieldEntry
+    ({ conditionalRegularExpressionFormatting: conditional, existsMatch: exists }) as CaseFieldEntry
 
   it('applies a plain format always and a conditional one only on a match', () => {
     expect(matchesFormat(entry(false, false))).toBe(true)

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {FormCondition, FormField, RecordValues} from './types'
+import type { FormCondition, FormField, RecordValues } from './types'
 
 function same(left: unknown, right: unknown): boolean {
   return String(left).toLowerCase() === String(right).toLowerCase()

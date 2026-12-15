@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {describeApiError} from '../api/problems'
-import {queryKeys} from '../api/queryKeys'
-import {useCanvasSections} from '../canvas/useCanvasSections'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {exhaustiveApi, instanceActivatePermission} from './api'
-import {generationOf, hasResults, refreshInterval} from './model'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { describeApiError } from '../api/problems'
+import { queryKeys } from '../api/queryKeys'
+import { useCanvasSections } from '../canvas/useCanvasSections'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { exhaustiveApi, instanceActivatePermission } from './api'
+import { generationOf, hasResults, refreshInterval } from './model'
 import CanvasIndex from '../components/CanvasIndex.vue'
 import CanvasSection from '../components/CanvasSection.vue'
 import ExhaustiveBatchRecall from './ExhaustiveBatchRecall.vue'
@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<{ instanceId: number; allowed?: boolean }
   allowed: true,
 })
 
-const {t} = useI18n()
+const { t } = useI18n()
 const queryClient = useQueryClient()
 
 const sectionIds = ['verdict', 'learned', 'live', 'detects', 'whatif', 'trials'] as const
@@ -57,15 +57,15 @@ const data = computed(() => instance.data.value)
 const version = computed(() => generationOf(data.value))
 const ready = computed(() => data.value !== undefined && hasResults(data.value.statusId))
 
-const {opened, pick} = useCanvasSections<SectionId>('exhaustive', sectionIds, ready)
+const { opened, pick } = useCanvasSections<SectionId>('exhaustive', sectionIds, ready)
 
 const items = computed(() => [
-  {id: 'verdict', label: t('exhaustive.section.verdict')},
-  {id: 'learned', label: t('exhaustive.section.learned')},
-  {id: 'live', label: t('exhaustive.section.live')},
-  {id: 'detects', label: t('exhaustive.section.detects')},
-  {id: 'whatif', label: t('exhaustive.section.whatIf')},
-  {id: 'trials', label: t('exhaustive.section.trials')},
+  { id: 'verdict', label: t('exhaustive.section.verdict') },
+  { id: 'learned', label: t('exhaustive.section.learned') },
+  { id: 'live', label: t('exhaustive.section.live') },
+  { id: 'detects', label: t('exhaustive.section.detects') },
+  { id: 'whatif', label: t('exhaustive.section.whatIf') },
+  { id: 'trials', label: t('exhaustive.section.trials') },
 ])
 
 const stop = useMutation({
@@ -80,7 +80,7 @@ const stop = useMutation({
     })
   },
   onSettled: () =>
-    queryClient.invalidateQueries({queryKey: queryKeys.exhaustive(props.instanceId, 'instance')}),
+    queryClient.invalidateQueries({ queryKey: queryKeys.exhaustive(props.instanceId, 'instance') }),
 })
 
 const me = useQuery(meQueryOptions)
@@ -100,7 +100,7 @@ const activate = useMutation({
     })
   },
   onSettled: () =>
-    queryClient.invalidateQueries({queryKey: queryKeys.exhaustive(props.instanceId, 'instance')}),
+    queryClient.invalidateQueries({ queryKey: queryKeys.exhaustive(props.instanceId, 'instance') }),
 })
 
 const threshold = useMutation({
@@ -116,12 +116,12 @@ const threshold = useMutation({
     })
   },
   onSettled: () =>
-    queryClient.invalidateQueries({queryKey: queryKeys.exhaustive(props.instanceId, 'instance')}),
+    queryClient.invalidateQueries({ queryKey: queryKeys.exhaustive(props.instanceId, 'instance') }),
 })
 
 function refresh(): void {
   problems.value = []
-  void queryClient.invalidateQueries({queryKey: ['exhaustive', props.instanceId]})
+  void queryClient.invalidateQueries({ queryKey: ['exhaustive', props.instanceId] })
 }
 </script>
 
@@ -172,7 +172,7 @@ function refresh(): void {
 
       <div v-else key="canvas" class="grid min-w-0 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <div class="lg:sticky lg:top-24 lg:self-start">
-          <CanvasIndex :items="items" :label="t('exhaustive.index')" @pick="pick"/>
+          <CanvasIndex :items="items" :label="t('exhaustive.index')" @pick="pick" />
         </div>
 
         <div class="flex min-w-0 flex-col gap-3">
@@ -182,7 +182,7 @@ function refresh(): void {
             :title="t('exhaustive.section.verdict')"
             :hint="t('exhaustive.hint.verdict')"
           >
-            <ExhaustiveNarrative :instance-id="instanceId" :group="null" :version="version"/>
+            <ExhaustiveNarrative :instance-id="instanceId" :group="null" :version="version" />
             <p
               v-if="data.anomalySummary"
               key="anomaly"
@@ -206,9 +206,9 @@ function refresh(): void {
               :version="version"
             />
             <h4 class="text-sm heading-title">{{ t('exhaustive.variables.title') }}</h4>
-            <ExhaustiveVariables :instance-id="instanceId" :version="version"/>
+            <ExhaustiveVariables :instance-id="instanceId" :version="version" />
             <h4 class="text-sm heading-title">{{ t('exhaustive.learning.title') }}</h4>
-            <ExhaustiveLearningCurve :instance-id="instanceId" :version="version"/>
+            <ExhaustiveLearningCurve :instance-id="instanceId" :version="version" />
           </CanvasSection>
 
           <CanvasSection
@@ -230,7 +230,7 @@ function refresh(): void {
             :title="t('exhaustive.section.detects')"
             :hint="t('exhaustive.hint.detects')"
           >
-            <ExhaustivePerformance :instance-id="instanceId" :version="version"/>
+            <ExhaustivePerformance :instance-id="instanceId" :version="version" />
           </CanvasSection>
 
           <CanvasSection
@@ -239,8 +239,8 @@ function refresh(): void {
             :title="t('exhaustive.section.whatIf')"
             :hint="t('exhaustive.hint.whatIf')"
           >
-            <ExhaustiveSensitivity :instance-id="instanceId" :guid="data.guid" :version="version"/>
-            <ExhaustiveBatchRecall :guid="data.guid"/>
+            <ExhaustiveSensitivity :instance-id="instanceId" :guid="data.guid" :version="version" />
+            <ExhaustiveBatchRecall :guid="data.guid" />
           </CanvasSection>
 
           <CanvasSection
@@ -249,7 +249,7 @@ function refresh(): void {
             :title="t('exhaustive.section.trials')"
             :hint="t('exhaustive.hint.trials')"
           >
-            <ExhaustiveTrials :instance-id="instanceId" :version="version"/>
+            <ExhaustiveTrials :instance-id="instanceId" :version="version" />
           </CanvasSection>
         </div>
       </div>

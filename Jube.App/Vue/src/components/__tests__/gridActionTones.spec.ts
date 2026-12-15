@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {readdirSync, readFileSync, statSync} from 'node:fs'
-import {join} from 'node:path'
-import {actionButtonClass, actionRank, actionTone} from '../gridActionTones'
+import { describe, expect, it } from 'vitest'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { actionButtonClass, actionRank, actionTone } from '../gridActionTones'
 
 function sources(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {

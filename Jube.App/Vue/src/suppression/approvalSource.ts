@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ApprovalRecord, ApprovalStatus, ChangeKind, HistoryRow} from '../approval/model'
-import type {ApprovalSource} from '../approval/source'
-import type {GridAction} from '../components/dataGridTypes'
-import {ApiError} from '../api/useApi'
-import {suppressionApi} from './api'
-import {decision, state} from './state'
-import type {CaseSuppression, SuppressionDecision} from './types'
+import type { ApprovalRecord, ApprovalStatus, ChangeKind, HistoryRow } from '../approval/model'
+import type { ApprovalSource } from '../approval/source'
+import type { GridAction } from '../components/dataGridTypes'
+import { ApiError } from '../api/useApi'
+import { suppressionApi } from './api'
+import { decision, state } from './state'
+import type { CaseSuppression, SuppressionDecision } from './types'
 
 export interface SuppressionApprovalText {
   decision: (decisionId: number) => string
@@ -83,18 +83,18 @@ export function suppressionRows(
   const current: HistoryRow[] =
     item.canDecide || returned
       ? [
-        {
-          version: item.version,
-          change: item.version === 1 ? 'created' : 'resubmitted',
-          decision: '',
-          by: item.createdUser ?? '',
-          when: '',
-          note: '',
-          returnNote: '',
-          pending: false,
-          currentRejected: returned,
-        },
-      ]
+          {
+            version: item.version,
+            change: item.version === 1 ? 'created' : 'resubmitted',
+            decision: '',
+            by: item.createdUser ?? '',
+            when: '',
+            note: '',
+            returnNote: '',
+            pending: false,
+            currentRejected: returned,
+          },
+        ]
       : []
 
   return [
@@ -124,10 +124,10 @@ export function suppressionApprovalSource(
     expiryDate: string | null,
   ): Promise<CaseSuppression> {
     try {
-      return await call({id: item.id, note, expiryDate})
+      return await call({ id: item.id, note, expiryDate })
     } catch (error) {
       if (error instanceof ApiError && error.kind === 'conflict') {
-        throw new ApiError(400, error.body ?? {message: text.failed})
+        throw new ApiError(400, error.body ?? { message: text.failed })
       }
 
       throw error
@@ -156,7 +156,7 @@ export function suppressionApprovalSource(
       ),
     act: (action, note) => {
       if (action === 'Resubmit' && !expiry().valid) {
-        return Promise.reject(new ApiError(400, {message: text.expiryInvalid}))
+        return Promise.reject(new ApiError(400, { message: text.expiryInvalid }))
       }
 
       return send(
@@ -170,11 +170,11 @@ export function suppressionApprovalSource(
       const actions: GridAction[] = []
 
       if (row.currentRejected && item.canRetract) {
-        actions.push({id: 'retract', label: text.retract})
+        actions.push({ id: 'retract', label: text.retract })
       }
 
       if (row.currentRejected && item.canResubmit) {
-        actions.push({id: 'resubmit', label: text.resubmit})
+        actions.push({ id: 'resubmit', label: text.resubmit })
       }
 
       return actions

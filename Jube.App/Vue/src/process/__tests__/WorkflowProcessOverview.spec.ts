@@ -11,29 +11,29 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import WorkflowProcessOverview from '../WorkflowProcessOverview.vue'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-workflow-overview-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-workflow-overview-test'], queryFn: () => me() },
 }))
 
 vi.mock('../ProcessMapGraph.vue', () => ({
   default: defineComponent({
-    props: {path: {type: String, default: ''}},
-    setup: () => () => h('div', {'data-testid': 'map-stub'}),
+    props: { path: { type: String, default: '' } },
+    setup: () => () => h('div', { 'data-testid': 'map-stub' }),
   }),
 }))
 
 vi.mock('../ProcessMapHosts.vue', () => ({
   default: defineComponent({
-    props: {hosts: {type: Array, default: () => []}},
-    setup: () => () => h('div', {'data-testid': 'hosts-stub'}),
+    props: { hosts: { type: Array, default: () => [] } },
+    setup: () => () => h('div', { 'data-testid': 'hosts-stub' }),
   }),
 }))
 
@@ -50,15 +50,15 @@ afterEach(() => {
 
 describe('WorkflowProcessOverview', () => {
   it('shows the map and the grid of one case workflow and nothing that changes it', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
       [
         'GET',
         /^\/api\/ProcessMap\/ByCaseWorkflowGuid\/g$/,
-        () => ({status: 200, body: {nodes: [{id: 'a'}], edges: [], hosts: [{id: 1}]}}),
+        () => ({ status: 200, body: { nodes: [{ id: 'a' }], edges: [], hosts: [{ id: 1 }] } }),
       ],
     ])
-    harness = await mountWith(WorkflowProcessOverview, {guid: 'g'})
+    harness = await mountWith(WorkflowProcessOverview, { guid: 'g' })
     await harness.settle()
 
     expect(harness.byTestId('map-stub')).not.toBeNull()
@@ -78,7 +78,7 @@ describe('WorkflowProcessOverview', () => {
       processEngine: false,
     })
     api = stubApi([])
-    harness = await mountWith(WorkflowProcessOverview, {guid: 'g'})
+    harness = await mountWith(WorkflowProcessOverview, { guid: 'g' })
     await harness.settle()
 
     expect(harness.byTestId('process-engine-off')).not.toBeNull()

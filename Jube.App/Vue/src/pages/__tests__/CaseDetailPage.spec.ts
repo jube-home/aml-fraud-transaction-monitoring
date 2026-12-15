@@ -11,19 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import CaseDetailPage from '../CaseDetailPage.vue'
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
-  RouterLink: {render: () => null},
-  useRoute: () => ({query: {}, params: {caseId: '7'}, name: 'caseDetail', path: '/cases/7'}),
-  useRouter: () => ({push: vi.fn(), replace: vi.fn()}),
-  onBeforeRouteLeave: () => {
-  },
-  onBeforeRouteUpdate: () => {
-  },
+  RouterLink: { render: () => null },
+  useRoute: () => ({ query: {}, params: { caseId: '7' }, name: 'caseDetail', path: '/cases/7' }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  onBeforeRouteLeave: () => {},
+  onBeforeRouteUpdate: () => {},
 }))
 
 Object.defineProperty(document, 'scrollingElement', {
@@ -47,18 +45,18 @@ describe('CaseDetailPage', () => {
       [
         'GET',
         /\/api\/Me$/,
-        () => ({status: 200, body: {userName: 'u', landlord: false, permissions: [1]}}),
+        () => ({ status: 200, body: { userName: 'u', landlord: false, permissions: [1] } }),
       ],
       [
         'GET',
         /\/api\/GetCaseByIdQuery\/7/,
         () =>
           failing
-            ? {status: 500}
-            : {status: 200, body: {id: 7, formattedPayload: [], caseKey: 'k'}},
+            ? { status: 500 }
+            : { status: 200, body: { id: 7, formattedPayload: [], caseKey: 'k' } },
       ],
-      ['GET', /./, () => ({status: 404})],
-      ['POST', /./, () => ({status: 404})],
+      ['GET', /./, () => ({ status: 404 })],
+      ['POST', /./, () => ({ status: 404 })],
     ])
     harness = await mountWith(CaseDetailPage, {})
     await harness.settle()
@@ -66,7 +64,7 @@ describe('CaseDetailPage', () => {
     expect(harness.byTestId('case-header')).not.toBeNull()
 
     failing = true
-    await harness.client.refetchQueries({queryKey: ['service', 'Case', 'detail', 7]})
+    await harness.client.refetchQueries({ queryKey: ['service', 'Case', 'detail', 7] })
     await harness.settle()
 
     expect(harness.byTestId('case-header')).not.toBeNull()

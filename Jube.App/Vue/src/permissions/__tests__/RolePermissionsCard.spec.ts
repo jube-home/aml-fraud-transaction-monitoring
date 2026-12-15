@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import RolePermissionsCard from '../RolePermissionsCard.vue'
 
 let harness: Harness | undefined
@@ -31,10 +31,10 @@ function server(status = 200) {
       () => ({
         status,
         body: [
-          {id: 1, roleRegistryId: 4, permissionSpecificationId: 1, active: true},
-          {id: 2, roleRegistryId: 4, permissionSpecificationId: 2, active: false},
-          {id: 3, roleRegistryId: 4, permissionSpecificationId: 3, active: true},
-          {id: 4, roleRegistryId: 5, permissionSpecificationId: 1, active: true},
+          { id: 1, roleRegistryId: 4, permissionSpecificationId: 1, active: true },
+          { id: 2, roleRegistryId: 4, permissionSpecificationId: 2, active: false },
+          { id: 3, roleRegistryId: 4, permissionSpecificationId: 3, active: true },
+          { id: 4, roleRegistryId: 5, permissionSpecificationId: 1, active: true },
         ],
       }),
     ],
@@ -44,7 +44,7 @@ function server(status = 200) {
 describe('RolePermissionsCard', () => {
   it('counts only the active grants of its own role', async () => {
     server()
-    harness = await mountWith(RolePermissionsCard, {roleRegistryId: 4})
+    harness = await mountWith(RolePermissionsCard, { roleRegistryId: 4 })
     await harness.settle()
 
     expect(harness.byTestId('hub-total-permissions')!.textContent).toBe('2')
@@ -55,7 +55,7 @@ describe('RolePermissionsCard', () => {
 
   it('opens when its button is pressed', async () => {
     server()
-    harness = await mountWith(RolePermissionsCard, {roleRegistryId: 4}, ['open'])
+    harness = await mountWith(RolePermissionsCard, { roleRegistryId: 4 }, ['open'])
 
     harness.byTestId('hub-open-permissions')!.click()
 
@@ -64,7 +64,7 @@ describe('RolePermissionsCard', () => {
 
   it('shows no count when the grants cannot be read', async () => {
     server(500)
-    harness = await mountWith(RolePermissionsCard, {roleRegistryId: 4})
+    harness = await mountWith(RolePermissionsCard, { roleRegistryId: 4 })
     await harness.settle()
 
     expect(harness.byTestId('hub-total-permissions')).toBeNull()

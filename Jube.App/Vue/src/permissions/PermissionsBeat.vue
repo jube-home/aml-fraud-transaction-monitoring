@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {useTemplateRef, watch} from 'vue'
+import { useTemplateRef, watch } from 'vue'
 import PermissionAllocation from './PermissionAllocation.vue'
 
 defineProps<{ roleRegistryId?: number }>()
@@ -28,5 +28,5 @@ watch(
 </script>
 
 <template>
-  <PermissionAllocation ref="allocation" :role-registry-id="roleRegistryId"/>
+  <PermissionAllocation ref="allocation" :role-registry-id="roleRegistryId" />
 </template>

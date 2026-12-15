@@ -21,5 +21,5 @@ defineProps<{ sample: string | null }>()
     class="max-h-64 overflow-auto whitespace-pre-wrap rounded-box bg-base-200 p-3 text-xs"
     dir="auto"
     data-testid="presentation-sample"
-  >{{ sample }}</pre>
+    >{{ sample }}</pre>
 </template>

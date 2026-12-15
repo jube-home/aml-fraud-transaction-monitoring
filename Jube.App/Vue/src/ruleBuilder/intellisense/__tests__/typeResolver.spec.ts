@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   argumentCount,
   isProperty,
@@ -25,9 +25,9 @@ import {
   resolveType,
   vbTypeOf,
 } from '../typeResolver'
-import {overloadDetail, overloadNotes, overloadSnippet} from '../signature'
-import type {Completion, RuleWord} from '../../types'
-import {baseWords, cursorWords} from './vocabularyFixture'
+import { overloadDetail, overloadNotes, overloadSnippet } from '../signature'
+import type { Completion, RuleWord } from '../../types'
+import { baseWords, cursorWords } from './vocabularyFixture'
 
 function fn(
   name: string,
@@ -39,34 +39,34 @@ function fn(
     signature: `<${receiverType}>.${name}()`,
     receiverType,
     returnType,
-    parameters: parameters.map((p) => ({optional: false, defaultValue: null, ...p})),
+    parameters: parameters.map((p) => ({ optional: false, defaultValue: null, ...p })),
   }
 }
 
 const words: RuleWord[] = [
-  {name: 'Trim', kind: 'Function', overloads: [fn('Trim', 'String', 'String')]},
+  { name: 'Trim', kind: 'Function', overloads: [fn('Trim', 'String', 'String')] },
   {
     name: 'Replace',
     kind: 'Function',
     overloads: [
       fn('Replace', 'String', 'String', [
-        {name: 'find', type: 'String'},
-        {name: 'with', type: 'String'},
+        { name: 'find', type: 'String' },
+        { name: 'with', type: 'String' },
       ]),
     ],
   },
-  {name: 'Length', kind: 'Function', overloads: [fn('Length', 'String', 'Integer')]},
+  { name: 'Length', kind: 'Function', overloads: [fn('Length', 'String', 'Integer')] },
   {
     name: 'Between',
     kind: 'Function',
     overloads: [
       fn('Between', 'Double', 'Boolean', [
-        {name: 'low', type: 'Double'},
-        {name: 'high', type: 'Double'},
+        { name: 'low', type: 'Double' },
+        { name: 'high', type: 'Double' },
       ]),
       fn('Between', 'DateTime', 'Boolean', [
-        {name: 'from', type: 'DateTime'},
-        {name: 'to', type: 'DateTime'},
+        { name: 'from', type: 'DateTime' },
+        { name: 'to', type: 'DateTime' },
       ]),
     ],
   },
@@ -74,10 +74,10 @@ const words: RuleWord[] = [
     name: 'Round',
     kind: 'Function',
     overloads: [
-      fn('Round', 'Double', 'Double', [{name: 'places', type: 'Integer', optional: true}]),
+      fn('Round', 'Double', 'Double', [{ name: 'places', type: 'Integer', optional: true }]),
     ],
   },
-  {name: 'If', kind: 'Keyword', overloads: []},
+  { name: 'If', kind: 'Keyword', overloads: [] },
   {
     name: 'Start',
     kind: 'Function',
@@ -87,15 +87,15 @@ const words: RuleWord[] = [
     name: 'MatchGreater',
     kind: 'Function',
     overloads: [
-      fn('MatchGreater', 'Flow(Of Double)', 'Flow(Of Double)', [{name: 'other', type: 'Double'}]),
+      fn('MatchGreater', 'Flow(Of Double)', 'Flow(Of Double)', [{ name: 'other', type: 'Double' }]),
     ],
   },
   {
     name: 'Then',
     kind: 'Function',
-    overloads: [fn('Then', 'Flow(Of T)', 'Flow(Of TNext)', [{name: 'next', type: 'Object'}])],
+    overloads: [fn('Then', 'Flow(Of T)', 'Flow(Of TNext)', [{ name: 'next', type: 'Object' }])],
   },
-  {name: 'Result', kind: 'Function', overloads: [fn('Result', 'Flow(Of T)', 'T')]},
+  { name: 'Result', kind: 'Function', overloads: [fn('Result', 'Flow(Of T)', 'T')] },
 ]
 
 const fields: Completion[] = [
@@ -208,7 +208,7 @@ describe('signature notes', () => {
         defaultValue: null,
         description: 'The regular expression pattern to match.',
       },
-      {name: 'options', type: 'RegexOptions', optional: false, defaultValue: null},
+      { name: 'options', type: 'RegexOptions', optional: false, defaultValue: null },
     ],
   }
 
@@ -229,7 +229,7 @@ describe('signature notes', () => {
   })
 
   it('gives nothing for a call without a description', () => {
-    expect(overloadNotes({...overload, description: undefined}, 1)).toEqual([])
+    expect(overloadNotes({ ...overload, description: undefined }, 1)).toEqual([])
   })
 })
 
@@ -247,16 +247,16 @@ describe('signature text', () => {
 
 describe('generic receivers', () => {
   it('binds Flow(Of T) to the flow it is called on', () => {
-    expect(bindReceiver('Flow(Of Double)', 'Flow(Of T)')).toEqual({T: 'Double'})
+    expect(bindReceiver('Flow(Of Double)', 'Flow(Of T)')).toEqual({ T: 'Double' })
     expect(bindReceiver('Flow(Of Double)', 'Flow(Of Double)')).toEqual({})
     expect(bindReceiver('Double', 'Flow(Of T)')).toBeNull()
     expect(bindReceiver('List(Of Double)', 'Flow(Of T)')).toBeNull()
   })
 
   it('substitutes bound and unbound generic return types', () => {
-    expect(substituteReturn('T', {T: 'Double'})).toBe('Double')
-    expect(substituteReturn('Flow(Of T)', {T: 'String'})).toBe('Flow(Of String)')
-    expect(substituteReturn('Flow(Of TNext)', {T: 'String'})).toBe('Flow(Of Object)')
+    expect(substituteReturn('T', { T: 'Double' })).toBe('Double')
+    expect(substituteReturn('Flow(Of T)', { T: 'String' })).toBe('Flow(Of String)')
+    expect(substituteReturn('Flow(Of TNext)', { T: 'String' })).toBe('Flow(Of Object)')
     expect(substituteReturn('TimeSpan', {})).toBe('TimeSpan')
   })
 

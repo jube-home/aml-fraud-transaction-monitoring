@@ -36,8 +36,7 @@ export function holdFocus(root: HTMLElement | null | undefined): () => void {
   const active = document.activeElement
 
   if (!root || !(active instanceof HTMLElement) || active === root || !root.contains(active))
-    return () => {
-    }
+    return () => {}
 
   const tag = active.localName
   const label = active.getAttribute('aria-label')
@@ -54,6 +53,6 @@ export function holdFocus(root: HTMLElement | null | undefined): () => void {
       (label ? sameLabel(root, tag, label) : undefined) ??
       (field && position >= 0 ? samePlace(root, tag, position, field) : undefined)
 
-    target?.focus({preventScroll: true})
+    target?.focus({ preventScroll: true })
   }
 }

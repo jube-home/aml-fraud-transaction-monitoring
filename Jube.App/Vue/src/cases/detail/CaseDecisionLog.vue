@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {ListChecks} from 'lucide-vue-next'
-import {meQueryOptions} from '../../auth/me'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { ListChecks } from 'lucide-vue-next'
+import { meQueryOptions } from '../../auth/me'
 import {
   formatWhen,
   instanceApi,
@@ -38,7 +38,7 @@ const props = defineProps<{
   leftOver?: boolean
 }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const opened = ref<number | null>(null)
 const decisionKey = ref('')
 const stepKey = ref('')
@@ -82,12 +82,12 @@ const rows = computed(() => {
 
   return showsCards.value
     ? all.filter(
-      (row) => row.processInstanceId === null || !carded.value.has(row.processInstanceId),
-    )
+        (row) => row.processInstanceId === null || !carded.value.has(row.processInstanceId),
+      )
     : all
 })
 const shown = computed(() =>
-  filterDecisionLog(rows.value, {decisionKey: decisionKey.value, stepKey: stepKey.value}),
+  filterDecisionLog(rows.value, { decisionKey: decisionKey.value, stepKey: stepKey.value }),
 )
 const decisions = computed(() => distinctValues(rows.value, (row) => row.decisionKey))
 const steps = computed(() => distinctValues(rows.value, (row) => row.stepKey))
@@ -113,7 +113,7 @@ function toggle(id: number): void {
       class="flex items-center gap-2 font-semibold"
       :class="embedded ? 'text-xs uppercase' : 'text-sm'"
     >
-      <ListChecks v-if="!embedded" class="size-4" aria-hidden="true"/>
+      <ListChecks v-if="!embedded" class="size-4" aria-hidden="true" />
       {{ embedded ? t('decisionLog.byProcess') : t('decisionLog.title') }}
     </h3>
 
@@ -168,13 +168,13 @@ function toggle(id: number): void {
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-medium">{{ row.decisionKey }}</span>
           <span class="badge badge-ghost badge-sm">{{
-              t('decisionLog.version', {version: row.definitionVersion})
-            }}</span>
+            t('decisionLog.version', { version: row.definitionVersion })
+          }}</span>
           <span v-if="row.engineHistoryOutstanding" class="badge badge-warning badge-sm">{{
-              t('decisionLog.pending')
-            }}</span>
+            t('decisionLog.pending')
+          }}</span>
           <span class="text-base-content/60 text-xs">
-            {{ t('decisionLog.when', {when: formatWhen(row.evaluatedDate, locale)}) }}
+            {{ t('decisionLog.when', { when: formatWhen(row.evaluatedDate, locale) }) }}
           </span>
           <RouterLink
             v-if="row.processInstanceId !== null && !embedded"
@@ -184,7 +184,7 @@ function toggle(id: number): void {
             rel="noopener"
             :data-testid="`decision-log-instance-${row.id}`"
           >
-            {{ t('decisionLog.instance', {id: row.processInstanceId}) }}
+            {{ t('decisionLog.instance', { id: row.processInstanceId }) }}
           </RouterLink>
           <button
             type="button"
@@ -200,7 +200,7 @@ function toggle(id: number): void {
           class="text-xs"
           :data-testid="`decision-log-rules-${row.id}`"
         >
-          {{ t('decisionLog.matched', {rules: row.matchedRuleIds.join(', ')}) }}
+          {{ t('decisionLog.matched', { rules: row.matchedRuleIds.join(', ') }) }}
         </p>
 
         <div

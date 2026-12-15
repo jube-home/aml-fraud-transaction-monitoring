@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ColumnDefinition} from 'tabulator-tables'
+import type { ColumnDefinition } from 'tabulator-tables'
 import type {
   GridAction,
   GridActionEvent,
@@ -22,7 +22,7 @@ import type {
   GridInputEvent,
   GridTone,
 } from './dataGridTypes'
-import {actionButtonClass, actionRank} from './gridActionTones'
+import { actionButtonClass, actionRank } from './gridActionTones'
 
 export interface GridLabels {
   actions: string
@@ -71,7 +71,7 @@ function textElement(text: string): HTMLElement {
   return element
 }
 
-function badgeElement({label, tone}: GridBadge): HTMLElement {
+function badgeElement({ label, tone }: GridBadge): HTMLElement {
   const element = document.createElement('span')
   element.className = badgeClass[tone]
   element.textContent = label
@@ -81,7 +81,7 @@ function badgeElement({label, tone}: GridBadge): HTMLElement {
 
 function actionsInOrder(actions: GridAction[]): GridAction[] {
   return actions
-    .map((action, index) => ({action, index, rank: actionRank(action.id)}))
+    .map((action, index) => ({ action, index, rank: actionRank(action.id) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map((entry) => entry.action)
 }
@@ -101,7 +101,7 @@ function actionsElement(
     button.textContent = action.label
     button.disabled = action.disabled === true
     button.dataset.testid = `grid-action-${action.id}`
-    button.addEventListener('click', () => onAction?.({id: action.id, row}))
+    button.addEventListener('click', () => onAction?.({ id: action.id, row }))
     element.append(button)
   }
 
@@ -128,7 +128,7 @@ function inputElement(
   element.value = input.value ?? ''
   element.setAttribute('aria-label', input.label)
   element.dataset.testid = `grid-input-${field}`
-  element.addEventListener('input', () => onInput?.({field, value: element.value, row}))
+  element.addEventListener('input', () => onInput?.({ field, value: element.value, row }))
   wrapper.append(element)
 
   return wrapper
@@ -142,7 +142,7 @@ export function toTabulatorColumns(
   columns: GridColumn[],
   direction: GridDirection,
   handlers: GridHandlers = {},
-  labels: GridLabels = {actions: 'Actions'},
+  labels: GridLabels = { actions: 'Actions' },
 ): ColumnDefinition[] {
   const ordered = [
     ...columns.filter((column) => !carriesButtons(column)),
@@ -150,7 +150,7 @@ export function toTabulatorColumns(
   ]
 
   return ordered.map((column) => {
-    const definition: ColumnDefinition = {title: column.title, field: column.field}
+    const definition: ColumnDefinition = { title: column.title, field: column.field }
     const buttons = carriesButtons(column)
 
     if (buttons && column.title === '') {
@@ -178,7 +178,7 @@ export function toTabulatorColumns(
       }
     }
     const align = resolveAlign(column.align, direction)
-    const {actions, badge, draw, format, input} = column
+    const { actions, badge, draw, format, input } = column
 
     if (align) {
       definition.hozAlign = align

@@ -13,12 +13,12 @@
 
 <script setup vapor lang="ts">
 import CaseActionLauncher from './CaseActionLauncher.vue'
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {UserCheck} from 'lucide-vue-next'
-import {useFormat} from '../../composables/useFormat'
-import {isolate} from '../isolate'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { UserCheck } from 'lucide-vue-next'
+import { useFormat } from '../../composables/useFormat'
+import { isolate } from '../isolate'
 import {
   analystLikelihoodKeys,
   assessmentApi,
@@ -29,8 +29,8 @@ import {
 
 const props = defineProps<{ caseId: number }>()
 
-const {t} = useI18n()
-const {dateTime, percent} = useFormat()
+const { t } = useI18n()
+const { dateTime, percent } = useFormat()
 
 const state = useQuery({
   queryKey: computed(() => assessmentKey(props.caseId)),
@@ -64,11 +64,11 @@ function byline(item: AnalystAssessment): string {
       class="flex min-w-0 flex-wrap items-center gap-2 border-b border-base-300 bg-base-200/50 px-4 py-2"
     >
       <h4 class="flex items-center gap-2 text-sm heading-title">
-        <UserCheck class="size-4" aria-hidden="true"/>
+        <UserCheck class="size-4" aria-hidden="true" />
         {{ t('caseDetail.assessment.canvasTitle') }}
       </h4>
       <div class="ms-auto flex min-w-0 flex-wrap justify-end gap-2">
-        <CaseActionLauncher action="assessment" density="button" place="assessment"/>
+        <CaseActionLauncher action="assessment" density="button" place="assessment" />
       </div>
     </div>
 

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {FormChild, FormModel} from '../../formModel/types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { FormChild, FormModel } from '../../formModel/types'
 
 const records = vi.hoisted(() => vi.fn())
 
-vi.mock('../../formModel/api', () => ({formModelApi: {records}}))
+vi.mock('../../formModel/api', () => ({ formModelApi: { records } }))
 
 import ChildHubCard from '../ChildHubCard.vue'
 
@@ -38,7 +38,7 @@ function model(patch: Partial<FormModel> = {}): FormModel {
     area: 'Rule',
     endpoint: '/api/Rule',
     operations: ['list', 'read'],
-    keys: {id: 'id', naturalKey: 'name', parent: 'modelId'},
+    keys: { id: 'id', naturalKey: 'name', parent: 'modelId' },
     approval: null,
     roles: null,
     values: null,
@@ -61,10 +61,10 @@ afterEach(() => harness?.unmount())
 
 describe('ChildHubCard', () => {
   it('loads the child records for the parent and shows their total', async () => {
-    records.mockResolvedValue([{id: 1}, {id: 2}, {id: 3}])
+    records.mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }])
     const childModel = model()
 
-    harness = await mountWith(ChildHubCard, {child, childModel, parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel, parentValue: 9 })
 
     expect(records).toHaveBeenCalledWith(childModel, 9, '/api/Rule/ByModel')
     expect(harness.byTestId('hub-total-Rule')?.textContent).toBe('3')
@@ -72,7 +72,7 @@ describe('ChildHubCard', () => {
   })
 
   it('says there is none yet for an empty list', async () => {
-    harness = await mountWith(ChildHubCard, {child, childModel: model(), parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel: model(), parentValue: 9 })
 
     expect(harness.byTestId('hub-total-Rule')?.textContent).toBe('0')
     expect(harness.byTestId('hub-Rule')?.textContent).toContain('None yet')
@@ -80,28 +80,28 @@ describe('ChildHubCard', () => {
 
   it('counts the active and locked records when the model has those fields', async () => {
     records.mockResolvedValue([
-      {id: 1, active: true, locked: true},
-      {id: 2, active: true, locked: false},
-      {id: 3, active: false, locked: false},
+      { id: 1, active: true, locked: true },
+      { id: 2, active: true, locked: false },
+      { id: 3, active: false, locked: false },
     ])
     const childModel = model({
-      fields: [{name: 'active', type: 'boolean'}] as unknown as FormModel['fields'],
+      fields: [{ name: 'active', type: 'boolean' }] as unknown as FormModel['fields'],
       lockFields: ['locked'],
     })
 
-    harness = await mountWith(ChildHubCard, {child, childModel, parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel, parentValue: 9 })
 
     expect(harness.byTestId('hub-Rule')?.textContent).toContain('2 active, 1 locked')
   })
 
   it('does not ask for records until the child model and the parent are known', async () => {
-    harness = await mountWith(ChildHubCard, {child, childModel: undefined, parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel: undefined, parentValue: 9 })
 
     expect(records).not.toHaveBeenCalled()
     expect(harness.byTestId('hub-total-Rule')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(ChildHubCard, {child, childModel: model(), parentValue: undefined})
+    harness = await mountWith(ChildHubCard, { child, childModel: model(), parentValue: undefined })
 
     expect(records).not.toHaveBeenCalled()
   })
@@ -109,7 +109,7 @@ describe('ChildHubCard', () => {
   it('shows that it could not load when the request fails', async () => {
     records.mockRejectedValue(new Error('refused'))
 
-    harness = await mountWith(ChildHubCard, {child, childModel: model(), parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel: model(), parentValue: 9 })
 
     expect(harness.byTestId('hub-Rule')?.textContent).toContain('Could not load')
     expect(harness.byTestId('hub-total-Rule')).toBeNull()
@@ -135,13 +135,13 @@ describe('ChildHubCard', () => {
   })
 
   it('offers an add button only when the model can create', async () => {
-    harness = await mountWith(ChildHubCard, {child, childModel: model(), parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel: model(), parentValue: 9 })
     expect(harness.byTestId('hub-add-Rule')).toBeNull()
     harness.unmount()
 
     harness = await mountWith(
       ChildHubCard,
-      {child, childModel: model({operations: ['list', 'create']}), parentValue: 9},
+      { child, childModel: model({ operations: ['list', 'create'] }), parentValue: 9 },
       ['add'],
     )
     harness.byTestId('hub-add-Rule')!.click()
@@ -150,7 +150,7 @@ describe('ChildHubCard', () => {
   })
 
   it('emits open when the tile is opened', async () => {
-    harness = await mountWith(ChildHubCard, {child, childModel: model(), parentValue: 9}, [
+    harness = await mountWith(ChildHubCard, { child, childModel: model(), parentValue: 9 }, [
       'open',
     ])
 
@@ -160,7 +160,7 @@ describe('ChildHubCard', () => {
   })
 
   it('takes its place in the grid from the child order unless it is unordered', async () => {
-    harness = await mountWith(ChildHubCard, {child, childModel: model(), parentValue: 9})
+    harness = await mountWith(ChildHubCard, { child, childModel: model(), parentValue: 9 })
     expect((harness.byTestId('hub-Rule') as HTMLElement).style.order).toBe('4')
     harness.unmount()
 

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   caseFilterSets,
   caseSelectOperators,
@@ -19,7 +19,7 @@ import {
   exhaustiveOperators,
   type FilterLabels,
 } from '../filters'
-import type {Completion} from '../../ruleBuilder/types'
+import type { Completion } from '../../ruleBuilder/types'
 
 const labels: FilterLabels = {
   yes: 'Yes',
@@ -77,7 +77,7 @@ describe('exhaustiveFilters', () => {
       type: 'string',
       input: 'radio',
       default_value: 'True',
-      values: {True: 'Yes', False: 'No'},
+      values: { True: 'Yes', False: 'No' },
       operators: ['equal'],
     })
   })
@@ -97,8 +97,8 @@ describe('exhaustiveFilters', () => {
 
 describe('caseFilterSets', () => {
   const statuses = [
-    {guid: 'a-1', name: 'New'},
-    {guid: 'b-2', name: 'Review'},
+    { guid: 'a-1', name: 'New' },
+    { guid: 'b-2', name: 'Review' },
   ]
   const sets = caseFilterSets(
     [completion('Payload.Name', 'string'), completion('Payload.At', 'datetime')],
@@ -119,7 +119,7 @@ describe('caseFilterSets', () => {
     const select = sets.selects.find((item) => item.id === 'CaseWorkflowStatus')!
 
     expect(filter.field).toBe('"CaseWorkflowStatus"."Guid"')
-    expect(filter.values).toEqual({'a-1': 'New', 'b-2': 'Review'})
+    expect(filter.values).toEqual({ 'a-1': 'New', 'b-2': 'Review' })
     expect(select.field).toBe('"CaseWorkflowStatus"."Name"')
   })
 
@@ -132,7 +132,7 @@ describe('caseFilterSets', () => {
       1: 'Ultra High',
       5: 'Ultra Low',
     })
-    expect(sets.filters.find((item) => item.id === 'Locked')!.values).toEqual({1: 'Yes', 0: 'No'})
+    expect(sets.filters.find((item) => item.id === 'Locked')!.values).toEqual({ 1: 'Yes', 0: 'No' })
     expect(sets.filters.find((item) => item.id === 'DiaryTypeId')!.values).toEqual({
       1: 'Review',
       2: 'Customer response',
@@ -148,7 +148,7 @@ describe('caseFilterSets', () => {
         input: 'radio',
         default_value: 'ASC',
         operators: ['order'],
-        values: {ASC: 'Ascending', DESC: 'Descending'},
+        values: { ASC: 'Ascending', DESC: 'Descending' },
       })
     }
   })
@@ -174,7 +174,7 @@ describe('caseFilterSets', () => {
       'like',
       'not_like',
     ])
-    expect(caseWhereOperators.at(-1)).toMatchObject({nb_inputs: 1, apply_to: ['string']})
+    expect(caseWhereOperators.at(-1)).toMatchObject({ nb_inputs: 1, apply_to: ['string'] })
     expect(caseSelectOperators).toHaveLength(1)
   })
 })

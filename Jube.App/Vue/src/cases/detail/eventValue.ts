@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {analystLikelihoodKeys} from './assessmentApi'
-import {closedStatusKeys, diaryTypeKeys, eventKeys, triageOutcomeKeys} from '../labels'
+import { analystLikelihoodKeys } from './assessmentApi'
+import { closedStatusKeys, diaryTypeKeys, eventKeys, triageOutcomeKeys } from '../labels'
 
 export type EventValueKind =
   | 'none'

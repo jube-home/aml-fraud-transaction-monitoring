@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {eventValueKind, formatEventValue, type EventValueContext} from '../eventValue'
+import { describe, expect, it } from 'vitest'
+import { eventValueKind, formatEventValue, type EventValueContext } from '../eventValue'
 
 const open = 'aaaaaaaa-0000-0000-0000-000000000001'
 

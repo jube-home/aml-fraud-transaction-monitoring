@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
-import type {ChecklistHistoryEntry, ChecklistOverride, ChecklistView} from './types'
+import { useApi } from '../../api/useApi'
+import type { ChecklistHistoryEntry, ChecklistOverride, ChecklistView } from './types'
 
 export const checklistKeys = {
   all: ['service', 'CaseChecklist'] as const,
@@ -25,12 +25,12 @@ export const checklistApi = {
   history: (caseId: number) =>
     useApi<ChecklistHistoryEntry[]>(`/api/CaseChecklist/${caseId}/History`),
   check: (caseId: number, itemId: number) =>
-    useApi<ChecklistView>(`/api/CaseChecklist/${caseId}/Check/${itemId}`, {method: 'POST'}),
+    useApi<ChecklistView>(`/api/CaseChecklist/${caseId}/Check/${itemId}`, { method: 'POST' }),
   uncheck: (caseId: number, itemId: number) =>
-    useApi<ChecklistView>(`/api/CaseChecklist/${caseId}/Uncheck/${itemId}`, {method: 'POST'}),
+    useApi<ChecklistView>(`/api/CaseChecklist/${caseId}/Uncheck/${itemId}`, { method: 'POST' }),
   override: (caseId: number, reason: string) =>
     useApi<ChecklistOverride>(`/api/CaseChecklist/${caseId}/Override`, {
       method: 'POST',
-      body: {reason},
+      body: { reason },
     }),
 }

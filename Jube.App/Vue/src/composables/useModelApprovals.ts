@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type Ref} from 'vue'
-import {useQueries} from '@tanstack/vue-query'
-import {approvalApi} from '../approval/api'
-import type {ApprovalStatus} from '../approval/model'
-import {queryKeys} from '../api/queryKeys'
+import { computed, type Ref } from 'vue'
+import { useQueries } from '@tanstack/vue-query'
+import { approvalApi } from '../approval/api'
+import type { ApprovalStatus } from '../approval/model'
+import { queryKeys } from '../api/queryKeys'
 
 export function useModelApprovals(ids: Ref<number[]>, kind: Ref<number | undefined>) {
   const results = useQueries({
@@ -23,16 +23,16 @@ export function useModelApprovals(ids: Ref<number[]>, kind: Ref<number | undefin
       kind.value === undefined
         ? []
         : ids.value.map((id) => ({
-          queryKey: queryKeys.approvalStatus(kind.value!, id),
-          queryFn: () =>
-            approvalApi.status({
-              endpoint: '',
-              kind: {kind: kind.value!, historyRoute: ''},
-              entityId: id,
-            }),
-          retry: false,
-          staleTime: 30_000,
-        })),
+            queryKey: queryKeys.approvalStatus(kind.value!, id),
+            queryFn: () =>
+              approvalApi.status({
+                endpoint: '',
+                kind: { kind: kind.value!, historyRoute: '' },
+                entityId: id,
+              }),
+            retry: false,
+            staleTime: 30_000,
+          })),
     ),
   })
 

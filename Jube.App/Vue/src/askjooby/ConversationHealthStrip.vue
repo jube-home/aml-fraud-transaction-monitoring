@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import StatCard from '../components/StatCard.vue'
-import {duration, healthClass, tokens, type RunRow} from './askJoobyRunMonitorApi'
-import {conversationHealth} from './conversationHealth'
-import {levelClass} from './turnHealth'
+import { duration, healthClass, tokens, type RunRow } from './askJoobyRunMonitorApi'
+import { conversationHealth } from './conversationHealth'
+import { levelClass } from './turnHealth'
 
 const props = defineProps<{ turns: RunRow[] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const health = computed(() => conversationHealth(props.turns))
 
@@ -34,13 +34,13 @@ const states = computed(() =>
 const reliability = computed(() =>
   [
     ...(health.value.failedToolCalls > 0
-      ? [t('askJoobyConversations.runs.failedCalls', {count: health.value.failedToolCalls})]
+      ? [t('askJoobyConversations.runs.failedCalls', { count: health.value.failedToolCalls })]
       : []),
     ...(health.value.repeatedToolCalls > 0
-      ? [t('askJoobyConversations.runs.repeatedCalls', {count: health.value.repeatedToolCalls})]
+      ? [t('askJoobyConversations.runs.repeatedCalls', { count: health.value.repeatedToolCalls })]
       : []),
     ...(health.value.guardRejections > 0
-      ? [t('askJoobyConversations.runs.guardRejections', {count: health.value.guardRejections})]
+      ? [t('askJoobyConversations.runs.guardRejections', { count: health.value.guardRejections })]
       : []),
   ].join(' · '),
 )
@@ -58,7 +58,7 @@ const reliability = computed(() =>
           class="badge whitespace-nowrap"
           :class="levelClass(health.level)"
           data-testid="conversation-health-level"
-        >{{ t(`turnHealth.levels.${health.level}`) }}</span
+          >{{ t(`turnHealth.levels.${health.level}`) }}</span
         >
         <template #more>
           <div class="stat-desc" data-testid="conversation-health-effort">
@@ -87,7 +87,7 @@ const reliability = computed(() =>
         {{ tokens(health.cachedInputTokens) }}
         <template #more>
           <div class="stat-desc whitespace-normal">
-            {{ t('askJoobyConversations.strip.cachedShare', {percent: health.cachedPercent}) }}
+            {{ t('askJoobyConversations.strip.cachedShare', { percent: health.cachedPercent }) }}
           </div>
         </template>
       </StatCard>
@@ -141,17 +141,17 @@ const reliability = computed(() =>
     >
       <li v-for="badge in health.badges" :key="badge.flag" class="flex items-center gap-1">
         <span class="badge badge-sm whitespace-nowrap" :class="healthClass(badge.flag)">{{
-            t(`askJoobyRuns.health.${badge.flag}`)
-          }}</span>
+          t(`askJoobyRuns.health.${badge.flag}`)
+        }}</span>
         <span class="font-mono text-xs tabular-nums text-base-content/70">{{
-            t('askJoobyConversations.strip.times', {count: badge.count})
-          }}</span>
+          t('askJoobyConversations.strip.times', { count: badge.count })
+        }}</span>
       </li>
       <li v-if="health.unaddressed > 0" key="unaddressed" class="text-base-content/80">
-        {{ t('askJoobyConversations.strip.unaddressed', {count: health.unaddressed}) }}
+        {{ t('askJoobyConversations.strip.unaddressed', { count: health.unaddressed }) }}
       </li>
       <li v-if="health.flagged > 0" key="flagged" class="text-base-content/80">
-        {{ t('askJoobyConversations.strip.flagged', {count: health.flagged}) }}
+        {{ t('askJoobyConversations.strip.flagged', { count: health.flagged }) }}
       </li>
     </ul>
   </div>

@@ -12,13 +12,13 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 
 defineProps<{ testid: string }>()
 
 const emit = defineEmits<{ zoomOut: []; fit: []; zoomIn: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>

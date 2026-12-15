@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DriftObservation, InventoryRow, SignalAnalysis, SignalRow} from './governanceApi'
+import type { DriftObservation, InventoryRow, SignalAnalysis, SignalRow } from './governanceApi'
 
 export const allTransactionsSource = 0
 export const activationRuleSource = 5

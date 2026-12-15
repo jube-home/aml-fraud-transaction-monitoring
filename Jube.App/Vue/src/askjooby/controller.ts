@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {reactive} from 'vue'
-import {ApiError} from '../api/useApi'
-import {kindOf, refusalOf} from './attachmentRules'
-import {pickOfflineWelcome, pickUnpermittedWelcome} from './offlineWelcome'
-import {formatTimestamp, joinWithAnd} from './format'
-import {activityHtml, metaHtml, thinkingLabel} from './render'
-import {createTranscriptWriter} from './transcriptWriter'
-import type {JoobyApi} from './api'
-import type {TurnHealth} from './turnHealth'
+import { reactive } from 'vue'
+import { ApiError } from '../api/useApi'
+import { kindOf, refusalOf } from './attachmentRules'
+import { pickOfflineWelcome, pickUnpermittedWelcome } from './offlineWelcome'
+import { formatTimestamp, joinWithAnd } from './format'
+import { activityHtml, metaHtml, thinkingLabel } from './render'
+import { createTranscriptWriter } from './transcriptWriter'
+import type { JoobyApi } from './api'
+import type { TurnHealth } from './turnHealth'
 import type {
   ActivityKind,
   ConversationSummary,
@@ -234,8 +234,8 @@ export function createJoobyController(options: JoobyOptions) {
       messageId: context.messageId,
     })
 
-    if (context.metaIndex === null) context.metaIndex = show({role: 'meta', html})
-    else surface?.update(context.metaIndex, {html})
+    if (context.metaIndex === null) context.metaIndex = show({ role: 'meta', html })
+    else surface?.update(context.metaIndex, { html })
   }
 
   function handle(conversationId: number, item: StreamItem, context: ReplyContext): void {
@@ -316,13 +316,13 @@ export function createJoobyController(options: JoobyOptions) {
         if (!pass) {
           state.thinking = false
 
-          if (key) show({role: 'who', html: activityHtml('Thinking', key, null, null, null)})
+          if (key) show({ role: 'who', html: activityHtml('Thinking', key, null, null, null) })
 
-          pass = {index: show({role: 'thinking', text: item.text}), text: item.text}
+          pass = { index: show({ role: 'thinking', text: item.text }), text: item.text }
           context.thinkingPasses.set(key, pass)
         } else {
           pass.text += item.text
-          surface?.update(pass.index, {text: pass.text})
+          surface?.update(pass.index, { text: pass.text })
         }
 
         surface?.scrollToBottom()
@@ -369,7 +369,7 @@ export function createJoobyController(options: JoobyOptions) {
         showSelection(item.suggestions, '')
         break
       case 'Resume':
-        state.resume = {runId: item.resumeFromRunId}
+        state.resume = { runId: item.resumeFromRunId }
         break
       case 'Health':
         state.health = item.health
@@ -429,7 +429,7 @@ export function createJoobyController(options: JoobyOptions) {
       rejoined: false,
     }
 
-    runs.set(conversationId, {abort, context})
+    runs.set(conversationId, { abort, context })
     state.thinking = current(conversationId)
     setBusy(conversationId, true, allowStop)
 
@@ -468,12 +468,12 @@ export function createJoobyController(options: JoobyOptions) {
     if (options.offline) {
       const stats = await options.api.startupStats().catch(() => null)
 
-      addMessage('Assistant', pickOfflineWelcome(stats), {timestamp: now(), greeting: true})
+      addMessage('Assistant', pickOfflineWelcome(stats), { timestamp: now(), greeting: true })
 
       return
     }
 
-    await run(conversationId, 'Start', {pageContext: options.pageContext()}, true, false)
+    await run(conversationId, 'Start', { pageContext: options.pageContext() }, true, false)
   }
 
   async function restoreApprovals(id: number): Promise<void> {
@@ -534,7 +534,7 @@ export function createJoobyController(options: JoobyOptions) {
   async function newConversation(allowGreeting = true): Promise<number> {
     if (options.unpermitted) {
       state.conversationId = null
-      addMessage('Assistant', pickUnpermittedWelcome(), {timestamp: now(), greeting: true})
+      addMessage('Assistant', pickUnpermittedWelcome(), { timestamp: now(), greeting: true })
 
       return -1
     }
@@ -610,11 +610,11 @@ export function createJoobyController(options: JoobyOptions) {
     state.resume = null
     keepUploading()
 
-    if (!displayed) addMessage('User', text, {timestamp: now()})
+    if (!displayed) addMessage('User', text, { timestamp: now() })
     else state.hasExchange = true
 
     if (ready.length > 0) {
-      await addAttachments(ready.map(({id, name, kind}) => ({id: id!, name, kind})))
+      await addAttachments(ready.map(({ id, name, kind }) => ({ id: id!, name, kind })))
     }
 
     let conversationId: number
@@ -647,7 +647,7 @@ export function createJoobyController(options: JoobyOptions) {
     void run(
       conversationId,
       'SendMessage',
-      {text, pageContext: options.pageContext(), attachmentFileIds: attachmentIds},
+      { text, pageContext: options.pageContext(), attachmentFileIds: attachmentIds },
       false,
       true,
     )
@@ -668,7 +668,7 @@ export function createJoobyController(options: JoobyOptions) {
 
     const text = say('continueMessage', 'Continue')
 
-    addMessage('User', text, {timestamp: now()})
+    addMessage('User', text, { timestamp: now() })
 
     void run(
       conversationId,
@@ -791,7 +791,7 @@ export function createJoobyController(options: JoobyOptions) {
       addActivity(
         'Error',
         refusalMessage(error) ??
-        say('errorAttach', `"${file.name}" could not be attached.`, {name: file.name}),
+          say('errorAttach', `"${file.name}" could not be attached.`, { name: file.name }),
       )
     }
   }
@@ -856,11 +856,11 @@ export function createJoobyController(options: JoobyOptions) {
     await send(
       approve
         ? `${say('approvedMessage', `I approve that change (${approval.tool}). Please go ahead.`, {
-          tool: approval.tool,
-        })}\n${approval.detail}`
+            tool: approval.tool,
+          })}\n${approval.detail}`
         : say('declinedMessage', `I decline that change (${approval.tool}). Do not make it.`, {
-          tool: approval.tool,
-        }),
+            tool: approval.tool,
+          }),
       false,
     )
   }

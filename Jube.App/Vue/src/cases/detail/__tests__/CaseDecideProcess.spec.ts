@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {createMemoryHistory, createRouter} from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -24,15 +24,15 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import CaseDecide from './CaseActionsHarness.vue'
-import {useToastStore} from '../../../stores/toasts'
-import {startAppEvents, stopAppEvents} from '../../../events/appEvents'
-import {FakeEventSource, serviceChange} from '../../../test-support/fakeEventSource'
-import type {CaseDetail} from '../types'
+import { useToastStore } from '../../../stores/toasts'
+import { startAppEvents, stopAppEvents } from '../../../events/appEvents'
+import { FakeEventSource, serviceChange } from '../../../test-support/fakeEventSource'
+import type { CaseDetail } from '../types'
 
 vi.mock('../../../datasource/TemplateForm.vue', () => ({
   default: defineComponent({
-    props: {html: {type: String, default: ''}},
-    setup: (props) => () => h('div', {'data-testid': 'template-form'}, props.html),
+    props: { html: { type: String, default: '' } },
+    setup: (props) => () => h('div', { 'data-testid': 'template-form' }, props.html),
   }),
 }))
 
@@ -71,7 +71,7 @@ const task = {
 }
 
 const offeredDefault = [
-  {definitionKey: 'request-information', definitionName: 'Request information'},
+  { definitionKey: 'request-information', definitionName: 'Request information' },
 ]
 
 let offered: object[] = offeredDefault
@@ -95,20 +95,20 @@ async function mount(
   extra: StubRoute[] = [],
 ): Promise<Harness> {
   stub = stubApi([
-    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: view([])})],
+    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
     [
       'GET',
       /^\/api\/Me$/,
-      () => ({status: 200, body: {userName: 'alex', permissions, landlord: false}}),
+      () => ({ status: 200, body: { userName: 'alex', permissions, landlord: false } }),
     ],
-    ['GET', /^\/api\/ProcessTask$/, () => ({status: 200, body: tasks})],
-    ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({status: 200, body: offered})],
+    ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: tasks })],
+    ['GET', /^\/api\/ProcessOffer\/ForCase\/9041$/, () => ({ status: 200, body: offered })],
     ...extra,
   ])
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: {template: '<div></div>'}}],
+    routes: [{ path: '/', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')
@@ -116,7 +116,7 @@ async function mount(
 
   return mountWith(
     CaseDecide,
-    {detail: record as unknown as CaseDetail, row: null, userName: 'alex'},
+    { detail: record as unknown as CaseDetail, row: null, userName: 'alex' },
     [],
     [router],
   )
@@ -124,7 +124,7 @@ async function mount(
 
 describe('CaseDecide process tiles', () => {
   it('puts a primary Next step tile in the Next steps card when a task waits', async () => {
-    harness = await mount([83, 82], [task, {...task, taskId: 'x', caseId: 1}])
+    harness = await mount([83, 82], [task, { ...task, taskId: 'x', caseId: 1 }])
 
     const tile = harness.byTestId('case-decide-tab-nextstep-n1')
 
@@ -147,7 +147,7 @@ describe('CaseDecide process tiles', () => {
     const choice = harness!.byTestId('case-process-choice') as HTMLSelectElement
 
     choice.value = key
-    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    choice.dispatchEvent(new Event('change', { bubbles: true }))
     await settle()
   }
 
@@ -164,7 +164,7 @@ describe('CaseDecide process tiles', () => {
       const waiting: object[] = []
 
       harness = await mount([83, 82], waiting)
-      startAppEvents({client: harness.client, onNotification: vi.fn(), onRevoked: vi.fn()})
+      startAppEvents({ client: harness.client, onNotification: vi.fn(), onRevoked: vi.fn() })
       FakeEventSource.instances[0]!.open()
       await settle()
 
@@ -199,7 +199,7 @@ describe('CaseDecide process tiles', () => {
   })
 
   it('offers no Next step tile for a task held by someone else or without permission 83', async () => {
-    harness = await mount([83], [{...task, assignee: 'sam'}])
+    harness = await mount([83], [{ ...task, assignee: 'sam' }])
 
     expect(harness.byTestId('case-decide-tab-nextstep-n1')).toBeNull()
     harness.unmount()
@@ -241,7 +241,7 @@ describe('CaseDecide process tiles', () => {
           /\/api\/ProcessInstance\/Start$/,
           () => ({
             status: 409,
-            body: {message: 'Only these may be started from this status: Request information'},
+            body: { message: 'Only these may be started from this status: Request information' },
           }),
         ],
       ],
@@ -263,7 +263,7 @@ describe('CaseDecide process tiles', () => {
         [
           'POST',
           /\/api\/ProcessTask\/n1\/Complete$/,
-          () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}}),
+          () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
         ],
       ],
     )
@@ -286,12 +286,12 @@ describe('CaseDecide process tiles', () => {
   it('approves or rejects a step that offers an outcome with a reason', async () => {
     harness = await mount(
       [83],
-      [{...task, offersOutcome: true, subject: 'A change'}],
+      [{ ...task, offersOutcome: true, subject: 'A change' }],
       [
         [
           'POST',
           /\/api\/ProcessTask\/n1\/Complete$/,
-          () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}}),
+          () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
         ],
       ],
     )
@@ -301,7 +301,7 @@ describe('CaseDecide process tiles', () => {
     const reason = harness.byTestId('task-reason') as HTMLInputElement
 
     reason.value = 'Not enough evidence'
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await settle()
     harness.byTestId('task-reject')!.click()
     await settle()
@@ -315,18 +315,18 @@ describe('CaseDecide process tiles', () => {
 
   it('offers a step that has outcomes as a choice and completes it with the chosen key', async () => {
     const outcomes = [
-      {key: 'cleared', label: 'Cleared', needsReason: false},
-      {key: 'escalate', label: 'Escalate', needsReason: true},
+      { key: 'cleared', label: 'Cleared', needsReason: false },
+      { key: 'escalate', label: 'Escalate', needsReason: true },
     ]
 
     harness = await mount(
       [83],
-      [{...task, offersOutcome: true, outcomes}],
+      [{ ...task, offersOutcome: true, outcomes }],
       [
         [
           'POST',
           /\/api\/ProcessTask\/n1\/Complete$/,
-          () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}}),
+          () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
         ],
       ],
     )
@@ -339,7 +339,7 @@ describe('CaseDecide process tiles', () => {
     const radio = harness.byTestId('task-outcome-cleared') as HTMLInputElement
 
     radio.checked = true
-    radio.dispatchEvent(new Event('change', {bubbles: true}))
+    radio.dispatchEvent(new Event('change', { bubbles: true }))
     await settle()
     harness.byTestId('task-done')!.click()
     await settle()
@@ -354,7 +354,7 @@ describe('CaseDecide process tiles', () => {
   const started: StubRoute = [
     'POST',
     /\/api\/ProcessInstance\/Start$/,
-    () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}}),
+    () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
   ]
 
   it('starts a process from its lightbox, keyed by the case id with a request id', async () => {
@@ -372,7 +372,7 @@ describe('CaseDecide process tiles', () => {
 
     const body = stub!.calls.find((c) => c.path.endsWith('/Start'))?.body as Record<string, unknown>
 
-    expect(body).toMatchObject({definitionKey: 'request-information', businessKey: '9041'})
+    expect(body).toMatchObject({ definitionKey: 'request-information', businessKey: '9041' })
     expect(typeof body.requestId).toBe('string')
     expect(harness.byTestId('case-process-start-dialog')?.hasAttribute('open')).toBe(false)
   })
@@ -410,7 +410,7 @@ describe('CaseDecide process tiles', () => {
         [
           'POST',
           /\/api\/CaseWorkflowDisplayExecution\/Form$/,
-          () => ({status: 200, body: {html: '<input name="to">', visibleFields: ['to']}}),
+          () => ({ status: 200, body: { html: '<input name="to">', visibleFields: ['to'] } }),
         ],
         ...extra,
       ],
@@ -423,7 +423,7 @@ describe('CaseDecide process tiles', () => {
       [
         'POST',
         /\/api\/ProcessInstance\/Start$/,
-        () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}}),
+        () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
       ],
     ])
 
@@ -439,8 +439,8 @@ describe('CaseDecide process tiles', () => {
 
     const body = stub!.calls.find((c) => c.path.endsWith('/Start'))?.body as Record<string, unknown>
 
-    expect(body).toMatchObject({definitionKey: 'platform-health-review', businessKey: '9041'})
-    expect(body.entry).toMatchObject({caseWorkflowFormId: 61, caseId: 9041})
+    expect(body).toMatchObject({ definitionKey: 'platform-health-review', businessKey: '9041' })
+    expect(body.entry).toMatchObject({ caseWorkflowFormId: 61, caseId: 9041 })
   })
 
   it('shows a refused start form value on the form and not as a toast', async () => {
@@ -448,7 +448,7 @@ describe('CaseDecide process tiles', () => {
       [
         'POST',
         /\/api\/ProcessInstance\/Start$/,
-        () => ({status: 400, body: {errors: {'Payload.to': ['The to is required.']}}}),
+        () => ({ status: 400, body: { errors: { 'Payload.to': ['The to is required.'] } } }),
       ],
     ])
     ;(harness!.byTestId('case-process-start-button') as HTMLButtonElement).click()
@@ -458,7 +458,7 @@ describe('CaseDecide process tiles', () => {
   })
 
   it('refuses to start a process whose start form the case workflow does not have', async () => {
-    offered = [{...withForm[0], startFormId: null, startFormName: null}]
+    offered = [{ ...withForm[0], startFormId: null, startFormName: null }]
     harness = await mount([82], [])
     await choose('platform-health-review')
 

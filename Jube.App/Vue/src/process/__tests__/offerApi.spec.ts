@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi}))
+vi.mock('../../api/useApi', () => ({ useApi }))
 
-import {offerApi, offerKey} from '../offerApi'
+import { offerApi, offerKey } from '../offerApi'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -41,7 +41,7 @@ describe('offerApi', () => {
 
     expect(useApi).toHaveBeenCalledWith('/api/ProcessOffer', {
       method: 'PUT',
-      body: {entityKind: 4, entityGuid: 'abc-123', definitionKeys: ['onboard', 'review']},
+      body: { entityKind: 4, entityGuid: 'abc-123', definitionKeys: ['onboard', 'review'] },
     })
   })
 

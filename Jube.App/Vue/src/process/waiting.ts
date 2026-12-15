@@ -27,7 +27,7 @@ export function waitingDuration(
         ? [Math.floor(minutes / 60), 'hour']
         : [minutes, 'minute']
 
-  return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'}).format(value)
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(value)
 }
 
 export function untilDuration(

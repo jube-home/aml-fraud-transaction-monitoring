@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {meQueryOptions} from '../auth/me'
-import {entityRiskApi, entityRiskKey, pendingFor, tierClass} from './entityRiskApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { meQueryOptions } from '../auth/me'
+import { entityRiskApi, entityRiskKey, pendingFor, tierClass } from './entityRiskApi'
 
 const props = withDefaults(
   defineProps<{ keyName: string; keyValue: string; history?: boolean }>(),
-  {history: false},
+  { history: false },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 
 const may = computed(() => {
@@ -60,9 +60,9 @@ const pending = computed(() => pendingFor(requests.data.value ?? [], props.keyNa
         :class="current ? tierClass(current.tierId) : 'badge-ghost'"
         :title="current?.reason ?? undefined"
         data-testid="entity-rating-badge"
-      >{{
+        >{{
           current
-            ? t('entityRisk.badge', {tier: t(`entityRisk.tiers.${current.tierId}`)})
+            ? t('entityRisk.badge', { tier: t(`entityRisk.tiers.${current.tierId}`) })
             : t('entityRisk.notRated')
         }}</span
       >
@@ -71,7 +71,7 @@ const pending = computed(() => pendingFor(requests.data.value ?? [], props.keyNa
         key="pending"
         class="badge badge-warning badge-outline badge-sm"
         data-testid="entity-rating-pending"
-      >{{ t('entityRisk.waiting') }}</span
+        >{{ t('entityRisk.waiting') }}</span
       >
       <details
         v-if="history && rating.data.value.history.length > 0"
@@ -88,8 +88,8 @@ const pending = computed(() => pendingFor(requests.data.value ?? [], props.keyNa
           >
             <span class="font-mono">{{ entry.createdDate.slice(0, 10) }}</span>
             <span class="badge badge-sm" :class="tierClass(entry.tierId)">{{
-                t(`entityRisk.tiers.${entry.tierId}`)
-              }}</span>
+              t(`entityRisk.tiers.${entry.tierId}`)
+            }}</span>
             <span class="text-base-content/70">{{ entry.createdUser }}</span>
             <span class="text-base-content/70">{{ entry.reason }}</span>
           </li>

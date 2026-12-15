@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -21,7 +21,7 @@ import {
 import PaneToggles from '../../components/PaneToggles.vue'
 import HotkeyHint from '../HotkeyHint.vue'
 import HotkeyHost from '../HotkeyHost.vue'
-import {clearHotkeys, registerHotkey} from '../registry'
+import { clearHotkeys, registerHotkey } from '../registry'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -29,7 +29,7 @@ let api: ReturnType<typeof stubApi> | undefined
 beforeEach(() => {
   installDialogStubs()
   clearHotkeys()
-  api = stubApi([['GET', /^\/api\/UserPreference\//, () => ({status: 204})]])
+  api = stubApi([['GET', /^\/api\/UserPreference\//, () => ({ status: 204 })]])
 })
 
 afterEach(() => {
@@ -42,11 +42,11 @@ afterEach(() => {
 
 function press(key: string, init: KeyboardEventInit = {}): void {
   window.dispatchEvent(
-    new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true, ...init}),
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
   )
 }
 
-const base = {groupKey: 'hotkeys.group.cases'}
+const base = { groupKey: 'hotkeys.group.cases' }
 
 describe('HotkeyHost', () => {
   it('opens the shortcut sheet on a question mark and lists what is registered, grouped', async () => {
@@ -61,7 +61,7 @@ describe('HotkeyHost', () => {
 
     expect(harness.byTestId('hotkey-help')?.hasAttribute('open')).toBe(false)
 
-    press('?', {shiftKey: true})
+    press('?', { shiftKey: true })
     await harness.settle()
 
     expect(harness.byTestId('hotkey-help')?.hasAttribute('open')).toBe(true)
@@ -71,16 +71,16 @@ describe('HotkeyHost', () => {
   })
 
   it('narrows the sheet as you type in its filter', async () => {
-    registerHotkey({id: 'a', spec: 'w', labelKey: 'hotkeys.title', handler: vi.fn(), ...base})
-    registerHotkey({id: 'b', spec: 'x', labelKey: 'hotkeys.close', handler: vi.fn(), ...base})
+    registerHotkey({ id: 'a', spec: 'w', labelKey: 'hotkeys.title', handler: vi.fn(), ...base })
+    registerHotkey({ id: 'b', spec: 'x', labelKey: 'hotkeys.close', handler: vi.fn(), ...base })
     harness = await mountWith(HotkeyHost, {})
-    press('?', {shiftKey: true})
+    press('?', { shiftKey: true })
     await harness.settle()
 
     const filter = harness.byTestId('hotkey-help-filter') as HTMLInputElement
 
     filter.value = 'Keyboard'
-    filter.dispatchEvent(new Event('input', {bubbles: true}))
+    filter.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
 
     expect(harness.byTestId('hotkey-row-a')).not.toBeNull()
@@ -106,7 +106,7 @@ describe('HotkeyHost', () => {
   it('stops listening when it is removed', async () => {
     const run = vi.fn()
 
-    registerHotkey({id: 'w', spec: 'w', labelKey: 'hotkeys.title', handler: run, ...base})
+    registerHotkey({ id: 'w', spec: 'w', labelKey: 'hotkeys.title', handler: run, ...base })
     harness = await mountWith(HotkeyHost, {})
     harness.unmount()
     harness = undefined
@@ -126,13 +126,13 @@ describe('HotkeyHint', () => {
       handler: vi.fn(),
       ...base,
     })
-    harness = await mountWith(HotkeyHint, {id: 'back'})
+    harness = await mountWith(HotkeyHint, { id: 'back' })
 
     expect(harness.byTestId('hotkey-hint')?.querySelectorAll('kbd')).toHaveLength(2)
     expect(harness.byTestId('hotkey-hint')?.textContent).toContain('then')
     harness.unmount()
 
-    harness = await mountWith(HotkeyHint, {id: 'missing'})
+    harness = await mountWith(HotkeyHint, { id: 'missing' })
 
     expect(harness.byTestId('hotkey-hint')).toBeNull()
   })
@@ -149,7 +149,7 @@ describe('a shortcut with its own label', () => {
       ...base,
     })
     harness = await mountWith(HotkeyHost, {})
-    press('?', {shiftKey: true})
+    press('?', { shiftKey: true })
     await harness.settle()
 
     expect(harness.byTestId('hotkey-row-case.section.1')?.textContent).toContain('Go to Dashboard')
@@ -166,7 +166,7 @@ describe('a shortcut with its own label', () => {
       ...base,
     })
     harness = await mountWith(HotkeyHost, {})
-    press('?', {shiftKey: true})
+    press('?', { shiftKey: true })
     await harness.settle()
 
     expect(harness.byTestId('hotkey-row-case.section.9')).toBeNull()
@@ -191,7 +191,7 @@ describe('PaneToggles', () => {
     expect(harness.byTestId('pane-toggle-left')?.querySelector('kbd')?.textContent).toBe('[')
     harness.unmount()
 
-    harness = await mountWith(PaneToggles, {left: true, leftName: 'Sections'})
+    harness = await mountWith(PaneToggles, { left: true, leftName: 'Sections' })
 
     expect(harness.byTestId('pane-toggle-left')?.querySelector('kbd')).toBeNull()
   })

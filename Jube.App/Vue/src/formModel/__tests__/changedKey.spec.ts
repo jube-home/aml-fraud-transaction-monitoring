@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {createApp, defineComponent, h, inject, ref, type Ref} from 'vue'
-import {changedFieldsKey} from '../changedKey'
+import { describe, expect, it } from 'vitest'
+import { createApp, defineComponent, h, inject, ref, type Ref } from 'vue'
+import { changedFieldsKey } from '../changedKey'
 
 describe('changedFieldsKey', () => {
   it('hands a descendant the very ref a host provided', () => {
@@ -27,7 +27,7 @@ describe('changedFieldsKey', () => {
       },
     })
 
-    createApp(defineComponent({render: () => h(child)}))
+    createApp(defineComponent({ render: () => h(child) }))
       .provide(changedFieldsKey, changed)
       .mount(document.createElement('div'))
 

@@ -16,7 +16,7 @@ import CanvasSection from '../CanvasSection.vue'
 
 withDefaults(
   defineProps<{ id: string; title: string; hint?: string; help?: string; open?: boolean }>(),
-  {open: true},
+  { open: true },
 )
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()

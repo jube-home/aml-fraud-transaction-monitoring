@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {readFileSync, writeFileSync} from 'node:fs'
-import {resolve} from 'node:path'
-import {describe, expect, it} from 'vitest'
-import {filtersFromCompletions} from '../filters'
-import {formatRuleText} from '../format'
-import {localProblems} from '../intellisense/diagnostics'
-import {buildVocabulary} from '../intellisense/typeResolver'
-import {ruleText, validateRules} from '../ruleText'
-import type {BuilderGroup, BuilderOperator, Completion, FieldDataType, RuleWord} from '../types'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { filtersFromCompletions } from '../filters'
+import { formatRuleText } from '../format'
+import { localProblems } from '../intellisense/diagnostics'
+import { buildVocabulary } from '../intellisense/typeResolver'
+import { ruleText, validateRules } from '../ruleText'
+import type { BuilderGroup, BuilderOperator, Completion, FieldDataType, RuleWord } from '../types'
 import catalogue from './operatorCatalogue.snapshot.json'
 import words from './ruleWords.snapshot.json'
 
@@ -68,7 +68,7 @@ function completion(name: string, dataType: string): Completion {
 }
 
 const fields: Completion[] = [
-  ...Object.entries({...model.payload, ...model.inlineFunctions}).map(([name, type]) =>
+  ...Object.entries({ ...model.payload, ...model.inlineFunctions }).map(([name, type]) =>
     completion(`Payload.${name}`, type),
   ),
   ...model.lists.map((name) => completion(`List.${name}`, 'list')),

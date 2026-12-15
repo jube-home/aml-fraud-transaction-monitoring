@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   createBody,
   draftOf,
@@ -23,7 +23,7 @@ import {
   suits,
   updateBody,
 } from '../parameterDraft'
-import {parameterType, type ParameterDefinition} from '../types'
+import { parameterType, type ParameterDefinition } from '../types'
 
 const definition: ParameterDefinition = {
   id: 4,
@@ -55,21 +55,21 @@ describe('parameterDraft', () => {
 
   it('reads a flag default stored as true as 1', () => {
     expect(
-      draftOf({...definition, dataTypeId: parameterType.flag, defaultValue: 'true'}).defaultValue,
+      draftOf({ ...definition, dataTypeId: parameterType.flag, defaultValue: 'true' }).defaultValue,
     ).toBe('1')
-    expect(draftOf({...definition, defaultValue: null}).defaultValue).toBe('')
+    expect(draftOf({ ...definition, defaultValue: null }).defaultValue).toBe('')
   })
 
   it('keeps a default that suits the new type and resets one that does not', () => {
-    const draft = {name: 'a', dataTypeId: parameterType.text, defaultValue: '12', required: false}
+    const draft = { name: 'a', dataTypeId: parameterType.text, defaultValue: '12', required: false }
 
     expect(retype(draft, parameterType.integer).defaultValue).toBe('12')
-    expect(retype({...draft, defaultValue: 'x'}, parameterType.decimal).defaultValue).toBe('0')
-    expect(retype({...draft, defaultValue: '2.5'}, parameterType.integer).defaultValue).toBe('0')
+    expect(retype({ ...draft, defaultValue: 'x' }, parameterType.decimal).defaultValue).toBe('0')
+    expect(retype({ ...draft, defaultValue: '2.5' }, parameterType.integer).defaultValue).toBe('0')
     expect(retype(draft, parameterType.flag).defaultValue).toBe('0')
     expect(
-      retype({...draft, dataTypeId: parameterType.flag, defaultValue: '1'}, parameterType.text),
-    ).toMatchObject({dataTypeId: parameterType.text, defaultValue: '1'})
+      retype({ ...draft, dataTypeId: parameterType.flag, defaultValue: '1' }, parameterType.text),
+    ).toMatchObject({ dataTypeId: parameterType.text, defaultValue: '1' })
   })
 
   it.each([
@@ -115,19 +115,19 @@ describe('parameterDraft', () => {
   it('compares drafts field by field', () => {
     const draft = draftOf(definition)
 
-    expect(sameDraft(draft, {...draft})).toBe(true)
-    expect(sameDraft(draft, {...draft, required: false})).toBe(false)
+    expect(sameDraft(draft, { ...draft })).toBe(true)
+    expect(sameDraft(draft, { ...draft, required: false })).toBe(false)
   })
 
   it('treats a rename as a change of token, case included', () => {
     expect(isRename(definition, draftOf(definition))).toBe(false)
-    expect(isRename(definition, {...draftOf(definition), name: ' from '})).toBe(false)
-    expect(isRename(definition, {...draftOf(definition), name: 'From'})).toBe(true)
+    expect(isRename(definition, { ...draftOf(definition), name: ' from ' })).toBe(false)
+    expect(isRename(definition, { ...draftOf(definition), name: 'From' })).toBe(true)
   })
 
   it('finds a locked tile that uses the token, whatever its case, and ignores literals', () => {
     const tiles = [
-      {id: 1, name: 'Open', columnSpan: 1, rowSpan: 1, priority: 1, command: 'select @from'},
+      { id: 1, name: 'Open', columnSpan: 1, rowSpan: 1, priority: 1, command: 'select @from' },
       {
         id: 2,
         name: 'Literal',

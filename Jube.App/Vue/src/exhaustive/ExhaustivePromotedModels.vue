@@ -12,29 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {describeApiError} from '../api/problems'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {useFormat} from '../composables/useFormat'
-import {directionFor} from '../i18n'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {exhaustiveApi, promotedActivatePermission} from './api'
-import {modelTypeLabel} from './model'
-import type {PromotedModel} from './types'
-import {ref} from 'vue'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { describeApiError } from '../api/problems'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useFormat } from '../composables/useFormat'
+import { directionFor } from '../i18n'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { exhaustiveApi, promotedActivatePermission } from './api'
+import { modelTypeLabel } from './model'
+import type { PromotedModel } from './types'
+import { ref } from 'vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import ExhaustivePrescriptions from './ExhaustivePrescriptions.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ instanceId: number; version: string; allowed?: boolean }>()
 
-const {t, locale} = useI18n()
-const {dateTime, fixed} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime, fixed } = useFormat()
 const expandLabels = useGridExpandLabels()
 const queryClient = useQueryClient()
 
@@ -72,7 +72,7 @@ const activate = useMutation({
     })
   },
   onSettled: () =>
-    queryClient.invalidateQueries({queryKey: ['exhaustive', props.instanceId, 'promoted']}),
+    queryClient.invalidateQueries({ queryKey: ['exhaustive', props.instanceId, 'promoted'] }),
 })
 
 function toggleFor(row: object, allowed: boolean): Element {
@@ -85,10 +85,10 @@ function toggleFor(row: object, allowed: boolean): Element {
   box.disabled = !allowed
   box.setAttribute(
     'aria-label',
-    t('exhaustive.promoted.activate', {score: fixed(model.score, 4)}),
+    t('exhaustive.promoted.activate', { score: fixed(model.score, 4) }),
   )
   box.dataset.testid = `promoted-active-${model.id}`
-  box.addEventListener('change', () => activate.mutate({id: model.id, active: box.checked}))
+  box.addEventListener('change', () => activate.mutate({ id: model.id, active: box.checked }))
 
   return box
 }
@@ -131,7 +131,7 @@ const columns = computed<GridColumn[]>(() => {
       mono: true,
       width: 130,
     },
-    {field: 'calibrationMethod', title: t('exhaustive.promoted.calibration'), width: 150},
+    { field: 'calibrationMethod', title: t('exhaustive.promoted.calibration'), width: 150 },
   ]
 })
 </script>
@@ -161,7 +161,7 @@ const columns = computed<GridColumn[]>(() => {
       :expand-labels="expandLabels"
     >
       <template #summary="{ id: id }">
-        <ExhaustivePrescriptions :promoted-id="Number(id)" :version="version"/>
+        <ExhaustivePrescriptions :promoted-id="Number(id)" :version="version" />
       </template>
     </DataGrid>
   </div>

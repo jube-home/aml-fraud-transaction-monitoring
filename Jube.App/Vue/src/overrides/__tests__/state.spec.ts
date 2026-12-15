@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {kindKey, offeredKinds} from '../state'
+import { describe, expect, it } from 'vitest'
+import { kindKey, offeredKinds } from '../state'
 
 describe('kindKey', () => {
   it('names 1 as force and anything else as suppress', () => {

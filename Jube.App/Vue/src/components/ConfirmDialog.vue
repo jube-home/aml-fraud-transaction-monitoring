@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {nextTick, useTemplateRef, watch} from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
 import HotkeyHint from '../hotkeys/HotkeyHint.vue'
-import {isSubmitKey} from '../hotkeys/submitKey'
+import { isSubmitKey } from '../hotkeys/submitKey'
 
 const props = defineProps<{
   open: boolean
@@ -57,7 +57,7 @@ watch(
       })
     }
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 </script>
 
@@ -90,7 +90,7 @@ watch(
           @click="emit('confirm')"
         >
           {{ confirmLabel }}
-          <HotkeyHint v-if="submitKey && !confirmDisabled" spec="mod+enter"/>
+          <HotkeyHint v-if="submitKey && !confirmDisabled" spec="mod+enter" />
         </button>
       </div>
     </div>

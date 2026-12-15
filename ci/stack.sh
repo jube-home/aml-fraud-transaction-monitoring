@@ -195,7 +195,7 @@ elif [[ "$profile" == journeys ]]; then
   fi
 else
   app_env=(EnableEngine=False EnableAskJooby=False EnableProcess=False EnableRagCorpusSync=False EnableMockEndpoints=True
-    EnableOpenTelemetry=False WafEnabled=False EnableUploadScan=False EnableSanctionLoader=False EnableSvirfd=False EnableExhaustiveInstanceDatasetUploadJobs=False EnableSanctionEntryImportJobs=False EnableCaseKeyJournalTagJobs=False EnableArchiveKeyReindex=False)
+    EnableOpenTelemetry=False WafEnabled=False EnableUploadScan=False EnableSanctionLoader=False EnableSvirfd=False EnableExhaustiveInstanceDatasetUploadJobs=False EnableSanctionEntryImportJobs=False EnableCaseKeyJournalTagJobs=False EnableFirstResponder=False EnableArchiveKeyReindex=False)
 fi
 
 stop_app

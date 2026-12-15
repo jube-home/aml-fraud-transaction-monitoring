@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {History, ListChecks} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { History, ListChecks } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {toneClass} from '../replay/replayApi'
-import {useToasts} from '../stores/toasts'
+import { useFormat } from '../composables/useFormat'
+import { toneClass } from '../replay/replayApi'
+import { useToasts } from '../stores/toasts'
 import {
   archiveKeyRecordKey,
   archiveKeysApi,
@@ -39,7 +39,7 @@ import {
 
 const props = defineProps<{ guid: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -63,20 +63,20 @@ const facts = computed(() => {
   if (!now) return []
 
   return [
-    {label: t('archiveKeys.columns.tenant'), value: now.tenantName ?? '–'},
-    {label: t('archiveKeys.columns.model'), value: now.entityAnalysisModelName ?? '–'},
-    {label: t('archiveKeys.columns.key'), value: now.key},
-    {label: t('archiveKeys.columns.kind'), value: t(kindLabelKey(now.sourceKindId))},
+    { label: t('archiveKeys.columns.tenant'), value: now.tenantName ?? '–' },
+    { label: t('archiveKeys.columns.model'), value: now.entityAnalysisModelName ?? '–' },
+    { label: t('archiveKeys.columns.key'), value: now.key },
+    { label: t('archiveKeys.columns.kind'), value: t(kindLabelKey(now.sourceKindId)) },
     {
       label: t('archiveKeys.record.requested'),
       value: `${when(now.requestedDate)} · ${now.requestedUser ?? '–'} · ${t(requestKindLabelKey(now.requestKindId))}`,
     },
-    {label: t('archiveKeys.record.eligible'), value: when(now.eligibleDate)},
-    {label: t('archiveKeys.record.started'), value: when(now.startedDate)},
-    {label: t('archiveKeys.record.heartbeat'), value: when(now.heartbeatDate)},
-    {label: t('archiveKeys.columns.completed'), value: when(now.completedDate)},
-    {label: t('archiveKeys.record.runs'), value: format.number(now.runCount)},
-    {label: t('archiveKeys.columns.progress'), value: format.percent(now.percent / 100)},
+    { label: t('archiveKeys.record.eligible'), value: when(now.eligibleDate) },
+    { label: t('archiveKeys.record.started'), value: when(now.startedDate) },
+    { label: t('archiveKeys.record.heartbeat'), value: when(now.heartbeatDate) },
+    { label: t('archiveKeys.columns.completed'), value: when(now.completedDate) },
+    { label: t('archiveKeys.record.runs'), value: format.number(now.runCount) },
+    { label: t('archiveKeys.columns.progress'), value: format.percent(now.percent / 100) },
     {
       label: t('archiveKeys.record.position'),
       value: `${format.number(now.lastArchiveId ?? 0)} / ${format.number(now.highWaterMarkId ?? 0)}`,
@@ -90,11 +90,11 @@ const sample = computed(() => {
   if (!now || now.sampleCompared === 0) return t('archiveKeys.record.sampleNone')
 
   return now.sampleMismatched === 0
-    ? t('archiveKeys.record.sampleAgrees', {count: format.number(now.sampleCompared)})
+    ? t('archiveKeys.record.sampleAgrees', { count: format.number(now.sampleCompared) })
     : t('archiveKeys.record.sampleDiffers', {
-      count: format.number(now.sampleMismatched),
-      compared: format.number(now.sampleCompared),
-    })
+        count: format.number(now.sampleMismatched),
+        compared: format.number(now.sampleCompared),
+      })
 })
 
 const request = useMutation({
@@ -103,7 +103,7 @@ const request = useMutation({
     confirming.value = false
     toasts.success(t('archiveKeys.record.requestedToast'))
     client.setQueryData(archiveKeyRecordKey(props.guid), next)
-    void client.invalidateQueries({queryKey: archiveKeysKey})
+    void client.invalidateQueries({ queryKey: archiveKeysKey })
   },
   onError: (error) => {
     confirming.value = false
@@ -132,14 +132,14 @@ const request = useMutation({
         :hint="t('archiveKeys.record.whatHint')"
       >
         <template #icon>
-          <History class="size-4"/>
+          <History class="size-4" />
         </template>
         <template #actions>
           <span
             class="badge badge-sm ms-auto"
             :class="toneClass('badge', statusTone(field.statusId))"
             data-testid="archive-key-record-state"
-          >{{ t(statusLabelKey(field.statusId)) }}</span
+            >{{ t(statusLabelKey(field.statusId)) }}</span
           >
           <button
             type="button"
@@ -148,7 +148,7 @@ const request = useMutation({
             data-testid="archive-key-request"
             @click="confirming = true"
           >
-            <History class="size-4" aria-hidden="true"/>
+            <History class="size-4" aria-hidden="true" />
             {{ t('archiveKeys.record.request') }}
           </button>
         </template>
@@ -190,7 +190,7 @@ const request = useMutation({
         :hint="t('archiveKeys.record.countersHint')"
       >
         <template #icon>
-          <ListChecks class="size-4"/>
+          <ListChecks class="size-4" />
         </template>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="archive-key-counters">
@@ -208,8 +208,8 @@ const request = useMutation({
           </StatCard>
           <StatCard :title="t('archiveKeys.columns.castFailed')" small>
             <span :class="field.castFailed > 0 ? 'text-warning' : ''">{{
-                format.number(field.castFailed)
-              }}</span>
+              format.number(field.castFailed)
+            }}</span>
           </StatCard>
         </div>
 

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createApp, defineComponent, h, type Plugin} from 'vue'
+import { createApp, defineComponent, h, type Plugin } from 'vue'
 
 export interface HostedSetup<T> {
   result: T
@@ -41,5 +41,5 @@ export function runInApp<T>(
 
   app.mount(document.createElement('div'))
 
-  return {result, unmount: () => app.unmount()}
+  return { result, unmount: () => app.unmount() }
 }

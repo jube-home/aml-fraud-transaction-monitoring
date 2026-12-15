@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const approvalPermissions = [44, 45] as const
 
@@ -24,7 +24,7 @@ export function startApproval(kind: number, entityId: number, version: number) {
     '/api/EntityApprovalProcess/Start',
     {
       method: 'POST',
-      body: {kind, entityId, version, note: null},
+      body: { kind, entityId, version, note: null },
     },
   )
 }

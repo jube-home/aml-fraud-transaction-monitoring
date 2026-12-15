@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
-import type {Me} from '../auth/me'
-import {useToasts} from '../stores/toasts'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import type { Me } from '../auth/me'
+import { useToasts } from '../stores/toasts'
 import PreservationPreview from './PreservationPreview.vue'
 import PreservationProgress from './PreservationProgress.vue'
-import {preservationApi} from './api'
+import { preservationApi } from './api'
 import {
   canImport,
   outcomeOfError,
@@ -32,7 +32,7 @@ import {
   type ImportProblem,
   type TransferPhase,
 } from './state'
-import {followOperation, importKinds, resumable, uploadPackage} from './transfer'
+import { followOperation, importKinds, resumable, uploadPackage } from './transfer'
 import {
   operationKind,
   type Advice,
@@ -44,7 +44,7 @@ import {
 
 const emit = defineEmits<{ imported: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 const confirmId = useId()
@@ -123,7 +123,7 @@ async function stored(signal: AbortSignal): Promise<string> {
   fraction.value = 0
   packageGuid.value = await uploadPackage(
     file.value!,
-    {signal, progress: (value) => (fraction.value = value)},
+    { signal, progress: (value) => (fraction.value = value) },
     (created) => (uploading = created.guid),
   )
   uploading = null
@@ -198,7 +198,7 @@ async function imported(done: Operation): Promise<void> {
 
   if (input.value) input.value.value = ''
 
-  await queryClient.invalidateQueries({queryKey: ['preservation']})
+  await queryClient.invalidateQueries({ queryKey: ['preservation'] })
   toasts.success(t('preservation.import.done'))
   emit('imported')
 }
@@ -370,25 +370,25 @@ onBeforeUnmount(() => controller.abort())
     >
       <template v-if="problem === 'refused' && refusal">
         <span data-testid="import-refused">{{
-            refusal.message ||
-            t('preservation.import.refused', {
-              key: refusal.definitionKey,
-              codes: refusal.codes.join(', '),
-            })
-          }}</span>
+          refusal.message ||
+          t('preservation.import.refused', {
+            key: refusal.definitionKey,
+            codes: refusal.codes.join(', '),
+          })
+        }}</span>
       </template>
       <template v-else-if="problem === 'invalid'">{{ t('preservation.import.invalid') }}</template>
       <template v-else-if="problem === 'forbidden'"
-      >{{ t('preservation.import.forbidden') }}
+        >{{ t('preservation.import.forbidden') }}
       </template>
       <template v-else-if="problem === 'too-large'"
-      >{{ t('preservation.import.tooLarge') }}
+        >{{ t('preservation.import.tooLarge') }}
       </template>
       <template v-else-if="problem === 'cancelled'"
-      >{{ t('preservation.transfer.cancelled') }}
+        >{{ t('preservation.transfer.cancelled') }}
       </template>
       <template v-else-if="problem === 'none-chosen'"
-      >{{ t('preservation.import.noneChosen') }}
+        >{{ t('preservation.import.noneChosen') }}
       </template>
       <template v-else>{{ t('preservation.import.failed') }}</template>
     </p>
@@ -421,7 +421,7 @@ onBeforeUnmount(() => controller.abort())
       data-testid="import-skipped"
     >
       <p class="font-medium">
-        {{ t('preservation.import.skippedTitle', {count: skipped.length}) }}
+        {{ t('preservation.import.skippedTitle', { count: skipped.length }) }}
       </p>
       <ul class="list-disc ps-5">
         <li v-for="item in skipped" :key="item.definitionKey" data-testid="import-skipped-item">
@@ -437,7 +437,7 @@ onBeforeUnmount(() => controller.abort())
     </div>
 
     <template v-if="preview">
-      <PreservationPreview :preview="preview"/>
+      <PreservationPreview :preview="preview" />
 
       <div class="flex flex-col gap-3 rounded-box border border-base-300 p-4">
         <p class="text-sm font-medium" data-testid="import-replaces">

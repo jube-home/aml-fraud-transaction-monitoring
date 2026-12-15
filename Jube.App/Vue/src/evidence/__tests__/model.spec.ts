@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {countLeaves, evidenceRows, formatLeaf, maxEvidenceDepth, type LeafText} from '../model'
+import { describe, expect, it } from 'vitest'
+import { countLeaves, evidenceRows, formatLeaf, maxEvidenceDepth, type LeafText } from '../model'
 
 const text: LeafText = {
   yes: 'Yes',
@@ -32,23 +32,23 @@ describe('formatLeaf', () => {
     [1.5, '1.50', 'leaf'],
     [0, '0.00', 'leaf'],
   ])('formats %j', (value, shown, kind) => {
-    expect(formatLeaf(value, text)).toEqual({value: shown, kind})
+    expect(formatLeaf(value, text)).toEqual({ value: shown, kind })
   })
 })
 
 describe('evidenceRows', () => {
   it('makes a root row per top-level key with nested branches below', () => {
-    const rows = evidenceRows({model: {id: 3, tags: ['a', 'b']}, ok: true}, text)
+    const rows = evidenceRows({ model: { id: 3, tags: ['a', 'b'] }, ok: true }, text)
 
     expect(rows.map((row) => row.key)).toEqual(['model', 'ok'])
-    expect(rows[0]).toMatchObject({kind: 'branch', value: ''})
+    expect(rows[0]).toMatchObject({ kind: 'branch', value: '' })
     expect(rows[0]!._children!.map((row) => row.key)).toEqual(['id', 'tags'])
     expect(rows[0]!._children![1]!._children!.map((row) => row.key)).toEqual(['[0]', '[1]'])
-    expect(rows[1]).toMatchObject({kind: 'leaf', value: 'Yes'})
+    expect(rows[1]).toMatchObject({ kind: 'leaf', value: 'Yes' })
   })
 
   it('shows empty objects and arrays as such instead of a bare branch', () => {
-    const rows = evidenceRows({a: {}, b: []}, text)
+    const rows = evidenceRows({ a: {}, b: [] }, text)
 
     expect(rows.map((row) => [row.value, row.kind])).toEqual([
       ['{}', 'empty'],
@@ -57,7 +57,7 @@ describe('evidenceRows', () => {
   })
 
   it('tells a null from an empty string', () => {
-    const rows = evidenceRows({a: null, b: ''}, text)
+    const rows = evidenceRows({ a: null, b: '' }, text)
 
     expect(rows.map((row) => row.value)).toEqual(['No value', '(empty)'])
   })
@@ -73,7 +73,7 @@ describe('evidenceRows', () => {
 
 describe('countLeaves', () => {
   it('counts values, not branches', () => {
-    expect(countLeaves(evidenceRows({a: {b: 1, c: [2, 3]}, d: 4}, text))).toBe(4)
+    expect(countLeaves(evidenceRows({ a: { b: 1, c: [2, 3] }, d: 4 }, text))).toBe(4)
   })
 })
 
@@ -81,7 +81,7 @@ describe('evidenceRows depth', () => {
   it('stops descending at the depth limit instead of recursing without bound', () => {
     let nested: unknown = 'deep'
 
-    for (let level = 0; level < maxEvidenceDepth + 50; level += 1) nested = {next: nested}
+    for (let level = 0; level < maxEvidenceDepth + 50; level += 1) nested = { next: nested }
 
     let row = evidenceRows(nested, text)[0]!
     let depth = 1
@@ -96,6 +96,6 @@ describe('evidenceRows depth', () => {
   })
 
   it('shows a normal document in full', () => {
-    expect(countLeaves(evidenceRows({a: {b: {c: 1}}}, text))).toBe(1)
+    expect(countLeaves(evidenceRows({ a: { b: { c: 1 } } }, text))).toBe(1)
   })
 })

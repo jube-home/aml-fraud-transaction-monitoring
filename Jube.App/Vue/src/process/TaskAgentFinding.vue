@@ -13,16 +13,16 @@
 -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {Bot} from 'lucide-vue-next'
-import {instanceApi, instanceDetailKey} from './instanceApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { Bot } from 'lucide-vue-next'
+import { instanceApi, instanceDetailKey } from './instanceApi'
 
 const props = defineProps<{ instanceId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const detail = useQuery({
   queryKey: computed(() => instanceDetailKey(props.instanceId)),
@@ -36,7 +36,7 @@ function variable(name: string): string | null {
 
   return Array.isArray(variables)
     ? (variables.find((found) => found.name === name || found.name.endsWith(`_${name}`))?.value ??
-      null)
+        null)
     : null
 }
 
@@ -63,7 +63,7 @@ const runId = computed(() => {
     data-testid="task-agent-finding"
   >
     <h3 class="flex items-center gap-2 heading-title">
-      <Bot class="size-4" aria-hidden="true"/>
+      <Bot class="size-4" aria-hidden="true" />
       {{ t('caseProcess.agentFindingTitle') }}
     </h3>
     <p v-if="unavailable" data-testid="task-agent-unavailable">
@@ -71,7 +71,7 @@ const runId = computed(() => {
     </p>
     <template v-else>
       <p v-if="incomplete" data-testid="task-agent-incomplete">
-        {{ t('caseProcess.agentFindingIncomplete', {status: status}) }}
+        {{ t('caseProcess.agentFindingIncomplete', { status: status }) }}
       </p>
       <p v-if="answer" class="whitespace-pre-line break-words" data-testid="task-agent-answer">
         {{ answer }}

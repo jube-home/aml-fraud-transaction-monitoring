@@ -11,18 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import {activeCommands, clearCommands} from '../../hotkeys/commands'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import { activeCommands, clearCommands } from '../../hotkeys/commands'
 import LoginPage from '../../pages/LoginPage.vue'
 import AccountMenu from '../AccountMenu.vue'
 import AppLayout from '../AppLayout.vue'
 
 const stub = vi.hoisted(() => async () => {
-  const {defineComponent, h} = await import('vue')
+  const { defineComponent, h } = await import('vue')
 
-  return {default: defineComponent({render: () => h('span')})}
+  return { default: defineComponent({ render: () => h('span') }) }
 })
 
 vi.mock('../../auth/SignInWizard.vue', stub)
@@ -35,13 +35,11 @@ vi.mock('../LocaleSwitcher.vue', stub)
 vi.mock('../../askjooby/JoobyLauncher.vue', stub)
 vi.mock('../../askjooby/JoobyWidget.vue', stub)
 vi.mock('../../platformHold/usePlatformHoldWatch', () => ({
-  usePlatformHoldWatch: () => {
-  }
+  usePlatformHoldWatch: () => {},
 }))
 vi.mock('../../events/appEvents', () => ({
-  startAppEvents: () => {
-  }, stopAppEvents: () => {
-  }
+  startAppEvents: () => {},
+  stopAppEvents: () => {},
 }))
 
 let harness: Harness | undefined
@@ -57,19 +55,19 @@ afterEach(() => {
 })
 
 async function mount(component: object, props: Record<string, unknown> = {}) {
-  const empty = {render: () => null}
+  const empty = { render: () => null }
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      {path: '/', name: 'login', component: empty},
-      {path: '/ask', name: 'askJooby', component: empty},
+      { path: '/', name: 'login', component: empty },
+      { path: '/ask', name: 'askJooby', component: empty },
     ],
   })
 
   await router.push('/')
   await router.isReady()
 
-  api = stubApi([['GET', /.*/, () => ({status: 500})]])
+  api = stubApi([['GET', /.*/, () => ({ status: 500 })]])
   harness = await mountWith(component, props, [], [router])
   await harness.settle()
 }
@@ -140,7 +138,7 @@ describe('the documentation link', () => {
   })
 
   it('is in the account menu', async () => {
-    await mount(AccountMenu, {me: {userName: 'analyst'}})
+    await mount(AccountMenu, { me: { userName: 'analyst' } })
 
     const link = harness!.byTestId('account-documentation')!
 

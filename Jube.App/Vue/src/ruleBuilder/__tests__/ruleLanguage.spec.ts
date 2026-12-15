@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {ensureSyntaxTree} from '@codemirror/language'
-import {EditorState} from '@codemirror/state'
-import {describe, expect, it} from 'vitest'
-import {ruleLanguage} from '../language/ruleLanguage'
+import { ensureSyntaxTree } from '@codemirror/language'
+import { EditorState } from '@codemirror/state'
+import { describe, expect, it } from 'vitest'
+import { ruleLanguage } from '../language/ruleLanguage'
 
 describe('ruleLanguage', () => {
   it('is a language and a highlighter', () => {
@@ -30,14 +30,14 @@ describe('ruleLanguage', () => {
   })
 
   it('marks a quote as the start of a line comment', () => {
-    const state = EditorState.create({doc: 'x', extensions: ruleLanguage(/^\s*end/)})
+    const state = EditorState.create({ doc: 'x', extensions: ruleLanguage(/^\s*end/) })
 
-    expect(state.languageDataAt<{ line: string }>('commentTokens', 0)).toEqual([{line: "'"}])
+    expect(state.languageDataAt<{ line: string }>('commentTokens', 0)).toEqual([{ line: "'" }])
   })
 
   it('takes the indent-on-input pattern it is given', () => {
     const pattern = /^\s*end/
-    const state = EditorState.create({doc: 'x', extensions: ruleLanguage(pattern)})
+    const state = EditorState.create({ doc: 'x', extensions: ruleLanguage(pattern) })
 
     expect(state.languageDataAt<RegExp>('indentOnInput', 0)).toEqual([pattern])
   })

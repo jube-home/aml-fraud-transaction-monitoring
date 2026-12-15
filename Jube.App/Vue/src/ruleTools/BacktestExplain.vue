@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {directionFor} from '../i18n'
-import {validationText} from './model'
-import {ruleToolsApi} from './api'
-import type {BacktestRequest} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { directionFor } from '../i18n'
+import { validationText } from './model'
+import { ruleToolsApi } from './api'
+import type { BacktestRequest } from './types'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ request: BacktestRequest; guid: string }>()
 
-const {t, te, locale} = useI18n()
+const { t, te, locale } = useI18n()
 
 const direction = computed(() => directionFor(locale.value))
 
 const atLine = (line: number) =>
-  te('ruleTools.atLine') ? t('ruleTools.atLine', {line}) : `line ${line}`
+  te('ruleTools.atLine') ? t('ruleTools.atLine', { line }) : `line ${line}`
 
 const explanation = useQuery({
   queryKey: computed(() => ['ruleTools', 'explain', props.request, props.guid] as const),
@@ -41,13 +41,13 @@ const explanation = useQuery({
 
 const data = computed(() => explanation.data.value)
 const rows = computed(() =>
-  (data.value?.values ?? []).map((value, index) => ({...value, id: `${value.name}|${index}`})),
+  (data.value?.values ?? []).map((value, index) => ({ ...value, id: `${value.name}|${index}` })),
 )
 
 const yes = (value: boolean) => (value ? t('ruleTools.yes') : t('ruleTools.no'))
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('ruleTools.explain.read'), minWidth: 220},
+  { field: 'name', title: t('ruleTools.explain.read'), minWidth: 220 },
   {
     field: 'value',
     title: t('ruleTools.explain.onThis'),
@@ -78,7 +78,7 @@ const columns = computed<GridColumn[]>(() => [
         <span>{{ t('ruleTools.explain.passedFilter') }}: {{ yes(data.passedFilter) }}</span>
         <span>{{ t('ruleTools.explain.fired') }}: {{ yes(data.fired) }}</span>
         <span v-if="data.positive !== null"
-        >{{ t('ruleTools.explain.positive') }}: {{ yes(data.positive) }}</span
+          >{{ t('ruleTools.explain.positive') }}: {{ yes(data.positive) }}</span
         >
       </p>
       <p v-if="data.filterError" key="fe" class="text-sm text-error">
@@ -92,7 +92,7 @@ const columns = computed<GridColumn[]>(() => [
       <p class="text-xs text-secondary">
         {{ t('ruleTools.explain.tags') }}:
         <bdi dir="auto"
-        >{{ data.tags.length > 0 ? data.tags.join(', ') : t('ruleTools.explain.none') }}
+          >{{ data.tags.length > 0 ? data.tags.join(', ') : t('ruleTools.explain.none') }}
         </bdi>
       </p>
       <DataGrid

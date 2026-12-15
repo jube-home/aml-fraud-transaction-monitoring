@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {shareDigits, tagField, type SignalGridRow} from './monitoring'
+import type { GridColumn } from '../components/dataGridTypes'
+import { shareDigits, tagField, type SignalGridRow } from './monitoring'
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const created = document.createElement(tag)
@@ -89,29 +89,29 @@ export function reviewCell(row: SignalGridRow, context: SignalGridContext): HTML
 }
 
 export function signalColumns(context: SignalGridContext): GridColumn[] {
-  const {t, tags, scores, number, fixed} = context
+  const { t, tags, scores, number, fixed } = context
 
   return [
-    {field: 'name', title: t(scores ? 'governance.score' : 'governance.rule'), minWidth: 220},
+    { field: 'name', title: t(scores ? 'governance.score' : 'governance.rule'), minWidth: 220 },
     ...(scores
       ? [
-        {
-          field: 'threshold',
-          title: t('governance.threshold'),
-          type: 'number',
-          mono: true,
-          width: 120,
-          format: (value) => (value === null ? '' : `≥ ${fixed(Number(value), 2)}`),
-        } satisfies GridColumn,
-        {
-          field: 'observed',
-          title: t('governance.scored'),
-          type: 'number',
-          mono: true,
-          width: 110,
-          format: (value) => number(Number(value)),
-        } satisfies GridColumn,
-      ]
+          {
+            field: 'threshold',
+            title: t('governance.threshold'),
+            type: 'number',
+            mono: true,
+            width: 120,
+            format: (value) => (value === null ? '' : `≥ ${fixed(Number(value), 2)}`),
+          } satisfies GridColumn,
+          {
+            field: 'observed',
+            title: t('governance.scored'),
+            type: 'number',
+            mono: true,
+            width: 110,
+            format: (value) => number(Number(value)),
+          } satisfies GridColumn,
+        ]
       : []),
     {
       field: 'fired',
@@ -170,13 +170,13 @@ export function signalColumns(context: SignalGridContext): GridColumn[] {
     },
     ...(scores
       ? [
-        {
-          field: 'reviewStatusId',
-          title: t('governance.status'),
-          width: 150,
-          draw: (row) => reviewCell(row as SignalGridRow, context),
-        } satisfies GridColumn,
-      ]
+          {
+            field: 'reviewStatusId',
+            title: t('governance.status'),
+            width: 150,
+            draw: (row) => reviewCell(row as SignalGridRow, context),
+          } satisfies GridColumn,
+        ]
       : []),
   ]
 }

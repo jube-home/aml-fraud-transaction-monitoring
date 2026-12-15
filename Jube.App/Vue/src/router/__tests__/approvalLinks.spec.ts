@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {createMemoryHistory} from 'vue-router'
-import {createQueryClient} from '../../api/queryClient'
-import {meQueryOptions} from '../../auth/me'
-import {createAppRouter} from '..'
+import { describe, expect, it } from 'vitest'
+import { createMemoryHistory } from 'vue-router'
+import { createQueryClient } from '../../api/queryClient'
+import { meQueryOptions } from '../../auth/me'
+import { createAppRouter } from '..'
 
 async function landing(address: string): Promise<string> {
   const client = createQueryClient()

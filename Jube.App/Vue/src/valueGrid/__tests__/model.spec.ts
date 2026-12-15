@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   buildRows,
   draftOf,
@@ -34,8 +34,8 @@ const dictionary = valueConfigOf({
   parentField: 'entityAnalysisModelDictionaryId',
   parentKind: 4,
   fields: [
-    {field: 'kvpKey', title: 'Key', type: 'string'},
-    {field: 'kvpValue', title: 'Value', type: 'number'},
+    { field: 'kvpKey', title: 'Key', type: 'string' },
+    { field: 'kvpValue', title: 'Value', type: 'number' },
   ],
 })
 const list = valueConfigOf({
@@ -43,7 +43,7 @@ const list = valueConfigOf({
   endpoint: '/api/EntityAnalysisModelListValue',
   parentField: 'entityAnalysisModelListId',
   parentKind: 2,
-  fields: [{field: 'listValue', title: 'Value', type: 'string'}],
+  fields: [{ field: 'listValue', title: 'Value', type: 'string' }],
 })
 const fields = dictionary.valueFields
 
@@ -75,13 +75,13 @@ const status = (overrides: Partial<ValueStatus> = {}): ValueStatus => ({
 describe('stateOf', () => {
   it.each([
     [{}, false, false, 'approved'],
-    [{pending: true}, false, false, 'awaiting'],
-    [{pending: true}, true, false, 'deletionAwaiting'],
-    [{rejected: true}, false, false, 'rejected'],
-    [{rejected: true}, true, false, 'deletionRejected'],
+    [{ pending: true }, false, false, 'awaiting'],
+    [{ pending: true }, true, false, 'deletionAwaiting'],
+    [{ rejected: true }, false, false, 'rejected'],
+    [{ rejected: true }, true, false, 'deletionRejected'],
     [{}, false, true, 'unavailable'],
   ] as const)('%j deleted=%s unavailable=%s is %s', (overrides, deleted, unavailable, expected) => {
-    expect(stateOf({deletedUser: deleted ? 'x' : null}, status(overrides), unavailable)).toBe(
+    expect(stateOf({ deletedUser: deleted ? 'x' : null }, status(overrides), unavailable)).toBe(
       expected,
     )
   })
@@ -89,22 +89,22 @@ describe('stateOf', () => {
 
 describe('isVisible', () => {
   it('shows live rows and hides a deleted row once it is resolved', () => {
-    expect(isVisible({deletedUser: null}, undefined)).toBe(true)
-    expect(isVisible({deletedUser: 'x'}, undefined)).toBe(false)
-    expect(isVisible({deletedUser: 'x'}, status())).toBe(false)
+    expect(isVisible({ deletedUser: null }, undefined)).toBe(true)
+    expect(isVisible({ deletedUser: 'x' }, undefined)).toBe(false)
+    expect(isVisible({ deletedUser: 'x' }, status())).toBe(false)
   })
 
   it('keeps a deleted row listed while its deletion is pending or rejected', () => {
-    expect(isVisible({deletedUser: 'x'}, status({pending: true}))).toBe(true)
-    expect(isVisible({deletedUser: 'x'}, status({rejected: true}))).toBe(true)
+    expect(isVisible({ deletedUser: 'x' }, status({ pending: true }))).toBe(true)
+    expect(isVisible({ deletedUser: 'x' }, status({ rejected: true }))).toBe(true)
   })
 })
 
 describe('buildRows', () => {
   it('drops resolved deleted rows and carries the status onto the row', () => {
     const rows = buildRows(
-      [record(), record({id: 2, deletedUser: 'x'})],
-      [status({pending: true, canApprove: true, approvalsRecorded: 1})],
+      [record(), record({ id: 2, deletedUser: 'x' })],
+      [status({ pending: true, canApprove: true, approvalsRecorded: 1 })],
       false,
       null,
       fields,
@@ -121,18 +121,18 @@ describe('buildRows', () => {
   })
 
   it('keeps every row when the status is unavailable', () => {
-    const rows = buildRows([record({id: 2, deletedUser: 'x'})], [], true, null, fields)
+    const rows = buildRows([record({ id: 2, deletedUser: 'x' })], [], true, null, fields)
 
     expect(rows[0]!.state).toBe('unavailable')
   })
 
   it('prepends a blank editing row for a new value and flags the row being edited', () => {
-    const adding = buildRows([record()], [], false, {id: 'new'}, fields)
+    const adding = buildRows([record()], [], false, { id: 'new' }, fields)
 
-    expect(adding[0]).toMatchObject({isNew: true, editing: true, kvpKey: ''})
+    expect(adding[0]).toMatchObject({ isNew: true, editing: true, kvpKey: '' })
     expect(adding).toHaveLength(2)
 
-    const editing = buildRows([record()], [], false, {id: 1}, fields)
+    const editing = buildRows([record()], [], false, { id: 1 }, fields)
 
     expect(editing[0]!.editing).toBe(true)
   })
@@ -141,7 +141,7 @@ describe('buildRows', () => {
 describe('draft and payload', () => {
   it('builds a draft from a row, showing the expiry in local time to the minute', () => {
     const [row] = buildRows(
-      [record({deleteExpiryDate: new Date('2026-10-20T10:30:45').toISOString()})],
+      [record({ deleteExpiryDate: new Date('2026-10-20T10:30:45').toISOString() })],
       [],
       false,
       null,
@@ -160,7 +160,7 @@ describe('draft and payload', () => {
       payloadOf(
         dictionary,
         9,
-        {kvpKey: 'k', kvpValue: '1.5', deleteExpiryDate: '2026-10-20T10:30'},
+        { kvpKey: 'k', kvpValue: '1.5', deleteExpiryDate: '2026-10-20T10:30' },
         4,
       ),
     ).toEqual({
@@ -171,15 +171,15 @@ describe('draft and payload', () => {
       deleteExpiryDate: new Date('2026-10-20T10:30').toISOString(),
     })
     expect(
-      payloadOf(dictionary, 9, {kvpKey: 'k', kvpValue: ' ', deleteExpiryDate: ''}),
-    ).toMatchObject({kvpValue: null, deleteExpiryDate: null})
+      payloadOf(dictionary, 9, { kvpKey: 'k', kvpValue: ' ', deleteExpiryDate: '' }),
+    ).toMatchObject({ kvpValue: null, deleteExpiryDate: null })
   })
 
   it('reports a number field that is not a number', () => {
-    expect(draftProblems({kvpKey: 'a', kvpValue: 'x', deleteExpiryDate: ''}, fields)).toEqual([
-      {field: 'kvpValue', code: 'number'},
+    expect(draftProblems({ kvpKey: 'a', kvpValue: 'x', deleteExpiryDate: '' }, fields)).toEqual([
+      { field: 'kvpValue', code: 'number' },
     ])
-    expect(draftProblems({kvpKey: 'a', kvpValue: '', deleteExpiryDate: ''}, fields)).toEqual([])
+    expect(draftProblems({ kvpKey: 'a', kvpValue: '', deleteExpiryDate: '' }, fields)).toEqual([])
   })
 })
 
@@ -195,8 +195,8 @@ describe('valueConfigOf', () => {
       parentField: 'entityAnalysisModelDictionaryId',
       parentKind: 4,
       valueFields: [
-        {field: 'kvpKey', title: 'Key', type: 'string'},
-        {field: 'kvpValue', title: 'Value', type: 'number'},
+        { field: 'kvpKey', title: 'Key', type: 'string' },
+        { field: 'kvpValue', title: 'Value', type: 'number' },
       ],
     })
   })
@@ -225,7 +225,7 @@ describe('valueConfigOf CSV route', () => {
 
 describe('matches and readPath', () => {
   it('searches every value field, case-insensitively', () => {
-    const [row] = buildRows([record({kvpKey: 'Alpha'})], [], false, null, fields)
+    const [row] = buildRows([record({ kvpKey: 'Alpha' })], [], false, null, fields)
 
     expect(matches(row!, fields, 'alp')).toBe(true)
     expect(matches(row!, fields, 'zzz')).toBe(false)
@@ -253,12 +253,12 @@ describe('column layout', () => {
   })
 
   it('brings in each note column when a row needs it', () => {
-    expect(layoutOf([status({pending: true, canApprove: true})])).toEqual({
+    expect(layoutOf([status({ pending: true, canApprove: true })])).toEqual({
       checkerNote: true,
       returnNote: false,
       actionsWidth: 200,
     })
-    expect(layoutOf([status({rejected: true})])).toEqual({
+    expect(layoutOf([status({ rejected: true })])).toEqual({
       checkerNote: false,
       returnNote: true,
       actionsWidth: 330,

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ElementDetail, Message} from './diagramExplain'
-import {formatWhen} from './instanceApi'
-import {waitingDuration} from './waiting'
+import type { ElementDetail, Message } from './diagramExplain'
+import { formatWhen } from './instanceApi'
+import { waitingDuration } from './waiting'
 
 export type Translate = (key: string, params?: Record<string, unknown>) => string
 
@@ -42,12 +42,12 @@ export function stateLine(
 
     return ago === ''
       ? t('processDiagram.states.doneNow')
-      : t('processDiagram.states.done', {duration: ago})
+      : t('processDiagram.states.done', { duration: ago })
   }
 
   if (detail.state === 'failed') {
     return detail.failure
-      ? t('processDiagram.states.failed', {message: detail.failure})
+      ? t('processDiagram.states.failed', { message: detail.failure })
       : t('processDiagram.states.failedPlain')
   }
 
@@ -55,9 +55,9 @@ export function stateLine(
 
   const base =
     detail.waitingKind === 'role' && name !== ''
-      ? t('processDiagram.states.waitingRole', {name})
+      ? t('processDiagram.states.waitingRole', { name })
       : detail.waitingKind === 'person' && name !== ''
-        ? t('processDiagram.states.waitingPerson', {name})
+        ? t('processDiagram.states.waitingPerson', { name })
         : detail.waitingKind === 'timer'
           ? t('processDiagram.states.waitingTimer')
           : detail.waitingKind === 'message'
@@ -67,10 +67,10 @@ export function stateLine(
   const parts = [base]
 
   if (detail.since)
-    parts.push(t('processDiagram.states.since', {when: formatWhen(detail.since, locale)}))
+    parts.push(t('processDiagram.states.since', { when: formatWhen(detail.since, locale) }))
 
   if (detail.due)
-    parts.push(t('processDiagram.states.due', {when: formatWhen(detail.due, locale)}))
+    parts.push(t('processDiagram.states.due', { when: formatWhen(detail.due, locale) }))
 
   if (withOverdue && detail.overdue) parts.push(t('processDiagram.states.overdue'))
 

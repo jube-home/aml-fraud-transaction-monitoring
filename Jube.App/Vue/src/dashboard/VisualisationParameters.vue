@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Pencil, Play, Plus} from 'lucide-vue-next'
-import {useBeatContext} from '../story/beatContext'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Pencil, Play, Plus } from 'lucide-vue-next'
+import { useBeatContext } from '../story/beatContext'
 import ParameterEditor from './ParameterEditor.vue'
-import {draftOf, newDraft, type ParameterDraft, type ParameterTarget} from './parameterDraft'
-import type {ParameterAudit, ParameterUse} from './parameters'
+import { draftOf, newDraft, type ParameterDraft, type ParameterTarget } from './parameterDraft'
+import type { ParameterAudit, ParameterUse } from './parameters'
 import {
   parameterType,
   type ParameterDefinition,
@@ -37,18 +37,18 @@ const props = withDefaults(
     registryId?: number
     tiles?: TileDefinition[]
   }>(),
-  {editable: false, audit: undefined, registryId: 0, tiles: () => []},
+  { editable: false, audit: undefined, registryId: 0, tiles: () => [] },
 )
 
 const emit = defineEmits<{ change: [id: number, value: string]; run: []; details: [id: number] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const editor = useBeatContext<{
   open: ParameterTarget | undefined
   draft: ParameterDraft | undefined
   baseline: ParameterDraft | undefined
-}>('parameters', () => ({open: undefined, draft: undefined, baseline: undefined}))
+}>('parameters', () => ({ open: undefined, draft: undefined, baseline: undefined }))
 
 const opened = computed(() =>
   typeof editor.open === 'number'
@@ -65,8 +65,8 @@ const editing = computed(
 
 function begin(target: ParameterTarget, draft: ParameterDraft): void {
   editor.open = target
-  editor.draft = {...draft}
-  editor.baseline = {...draft}
+  editor.draft = { ...draft }
+  editor.baseline = { ...draft }
 }
 
 function edit(definition: ParameterDefinition): void {
@@ -147,8 +147,8 @@ function used(id: number): number {
               @input="emit('change', definition.id, ($event.target as HTMLInputElement).value)"
             />
             <span v-if="definition.required" key="required" class="text-xs text-base-content/70">{{
-                t('visualisation.required')
-              }}</span>
+              t('visualisation.required')
+            }}</span>
           </label>
           <button
             v-if="editable"
@@ -162,7 +162,7 @@ function used(id: number): number {
             :data-testid="`param-edit-${definition.id}`"
             @click="edit(definition)"
           >
-            <Pencil class="size-4" aria-hidden="true"/>
+            <Pencil class="size-4" aria-hidden="true" />
           </button>
         </div>
         <span
@@ -170,7 +170,7 @@ function used(id: number): number {
           key="missing"
           class="text-sm text-error"
           :data-testid="`parameter-${definition.id}-missing`"
-        >{{ t('visualisation.requiredMessage') }}</span
+          >{{ t('visualisation.requiredMessage') }}</span
         >
         <span
           v-if="editable && audit"
@@ -178,10 +178,10 @@ function used(id: number): number {
           class="badge badge-sm"
           :class="used(definition.id) === 0 ? 'badge-warning' : 'badge-soft'"
           :data-testid="`param-usage-${definition.id}`"
-        >{{
+          >{{
             used(definition.id) === 0
               ? t('visualisation.edit.params.unused')
-              : t('visualisation.edit.params.usedBy', {count: used(definition.id)})
+              : t('visualisation.edit.params.usedBy', { count: used(definition.id) })
           }}</span
         >
       </div>
@@ -195,9 +195,10 @@ function used(id: number): number {
           :data-testid="`param-declare-${use.name}`"
           @click="declare(use)"
         >
-          <Plus class="size-4" aria-hidden="true"/>
-          <bdi dir="ltr">{{
-              t('visualisation.edit.params.declare', {name: use.name, count: use.tiles.length})
+          <Plus class="size-4" aria-hidden="true" />
+          <bdi dir="ltr"
+            >{{
+              t('visualisation.edit.params.declare', { name: use.name, count: use.tiles.length })
             }}
           </bdi>
         </button>
@@ -209,7 +210,7 @@ function used(id: number): number {
           data-testid="param-add"
           @click="add"
         >
-          <Plus class="size-4" aria-hidden="true"/>
+          <Plus class="size-4" aria-hidden="true" />
           {{ t('visualisation.edit.params.add') }}
         </button>
         <span
@@ -231,7 +232,7 @@ function used(id: number): number {
         :disabled="running"
         data-testid="visualisation-run"
       >
-        <Play aria-hidden="true" class="size-4"/>
+        <Play aria-hidden="true" class="size-4" />
         {{ t('visualisation.run') }}
       </button>
     </form>

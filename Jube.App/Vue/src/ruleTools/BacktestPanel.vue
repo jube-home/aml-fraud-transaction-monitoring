@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {describeApiError} from '../api/problems'
-import {ruleBuilderApi} from '../ruleBuilder/api'
-import {filtersFromCompletions} from '../ruleBuilder/filters'
-import type {BuilderGroup, Completion, FieldDataType} from '../ruleBuilder/types'
+import { computed, ref, useId, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { describeApiError } from '../api/problems'
+import { ruleBuilderApi } from '../ruleBuilder/api'
+import { filtersFromCompletions } from '../ruleBuilder/filters'
+import type { BuilderGroup, Completion, FieldDataType } from '../ruleBuilder/types'
 import {
   anyActive,
   backtestWindows,
@@ -30,8 +30,8 @@ import {
   validationText,
   windowRange,
 } from './model'
-import {ruleToolsApi} from './api'
-import type {BacktestRequest, FilterField} from './types'
+import { ruleToolsApi } from './api'
+import type { BacktestRequest, FilterField } from './types'
 import BacktestInstances from './BacktestInstances.vue'
 import BacktestResult from './BacktestResult.vue'
 import BacktestTuning from './BacktestTuning.vue'
@@ -46,13 +46,13 @@ const props = defineProps<{
   ruleText: string
 }>()
 
-const {t, te} = useI18n()
-const yesNo = {yes: t('filterBuilder.yes'), no: t('filterBuilder.no')}
+const { t, te } = useI18n()
+const yesNo = { yes: t('filterBuilder.yes'), no: t('filterBuilder.no') }
 const queryClient = useQueryClient()
 const id = useId()
 
 const atLine = (line: number) =>
-  te('ruleTools.atLine') ? t('ruleTools.atLine', {line}) : `line ${line}`
+  te('ruleTools.atLine') ? t('ruleTools.atLine', { line }) : `line ${line}`
 
 const statusText = (status: string) =>
   te(`ruleTools.status.${status}`) ? t(`ruleTools.status.${status}`) : status
@@ -99,26 +99,26 @@ const ready = computed(() => fields.data.value !== undefined && operators.data.v
 const filterSet = computed(() =>
   ready.value
     ? filtersFromCompletions(
-      completions(fields.data.value!.filterFields),
-      operators.data.value!,
-      yesNo,
-    )
+        completions(fields.data.value!.filterFields),
+        operators.data.value!,
+        yesNo,
+      )
     : undefined,
 )
 const classSet = computed(() =>
   ready.value
     ? filtersFromCompletions(
-      completions(fields.data.value!.classFields),
-      operators.data.value!,
-      yesNo,
-    )
+        completions(fields.data.value!.classFields),
+        operators.data.value!,
+        yesNo,
+      )
     : undefined,
 )
 const initialClass = computed<BuilderGroup | undefined>(() => {
   const tag = fields.data.value?.classFields.find((field) => field.name.startsWith('Tag.'))
 
   return tag
-    ? {condition: 'AND', rules: [{id: tag.name, operator: 'equal', value: 'True'}]}
+    ? { condition: 'AND', rules: [{ id: tag.name, operator: 'equal', value: 'True' }] }
     : undefined
 })
 
@@ -137,11 +137,11 @@ const selected = computed(() =>
 )
 
 function read(builder: BuilderApi | null | undefined): { group: BuilderGroup | null; ok: boolean } {
-  if (!builder) return {group: null, ok: true}
+  if (!builder) return { group: null, ok: true }
 
   const group = builder.getRules(true)
 
-  return {group, ok: !group || group.rules.length === 0 || builder.validate()}
+  return { group, ok: !group || group.rules.length === 0 || builder.validate() }
 }
 
 const submit = useMutation({
@@ -178,7 +178,7 @@ const submit = useMutation({
     problems.value = []
     note.value = t('ruleTools.submitted')
     selectedId.value = result.instance.id
-    await queryClient.invalidateQueries({queryKey: ['ruleTools', 'instances']})
+    await queryClient.invalidateQueries({ queryKey: ['ruleTools', 'instances'] })
   },
   onError: (error) => {
     note.value = ''
@@ -186,9 +186,9 @@ const submit = useMutation({
       error instanceof Error && !(error instanceof ApiError)
         ? [t('ruleTools.incomplete')]
         : describeApiError(error, {
-          failed: t('ruleTools.submitFailed'),
-          refused: t('ruleTools.noPermission'),
-        })
+            failed: t('ruleTools.submitFailed'),
+            refused: t('ruleTools.noPermission'),
+          })
   },
 })
 
@@ -212,14 +212,14 @@ function buildTuneRequest(): BacktestRequest {
     sampleSize: 0,
   })
 
-  return {...body.request, ...windowRange(chosen, new Date())}
+  return { ...body.request, ...windowRange(chosen, new Date()) }
 }
 
 async function stop(instanceId: number): Promise<void> {
   try {
     await ruleToolsApi.stop(instanceId)
   } finally {
-    await queryClient.invalidateQueries({queryKey: ['ruleTools', 'instances']})
+    await queryClient.invalidateQueries({ queryKey: ['ruleTools', 'instances'] })
   }
 }
 </script>
@@ -328,7 +328,7 @@ async function stop(instanceId: number): Promise<void> {
       data-testid="backtest-problems"
     />
 
-    <BacktestInstances :rows="rows" @show="selectedId = $event" @stop="stop"/>
+    <BacktestInstances :rows="rows" @show="selectedId = $event" @stop="stop" />
 
     <PanelCard
       v-if="selected"
@@ -342,9 +342,9 @@ async function stop(instanceId: number): Promise<void> {
         class="text-sm"
         data-testid="backtest-notdone"
       >
-        {{ t('ruleTools.notSucceeded', {status: statusText(selected.status)}) }}
+        {{ t('ruleTools.notSucceeded', { status: statusText(selected.status) }) }}
         <template v-if="selected.error"
-        >:
+          >:
           <bdi dir="auto">{{ selected.error }}</bdi>
         </template>
       </p>

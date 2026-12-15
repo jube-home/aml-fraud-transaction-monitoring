@@ -185,7 +185,8 @@
 }
 
 html:lang(ar) {
-  --font-sans: 'IBM Plex Sans', 'Noto Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'IBM Plex Sans', 'Noto Sans Arabic', 'Segoe UI', Tahoma, ui-sans-serif, system-ui, sans-serif;
 }
 
 html:lang(ka) {
@@ -193,14 +194,16 @@ html:lang(ka) {
 }
 
 html:lang(hi) {
-  --font-sans: 'IBM Plex Sans', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, ui-sans-serif, system-ui,
-  sans-serif;
+  --font-sans:
+    'IBM Plex Sans', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, ui-sans-serif, system-ui,
+    sans-serif;
   line-height: 1.7;
 }
 
 html:lang(ur) {
-  --font-sans: 'IBM Plex Sans', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic',
-  ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'IBM Plex Sans', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic',
+    ui-sans-serif, system-ui, sans-serif;
   line-height: 2;
 }
 

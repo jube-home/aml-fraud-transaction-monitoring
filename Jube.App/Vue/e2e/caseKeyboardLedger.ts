@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {expect, type Locator, type Page} from '@playwright/test'
-import {caseActionHotkeys} from '../src/cases/detail/caseActionKeys'
-import {me} from './hierarchyStub'
-import {caseDetail, stub} from './casesStub'
-import {stub as suppressionStub} from './caseSuppressionStub'
-import {setLanguage} from './support'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { caseActionHotkeys } from '../src/cases/detail/caseActionKeys'
+import { me } from './hierarchyStub'
+import { caseDetail, stub } from './casesStub'
+import { stub as suppressionStub } from './caseSuppressionStub'
+import { setLanguage } from './support'
 
 export type Stubbed = Awaited<ReturnType<typeof stub>>
 
@@ -44,9 +44,9 @@ const lightboxNudge = 'cases/detail/DecideDialog.vue:hint=mod+enter'
 const taskId = 'task-1'
 
 export async function stubFor(page: Page, entry: KeyEntry): Promise<Stubbed> {
-  const stubbed = await stub(page, {richNotes: true, holds: true})
+  const stubbed = await stub(page, { richNotes: true, holds: true })
 
-  if (entry.stubbedFor === 'suppression') await suppressionStub(page, {items: []})
+  if (entry.stubbedFor === 'suppression') await suppressionStub(page, { items: [] })
   if (entry.stubbedFor === 'awaitingOverride') await suppressionStub(page)
 
   return stubbed
@@ -72,22 +72,22 @@ const openDialog = (page: Page) => page.locator('dialog[open]')
 
 async function permit(page: Page, permissions: number[]): Promise<void> {
   await page.route('**/api/Me', (route) =>
-    route.fulfill({json: {...me, userName: 'alex', permissions}}),
+    route.fulfill({ json: { ...me, userName: 'alex', permissions } }),
   )
 }
 
 async function detailWith(page: Page, patch: Record<string, unknown>): Promise<void> {
   await page.route('**/api/GetCaseByIdQuery/*', (route) =>
-    route.fulfill({json: {...caseDetail, ...patch}}),
+    route.fulfill({ json: { ...caseDetail, ...patch } }),
   )
 }
 
 async function allSections(page: Page): Promise<void> {
-  await detailWith(page, {enableVisualisation: true, visualisationRegistryGuid: 'reg-guid'})
+  await detailWith(page, { enableVisualisation: true, visualisationRegistryGuid: 'reg-guid' })
   await page.route('**/api/CaseWorkflow/ByEntityAnalysisModelIdActiveOnly**', (route) =>
     route.fulfill({
       json: [
-        {guid: caseDetail.caseWorkflowGuid, enableGraph: true, graphRegistryGuid: 'graph-guid'},
+        { guid: caseDetail.caseWorkflowGuid, enableGraph: true, graphRegistryGuid: 'graph-guid' },
       ],
     }),
   )
@@ -95,7 +95,7 @@ async function allSections(page: Page): Promise<void> {
 
 async function offerProcess(page: Page): Promise<void> {
   await page.route('**/api/ProcessOffer/ForCase/*', (route) =>
-    route.fulfill({json: [{definitionKey: 'review', definitionName: 'Review the account'}]}),
+    route.fulfill({ json: [{ definitionKey: 'review', definitionName: 'Review the account' }] }),
   )
 }
 
@@ -312,7 +312,7 @@ export const ledger: KeyEntry[] = [
     registry: ['cases.skim'],
     hints: ['pages/CasesPage.vue:hint=cases.skim'],
     docs: [['cases', 'W']],
-    run: async (page, {skims}) => {
+    run: async (page, { skims }) => {
       await page.getByTestId('case-find').fill('')
       await page.getByTestId('case-find').pressSequentially('w')
       await expect(page.getByTestId('case-find')).toHaveValue('w')
@@ -545,7 +545,7 @@ export const ledger: KeyEntry[] = [
         }),
       )
       await page.route('**/api/CaseSearch/Skim', (route) =>
-        route.fulfill({json: {case: null, nextCaseIds: [], remaining: 0}}),
+        route.fulfill({ json: { case: null, nextCaseIds: [], remaining: 0 } }),
       )
     },
     run: async (page) => {
@@ -573,7 +573,7 @@ export const ledger: KeyEntry[] = [
 
       await page.keyboard.press('g')
       await expect(page.getByTestId('hotkey-chord')).toBeVisible()
-      await expect(page.getByTestId('hotkey-chord')).toHaveCount(0, {timeout: 4000})
+      await expect(page.getByTestId('hotkey-chord')).toHaveCount(0, { timeout: 4000 })
       await page.keyboard.press('c')
       await expect(page.getByTestId('case-page')).toBeVisible()
 
@@ -622,7 +622,7 @@ export const ledger: KeyEntry[] = [
       const focusedStop = () =>
         decide.evaluate((root) => {
           const stops = [...root.querySelectorAll('button:not([disabled]), summary')].filter(
-            (stop) => stop.checkVisibility({visibilityProperty: true}),
+            (stop) => stop.checkVisibility({ visibilityProperty: true }),
           )
           const at = stops.indexOf(document.activeElement as Element)
 
@@ -708,7 +708,7 @@ export const ledger: KeyEntry[] = [
       await expect(openDialog(page)).toHaveAttribute('data-testid', 'case-note-dialog')
       await page
         .getByTestId('case-note-dialog')
-        .getByRole('button', {name: 'Cancel'})
+        .getByRole('button', { name: 'Cancel' })
         .first()
         .focus()
 
@@ -722,7 +722,7 @@ export const ledger: KeyEntry[] = [
     title:
       'A Decide key that changes the case does nothing on a case held by another user who may not take it over',
     start: 'case',
-    setup: (page) => detailWith(page, {locked: true, lockedUser: 'sam'}),
+    setup: (page) => detailWith(page, { locked: true, lockedUser: 'sam' }),
     run: async (page) => {
       await expect(page.getByTestId('case-decide')).toBeVisible()
 
@@ -740,7 +740,7 @@ export const ledger: KeyEntry[] = [
     start: 'case',
     setup: async (page) => {
       await permit(page, [1, 18])
-      await detailWith(page, {locked: true, lockedUser: 'sam'})
+      await detailWith(page, { locked: true, lockedUser: 'sam' })
     },
     run: async (page) => {
       await page.keyboard.press('s')
@@ -767,7 +767,7 @@ export const ledger: KeyEntry[] = [
       await expect(openDialog(page)).toHaveAttribute('data-testid', 'case-note-dialog')
       await page
         .getByTestId('case-note-dialog')
-        .getByRole('button', {name: 'Cancel'})
+        .getByRole('button', { name: 'Cancel' })
         .first()
         .focus()
       await page.keyboard.press('?')
@@ -788,7 +788,7 @@ export const ledger: KeyEntry[] = [
       await page.keyboard.press('Escape')
 
       await page.addInitScript(() =>
-        Object.defineProperty(navigator, 'platform', {get: () => 'MacIntel'}),
+        Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }),
       )
       await page.reload()
       await expect(page.getByTestId('cases-list')).toBeVisible()
@@ -1155,10 +1155,10 @@ export const lightboxes: Lightbox[] = [
     setup: async (page) => {
       await permit(page, [1, 2, 18])
       await page.route('**/api/CaseSupervision/LegalHold/9041', (route) =>
-        route.fulfill({json: {hold: false, reason: null, user: 'alex', date: null}}),
+        route.fulfill({ json: { hold: false, reason: null, user: 'alex', date: null } }),
       )
       await page.route('**/api/CaseSupervision/LegalHold', (route) =>
-        route.fulfill({status: 204, body: ''}),
+        route.fulfill({ status: 204, body: '' }),
       )
     },
     open: tile('case-decide-tab-legalHold'),
@@ -1174,9 +1174,9 @@ export const lightboxes: Lightbox[] = [
     start: 'case',
     setup: async (page) => {
       await permit(page, [1, 18])
-      await detailWith(page, {locked: true, lockedUser: 'sam'})
+      await detailWith(page, { locked: true, lockedUser: 'sam' })
       await page.route('**/api/CaseSupervision/TakeOver', (route) =>
-        route.fulfill({json: {previousHolder: 'sam'}}),
+        route.fulfill({ json: { previousHolder: 'sam' } }),
       )
     },
     open: key('s'),
@@ -1194,7 +1194,7 @@ export const lightboxes: Lightbox[] = [
       await permit(page, [1, 82])
       await offerProcess(page)
       await page.route('**/api/ProcessInstance/Start', (route) =>
-        route.fulfill({json: {instanceId: 7, alreadyStarted: false}}),
+        route.fulfill({ json: { instanceId: 7, alreadyStarted: false } }),
       )
     },
     open: key('p'),
@@ -1233,7 +1233,7 @@ export const lightboxes: Lightbox[] = [
       await permit(page, [1, 83])
       await waitingStep(page)
       await page.route('**/api/ProcessTask/task-1/Complete', (route) =>
-        route.fulfill({json: {alreadyCompleted: false, formEntryId: null}}),
+        route.fulfill({ json: { alreadyCompleted: false, formEntryId: null } }),
       )
     },
     open: key('.'),
@@ -1246,8 +1246,8 @@ export const lightboxes: Lightbox[] = [
     testid: 'case-links-dialog',
     start: 'case',
     setup: async (page) => {
-      await page.route('**/api/CaseLink/ByCaseId/9041', (route) => route.fulfill({json: []}))
-      await page.route('**/api/CaseLink/Link', (route) => route.fulfill({status: 204, body: ''}))
+      await page.route('**/api/CaseLink/ByCaseId/9041', (route) => route.fulfill({ json: [] }))
+      await page.route('**/api/CaseLink/Link', (route) => route.fulfill({ status: 204, body: '' }))
     },
     open: palette('Linked cases'),
     fill: (dialog) => dialog.getByTestId('case-links-number').fill('9042'),
@@ -1262,10 +1262,10 @@ export const lightboxes: Lightbox[] = [
     start: 'case',
     setup: async (page) => {
       await page.route('**/api/CaseQaReview/ByCaseId/9041', (route) =>
-        route.fulfill({json: {eligible: true, hasRecommendation: false, reviews: []}}),
+        route.fulfill({ json: { eligible: true, hasRecommendation: false, reviews: [] } }),
       )
       await page.route('**/api/CaseQaReview/Submit', (route) =>
-        route.fulfill({status: 204, body: ''}),
+        route.fulfill({ status: 204, body: '' }),
       )
     },
     open: palette('Quality review'),
@@ -1281,9 +1281,9 @@ export const lightboxes: Lightbox[] = [
     setup: async (page) => {
       await permit(page, [1, 2, 18])
       await page.route('**/api/EntityRiskRating/ByKey', (route) =>
-        route.fulfill({json: {current: null, history: []}}),
+        route.fulfill({ json: { current: null, history: [] } }),
       )
-      await page.route('**/api/EntityRiskRating/Requests', (route) => route.fulfill({json: []}))
+      await page.route('**/api/EntityRiskRating/Requests', (route) => route.fulfill({ json: [] }))
       await page.route('**/api/EntityRiskRating/Evidence', (route) =>
         route.fulfill({
           json: {
@@ -1298,7 +1298,7 @@ export const lightboxes: Lightbox[] = [
         }),
       )
       await page.route('**/api/EntityRiskRating/Set', (route) =>
-        route.fulfill({status: 204, body: ''}),
+        route.fulfill({ status: 204, body: '' }),
       )
     },
     open: palette('Entity rating'),
@@ -1320,9 +1320,9 @@ export const quietLightboxes: Lightbox[] = [
     start: 'case',
     setup: async (page) => {
       await permit(page, [1, 2, 75])
-      await page.route('**/api/CaseReport/ByCaseId/9041', (route) => route.fulfill({json: []}))
+      await page.route('**/api/CaseReport/ByCaseId/9041', (route) => route.fulfill({ json: [] }))
       await page.route('**/api/CaseReportProfile', (route) =>
-        route.fulfill({json: [{name: 'SAR', version: 1, description: null}]}),
+        route.fulfill({ json: [{ name: 'SAR', version: 1, description: null }] }),
       )
     },
     open: palette('Regulatory reports'),
@@ -1428,14 +1428,14 @@ ledger.push(
       await expect(dialog.getByTestId('suppress-values')).toBeVisible()
       await dialog
         .getByTestId('suppress-values')
-        .getByRole('button', {name: 'Review'})
+        .getByRole('button', { name: 'Review' })
         .first()
         .click()
       await dialog.getByTestId('suppress-show-evidence').click()
       await page.keyboard.press('Control+Enter')
       await expect(dialog.getByTestId('override-manager')).toBeVisible()
 
-      const toggle = dialog.getByRole('checkbox', {name: /Payments/})
+      const toggle = dialog.getByRole('checkbox', { name: /Payments/ })
 
       await toggle.focus()
       await page.keyboard.press('Space')

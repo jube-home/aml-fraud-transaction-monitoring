@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
-import type {DependencyLink} from '../model'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
+import type { DependencyLink } from '../model'
 import DependencyLinksDetail from '../DependencyLinksDetail.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -45,8 +45,8 @@ function link(patch: Partial<DependencyLink>): DependencyLink {
 describe('DependencyLinksDetail', () => {
   it('has a grid for what the entity uses and one for what uses it', async () => {
     harness = await mountWith(DependencyLinksDetail, {
-      uses: [link({entityName: 'A'})],
-      usedBy: [link({entityName: 'B'}), link({entityName: 'C', entity: 'List:2'})],
+      uses: [link({ entityName: 'A' })],
+      usedBy: [link({ entityName: 'B' }), link({ entityName: 'C', entity: 'List:2' })],
     })
 
     expect(grids.map((grid) => grid.label)).toEqual(['Uses', 'Used by'])
@@ -59,7 +59,7 @@ describe('DependencyLinksDetail', () => {
 
   it('says a missing entity does not exist', async () => {
     harness = await mountWith(DependencyLinksDetail, {
-      uses: [link({entityName: 'Gone', missing: true})],
+      uses: [link({ entityName: 'Gone', missing: true })],
       usedBy: [],
     })
 
@@ -67,7 +67,7 @@ describe('DependencyLinksDetail', () => {
   })
 
   it('keeps links to the same entity apart', async () => {
-    harness = await mountWith(DependencyLinksDetail, {uses: [link({}), link({})], usedBy: []})
+    harness = await mountWith(DependencyLinksDetail, { uses: [link({}), link({})], usedBy: [] })
 
     expect(grids[0]!.rows.map((row) => row.id)).toEqual([
       'ActivationRule:1|0',
@@ -76,7 +76,7 @@ describe('DependencyLinksDetail', () => {
   })
 
   it('says whether the link is through a setting or through rule text', async () => {
-    harness = await mountWith(DependencyLinksDetail, {uses: [], usedBy: []})
+    harness = await mountWith(DependencyLinksDetail, { uses: [], usedBy: [] })
 
     const how = grids[0]!.columns.find((column) => column.field === 'how')!
 

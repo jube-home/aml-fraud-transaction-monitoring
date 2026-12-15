@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Save, UserCheck, Undo2} from 'lucide-vue-next'
-import {describeApiError} from '../api/problems'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Save, UserCheck, Undo2 } from 'lucide-vue-next'
+import { describeApiError } from '../api/problems'
+import { queryKeys } from '../api/queryKeys'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {formModelApi} from '../formModel/api'
-import type {FormModel} from '../formModel/types'
-import {approvalKindLabelKey} from '../integrity/labels'
-import {useToasts} from '../stores/toasts'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { formModelApi } from '../formModel/api'
+import type { FormModel } from '../formModel/types'
+import { approvalKindLabelKey } from '../integrity/labels'
+import { useToasts } from '../stores/toasts'
 import {
   entriesKey,
   entriesOf,
@@ -42,7 +42,7 @@ const props = defineProps<{ modelId: number; form: FormModel }>()
 
 const emit = defineEmits<{ dirty: [dirty: boolean] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -62,7 +62,7 @@ watch(
   (next) => {
     entries.value = new Map(next)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const rows = computed(() =>
@@ -121,9 +121,9 @@ const save = useMutation({
     reasons.value = []
     toasts.success(t('models.approvals.saved'))
     await Promise.all([
-      queryClient.invalidateQueries({queryKey: queryKeys.service(props.form.area)}),
-      queryClient.invalidateQueries({queryKey: queryKeys.approvalAll()}),
-      queryClient.invalidateQueries({queryKey: queryKeys.integrityPendingAll()}),
+      queryClient.invalidateQueries({ queryKey: queryKeys.service(props.form.area) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.approvalAll() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() }),
     ])
   },
   onError: (error) => {
@@ -134,7 +134,7 @@ const save = useMutation({
   },
 })
 
-defineExpose({dirty})
+defineExpose({ dirty })
 </script>
 
 <template>
@@ -164,7 +164,7 @@ defineExpose({dirty})
       :hint="t('models.approvals.intro')"
     >
       <template #icon>
-        <UserCheck class="size-4"/>
+        <UserCheck class="size-4" />
       </template>
 
       <ProblemAlert
@@ -234,7 +234,7 @@ defineExpose({dirty})
             class="text-sm text-error"
             :data-testid="`approval-requirement-range-${row.kind}`"
           >
-            {{ t('models.approvals.range', {min: requirementMinimum, max: requirementMaximum}) }}
+            {{ t('models.approvals.range', { min: requirementMinimum, max: requirementMaximum }) }}
           </p>
         </li>
       </ul>
@@ -247,7 +247,7 @@ defineExpose({dirty})
           data-testid="approval-requirements-save"
           @click="save.mutate()"
         >
-          <Save aria-hidden="true" class="size-4"/>
+          <Save aria-hidden="true" class="size-4" />
           {{ t('crud.save') }}
         </button>
         <button
@@ -257,7 +257,7 @@ defineExpose({dirty})
           data-testid="approval-requirements-discard"
           @click="discard"
         >
-          <Undo2 aria-hidden="true" class="size-4"/>
+          <Undo2 aria-hidden="true" class="size-4" />
           {{ t('models.approvals.discard') }}
         </button>
         <span

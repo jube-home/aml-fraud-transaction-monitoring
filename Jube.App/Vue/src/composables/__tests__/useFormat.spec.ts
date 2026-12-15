@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {intlTag} from '../useFormat'
+import { describe, expect, it } from 'vitest'
+import { intlTag } from '../useFormat'
 
 const nonLatinDigits = /[٠-٩۰-۹०-९]/
 
@@ -33,7 +33,7 @@ describe('intlTag', () => {
   )
 
   it('keeps Western digits in Arabic-script dates', () => {
-    const text = new Intl.DateTimeFormat(intlTag('ar'), {dateStyle: 'medium'}).format(
+    const text = new Intl.DateTimeFormat(intlTag('ar'), { dateStyle: 'medium' }).format(
       new Date(Date.UTC(2026, 10, 8)),
     )
 

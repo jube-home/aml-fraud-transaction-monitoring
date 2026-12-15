@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   anyActive,
   decodeModelBenchmarkAddress,
@@ -49,9 +49,9 @@ describe('modelBenchmarkApi', () => {
     expect(isActive(1)).toBe(true)
     expect(isActive(2)).toBe(true)
     expect([3, 4, 5].some((id) => isActive(id))).toBe(false)
-    expect(anyActive([run({statusId: 2})])).toBe(true)
-    expect(listRefetchInterval([run({statusId: 3})])).toBe(10_000)
-    expect(listRefetchInterval([run({statusId: 2})])).toBe(3000)
+    expect(anyActive([run({ statusId: 2 })])).toBe(true)
+    expect(listRefetchInterval([run({ statusId: 3 })])).toBe(10_000)
+    expect(listRefetchInterval([run({ statusId: 2 })])).toBe(3000)
     expect(recordRefetchInterval(3)).toBe(false)
     expect(statusTone(3)).toBe('success')
   })
@@ -66,7 +66,7 @@ describe('modelBenchmarkApi', () => {
       rows: [],
       passRateBar: 0.8,
       recommendation: [
-        {roleId: 1, memoryTierId: 3, profileName: 'a', noteId: 0, durationP50Ms: 1},
+        { roleId: 1, memoryTierId: 3, profileName: 'a', noteId: 0, durationP50Ms: 1 },
       ],
     }
 
@@ -76,10 +76,10 @@ describe('modelBenchmarkApi', () => {
 
   it('compares the latest finished benchmark of each profile only', () => {
     const chosen = latestPerProfile([
-      run({guid: 'old', createdDate: '2026-11-01T00:00:00Z'}),
-      run({guid: 'new', createdDate: '2026-12-01T00:00:00Z'}),
-      run({guid: 'compat', kindId: 1}),
-      run({guid: 'failed', statusId: 4}),
+      run({ guid: 'old', createdDate: '2026-11-01T00:00:00Z' }),
+      run({ guid: 'new', createdDate: '2026-12-01T00:00:00Z' }),
+      run({ guid: 'compat', kindId: 1 }),
+      run({ guid: 'failed', statusId: 4 }),
     ])
 
     expect(chosen).toEqual(['new'])
@@ -101,7 +101,7 @@ describe('modelBenchmarkApi', () => {
   })
 
   it('marks blocking probes for the grid', () => {
-    const rows = probeRows([{probeId: 1, outcomeId: 3, blocking: true} as never])
+    const rows = probeRows([{ probeId: 1, outcomeId: 3, blocking: true } as never])
 
     expect(rows[0]?.outcomeBadge).toBe(103)
   })
@@ -116,8 +116,8 @@ describe('modelBenchmarkApi', () => {
       expect(encodeModelBenchmarkAddress(decodeModelBenchmarkAddress(text))).toBe(text)
     }
 
-    expect(decodeModelBenchmarkAddress('profile:nope')).toEqual({kind: 'list'})
-    expect(decodeModelBenchmarkAddress(undefined)).toEqual({kind: 'list'})
+    expect(decodeModelBenchmarkAddress('profile:nope')).toEqual({ kind: 'list' })
+    expect(decodeModelBenchmarkAddress(undefined)).toEqual({ kind: 'list' })
   })
 
   it('lists the platform values of a profile without the key', () => {

@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type ComputedRef} from 'vue'
-import {useQueries} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useApi} from '../api/useApi'
-import {isBlank, lookupChoices, lookupSelected, lookupUrl} from './lookups'
-import type {FormModel, RecordValues} from './types'
+import { computed, type ComputedRef } from 'vue'
+import { useQueries } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useApi } from '../api/useApi'
+import { isBlank, lookupChoices, lookupSelected, lookupUrl } from './lookups'
+import type { FormModel, RecordValues } from './types'
 
 export function useLookupNames(
   model: () => FormModel | undefined,
@@ -28,15 +28,15 @@ export function useLookupNames(
       row === undefined || model() === undefined
         ? []
         : model()!.fields.flatMap((field) => {
-          const lookup = field.lookup
-          const value = row[field.name]
+            const lookup = field.lookup
+            const value = row[field.name]
 
-          if (!lookup || isBlank(value) || skip().has(field.name)) return []
+            if (!lookup || isBlank(value) || skip().has(field.name)) return []
 
-          const url = lookupUrl(lookup, lookup.parentField ? row[lookup.parentField] : undefined)
+            const url = lookupUrl(lookup, lookup.parentField ? row[lookup.parentField] : undefined)
 
-          return url === undefined ? [] : [{index, field, lookup, url, value}]
-        }),
+            return url === undefined ? [] : [{ index, field, lookup, url, value }]
+          }),
     ),
   )
 

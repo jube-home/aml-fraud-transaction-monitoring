@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {inject, provide, ref, watch} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
-import {hubStoryKey, splitHubPath, type HubStory} from './hubStoryKey'
-import {storyPathOwnerKey} from './storyPathOwnerKey'
+import { inject, provide, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { hubStoryKey, splitHubPath, type HubStory } from './hubStoryKey'
+import { storyPathOwnerKey } from './storyPathOwnerKey'
 
 export function useStoryPath() {
   const route = useRoute()
@@ -32,7 +32,7 @@ export function useStoryPath() {
 
   function remember(text: string): void {
     written = text === '' ? undefined : text
-    void router.replace({query: {...route.query, path: written}})
+    void router.replace({ query: { ...route.query, path: written } })
   }
 
   provide(storyPathOwnerKey, (to) => {
@@ -52,7 +52,7 @@ export function useStoryPath() {
     },
   )
 
-  return {start, generation, remember}
+  return { start, generation, remember }
 }
 
 function useHostedStoryPath(hub: HubStory) {
@@ -82,5 +82,5 @@ function useHostedStoryPath(hub: HubStory) {
     },
   )
 
-  return {start, generation, remember}
+  return { start, generation, remember }
 }

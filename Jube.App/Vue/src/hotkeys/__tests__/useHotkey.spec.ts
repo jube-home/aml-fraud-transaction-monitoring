@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick, ref} from 'vue'
-import {runInApp, type HostedSetup} from '../../test-support/runInApp'
-import {activeCommands, clearCommands, type Command} from '../commands'
-import {layerCount} from '../dispatcher'
-import {activeHotkeys, clearHotkeys} from '../registry'
-import {useCommands, useEscapeLayer, useHotkey} from '../useHotkey'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
+import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import { activeCommands, clearCommands, type Command } from '../commands'
+import { layerCount } from '../dispatcher'
+import { activeHotkeys, clearHotkeys } from '../registry'
+import { useCommands, useEscapeLayer, useHotkey } from '../useHotkey'
 
 let hosted: HostedSetup<unknown> | undefined
 
@@ -31,8 +31,10 @@ afterEach(() => {
 })
 
 const command = (id: string): Command => ({
-  id, title: id, group: 'Test', run: () => {
-  }
+  id,
+  title: id,
+  group: 'Test',
+  run: () => {},
 })
 
 describe('useHotkey', () => {
@@ -60,8 +62,7 @@ describe('useHotkey', () => {
 
 describe('useEscapeLayer', () => {
   it('holds an escape layer while active and drops it on unmount', () => {
-    hosted = runInApp(() => useEscapeLayer(() => {
-    }))
+    hosted = runInApp(() => useEscapeLayer(() => {}))
 
     expect(layerCount()).toBe(1)
 
@@ -74,8 +75,7 @@ describe('useEscapeLayer', () => {
   it('follows the active flag, pushing and releasing the layer as it changes', async () => {
     const active = ref(false)
 
-    hosted = runInApp(() => useEscapeLayer(() => {
-    }, active))
+    hosted = runInApp(() => useEscapeLayer(() => {}, active))
 
     expect(layerCount()).toBe(0)
 

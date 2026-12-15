@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {Text} from '@codemirror/state'
-import {describe, expect, it} from 'vitest'
-import {compiledCleanly, serverRanges, spansOf} from '../serverDiagnostics'
+import { Text } from '@codemirror/state'
+import { describe, expect, it } from 'vitest'
+import { compiledCleanly, serverRanges, spansOf } from '../serverDiagnostics'
 
 const doc = Text.of(['If Payload.Amount > 0 Then', '   Return Tru', 'End If'])
 const span = (line: number, column?: number | null, endColumn?: number | null) => ({
@@ -65,7 +65,7 @@ describe('server spans in the editor', () => {
   })
 
   it('I-45 keeps the code for quick fixes', () => {
-    expect(serverRanges(doc, [{...span(1, 3, 9), code: 'ResultDiscarded'}])[0]!.code).toBe(
+    expect(serverRanges(doc, [{ ...span(1, 3, 9), code: 'ResultDiscarded' }])[0]!.code).toBe(
       'ResultDiscarded',
     )
   })
@@ -77,17 +77,17 @@ describe('server spans in the editor', () => {
 
 describe('compiled status (D3)', () => {
   it('is compiled only for the Compiled message with no spans', () => {
-    expect(compiledCleanly({message: 'Compiled', errorSpans: []})).toBe(true)
-    expect(compiledCleanly({message: 'Error', errorSpans: []})).toBe(false)
-    expect(compiledCleanly({message: null, errorSpans: null})).toBe(false)
-    expect(compiledCleanly({message: 'Compiled', errorSpans: [span(0)]})).toBe(false)
+    expect(compiledCleanly({ message: 'Compiled', errorSpans: [] })).toBe(true)
+    expect(compiledCleanly({ message: 'Error', errorSpans: [] })).toBe(false)
+    expect(compiledCleanly({ message: null, errorSpans: null })).toBe(false)
+    expect(compiledCleanly({ message: 'Compiled', errorSpans: [span(0)] })).toBe(false)
   })
 
   it('fails open with a notice when the server refuses without a span', () => {
-    expect(spansOf({message: 'Error', errorSpans: []}, 'fallback')).toEqual([
-      {start: 0, length: 0, line: 0, message: 'Error'},
+    expect(spansOf({ message: 'Error', errorSpans: [] }, 'fallback')).toEqual([
+      { start: 0, length: 0, line: 0, message: 'Error' },
     ])
-    expect(spansOf({message: '', errorSpans: null}, 'fallback')[0]!.message).toBe('fallback')
-    expect(spansOf({message: 'Compiled', errorSpans: []}, 'fallback')).toEqual([])
+    expect(spansOf({ message: '', errorSpans: null }, 'fallback')[0]!.message).toBe('fallback')
+    expect(spansOf({ message: 'Compiled', errorSpans: [] }, 'fallback')).toEqual([])
   })
 })

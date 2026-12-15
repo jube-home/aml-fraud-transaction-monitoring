@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {createMemoryHistory, createRouter, type Router} from 'vue-router'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 
 const directory = vi.hoisted(() => vi.fn())
 const registry = vi.hoisted(() => vi.fn())
@@ -37,38 +37,38 @@ vi.mock('../VisualisationDirectory.vue', async () => ({
   default: defineComponent({
     emits: ['edit', 'open'],
     setup:
-      (_props, {emit}) =>
-        () =>
-          h('div', {'data-testid': 'stub-directory'}, [
-            h('button', {'data-testid': 'stub-new', onClick: () => emit('edit', {kind: 'new'})}),
-          ]),
+      (_props, { emit }) =>
+      () =>
+        h('div', { 'data-testid': 'stub-directory' }, [
+          h('button', { 'data-testid': 'stub-new', onClick: () => emit('edit', { kind: 'new' }) }),
+        ]),
   }),
 }))
 
 vi.mock('../VisualisationDashboard.vue', async () => {
-  const {useBeatContext} = await import('../../story/beatContext')
-  const {default: VisualisationParameters} = await import('../VisualisationParameters.vue')
+  const { useBeatContext } = await import('../../story/beatContext')
+  const { default: VisualisationParameters } = await import('../VisualisationParameters.vue')
 
   return {
     default: defineComponent({
-      props: {parameters: {type: Object, default: () => ({})}},
+      props: { parameters: { type: Object, default: () => ({}) } },
       emits: ['edit', 'run'],
-      setup(props, {emit}) {
-        const arrange = useBeatContext('arrange', () => ({editing: false}))
+      setup(props, { emit }) {
+        const arrange = useBeatContext('arrange', () => ({ editing: false }))
 
         return () =>
-          h('div', {'data-testid': 'stub-dashboard'}, [
-            h('span', {'data-testid': 'stub-arranging'}, String(arrange.editing)),
+          h('div', { 'data-testid': 'stub-dashboard' }, [
+            h('span', { 'data-testid': 'stub-arranging' }, String(arrange.editing)),
             h('button', {
               'data-testid': 'stub-arrange',
               onClick: () => {
                 arrange.editing = true
               },
             }),
-            h('span', {'data-testid': 'stub-parameters'}, JSON.stringify(props.parameters)),
+            h('span', { 'data-testid': 'stub-parameters' }, JSON.stringify(props.parameters)),
             h(VisualisationParameters, {
               definitions: [
-                {id: 4, name: 'Region', dataTypeId: 1, defaultValue: null, required: false},
+                { id: 4, name: 'Region', dataTypeId: 1, defaultValue: null, required: false },
               ],
               values: {},
               missing: [],
@@ -78,11 +78,11 @@ vi.mock('../VisualisationDashboard.vue', async () => {
             }),
             h('button', {
               'data-testid': 'stub-settings',
-              onClick: () => emit('edit', {kind: 'settings'}),
+              onClick: () => emit('edit', { kind: 'settings' }),
             }),
             h('button', {
               'data-testid': 'stub-tile',
-              onClick: () => emit('edit', {kind: 'tile', id: 21}),
+              onClick: () => emit('edit', { kind: 'tile', id: 21 }),
             }),
           ])
       },
@@ -92,22 +92,22 @@ vi.mock('../VisualisationDashboard.vue', async () => {
 
 vi.mock('../RecordWorkspace.vue', async () => ({
   default: defineComponent({
-    props: {path: {type: String, default: ''}, testid: {type: String, default: ''}},
-    setup: (props) => () => h('div', {'data-testid': props.testid}, props.path),
+    props: { path: { type: String, default: '' }, testid: { type: String, default: '' } },
+    setup: (props) => () => h('div', { 'data-testid': props.testid }, props.path),
   }),
 }))
 
 vi.mock('../TileWorkspace.vue', async () => ({
   default: defineComponent({
-    props: {tileId: {type: Number, default: 0}},
+    props: { tileId: { type: Number, default: 0 } },
     emits: ['saved'],
     setup:
-      (props, {emit}) =>
-        () =>
-          h('div', {'data-testid': 'tile-workspace'}, [
-            h('span', String(props.tileId)),
-            h('button', {'data-testid': 'stub-saved', onClick: () => emit('saved', {})}),
-          ]),
+      (props, { emit }) =>
+      () =>
+        h('div', { 'data-testid': 'tile-workspace' }, [
+          h('span', String(props.tileId)),
+          h('button', { 'data-testid': 'stub-saved', onClick: () => emit('saved', {}) }),
+        ]),
   }),
 }))
 
@@ -117,10 +117,10 @@ let harness: Harness | undefined
 let router: Router | undefined
 
 beforeEach(() => {
-  directory.mockResolvedValue([{id: 9, guid: 'g', name: 'Overview', contextKindId: 1}])
-  registry.mockResolvedValue({id: 9, guid: 'g', name: 'Overview', columns: 12, rowHeight: 80})
-  parameters.mockResolvedValue([{id: 4, name: 'Region', dataTypeId: 1, required: false}])
-  tiles.mockResolvedValue([{id: 21, name: 'Totals', priority: 1}])
+  directory.mockResolvedValue([{ id: 9, guid: 'g', name: 'Overview', contextKindId: 1 }])
+  registry.mockResolvedValue({ id: 9, guid: 'g', name: 'Overview', columns: 12, rowHeight: 80 })
+  parameters.mockResolvedValue([{ id: 4, name: 'Region', dataTypeId: 1, required: false }])
+  tiles.mockResolvedValue([{ id: 21, name: 'Totals', priority: 1 }])
 })
 
 afterEach(() => {
@@ -134,18 +134,18 @@ async function mountAt(location: string, guid = ''): Promise<void> {
   router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      {path: '/visualisation', name: 'visualisation', component: {template: '<div/>'}},
+      { path: '/visualisation', name: 'visualisation', component: { template: '<div/>' } },
       {
         path: '/visualisation/:guid',
         name: 'visualisationView',
-        component: {template: '<div/>'},
+        component: { template: '<div/>' },
       },
     ],
   })
 
   await router.push(location)
   await router.isReady()
-  harness = await mountWith(VisualisationStory, {guid}, [], [router])
+  harness = await mountWith(VisualisationStory, { guid }, [], [router])
 }
 
 function click(testId: string): Promise<void> {
@@ -184,11 +184,11 @@ describe('VisualisationStory edit beat', () => {
     await mountAt('/visualisation/g?Region=West', 'g')
 
     await click('stub-tile')
-    expect(router!.currentRoute.value.query).toEqual({Region: 'West', path: 'tile:21'})
+    expect(router!.currentRoute.value.query).toEqual({ Region: 'West', path: 'tile:21' })
     expect(harness!.byTestId('tile-workspace')).not.toBeNull()
 
     await click('stub-saved')
-    expect(router!.currentRoute.value.query).toEqual({Region: 'West'})
+    expect(router!.currentRoute.value.query).toEqual({ Region: 'West' })
     expect(harness!.byTestId('tile-workspace')).toBeNull()
   })
 
@@ -219,7 +219,7 @@ describe('VisualisationStory edit beat', () => {
     const name = harness!.byTestId('param-name') as HTMLInputElement
 
     name.value = 'Area'
-    name.dispatchEvent(new Event('input', {bubbles: true}))
+    name.dispatchEvent(new Event('input', { bubbles: true }))
     await harness!.settle()
     expect(harness!.byTestId('unsaved-dashboard-g')).not.toBeNull()
 

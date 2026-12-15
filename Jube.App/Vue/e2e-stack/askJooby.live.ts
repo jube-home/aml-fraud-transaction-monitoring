@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {askJoobyExamples} from './askJoobyExamples'
-import {expect, password, signIn, test} from './stack'
+import { askJoobyExamples } from './askJoobyExamples'
+import { expect, password, signIn, test } from './stack'
 
 test.describe('Ask Jooby switched on, against the inference backend', () => {
   for (const example of askJoobyExamples) {
     test(`an example chat about ${example.area} is answered from the platform itself`, async ({
-                                                                                                page,
-                                                                                              }) => {
+      page,
+    }) => {
       test.setTimeout(420_000)
       await signIn(page, 'Administrator', password)
       await page.goto('/ask-jooby')

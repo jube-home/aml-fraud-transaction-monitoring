@@ -19,8 +19,9 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font: 14px system-ui,
-  sans-serif;
+  font:
+    14px system-ui,
+    sans-serif;
   color: #555;
   background: #fff;
 }

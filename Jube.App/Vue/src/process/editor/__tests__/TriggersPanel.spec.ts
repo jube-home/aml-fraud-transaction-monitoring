@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   mountWith,
   stubApi,
@@ -61,17 +61,17 @@ async function mount(
   listed: object[] = triggers,
 ): Promise<void> {
   const routes = [
-    ['GET', /^\/api\/CaseWorkflow$/, () => ({status: 200, body: [{id: 7, name: 'Alerts'}]})],
-    ['GET', /^\/api\/ProcessTrigger\/ByDefinitionKey\//, () => ({status: 200, body: listed})],
+    ['GET', /^\/api\/CaseWorkflow$/, () => ({ status: 200, body: [{ id: 7, name: 'Alerts' }] })],
+    ['GET', /^\/api\/ProcessTrigger\/ByDefinitionKey\//, () => ({ status: 200, body: listed })],
     [
       'GET',
       /^\/api\/ProcessHook\/Events$/,
       () => ({
         status: 200,
         body: [
-          {kind: 1, name: 'Case created', variables: ['caseId', 'status']},
-          {kind: 4, name: 'Case note added', variables: ['caseId', 'noteId']},
-          {kind: 17, name: 'Activation rule matched', variables: ['payload']},
+          { kind: 1, name: 'Case created', variables: ['caseId', 'status'] },
+          { kind: 4, name: 'Case note added', variables: ['caseId', 'noteId'] },
+          { kind: 17, name: 'Activation rule matched', variables: ['payload'] },
         ],
       }),
     ],
@@ -101,11 +101,11 @@ async function mount(
         ],
       }),
     ],
-    ['POST', /^\/api\/ProcessTrigger$/, () => ({status: 200, body: {id: 9}})],
+    ['POST', /^\/api\/ProcessTrigger$/, () => ({ status: 200, body: { id: 9 } })],
   ] satisfies StubRoute[]
 
   api = stubApi(routes)
-  harness = await mountWith(TriggersPanel, {definitionKey: 'review-alert', ...props})
+  harness = await mountWith(TriggersPanel, { definitionKey: 'review-alert', ...props })
 }
 
 async function set(testId: string, value: string): Promise<void> {
@@ -113,14 +113,14 @@ async function set(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
 describe('TriggersPanel', () => {
   it('asks for the triggers of the process and lists hooks and bindings in plain words', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
     expect(
       api!.calls.some((call) => call.path === '/api/ProcessTrigger/ByDefinitionKey/review-alert'),
@@ -132,7 +132,7 @@ describe('TriggersPanel', () => {
   })
 
   it('says nothing starts the process yet, and does not ask before the process is saved', async () => {
-    await mount({saved: true, canAdd: false}, [])
+    await mount({ saved: true, canAdd: false }, [])
 
     expect(harness!.byTestId('editor-triggers-none')).not.toBeNull()
     expect(harness!.byTestId('editor-triggers-denied')).not.toBeNull()
@@ -141,14 +141,14 @@ describe('TriggersPanel', () => {
     harness!.unmount()
     api!.restore()
 
-    await mount({saved: false, canAdd: true})
+    await mount({ saved: false, canAdd: true })
 
     expect(harness!.byTestId('editor-triggers-unsaved')).not.toBeNull()
     expect(api!.calls.some((call) => call.path.startsWith('/api/ProcessTrigger'))).toBe(false)
   })
 
   it('adds a hook that starts the process on an event, with the variables the event exposes explained', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
     expect(harness!.root.textContent).toContain('The process receives: caseId, status.')
 
@@ -178,7 +178,7 @@ describe('TriggersPanel', () => {
   })
 
   it('adds a message hook with a name offered from the existing hooks and its case workflow', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
     await set('editor-trigger-event', '4')
     await set('editor-trigger-mode', '2')
@@ -208,7 +208,7 @@ describe('TriggersPanel', () => {
 })
 
 function unloadBlocked(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
 
   return event.defaultPrevented
@@ -216,7 +216,7 @@ function unloadBlocked(): boolean {
 
 describe('TriggersPanel unsaved trigger', () => {
   it('counts a half built trigger as unsaved until it is added', async () => {
-    await mount({saved: true, canAdd: true})
+    await mount({ saved: true, canAdd: true })
 
     expect(unloadBlocked()).toBe(false)
 

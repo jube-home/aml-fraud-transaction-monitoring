@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {QueryClient} from '@tanstack/vue-query'
-import {createMemoryHistory} from 'vue-router'
-import {createAppRouter} from '..'
-import {stubApi} from '../../cases/checklist/__tests__/support'
-import {adminHubs} from '../../layout/adminHubs'
+import { describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/vue-query'
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '..'
+import { stubApi } from '../../cases/checklist/__tests__/support'
+import { adminHubs } from '../../layout/adminHubs'
 
 async function routerAt(path: string) {
   const client = new QueryClient()
@@ -120,7 +120,7 @@ describe('Administration hubs in the router', () => {
         section === undefined ? name : (foldedInto[name] ?? 'adminProcesses'),
       )
       expect(router.currentRoute.value.query.path).toBe(section)
-      expect(router.resolve({name}).path).toBe(path)
+      expect(router.resolve({ name }).path).toBe(path)
     }
   })
 
@@ -159,7 +159,7 @@ describe('Administration hubs in the router', () => {
     const router = await routerAt('/administration/ask-jooby/runs')
 
     expect(router.currentRoute.value.name).toBe('adminHubAskJooby')
-    expect(router.currentRoute.value.query).toEqual({path: 'section:askJoobyConversations'})
+    expect(router.currentRoute.value.query).toEqual({ path: 'section:askJoobyConversations' })
     expect(router.hasRoute('adminAskJoobyRuns')).toBe(false)
   })
 
@@ -168,7 +168,7 @@ describe('Administration hubs in the router', () => {
       [
         'GET',
         /\/api\/AskJoobyConversationSearch\/Turns\/11$/,
-        () => ({status: 200, body: {rootRunId: 11, conversationId: 21}}),
+        () => ({ status: 200, body: { rootRunId: 11, conversationId: 21 } }),
       ],
     ])
 
@@ -180,7 +180,7 @@ describe('Administration hubs in the router', () => {
         path: 'section:askJoobyConversations~conversation:21/run:11',
       })
       expect(router.currentRoute.value.meta.hub).toBe('askJooby')
-      expect(router.resolve({name: 'adminAskJoobyRun', params: {rootRunId: 11}}).path).toBe(
+      expect(router.resolve({ name: 'adminAskJoobyRun', params: { rootRunId: 11 } }).path).toBe(
         '/administration/ask-jooby/runs/11',
       )
     } finally {
@@ -190,7 +190,7 @@ describe('Administration hubs in the router', () => {
 
   it('sends a run that cannot be found, or an address that is not a number, to the conversations list', async () => {
     const api = stubApi([
-      ['GET', /\/api\/AskJoobyConversationSearch\/Turns\/\d+$/, () => ({status: 404})],
+      ['GET', /\/api\/AskJoobyConversationSearch\/Turns\/\d+$/, () => ({ status: 404 })],
     ])
 
     try {

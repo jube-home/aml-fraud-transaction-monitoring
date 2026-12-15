@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {headlineOf, outcomeOf, reasonKey, type CaseSimilarity} from '../similarityApi'
+import { describe, expect, it } from 'vitest'
+import { headlineOf, outcomeOf, reasonKey, type CaseSimilarity } from '../similarityApi'
 
 const base: CaseSimilarity = {
   built: true,
@@ -28,10 +28,10 @@ const base: CaseSimilarity = {
 
 describe('similar cases', () => {
   it('reads the outcome from the closed status first and the status outcome second', () => {
-    expect(outcomeOf({closedStatusId: 0, outcomeId: 1})).toBe('open')
-    expect(outcomeOf({closedStatusId: 3, outcomeId: 1})).toBe('confirmed')
-    expect(outcomeOf({closedStatusId: 3, outcomeId: 2})).toBe('notConfirmed')
-    expect(outcomeOf({closedStatusId: 3, outcomeId: 0})).toBe('closed')
+    expect(outcomeOf({ closedStatusId: 0, outcomeId: 1 })).toBe('open')
+    expect(outcomeOf({ closedStatusId: 3, outcomeId: 1 })).toBe('confirmed')
+    expect(outcomeOf({ closedStatusId: 3, outcomeId: 2 })).toBe('notConfirmed')
+    expect(outcomeOf({ closedStatusId: 3, outcomeId: 0 })).toBe('closed')
   })
 
   it('names rules, models and tags and calls every other shared fact the same field', () => {
@@ -44,11 +44,11 @@ describe('similar cases', () => {
   it('chooses the headline from the state of the comparison', () => {
     expect(headlineOf(undefined, true)).toBe('failed')
     expect(headlineOf(undefined, false)).toBe('loading')
-    expect(headlineOf({...base, built: false}, false)).toBe('pending')
-    expect(headlineOf({...base, built: false, enabled: false}, false)).toBe('off')
-    expect(headlineOf({...base, enabled: false}, false)).toBe('headline')
-    expect(headlineOf({...base, similar: 0}, false)).toBe('none')
-    expect(headlineOf({...base, enoughToJudge: false}, false)).toBe('tooFew')
+    expect(headlineOf({ ...base, built: false }, false)).toBe('pending')
+    expect(headlineOf({ ...base, built: false, enabled: false }, false)).toBe('off')
+    expect(headlineOf({ ...base, enabled: false }, false)).toBe('headline')
+    expect(headlineOf({ ...base, similar: 0 }, false)).toBe('none')
+    expect(headlineOf({ ...base, enoughToJudge: false }, false)).toBe('tooFew')
     expect(headlineOf(base, false)).toBe('headline')
   })
 })

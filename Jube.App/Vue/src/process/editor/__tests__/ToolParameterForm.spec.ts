@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../../cases/checklist/__tests__/support'
-import type {ProcessTool} from '../../toolApi'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../../cases/checklist/__tests__/support'
+import type { ProcessTool } from '../../toolApi'
 import ToolParameterForm from '../ToolParameterForm.vue'
-import type {NameValue} from '../moddleAccess'
+import type { NameValue } from '../moddleAccess'
 
 let harness: Harness | undefined
 
@@ -32,9 +32,9 @@ const tool: ProcessTool = {
   kindId: 2,
   requiredPermissions: [],
   parameters: [
-    {name: 'caseId', description: 'The case.', jsonType: 'integer', required: true, values: []},
-    {name: 'mode', description: 'How.', jsonType: 'string', required: false, values: ['a', 'b']},
-    {name: 'flag', description: 'Yes or no.', jsonType: 'boolean', required: false, values: []},
+    { name: 'caseId', description: 'The case.', jsonType: 'integer', required: true, values: [] },
+    { name: 'mode', description: 'How.', jsonType: 'string', required: false, values: ['a', 'b'] },
+    { name: 'flag', description: 'Yes or no.', jsonType: 'boolean', required: false, values: [] },
   ],
   output: 'Returns checklist as JSON.',
 }
@@ -44,22 +44,22 @@ async function set(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
 async function mount(
   inputs: NameValue[] = [],
 ): Promise<{ inputs: NameValue[][]; outputs: string[] }> {
-  const seen = {inputs: [] as NameValue[][], outputs: [] as string[]}
+  const seen = { inputs: [] as NameValue[][], outputs: [] as string[] }
 
   harness = await mountWith(ToolParameterForm, {
     tool,
     inputs,
     output: '',
     stepId: 'tick-it',
-    choices: [{id: 'review', name: 'Review'}],
+    choices: [{ id: 'review', name: 'Review' }],
     onInputs: (rows: NameValue[]) => seen.inputs.push(rows),
     onOutput: (name: string) => seen.outputs.push(name),
   })
@@ -84,36 +84,36 @@ describe('ToolParameterForm', () => {
     const seen = await mount()
 
     await set('editor-param-value-caseId', '12')
-    expect(seen.inputs.at(-1)).toEqual([{name: 'caseId', value: '12'}])
+    expect(seen.inputs.at(-1)).toEqual([{ name: 'caseId', value: '12' }])
 
     await set('editor-param-source-caseId', 'variable')
     await set('editor-param-value-caseId', 'amount')
-    expect(seen.inputs.at(-1)).toEqual([{name: 'caseId', value: '', variable: 'amount'}])
+    expect(seen.inputs.at(-1)).toEqual([{ name: 'caseId', value: '', variable: 'amount' }])
 
     await set('editor-param-source-caseId', 'case')
-    expect(seen.inputs.at(-1)).toEqual([{name: 'caseId', value: '', variable: 'caseId'}])
+    expect(seen.inputs.at(-1)).toEqual([{ name: 'caseId', value: '', variable: 'caseId' }])
     expect(harness!.byTestId('editor-param-missing-caseId')).toBeNull()
 
     await set('editor-param-source-caseId', 'choice')
     await set('editor-param-value-caseId', 'review')
-    expect(seen.inputs.at(-1)).toEqual([{name: 'caseId', value: '', variable: 'review_outcome'}])
+    expect(seen.inputs.at(-1)).toEqual([{ name: 'caseId', value: '', variable: 'review_outcome' }])
   })
 
   it('offers the allowed values of an enumeration and true or false for a boolean', async () => {
-    const seen = await mount([{name: 'caseId', value: '', variable: 'caseId'}])
+    const seen = await mount([{ name: 'caseId', value: '', variable: 'caseId' }])
 
     await set('editor-param-value-mode', 'b')
     expect(seen.inputs.at(-1)).toEqual([
-      {name: 'caseId', value: '', variable: 'caseId'},
-      {name: 'mode', value: 'b'},
+      { name: 'caseId', value: '', variable: 'caseId' },
+      { name: 'mode', value: 'b' },
     ])
 
     await set('editor-param-value-flag', 'true')
-    expect(seen.inputs.at(-1)).toContainEqual({name: 'flag', value: 'true'})
+    expect(seen.inputs.at(-1)).toContainEqual({ name: 'flag', value: 'true' })
   })
 
   it('restores the source of a parameter that is already written in the diagram', async () => {
-    await mount([{name: 'caseId', value: '', variable: 'caseId'}])
+    await mount([{ name: 'caseId', value: '', variable: 'caseId' }])
 
     expect((harness!.byTestId('editor-param-source-caseId') as HTMLSelectElement).value).toBe(
       'case',
@@ -191,13 +191,13 @@ describe('ToolParameterForm for the language model step', () => {
   })
 
   it('writes the prompt and the token values as ordinary inputs of the step', async () => {
-    const seen = await mountLlm([{name: 'responseFields', value: 'urgency'}])
+    const seen = await mountLlm([{ name: 'responseFields', value: 'urgency' }])
 
     await set('editor-param-value-prompt', 'Status [@status@]')
 
     expect(seen.at(-1)).toEqual([
-      {name: 'prompt', value: 'Status [@status@]'},
-      {name: 'responseFields', value: 'urgency'},
+      { name: 'prompt', value: 'Status [@status@]' },
+      { name: 'responseFields', value: 'urgency' },
     ])
   })
 })

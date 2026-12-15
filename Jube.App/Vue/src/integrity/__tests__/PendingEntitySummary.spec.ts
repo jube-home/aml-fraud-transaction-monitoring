@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {PendingEntity} from '../model'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { PendingEntity } from '../model'
 import PendingEntitySummary from '../PendingEntitySummary.vue'
 
 vi.mock('../../components/RecordSummary.vue', () => ({
@@ -21,14 +21,14 @@ vi.mock('../../components/RecordSummary.vue', () => ({
     props: ['model', 'row', 'hidden'],
     emits: ['open'],
     setup:
-      (props, {emit}) =>
-        () =>
-          h('button', {
-            'data-testid': 'record-summary',
-            'data-area': props.model.area,
-            'data-name': props.row.name,
-            onClick: () => emit('open', ['step']),
-          }),
+      (props, { emit }) =>
+      () =>
+        h('button', {
+          'data-testid': 'record-summary',
+          'data-area': props.model.area,
+          'data-name': props.row.name,
+          onClick: () => emit('open', ['step']),
+        }),
   }),
 }))
 
@@ -57,25 +57,25 @@ const entity: PendingEntity = {
 const ruleModel = {
   area: 'Rule',
   endpoint: '/api/Rule',
-  approval: {kind: 1, historyRoute: ''},
+  approval: { kind: 1, historyRoute: '' },
   roles: null,
   values: null,
 }
 const otherModel = {
   area: 'Other',
   endpoint: '/api/Other',
-  approval: {kind: 2, historyRoute: ''},
+  approval: { kind: 2, historyRoute: '' },
   roles: null,
   values: null,
 }
 
-function server(record: object | null = {id: 5, name: 'Velocity'}) {
+function server(record: object | null = { id: 5, name: 'Velocity' }) {
   return stubApi([
-    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [ruleModel, otherModel]})],
+    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [ruleModel, otherModel] })],
     [
       'GET',
       /^\/api\/Rule\/5$/,
-      () => (record === null ? {status: 500} : {status: 200, body: record}),
+      () => (record === null ? { status: 500 } : { status: 200, body: record }),
     ],
   ])
 }
@@ -83,7 +83,7 @@ function server(record: object | null = {id: 5, name: 'Velocity'}) {
 describe('PendingEntitySummary', () => {
   it('shows the summary of the record whose area carries that approval kind', async () => {
     api = server()
-    harness = await mountWith(PendingEntitySummary, {entity})
+    harness = await mountWith(PendingEntitySummary, { entity })
     await harness.settle()
     await harness.settle()
 
@@ -93,7 +93,7 @@ describe('PendingEntitySummary', () => {
 
   it('passes an open on the summary up to its parent', async () => {
     api = server()
-    harness = await mountWith(PendingEntitySummary, {entity}, ['open'])
+    harness = await mountWith(PendingEntitySummary, { entity }, ['open'])
     await harness.settle()
     await harness.settle()
 
@@ -104,7 +104,7 @@ describe('PendingEntitySummary', () => {
 
   it('says the summary failed when the record cannot be read', async () => {
     api = server(null)
-    harness = await mountWith(PendingEntitySummary, {entity})
+    harness = await mountWith(PendingEntitySummary, { entity })
     await harness.settle()
     await harness.settle()
 
@@ -114,7 +114,7 @@ describe('PendingEntitySummary', () => {
 
   it('says the summary failed when no area carries the approval kind', async () => {
     api = server()
-    harness = await mountWith(PendingEntitySummary, {entity: {...entity, kind: 99}})
+    harness = await mountWith(PendingEntitySummary, { entity: { ...entity, kind: 99 } })
     await harness.settle()
     await harness.settle()
 

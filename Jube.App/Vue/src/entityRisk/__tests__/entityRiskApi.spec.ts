@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {canDecide, canRetract, proposalReady, type RatingRequest} from '../entityRiskApi'
+import { describe, expect, it } from 'vitest'
+import { canDecide, canRetract, proposalReady, type RatingRequest } from '../entityRiskApi'
 
 const request = (stateId: number): RatingRequest => ({
   guid: 'g',

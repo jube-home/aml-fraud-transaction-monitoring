@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, reactive, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import CursorPager from '../../components/CursorPager.vue'
 import DataGrid from '../../components/DataGrid.vue'
-import {stateText} from '../../cases/detail/holdText'
-import {useDirtyScope} from '../../composables/useDirtyScope'
-import {useDiscardAsk} from '../../composables/useDiscardAsk'
-import {useFormat} from '../../composables/useFormat'
-import {useGridExpandLabels} from '../../composables/useGridExpandLabels'
-import {usePagerLabels} from '../../composables/usePagerLabels'
-import {directionFor} from '../../i18n'
-import {defaultHoldFilters, holdLimits, holdsApi, type HoldFilters, type ModelHold} from './api'
+import { stateText } from '../../cases/detail/holdText'
+import { useDirtyScope } from '../../composables/useDirtyScope'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
+import { useFormat } from '../../composables/useFormat'
+import { useGridExpandLabels } from '../../composables/useGridExpandLabels'
+import { usePagerLabels } from '../../composables/usePagerLabels'
+import { directionFor } from '../../i18n'
+import { defaultHoldFilters, holdLimits, holdsApi, type HoldFilters, type ModelHold } from './api'
 import HeldPaymentSummary from './HeldPaymentSummary.vue'
-import {holdColumns} from './holdsGrid'
+import { holdColumns } from './holdsGrid'
 
 const props = defineProps<{ modelId: number }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -42,16 +42,16 @@ const cursor = computed(() => cursors.value[cursors.value.length - 1] ?? null)
 
 const holds = useQuery({
   queryKey: computed(
-    () => ['service', 'PaymentHold', props.modelId, {...filters}, cursor.value] as const,
+    () => ['service', 'PaymentHold', props.modelId, { ...filters }, cursor.value] as const,
   ),
-  queryFn: () => holdsApi.list(props.modelId, {...filters}, cursor.value),
+  queryFn: () => holdsApi.list(props.modelId, { ...filters }, cursor.value),
   retry: false,
 })
 
 const rows = computed(() => holds.data.value?.rows ?? [])
 const ranges = computed(() => holds.data.value?.ranges ?? [])
 const capped = computed(() => holds.data.value?.nextCursor != null)
-const columns = computed(() => holdColumns({t, dateTime: (value) => format.dateTime(value)}))
+const columns = computed(() => holdColumns({ t, dateTime: (value) => format.dateTime(value) }))
 
 const typed = useDirtyScope()
 const discard = useDiscardAsk()
@@ -205,7 +205,7 @@ function later(): void {
     </p>
     <div v-else key="list" class="flex min-w-0 flex-col gap-2">
       <p v-if="capped" key="capped" class="text-xs" data-testid="held-payments-capped">
-        {{ t('models.holds.capped', {count: filters.limit}) }}
+        {{ t('models.holds.capped', { count: filters.limit }) }}
       </p>
       <DataGrid
         :columns="columns"

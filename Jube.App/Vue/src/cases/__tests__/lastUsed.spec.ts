@@ -11,24 +11,24 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {loadLastUsed, saveLastUsed, type LastUsedScope} from '../lastUsed'
-import {parseState} from '../pageState'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { loadLastUsed, saveLastUsed, type LastUsedScope } from '../lastUsed'
+import { parseState } from '../pageState'
 
 const wf = '11111111-1111-1111-1111-111111111111'
-const scope: LastUsedScope = {userName: 'alice', tenantRegistryId: 1}
+const scope: LastUsedScope = { userName: 'alice', tenantRegistryId: 1 }
 const mine = '22222222-2222-2222-2222-222222222222'
 
 describe('last used filter', () => {
   beforeEach(() => window.localStorage.clear())
 
   it('restores the workflow, filter and sort but never the open case or tab', () => {
-    saveLastUsed({...parseState({wf, mine, sort: '3', case: '9', tab: 'quality'})}, scope)
+    saveLastUsed({ ...parseState({ wf, mine, sort: '3', case: '9', tab: 'quality' }) }, scope)
 
     const last = loadLastUsed(scope)
 
     expect(last?.workflow).toBe(wf)
-    expect(last?.source).toEqual({kind: 'own', guid: mine})
+    expect(last?.source).toEqual({ kind: 'own', guid: mine })
     expect(last?.sort).toBe(3)
     expect(last?.caseId).toBeNull()
     expect(last?.tab).toBe('queue')
@@ -49,13 +49,13 @@ describe('last used filter', () => {
   })
 
   it('keeps each user and tenant apart and does nothing without a signed-in user', () => {
-    saveLastUsed(parseState({wf, sort: '2'}), scope)
+    saveLastUsed(parseState({ wf, sort: '2' }), scope)
 
-    expect(loadLastUsed({userName: 'bob', tenantRegistryId: 1})).toBeNull()
-    expect(loadLastUsed({userName: 'alice', tenantRegistryId: 2})).toBeNull()
+    expect(loadLastUsed({ userName: 'bob', tenantRegistryId: 1 })).toBeNull()
+    expect(loadLastUsed({ userName: 'alice', tenantRegistryId: 2 })).toBeNull()
     expect(loadLastUsed(undefined)).toBeNull()
 
-    saveLastUsed(parseState({wf}), undefined)
+    saveLastUsed(parseState({ wf }), undefined)
 
     expect(window.localStorage.length).toBe(1)
   })

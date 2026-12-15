@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useRoute, useRouter} from 'vue-router'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useRoute, useRouter } from 'vue-router'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import SanctionSearch from '../sanction/SanctionSearch.vue'
-import {locationFromParams, locationKey, paramsFromLocation} from '../sanction/location'
-import type {SanctionParams} from '../sanction/types'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { locationFromParams, locationKey, paramsFromLocation } from '../sanction/location'
+import type { SanctionParams } from '../sanction/types'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 import ApiAlert from '../components/ApiAlert.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
 
 const sanctionsPermission = 29
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -39,7 +39,7 @@ let written = locationKey(params.value)
 
 function remember(next: SanctionParams): void {
   written = locationKey(next)
-  void router.push({query: locationFromParams(next)})
+  void router.push({ query: locationFromParams(next) })
 }
 
 watch(
@@ -52,7 +52,7 @@ watch(
   },
 )
 
-useJoobyPageContext(() => ({pageName: 'Sanctions', state: 'search', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'Sanctions', state: 'search', record: undefined }))
 </script>
 
 <template>

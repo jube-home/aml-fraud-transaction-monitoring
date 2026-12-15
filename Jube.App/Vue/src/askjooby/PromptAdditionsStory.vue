@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onMounted, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useConfirmStore} from '../stores/confirm'
-import type {Beat} from '../story/model'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useConfirmStore } from '../stores/confirm'
+import type { Beat } from '../story/model'
 import PromptAdditionRecord from './PromptAdditionRecord.vue'
 import PromptAdditionsTable from './PromptAdditionsTable.vue'
 import {
@@ -33,10 +33,10 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const confirm = useConfirmStore()
 
-const address = ref<PromptAdditionAddress>({kind: 'list'})
+const address = ref<PromptAdditionAddress>({ kind: 'list' })
 const dirty = ref(false)
 
 useDirtyGuard(dirty, () => t('crud.leave'))
@@ -62,9 +62,9 @@ const beats = computed<Beat[]>(() => {
         data === undefined
           ? []
           : [
-            {text: t('hierarchy.total', {count: data.additions.length})},
-            ...(data.hash ? [{text: `${t('promptAdditions.hash')} ${data.hash}`}] : []),
-          ],
+              { text: t('hierarchy.total', { count: data.additions.length }) },
+              ...(data.hash ? [{ text: `${t('promptAdditions.hash')} ${data.hash}` }] : []),
+            ],
     },
   ]
 
@@ -97,7 +97,7 @@ async function leave(): Promise<void> {
   )
     return
 
-  show({kind: 'list'})
+  show({ kind: 'list' })
 }
 
 function reopen(index: number): void {

@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {areaById, familyById, familyOfArea} from './families'
+import { areaById, familyById, familyOfArea } from './families'
 
 export interface PerformanceAddress {
   family: string
   area: string
 }
 
-export const emptyAddress: PerformanceAddress = {family: '', area: ''}
+export const emptyAddress: PerformanceAddress = { family: '', area: '' }
 
 export function normalise(address: PerformanceAddress): PerformanceAddress {
   const area = areaById(address.area) ? address.area : ''
@@ -28,7 +28,7 @@ export function normalise(address: PerformanceAddress): PerformanceAddress {
       ? address.family
       : ''
 
-  return {family, area}
+  return { family, area }
 }
 
 export function encodeAddress(address: PerformanceAddress): string {
@@ -49,7 +49,7 @@ export function decodeAddress(text: string | undefined): PerformanceAddress {
     }),
   )
 
-  return normalise({family: parts.family ?? '', area: parts.area ?? ''})
+  return normalise({ family: parts.family ?? '', area: parts.area ?? '' })
 }
 
 export function readAddress(query: Record<string, unknown>): PerformanceAddress {
@@ -80,5 +80,5 @@ export function levelsOf(address: PerformanceAddress): PerformanceLevel[] {
 }
 
 export function reopen(address: PerformanceAddress, index: number): PerformanceAddress {
-  return index <= 0 ? emptyAddress : {family: address.family, area: ''}
+  return index <= 0 ? emptyAddress : { family: address.family, area: '' }
 }

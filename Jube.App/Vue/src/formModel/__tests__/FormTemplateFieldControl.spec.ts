@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import FormTemplateFieldControl from '../FormTemplateFieldControl.vue'
 
 let harness: Harness | undefined
@@ -30,14 +30,14 @@ async function mount(name: string, values: Record<string, unknown>) {
       () => ({
         status: 200,
         body: [
-          {guid: 'abc', caseWorkflowId: 4, html: '<input name="Amount"><select name="Note">'},
+          { guid: 'abc', caseWorkflowId: 4, html: '<input name="Amount"><select name="Note">' },
         ],
       }),
     ],
   ])
   harness = await mountWith(FormTemplateFieldControl, {
-    field: {name, placeholder: null},
-    values: {caseWorkflowFormGuid: 'abc', ...values},
+    field: { name, placeholder: null },
+    values: { caseWorkflowFormGuid: 'abc', ...values },
   })
   await harness.settle()
 
@@ -46,7 +46,7 @@ async function mount(name: string, values: Record<string, unknown>) {
 
 describe('FormTemplateFieldControl', () => {
   it('offers the fields of the template and selects the held one whatever its case', async () => {
-    const control = await mount('fieldName', {fieldName: 'amount'})
+    const control = await mount('fieldName', { fieldName: 'amount' })
 
     expect(control.tagName).toBe('SELECT')
     expect(control.value).toBe('Amount')
@@ -54,13 +54,13 @@ describe('FormTemplateFieldControl', () => {
   })
 
   it('keeps a held name that the template no longer has', async () => {
-    const control = await mount('fieldName', {fieldName: 'gone'})
+    const control = await mount('fieldName', { fieldName: 'gone' })
 
     expect(control.value).toBe('gone')
   })
 
   it('is a text box for an argument that does not name a field', async () => {
-    const control = await mount('argument1', {kindId: 3, argument1: '10'})
+    const control = await mount('argument1', { kindId: 3, argument1: '10' })
 
     expect(control.tagName).toBe('INPUT')
   })

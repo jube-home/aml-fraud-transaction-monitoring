@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Activation, GeoPoint, TrailSegment} from './types'
+import type { Activation, GeoPoint, TrailSegment } from './types'
 
 const earthKilometres = 6371.0088
 

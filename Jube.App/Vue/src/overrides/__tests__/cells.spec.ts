@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {approvalBadgeCell, expiryCell, switchCell} from '../cells'
-import {forceTargets, isGoverned} from '../forceApproval'
+import { describe, expect, it, vi } from 'vitest'
+import { approvalBadgeCell, expiryCell, switchCell } from '../cells'
+import { forceTargets, isGoverned } from '../forceApproval'
 
 describe('switchCell', () => {
   it('is enabled by default and disabled for a Force override whose removal is pending', () => {
@@ -52,12 +52,12 @@ describe('approvalBadgeCell', () => {
 })
 
 describe('a Force override whose removal is pending', () => {
-  const row = {overrideKind: 1 as const, overrideId: 4, hasOverride: true, pendingRemoval: true}
+  const row = { overrideKind: 1 as const, overrideId: 4, hasOverride: true, pendingRemoval: true }
 
   it('is still listed as present and still offered for review', () => {
     expect(isGoverned(row)).toBe(true)
     expect(
-      forceTargets([row], {endpoint: '/x', approval: {kind: 22, historyRoute: '/h'}}),
-    ).toEqual([{kind: 22, id: 4}])
+      forceTargets([row], { endpoint: '/x', approval: { kind: 22, historyRoute: '/h' } }),
+    ).toEqual([{ kind: 22, id: 4 }])
   })
 })

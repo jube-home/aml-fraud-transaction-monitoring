@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {ChevronLeft, ChevronRight, ChevronsLeft} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-vue-next'
 
 defineProps<{
   label: string
@@ -27,7 +27,7 @@ defineProps<{
 
 const emit = defineEmits<{ first: []; previous: []; next: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -46,7 +46,7 @@ const {t} = useI18n()
         :data-testid="`${testid}-first`"
         @click="emit('first')"
       >
-        <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
       <button
         type="button"
@@ -57,14 +57,14 @@ const {t} = useI18n()
         :data-testid="`${testid}-newer`"
         @click="emit('previous')"
       >
-        <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
       <span
         class="join-item flex items-center border border-base-300 bg-base-100 px-3 font-mono text-xs tabular-nums"
         role="status"
         :data-testid="`${testid}-page-number`"
       >
-        {{ t('grid.pager.pageNumber', {page}) }}
+        {{ t('grid.pager.pageNumber', { page }) }}
       </span>
       <button
         type="button"
@@ -75,7 +75,7 @@ const {t} = useI18n()
         :data-testid="`${testid}-older`"
         @click="emit('next')"
       >
-        <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+        <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180" />
       </button>
     </div>
   </nav>

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {Compartment, EditorState, Transaction, type Extension} from '@codemirror/state'
-import type {EditorView} from '@codemirror/view'
+import { Compartment, EditorState, Transaction, type Extension } from '@codemirror/state'
+import type { EditorView } from '@codemirror/view'
 
 export interface ReadOnlyGate {
   extension: Extension
@@ -29,7 +29,7 @@ export function readOnlyGate(readOnly: boolean, editing: () => Extension = () =>
     extension: gate.of(content(readOnly)),
     set(view, value) {
       if (view.state.readOnly !== value)
-        view.dispatch({effects: gate.reconfigure(content(value))})
+        view.dispatch({ effects: gate.reconfigure(content(value)) })
     },
   }
 }
@@ -37,11 +37,11 @@ export function readOnlyGate(readOnly: boolean, editing: () => Extension = () =>
 export function replaceDocument(view: EditorView, value: string, addToHistory = true): void {
   if (value === view.state.doc.toString()) return
 
-  const {anchor, head} = view.state.selection.main
+  const { anchor, head } = view.state.selection.main
 
   view.dispatch({
-    changes: {from: 0, to: view.state.doc.length, insert: value},
-    selection: {anchor: Math.min(anchor, value.length), head: Math.min(head, value.length)},
+    changes: { from: 0, to: view.state.doc.length, insert: value },
+    selection: { anchor: Math.min(anchor, value.length), head: Math.min(head, value.length) },
     annotations: addToHistory ? [] : [Transaction.addToHistory.of(false)],
   })
 }

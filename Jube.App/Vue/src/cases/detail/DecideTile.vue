@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import type {Component} from 'vue'
+import type { Component } from 'vue'
 import HotkeyHint from '../../hotkeys/HotkeyHint.vue'
 
 withDefaults(
@@ -27,7 +27,7 @@ withDefaults(
     hotkey?: string
     badge?: number
   }>(),
-  {hint: '', tip: '', disabled: false, tone: 'neutral', hotkey: undefined, badge: undefined},
+  { hint: '', tip: '', disabled: false, tone: 'neutral', hotkey: undefined, badge: undefined },
 )
 
 const emit = defineEmits<{ select: [] }>()
@@ -46,7 +46,7 @@ const emit = defineEmits<{ select: [] }>()
       @click="emit('select')"
     >
       <span class="grid size-9 shrink-0 place-items-center rounded-field bg-base-200">
-        <component :is="icon" class="size-5" aria-hidden="true"/>
+        <component :is="icon" class="size-5" aria-hidden="true" />
       </span>
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate text-sm">{{ label }}</span>
@@ -59,9 +59,9 @@ const emit = defineEmits<{ select: [] }>()
         key="badge"
         class="badge badge-sm badge-warning"
         :data-testid="`${testid}-badge`"
-      >{{ badge }}</span
+        >{{ badge }}</span
       >
-      <HotkeyHint v-if="hotkey && !disabled" :id="hotkey"/>
+      <HotkeyHint v-if="hotkey && !disabled" :id="hotkey" />
     </button>
   </div>
 </template>

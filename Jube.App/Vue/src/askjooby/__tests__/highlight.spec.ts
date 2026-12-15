@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {highlightCodeBlocks, highlightKeyFor, languageOf} from '../highlight'
+import { describe, expect, it } from 'vitest'
+import { highlightCodeBlocks, highlightKeyFor, languageOf } from '../highlight'
 
 function host(html: string): HTMLElement {
   const element = document.createElement('div')

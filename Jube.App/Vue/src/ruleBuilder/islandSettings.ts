@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {groupLabel, operatorLabel, type Translate} from './labels'
-import type {BuilderOperator} from './types'
+import { groupLabel, operatorLabel, type Translate } from './labels'
+import type { BuilderOperator } from './types'
 
 export interface IslandOperator {
   type: string
@@ -48,5 +48,5 @@ export function islandOperators(
     }
   })
 
-  return {operators, operatorLabels, groupLabels}
+  return { operators, operatorLabels, groupLabels }
 }

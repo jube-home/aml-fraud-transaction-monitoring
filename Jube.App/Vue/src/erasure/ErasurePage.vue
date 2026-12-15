@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Eraser, Info, ShieldAlert, TriangleAlert} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Eraser, Info, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
 import SearchCard from '../components/SearchCard.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {meQueryOptions} from '../auth/me'
-import {useToasts} from '../stores/toasts'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { meQueryOptions } from '../auth/me'
+import { useToasts } from '../stores/toasts'
 import {
   canDecide,
   canRetract,
@@ -33,9 +33,9 @@ import {
   subjectReady,
   type ErasurePreview,
 } from './erasureApi'
-import {queryKeys} from '../api/queryKeys'
+import { queryKeys } from '../api/queryKeys'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -84,7 +84,7 @@ function runPreview(): void {
 }
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: queryKeys.service('Erasure')})
+  void client.invalidateQueries({ queryKey: queryKeys.service('Erasure') })
 }
 
 const previewing = useMutation({
@@ -110,7 +110,7 @@ const requesting = useMutation({
 const exporting = useMutation({
   mutationFn: () => erasureApi.export(keyName.value.trim(), keyValue.value.trim()),
   onSuccess: (bundle) => {
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: 'application/json'})
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = `subject-export-${Date.now()}.json`
@@ -210,11 +210,11 @@ function retract(guid: string): void {
           :class="preview.refusalReasonId ? 'alert-error' : 'alert-info'"
           data-testid="erasure-preview-result"
         >
-          <Info class="size-5" aria-hidden="true"/>
+          <Info class="size-5" aria-hidden="true" />
           <span>
             {{
               preview.archiveRows > 0
-                ? t('erasure.rows', {count: preview.archiveRows})
+                ? t('erasure.rows', { count: preview.archiveRows })
                 : t('erasure.noRows')
             }}
             <span v-if="preview.refusalReasonId" class="font-semibold">
@@ -227,7 +227,7 @@ function retract(guid: string): void {
 
     <PanelCard v-if="canRequest" :title="t('erasure.request')" :level="2">
       <template #icon>
-        <Eraser class="size-4"/>
+        <Eraser class="size-4" />
       </template>
       <label class="flex min-w-0 flex-col gap-1">
         <span class="label text-xs">{{ t('erasure.reason') }}</span>
@@ -260,16 +260,16 @@ function retract(guid: string): void {
 
     <PanelCard :title="t('erasure.requests')" :hint="t('erasure.hint')" :level="2">
       <template #icon>
-        <ShieldAlert class="size-4"/>
+        <ShieldAlert class="size-4" />
       </template>
       <template #actions>
         <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
-            (requests.data.value ?? []).length
-          }}</span>
+          (requests.data.value ?? []).length
+        }}</span>
       </template>
 
       <div v-if="requests.isError.value" role="alert" class="alert alert-error">
-        <TriangleAlert class="size-5" aria-hidden="true"/>
+        <TriangleAlert class="size-5" aria-hidden="true" />
         <span>{{ t('erasure.failed') }}</span>
       </div>
       <div
@@ -303,14 +303,14 @@ function retract(guid: string): void {
               class="badge badge-sm"
               :class="stateClass(item.stateId)"
               :data-testid="`erasure-state-${item.guid}`"
-            >{{ t(`erasure.states.${item.stateId}`) }}</span
+              >{{ t(`erasure.states.${item.stateId}`) }}</span
             >
             <span v-if="item.refusalReasonId" class="text-error">{{
-                t(`erasure.refusals.${item.refusalReasonId}`)
-              }}</span>
+              t(`erasure.refusals.${item.refusalReasonId}`)
+            }}</span>
             <span class="text-base-content/70 ms-auto text-xs">{{
-                t('erasure.by', {user: item.requestedUser})
-              }}</span>
+              t('erasure.by', { user: item.requestedUser })
+            }}</span>
           </div>
           <p class="text-base-content/70">{{ item.reason }}</p>
           <p v-if="item.stateId === 3" class="text-base-content/70 font-mono text-xs">

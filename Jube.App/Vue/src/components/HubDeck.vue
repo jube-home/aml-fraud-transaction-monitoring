@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, provide, reactive, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Search} from 'lucide-vue-next'
-import {hubDeckKey} from './hubDeck'
+import { computed, provide, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Search } from 'lucide-vue-next'
+import { hubDeckKey } from './hubDeck'
 
 defineProps<{ bare?: boolean }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const query = ref('')
 const tiles = reactive(new Map<symbol, boolean>())
@@ -53,7 +53,7 @@ function openFirst(): void {
 
 <template>
   <template v-if="bare">
-    <slot/>
+    <slot />
   </template>
   <div
     v-else
@@ -62,7 +62,7 @@ function openFirst(): void {
     class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200/40 p-2"
   >
     <label class="input input-sm w-full">
-      <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
+      <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
       <input
         v-model="query"
         type="search"
@@ -74,7 +74,7 @@ function openFirst(): void {
         @keydown.esc="query = ''"
       />
     </label>
-    <slot/>
+    <slot />
     <p
       v-if="noMatch"
       class="py-2 text-center text-sm text-secondary"

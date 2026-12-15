@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, onBeforeUnmount, ref, shallowRef, watch, type Ref} from 'vue'
-import {parseActivation} from './parse'
-import {emptyState, ingest} from './state'
-import {activationWatcherSource, type WatcherSource} from './source'
-import type {WatcherStreamStatus} from './stream'
-import type {Activation, WatcherOptions, WatcherState} from './types'
+import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue'
+import { parseActivation } from './parse'
+import { emptyState, ingest } from './state'
+import { activationWatcherSource, type WatcherSource } from './source'
+import type { WatcherStreamStatus } from './stream'
+import type { Activation, WatcherOptions, WatcherState } from './types'
 
 const batchSize = 100
 const tickMilliseconds = 400
@@ -83,7 +83,7 @@ export function useWatcher(
         status.value = 'idle'
       }
     },
-    {immediate: true},
+    { immediate: true },
   )
 
   async function replay(
@@ -96,7 +96,7 @@ export function useWatcher(
     replayFailed.value = false
 
     try {
-      push(await source.replay({from, to, key, keyValue}))
+      push(await source.replay({ from, to, key, keyValue }))
     } catch {
       replayFailed.value = true
     } finally {

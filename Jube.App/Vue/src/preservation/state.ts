@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridBadge, GridColumn} from '../components/dataGridTypes'
+import type { GridBadge, GridColumn } from '../components/dataGridTypes'
 import {
   diffEntryKind,
   operationStatus,
@@ -55,10 +55,10 @@ export function refusalOf(error: unknown): Refusal | null {
     ? body
     : typeof body === 'object' && body !== null
       ? [
-        (body as Record<string, unknown>).message,
-        (body as Record<string, unknown>).definitionKey,
-        (body as Record<string, unknown>).codes,
-      ]
+          (body as Record<string, unknown>).message,
+          (body as Record<string, unknown>).definitionKey,
+          (body as Record<string, unknown>).codes,
+        ]
       : []
 
   const named = typeof definitionKey === 'string' ? definitionKey : ''
@@ -81,45 +81,45 @@ export interface ImportOutcome {
   refusal: Refusal | null
 }
 
-const sentence = (message: string): Refusal => ({message, definitionKey: '', codes: []})
+const sentence = (message: string): Refusal => ({ message, definitionKey: '', codes: [] })
 
 export function outcomeOfError(error: unknown): ImportOutcome {
   const status = (error as { status?: number } | null)?.status
 
-  if (status === 403) return {problem: 'forbidden', refusal: null}
-  if (status === 413) return {problem: 'too-large', refusal: null}
-  if (status !== 400 && status !== 409) return {problem: 'failed', refusal: null}
+  if (status === 403) return { problem: 'forbidden', refusal: null }
+  if (status === 413) return { problem: 'too-large', refusal: null }
+  if (status !== 400 && status !== 409) return { problem: 'failed', refusal: null }
 
   const refusal = refusalOf(error)
 
-  if (!refusal) return {problem: status === 400 ? 'invalid' : 'failed', refusal: null}
+  if (!refusal) return { problem: status === 400 ? 'invalid' : 'failed', refusal: null }
 
   return refusal.codes[0] === 'InvalidFile'
-    ? {problem: 'invalid', refusal: null}
-    : {problem: 'refused', refusal}
+    ? { problem: 'invalid', refusal: null }
+    : { problem: 'refused', refusal }
 }
 
 export function outcomeOfOperation(operation: Operation): ImportOutcome | null {
   if (operation.statusId === operationStatus.succeeded) return null
   if (operation.statusId === operationStatus.cancelled)
-    return {problem: 'cancelled', refusal: null}
+    return { problem: 'cancelled', refusal: null }
 
   const refusal = operation.refusal
 
   if (operation.statusId !== operationStatus.rejected || !refusal)
     return operation.errorMessage
-      ? {problem: 'refused', refusal: sentence(operation.errorMessage)}
-      : {problem: 'failed', refusal: null}
+      ? { problem: 'refused', refusal: sentence(operation.errorMessage) }
+      : { problem: 'failed', refusal: null }
 
   switch (refusal.codes[0]) {
     case 'InvalidFile':
-      return {problem: 'invalid', refusal: null}
+      return { problem: 'invalid', refusal: null }
     case 'Forbidden':
-      return {problem: 'forbidden', refusal: null}
+      return { problem: 'forbidden', refusal: null }
     case 'TooLarge':
-      return {problem: 'too-large', refusal: null}
+      return { problem: 'too-large', refusal: null }
     default:
-      return {problem: 'refused', refusal}
+      return { problem: 'refused', refusal }
   }
 }
 
@@ -178,7 +178,7 @@ export function largeOptionAvailable(key: OptionKey, options: MoveOptions): bool
 }
 
 export function exportedOptions(options: MoveOptions): MoveOptions {
-  const carried = {...options}
+  const carried = { ...options }
 
   for (const key of largeOptionKeys) {
     if (!largeOptionAvailable(key, options)) carried[key] = false
@@ -271,11 +271,11 @@ export function kindBadge(
 ): GridBadge {
   switch (kindId) {
     case diffEntryKind.added:
-      return {label: labels.added, tone: 'success'}
+      return { label: labels.added, tone: 'success' }
     case diffEntryKind.removed:
-      return {label: labels.removed, tone: 'error'}
+      return { label: labels.removed, tone: 'error' }
     default:
-      return {label: labels.changed, tone: 'info'}
+      return { label: labels.changed, tone: 'info' }
   }
 }
 
@@ -289,15 +289,15 @@ export function entryColumns(labels: {
   changed: string
 }): GridColumn[] {
   return [
-    {field: 'section', title: labels.section, mono: true, width: 190},
-    {field: 'path', title: labels.path, minWidth: 260},
+    { field: 'section', title: labels.section, mono: true, width: 190 },
+    { field: 'path', title: labels.path, minWidth: 260 },
     {
       field: 'kindId',
       title: labels.kind,
       width: 120,
       badge: (value) => kindBadge(Number(value), labels),
     },
-    {field: 'detail', title: labels.detail, minWidth: 220, mono: true},
+    { field: 'detail', title: labels.detail, minWidth: 220, mono: true },
   ]
 }
 
@@ -309,11 +309,11 @@ export function sectionColumns(labels: {
   unchanged: string
 }): GridColumn[] {
   return [
-    {field: 'name', title: labels.section, mono: true, minWidth: 200},
-    {field: 'added', title: labels.added, align: 'end', mono: true, width: 110},
-    {field: 'removed', title: labels.removed, align: 'end', mono: true, width: 110},
-    {field: 'changed', title: labels.changed, align: 'end', mono: true, width: 110},
-    {field: 'unchanged', title: labels.unchanged, align: 'end', mono: true, width: 120},
+    { field: 'name', title: labels.section, mono: true, minWidth: 200 },
+    { field: 'added', title: labels.added, align: 'end', mono: true, width: 110 },
+    { field: 'removed', title: labels.removed, align: 'end', mono: true, width: 110 },
+    { field: 'changed', title: labels.changed, align: 'end', mono: true, width: 110 },
+    { field: 'unchanged', title: labels.unchanged, align: 'end', mono: true, width: 120 },
   ]
 }
 
@@ -398,20 +398,20 @@ export function snapshotColumns(labels: {
   ready: string
 }): GridColumn[] {
   return [
-    {field: 'name', title: labels.name, minWidth: 220},
-    {field: 'source', title: labels.source, width: 170},
-    {field: 'taken', title: labels.taken, mono: true, width: 170},
-    {field: 'by', title: labels.by, width: 140},
-    {field: 'models', title: labels.models, align: 'end', mono: true, width: 100},
-    {field: 'size', title: labels.size, align: 'end', mono: true, width: 110},
+    { field: 'name', title: labels.name, minWidth: 220 },
+    { field: 'source', title: labels.source, width: 170 },
+    { field: 'taken', title: labels.taken, mono: true, width: 170 },
+    { field: 'by', title: labels.by, width: 140 },
+    { field: 'models', title: labels.models, align: 'end', mono: true, width: 100 },
+    { field: 'size', title: labels.size, align: 'end', mono: true, width: 110 },
     {
       field: 'state',
       title: labels.state,
       width: 110,
       badge: (value) =>
         value === labels.failed
-          ? {label: labels.failed, tone: 'error'}
-          : {label: String(value), tone: 'neutral'},
+          ? { label: labels.failed, tone: 'error' }
+          : { label: String(value), tone: 'neutral' },
     },
     {
       field: 'actions',
@@ -421,10 +421,10 @@ export function snapshotColumns(labels: {
         const failed = (row as SnapshotRow).inError
 
         return [
-          {id: 'compare', label: labels.compare, disabled: failed},
-          {id: 'restore', label: labels.restore, disabled: failed},
-          {id: 'download', label: labels.download, disabled: failed},
-          {id: 'remove', label: labels.remove},
+          { id: 'compare', label: labels.compare, disabled: failed },
+          { id: 'restore', label: labels.restore, disabled: failed },
+          { id: 'download', label: labels.download, disabled: failed },
+          { id: 'remove', label: labels.remove },
         ]
       },
     },
@@ -444,7 +444,7 @@ export function sideId(value: string): number | null {
 export function compareDefaults(snapshots: Snapshot[]): { left: string; right: string } {
   const newest = snapshots.find((snapshot) => !snapshot.inError)
 
-  return {left: newest ? String(newest.id) : liveValue, right: liveValue}
+  return { left: newest ? String(newest.id) : liveValue, right: liveValue }
 }
 
 export function compareReady(left: string, right: string): boolean {

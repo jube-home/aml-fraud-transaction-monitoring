@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import type {FormChild, FormModel} from '../../formModel/types'
-import type {OpenedRecord} from '../../formModel/hierarchy'
+import type { FormChild, FormModel } from '../../formModel/types'
+import type { OpenedRecord } from '../../formModel/hierarchy'
 import ChildHubs from '../ChildHubs.vue'
 
 defineProps<{
@@ -44,15 +44,11 @@ const extraText = 'extra'
     @open="emit('open', $event)"
     @add="emit('add', $event)"
   >
-    <template v-if="operate" #operate
-    >
+    <template v-if="operate" #operate>
       <div data-testid="operate-body">{{ operateText }}</div>
-    </template
-    >
-    <template v-if="extra" #extra
-    >
+    </template>
+    <template v-if="extra" #extra>
       <div data-testid="extra-body">{{ extraText }}</div>
-    </template
-    >
+    </template>
   </ChildHubs>
 </template>

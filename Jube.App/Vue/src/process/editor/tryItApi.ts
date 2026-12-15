@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
-import type {GuardFinding} from '../processApi'
+import { useApi } from '../../api/useApi'
+import type { GuardFinding } from '../processApi'
 
 export const tryItPermission = 81
 export const maximumSample = 500
@@ -56,7 +56,7 @@ export interface DryRunOption {
   label: string
 }
 
-export const dryRunDecisionKind = {task: 1, wait: 2} as const
+export const dryRunDecisionKind = { task: 1, wait: 2 } as const
 
 export interface DryRunDecision {
   elementId: string
@@ -180,11 +180,11 @@ export const tryItApi = {
 }
 
 export function toPairs(record: Record<string, string>): Pair[] {
-  return Object.entries(record).map(([name, value]) => ({name, value}))
+  return Object.entries(record).map(([name, value]) => ({ name, value }))
 }
 
 export function cleanPairs(rows: Pair[]): Pair[] {
   return rows
-    .map((row) => ({name: row.name.trim(), value: row.value}))
+    .map((row) => ({ name: row.name.trim(), value: row.value }))
     .filter((row) => row.name !== '')
 }

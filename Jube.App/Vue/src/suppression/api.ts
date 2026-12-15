@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 import type {
   CandidateKey,
   CandidateTransaction,
@@ -30,29 +30,29 @@ export const suppressionApi = {
   values: (caseId: number, key: string, merge: string | null) =>
     useApi<CandidateValue[]>(`${candidates}/Values`, {
       method: 'POST',
-      body: {caseId, key, merge},
+      body: { caseId, key, merge },
     }),
   transactions: (caseId: number, key: string, value: string | null, merge: string | null) =>
     useApi<CandidateTransaction[]>(`${candidates}/Transactions`, {
       method: 'POST',
-      body: {caseId, key, value, merge},
+      body: { caseId, key, value, merge },
     }),
   inForce: (caseId: number, merge: string | null) =>
-    useApi<InForce[]>(`${candidates}/InForce`, {method: 'POST', body: {caseId, merge}}),
+    useApi<InForce[]>(`${candidates}/InForce`, { method: 'POST', body: { caseId, merge } }),
   reasonDraft: (request: SuppressionRequest) =>
-    useApi<{ reason: string }>(`${candidates}/ReasonDraft`, {method: 'POST', body: request}),
+    useApi<{ reason: string }>(`${candidates}/ReasonDraft`, { method: 'POST', body: request }),
   request: (request: SuppressionRequest) =>
-    useApi<CaseSuppression>(base, {method: 'POST', body: request}),
+    useApi<CaseSuppression>(base, { method: 'POST', body: request }),
   listByCase: (caseId: number) => useApi<CaseSuppression[]>(`${base}/ByCase/${caseId}`),
   awaiting: (limit = 100) =>
-    useApi<CaseSuppression[]>(`${base}/Awaiting/Search`, {method: 'POST', body: {limit}}),
+    useApi<CaseSuppression[]>(`${base}/Awaiting/Search`, { method: 'POST', body: { limit } }),
   get: (id: number) => useApi<CaseSuppression>(`${base}/${id}`),
   approve: (decision: SuppressionDecision) =>
-    useApi<CaseSuppression>(`${base}/Approve`, {method: 'POST', body: decision}),
+    useApi<CaseSuppression>(`${base}/Approve`, { method: 'POST', body: decision }),
   reject: (decision: SuppressionDecision) =>
-    useApi<CaseSuppression>(`${base}/Reject`, {method: 'POST', body: decision}),
+    useApi<CaseSuppression>(`${base}/Reject`, { method: 'POST', body: decision }),
   retract: (decision: SuppressionDecision) =>
-    useApi<CaseSuppression>(`${base}/Retract`, {method: 'POST', body: decision}),
+    useApi<CaseSuppression>(`${base}/Retract`, { method: 'POST', body: decision }),
   resubmit: (decision: SuppressionDecision) =>
-    useApi<CaseSuppression>(`${base}/Resubmit`, {method: 'POST', body: decision}),
+    useApi<CaseSuppression>(`${base}/Resubmit`, { method: 'POST', body: decision }),
 }

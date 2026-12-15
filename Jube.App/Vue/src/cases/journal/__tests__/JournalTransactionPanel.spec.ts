@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {createMemoryHistory, createRouter, type Router} from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -22,10 +22,10 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import CanvasPlacementsHarness from '../../detail/__tests__/CanvasPlacementsHarness.vue'
-import {record} from '../../detail/__tests__/caseActionsSupport'
-import type {CaseDetail} from '../../detail/types'
+import { record } from '../../detail/__tests__/caseActionsSupport'
+import type { CaseDetail } from '../../detail/types'
 import CaseKeyJournal from '../CaseKeyJournal.vue'
-import {journalHost, resetJournalHost} from '../journalHost'
+import { journalHost, resetJournalHost } from '../journalHost'
 
 const workflow = 'workflow'
 
@@ -64,7 +64,7 @@ const rowsBody = {
     to: '2026-10-24T00:00:00Z',
   },
   columns,
-  lenses: [{lens: 'payload', rows: 2}],
+  lenses: [{ lens: 'payload', rows: 2 }],
   rows: [
     {
       Id: 1,
@@ -88,7 +88,7 @@ const rowsBody = {
 }
 
 const analyticsBody = {
-  meta: {rowCount: 0, limit: 2000, truncated: false, lowConfidence: false, sections: []},
+  meta: { rowCount: 0, limit: 2000, truncated: false, lowConfidence: false, sections: [] },
   fields: [],
   summary: null,
   notable: null,
@@ -116,17 +116,17 @@ const routes = (): StubRoute[] => [
   [
     'GET',
     /^\/api\/Me$/,
-    () => ({status: 200, body: {userName: 'alex', permissions: [1], landlord: false}}),
+    () => ({ status: 200, body: { userName: 'alex', permissions: [1], landlord: false } }),
   ],
-  ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: view([])})],
-  ['GET', /^\/api\/SessionCaseJournal\//, () => ({status: 200, body: {json: null}})],
+  ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: view([]) })],
+  ['GET', /^\/api\/SessionCaseJournal\//, () => ({ status: 200, body: { json: null } })],
   [
     'POST',
     /^\/api\/CaseKeyJournal\/Transaction$/,
-    (call) => ({status: 200, body: transactionCard((call.body as { id: number }).id)}),
+    (call) => ({ status: 200, body: transactionCard((call.body as { id: number }).id) }),
   ],
-  ['POST', /^\/api\/CaseKeyJournal\/Rows$/, () => ({status: 200, body: rowsBody})],
-  ['POST', /^\/api\/CaseKeyJournal\/Analytics$/, () => ({status: 200, body: analyticsBody})],
+  ['POST', /^\/api\/CaseKeyJournal\/Rows$/, () => ({ status: 200, body: rowsBody })],
+  ['POST', /^\/api\/CaseKeyJournal\/Analytics$/, () => ({ status: 200, body: analyticsBody })],
   [
     'POST',
     /^\/api\/CaseKeyJournal\/Activations$/,
@@ -146,30 +146,30 @@ const routes = (): StubRoute[] => [
       },
     }),
   ],
-  ['POST', /\/ByKey$/, () => ({status: 200, body: {current: null, history: []}})],
-  ['GET', /^\/api\/CaseKeyJournal\/Pins\//, () => ({status: 200, body: {pinned: []}})],
+  ['POST', /\/ByKey$/, () => ({ status: 200, body: { current: null, history: [] } })],
+  ['GET', /^\/api\/CaseKeyJournal\/Pins\//, () => ({ status: 200, body: { pinned: [] } })],
   [
     'GET',
     /^\/api\/CaseKeyJournal\/Tags\/ByCaseWorkflowGuid\//,
-    () => ({status: 200, body: {tag: ['mule', 'review']}}),
+    () => ({ status: 200, body: { tag: ['mule', 'review'] } }),
   ],
   [
     'PUT',
     /^\/api\/CaseKeyJournal\/Tags$/,
     () => ({
       status: 200,
-      body: {previous: [], current: [], skipped: 0, locked: 0},
+      body: { previous: [], current: [], skipped: 0, locked: 0 },
     }),
   ],
   [
     'POST',
     /^\/api\/CaseKeyJournal\/TagJobs\/Preview$/,
-    () => ({status: 200, body: {matching: 2340, limit: 5000, tooMany: false}}),
+    () => ({ status: 200, body: { matching: 2340, limit: 5000, tooMany: false } }),
   ],
   [
     'GET',
     /^\/api\/CaseKeyJournal\/TagJobs\/ByCaseWorkflowGuid\//,
-    () => ({status: 200, body: []}),
+    () => ({ status: 200, body: [] }),
   ],
 ]
 
@@ -182,7 +182,7 @@ const originals = sizes.map((name) => Object.getOwnPropertyDescriptor(HTMLElemen
 
 beforeEach(() => {
   for (const name of sizes) {
-    Object.defineProperty(HTMLElement.prototype, name, {configurable: true, value: 600})
+    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: 600 })
   }
 
   installDialogStubs()
@@ -207,7 +207,7 @@ async function mount(url = '/'): Promise<Harness> {
 
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: {template: '<div></div>'}}],
+    routes: [{ path: '/', component: { template: '<div></div>' } }],
   })
 
   await router.push(url)

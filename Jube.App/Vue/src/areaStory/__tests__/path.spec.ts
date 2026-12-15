@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {decodeAreaAddress, emptyAddress, encodeAreaAddress} from '../path'
+import { describe, expect, it } from 'vitest'
+import { decodeAreaAddress, emptyAddress, encodeAreaAddress } from '../path'
 
 const roots = ['users', 'roles', 'permissions']
 
@@ -24,7 +24,7 @@ describe('area story address', () => {
   })
 
   it('round trips a bare root', () => {
-    const address = {...emptyAddress, rootId: 'permissions'}
+    const address = { ...emptyAddress, rootId: 'permissions' }
 
     expect(encodeAreaAddress(address)).toBe('permissions')
     expect(decodeAreaAddress('permissions', roots)).toEqual(address)
@@ -35,7 +35,7 @@ describe('area story address', () => {
       rootId: 'roles',
       recordId: 3,
       view: 'permissions',
-      steps: [{area: 'UserRegistry', id: 9}],
+      steps: [{ area: 'UserRegistry', id: 9 }],
     }
 
     expect(encodeAreaAddress(address)).toBe('roles:3,~permissions,UserRegistry:9')
@@ -46,7 +46,7 @@ describe('area story address', () => {
     expect(decodeAreaAddress('nothing:3', roots)).toEqual(emptyAddress)
     expect(decodeAreaAddress('users:x', roots).recordId).toBeUndefined()
     expect(decodeAreaAddress('users:2,Bad:0,Good:4,Nope', roots).steps).toEqual([
-      {area: 'Good', id: 4},
+      { area: 'Good', id: 4 },
     ])
   })
 

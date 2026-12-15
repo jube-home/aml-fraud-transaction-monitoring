@@ -12,36 +12,36 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import UnlinkedTrainedModels from '../governance/UnlinkedTrainedModels.vue'
 import TabStrip from '../components/TabStrip.vue'
-import {menuTree} from '../layout/menuTree'
+import { menuTree } from '../layout/menuTree'
 import ModelsWaitingPanel from '../models/ModelsWaitingPanel.vue'
 import ModelStory from '../models/ModelStory.vue'
-import {overridePermission} from '../overrides/address'
+import { overridePermission } from '../overrides/address'
 import OverridesTab from '../overrides/OverridesTab.vue'
-import {useOverridesAwaiting} from '../overrides/useOverridesAwaiting'
-import {awaitingOverrides} from '../overrides/pendingScope'
-import {useStoryPath} from '../composables/useStoryPath'
+import { useOverridesAwaiting } from '../overrides/useOverridesAwaiting'
+import { awaitingOverrides } from '../overrides/pendingScope'
+import { useStoryPath } from '../composables/useStoryPath'
 
 const modelsPermissions = (
   menuTree.find((node) => node.key === 'models')?.permissions ?? []
 ).filter((permission) => permission !== overridePermission)
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 
 const opened = computed(() => typeof route.query.path === 'string' && route.query.path !== '')
 const canModels = computed(() => hasPermission(me.data.value, ...modelsPermissions))
 const canOverride = computed(() => hasPermission(me.data.value, overridePermission))
-const {rows: pendingOverrides} = useOverridesAwaiting(
+const { rows: pendingOverrides } = useOverridesAwaiting(
   () => canOverride.value && hasPermission(me.data.value, 44, 45),
 )
 
@@ -55,30 +55,30 @@ const tabs = computed(() => {
   const waiting = awaitingOverrides(pendingOverrides.value)
 
   return [
-    ...(canModels.value ? [{key: 'models', label: t('models.tabs.models')}] : []),
+    ...(canModels.value ? [{ key: 'models', label: t('models.tabs.models') }] : []),
     ...(canOverride.value
       ? [
-        {
-          key: 'overrides',
-          label:
-            waiting > 0
-              ? t('models.tabs.overridesWaiting', {count: waiting})
-              : t('models.tabs.overrides'),
-        },
-      ]
+          {
+            key: 'overrides',
+            label:
+              waiting > 0
+                ? t('models.tabs.overridesWaiting', { count: waiting })
+                : t('models.tabs.overrides'),
+          },
+        ]
       : []),
   ]
 })
 
 function choose(key: string): void {
-  void router.push({name: 'models', query: key === 'overrides' ? {tab: 'overrides'} : {}})
+  void router.push({ name: 'models', query: key === 'overrides' ? { tab: 'overrides' } : {} })
 }
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="models-page">
     <h1 class="sr-only">{{ t('nav.models') }}</h1>
-    <ModelsWaitingPanel v-if="!opened" key="waiting"/>
+    <ModelsWaitingPanel v-if="!opened" key="waiting" />
     <TabStrip
       v-if="!opened && tabs.length > 1"
       key="tabs"
@@ -87,8 +87,8 @@ function choose(key: string): void {
       :tabs="tabs"
       @choose="choose"
     />
-    <OverridesTab v-if="!opened && current === 'overrides'" key="overrides"/>
-    <ModelStory v-else-if="canModels || opened" :key="generation" :path="start" @path="remember"/>
-    <UnlinkedTrainedModels v-if="!opened && current === 'models'" key="unlinked"/>
+    <OverridesTab v-if="!opened && current === 'overrides'" key="overrides" />
+    <ModelStory v-else-if="canModels || opened" :key="generation" :path="start" @path="remember" />
+    <UnlinkedTrainedModels v-if="!opened && current === 'models'" key="unlinked" />
   </section>
 </template>

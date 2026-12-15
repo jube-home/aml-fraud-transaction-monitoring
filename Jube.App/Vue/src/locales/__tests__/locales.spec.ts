@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {baseCompile} from '@intlify/message-compiler'
-import {readdirSync, readFileSync, statSync} from 'node:fs'
-import {join} from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { baseCompile } from '@intlify/message-compiler'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 
 const localeDirectory = import.meta.dirname.replace(/__tests__$/, '')
 const srcDirectory = join(localeDirectory, '..')
@@ -54,7 +54,7 @@ const source = sourceFiles(srcDirectory)
 describe('locale files', () => {
   it.each(locales.filter((locale) => locale.name !== 'en'))(
     '$name has exactly the keys of en',
-    ({keys}) => {
+    ({ keys }) => {
       expect(keys.filter((key) => !english.keys.includes(key))).toEqual([])
       expect(english.keys.filter((key) => !keys.includes(key))).toEqual([])
     },

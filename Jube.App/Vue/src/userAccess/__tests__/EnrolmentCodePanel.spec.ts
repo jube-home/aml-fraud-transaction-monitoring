@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import {handleKeydown} from '../../hotkeys/dispatcher'
-import {useToastStore} from '../../stores/toasts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { handleKeydown } from '../../hotkeys/dispatcher'
+import { useToastStore } from '../../stores/toasts'
 import EnrolmentCodePanel from '../EnrolmentCodePanel.vue'
 
 let harness: Harness | undefined
@@ -33,7 +33,7 @@ const props = {
   returnTo: '[data-testid="launcher"]',
 }
 
-const escape = () => handleKeydown(new KeyboardEvent('keydown', {key: 'Escape'}))
+const escape = () => handleKeydown(new KeyboardEvent('keydown', { key: 'Escape' }))
 
 describe('EnrolmentCodePanel', () => {
   it('shows the code for the user inline, read only, with focus on it', async () => {
@@ -80,7 +80,7 @@ describe('EnrolmentCodePanel', () => {
   it('copies the code to the clipboard and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
 
-    vi.stubGlobal('navigator', {clipboard: {writeText}})
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
     harness = await mountWith(EnrolmentCodePanel, props)
 
     harness.byTestId('enrolment-code-copy')!.click()
@@ -95,7 +95,7 @@ describe('EnrolmentCodePanel', () => {
 
   it('tells the user to copy it themselves when the clipboard refuses', async () => {
     vi.stubGlobal('navigator', {
-      clipboard: {writeText: vi.fn().mockRejectedValue(new Error('denied'))},
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
     })
     harness = await mountWith(EnrolmentCodePanel, props)
 

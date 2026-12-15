@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   isLaneOperator,
   isRangeType,
@@ -50,23 +50,23 @@ describe('journal merge lanes', () => {
   })
 
   it('writes a lane value as the bare value, a comparison or a range', () => {
-    expect(laneValueText({value: 'A1'})).toBe('A1')
-    expect(laneValueText({value: 'A1', op: 'eq'})).toBe('A1')
-    expect(laneValueText({value: '100', op: 'ge'})).toBe('≥ 100')
-    expect(laneValueText({value: '100', op: 'lt'})).toBe('< 100')
-    expect(laneValueText({value: '1', op: 'between', to: '9'})).toBe('1 – 9')
-    expect(laneValueText({value: '1', op: 'between'})).toBe('1 – ')
+    expect(laneValueText({ value: 'A1' })).toBe('A1')
+    expect(laneValueText({ value: 'A1', op: 'eq' })).toBe('A1')
+    expect(laneValueText({ value: '100', op: 'ge' })).toBe('≥ 100')
+    expect(laneValueText({ value: '100', op: 'lt' })).toBe('< 100')
+    expect(laneValueText({ value: '1', op: 'between', to: '9' })).toBe('1 – 9')
+    expect(laneValueText({ value: '1', op: 'between' })).toBe('1 – ')
   })
 
   it('treats a missing operator as equality and compares the upper bound too', () => {
-    expect(sameLane({key: 'k', value: 'v'}, {key: 'k', value: 'v', op: 'eq'})).toBe(true)
-    expect(sameLane({key: 'k', value: 'v'}, {key: 'k', value: 'v', op: 'ge'})).toBe(false)
+    expect(sameLane({ key: 'k', value: 'v' }, { key: 'k', value: 'v', op: 'eq' })).toBe(true)
+    expect(sameLane({ key: 'k', value: 'v' }, { key: 'k', value: 'v', op: 'ge' })).toBe(false)
     expect(
       sameLane(
-        {key: 'k', value: '1', op: 'between', to: '2'},
-        {key: 'k', value: '1', op: 'between', to: '3'},
+        { key: 'k', value: '1', op: 'between', to: '2' },
+        { key: 'k', value: '1', op: 'between', to: '3' },
       ),
     ).toBe(false)
-    expect(sameLane({key: 'k', value: 'v'}, {key: 'other', value: 'v'})).toBe(false)
+    expect(sameLane({ key: 'k', value: 'v' }, { key: 'other', value: 'v' })).toBe(false)
   })
 })

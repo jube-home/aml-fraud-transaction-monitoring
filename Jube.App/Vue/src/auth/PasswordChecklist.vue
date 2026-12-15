@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Check, Circle} from 'lucide-vue-next'
-import {passwordMaxLength, passwordMinLength, type PasswordRuleKey} from './passwordPolicy'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Check, Circle } from 'lucide-vue-next'
+import { passwordMaxLength, passwordMinLength, type PasswordRuleKey } from './passwordPolicy'
 
 const props = defineProps<{ failed: PasswordRuleKey[]; touched: boolean }>()
-const {t} = useI18n()
+const { t } = useI18n()
 
 const rules = computed<{ key: PasswordRuleKey; text: string }[]>(() => [
-  {key: 'minLength', text: t('login.rules.minLength', {count: passwordMinLength})},
-  {key: 'maxLength', text: t('login.rules.maxLength', {count: passwordMaxLength})},
-  {key: 'uppercase', text: t('login.rules.uppercase')},
-  {key: 'lowercase', text: t('login.rules.lowercase')},
-  {key: 'number', text: t('login.rules.number')},
-  {key: 'special', text: t('login.rules.special')},
-  {key: 'repeat', text: t('login.rules.repeat')},
-  {key: 'common', text: t('login.rules.common')},
+  { key: 'minLength', text: t('login.rules.minLength', { count: passwordMinLength }) },
+  { key: 'maxLength', text: t('login.rules.maxLength', { count: passwordMaxLength }) },
+  { key: 'uppercase', text: t('login.rules.uppercase') },
+  { key: 'lowercase', text: t('login.rules.lowercase') },
+  { key: 'number', text: t('login.rules.number') },
+  { key: 'special', text: t('login.rules.special') },
+  { key: 'repeat', text: t('login.rules.repeat') },
+  { key: 'common', text: t('login.rules.common') },
 ])
 </script>
 
@@ -42,7 +42,7 @@ const rules = computed<{ key: PasswordRuleKey; text: string }[]>(() => [
           aria-hidden="true"
           class="mt-0.5 size-4 shrink-0"
         />
-        <Circle v-else aria-hidden="true" class="mt-0.5 size-4 shrink-0 opacity-60"/>
+        <Circle v-else aria-hidden="true" class="mt-0.5 size-4 shrink-0 opacity-60" />
         <span>{{ rule.text }}</span>
         <span class="sr-only">
           {{

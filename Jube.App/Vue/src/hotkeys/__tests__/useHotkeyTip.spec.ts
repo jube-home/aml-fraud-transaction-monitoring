@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {ref} from 'vue'
-import {createI18nInstance} from '../../i18n'
-import {runInApp, type HostedSetup} from '../../test-support/runInApp'
-import {clearHotkeys, registerHotkey} from '../registry'
-import {useHotkeyTip} from '../useHotkeyTip'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { ref } from 'vue'
+import { createI18nInstance } from '../../i18n'
+import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import { clearHotkeys, registerHotkey } from '../registry'
+import { useHotkeyTip } from '../useHotkeyTip'
 
 let hosted: HostedSetup<unknown> | undefined
 
@@ -41,8 +41,11 @@ describe('useHotkeyTip', () => {
 
   it('appends the key combination in brackets when the hotkey exists', () => {
     registerHotkey({
-      id: 'x.save', spec: 'g s', labelKey: 'a', groupKey: 'b', handler: () => {
-      }
+      id: 'x.save',
+      spec: 'g s',
+      labelKey: 'a',
+      groupKey: 'b',
+      handler: () => {},
     })
 
     expect(tip('x.save', 'Save').value).toMatch(/^Save \(.+ then .+\)$/)
@@ -56,8 +59,7 @@ describe('useHotkeyTip', () => {
       spec: 'g s',
       labelKey: 'a',
       groupKey: 'b',
-      handler: () => {
-      },
+      handler: () => {},
       enabled: () => enabled.value,
     })
 

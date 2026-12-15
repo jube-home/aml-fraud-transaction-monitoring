@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import ValueGrid from '../ValueGrid.vue'
 
 let harness: Harness | undefined
@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe('ValueGrid New on a later page', () => {
   it('shows the blank row', async () => {
-    const values = Array.from({length: 30}, (_, index) => ({
+    const values = Array.from({ length: 30 }, (_, index) => ({
       id: index + 1,
       listValue: `value-${index + 1}`,
       deleteExpiryDate: null,
@@ -33,8 +33,8 @@ describe('ValueGrid New on a later page', () => {
     }))
 
     stub = stubApi([
-      ['GET', /\/api\/EntityAnalysisModelListValue/, () => ({status: 200, body: values})],
-      ['POST', /\/api\/EntityApproval\/ValueStatus$/, () => ({status: 200, body: []})],
+      ['GET', /\/api\/EntityAnalysisModelListValue/, () => ({ status: 200, body: values })],
+      ['POST', /\/api\/EntityApproval\/ValueStatus$/, () => ({ status: 200, body: [] })],
     ])
     harness = await mountWith(ValueGrid, {
       config: {
@@ -42,7 +42,7 @@ describe('ValueGrid New on a later page', () => {
         readParameter: 'entityAnalysisModelListId',
         parentField: 'entityAnalysisModelListId',
         parentKind: 12,
-        valueFields: [{field: 'listValue', title: 'Value', type: 'string'}],
+        valueFields: [{ field: 'listValue', title: 'Value', type: 'string' }],
       },
       parentId: 3,
     })

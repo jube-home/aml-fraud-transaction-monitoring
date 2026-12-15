@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -38,7 +38,7 @@ describe('DecideProcessStartDialog', () => {
       [
         'POST',
         /\/api\/ProcessInstance\/Start$/,
-        () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}}),
+        () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
       ],
     ])
     harness = await mountWith(
@@ -48,18 +48,18 @@ describe('DecideProcessStartDialog', () => {
         caseId: 9041,
         initialKey: 'request-information',
         startable: [
-          {definitionKey: 'request-information', definitionName: 'Request information'},
+          { definitionKey: 'request-information', definitionName: 'Request information' },
         ],
       },
       ['close'],
     )
 
     for (let round = 0; round < 2; round++) {
-      harness.mounted.setProps({open: true})
+      harness.mounted.setProps({ open: true })
       await harness.settle()
       ;(harness.byTestId('case-process-start-button') as HTMLButtonElement).click()
       await harness.settle()
-      harness.mounted.setProps({open: false})
+      harness.mounted.setProps({ open: false })
       await harness.settle()
     }
 
@@ -80,7 +80,7 @@ describe('DecideProcessStartDialog', () => {
       [
         'POST',
         /\/api\/ProcessInstance\/Start$/,
-        () => ({status: 200, body: {instanceId: 9, alreadyStarted: false}}),
+        () => ({ status: 200, body: { instanceId: 9, alreadyStarted: false } }),
       ],
     ])
     harness = await mountWith(
@@ -90,7 +90,7 @@ describe('DecideProcessStartDialog', () => {
         caseId: 9041,
         initialKey: 'request-information',
         startable: [
-          {definitionKey: 'request-information', definitionName: 'Request information'},
+          { definitionKey: 'request-information', definitionName: 'Request information' },
         ],
       },
       ['close', 'choose'],
@@ -115,7 +115,7 @@ describe('DecideProcessStartDialog', () => {
       [
         'POST',
         /\/api\/ProcessInstance\/Start$/,
-        () => ({status: 409, body: {message: 'Not from this status.'}}),
+        () => ({ status: 409, body: { message: 'Not from this status.' } }),
       ],
     ])
     harness = await mountWith(
@@ -125,7 +125,7 @@ describe('DecideProcessStartDialog', () => {
         caseId: 9041,
         initialKey: '',
         startable: [
-          {definitionKey: 'request-information', definitionName: 'Request information'},
+          { definitionKey: 'request-information', definitionName: 'Request information' },
         ],
       },
       ['close', 'choose'],
@@ -137,13 +137,13 @@ describe('DecideProcessStartDialog', () => {
     expect(start.disabled).toBe(true)
 
     choice.value = 'request-information'
-    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    choice.dispatchEvent(new Event('change', { bubbles: true }))
     await harness.settle()
 
     expect(harness.mounted.emitted.choose).toEqual([['request-information']])
     expect(stub.calls.filter((c) => c.path.endsWith('/Start'))).toHaveLength(0)
 
-    harness.mounted.setProps({initialKey: 'request-information'})
+    harness.mounted.setProps({ initialKey: 'request-information' })
     await harness.settle()
     start.click()
     await harness.settle()

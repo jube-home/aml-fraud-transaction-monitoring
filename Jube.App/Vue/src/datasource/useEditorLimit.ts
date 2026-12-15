@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useI18n} from 'vue-i18n'
-import {useToastStore} from '../stores/toasts'
-import {editorLimit, maximumEditorCharacters} from './editorLimits'
+import { useI18n } from 'vue-i18n'
+import { useToastStore } from '../stores/toasts'
+import { editorLimit, maximumEditorCharacters } from './editorLimits'
 
 export function useEditorLimit() {
-  const {t, n} = useI18n()
+  const { t, n } = useI18n()
   const toasts = useToastStore()
 
   return editorLimit(() =>
-    toasts.push('error', t('codeEditor.tooLong', {limit: n(maximumEditorCharacters)})),
+    toasts.push('error', t('codeEditor.tooLong', { limit: n(maximumEditorCharacters) })),
   )
 }

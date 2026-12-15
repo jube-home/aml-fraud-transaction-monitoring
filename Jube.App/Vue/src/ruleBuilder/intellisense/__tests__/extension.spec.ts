@@ -10,17 +10,17 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {EditorState} from '@codemirror/state'
-import {CompletionContext, type CompletionResult} from '@codemirror/autocomplete'
-import {fieldSource, keywordSource, memberSource, type IntellisenseOptions} from '../extension'
-import {buildVocabulary} from '../typeResolver'
-import type {Completion, RuleWord} from '../../types'
-import {baseWords, cursorWords, fields as modelFields} from './vocabularyFixture'
+import { describe, expect, it } from 'vitest'
+import { EditorState } from '@codemirror/state'
+import { CompletionContext, type CompletionResult } from '@codemirror/autocomplete'
+import { fieldSource, keywordSource, memberSource, type IntellisenseOptions } from '../extension'
+import { buildVocabulary } from '../typeResolver'
+import type { Completion, RuleWord } from '../../types'
+import { baseWords, cursorWords, fields as modelFields } from './vocabularyFixture'
 
 const words: RuleWord[] = [
-  {name: 'Then', kind: 'Keyword', overloads: []},
-  {name: 'Exit For', kind: 'Keyword', overloads: []},
+  { name: 'Then', kind: 'Keyword', overloads: [] },
+  { name: 'Exit For', kind: 'Keyword', overloads: [] },
   {
     name: 'StartsWith',
     kind: 'Function',
@@ -74,7 +74,7 @@ const options: IntellisenseOptions = {
       ownResult: 'Return a value the rule computes',
     },
     variables: 'Variables',
-    variable: {record: 'Kept for the record', scan: 'Kept for the scan'},
+    variable: { record: 'Kept for the record', scan: 'Kept for the scan' },
   },
 }
 
@@ -94,17 +94,17 @@ function complete(
   doc: string,
   explicit = false,
 ): { result: CompletionResult | null; typed: string } {
-  const state = EditorState.create({doc})
+  const state = EditorState.create({ doc })
   const result = source(
     new CompletionContext(state, doc.length, explicit),
   ) as CompletionResult | null
 
-  return {result, typed: result ? doc.slice(result.from) : ''}
+  return { result, typed: result ? doc.slice(result.from) : '' }
 }
 
 describe('rule intellisense sources', () => {
   it('offers keywords from the word being typed on the first line', () => {
-    const {result, typed} = complete(keywordSource(options), 'Th')
+    const { result, typed } = complete(keywordSource(options), 'Th')
 
     expect(typed).toBe('Th')
     expect(result?.options.map((option) => option.label)).toContain('Then')
@@ -112,7 +112,7 @@ describe('rule intellisense sources', () => {
 
   it('offers keywords from the word being typed on a later line, not from the top of the document', () => {
     const doc = 'If x Then\n  Return True\nEx'
-    const {result, typed} = complete(keywordSource(options), doc)
+    const { result, typed } = complete(keywordSource(options), doc)
 
     expect(result?.from).toBe(doc.length - 2)
     expect(typed).toBe('Ex')
@@ -120,7 +120,7 @@ describe('rule intellisense sources', () => {
   })
 
   it('keeps a keyword of two words open while its second word is typed', () => {
-    const {result} = complete(keywordSource(options), 'Ex')
+    const { result } = complete(keywordSource(options), 'Ex')
 
     expect(result?.validFor).toBeInstanceOf(RegExp)
     expect((result?.validFor as RegExp).test('Exit F')).toBe(true)
@@ -136,7 +136,7 @@ describe('rule intellisense sources', () => {
 
   it('offers the methods of a field on a later line from the text after the dot', () => {
     const doc = 'If x Then\n  Matched = Payload.Name.Sta'
-    const {result, typed} = complete(memberSource(options), doc)
+    const { result, typed } = complete(memberSource(options), doc)
 
     expect(typed).toBe('Sta')
     expect(result?.options.map((option) => option.label)).toEqual(['StartsWith'])
@@ -145,7 +145,7 @@ describe('rule intellisense sources', () => {
 
   it('offers fields from the dotted word being typed on a later line', () => {
     const doc = 'x\nPayload.Na'
-    const {result, typed} = complete(fieldSource(options), doc)
+    const { result, typed } = complete(fieldSource(options), doc)
 
     expect(typed).toBe('Payload.Na')
     expect(result?.options.map((option) => option.label)).toEqual(['Payload.Name'])
@@ -153,7 +153,7 @@ describe('rule intellisense sources', () => {
 
   it('offers the cursor properties and methods after Cursor and a dot', () => {
     const doc = 'Matched = True\nIf Cursor.'
-    const {result, typed} = complete(memberSource(cursorOptions(3)), doc, true)
+    const { result, typed } = complete(memberSource(cursorOptions(3)), doc, true)
     const byLabel = new Map(result?.options.map((option) => [option.label, option]))
 
     expect(typed).toBe('')
@@ -174,8 +174,8 @@ describe('rule intellisense sources', () => {
       )
 
     expect(offered(3)).toMatchObject([
-      {label: 'declines', detail: ' As Integer', info: 'Kept for the scan'},
-      {label: 'doubled', detail: ' As Double', info: 'Kept for the record'},
+      { label: 'declines', detail: ' As Integer', info: 'Kept for the scan' },
+      { label: 'doubled', detail: ' As Double', info: 'Kept for the record' },
     ])
     expect(offered(5)).toEqual([])
   })
@@ -203,7 +203,7 @@ describe('rule intellisense sources', () => {
   })
 
   it('offers the methods of the type a cursor property returns', () => {
-    const {result} = complete(memberSource(cursorOptions(3)), 'Return Cursor.Result.Ro')
+    const { result } = complete(memberSource(cursorOptions(3)), 'Return Cursor.Result.Ro')
 
     expect(result?.options.map((option) => option.label)).toEqual(['Round'])
   })

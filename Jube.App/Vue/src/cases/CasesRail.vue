@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {sameSource, type CaseSource} from './pageState'
-import {viewKeys} from './labels'
-import {caseCountKind, type CaseCount} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { sameSource, type CaseSource } from './pageState'
+import { viewKeys } from './labels'
+import { caseCountKind, type CaseCount } from './types'
 
 const props = defineProps<{ counts: CaseCount[]; source: CaseSource }>()
 
@@ -26,8 +26,8 @@ const emit = defineEmits<{
   newFilter: []
 }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 
 const built = computed(() => props.counts.filter((count) => count.kindId === caseCountKind.view))
 const shared = computed(() =>
@@ -36,10 +36,10 @@ const shared = computed(() =>
 const own = computed(() => props.counts.filter((count) => count.kindId === caseCountKind.own))
 
 function sourceOf(count: CaseCount): CaseSource {
-  if (count.kindId === caseCountKind.view) return {kind: 'view', view: Number(count.key)}
-  if (count.kindId === caseCountKind.workflow) return {kind: 'workflow', guid: count.key}
+  if (count.kindId === caseCountKind.view) return { kind: 'view', view: Number(count.key) }
+  if (count.kindId === caseCountKind.workflow) return { kind: 'workflow', guid: count.key }
 
-  return {kind: 'own', guid: count.key}
+  return { kind: 'own', guid: count.key }
 }
 
 function active(count: CaseCount): boolean {
@@ -81,11 +81,11 @@ function pickOne(event: Event): void {
             @click="emit('source', sourceOf(count))"
           >
             <span class="min-w-0 grow truncate text-start" :title="label(count)">{{
-                label(count)
-              }}</span>
+              label(count)
+            }}</span>
             <span class="badge badge-soft badge-sm shrink-0 font-mono">{{
-                number(count.count)
-              }}</span>
+              number(count.count)
+            }}</span>
           </button>
         </li>
         <li v-for="count in shared" :key="count.key">
@@ -97,8 +97,8 @@ function pickOne(event: Event): void {
             @click="emit('source', sourceOf(count))"
           >
             <span class="min-w-0 grow truncate text-start" :title="label(count)">{{
-                label(count)
-              }}</span>
+              label(count)
+            }}</span>
             <span
               v-if="count.failed"
               key="failed"
@@ -127,8 +127,8 @@ function pickOne(event: Event): void {
             @click="emit('source', sourceOf(count))"
           >
             <span class="min-w-0 grow truncate text-start" :title="label(count)">{{
-                label(count)
-              }}</span>
+              label(count)
+            }}</span>
             <span
               v-if="count.failed"
               key="failed"

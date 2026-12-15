@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {readdirSync, readFileSync} from 'node:fs'
-import {join, relative} from 'node:path'
-import {fileURLToPath} from 'node:url'
-import {expect} from '@playwright/test'
-import {test} from './fixtures'
-import {caseActionHotkeys} from '../src/cases/detail/caseActionKeys'
-import {arrive, ledger, stubFor, type DocsSection} from './caseKeyboardLedger'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect } from '@playwright/test'
+import { test } from './fixtures'
+import { caseActionHotkeys } from '../src/cases/detail/caseActionKeys'
+import { arrive, ledger, stubFor, type DocsSection } from './caseKeyboardLedger'
 
 const source = fileURLToPath(new URL('../src', import.meta.url))
 const shortcutsDocs = fileURLToPath(
@@ -35,7 +35,7 @@ const pagesScope = [
 const administrationOnly = ['cases/ExtractionSourceControl.vue', 'cases/ExtractionSourcePicker.vue']
 
 function sourceFiles(directory: string): string[] {
-  return readdirSync(directory, {withFileTypes: true}).flatMap((entry) => {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const full = join(directory, entry.name)
 
     if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sourceFiles(full)
@@ -60,7 +60,7 @@ function slotCount(): number {
 
 function expand(prefix: string): string[] {
   const numbered = (count: number) =>
-    Array.from({length: count}, (_, index) => `${prefix}${index + 1}`)
+    Array.from({ length: count }, (_, index) => `${prefix}${index + 1}`)
 
   if (prefix === 'case.section.') return numbered(sectionCount())
   if (prefix === 'slot.') return numbered(slotCount())
@@ -179,10 +179,10 @@ test.describe('Keyboard ledger', () => {
 })
 
 test.describe('Keyboard on the Cases page and the case page', () => {
-  test.use({viewport: {width: 1600, height: 1000}})
+  test.use({ viewport: { width: 1600, height: 1000 } })
 
   for (const entry of ledger) {
-    test(entry.title, async ({page}) => {
+    test(entry.title, async ({ page }) => {
       const stubbed = await stubFor(page, entry)
       const sent: string[] = []
       const failures: string[] = []
@@ -198,7 +198,7 @@ test.describe('Keyboard on the Cases page and the case page', () => {
 
       await arrive(page, entry.start)
 
-      await entry.run(page, stubbed, {to: (path) => sent.filter((sentTo) => path.test(sentTo))})
+      await entry.run(page, stubbed, { to: (path) => sent.filter((sentTo) => path.test(sentTo)) })
 
       expect(failures).toEqual([])
     })

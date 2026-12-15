@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {chartThemeOf} from '../chartTheme'
+import { describe, expect, it } from 'vitest'
+import { chartThemeOf } from '../chartTheme'
 
 describe('chartThemeOf', () => {
   it('draws charts dark only in the dark app theme, whatever the operating system prefers', () => {

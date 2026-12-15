@@ -12,22 +12,22 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import EmptyState from '../components/EmptyState.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProcessMapHosts from './ProcessMapHosts.vue'
 import ProcessEngineOff from './ProcessEngineOff.vue'
 import ProcessMapGraph from './ProcessMapGraph.vue'
-import {mapApi, mapKey, mapPermission, mapRowsOf} from './mapApi'
-import {useProcessEngine} from './useProcessEngine'
+import { mapApi, mapKey, mapPermission, mapRowsOf } from './mapApi'
+import { useProcessEngine } from './useProcessEngine'
 
 const props = defineProps<{ guid: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 const engine = useProcessEngine()
 const allowed = computed(() => hasPermission(me.data.value, mapPermission))
@@ -45,15 +45,15 @@ const attached = computed(() => (map.data.value?.hosts ?? []).length > 0)
 
 <template>
   <div class="flex min-w-0 flex-col gap-3" data-testid="workflow-process-overview">
-    <ProcessEngineOff v-if="engine.off.value" key="off"/>
+    <ProcessEngineOff v-if="engine.off.value" key="off" />
     <template v-else-if="allowed && present">
       <ApiAlert v-if="map.isError.value" key="failed">{{ t('processMap.failed') }}</ApiAlert>
       <template v-else-if="attached">
         <PanelCard :title="t('processMap.diagram')" compact data-testid="workflow-process-map">
-          <ProcessMapGraph :path="mapApi.caseWorkflowSvgPath(guid)"/>
+          <ProcessMapGraph :path="mapApi.caseWorkflowSvgPath(guid)" />
         </PanelCard>
         <PanelCard :title="t('processMap.hostsTitle')" compact data-testid="workflow-process-hosts">
-          <ProcessMapHosts :rows="mapRowsOf(map.data.value!, false)"/>
+          <ProcessMapHosts :rows="mapRowsOf(map.data.value!, false)" />
         </PanelCard>
       </template>
       <EmptyState v-else-if="map.isSuccess.value" key="none">{{ t('processMap.none') }}</EmptyState>

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {FormModel} from '../../formModel/types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { FormModel } from '../../formModel/types'
 import SchemaForm from '../SchemaForm.vue'
 
 const field = (name: string, group: string, visibleWhen: unknown[] = []) => ({
@@ -34,16 +34,16 @@ const model = {
   area: 'ProcessBinding',
   endpoint: '/api/ProcessBinding',
   operations: ['list', 'read'],
-  keys: {id: 'id', naturalKey: 'name', parent: 'parentId'},
+  keys: { id: 'id', naturalKey: 'name', parent: 'parentId' },
   lockFields: [],
   groups: [
-    {path: 'Process', label: 'Process', order: 10, widget: ''},
-    {path: 'Start', label: 'Start', order: 20, widget: ''},
+    { path: 'Process', label: 'Process', order: 10, widget: '' },
+    { path: 'Start', label: 'Start', order: 20, widget: '' },
   ],
   fields: [
     field('definition', 'Process'),
     field('completionPolicyId', 'Start', [
-      {property: 'decisionKindId', op: 'equals', values: [0], matchMode: 'all'},
+      { property: 'decisionKindId', op: 'equals', values: [0], matchMode: 'all' },
     ]),
   ],
   listColumns: [],
@@ -56,7 +56,7 @@ const put = vi.hoisted(() => vi.fn())
 
 vi.mock('../../preferences/api', async (original) => ({
   ...(await original<typeof import('../../preferences/api')>()),
-  preferenceApi: {get, put},
+  preferenceApi: { get, put },
 }))
 
 let harness: Harness | undefined
@@ -69,7 +69,7 @@ beforeEach(() => {
 const group = (path: string) => harness!.byTestId(`group-${path}`) as HTMLDetailsElement
 
 async function render(errors: Record<string, string[]> = {}) {
-  harness = await mountWith(SchemaForm, {model, values: {decisionKindId: 0}, errors})
+  harness = await mountWith(SchemaForm, { model, values: { decisionKindId: 0 }, errors })
   await harness.settle()
 }
 
@@ -80,14 +80,14 @@ afterEach(() => {
 
 describe('SchemaForm', () => {
   it('leaves out a group none of whose fields apply to the record', async () => {
-    harness = await mountWith(SchemaForm, {model, values: {decisionKindId: 9}, errors: {}})
+    harness = await mountWith(SchemaForm, { model, values: { decisionKindId: 9 }, errors: {} })
 
     expect(harness.byTestId('group-Process')).not.toBeNull()
     expect(harness.byTestId('group-Start')).toBeNull()
   })
 
   it('shows the group again once one of its fields applies', async () => {
-    harness = await mountWith(SchemaForm, {model, values: {decisionKindId: 0}, errors: {}})
+    harness = await mountWith(SchemaForm, { model, values: { decisionKindId: 0 }, errors: {} })
 
     expect(harness.byTestId('group-Start')).not.toBeNull()
   })
@@ -126,7 +126,7 @@ describe('SchemaForm', () => {
       key: 'collapsedCards',
       json: JSON.stringify(['form:ProcessBinding:Process']),
     })
-    await render({definition: ['Required']})
+    await render({ definition: ['Required'] })
 
     expect(group('Process').open).toBe(true)
   })

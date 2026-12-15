@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   emptySource,
   isBlank,
@@ -25,7 +25,7 @@ import {
 
 describe('researchSources', () => {
   it('starts a source dated today', () => {
-    expect(emptySource('2026-11-03')).toMatchObject({title: '', url: '', retrieved: '2026-11-03'})
+    expect(emptySource('2026-11-03')).toMatchObject({ title: '', url: '', retrieved: '2026-11-03' })
     expect(today(new Date(2026, 10, 3, 23, 30))).toBe('2026-11-03')
     expect(emptySource().key).not.toBe(emptySource().key)
   })
@@ -46,19 +46,19 @@ describe('researchSources', () => {
 
   it('ignores a blank row and refuses a half-filled one', () => {
     const blank = emptySource()
-    const half = {...emptySource(), title: 'Registry'}
+    const half = { ...emptySource(), title: 'Registry' }
 
     expect(isBlank(blank)).toBe(true)
     expect(sourcesValid([blank])).toBe(true)
     expect(sourcesValid([blank, half])).toBe(false)
-    expect(sourcesValid([{...half, url: 'https://example.org/a'}])).toBe(true)
+    expect(sourcesValid([{ ...half, url: 'https://example.org/a' }])).toBe(true)
   })
 
   it('sends only the filled rows, trimmed, as dated citations', () => {
     const citations = toCitations([
-      {key: 1, title: '  Registry ', url: ' https://example.org/a ', retrieved: '2026-11-01'},
+      { key: 1, title: '  Registry ', url: ' https://example.org/a ', retrieved: '2026-11-01' },
       emptySource(),
-      {key: 3, title: '', url: 'https://example.org/b', retrieved: '2026-11-02'},
+      { key: 3, title: '', url: 'https://example.org/b', retrieved: '2026-11-02' },
     ])
 
     expect(citations).toEqual([
@@ -67,7 +67,7 @@ describe('researchSources', () => {
         url: 'https://example.org/a',
         retrievedDate: '2026-11-01T00:00:00.000Z',
       },
-      {title: null, url: 'https://example.org/b', retrievedDate: '2026-11-02T00:00:00.000Z'},
+      { title: null, url: 'https://example.org/b', retrievedDate: '2026-11-02T00:00:00.000Z' },
     ])
   })
 
@@ -76,15 +76,15 @@ describe('researchSources', () => {
   })
 
   it('gives the reason for each shape of unusable source', () => {
-    const row = {key: 1, title: '', url: '', retrieved: '2026-11-01'}
+    const row = { key: 1, title: '', url: '', retrieved: '2026-11-01' }
 
     expect(sourceProblem(row)).toBeNull()
-    expect(sourceProblem({...row, title: 'Registry'})).toBe('addressMissing')
-    expect(sourceProblem({...row, url: 'www.example.com'})).toBe('scheme')
-    expect(sourceProblem({...row, url: 'https://exa mple.org/'})).toBe('invalid')
-    expect(sourceProblem({...row, url: 'https://example.org/', title: 'a'.repeat(301)})).toBe(
+    expect(sourceProblem({ ...row, title: 'Registry' })).toBe('addressMissing')
+    expect(sourceProblem({ ...row, url: 'www.example.com' })).toBe('scheme')
+    expect(sourceProblem({ ...row, url: 'https://exa mple.org/' })).toBe('invalid')
+    expect(sourceProblem({ ...row, url: 'https://example.org/', title: 'a'.repeat(301) })).toBe(
       'titleLong',
     )
-    expect(sourceProblem({...row, url: 'https://example.org/'})).toBeNull()
+    expect(sourceProblem({ ...row, url: 'https://example.org/' })).toBeNull()
   })
 })

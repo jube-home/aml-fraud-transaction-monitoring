@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import {notePlatformHold, platformHeld} from '../../platformHold/platformHoldState'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import { notePlatformHold, platformHeld } from '../../platformHold/platformHoldState'
 import LoginPage from '../LoginPage.vue'
 
 vi.mock('../../auth/SignInWizard.vue', async () => {
-  const {defineComponent, h} = await import('vue')
+  const { defineComponent, h } = await import('vue')
 
   return {
-    default: defineComponent({render: () => h('div', {'data-testid': 'sign-in-wizard-stub'})}),
+    default: defineComponent({ render: () => h('div', { 'data-testid': 'sign-in-wizard-stub' }) }),
   }
 })
 
@@ -39,7 +39,7 @@ afterEach(() => {
 async function mountLogin(status: { status: number; body?: unknown }) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', name: 'login', component: {template: '<div/>'}}],
+    routes: [{ path: '/', name: 'login', component: { template: '<div/>' } }],
   })
 
   await router.push('/')
@@ -52,7 +52,7 @@ async function mountLogin(status: { status: number; body?: unknown }) {
 
 describe('the sign-in page and the platform hold', () => {
   it('shows a notice when the platform is held, and still shows the sign-in', async () => {
-    await mountLogin({status: 200, body: {held: true}})
+    await mountLogin({ status: 200, body: { held: true } })
 
     expect(harness!.byTestId('login-platform-hold')!.textContent).toContain(
       'hold state for maintenance',
@@ -63,14 +63,14 @@ describe('the sign-in page and the platform hold', () => {
 
   it('shows no notice when the platform is running and clears the client state', async () => {
     notePlatformHold(true)
-    await mountLogin({status: 200, body: {held: false}})
+    await mountLogin({ status: 200, body: { held: false } })
 
     expect(harness!.byTestId('login-platform-hold')).toBeNull()
     expect(platformHeld.value).toBe(false)
   })
 
   it('shows no notice, and leaves the sign-in alone, when the status cannot be read', async () => {
-    await mountLogin({status: 500})
+    await mountLogin({ status: 500 })
 
     expect(harness!.byTestId('login-platform-hold')).toBeNull()
     expect(harness!.byTestId('sign-in-wizard-stub')).not.toBeNull()

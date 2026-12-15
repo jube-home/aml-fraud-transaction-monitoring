@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import JoobyLauncher from '../JoobyLauncher.vue'
 import JoobyWidget from '../JoobyWidget.vue'
-import {useJoobyWidgetStore} from '../widgetState'
+import { useJoobyWidgetStore } from '../widgetState'
 
-vi.mock('../JoobyChat.vue', () => ({default: {__vapor: true, setup: () => []}}))
+vi.mock('../JoobyChat.vue', () => ({ default: { __vapor: true, setup: () => [] } }))
 vi.mock('../useJooby', () => ({
   useJooby: () => ({
     controller: {
-      state: {conversationId: null},
+      state: { conversationId: null },
       newConversation: () => Promise.resolve(),
       openConversation: () => Promise.resolve(),
     },

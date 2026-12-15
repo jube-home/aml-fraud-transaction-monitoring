@@ -373,9 +373,15 @@ namespace Jube.Test.Service.Query.FirstResponder
                 (await ReloadAsync(raised.Id)).ThresholdHash.Should().NotBeNullOrEmpty();
 
                 var lowered = await PendingAsync();
+                var loweredLog = new TestLog();
 
                 await SetOverrideAsync(overridden, observed - 1, true);
-                await Job([new KnownCheckSource(check, observed)]).RunNextAsync("test");
+                await new FirstResponderJob(fx.ConnectionString, loweredLog, [new KnownCheckSource(check, observed)])
+                    .RunNextAsync("test");
+
+                loweredLog.Entries.Where(e => e.Level == "ERROR").Select(e => $"{e.Message} {e.Exception}").Should()
+                    .BeEmpty();
+                (await ReloadAsync(lowered.Id)).StatusId.Should().Be((short)FirstResponderInstanceStatus.Succeeded);
 
                 var match = (await ResultsAsync(lowered.Id)).Should().ContainSingle().Subject;
                 match.Threshold.Should().Be(observed - 1);
@@ -476,10 +482,10 @@ namespace Jube.Test.Service.Query.FirstResponder
             var instance = await PendingAsync();
             using var stopping = new CancellationTokenSource();
 
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            // ReSharper disable once AccessToDisposedClosure
-            var act = () => Job([new CancellingCheckSource(stopping)]).RunNextAsync("test", stopping.Token);
+            var source = new CancellingCheckSource(stopping);
+            var token = stopping.Token;
+
+            var act = () => Job([source]).RunNextAsync("test", token);
 
             await act.Should().ThrowAsync<OperationCanceledException>();
             (await ReloadAsync(instance.Id)).StatusId.Should().Be((short)FirstResponderInstanceStatus.Running);

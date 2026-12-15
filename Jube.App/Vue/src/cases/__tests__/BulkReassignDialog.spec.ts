@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {installDialogStubs, mountWith, type Harness} from '../checklist/__tests__/support'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { installDialogStubs, mountWith, type Harness } from '../checklist/__tests__/support'
 import BulkReassignDialog from '../BulkReassignDialog.vue'
 
 let harness: Harness | undefined
@@ -21,14 +21,14 @@ beforeEach(() => installDialogStubs())
 
 afterEach(() => harness?.unmount())
 
-const props = {open: true, count: 2, busy: false}
+const props = { open: true, count: 2, busy: false }
 
 const analyst = () => harness!.byTestId('cases-bulk-reassign-analyst') as HTMLInputElement
 const confirm = () => harness!.byTestId('cases-bulk-reassign-confirm') as HTMLButtonElement
 
 async function type(value: string): Promise<void> {
   analyst().value = value
-  analyst().dispatchEvent(new Event('input', {bubbles: true}))
+  analyst().dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -54,7 +54,7 @@ describe('BulkReassignDialog', () => {
   })
 
   it('cannot be confirmed while busy even with an analyst', async () => {
-    harness = await mountWith(BulkReassignDialog, {...props, busy: true})
+    harness = await mountWith(BulkReassignDialog, { ...props, busy: true })
 
     await type('mary')
 
@@ -79,14 +79,14 @@ describe('BulkReassignDialog', () => {
   })
 
   it('clears the analyst when it is opened again', async () => {
-    harness = await mountWith(BulkReassignDialog, {...props, open: false})
+    harness = await mountWith(BulkReassignDialog, { ...props, open: false })
 
-    harness.mounted.setProps({open: true})
+    harness.mounted.setProps({ open: true })
     await harness.settle()
     await type('mary')
-    harness.mounted.setProps({open: false})
+    harness.mounted.setProps({ open: false })
     await harness.settle()
-    harness.mounted.setProps({open: true})
+    harness.mounted.setProps({ open: true })
     await harness.settle()
 
     expect(analyst().value).toBe('')

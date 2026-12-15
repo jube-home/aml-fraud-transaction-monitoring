@@ -18,7 +18,7 @@ import {
   type TileDefinition,
   type VisualisationRegistry,
 } from './types'
-import type {CardParameter} from '../datasource/types'
+import type { CardParameter } from '../datasource/types'
 
 const dayMilliseconds = 24 * 60 * 60 * 1000
 

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import CasesApprovalsPanel from '../../cases/CasesApprovalsPanel.vue'
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -48,12 +48,12 @@ afterEach(() => {
 
 async function mount(rows: object[]) {
   stub = stubApi([
-    ['POST', /CaseSuppression\/Awaiting\/Search/, () => ({status: 200, body: rows})],
+    ['POST', /CaseSuppression\/Awaiting\/Search/, () => ({ status: 200, body: rows })],
   ])
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/:rest(.*)', component: {template: '<div></div>'}}],
+    routes: [{ path: '/:rest(.*)', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')
@@ -67,9 +67,9 @@ describe('CasesApprovalsPanel', () => {
   it('says what the viewer can do with each request, from the server fields', async () => {
     await mount([
       row(1),
-      row(2, {canApprove: false, applyBlockId: 4}),
-      row(3, {canDecide: false, canApprove: false, canRetract: true, decideBlockId: 3}),
-      row(4, {canDecide: false, canApprove: false, decideBlockId: 4}),
+      row(2, { canApprove: false, applyBlockId: 4 }),
+      row(3, { canDecide: false, canApprove: false, canRetract: true, decideBlockId: 3 }),
+      row(4, { canDecide: false, canApprove: false, decideBlockId: 4 }),
     ])
 
     const youCan = (id: number) =>

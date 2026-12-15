@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {describeApiError} from '../../api/problems'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { describeApiError } from '../../api/problems'
 import PanelCard from '../../components/PanelCard.vue'
 import EntityRatingBadge from '../../entityRisk/EntityRatingBadge.vue'
 import {
@@ -26,17 +26,17 @@ import {
   pendingFor,
   proposalReady,
 } from '../../entityRisk/entityRiskApi'
-import {useToasts} from '../../stores/toasts'
-import {caseSubtitle} from './caseSubtitle'
+import { useToasts } from '../../stores/toasts'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import type {CaseDetail} from './types'
-import {closedStatus} from './operationsApi'
+import type { CaseDetail } from './types'
+import { closedStatus } from './operationsApi'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail; allowed: boolean }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -112,7 +112,7 @@ const propose = useMutation({
   },
   onSuccess: () => {
     toasts.success(t('entityRisk.proposed'))
-    void client.invalidateQueries({queryKey: entityRiskKey})
+    void client.invalidateQueries({ queryKey: entityRiskKey })
     emit('close')
   },
   onError: (error) => {
@@ -140,7 +140,7 @@ const propose = useMutation({
     @close="emit('close')"
   >
     <p class="text-sm text-base-content/70">{{ t('entityRisk.cardHelp') }}</p>
-    <EntityRatingBadge :key-name="keyName" :key-value="keyValue"/>
+    <EntityRatingBadge :key-name="keyName" :key-value="keyValue" />
     <div
       v-if="evidence.data.value"
       key="evidence"
@@ -158,14 +158,14 @@ const propose = useMutation({
         }}
       </p>
       <p v-if="evidence.data.value.distanceToConfirmed !== null" key="distance">
-        {{ t('entityRisk.distance', {hops: evidence.data.value.distanceToConfirmed}) }}
+        {{ t('entityRisk.distance', { hops: evidence.data.value.distanceToConfirmed }) }}
       </p>
       <p data-testid="case-entity-suggestion">
         {{
           evidence.data.value.suggestedTierId
             ? t('entityRisk.suggested', {
-              tier: t(`entityRisk.tiers.${evidence.data.value.suggestedTierId}`),
-            })
+                tier: t(`entityRisk.tiers.${evidence.data.value.suggestedTierId}`),
+              })
             : t('entityRisk.noSuggestion')
         }}
       </p>
@@ -183,8 +183,8 @@ const propose = useMutation({
       <PanelCard compact class="min-w-0" :title="t('entityRisk.propose')">
         <fieldset class="fieldset" :disabled="blocked !== ''">
           <label class="label text-xs" for="case-entity-tier" :title="t('entityRisk.tierHelp')">{{
-              t('entityRisk.tier')
-            }}</label>
+            t('entityRisk.tier')
+          }}</label>
           <select
             id="case-entity-tier"
             v-model.number="tier"

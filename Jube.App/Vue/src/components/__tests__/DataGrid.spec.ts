@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {nextTick} from 'vue'
-import {TabulatorFull} from 'tabulator-tables'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { TabulatorFull } from 'tabulator-tables'
 import DataGrid from '../DataGrid.vue'
 import DataGridSummaryHost from './DataGridSummaryHost.vue'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 
 const columns = [
-  {title: 'Name', field: 'name'},
-  {title: 'Amount', field: 'amount'},
+  { title: 'Name', field: 'name' },
+  { title: 'Amount', field: 'amount' },
 ]
 
 const rows = [
-  {name: 'Alpha', amount: 3},
-  {name: 'Beta', amount: 1},
-  {name: 'Alphabet', amount: 2},
+  { name: 'Alpha', amount: 3 },
+  { name: 'Beta', amount: 1 },
+  { name: 'Alphabet', amount: 2 },
 ]
 
 let mounted: MountedVapor | undefined
@@ -46,7 +46,7 @@ async function mountGrid(
   await loadLocale(i18n.global, locale)
 
   mounted = mountVapor(DataGrid, {
-    props: {columns, rows, emptyText: 'Nothing here', label: 'Test grid', ...props},
+    props: { columns, rows, emptyText: 'Nothing here', label: 'Test grid', ...props },
     events: ['ready', 'sort', 'visibleRows'],
     plugins: [i18n],
   })
@@ -72,9 +72,9 @@ describe('DataGrid', () => {
   it('heads each group with its value and count, and with the given text where there is none', async () => {
     await mountGrid({
       rows: [
-        {name: 'Alpha', model: 'Payments'},
-        {name: 'Beta', model: null},
-        {name: 'Gamma', model: 'Payments'},
+        { name: 'Alpha', model: 'Payments' },
+        { name: 'Beta', model: null },
+        { name: 'Gamma', model: 'Payments' },
       ],
       groupBy: 'model',
       groupEmptyText: 'Any model',
@@ -102,8 +102,8 @@ describe('DataGrid', () => {
       await mountGrid(
         {
           columns: [
-            {title: 'Name', field: 'name'},
-            {title: '', actions: () => [{id: 'open', label: 'Open'}]},
+            { title: 'Name', field: 'name' },
+            { title: '', actions: () => [{ id: 'open', label: 'Open' }] },
           ],
           direction: locale === 'ar' ? 'rtl' : 'ltr',
         },
@@ -121,7 +121,7 @@ describe('DataGrid', () => {
   it("resolves each cell's direction from its own text so Latin text clipped in a right to left grid keeps its start", async () => {
     const host = await mountGrid({
       direction: 'rtl',
-      rows: [{name: 'Username and Password', amount: 1}],
+      rows: [{ name: 'Username and Password', amount: 1 }],
     })
 
     expect(host.root.querySelector('.tabulator')!.className).toContain(
@@ -143,27 +143,27 @@ describe('DataGrid', () => {
   })
 
   it('applies an initial filter', async () => {
-    const grid = await mountGrid({filterField: 'name', filterText: 'alpha'})
+    const grid = await mountGrid({ filterField: 'name', filterText: 'alpha' })
 
     expect(grid.emitted.visibleRows?.at(-1)).toEqual([2])
   })
 
   it('re-filters when the filter text changes', async () => {
-    const grid = await mountGrid({filterField: 'name', filterText: ''})
+    const grid = await mountGrid({ filterField: 'name', filterText: '' })
 
-    grid.setProps({filterText: 'beta'})
+    grid.setProps({ filterText: 'beta' })
     await settle()
 
     expect(grid.emitted.visibleRows?.at(-1)).toEqual([1])
 
-    grid.setProps({filterText: ''})
+    grid.setProps({ filterText: '' })
     await settle()
 
     expect(grid.emitted.visibleRows?.at(-1)).toEqual([3])
   })
 
   it('applies an initial sort', async () => {
-    await mountGrid({sort: {field: 'amount', dir: 'asc'}})
+    await mountGrid({ sort: { field: 'amount', dir: 'asc' } })
 
     expect(renderedNames()).toEqual(['Beta', 'Alphabet', 'Alpha'])
   })
@@ -171,7 +171,7 @@ describe('DataGrid', () => {
   it('replaces its data when the rows change', async () => {
     const grid = await mountGrid()
 
-    grid.setProps({rows: [{name: 'Gamma', amount: 9}]})
+    grid.setProps({ rows: [{ name: 'Gamma', amount: 9 }] })
     await settle()
 
     expect(renderedNames()).toEqual(['Gamma'])
@@ -188,7 +188,7 @@ describe('DataGrid', () => {
     ['paginated', 25],
     ['unpaginated', undefined],
   ])('bounds a %s grid in a port that scrolls on both axes', async (_, pageSize) => {
-    await mountGrid({pageSize})
+    await mountGrid({ pageSize })
 
     const grid = document.querySelector<HTMLElement>('.tabulator')!
 
@@ -200,7 +200,7 @@ describe('DataGrid', () => {
   })
 
   it('leaves a filling grid to the height of its parent', async () => {
-    await mountGrid({fill: true})
+    await mountGrid({ fill: true })
 
     expect(document.querySelector<HTMLElement>('.tabulator')!.className).not.toContain('grid-port')
   })
@@ -234,8 +234,8 @@ describe('DataGrid', () => {
 
   describe('summary slot', () => {
     const summaryRows = [
-      {id: 1, name: 'Alpha'},
-      {id: 2, name: 'Beta'},
+      { id: 1, name: 'Alpha' },
+      { id: 2, name: 'Beta' },
     ]
 
     const heights = ['clientHeight', 'offsetHeight'] as const
@@ -245,7 +245,7 @@ describe('DataGrid', () => {
 
     beforeEach(() => {
       for (const name of heights) {
-        Object.defineProperty(HTMLElement.prototype, name, {configurable: true, value: 600})
+        Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: 600 })
       }
 
       return () => {
@@ -260,7 +260,7 @@ describe('DataGrid', () => {
 
     async function mountSummaryGrid(): Promise<void> {
       mounted = mountVapor(DataGridSummaryHost, {
-        props: {columns: [{title: 'Name', field: 'name'}], rows: summaryRows},
+        props: { columns: [{ title: 'Name', field: 'name' }], rows: summaryRows },
         plugins: [createI18nInstance()],
       })
       await settle()

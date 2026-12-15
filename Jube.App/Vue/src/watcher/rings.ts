@@ -67,8 +67,8 @@ export function ringsGeoJson(rings: MapRing[]): {
       )
       .map((ring) => ({
         type: 'Feature' as const,
-        properties: {id: ring.id, colour: ring.colour, label: ring.label},
-        geometry: {type: 'Polygon' as const, coordinates: [ringPolygon(ring)]},
+        properties: { id: ring.id, colour: ring.colour, label: ring.label },
+        geometry: { type: 'Polygon' as const, coordinates: [ringPolygon(ring)] },
       })),
   }
 }

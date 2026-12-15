@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {setApiLanguage} from '../language'
-import {queryKeys, typeModelFamily} from '../queryKeys'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setApiLanguage } from '../language'
+import { queryKeys, typeModelFamily } from '../queryKeys'
 
 afterEach(() => {
   setApiLanguage('en')
@@ -54,11 +54,11 @@ describe('queryKeys', () => {
   })
 
   it('defaults the visualisation card context to zero and spreads extra exhaustive parts', () => {
-    expect(queryKeys.visualisationCard(1, {a: 1}, 2)).toEqual([
+    expect(queryKeys.visualisationCard(1, { a: 1 }, 2)).toEqual([
       'visualisation',
       'card',
       1,
-      {a: 1},
+      { a: 1 },
       2,
       0,
       'en',
@@ -98,7 +98,7 @@ describe('queryKeys', () => {
       1,
       'select 1',
       2,
-      [{name: 'x'}] as unknown as Parameters<typeof queryKeys.datasourceIntrospect>[3],
+      [{ name: 'x' }] as unknown as Parameters<typeof queryKeys.datasourceIntrospect>[3],
       't',
     )
 

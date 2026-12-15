@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {readFileSync} from 'node:fs'
-import type {Page} from '@playwright/test'
-import {test as base} from '@playwright/test'
-import {wireSchema} from './svirfdStub'
+import { readFileSync } from 'node:fs'
+import type { Page } from '@playwright/test'
+import { test as base } from '@playwright/test'
+import { wireSchema } from './svirfdStub'
 
 const chartingStylesheet = readFileSync(
   new URL('../../wwwroot/css/jube-charting.css', import.meta.url),
@@ -22,19 +22,19 @@ const chartingStylesheet = readFileSync(
 
 async function stubChartingStylesheet(page: Page) {
   await page.route('**/css/jube-charting.css', (route) =>
-    route.fulfill({contentType: 'text/css', body: chartingStylesheet}),
+    route.fulfill({ contentType: 'text/css', body: chartingStylesheet }),
   )
 }
 
 async function stubWireSchema(page: Page) {
-  await page.route('**/api/WireSchema**', (route) => route.fulfill({json: wireSchema}))
+  await page.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
 }
 
 async function stubUserNotifications(page: Page) {
   await page.route('**/api/UserNotification**', (route) =>
     route.request().method() === 'GET'
-      ? route.fulfill({json: []})
-      : route.fulfill({status: 204}),
+      ? route.fulfill({ json: [] })
+      : route.fulfill({ status: 204 }),
   )
 }
 
@@ -42,17 +42,17 @@ async function stubUserPreferences(page: Page) {
   await page.route('**/api/UserPreference/**', (route) =>
     route.request().method() === 'PUT'
       ? route.fulfill({
-        json: {
-          key: route.request().url().split('/').pop(),
-          json: route.request().postDataJSON()?.json ?? '',
-        },
-      })
-      : route.fulfill({status: 404}),
+          json: {
+            key: route.request().url().split('/').pop(),
+            json: route.request().postDataJSON()?.json ?? '',
+          },
+        })
+      : route.fulfill({ status: 404 }),
   )
 }
 
 export const test = base.extend({
-  page: async ({page}, use) => {
+  page: async ({ page }, use) => {
     const route = page.route.bind(page) as Page['route']
 
     await stubUserNotifications(page)

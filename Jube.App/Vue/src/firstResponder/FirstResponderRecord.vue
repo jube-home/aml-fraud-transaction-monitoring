@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, toRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ClipboardList, Gauge, ListChecks, OctagonX, Trash2} from 'lucide-vue-next'
+import { computed, ref, toRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ClipboardList, Gauge, ListChecks, OctagonX, Trash2 } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {toneClass} from '../replay/replayApi'
-import {useToasts} from '../stores/toasts'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { toneClass } from '../replay/replayApi'
+import { useToasts } from '../stores/toasts'
 import {
   departureLabelKey,
   familiesOf,
@@ -50,14 +50,14 @@ import {
   type FirstResponderDepartureFilter,
   type FirstResponderResult,
 } from './firstResponderApi'
-import {resultColumns} from './firstResponderGrid'
-import {useBeatContext} from '../story/beatContext'
+import { resultColumns } from './firstResponderGrid'
+import { useBeatContext } from '../story/beatContext'
 
 const props = defineProps<{ guid: string }>()
 
 const emit = defineEmits<{ open: [id: number]; deleted: [] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -91,7 +91,7 @@ const filters = useBeatContext<{
   severity: number
   family: number
   kind: FirstResponderDepartureFilter
-}>('departureFilters', () => ({severity: 0, family: 0, kind: 'all'}))
+}>('departureFilters', () => ({ severity: 0, family: 0, kind: 'all' }))
 const severity = toRef(filters, 'severity')
 const family = toRef(filters, 'family')
 const kind = toRef(filters, 'kind')
@@ -142,8 +142,8 @@ const facts = computed(() => {
             ? format.dateTime(now.startedDate)
             : '–',
     },
-    {label: t('firstResponder.record.progress'), value: format.percent(now.progress)},
-    {label: t('firstResponder.record.catalogue'), value: now.catalogueHash.slice(0, 10)},
+    { label: t('firstResponder.record.progress'), value: format.percent(now.progress) },
+    { label: t('firstResponder.record.catalogue'), value: now.catalogueHash.slice(0, 10) },
   ]
 })
 
@@ -152,8 +152,8 @@ const cancel = useMutation({
   onSuccess: () => {
     cancelling.value = false
     toasts.success(t('firstResponder.record.cancelled'))
-    void client.invalidateQueries({queryKey: firstResponderInstanceKey(props.guid)})
-    void client.invalidateQueries({queryKey: firstResponderKey, exact: true})
+    void client.invalidateQueries({ queryKey: firstResponderInstanceKey(props.guid) })
+    void client.invalidateQueries({ queryKey: firstResponderKey, exact: true })
   },
   onError: (error) => {
     cancelling.value = false
@@ -166,8 +166,8 @@ const remove = useMutation({
   onSuccess: () => {
     confirming.value = false
     toasts.success(t('firstResponder.record.deleted'))
-    client.removeQueries({queryKey: firstResponderInstanceKey(props.guid)})
-    void client.invalidateQueries({queryKey: firstResponderKey, exact: true})
+    client.removeQueries({ queryKey: firstResponderInstanceKey(props.guid) })
+    void client.invalidateQueries({ queryKey: firstResponderKey, exact: true })
     emit('deleted')
   },
   onError: (error) => {
@@ -201,14 +201,14 @@ function onAction(event: GridActionEvent): void {
         :hint="t('firstResponder.record.whatHint')"
       >
         <template #icon>
-          <ClipboardList class="size-4"/>
+          <ClipboardList class="size-4" />
         </template>
         <template #actions>
           <span
             class="badge badge-sm ms-auto"
             :class="toneClass('badge', statusTone(instance.statusId))"
             data-testid="first-responder-record-state"
-          >{{ t(statusLabelKey(instance.statusId)) }}</span
+            >{{ t(statusLabelKey(instance.statusId)) }}</span
           >
           <button
             v-if="active"
@@ -218,7 +218,7 @@ function onAction(event: GridActionEvent): void {
             data-testid="first-responder-cancel"
             @click="cancelling = true"
           >
-            <OctagonX class="size-4" aria-hidden="true"/>
+            <OctagonX class="size-4" aria-hidden="true" />
             {{ t('firstResponder.record.cancel') }}
           </button>
           <button
@@ -229,7 +229,7 @@ function onAction(event: GridActionEvent): void {
             data-testid="first-responder-delete"
             @click="confirming = true"
           >
-            <Trash2 class="size-4" aria-hidden="true"/>
+            <Trash2 class="size-4" aria-hidden="true" />
             {{ t('crud.delete') }}
           </button>
         </template>
@@ -251,7 +251,7 @@ function onAction(event: GridActionEvent): void {
           data-testid="first-responder-record-dropped"
         >
           {{
-            t('firstResponder.record.dropped', {count: format.number(instance.resultsDropped)})
+            t('firstResponder.record.dropped', { count: format.number(instance.resultsDropped) })
           }}
         </ApiAlert>
 
@@ -278,7 +278,7 @@ function onAction(event: GridActionEvent): void {
 
       <PanelCard key="figures" :title="t('firstResponder.record.figures')" :level="2">
         <template #icon>
-          <Gauge class="size-4"/>
+          <Gauge class="size-4" />
         </template>
         <div
           class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
@@ -299,8 +299,8 @@ function onAction(event: GridActionEvent): void {
             value-testid="first-responder-figure-alerts"
           >
             <span :class="instance.alertCount > 0 ? 'text-error' : ''">{{
-                format.number(instance.alertCount)
-              }}</span>
+              format.number(instance.alertCount)
+            }}</span>
           </StatCard>
           <StatCard
             :title="t('firstResponder.columns.newAlerts')"
@@ -309,8 +309,8 @@ function onAction(event: GridActionEvent): void {
             value-testid="first-responder-figure-new-alerts"
           >
             <span :class="(instance.newAlertCount ?? 0) > 0 ? 'text-warning' : ''">{{
-                format.number(instance.newAlertCount ?? 0)
-              }}</span>
+              format.number(instance.newAlertCount ?? 0)
+            }}</span>
           </StatCard>
           <StatCard
             :title="t('firstResponder.columns.notes')"
@@ -327,15 +327,15 @@ function onAction(event: GridActionEvent): void {
             value-testid="first-responder-figure-sources"
           >
             <span :class="instance.sourcesFailed > 0 ? 'text-error' : ''">{{
-                format.number(instance.sourcesFailed)
-              }}</span>
+              format.number(instance.sourcesFailed)
+            }}</span>
           </StatCard>
         </div>
       </PanelCard>
 
       <PanelCard key="results" :title="t('firstResponder.record.results')" :level="2" flush>
         <template #icon>
-          <ListChecks class="size-4"/>
+          <ListChecks class="size-4" />
         </template>
         <template #actions>
           <FieldHelp
@@ -345,7 +345,7 @@ function onAction(event: GridActionEvent): void {
           <span
             class="badge badge-sm font-mono tabular-nums"
             data-testid="first-responder-results-count"
-          >{{ rows.length }}</span
+            >{{ rows.length }}</span
           >
           <label class="ms-auto flex items-center gap-2 text-sm">
             <span>{{ t('firstResponder.record.severity') }}</span>

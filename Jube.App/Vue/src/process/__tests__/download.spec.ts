@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {definitionFileName, downloadText} from '../download'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { definitionFileName, downloadText } from '../download'
 
 describe('definitionFileName', () => {
   it('names a process definition as a bpmn file with its version', () => {
@@ -36,17 +36,17 @@ describe('downloadText', () => {
   it('clicks a temporary anchor carrying the file name and the object url, then removes it', () => {
     const create = vi.fn(() => 'blob:jube-1')
     const revoke = vi.fn()
-    vi.stubGlobal('URL', Object.assign(URL, {createObjectURL: create, revokeObjectURL: revoke}))
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }))
     const clicked: { href: string; download: string; attached: boolean }[] = []
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
-      clicked.push({href: this.href, download: this.download, attached: this.isConnected})
+      clicked.push({ href: this.href, download: this.download, attached: this.isConnected })
     })
 
     downloadText('onboard-v1.bpmn', '<xml/>')
 
-    expect(clicked).toEqual([{href: 'blob:jube-1', download: 'onboard-v1.bpmn', attached: true}])
+    expect(clicked).toEqual([{ href: 'blob:jube-1', download: 'onboard-v1.bpmn', attached: true }])
     expect(document.querySelector('a[download]')).toBeNull()
     expect(create).toHaveBeenCalledTimes(1)
     expect((create.mock.calls[0] as unknown as [Blob])[0].type).toBe('application/xml')
@@ -56,10 +56,9 @@ describe('downloadText', () => {
     const revoke = vi.fn()
     vi.stubGlobal(
       'URL',
-      Object.assign(URL, {createObjectURL: () => 'blob:jube-2', revokeObjectURL: revoke}),
+      Object.assign(URL, { createObjectURL: () => 'blob:jube-2', revokeObjectURL: revoke }),
     )
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
-    })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
     downloadText('a.txt', 'x', 'text/plain')
 

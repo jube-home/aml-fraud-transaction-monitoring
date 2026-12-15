@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {BacktestRequest, BacktestResult} from '../types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { BacktestRequest, BacktestResult } from '../types'
 import BacktestResultView from '../BacktestResult.vue'
 
 vi.mock('../../components/ServerChart.vue', async () => ({
@@ -20,7 +20,7 @@ vi.mock('../../components/ServerChart.vue', async () => ({
 }))
 
 vi.mock('../BacktestExampleGroup.vue', async () => {
-  const {defineComponent, h} = await import('vue')
+  const { defineComponent, h } = await import('vue')
 
   return {
     default: defineComponent({
@@ -43,7 +43,7 @@ afterEach(() => {
   api?.restore()
 })
 
-const request = {entityAnalysisModelId: 41, ruleType: 'Activation', ruleId: 5} as BacktestRequest
+const request = { entityAnalysisModelId: 41, ruleType: 'Activation', ruleId: 5 } as BacktestRequest
 
 const sample = (guid: string) => ({
   entityAnalysisModelInstanceEntryGuid: guid,
@@ -76,7 +76,7 @@ function result(patch: Partial<BacktestResult> = {}): BacktestResult {
     trueNegatives: 845,
     truePositives: 40,
     durationMicroseconds: 1,
-    tagsInSample: [{name: 'risky', count: 3}],
+    tagsInSample: [{ name: 'risky', count: 3 }],
     truePositiveSamples: [sample('tp')],
     falsePositiveSamples: [],
     falseNegativeSamples: [sample('fn1'), sample('fn2')],
@@ -91,10 +91,10 @@ async function mount(body: object | null, status = 200) {
     [
       'GET',
       /^\/api\/EntityAnalysisModelBacktest\/7\/Result$/,
-      () => ({status, body: body ?? undefined}),
+      () => ({ status, body: body ?? undefined }),
     ],
   ])
-  harness = await mountWith(BacktestResultView, {instanceId: 7, request})
+  harness = await mountWith(BacktestResultView, { instanceId: 7, request })
   await harness.settle()
 
   return harness
@@ -125,7 +125,7 @@ describe('BacktestResult', () => {
   })
 
   it('leaves out the confusion matrix when no class is defined and the tags chart when there are no tags', async () => {
-    await mount(result({classDefined: false, tagsInSample: []}))
+    await mount(result({ classDefined: false, tagsInSample: [] }))
 
     expect(harness!.byTestId('chart-Confusion matrix')).toBeNull()
     expect(harness!.byTestId('chart-Tags on the evaluated transactions')).toBeNull()
@@ -140,7 +140,7 @@ describe('BacktestResult', () => {
   })
 
   it('says precision and recall are not available when nothing fired or was positive', async () => {
-    await mount(result({truePositives: 0, falsePositives: 0, falseNegatives: 0}))
+    await mount(result({ truePositives: 0, falsePositives: 0, falseNegatives: 0 }))
 
     expect(harness!.byTestId('backtest-figures')!.textContent).toContain('n/a')
   })
@@ -177,7 +177,7 @@ describe('BacktestResult', () => {
   })
 
   it('says nothing was evaluated and draws only the funnel when no transaction was evaluated', async () => {
-    await mount(result({evaluated: 0}))
+    await mount(result({ evaluated: 0 }))
 
     expect(harness!.byTestId('backtest-nothing')!.textContent).toContain(
       'No transactions were evaluated',

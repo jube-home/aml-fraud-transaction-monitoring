@@ -12,30 +12,30 @@
  -->
 
 <script setup vapor lang="ts">
-import {useDiscardAsk} from '../../composables/useDiscardAsk'
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {FileText} from 'lucide-vue-next'
-import {ApiError} from '../../api/useApi'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FileText } from 'lucide-vue-next'
+import { ApiError } from '../../api/useApi'
 import PanelCard from '../../components/PanelCard.vue'
-import {useDebounced} from '../../composables/useDebounced'
+import { useDebounced } from '../../composables/useDebounced'
 import TemplateForm from '../../datasource/TemplateForm.vue'
-import {merge, type FieldValues} from '../../datasource/templateForm'
-import {useToasts} from '../../stores/toasts'
-import {caseSubtitle} from './caseSubtitle'
+import { merge, type FieldValues } from '../../datasource/templateForm'
+import { useToasts } from '../../stores/toasts'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import {noteDecision, noteGateRefusal} from './decisionApi'
-import {operationsApi, type Choice} from './operationsApi'
-import {refusalText} from './refusalText'
-import type {CaseDetail} from './types'
-import {queryKeys} from '../../api/queryKeys'
+import { noteDecision, noteGateRefusal } from './decisionApi'
+import { operationsApi, type Choice } from './operationsApi'
+import { refusalText } from './refusalText'
+import type { CaseDetail } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail; formId: number; forms: Choice[] }>()
 
 const emit = defineEmits<{ close: []; choose: [id: number] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -58,7 +58,7 @@ const rendered = useQuery({
   queryKey: computed(
     () => ['service', 'Case', 'form', props.detail.id, props.formId, settled.value] as const,
   ),
-  queryFn: ({signal}) =>
+  queryFn: ({ signal }) =>
     operationsApi.renderForm(props.detail.id, props.formId, settled.value, signal),
   enabled: computed(() => props.open && props.formId !== 0),
   placeholderData: keepPreviousData,
@@ -82,7 +82,7 @@ const submit = useMutation({
     }
 
     toasts.success(t('caseDetail.forms.submitted'))
-    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onMutate: () => {

@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import ApiAlert from '../components/ApiAlert.vue'
 import PromptAdditionEditor from './PromptAdditionEditor.vue'
-import {promptAdditionsApi, promptAdditionsKey} from './promptAdditionsApi'
+import { promptAdditionsApi, promptAdditionsKey } from './promptAdditionsApi'
 
 const props = defineProps<{ guid?: string }>()
 
 const emit = defineEmits<{ dirty: [value: boolean]; done: []; close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const loaded = useQuery({
   queryKey: promptAdditionsKey(),

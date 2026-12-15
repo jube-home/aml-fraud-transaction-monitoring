@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import {createQueryClient} from '../../api/queryClient'
-import type {FormModel} from '../../formModel/types'
+import { createQueryClient } from '../../api/queryClient'
+import type { FormModel } from '../../formModel/types'
 import CrudPanel from '../CrudPanel.vue'
 
 let harness: Harness | undefined
@@ -29,7 +29,7 @@ const thing = {
   area: 'Thing',
   endpoint: '/api/Thing',
   operations: ['list', 'read', 'create', 'update'],
-  keys: {id: 'id', naturalKey: 'name', parent: null},
+  keys: { id: 'id', naturalKey: 'name', parent: null },
   approval: null,
   roles: null,
   values: null,
@@ -71,7 +71,7 @@ const thing = {
   children: [],
 } as unknown as FormModel
 
-const record = {id: 12, guid: 'g-12', name: 'Velocity', version: 2}
+const record = { id: 12, guid: 'g-12', name: 'Velocity', version: 2 }
 
 const me = {
   userName: 'Administrator',
@@ -92,16 +92,16 @@ function type(text: string): void {
   const input = harness!.byTestId('field-name') as HTMLInputElement
 
   input.value = text
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 beforeEach(() => {
   installDialogStubs()
   stub = stubApi([
-    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [thing]})],
-    ['GET', /^\/api\/Me/, () => ({status: 200, body: me})],
-    ['GET', /^\/api\/Thing$/, () => ({status: 200, body: [record]})],
-    ['GET', /^\/api\/Thing\/12$/, () => ({status: 200, body: record})],
+    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [thing] })],
+    ['GET', /^\/api\/Me/, () => ({ status: 200, body: me })],
+    ['GET', /^\/api\/Thing$/, () => ({ status: 200, body: [record] })],
+    ['GET', /^\/api\/Thing\/12$/, () => ({ status: 200, body: record })],
   ])
 })
 
@@ -114,7 +114,7 @@ afterEach(() => {
 async function mountRecord(props: Record<string, unknown>): Promise<void> {
   harness = await mountWith(
     CrudPanel,
-    {area: 'Thing', formOnly: true, ...props},
+    { area: 'Thing', formOnly: true, ...props },
     ['dirty', 'opened'],
     [],
     createQueryClient(),
@@ -124,7 +124,7 @@ async function mountRecord(props: Record<string, unknown>): Promise<void> {
 
 describe('a record shown without its list', () => {
   it('opens the record with one read and never reads the list it does not show', async () => {
-    await mountRecord({initialId: 12})
+    await mountRecord({ initialId: 12 })
 
     expect(harness!.byTestId('crud-form')).not.toBeNull()
     expect(harness!.byTestId('crud-dirty')).toBeNull()
@@ -133,7 +133,7 @@ describe('a record shown without its list', () => {
   })
 
   it('starts a new record without reading the list', async () => {
-    await mountRecord({startNew: true})
+    await mountRecord({ startNew: true })
 
     expect(harness!.byTestId('crud-form')).not.toBeNull()
     expect(harness!.byTestId('crud-dirty')).toBeNull()
@@ -141,7 +141,7 @@ describe('a record shown without its list', () => {
   })
 
   it('tells its host the changes are gone when it is taken away with unsaved changes', async () => {
-    await mountRecord({initialId: 12})
+    await mountRecord({ initialId: 12 })
 
     type('Velocity two')
     await harness!.settle()
@@ -163,8 +163,8 @@ describe('a save refused because the record changed', () => {
 
     stub!.restore()
     stub = stubApi([
-      ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [thing]})],
-      ['GET', /^\/api\/Me/, () => ({status: 200, body: me})],
+      ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [thing] })],
+      ['GET', /^\/api\/Me/, () => ({ status: 200, body: me })],
       [
         'GET',
         /^\/api\/Thing\/12$/,
@@ -173,7 +173,7 @@ describe('a save refused because the record changed', () => {
 
           return {
             status: 200,
-            body: served === 1 ? record : {...record, name: 'Velocity theirs', version: 3},
+            body: served === 1 ? record : { ...record, name: 'Velocity theirs', version: 3 },
           }
         },
       ],
@@ -182,12 +182,12 @@ describe('a save refused because the record changed', () => {
         /^\/api\/Thing$/,
         () => ({
           status: 409,
-          body: {code: 'VersionConflict', suppliedVersion: 2, currentVersion: 3},
+          body: { code: 'VersionConflict', suppliedVersion: 2, currentVersion: 3 },
         }),
       ],
     ])
 
-    await mountRecord({initialId: 12})
+    await mountRecord({ initialId: 12 })
 
     type('Velocity mine')
     await harness!.settle()

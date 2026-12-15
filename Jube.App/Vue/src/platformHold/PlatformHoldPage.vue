@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {OctagonPause, Play, Server} from 'lucide-vue-next'
-import {validationReasons} from '../api/problems'
-import {ApiError} from '../api/useApi'
-import {meQueryOptions} from '../auth/me'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { OctagonPause, Play, Server } from 'lucide-vue-next'
+import { validationReasons } from '../api/problems'
+import { ApiError } from '../api/useApi'
+import { meQueryOptions } from '../auth/me'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {useToasts} from '../stores/toasts'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
 import {
   nodeRefreshInterval,
   nodeState,
@@ -40,10 +40,10 @@ import {
   tallyNodes,
   type PlatformHoldState,
 } from './platformHoldApi'
-import {nodeColumns} from './platformHoldGrid'
-import {notePlatformHold} from './platformHoldState'
+import { nodeColumns } from './platformHoldGrid'
+import { notePlatformHold } from './platformHoldState'
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -72,7 +72,7 @@ useDirtyGuard(
 )
 
 const nodes = computed(() =>
-  (state.data.value?.nodes ?? []).map((node) => ({...node, state: nodeState(node)})),
+  (state.data.value?.nodes ?? []).map((node) => ({ ...node, state: nodeState(node) })),
 )
 const tally = computed(() => tallyNodes(state.data.value))
 const direction = computed(() => directionFor(locale.value))
@@ -90,7 +90,7 @@ watch(
   (value) => {
     if (value !== undefined) notePlatformHold(value)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function failure(error: unknown): void {
@@ -159,14 +159,14 @@ const change = useMutation({
     <template v-else>
       <PanelCard :level="2">
         <template #icon>
-          <OctagonPause class="size-4"/>
+          <OctagonPause class="size-4" />
         </template>
         <template #actions>
-          <FieldHelp :label="t('platformHold.title')" :text="t('platformHold.hint')"/>
+          <FieldHelp :label="t('platformHold.title')" :text="t('platformHold.hint')" />
           <span
             :class="['badge badge-sm ms-auto font-mono', held ? 'badge-warning' : 'badge-soft']"
             data-testid="platform-hold-state"
-          >{{ held ? t('platformHold.stateHeld') : t('platformHold.stateRunning') }}</span
+            >{{ held ? t('platformHold.stateHeld') : t('platformHold.stateRunning') }}</span
           >
         </template>
 
@@ -242,7 +242,7 @@ const change = useMutation({
               data-testid="platform-hold-hold"
               @click="change.mutate(true)"
             >
-              <OctagonPause class="size-4" aria-hidden="true"/>
+              <OctagonPause class="size-4" aria-hidden="true" />
               {{ t('platformHold.hold') }}
             </button>
             <button
@@ -254,7 +254,7 @@ const change = useMutation({
               data-testid="platform-hold-release"
               @click="change.mutate(false)"
             >
-              <Play class="size-4 rtl:-scale-x-100" aria-hidden="true"/>
+              <Play class="size-4 rtl:-scale-x-100" aria-hidden="true" />
               {{ t('platformHold.release') }}
             </button>
           </div>
@@ -263,12 +263,12 @@ const change = useMutation({
 
       <PanelCard :title="t('platformHold.nodes')" :level="2" :flush="nodes.length > 0">
         <template #icon>
-          <Server class="size-4"/>
+          <Server class="size-4" />
         </template>
         <template #actions>
           <span class="badge badge-primary badge-sm ms-auto font-mono tabular-nums">{{
-              nodes.length
-            }}</span>
+            nodes.length
+          }}</span>
         </template>
 
         <ApiAlert v-if="held && tally.safe" key="safe" kind="info" data-testid="platform-hold-safe">
@@ -280,7 +280,7 @@ const change = useMutation({
           kind="warning"
           data-testid="platform-hold-waiting"
         >
-          {{ t('platformHold.waiting', {quiesced: tally.quiesced, total: tally.total}) }}
+          {{ t('platformHold.waiting', { quiesced: tally.quiesced, total: tally.total }) }}
         </ApiAlert>
         <ApiAlert
           v-else-if="held && tally.ignored > 0"
@@ -296,7 +296,7 @@ const change = useMutation({
           class="px-4 py-2 text-sm text-base-content/70"
           data-testid="platform-hold-ignored"
         >
-          {{ t('platformHold.ignored', {count: tally.ignored}) }}
+          {{ t('platformHold.ignored', { count: tally.ignored }) }}
         </p>
 
         <EmptyState v-if="nodes.length === 0" key="empty" data-testid="platform-hold-no-nodes">

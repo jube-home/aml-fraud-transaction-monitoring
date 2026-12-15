@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {hubOverrides} from './state'
-import type {GraphNode} from './types'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { hubOverrides } from './state'
+import type { GraphNode } from './types'
 
 const props = withDefaults(
   defineProps<{ hubs?: GraphNode[]; pending?: boolean; failed?: boolean; canResolve?: boolean }>(),
-  {hubs: undefined, pending: false, failed: false, canResolve: false},
+  { hubs: undefined, pending: false, failed: false, canResolve: false },
 )
 
 const emit = defineEmits<{ open: [hub: GraphNode]; policy: [hub: GraphNode]; retry: [] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
 
@@ -41,8 +41,8 @@ function policyName(value: unknown): string {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'key', title: t('graph.findings.hub.key'), mono: true, width: 180},
-  {field: 'value', title: t('graph.findings.hub.value'), mono: true, minWidth: 220},
+  { field: 'key', title: t('graph.findings.hub.key'), mono: true, width: 180 },
+  { field: 'value', title: t('graph.findings.hub.value'), mono: true, minWidth: 220 },
   {
     field: 'degree',
     title: t('graph.findings.hub.degree'),
@@ -55,7 +55,7 @@ const columns = computed<GridColumn[]>(() => [
     field: 'hubOverrideId',
     title: t('graph.findings.hub.policy'),
     width: 160,
-    badge: (value) => ({label: policyName(value), tone: 'neutral'}),
+    badge: (value) => ({ label: policyName(value), tone: 'neutral' }),
   },
   {
     field: '',
@@ -63,8 +63,8 @@ const columns = computed<GridColumn[]>(() => [
     width: props.canResolve ? 210 : 110,
     pinned: true,
     actions: () => [
-      {id: 'open', label: t('graph.findings.open')},
-      ...(props.canResolve ? [{id: 'policy', label: t('graph.findings.hub.setPolicy')}] : []),
+      { id: 'open', label: t('graph.findings.open') },
+      ...(props.canResolve ? [{ id: 'policy', label: t('graph.findings.hub.setPolicy') }] : []),
     ],
   },
 ])

@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {UserRoundCheck} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { UserRoundCheck } from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import {useToasts} from '../../stores/toasts'
-import {isolate} from '../isolate'
-import {caseLabel} from '../labels'
-import {supervisionApi} from '../supervisionApi'
-import {caseSubtitle} from './caseSubtitle'
+import { useToasts } from '../../stores/toasts'
+import { isolate } from '../isolate'
+import { caseLabel } from '../labels'
+import { supervisionApi } from '../supervisionApi'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import {refusalText} from './refusalText'
-import type {CaseDetail} from './types'
+import { refusalText } from './refusalText'
+import type { CaseDetail } from './types'
 
 const props = defineProps<{ open: boolean; detail: CaseDetail }>()
 
 const emit = defineEmits<{ close: []; done: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const reason = ref('')
 const problem = ref('')
@@ -100,7 +100,7 @@ const subtitle = computed(() =>
           }}
         </p>
         <p class="text-base-content/70 text-sm" data-testid="case-takeover-stays">
-          {{ t('caseDetail.decide.takeOver.stays', {user: isolate(user)}) }}
+          {{ t('caseDetail.decide.takeOver.stays', { user: isolate(user) }) }}
         </p>
         <fieldset class="fieldset">
           <label class="label" for="case-takeover-reason">

@@ -11,32 +11,32 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h, ref} from 'vue'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import {useDirtyGuard} from '../../composables/useDirtyGuard'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import { useDirtyGuard } from '../../composables/useDirtyGuard'
 import RecordBeat from '../RecordBeat.vue'
 
 const me = vi.fn()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-record-beat-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-record-beat-test'], queryFn: () => me() },
 }))
 
 vi.mock('../../components/CrudPanel.vue', () => ({
-  default: defineComponent({setup: () => () => h('div')}),
+  default: defineComponent({ setup: () => () => h('div') }),
 }))
 
 const offerDirty = ref(false)
 
 vi.mock('../../process/ProcessOfferPanel.vue', () => ({
   default: defineComponent({
-    props: {kind: {type: Number, default: 0}, guid: {type: String, default: ''}},
+    props: { kind: { type: Number, default: 0 }, guid: { type: String, default: '' } },
     setup: () => {
       useDirtyGuard(offerDirty, () => 'leave')
 
-      return () => h('div', {'data-testid': 'offer-panel'})
+      return () => h('div', { 'data-testid': 'offer-panel' })
     },
   }),
 }))
@@ -53,13 +53,13 @@ afterEach(() => {
 })
 
 async function mount(area: string, processEngine: boolean): Promise<Harness> {
-  me.mockResolvedValue({userName: 'x', permissions: [82, 85], landlord: false, processEngine})
+  me.mockResolvedValue({ userName: 'x', permissions: [82, 85], landlord: false, processEngine })
   api = stubApi([])
   harness = await mountWith(
     RecordBeat,
     {
-      record: {id: 7, guid: 'g', name: 'Alerts', values: {}},
-      model: {area, children: []},
+      record: { id: 7, guid: 'g', name: 'Alerts', values: {} },
+      model: { area, children: [] },
       models: [],
       modelId: 1,
       root: false,

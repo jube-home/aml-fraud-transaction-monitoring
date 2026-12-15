@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, toValue, type MaybeRefOrGetter} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {typeModelCache} from '../api/typeModelCache'
-import {gridModelApi} from './api'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { typeModelCache } from '../api/typeModelCache'
+import { gridModelApi } from './api'
 
 export function useGridModel(area: MaybeRefOrGetter<string>) {
   return useQuery({

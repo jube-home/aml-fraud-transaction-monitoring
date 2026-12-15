@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness} from '../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, stubApi, type Harness } from '../cases/checklist/__tests__/support'
 import ApiKeyPanel from '../apiKeys/ApiKeyPanel.vue'
 import ApprovalDecisionCard from '../components/ApprovalDecisionCard.vue'
 import ValueGrid from '../components/ValueGrid.vue'
@@ -21,45 +21,45 @@ import DatasetUpload from '../dataset/DatasetUpload.vue'
 import PermissionAllocation from '../permissions/PermissionAllocation.vue'
 import PreservationTake from '../preservation/PreservationTake.vue'
 import RoleAllocation from '../roleAllocation/RoleAllocation.vue'
-import {useConfirmStore} from '../stores/confirm'
+import { useConfirmStore } from '../stores/confirm'
 
 vi.mock('../components/DataGrid.vue', async () => {
-  const {defineComponent, h} = await import('vue')
+  const { defineComponent, h } = await import('vue')
 
   return {
     default: defineComponent({
-      props: {rows: {type: Array, default: () => []}},
+      props: { rows: { type: Array, default: () => [] } },
       emits: ['action', 'input'],
       setup:
-        (props, {emit}) =>
-          () =>
-            h(
-              'div',
-              (props.rows as { id?: number }[]).flatMap((row) => [
-                ...['edit', 'cancel'].map((id) =>
-                  h('button', {
-                    'data-testid': `${id}-${row.id}`,
-                    onClick: () => emit('action', {id, row}),
-                  }),
-                ),
-                h('input', {
-                  'data-testid': `input-${row.id}`,
-                  onInput: (event: Event) =>
-                    emit('input', {
-                      field: 'listValue',
-                      row,
-                      value: (event.target as HTMLInputElement).value,
-                    }),
+        (props, { emit }) =>
+        () =>
+          h(
+            'div',
+            (props.rows as { id?: number }[]).flatMap((row) => [
+              ...['edit', 'cancel'].map((id) =>
+                h('button', {
+                  'data-testid': `${id}-${row.id}`,
+                  onClick: () => emit('action', { id, row }),
                 }),
-              ]),
-            ),
+              ),
+              h('input', {
+                'data-testid': `input-${row.id}`,
+                onInput: (event: Event) =>
+                  emit('input', {
+                    field: 'listValue',
+                    row,
+                    value: (event.target as HTMLInputElement).value,
+                  }),
+              }),
+            ]),
+          ),
     }),
   }
 })
 
 vi.mock('../components/FileUpload.vue', () => ({
   default: defineComponent({
-    props: {upload: {type: Function, required: true}},
+    props: { upload: { type: Function, required: true } },
     setup: (props) => () =>
       h('button', {
         'data-testid': 'file',
@@ -70,7 +70,7 @@ vi.mock('../components/FileUpload.vue', () => ({
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
-  RouterLink: {render: () => null},
+  RouterLink: { render: () => null },
 }))
 
 let harness: Harness | undefined
@@ -83,7 +83,7 @@ afterEach(() => {
 })
 
 function unsaved(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
 
   window.dispatchEvent(event)
 
@@ -94,7 +94,7 @@ async function type(testId: string, value: string): Promise<void> {
   const input = harness!.byTestId(testId) as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -109,7 +109,7 @@ describe('unsaved input is not lost silently', () => {
       [
         'GET',
         /EntityAnalysisModelListValue/,
-        () => ({status: 200, body: [{id: 5, listValue: 'abc', deletedUser: null}]}),
+        () => ({ status: 200, body: [{ id: 5, listValue: 'abc', deletedUser: null }] }),
       ],
     ])
     harness = await mountWith(ValueGrid, {
@@ -118,7 +118,7 @@ describe('unsaved input is not lost silently', () => {
         readParameter: 'entityAnalysisModelListId',
         parentField: 'entityAnalysisModelListId',
         parentKind: 12,
-        valueFields: [{field: 'listValue', title: 'Value', type: 'string'}],
+        valueFields: [{ field: 'listValue', title: 'Value', type: 'string' }],
       },
       parentId: 3,
     })
@@ -142,7 +142,7 @@ describe('unsaved input is not lost silently', () => {
 
   it('counts a changed role allocation until it is discarded', async () => {
     stub = stubApi([
-      ['GET', /RoleRegistry$/, () => ({status: 200, body: [{id: 1, guid: 'r', name: 'R'}]})],
+      ['GET', /RoleRegistry$/, () => ({ status: 200, body: [{ id: 1, guid: 'r', name: 'R' }] })],
     ])
     harness = await mountWith(RoleAllocation, {
       baseEndpoint: '/api/EntityAnalysisModelRole',
@@ -160,9 +160,9 @@ describe('unsaved input is not lost silently', () => {
 
   it('counts a toggled permission until it is discarded', async () => {
     stub = stubApi([
-      ['GET', /PermissionSpecification/, () => ({status: 200, body: [{id: 3, name: 'Read'}]})],
+      ['GET', /PermissionSpecification/, () => ({ status: 200, body: [{ id: 3, name: 'Read' }] })],
     ])
-    harness = await mountWith(PermissionAllocation, {roleRegistryId: 1})
+    harness = await mountWith(PermissionAllocation, { roleRegistryId: 1 })
     expect(unsaved()).toBe(false)
 
     await press('permission-3')
@@ -184,15 +184,15 @@ describe('unsaved input is not lost silently', () => {
       warnings: [],
       columns: [],
     }
-    const upload = {guid: 'u', kind: 'Csv', statusId: 3, datasetId: 4}
-    const {datasetUploadStatus} = await import('../dataset/model')
+    const upload = { guid: 'u', kind: 'Csv', statusId: 3, datasetId: 4 }
+    const { datasetUploadStatus } = await import('../dataset/model')
     upload.statusId = datasetUploadStatus.succeeded
     stub = stubApi([
-      ['POST', /Upload/, () => ({status: 200, body: upload})],
-      ['GET', /DatasetUpload\/ByGuid/, () => ({status: 200, body: upload})],
-      ['GET', /ExhaustiveInstanceCsv\/4/, () => ({status: 200, body: dataset})],
+      ['POST', /Upload/, () => ({ status: 200, body: upload })],
+      ['GET', /DatasetUpload\/ByGuid/, () => ({ status: 200, body: upload })],
+      ['GET', /ExhaustiveInstanceCsv\/4/, () => ({ status: 200, body: dataset })],
     ])
-    harness = await mountWith(DatasetUpload, {modelValue: ''})
+    harness = await mountWith(DatasetUpload, { modelValue: '' })
 
     await press('dataset-new')
     expect(unsaved()).toBe(false)
@@ -215,7 +215,7 @@ describe('unsaved input is not lost silently', () => {
 
   it('counts a half typed API key and asks before Cancel drops it', async () => {
     stub = stubApi([])
-    harness = await mountWith(ApiKeyPanel, {userRegistryId: 1}, ['dirty'])
+    harness = await mountWith(ApiKeyPanel, { userRegistryId: 1 }, ['dirty'])
 
     await press('api-key-generate')
     expect(unsaved()).toBe(false)
@@ -230,7 +230,7 @@ describe('unsaved input is not lost silently', () => {
   })
 
   it('counts a typed decision note', async () => {
-    harness = await mountWith(ApprovalDecisionCard, {prefix: 'p', suffix: '1'})
+    harness = await mountWith(ApprovalDecisionCard, { prefix: 'p', suffix: '1' })
 
     expect(unsaved()).toBe(false)
     await type('p-note-1', 'because')

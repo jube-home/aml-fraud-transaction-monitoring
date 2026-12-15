@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {escapeToken, isToken, savedAs, tokenGrammar} from '../tokenName'
+import { describe, expect, it } from 'vitest'
+import { escapeToken, isToken, savedAs, tokenGrammar } from '../tokenName'
 import fixture from './tokenNameFixture.json'
 
 describe('tokenName', () => {
-  it.each(fixture.cases)('escapes $input the way the server does', ({input, token}) => {
+  it.each(fixture.cases)('escapes $input the way the server does', ({ input, token }) => {
     expect(escapeToken(input)).toBe(token)
   })
 
   it('is idempotent over the fixture', () => {
-    for (const {token} of fixture.cases) expect(escapeToken(token)).toBe(token)
+    for (const { token } of fixture.cases) expect(escapeToken(token)).toBe(token)
   })
 
   it('treats only non-empty fixed points as tokens', () => {
@@ -35,7 +35,7 @@ describe('tokenName', () => {
   it('matches every escaped token with the shared grammar', () => {
     const whole = new RegExp(`^${tokenGrammar}$`, 'u')
 
-    for (const {token} of fixture.cases.filter((c) => c.token !== ''))
+    for (const { token } of fixture.cases.filter((c) => c.token !== ''))
       expect(whole.test(token)).toBe(true)
   })
 

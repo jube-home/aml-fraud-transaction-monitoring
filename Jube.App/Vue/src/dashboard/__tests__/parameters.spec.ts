@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {auditParameters, guessType, referencedNames} from '../parameters'
-import {parameterType} from '../types'
+import { describe, expect, it } from 'vitest'
+import { auditParameters, guessType, referencedNames } from '../parameters'
+import { parameterType } from '../types'
 
 describe('referencedNames', () => {
   it('finds each named parameter once, ignoring quoted text, casts and plain words', () => {
@@ -33,8 +33,8 @@ describe('referencedNames', () => {
 
 describe('auditParameters', () => {
   const definitions = [
-    {id: 1, name: 'From', dataTypeId: 4, defaultValue: null, required: false},
-    {id: 2, name: 'Region', dataTypeId: 1, defaultValue: null, required: false},
+    { id: 1, name: 'From', dataTypeId: 4, defaultValue: null, required: false },
+    { id: 2, name: 'Region', dataTypeId: 1, defaultValue: null, required: false },
   ]
   const tile = (id: number, command: string) => ({
     id,
@@ -52,9 +52,9 @@ describe('auditParameters', () => {
       tile(3, 'select @Channel'),
     ])
 
-    expect(audit.usage).toEqual({1: 2, 2: 0})
+    expect(audit.usage).toEqual({ 1: 2, 2: 0 })
     expect(audit.unused).toEqual([2])
-    expect(audit.undeclared).toEqual([{name: 'channel', tiles: [2, 3]}])
+    expect(audit.undeclared).toEqual([{ name: 'channel', tiles: [2, 3] }])
   })
 })
 
@@ -82,7 +82,7 @@ describe('a parameter name with spaces', () => {
       ],
     )
 
-    expect(audit.usage).toEqual({1: 1})
+    expect(audit.usage).toEqual({ 1: 1 })
     expect(audit.unused).toEqual([])
     expect(audit.undeclared).toEqual([])
   })
@@ -101,10 +101,10 @@ describe('a parameter name outside the token grammar', () => {
 
     expect(
       auditParameters(
-        [{id: 1, name: 'from-date', dataTypeId: 4, defaultValue: null, required: false}],
+        [{ id: 1, name: 'from-date', dataTypeId: 4, defaultValue: null, required: false }],
         [tile('select @from_date')],
       ).usage,
-    ).toEqual({1: 1})
+    ).toEqual({ 1: 1 })
 
     expect(referencedNames('select @date_début, @تاريخ')).toEqual(['date_début', 'تاريخ'])
   })

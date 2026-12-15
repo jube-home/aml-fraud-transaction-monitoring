@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {VueQueryPlugin, QueryClient} from '@tanstack/vue-query'
-import {createPinia} from 'pinia'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
-import {integrityApi} from '../../integrity/api'
-import {ruleToolsApi} from '../../ruleTools/api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
+import { integrityApi } from '../../integrity/api'
+import { ruleToolsApi } from '../../ruleTools/api'
 import RuleDependencies from '../../ruleTools/RuleDependencies.vue'
 import RuleIntegrity from '../../integrity/RuleIntegrity.vue'
 
-vi.mock('../../integrity/api', () => ({integrityApi: {report: vi.fn()}}))
+vi.mock('../../integrity/api', () => ({ integrityApi: { report: vi.fn() } }))
 vi.mock('../../ruleTools/api', () => ({
-  ruleToolsApi: {dependencies: vi.fn(), dependents: vi.fn()},
+  ruleToolsApi: { dependencies: vi.fn(), dependents: vi.fn() },
 }))
 
 let mounted: MountedVapor | undefined
@@ -33,13 +33,13 @@ async function mount(component: object, props: Record<string, unknown>): Promise
   const i18n = createI18nInstance()
   await loadLocale(i18n.global, 'en')
   mounted = mountVapor(component, {
-    props: {modelId: 1, ruleType: 'ActivationRule', ruleId: 7, ...props},
+    props: { modelId: 1, ruleType: 'ActivationRule', ruleId: 7, ...props },
     plugins: [
       i18n,
       createPinia(),
       [
         VueQueryPlugin,
-        {queryClient: new QueryClient({defaultOptions: {queries: {retry: false}}})},
+        { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
       ],
     ],
   })
@@ -61,7 +61,7 @@ const check = (entityId: number) => ({
   message: 'Field is not in the payload.',
 })
 
-const report = (checks: unknown[]) => ({checks})
+const report = (checks: unknown[]) => ({ checks })
 
 beforeEach(() => {
   vi.mocked(integrityApi.report).mockReset()
@@ -76,7 +76,7 @@ afterEach(() => {
 
 describe('RuleIntegrity', () => {
   it('asks for the rule to be saved first and makes no request', async () => {
-    await mount(RuleIntegrity, {ruleId: null})
+    await mount(RuleIntegrity, { ruleId: null })
 
     expect(text()).toContain('Save the rule to check its integrity.')
     expect(integrityApi.report).not.toHaveBeenCalled()
@@ -109,7 +109,7 @@ describe('RuleIntegrity', () => {
 
 describe('RuleDependencies', () => {
   it('asks for the rule to be saved first and makes no request', async () => {
-    await mount(RuleDependencies, {ruleId: null})
+    await mount(RuleDependencies, { ruleId: null })
 
     expect(text()).toContain('Save the rule to see what it uses and what uses it.')
     expect(ruleToolsApi.dependencies).not.toHaveBeenCalled()
@@ -121,7 +121,7 @@ describe('RuleDependencies', () => {
       entity: null,
       dependencies: [],
     } as never)
-    vi.mocked(ruleToolsApi.dependents).mockResolvedValue({entity: null, dependents: []} as never)
+    vi.mocked(ruleToolsApi.dependents).mockResolvedValue({ entity: null, dependents: [] } as never)
     await mount(RuleDependencies, {})
 
     await vi.waitFor(() => {
@@ -134,7 +134,7 @@ describe('RuleDependencies', () => {
 
   it('reports a failed load', async () => {
     vi.mocked(ruleToolsApi.dependencies).mockRejectedValue(new Error('500'))
-    vi.mocked(ruleToolsApi.dependents).mockResolvedValue({entity: null, dependents: []} as never)
+    vi.mocked(ruleToolsApi.dependents).mockResolvedValue({ entity: null, dependents: [] } as never)
     await mount(RuleDependencies, {})
 
     await vi.waitFor(() => expect(text()).toContain('The dependencies could not be loaded.'))

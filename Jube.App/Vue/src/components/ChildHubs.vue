@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useSlots} from 'vue'
-import {parentValueOf, type OpenedRecord} from '../formModel/hierarchy'
-import type {FormChild, FormModel} from '../formModel/types'
+import { computed, useSlots } from 'vue'
+import { parentValueOf, type OpenedRecord } from '../formModel/hierarchy'
+import type { FormChild, FormModel } from '../formModel/types'
 import ChildHubCard from './ChildHubCard.vue'
 import HubDeck from './HubDeck.vue'
 import PanelCard from './PanelCard.vue'
@@ -74,7 +74,7 @@ function awaitingFor(child: FormChild): number | undefined {
         class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2"
         data-testid="operate-hubs"
       >
-        <slot name="operate"/>
+        <slot name="operate" />
         <ChildHubCard
           v-for="child in operateChildren"
           :key="child.area"
@@ -133,7 +133,7 @@ function awaitingFor(child: FormChild): number | undefined {
           @open="emit('open', child)"
           @add="emit('add', child)"
         />
-        <slot name="extra"/>
+        <slot name="extra" />
       </div>
     </PanelCard>
     <div
@@ -152,7 +152,7 @@ function awaitingFor(child: FormChild): number | undefined {
         @open="emit('open', child)"
         @add="emit('add', child)"
       />
-      <slot name="extra"/>
+      <slot name="extra" />
     </div>
   </HubDeck>
 </template>

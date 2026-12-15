@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 
 vi.mock('../RuleBuilderIsland.vue', async () =>
   (await import('./editorFieldStubs')).editorStub('stub-island', ['ready', 'change']),
@@ -26,11 +26,11 @@ let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
 
 async function open(ruleType: number, ruleTextCoder: string): Promise<Harness> {
-  api = stubApi([['POST', /./, () => ({status: 200, body: {errorSpans: []}})]])
+  api = stubApi([['POST', /./, () => ({ status: 200, body: { errorSpans: [] } })]])
   harness = await mountWith(BuilderCoder, {
     parseType: 5,
     entityAnalysisModelId: 1,
-    initialValue: {ruleType, ruleTextCoder},
+    initialValue: { ruleType, ruleTextCoder },
   })
 
   return harness
@@ -57,12 +57,12 @@ describe('BuilderCoder', () => {
   })
 
   it('is read only for a builder rule, with the generated script collapsed and no controls', async () => {
-    api = stubApi([['GET', /./, () => ({status: 200, body: []})]])
+    api = stubApi([['GET', /./, () => ({ status: 200, body: [] })]])
     harness = await mountWith(BuilderCoder, {
       parseType: 5,
       entityAnalysisModelId: 1,
       readonly: true,
-      initialValue: {ruleType: 1, ruleTextBuilder: 'Return True', ruleTextCoder: 'Return True'},
+      initialValue: { ruleType: 1, ruleTextBuilder: 'Return True', ruleTextCoder: 'Return True' },
     })
     await harness.settle()
 
@@ -73,12 +73,12 @@ describe('BuilderCoder', () => {
   })
 
   it('shows only the coder for a coder rule when read only', async () => {
-    api = stubApi([['GET', /./, () => ({status: 200, body: []})]])
+    api = stubApi([['GET', /./, () => ({ status: 200, body: [] })]])
     harness = await mountWith(BuilderCoder, {
       parseType: 5,
       entityAnalysisModelId: 1,
       readonly: true,
-      initialValue: {ruleType: 2, ruleTextCoder: 'Return True'},
+      initialValue: { ruleType: 2, ruleTextCoder: 'Return True' },
     })
     await harness.settle()
 
@@ -88,12 +88,12 @@ describe('BuilderCoder', () => {
   })
 
   it('keeps the coder readable when frozen: read only and not inert, with the builder and beautify out of reach', async () => {
-    api = stubApi([['POST', /./, () => ({status: 200, body: {errorSpans: []}})]])
+    api = stubApi([['POST', /./, () => ({ status: 200, body: { errorSpans: [] } })]])
     harness = await mountWith(BuilderCoder, {
       parseType: 5,
       entityAnalysisModelId: 1,
       frozen: true,
-      initialValue: {ruleType: 1, ruleTextCoder: ''},
+      initialValue: { ruleType: 1, ruleTextCoder: '' },
     })
     await harness.settle()
 

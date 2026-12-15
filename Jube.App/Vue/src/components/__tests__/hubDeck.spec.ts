@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {hubMatches} from '../hubDeck'
+import { describe, expect, it } from 'vitest'
+import { hubMatches } from '../hubDeck'
 
 describe('hubMatches', () => {
   it('matches everything for a blank query', () => {

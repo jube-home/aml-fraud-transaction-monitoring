@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Component} from 'vue'
+import type { Component } from 'vue'
 import CaseRiskSummaryCard from '../caseRisk/CaseRiskSummaryCard.vue'
 import ChecklistItemTest from '../cases/workflowTest/ChecklistItemTest.vue'
 import FormValidatorTest from '../cases/workflowTest/FormValidatorTest.vue'
 import ExhaustiveResults from '../exhaustive/ExhaustiveResults.vue'
-import {resultsFromStatus} from '../exhaustive/model'
+import { resultsFromStatus } from '../exhaustive/model'
 import ReprocessingRuns from '../reprocessing/ReprocessingRuns.vue'
 
 export type FormValues = Record<string, unknown>
@@ -43,7 +43,7 @@ function sourceLabel(id: unknown, t: Translate): string {
 export const recordExtras: Record<string, RecordExtra> = {
   CaseWorkflow: {
     component: CaseRiskSummaryCard,
-    propsOf: (values) => ({workflow: String(values.guid ?? '')}),
+    propsOf: (values) => ({ workflow: String(values.guid ?? '') }),
   },
   EntityAnalysisModelReprocessingRule: {
     component: ReprocessingRuns,
@@ -74,7 +74,7 @@ export const recordExtras: Record<string, RecordExtra> = {
   },
   ExhaustiveSearchInstance: {
     component: ExhaustiveResults,
-    propsOf: (values) => ({instanceId: Number(values.id)}),
+    propsOf: (values) => ({ instanceId: Number(values.id) }),
     folds: (values) => Number(values.statusId) >= resultsFromStatus,
     summary: (values, t) => {
       const state = (flag: unknown) => (flag ? t('exhaustive.fold.on') : t('exhaustive.fold.off'))

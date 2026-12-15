@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {normaliseRuleText} from '../format'
+import { describe, expect, it } from 'vitest'
+import { normaliseRuleText } from '../format'
 
 describe('pasted text is normalised outside literals (D6)', () => {
   it.each([

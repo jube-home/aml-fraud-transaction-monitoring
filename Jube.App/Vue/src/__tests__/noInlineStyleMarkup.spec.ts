@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {readFileSync} from 'node:fs'
-import {join} from 'node:path'
-import {describe, expect, it} from 'vitest'
-import {inlineStyleMarkups, withoutInlineStyleMarkup} from '../../vite.config.deepChat.ts'
-import {auxiliaryStyle} from '../askjooby/deepChatTheme'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { inlineStyleMarkups, withoutInlineStyleMarkup } from '../../vite.config.deepChat.ts'
+import { auxiliaryStyle } from '../askjooby/deepChatTheme'
 
 const root = join(import.meta.dirname, '..', '..')
 const deepChatSource = join(root, 'node_modules', 'deep-chat', 'dist', 'deepChat.js')

@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
 import ExhaustiveVariableDetail from '../ExhaustiveVariableDetail.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -36,13 +36,13 @@ afterEach(() => {
 })
 
 const variance = [
-  {name: 'Weak', correlation: 0.2, correlationAbsRank: 3},
-  {name: 'Strong', correlation: -0.95, correlationAbsRank: 1},
-  {name: 'Medium', correlation: 0.8, correlationAbsRank: 2},
+  { name: 'Weak', correlation: 0.2, correlationAbsRank: 3 },
+  { name: 'Strong', correlation: -0.95, correlationAbsRank: 1 },
+  { name: 'Medium', correlation: 0.8, correlationAbsRank: 2 },
 ]
 
 async function mount(counts = true) {
-  api = stubApi([['GET', /VarianceQuery\/55$/, () => ({status: 200, body: variance})]])
+  api = stubApi([['GET', /VarianceQuery\/55$/, () => ({ status: 200, body: variance })]])
   harness = await mountWith(ExhaustiveVariableDetail, {
     instanceId: 3,
     variableId: 55,
@@ -100,8 +100,8 @@ describe('ExhaustiveVariableDetail', () => {
 
     const badge = grids[0]!.columns.find((column) => column.field === 'correlation')!.badge!
 
-    expect(badge(-0.95)).toEqual({label: '-0.950', tone: 'error'})
-    expect(badge(0.8)).toEqual({label: '0.800', tone: 'warning'})
-    expect(badge(0.2)).toEqual({label: '0.200', tone: 'success'})
+    expect(badge(-0.95)).toEqual({ label: '-0.950', tone: 'error' })
+    expect(badge(0.8)).toEqual({ label: '0.800', tone: 'warning' })
+    expect(badge(0.2)).toEqual({ label: '0.200', tone: 'success' })
   })
 })

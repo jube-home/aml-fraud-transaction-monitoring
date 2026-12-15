@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GuardFinding} from '../processApi'
-import {conditionProblem} from './conditionGrammar'
-import {hasTemplateDelimiter} from './delimiters'
-import {needsErrorBoundary} from './jubeSteps'
-import {llmPromptTool, missing} from './promptTokens'
-import {toolTopic} from './toolSteps'
+import type { GuardFinding } from '../processApi'
+import { conditionProblem } from './conditionGrammar'
+import { hasTemplateDelimiter } from './delimiters'
+import { needsErrorBoundary } from './jubeSteps'
+import { llmPromptTool, missing } from './promptTokens'
+import { toolTopic } from './toolSteps'
 import {
   hasErrorBoundary,
   kindOf,
@@ -99,7 +99,7 @@ function local(code: string, element: ElementLike, isWarning: boolean): EditorFi
     isWarning,
     elementId: element.id,
     message: null,
-    params: {name: name === '' ? element.id : name},
+    params: { name: name === '' ? element.id : name },
   }
 }
 
@@ -264,5 +264,5 @@ export function orderFindings(findings: EditorFinding[]): EditorFinding[] {
 export function processElementOf(root: ElementLike): ElementLike | null {
   const process = processBoOf(root)
 
-  return process === undefined ? null : {id: process.id ?? root.id, businessObject: process}
+  return process === undefined ? null : { id: process.id ?? root.id, businessObject: process }
 }

@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import {
   administerPermission,
   decisionAllKey,
@@ -24,11 +24,11 @@ import {
   decisionKey,
   decisionWaitingKey,
 } from '../cases/detail/decisionApi'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {useToasts} from '../stores/toasts'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { useToasts } from '../stores/toasts'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import {
   byAttention,
   decisionWaitingColumns,
@@ -39,8 +39,8 @@ import PanelCard from '../components/PanelCard.vue'
 
 const casePermission = 1
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 const pagerLabels = usePagerLabels()
 const router = useRouter()
 const toasts = useToasts()
@@ -60,7 +60,7 @@ const waiting = useQuery({
 })
 
 function caseRoute(caseId: number) {
-  return {name: 'caseDetail', params: {caseId}}
+  return { name: 'caseDetail', params: { caseId } }
 }
 
 const rows = computed<DecisionWaitingItem[]>(() => {
@@ -81,7 +81,7 @@ const rows = computed<DecisionWaitingItem[]>(() => {
 })
 
 const columns = computed(() =>
-  decisionWaitingColumns({t, number, nowMs: rows.value.length >= 0 ? Date.now() : 0}, open),
+  decisionWaitingColumns({ t, number, nowMs: rows.value.length >= 0 ? Date.now() : 0 }, open),
 )
 
 function open(item: DecisionWaitingItem): void {
@@ -92,9 +92,9 @@ const withdraw = useMutation({
   mutationFn: (item: DecisionWaitingItem) => decisionApi.withdraw(item.id, null),
   onSuccess: (_, item) => {
     toasts.success(t('caseDetail.decision.withdrawn'))
-    void client.invalidateQueries({queryKey: decisionWaitingKey})
-    void client.invalidateQueries({queryKey: decisionKey(item.caseId)})
-    void client.invalidateQueries({queryKey: decisionAllKey(item.caseId)})
+    void client.invalidateQueries({ queryKey: decisionWaitingKey })
+    void client.invalidateQueries({ queryKey: decisionKey(item.caseId) })
+    void client.invalidateQueries({ queryKey: decisionAllKey(item.caseId) })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -120,7 +120,7 @@ function act(event: GridActionEvent): void {
         class="badge badge-primary badge-sm"
         data-testid="decision-waiting-count"
         :aria-label="t('decisionWaiting.count', { count: rows.length })"
-      >{{ rows.length }}</span
+        >{{ rows.length }}</span
       >
     </template>
     <p

@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useFormat} from '../../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useFormat } from '../../composables/useFormat'
 import CaseSummaryBody from '../CaseSummaryBody.vue'
-import {impactKeys, likelihoodKeys, likelihoodTone} from '../labels'
-import type {CaseSummary} from '../types'
-import {analystLikelihoodKeys, assessmentApi, assessmentKey} from './assessmentApi'
-import {headlineKeys, headlineOf, similarityApi, similarityKey} from './similarityApi'
+import { impactKeys, likelihoodKeys, likelihoodTone } from '../labels'
+import type { CaseSummary } from '../types'
+import { analystLikelihoodKeys, assessmentApi, assessmentKey } from './assessmentApi'
+import { headlineKeys, headlineOf, similarityApi, similarityKey } from './similarityApi'
 
 const props = defineProps<{ caseId: number; summary: CaseSummary }>()
 
-const {t} = useI18n()
-const {number, percent} = useFormat()
+const { t } = useI18n()
+const { number, percent } = useFormat()
 
 const row = computed(() => props.summary.case)
 const risk = computed(() => row.value.risk)
@@ -78,8 +78,8 @@ const analystView = computed(() => {
 
   return current
     ? t('caseDetail.assessment.lede', {
-      view: t(analystLikelihoodKeys[current.likelihoodId] ?? 'caseDetail.assessment.medium'),
-    })
+        view: t(analystLikelihoodKeys[current.likelihoodId] ?? 'caseDetail.assessment.medium'),
+      })
     : ''
 })
 
@@ -188,6 +188,6 @@ const similarDescription = computed(() => {
       </div>
     </dl>
 
-    <CaseSummaryBody :case-id="caseId" :data="summary" part="story"/>
+    <CaseSummaryBody :case-id="caseId" :data="summary" part="story" />
   </div>
 </template>

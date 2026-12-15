@@ -24,7 +24,7 @@ export function tokenAt(text: string, caret: number): FindToken {
   while (start > 0 && !/\s/.test(text[start - 1]!)) start--
   while (end < text.length && !/\s/.test(text[end]!)) end++
 
-  return {start, end, text: text.slice(start, end)}
+  return { start, end, text: text.slice(start, end) }
 }
 
 export function suggest(names: string[], token: string, limit = 8): string[] {

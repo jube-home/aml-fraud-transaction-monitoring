@@ -11,18 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {TabulatorFull} from 'tabulator-tables'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { TabulatorFull } from 'tabulator-tables'
 import DataGridSummaryHost from './DataGridSummaryHost.vue'
-import {createI18nInstance} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { createI18nInstance } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 
-const columns = [{title: 'Name', field: 'name'}]
+const columns = [{ title: 'Name', field: 'name' }]
 
 const rows = [
-  {id: 1, name: 'Alpha'},
-  {id: 2, name: 'Beta'},
+  { id: 1, name: 'Alpha' },
+  { id: 2, name: 'Beta' },
 ]
 
 interface FakeObserver {
@@ -47,7 +47,7 @@ describe('DataGrid expanded rows', () => {
     observers = []
 
     for (const name of sizes) {
-      Object.defineProperty(HTMLElement.prototype, name, {configurable: true, value: 600})
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: 600 })
     }
 
     vi.stubGlobal(
@@ -56,7 +56,7 @@ describe('DataGrid expanded rows', () => {
         private readonly record: FakeObserver
 
         constructor(callback: ResizeObserverCallback) {
-          this.record = {callback, targets: [], disconnected: false}
+          this.record = { callback, targets: [], disconnected: false }
           observers.push(this.record)
         }
 
@@ -64,8 +64,7 @@ describe('DataGrid expanded rows', () => {
           this.record.targets.push(target)
         }
 
-        unobserve(): void {
-        }
+        unobserve(): void {}
 
         disconnect(): void {
           this.record.disconnected = true
@@ -89,7 +88,7 @@ describe('DataGrid expanded rows', () => {
 
   async function mountGrid(): Promise<MountedVapor> {
     mounted = mountVapor(DataGridSummaryHost, {
-      props: {columns, rows},
+      props: { columns, rows },
       plugins: [createI18nInstance()],
     })
     await settle()
@@ -107,7 +106,7 @@ describe('DataGrid expanded rows', () => {
 
   function notify(observer: FakeObserver, width = 600): void {
     observer.callback(
-      [{target: observer.targets[0], contentRect: {width}} as unknown as ResizeObserverEntry],
+      [{ target: observer.targets[0], contentRect: { width } } as unknown as ResizeObserverEntry],
       undefined as unknown as ResizeObserver,
     )
   }
@@ -121,7 +120,7 @@ describe('DataGrid expanded rows', () => {
     const detail = document.querySelector('[data-detail]')!
     const observer = observers.find((one) => one.targets.includes(detail))!
 
-    grid.setProps({rows: rows.map((row) => ({...row}))})
+    grid.setProps({ rows: rows.map((row) => ({ ...row })) })
     await settle()
 
     expect(detail.isConnected).toBe(false)
@@ -134,7 +133,7 @@ describe('DataGrid expanded rows', () => {
     await mountGrid()
 
     const holder = document.querySelector<HTMLElement>('.tabulator-tableholder')!
-    const position = {scrollLeft: 0, scrollTop: 0}
+    const position = { scrollLeft: 0, scrollTop: 0 }
 
     for (const name of ['scrollLeft', 'scrollTop'] as const) {
       Object.defineProperty(holder, name, {
@@ -157,7 +156,7 @@ describe('DataGrid expanded rows', () => {
     )
 
     expect(redraw).toHaveBeenCalledWith(true)
-    expect(position).toEqual({scrollLeft: 500, scrollTop: 200})
+    expect(position).toEqual({ scrollLeft: 500, scrollTop: 200 })
   })
 
   it('follows the width of the port when its scroll bar comes and goes', async () => {
@@ -166,9 +165,9 @@ describe('DataGrid expanded rows', () => {
     const holder = document.querySelector<HTMLElement>('.tabulator-tableholder')!
     const observer = observers.find((one) => one.targets.includes(holder))!
 
-    Object.defineProperty(holder, 'clientWidth', {configurable: true, get: () => 585})
+    Object.defineProperty(holder, 'clientWidth', { configurable: true, get: () => 585 })
     observer.callback(
-      [{target: holder, contentRect: {width: 585}} as unknown as ResizeObserverEntry],
+      [{ target: holder, contentRect: { width: 585 } } as unknown as ResizeObserverEntry],
       undefined as unknown as ResizeObserver,
     )
 

@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {defineComponent, h, type Component} from 'vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import { defineComponent, h, type Component } from 'vue'
+import type { GridColumn } from '../components/dataGridTypes'
 
 export interface RecordedGrid {
   label: string
@@ -24,40 +24,40 @@ export interface RecordedGrid {
 export function recordingGrid(grids: RecordedGrid[]): Component {
   return defineComponent({
     props: {
-      columns: {type: Array, default: () => []},
-      rows: {type: Array, default: () => []},
-      rowKey: {type: String, default: 'id'},
-      emptyText: {type: String, default: ''},
-      label: {type: String, default: ''},
+      columns: { type: Array, default: () => [] },
+      rows: { type: Array, default: () => [] },
+      rowKey: { type: String, default: 'id' },
+      emptyText: { type: String, default: '' },
+      label: { type: String, default: '' },
     },
-    setup(props, {slots}) {
+    setup(props, { slots }) {
       const recorded = {} as RecordedGrid
 
       Object.defineProperties(recorded, {
-        label: {get: () => props.label, enumerable: true},
-        emptyText: {get: () => props.emptyText, enumerable: true},
-        columns: {get: () => props.columns as GridColumn[], enumerable: true},
-        rows: {get: () => props.rows as Record<string, unknown>[], enumerable: true},
-        rowKey: {get: () => props.rowKey, enumerable: true},
+        label: { get: () => props.label, enumerable: true },
+        emptyText: { get: () => props.emptyText, enumerable: true },
+        columns: { get: () => props.columns as GridColumn[], enumerable: true },
+        rows: { get: () => props.rows as Record<string, unknown>[], enumerable: true },
+        rowKey: { get: () => props.rowKey, enumerable: true },
       })
       grids.push(recorded)
 
       return () =>
         h(
           'div',
-          {'data-testid': `grid-${props.label}`},
+          { 'data-testid': `grid-${props.label}` },
           (props.rows as Record<string, unknown>[]).length === 0
             ? props.emptyText
             : (props.rows as Record<string, unknown>[]).map((row) =>
-              h(
-                'div',
-                {
-                  key: String(row[props.rowKey]),
-                  'data-testid': `grid-row-${String(row[props.rowKey])}`,
-                },
-                slots.summary?.({id: row[props.rowKey], row}),
+                h(
+                  'div',
+                  {
+                    key: String(row[props.rowKey]),
+                    'data-testid': `grid-row-${String(row[props.rowKey])}`,
+                  },
+                  slots.summary?.({ id: row[props.rowKey], row }),
+                ),
               ),
-            ),
         )
     },
   })

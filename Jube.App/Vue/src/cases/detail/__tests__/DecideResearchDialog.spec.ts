@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -20,9 +20,9 @@ import {
   type StubRoute,
 } from '../../checklist/__tests__/support'
 import DecideResearchDialog from '../DecideResearchDialog.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
-const record = {id: 9041, caseKey: 'AccountId', caseKeyValue: 'A-1'}
+const record = { id: 9041, caseKey: 'AccountId', caseKeyValue: 'A-1' }
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -38,7 +38,7 @@ async function mount(routes: StubRoute[] = []): Promise<Harness> {
   stub = stubApi(routes)
   harness = await mountWith(
     DecideResearchDialog,
-    {open: true, detail: record as unknown as CaseDetail},
+    { open: true, detail: record as unknown as CaseDetail },
     ['close'],
   )
   element('case-research-source-add').click()
@@ -53,7 +53,7 @@ function element<T extends HTMLElement>(testid: string): T {
 
 function type(target: HTMLInputElement | HTMLTextAreaElement, text: string): void {
   target.value = text
-  target.dispatchEvent(new Event('input', {bubbles: true}))
+  target.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 function rows(testid: string): HTMLInputElement[] {
@@ -74,7 +74,7 @@ const posted = () =>
 const saved: StubRoute = [
   'POST',
   /^\/api\/CaseResearch$/,
-  () => ({status: 200, body: {id: 33}}),
+  () => ({ status: 200, body: { id: 33 } }),
 ]
 
 describe('DecideResearchDialog', () => {
@@ -113,7 +113,7 @@ describe('DecideResearchDialog', () => {
         /^\/api\/CaseResearch$/,
         () => ({
           status: 400,
-          body: {errors: [{propertyName: 'Sources[1].Url', errorMessage: 'Not an address.'}]},
+          body: { errors: [{ propertyName: 'Sources[1].Url', errorMessage: 'Not an address.' }] },
         }),
       ],
     ])
@@ -137,7 +137,7 @@ describe('DecideResearchDialog', () => {
   })
 
   it('keeps what was typed and shows a problem when the server fails', async () => {
-    await mount([['POST', /^\/api\/CaseResearch$/, () => ({status: 500})]])
+    await mount([['POST', /^\/api\/CaseResearch$/, () => ({ status: 500 })]])
     await fill()
     add().click()
     await harness!.settle()
@@ -165,7 +165,7 @@ describe('DecideResearchDialog', () => {
       [
         'POST',
         /^\/api\/CaseFile\/Upload$/,
-        () => (++attempts === 1 ? {status: 500} : {status: 200, body: {}}),
+        () => (++attempts === 1 ? { status: 500 } : { status: 200, body: {} }),
       ],
     ])
     await fill()
@@ -174,9 +174,9 @@ describe('DecideResearchDialog', () => {
 
     Object.defineProperty(input, 'files', {
       configurable: true,
-      value: [new File(['x'], 'proof.txt', {type: 'text/plain'})],
+      value: [new File(['x'], 'proof.txt', { type: 'text/plain' })],
     })
-    input.dispatchEvent(new Event('change', {bubbles: true}))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
     await harness!.settle()
     add().click()
     await harness!.settle()

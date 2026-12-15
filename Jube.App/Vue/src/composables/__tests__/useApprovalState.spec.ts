@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import type {ApprovalState} from '../../approval/model'
+import { describe, expect, it, vi } from 'vitest'
+import type { ApprovalState } from '../../approval/model'
 
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({t: (key: string) => `t:${key}`}),
+  useI18n: () => ({ t: (key: string) => `t:${key}` }),
 }))
 
-import {useApprovalState} from '../useApprovalState'
+import { useApprovalState } from '../useApprovalState'
 
 describe('useApprovalState', () => {
   it.each<[ApprovalState, string]>([

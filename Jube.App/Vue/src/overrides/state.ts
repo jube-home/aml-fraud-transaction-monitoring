@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {OverrideKind} from './types'
+import type { OverrideKind } from './types'
 
 export const kinds: { value: OverrideKind; key: 'suppress' | 'force' }[] = [
-  {value: 0, key: 'suppress'},
-  {value: 1, key: 'force'},
+  { value: 0, key: 'suppress' },
+  { value: 1, key: 'force' },
 ]
 
 export function kindKey(kind: number | null | undefined): 'suppress' | 'force' {

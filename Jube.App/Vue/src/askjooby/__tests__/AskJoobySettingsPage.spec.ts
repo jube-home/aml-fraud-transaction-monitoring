@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createComponent, defineVaporComponent} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {forgetViewStates} from '../../story/viewState'
-import {createMemoryHistory, createRouter, RouterView, type Router} from 'vue-router'
+import { createComponent, defineVaporComponent } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { forgetViewStates } from '../../story/viewState'
+import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import {
   mountWith,
   stubApi,
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import {useConfirmStore} from '../../stores/confirm'
+import { useConfirmStore } from '../../stores/confirm'
 import {
   decodeSettingAddress,
   draftIssue,
@@ -33,14 +33,14 @@ import {
   type AskJoobySetting,
   type AskJoobySettingList,
 } from '../askJoobySettingsApi'
-import {settingColumns, settingVersionColumns} from '../askJoobySettingsGrid'
+import { settingColumns, settingVersionColumns } from '../askJoobySettingsGrid'
 import AskJoobySettingsPage from '../AskJoobySettingsPage.vue'
 
 const me = vi.fn<() => Promise<unknown>>()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-askjooby-settings-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-askjooby-settings-test'], queryFn: () => me() },
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -69,7 +69,7 @@ async function mount(query = ''): Promise<Harness> {
   router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      {path: '/', component: AskJoobySettingsPage as never},
+      { path: '/', component: AskJoobySettingsPage as never },
       {
         path: '/administration/environment-settings',
         name: 'adminEnvironmentSettings',
@@ -156,11 +156,11 @@ function list(patch: Partial<AskJoobySettingList> = {}): AskJoobySettingList {
 }
 
 function routes(body: AskJoobySettingList = list(), extra: StubRoute[] = []): StubRoute[] {
-  return [...extra, ['GET', /\/api\/AskJoobySetting$/, () => ({status: 200, body})]]
+  return [...extra, ['GET', /\/api\/AskJoobySetting$/, () => ({ status: 200, body })]]
 }
 
 function writer(landlord = false): void {
-  me.mockResolvedValue({userName: 'x', permissions: [88], landlord})
+  me.mockResolvedValue({ userName: 'x', permissions: [88], landlord })
 }
 
 function versions(): StubRoute {
@@ -238,7 +238,7 @@ async function type(testId: string, value: string): Promise<void> {
 
   expect(input).not.toBeNull()
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -251,7 +251,7 @@ function text(testId: string): string {
 }
 
 function unsaved(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
 
   return event.defaultPrevented
@@ -259,7 +259,7 @@ function unsaved(): boolean {
 
 describe('AskJoobySettingsPage list', () => {
   it('denies someone without permission 87 or 88, shows no tabs and requests nothing', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi(routes())
     await mount()
 
@@ -293,7 +293,7 @@ describe('AskJoobySettingsPage list', () => {
 
     harness!.unmount()
     api.restore()
-    api = stubApi(routes(list({settings: [wall, locked]})))
+    api = stubApi(routes(list({ settings: [wall, locked] })))
     await mount()
 
     expect(text('beat-settings')).not.toMatch(/\d+ changed/)
@@ -339,7 +339,7 @@ describe('AskJoobySettingsPage list', () => {
 
   it('says it could not load inside the card when the server fails', async () => {
     writer()
-    api = stubApi([['GET', /\/api\/AskJoobySetting$/, () => ({status: 500})]])
+    api = stubApi([['GET', /\/api\/AskJoobySetting$/, () => ({ status: 500 })]])
     await mount()
 
     expect(harness!.byTestId('settings-card')!.contains(harness!.byTestId('settings-failed'))).toBe(
@@ -349,7 +349,7 @@ describe('AskJoobySettingsPage list', () => {
 
   it('links a landlord to the environment settings from the card header and nobody else', async () => {
     writer(true)
-    api = stubApi(routes(list({landlord: true})))
+    api = stubApi(routes(list({ landlord: true })))
     await mount()
 
     const link = harness!.byTestId('settings-environment-link')
@@ -385,7 +385,7 @@ describe('AskJoobySettingsPage list', () => {
 describe('the grid columns', () => {
   const t = (key: string): string => key
   const actionOf = (canWrite: boolean, row: AskJoobySetting) =>
-    (settingColumns({t, canWrite}).at(-1)!.actions!(row) as { label: string }[])[0]!.label
+    (settingColumns({ t, canWrite }).at(-1)!.actions!(row) as { label: string }[])[0]!.label
 
   it('reads Edit for an editable setting with the write permission and Open otherwise', () => {
     expect(actionOf(true, wall)).toBe('environmentSettings.edit')
@@ -394,7 +394,7 @@ describe('the grid columns', () => {
   })
 
   it('badges the source with the tone the environment settings use', () => {
-    const source = settingColumns({t, canWrite: true}).find((c) => c.field === 'source')!
+    const source = settingColumns({ t, canWrite: true }).find((c) => c.field === 'source')!
 
     expect(source.badge!('Tenant')).toEqual({
       label: 'askJoobySettings.sources.Tenant',
@@ -405,15 +405,15 @@ describe('the grid columns', () => {
   })
 
   it('shows a dash for a default that is not set and offers Revert only on a revertable version', () => {
-    const column = settingColumns({t, canWrite: true}).find((c) => c.field === 'default')!
+    const column = settingColumns({ t, canWrite: true }).find((c) => c.field === 'default')!
 
     expect(column.format!(null)).toBe('–')
     expect(column.format!('600')).toBe('600')
 
-    const actions = settingVersionColumns({t}).at(-1)!.actions!
+    const actions = settingVersionColumns({ t }).at(-1)!.actions!
 
-    expect(actions({revertable: true})).toHaveLength(1)
-    expect(actions({revertable: false})).toEqual([])
+    expect(actions({ revertable: true })).toHaveLength(1)
+    expect(actions({ revertable: false })).toEqual([])
   })
 })
 
@@ -439,7 +439,7 @@ describe('AskJoobySettingsPage record', () => {
     api = stubApi(
       routes(list(), [
         versions(),
-        ['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({status: 200, body: topK})],
+        ['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({ status: 200, body: topK })],
       ]),
     )
     await mount()
@@ -459,13 +459,13 @@ describe('AskJoobySettingsPage record', () => {
 
   it('shows a true or false setting as a switch and saves True or False', async () => {
     writer()
-    const thinking = {...locked, editable: true, latestVersion: 0}
+    const thinking = { ...locked, editable: true, latestVersion: 0 }
     api = stubApi(
-      routes(list({settings: [thinking]}), [
+      routes(list({ settings: [thinking] }), [
         [
           'PUT',
           /\/api\/AskJoobySetting\/AskJoobyEnableThinking$/,
-          () => ({status: 200, body: thinking}),
+          () => ({ status: 200, body: thinking }),
         ],
       ]),
     )
@@ -497,7 +497,7 @@ describe('AskJoobySettingsPage record', () => {
       version: 1,
       latestVersion: 1,
     })
-    api = stubApi(routes(list({settings: [tenant]})))
+    api = stubApi(routes(list({ settings: [tenant] })))
     await mount()
     await open('AskJoobyRootWallClockSeconds')
 
@@ -531,17 +531,17 @@ describe('AskJoobySettingsPage record', () => {
           () =>
             answer++ === 0
               ? {
-                status: 400,
-                body: {
-                  errors: [
-                    {
-                      propertyName: 'Value',
-                      errorMessage: 'A tenant may only tighten this limit.',
-                    },
-                  ],
-                },
-              }
-              : {status: 409, body: 'The setting changed while you were editing.'},
+                  status: 400,
+                  body: {
+                    errors: [
+                      {
+                        propertyName: 'Value',
+                        errorMessage: 'A tenant may only tighten this limit.',
+                      },
+                    ],
+                  },
+                }
+              : { status: 409, body: 'The setting changed while you were editing.' },
         ],
       ]),
     )
@@ -564,7 +564,7 @@ describe('AskJoobySettingsPage record', () => {
     api = stubApi(
       routes(list(), [
         versions(),
-        ['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({status: 500})],
+        ['PUT', /\/api\/AskJoobySetting\/AskJoobyRagTopK$/, () => ({ status: 500 })],
       ]),
     )
     await mount()
@@ -584,7 +584,7 @@ describe('AskJoobySettingsPage record', () => {
         [
           'POST',
           /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Reset$/,
-          () => ({status: 200, body: topK}),
+          () => ({ status: 200, body: topK }),
         ],
       ]),
     )
@@ -610,7 +610,7 @@ describe('AskJoobySettingsPage record', () => {
         [
           'POST',
           /\/api\/AskJoobySetting\/AskJoobyRagTopK\/Revert$/,
-          () => ({status: 200, body: topK}),
+          () => ({ status: 200, body: topK }),
         ],
       ]),
     )
@@ -631,7 +631,7 @@ describe('AskJoobySettingsPage record', () => {
   it('says there is no history when none has been made', async () => {
     writer()
     api = stubApi(
-      routes(list(), [['GET', /\/AskJoobyRagTopK\/Versions$/, () => ({status: 200, body: []})]]),
+      routes(list(), [['GET', /\/AskJoobyRagTopK\/Versions$/, () => ({ status: 200, body: [] })]]),
     )
     await mount()
     await open('AskJoobyRagTopK')
@@ -640,8 +640,8 @@ describe('AskJoobySettingsPage record', () => {
   })
 
   it('opens read only for someone with permission 87 only, with no input to save, reset or revert', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [87], landlord: false})
-    api = stubApi(routes(list({canWrite: false, settings: [topK]}), [versions()]))
+    me.mockResolvedValue({ userName: 'x', permissions: [87], landlord: false })
+    api = stubApi(routes(list({ canWrite: false, settings: [topK] }), [versions()]))
     await mount()
     await open('AskJoobyRagTopK')
 
@@ -657,7 +657,7 @@ describe('AskJoobySettingsPage record', () => {
     writer()
     api = stubApi(
       routes(list(), [
-        ['GET', /\/AskJoobyEnableThinking\/Versions$/, () => ({status: 200, body: []})],
+        ['GET', /\/AskJoobyEnableThinking\/Versions$/, () => ({ status: 200, body: [] })],
       ]),
     )
     await mount()
@@ -671,7 +671,7 @@ describe('AskJoobySettingsPage record', () => {
 
   it('shows the ceiling and the note about a stored value that is ignored', async () => {
     writer()
-    api = stubApi(routes(list({settings: [setting({ceiling: '600', note: 'InvalidIgnored'})]})))
+    api = stubApi(routes(list({ settings: [setting({ ceiling: '600', note: 'InvalidIgnored' })] })))
     await mount()
     await open('AskJoobyRootWallClockSeconds')
 
@@ -789,19 +789,19 @@ describe('askJoobySettingsApi helpers', () => {
     expect(draftIssue(wall, '0')).toBe('low')
     expect(draftIssue(wall, '4000')).toBe('high')
     expect(draftIssue(wall, '300')).toBeNull()
-    expect(draftIssue(setting({ceiling: '200'}), '300')).toBe('ceiling')
-    expect(draftIssue(setting({typeId: 3, min: null, max: null}), 'True')).toBeNull()
-    expect(draftIssue(setting({typeId: 3, min: null, max: null}), 'yes')).toBe('empty')
+    expect(draftIssue(setting({ ceiling: '200' }), '300')).toBe('ceiling')
+    expect(draftIssue(setting({ typeId: 3, min: null, max: null }), 'True')).toBeNull()
+    expect(draftIssue(setting({ typeId: 3, min: null, max: null }), 'yes')).toBe('empty')
   })
 
   it('round trips a setting address and falls back to the list for anything else', () => {
-    expect(encodeSettingAddress({kind: 'list'})).toBe('')
-    expect(encodeSettingAddress({kind: 'setting', key: 'A B'})).toBe('setting:A%20B')
-    expect(decodeSettingAddress('setting:A%20B')).toEqual({kind: 'setting', key: 'A B'})
-    expect(decodeSettingAddress(undefined)).toEqual({kind: 'list'})
-    expect(decodeSettingAddress('setting:')).toEqual({kind: 'list'})
-    expect(decodeSettingAddress('other:x')).toEqual({kind: 'list'})
-    expect(decodeSettingAddress('setting:%E0%A4%A')).toEqual({kind: 'list'})
+    expect(encodeSettingAddress({ kind: 'list' })).toBe('')
+    expect(encodeSettingAddress({ kind: 'setting', key: 'A B' })).toBe('setting:A%20B')
+    expect(decodeSettingAddress('setting:A%20B')).toEqual({ kind: 'setting', key: 'A B' })
+    expect(decodeSettingAddress(undefined)).toEqual({ kind: 'list' })
+    expect(decodeSettingAddress('setting:')).toEqual({ kind: 'list' })
+    expect(decodeSettingAddress('other:x')).toEqual({ kind: 'list' })
+    expect(decodeSettingAddress('setting:%E0%A4%A')).toEqual({ kind: 'list' })
   })
 
   it('maps the source to the environment settings tones', () => {

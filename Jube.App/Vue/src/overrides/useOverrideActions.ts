@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref, type ComputedRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {describeApiError} from '../api/problems'
-import {overrideApi} from './api'
-import type {OverrideKind, OverrideScope} from './types'
+import { computed, ref, type ComputedRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { describeApiError } from '../api/problems'
+import { overrideApi } from './api'
+import type { OverrideKind, OverrideScope } from './types'
 
 export interface OverrideActions {
   problems: ReturnType<typeof ref<string[]>>
@@ -33,13 +33,13 @@ export function useOverrideActions(
   scope: () => OverrideScope,
   onUpdated: () => void,
 ): OverrideActions {
-  const {t} = useI18n()
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const problems = ref<string[]>([])
   const inFlight = ref(0)
 
   function describe(error: unknown): string[] {
-    return describeApiError(error, {failed: t('override.failed'), refused: t('override.refused')})
+    return describeApiError(error, { failed: t('override.failed'), refused: t('override.refused') })
   }
 
   async function run(change: () => Promise<unknown>): Promise<boolean> {
@@ -56,7 +56,7 @@ export function useOverrideActions(
 
       return false
     } finally {
-      await queryClient.invalidateQueries({queryKey: ['override']})
+      await queryClient.invalidateQueries({ queryKey: ['override'] })
       inFlight.value -= 1
     }
   }

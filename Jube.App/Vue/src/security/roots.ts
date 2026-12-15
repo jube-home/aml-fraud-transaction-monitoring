@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Me} from '../auth/me'
+import type { Me } from '../auth/me'
 
 export type SecurityRootId = 'users' | 'roles' | 'permissions' | 'logins' | 'logouts'
 
@@ -26,11 +26,11 @@ export const securityUsers = 35
 export const securityPermissions = 36
 
 const rules: Rule[] = [
-  {id: 'users', permissions: [securityUsers], area: 'UserRegistry'},
-  {id: 'roles', permissions: [securityRoles], area: 'RoleRegistry'},
-  {id: 'permissions', permissions: [securityPermissions]},
-  {id: 'logins', permissions: [securityUsers]},
-  {id: 'logouts', permissions: [securityUsers]},
+  { id: 'users', permissions: [securityUsers], area: 'UserRegistry' },
+  { id: 'roles', permissions: [securityRoles], area: 'RoleRegistry' },
+  { id: 'permissions', permissions: [securityPermissions] },
+  { id: 'logins', permissions: [securityUsers] },
+  { id: 'logouts', permissions: [securityUsers] },
 ]
 
 export function allowedRoots(me: Me | undefined): { id: SecurityRootId; area?: string }[] {
@@ -38,5 +38,5 @@ export function allowedRoots(me: Me | undefined): { id: SecurityRootId; area?: s
 
   return rules
     .filter((rule) => rule.permissions.some((permission) => me.permissions.includes(permission)))
-    .map((rule) => ({id: rule.id, area: rule.area}))
+    .map((rule) => ({ id: rule.id, area: rule.area }))
 }

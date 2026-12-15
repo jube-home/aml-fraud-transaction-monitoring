@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {splitFieldErrors} from '../cases/detail/fieldErrors'
+import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { splitFieldErrors } from '../cases/detail/fieldErrors'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {dashboardApi} from './api'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { dashboardApi } from './api'
 import {
   createBody,
   isRename,
@@ -30,9 +30,9 @@ import {
   type ParameterDraft,
   type ParameterTarget,
 } from './parameterDraft'
-import {parameterType} from './types'
-import {savedAs} from '../naming/tokenName'
-import type {ParameterDefinition, TileDefinition} from './types'
+import { parameterType } from './types'
+import { savedAs } from '../naming/tokenName'
+import type { ParameterDefinition, TileDefinition } from './types'
 
 const props = defineProps<{
   registryId: number
@@ -43,11 +43,11 @@ const props = defineProps<{
   usedBy: number
 }>()
 
-const draft = defineModel<ParameterDraft>('draft', {required: true})
+const draft = defineModel<ParameterDraft>('draft', { required: true })
 
 const emit = defineEmits<{ close: []; details: [id: number] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const queryClient = useQueryClient()
 
 const fields = ['name', 'dataTypeId', 'defaultValue', 'required'] as const
@@ -98,7 +98,7 @@ function typeName(dataTypeId: number): string {
 }
 
 function set<K extends keyof ParameterDraft>(key: K, value: ParameterDraft[K]): void {
-  draft.value = {...draft.value, [key]: value}
+  draft.value = { ...draft.value, [key]: value }
 }
 
 function changeType(event: Event): void {
@@ -188,12 +188,11 @@ function remove(): Promise<void> {
             class="text-base-content/70"
             data-testid="param-name-locked"
           >
-            {{ t('visualisation.edit.params.nameLocked', {tile: lockedTile.name ?? ''}) }}
+            {{ t('visualisation.edit.params.nameLocked', { tile: lockedTile.name ?? '' }) }}
           </p>
           <p v-if="hint" key="saved-as" class="text-base-content/70" data-testid="param-saved-as">
-            <bdi dir="ltr" class="font-mono">{{
-                t('visualisation.edit.params.savedAs', {name: hint})
-              }}
+            <bdi dir="ltr" class="font-mono"
+              >{{ t('visualisation.edit.params.savedAs', { name: hint }) }}
             </bdi>
           </p>
           <p
@@ -202,7 +201,7 @@ function remove(): Promise<void> {
             class="text-base-content/70"
             data-testid="param-rename-effect"
           >
-            {{ t('visualisation.edit.params.renameEffect', {count: usedBy}) }}
+            {{ t('visualisation.edit.params.renameEffect', { count: usedBy }) }}
           </p>
           <p v-if="errors.name" key="error" class="text-error" data-testid="param-name-error">
             {{ errors.name }}
@@ -234,10 +233,10 @@ function remove(): Promise<void> {
       <div class="flex flex-col gap-1">
         <label class="flex flex-col gap-1">
           <span class="label text-sm">{{
-              draft.dataTypeId === parameterType.dateTime
-                ? t('visualisation.edit.params.daysBefore')
-                : t('visualisation.edit.params.default')
-            }}</span>
+            draft.dataTypeId === parameterType.dateTime
+              ? t('visualisation.edit.params.daysBefore')
+              : t('visualisation.edit.params.default')
+          }}</span>
           <input
             v-if="draft.dataTypeId === parameterType.flag"
             key="flag"

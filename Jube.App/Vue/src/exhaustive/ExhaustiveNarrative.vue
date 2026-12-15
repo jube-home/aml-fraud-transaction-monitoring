@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {exhaustiveApi} from './api'
-import {narrativeParagraphs} from './model'
+import { computed } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { exhaustiveApi } from './api'
+import { narrativeParagraphs } from './model'
 
 const props = defineProps<{ instanceId: number; group: string | null; version: string }>()
 

@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {kindStatus, kindWorkflow} from './bindingApi'
+import { kindStatus, kindWorkflow } from './bindingApi'
 
 export interface RecordProcessHost {
   kind: number
 }
 
 const hosts: Record<string, RecordProcessHost> = {
-  CaseWorkflow: {kind: kindWorkflow},
-  CaseWorkflowStatus: {kind: kindStatus},
+  CaseWorkflow: { kind: kindWorkflow },
+  CaseWorkflowStatus: { kind: kindStatus },
 }
 
 const processChildren = ['ProcessHook', 'ProcessBinding', 'ModelApprovalProcess']

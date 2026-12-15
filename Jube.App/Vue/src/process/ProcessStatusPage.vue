@@ -18,23 +18,23 @@ import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import GridSection from '../components/GridSection.vue'
 import LoadingBlock from '../components/LoadingBlock.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
-import {directionFor} from '../i18n'
+import type { GridActionEvent } from '../components/dataGridTypes'
+import { directionFor } from '../i18n'
 import * as grids from './statusGrid'
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ClipboardCheck, Gauge, Inbox, ListChecks} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ClipboardCheck, Gauge, Inbox, ListChecks } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import DecisionWaitingPanel from '../models/DecisionWaitingPanel.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import {useToasts} from '../stores/toasts'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {formatWhen} from './instanceApi'
-import type {ProcessMapLink} from './mapApi'
+import { useToasts } from '../stores/toasts'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { formatWhen } from './instanceApi'
+import type { ProcessMapLink } from './mapApi'
 import {
   searchApi,
   searchLink,
@@ -57,7 +57,7 @@ import {
 
 defineProps<{ instances?: ProcessMapLink }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const toasts = useToasts()
 const expandLabels = useGridExpandLabels()
 const pagerLabels = usePagerLabels()
@@ -106,7 +106,7 @@ const statistics = useQuery({
 function minutes(value: number | null): string {
   return value === null
     ? t('processStatus.none')
-    : t('processStatus.durations.minutes', {n: Math.round(value)})
+    : t('processStatus.durations.minutes', { n: Math.round(value) })
 }
 
 function target(row: StepStatistic, extra: Parameters<typeof searchLink>[0]) {
@@ -122,7 +122,7 @@ const requeue = useMutation({
   mutationFn: (id: number) => statusApi.requeue(id),
   onSuccess: () => {
     toasts.success(t('processStatus.requeued'))
-    void client.invalidateQueries({queryKey: statusKey})
+    void client.invalidateQueries({ queryKey: statusKey })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -130,23 +130,23 @@ const requeue = useMutation({
 function span(seconds: number | null): string {
   if (seconds === null) return t('processStatus.none')
 
-  const {unit, value}: Duration = duration(seconds)
+  const { unit, value }: Duration = duration(seconds)
 
-  return t(`processStatus.durations.${unit}`, {n: value})
+  return t(`processStatus.durations.${unit}`, { n: value })
 }
 
 const router = useRouter()
-const backlogRows = computed(() => (status.data.value?.backlog ?? []).map((row) => ({...row})))
-const deadRows = computed(() => (dead.data.value ?? []).map((row) => ({...row})))
-const emissionRows = computed(() => (emissions.data.value ?? []).map((row) => ({...row})))
+const backlogRows = computed(() => (status.data.value?.backlog ?? []).map((row) => ({ ...row })))
+const deadRows = computed(() => (dead.data.value ?? []).map((row) => ({ ...row })))
+const emissionRows = computed(() => (emissions.data.value ?? []).map((row) => ({ ...row })))
 
 const direction = computed(() => directionFor(locale.value))
-const gridContext = computed(() => ({t, locale: locale.value}))
+const gridContext = computed(() => ({ t, locale: locale.value }))
 
 function statisticLink(row: StepStatistic, extra: Parameters<typeof searchLink>[0]) {
   const to = target(row, extra)
 
-  return {href: router.resolve(to).href, open: () => void router.push(to)}
+  return { href: router.resolve(to).href, open: () => void router.push(to) }
 }
 
 const backlogColumns = computed(() => grids.backlogColumns(gridContext.value, span))
@@ -165,12 +165,12 @@ const stepRows = computed(() => {
   const rows = statistics.data.value ?? []
 
   for (const row of rows.filter((item) => item.stepName === ''))
-    parents.set(row.definitionKey, {...row, key: `${row.definitionKey}/`, steps: []})
+    parents.set(row.definitionKey, { ...row, key: `${row.definitionKey}/`, steps: [] })
 
   for (const row of rows.filter((item) => item.stepName !== ''))
     parents
       .get(row.definitionKey)
-      ?.steps.push({...row, key: `${row.definitionKey}/${row.stepName}`})
+      ?.steps.push({ ...row, key: `${row.definitionKey}/${row.stepName}` })
 
   return [...parents.values()]
 })
@@ -220,7 +220,7 @@ function onDeadAction(event: GridActionEvent): void {
     <template v-else-if="status.data.value">
       <PanelCard :level="2" compact data-testid="status-overview">
         <template #actions>
-          <FieldHelp :label="t('processStatus.title')" :text="t('processStatus.hint')"/>
+          <FieldHelp :label="t('processStatus.title')" :text="t('processStatus.hint')" />
         </template>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div class="min-w-0" data-testid="status-engine">
@@ -243,10 +243,10 @@ function onDeadAction(event: GridActionEvent): void {
                     {{ t('processStatus.version') }}: {{ status.data.value.engine.version }}
                   </span>
                   <span>{{
-                      t('processStatus.roundTrip', {
-                        ms: status.data.value.engine.roundTripMilliseconds,
-                      })
-                    }}</span>
+                    t('processStatus.roundTrip', {
+                      ms: status.data.value.engine.roundTripMilliseconds,
+                    })
+                  }}</span>
                 </div>
                 <p
                   v-if="status.data.value.engine.problem"
@@ -273,9 +273,8 @@ function onDeadAction(event: GridActionEvent): void {
               </template>
             </StatCard>
             <template v-else>
-              <StatCard :title="t('processStatus.active')">{{
-                  status.data.value.load.activeInstances
-                }}
+              <StatCard :title="t('processStatus.active')"
+                >{{ status.data.value.load.activeInstances }}
               </StatCard>
               <StatCard :title="t('processStatus.completedDay')">
                 {{ status.data.value.load.completedLastDay }}
@@ -305,13 +304,13 @@ function onDeadAction(event: GridActionEvent): void {
         </div>
       </PanelCard>
 
-      <DecisionWaitingPanel/>
+      <DecisionWaitingPanel />
 
       <GridSection :title="t('processStatus.backlog')" data-testid="status-backlog">
         <template #actions>
           <span class="badge badge-sm font-mono tabular-nums badge-primary">{{
-              status.data.value.backlog.length
-            }}</span>
+            status.data.value.backlog.length
+          }}</span>
         </template>
         <EmptyState v-if="status.data.value.backlog.length === 0" key="none">
           {{ t('processStatus.noBacklog') }}
@@ -332,7 +331,7 @@ function onDeadAction(event: GridActionEvent): void {
       <div class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3">
         <PanelCard :title="t('processStatus.queue')" :level="2" compact data-testid="status-queue">
           <template #icon>
-            <Inbox class="size-4"/>
+            <Inbox class="size-4" />
           </template>
           <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
             <dt class="text-secondary">{{ t('processStatus.pending') }}</dt>
@@ -352,7 +351,7 @@ function onDeadAction(event: GridActionEvent): void {
 
         <PanelCard :title="t('processStatus.steps')" :level="2" compact data-testid="status-steps">
           <template #icon>
-            <ListChecks class="size-4"/>
+            <ListChecks class="size-4" />
           </template>
           <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
             <dt class="text-secondary">{{ t('processStatus.completed') }}</dt>
@@ -367,7 +366,7 @@ function onDeadAction(event: GridActionEvent): void {
             <dd class="font-mono tabular-nums">{{ status.data.value.steps.unacknowledged }}</dd>
           </dl>
           <p class="text-sm text-secondary">
-            {{ t('processStatus.hooks', {count: status.data.value.enabledHooks}) }}
+            {{ t('processStatus.hooks', { count: status.data.value.enabledHooks }) }}
           </p>
         </PanelCard>
 
@@ -378,7 +377,7 @@ function onDeadAction(event: GridActionEvent): void {
           data-testid="status-metrics"
         >
           <template #icon>
-            <Gauge class="size-4"/>
+            <Gauge class="size-4" />
           </template>
           <p class="text-xs text-secondary">
             {{
@@ -444,7 +443,7 @@ function onDeadAction(event: GridActionEvent): void {
         data-testid="status-decision-log"
       >
         <template #icon>
-          <ClipboardCheck class="size-4"/>
+          <ClipboardCheck class="size-4" />
         </template>
         <p
           role="alert"
@@ -489,8 +488,8 @@ function onDeadAction(event: GridActionEvent): void {
       <GridSection :title="t('processStatus.definitions')" data-testid="status-definitions">
         <template #actions>
           <span class="badge badge-sm font-mono tabular-nums badge-primary">{{
-              status.data.value.definitions.length
-            }}</span>
+            status.data.value.definitions.length
+          }}</span>
         </template>
         <DataGrid
           auto-height
@@ -516,7 +515,7 @@ function onDeadAction(event: GridActionEvent): void {
         >
           {{ t('processStatus.processStepsFailed') }}
         </ApiAlert>
-        <LoadingBlock v-else-if="statistics.isPending.value" key="loading" :blocks="['h-32']"/>
+        <LoadingBlock v-else-if="statistics.isPending.value" key="loading" :blocks="['h-32']" />
         <EmptyState v-else-if="(statistics.data.value ?? []).length === 0" key="none">
           {{ t('processStatus.noProcessSteps') }}
         </EmptyState>

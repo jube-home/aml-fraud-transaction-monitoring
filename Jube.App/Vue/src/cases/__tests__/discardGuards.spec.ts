@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {useConfirmStore} from '../../stores/confirm'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { useConfirmStore } from '../../stores/confirm'
 import GraphExplorationSaveDialog from '../../graph/GraphExplorationSaveDialog.vue'
 import GraphHubPolicyDialog from '../../graph/GraphHubPolicyDialog.vue'
 import GraphPatternDecideDialog from '../../graph/GraphPatternDecideDialog.vue'
-import {hubOverrides, patternStates} from '../../graph/state'
-import type {GraphNode, GraphPattern} from '../../graph/types'
+import { hubOverrides, patternStates } from '../../graph/state'
+import type { GraphNode, GraphPattern } from '../../graph/types'
 import BulkCloseDialog from '../BulkCloseDialog.vue'
 import BulkReassignDialog from '../BulkReassignDialog.vue'
 import CaseSearchEditor from '../CaseSearchEditor.vue'
@@ -47,7 +47,7 @@ function type(id: string, value: string): void {
   const field = harness!.byTestId(id) as HTMLInputElement
 
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 interface Case {
@@ -64,7 +64,7 @@ const cases: Case[] = [
   {
     name: 'bulk close',
     component: BulkCloseDialog,
-    props: {open: true, count: 2, busy: false},
+    props: { open: true, count: 2, busy: false },
     field: 'cases-bulk-close-note',
     value: 'same customer',
     dismiss: 'cases-bulk-close-cancel',
@@ -73,7 +73,7 @@ const cases: Case[] = [
   {
     name: 'bulk reassign',
     component: BulkReassignDialog,
-    props: {open: true, count: 2, busy: false},
+    props: { open: true, count: 2, busy: false },
     field: 'cases-bulk-reassign-analyst',
     value: 'sam',
     dismiss: 'cases-bulk-reassign-cancel',
@@ -82,7 +82,7 @@ const cases: Case[] = [
   {
     name: 'graph exploration save',
     component: GraphExplorationSaveDialog,
-    props: {open: true, seed: 'AccountId ACC-441'},
+    props: { open: true, seed: 'AccountId ACC-441' },
     field: 'graph-exploration-name',
     value: 'Payroll hub review',
     dismiss: 'graph-exploration-save-cancel',
@@ -91,7 +91,7 @@ const cases: Case[] = [
   {
     name: 'supervision',
     component: CaseSupervisionDialog,
-    props: {action: 'break', lock: {caseId: 9, lockedUser: 'sam'}, analysts: []},
+    props: { action: 'break', lock: { caseId: 9, lockedUser: 'sam' }, analysts: [] },
     field: 'cases-supervision-reason',
     value: 'left for the day',
     dismiss: 'cases-supervision-cancel',
@@ -100,7 +100,7 @@ const cases: Case[] = [
   {
     name: 'saved search editor',
     component: CaseSearchEditor,
-    props: {open: true, workflow: 'w1', searchGuid: null},
+    props: { open: true, workflow: 'w1', searchGuid: null },
     field: 'cases-editor-name',
     value: 'High risk',
     dismiss: 'cases-editor-cancel',
@@ -108,7 +108,7 @@ const cases: Case[] = [
   },
 ]
 
-describe.each(cases)('$name dialog', ({component, props, field, value, dismiss, event}) => {
+describe.each(cases)('$name dialog', ({ component, props, field, value, dismiss, event }) => {
   it('dismisses silently when nothing was typed', async () => {
     harness = await mountWith(component, props, [event])
 
@@ -154,7 +154,7 @@ const pattern = {
   id: 3,
   kindId: 8,
   kind: 'SmurfTypeTwo',
-  anchor: {key: 'AccountId', value: 'ACC-441'},
+  anchor: { key: 'AccountId', value: 'ACC-441' },
   score: 7,
   memberCount: 7,
   stateId: patternStates.new,
@@ -173,20 +173,20 @@ const choices: Choice[] = [
   {
     name: 'graph hub policy',
     component: GraphHubPolicyDialog,
-    props: {open: true, node: hub},
+    props: { open: true, node: hub },
     option: 'graph-hub-override-option-always',
     dismiss: 'graph-hub-override-cancel',
   },
   {
     name: 'graph pattern decide',
     component: GraphPatternDecideDialog,
-    props: {open: true, pattern, initial: patternStates.seen},
+    props: { open: true, pattern, initial: patternStates.seen },
     option: 'graph-pattern-decide-option-dismissed',
     dismiss: 'graph-pattern-decide-cancel',
   },
 ]
 
-describe.each(choices)('$name dialog', ({component, props, option, dismiss}) => {
+describe.each(choices)('$name dialog', ({ component, props, option, dismiss }) => {
   it('dismisses silently when the choice is unchanged', async () => {
     harness = await mountWith(component, props, ['close'])
 
@@ -203,7 +203,7 @@ describe.each(choices)('$name dialog', ({component, props, option, dismiss}) => 
     const radio = harness.byTestId(option) as HTMLInputElement
 
     radio.checked = true
-    radio.dispatchEvent(new Event('change', {bubbles: true}))
+    radio.dispatchEvent(new Event('change', { bubbles: true }))
     await harness.settle()
     harness.byTestId(dismiss)!.click()
     await harness.settle()

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {runInQueryApp, settleQueries, type QueryApp} from '../../../test-support/runInQueryApp'
-import type {Me} from '../../../auth/me'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { runInQueryApp, settleQueries, type QueryApp } from '../../../test-support/runInQueryApp'
+import type { Me } from '../../../auth/me'
 
 const operationsApi = vi.hoisted(() => ({
   narrativeRefreshAvailable: vi.fn(),
@@ -26,22 +26,22 @@ const toasts = vi.hoisted(() => ({
   error: vi.fn(),
   apiError: vi.fn(),
 }))
-const me = vi.hoisted(() => ({value: undefined as unknown}))
+const me = vi.hoisted(() => ({ value: undefined as unknown }))
 
-vi.mock('vue-i18n', () => ({useI18n: () => ({t: (key: string) => `t:${key}`})}))
-vi.mock('../operationsApi', () => ({operationsApi}))
-vi.mock('../../../stores/toasts', () => ({useToasts: () => toasts}))
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => `t:${key}` }) }))
+vi.mock('../operationsApi', () => ({ operationsApi }))
+vi.mock('../../../stores/toasts', () => ({ useToasts: () => toasts }))
 vi.mock('../../../auth/me', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me'], queryFn: () => Promise.resolve(me.value)},
+  meQueryOptions: { queryKey: ['me'], queryFn: () => Promise.resolve(me.value) },
 }))
 
-import {useNarrativeActions} from '../useNarrativeActions'
+import { useNarrativeActions } from '../useNarrativeActions'
 
 let mounted: QueryApp<unknown> | undefined
 
 const user = (permissions: number[]): Me =>
-  ({userName: 'a', landlord: false, permissions}) as unknown as Me
+  ({ userName: 'a', landlord: false, permissions }) as unknown as Me
 
 function mount() {
   const app = runInQueryApp(() => useNarrativeActions(() => 77))
@@ -104,7 +104,7 @@ describe('useNarrativeActions', () => {
     const app = mount()
     await settleQueries()
 
-    await app.result.fix.mutateAsync({id: 5, fixed: true})
+    await app.result.fix.mutateAsync({ id: 5, fixed: true })
 
     expect(operationsApi.fixNarrative).toHaveBeenCalledWith(5, true)
     expect(toasts.success).toHaveBeenCalledWith('t:caseDetail.notes.narrative.fixedDone')
@@ -115,7 +115,7 @@ describe('useNarrativeActions', () => {
     const app = mount()
     await settleQueries()
 
-    await app.result.fix.mutateAsync({id: 5, fixed: false})
+    await app.result.fix.mutateAsync({ id: 5, fixed: false })
 
     expect(toasts.success).toHaveBeenCalledWith('t:caseDetail.notes.narrative.unfixedDone')
   })
@@ -126,13 +126,13 @@ describe('useNarrativeActions', () => {
     const app = mount()
     await settleQueries()
 
-    await expect(app.result.fix.mutateAsync({id: 5, fixed: true})).rejects.toBe(failure)
+    await expect(app.result.fix.mutateAsync({ id: 5, fixed: true })).rejects.toBe(failure)
 
     expect(toasts.apiError).toHaveBeenCalledWith(failure)
   })
 
   it('queues a refresh for the case, tells the user and shows it as refreshing', async () => {
-    operationsApi.refreshNarrative.mockResolvedValue({available: true, queued: true, outcome: ''})
+    operationsApi.refreshNarrative.mockResolvedValue({ available: true, queued: true, outcome: '' })
     const app = mount()
     await settleQueries()
 
@@ -144,7 +144,7 @@ describe('useNarrativeActions', () => {
   })
 
   it.each(['fixed', 'busy', 'unavailable'])('explains a %s refusal', async (outcome) => {
-    operationsApi.refreshNarrative.mockResolvedValue({available: true, queued: false, outcome})
+    operationsApi.refreshNarrative.mockResolvedValue({ available: true, queued: false, outcome })
     const app = mount()
     await settleQueries()
 

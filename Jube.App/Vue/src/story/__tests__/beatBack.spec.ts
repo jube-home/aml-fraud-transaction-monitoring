@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createApp, defineComponent, h, nextTick, ref, type App} from 'vue'
-import {provideBeatBack, useBeatBack, type BeatBack} from '../beatBack'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import { provideBeatBack, useBeatBack, type BeatBack } from '../beatBack'
 
 let app: App | undefined
 
@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 function mount(setup: () => void): void {
-  app = createApp(defineComponent({setup: () => (setup(), () => h('div'))}))
+  app = createApp(defineComponent({ setup: () => (setup(), () => h('div')) }))
   app.mount(document.createElement('div'))
 }
 
@@ -32,8 +32,9 @@ describe('beatBack', () => {
 
     mount(() => {
       listening = useBeatBack(() => ({
-        label: 'Back', testid: 'back', run: () => {
-        }
+        label: 'Back',
+        testid: 'back',
+        run: () => {},
       }))
     })
 
@@ -41,7 +42,7 @@ describe('beatBack', () => {
   })
 
   it('puts the beat back action into the provided slot and clears it when the beat unmounts', async () => {
-    const back: BeatBack = {label: 'Back to list', testid: 'beat-back', run: vi.fn()}
+    const back: BeatBack = { label: 'Back to list', testid: 'beat-back', run: vi.fn() }
     const shown = ref(true)
     let slot: ReturnType<typeof provideBeatBack> | undefined
     let listening: boolean | undefined
@@ -81,8 +82,9 @@ describe('beatBack', () => {
 
   it('ignores a beat that supplies no action and keeps the earlier one', async () => {
     const first: BeatBack = {
-      label: 'First', testid: 'first', run: () => {
-      }
+      label: 'First',
+      testid: 'first',
+      run: () => {},
     }
     const source = ref<BeatBack | undefined>(first)
     let slot: ReturnType<typeof provideBeatBack> | undefined

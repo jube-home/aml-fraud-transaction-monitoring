@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {useId} from 'vue'
+import { useId } from 'vue'
 import FieldHelp from '../../components/FieldHelp.vue'
 
 defineProps<{ title: string; help?: string; testid: string }>()
@@ -32,13 +32,13 @@ const headingId = useId()
           class="grid size-9 shrink-0 place-items-center rounded-field bg-base-100"
           aria-hidden="true"
         >
-          <slot name="icon"/>
+          <slot name="icon" />
         </span>
         <h4 :id="headingId" class="min-w-0 grow text-sm font-medium">{{ title }}</h4>
-        <slot name="status"/>
-        <FieldHelp v-if="help" key="help" :label="title" :text="help"/>
+        <slot name="status" />
+        <FieldHelp v-if="help" key="help" :label="title" :text="help" />
       </div>
-      <slot/>
+      <slot />
     </div>
   </section>
 </template>

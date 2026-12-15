@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ApiError} from '../api/useApi'
-import {describeApiError} from '../api/problems'
-import {defaultDraft, percent, sampleProblems, type SampleProblem} from './model'
-import {sampleApi} from './api'
+import { ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ApiError } from '../api/useApi'
+import { describeApiError } from '../api/problems'
+import { defaultDraft, percent, sampleProblems, type SampleProblem } from './model'
+import { sampleApi } from './api'
 import DownloadButton from '../components/DownloadButton.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<{ modelGuid: string | null; allowed?: boo
   allowed: true,
 })
 
-const {t} = useI18n()
+const { t } = useI18n()
 const id = useId()
 
 const draft = ref(defaultDraft())
@@ -49,7 +49,7 @@ function describe(code: SampleProblem): string {
 }
 
 function check(): boolean {
-  const found = sampleProblems({...draft.value, modelGuid: props.modelGuid ?? ''})
+  const found = sampleProblems({ ...draft.value, modelGuid: props.modelGuid ?? '' })
 
   saved.value = ''
   problems.value = found.map(describe)
@@ -57,12 +57,12 @@ function check(): boolean {
   return found.length === 0
 }
 
-const fetcher = () => sampleApi.download({...draft.value, modelGuid: props.modelGuid ?? ''})
+const fetcher = () => sampleApi.download({ ...draft.value, modelGuid: props.modelGuid ?? '' })
 
 function failed(error: unknown): void {
   problems.value =
     error instanceof ApiError
-      ? describeApiError(error, {failed: t('sample.failed'), refused: t('sample.refused')})
+      ? describeApiError(error, { failed: t('sample.failed'), refused: t('sample.refused') })
       : [t('sample.empty')]
 }
 
@@ -103,8 +103,8 @@ function done(filename: string): void {
           <span class="label text-xs">
             {{ t('sample.rate') }}
             <span class="font-mono tabular-nums" data-testid="sample-percent">{{
-                percent(draft.sample)
-              }}</span>
+              percent(draft.sample)
+            }}</span>
           </span>
           <input
             :id="`${id}-rate`"
@@ -127,7 +127,7 @@ function done(filename: string): void {
         data-testid="sample-problems"
       />
       <p v-else-if="saved" key="saved" class="text-sm" role="status" data-testid="sample-saved">
-        {{ t('sample.saved', {name: saved}) }}
+        {{ t('sample.saved', { name: saved }) }}
       </p>
 
       <div>

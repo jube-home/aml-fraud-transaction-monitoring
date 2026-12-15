@@ -11,26 +11,26 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type ComputedRef} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {entityRiskApi, entityRiskKey, pendingFor} from '../../entityRisk/entityRiskApi'
-import {offerApi, offerKey} from '../../process/offerApi'
-import {safetyNetMilliseconds} from '../../process/liveRefresh'
-import {taskApi, taskListKey, waitingFor} from '../../process/taskApi'
-import {suppressionApi} from '../../suppression/api'
-import {progressOf} from '../checklist/gate'
-import {useChecklistGate} from '../checklist/useCaseChecklist'
-import {caseDetailApi} from './api'
-import {agentApi, agentKey, currentRun} from './agentApi'
-import {assessmentApi, assessmentKey} from './assessmentApi'
-import type {CasePermissions} from './caseActionTypes'
-import {legalHoldApi, legalHoldKey} from './legalHoldApi'
-import {linksApi, linksKey} from './linksApi'
-import {isOwnNote, timelineNotes} from './noteGroups'
-import {holdState, operationsApi} from './operationsApi'
-import {qaApi, qaKey} from './qaApi'
-import {reportsApi, reportsKey, reportState} from './reportsApi'
-import type {CaseDetail} from './types'
+import { computed, type ComputedRef } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { entityRiskApi, entityRiskKey, pendingFor } from '../../entityRisk/entityRiskApi'
+import { offerApi, offerKey } from '../../process/offerApi'
+import { safetyNetMilliseconds } from '../../process/liveRefresh'
+import { taskApi, taskListKey, waitingFor } from '../../process/taskApi'
+import { suppressionApi } from '../../suppression/api'
+import { progressOf } from '../checklist/gate'
+import { useChecklistGate } from '../checklist/useCaseChecklist'
+import { caseDetailApi } from './api'
+import { agentApi, agentKey, currentRun } from './agentApi'
+import { assessmentApi, assessmentKey } from './assessmentApi'
+import type { CasePermissions } from './caseActionTypes'
+import { legalHoldApi, legalHoldKey } from './legalHoldApi'
+import { linksApi, linksKey } from './linksApi'
+import { isOwnNote, timelineNotes } from './noteGroups'
+import { holdState, operationsApi } from './operationsApi'
+import { qaApi, qaKey } from './qaApi'
+import { reportsApi, reportsKey, reportState } from './reportsApi'
+import type { CaseDetail } from './types'
 
 export function useCaseActionData(options: {
   detail: ComputedRef<CaseDetail | undefined>
@@ -39,12 +39,12 @@ export function useCaseActionData(options: {
   mine: ComputedRef<boolean>
   userName: () => string
 }) {
-  const {detail, permissions} = options
+  const { detail, permissions } = options
   const caseId = computed(() => detail.value?.id ?? 0)
   const workflow = computed(() => detail.value?.caseWorkflowGuid ?? '')
   const present = computed(() => detail.value !== undefined)
 
-  const {checklist, gate} = useChecklistGate(
+  const { checklist, gate } = useChecklistGate(
     caseId,
     () => ({
       open: options.open.value,
@@ -254,8 +254,8 @@ export function useCaseActionData(options: {
           ? assessment.data.value.current.likelihoodId
           : 0,
     },
-    tags: {loaded: tags.isSuccess.value, count: tags.data.value?.length ?? 0},
-    legalHold: {loaded: legalHold.isSuccess.value, held: legalHold.data.value?.hold === true},
+    tags: { loaded: tags.isSuccess.value, count: tags.data.value?.length ?? 0 },
+    legalHold: { loaded: legalHold.isSuccess.value, held: legalHold.data.value?.hold === true },
     triage: {
       present: run.value !== null,
       outcomeId: run.value?.recommendedOutcomeId ?? 0,
@@ -272,7 +272,7 @@ export function useCaseActionData(options: {
         (note) => note.isFinding === true && isOwnNote(note, options.userName()),
       ).length,
     },
-    links: {loaded: links.isSuccess.value, count: links.data.value?.length ?? 0},
+    links: { loaded: links.isSuccess.value, count: links.data.value?.length ?? 0 },
     reports: {
       loaded: reports.isSuccess.value,
       count: reports.data.value?.length ?? 0,

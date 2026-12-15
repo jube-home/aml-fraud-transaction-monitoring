@@ -11,23 +11,23 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../checklist/__tests__/support'
 import HoldLegs from '../HoldLegs.vue'
 
 let harness: Harness | undefined
 
 afterEach(() => harness?.unmount())
 
-const leg = {kindId: 1, destination: 'ops@example.com', date: '2026-12-03T09:00:00Z'}
+const leg = { kindId: 1, destination: 'ops@example.com', date: '2026-12-03T09:00:00Z' }
 
 describe('HoldLegs', () => {
   it('shows only the detail of a failed or refused leg in the error colour', async () => {
     harness = await mountWith(HoldLegs, {
       testid: 'legs',
       legs: [
-        {...leg, outcomeId: 2, detail: 'accepted by the relay'},
-        {...leg, outcomeId: 3, detail: 'timed out'},
+        { ...leg, outcomeId: 2, detail: 'accepted by the relay' },
+        { ...leg, outcomeId: 3, detail: 'timed out' },
       ],
     })
 

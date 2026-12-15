@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import {openWatcherStream, type WatcherStreamStatus} from './stream'
+import { useApi } from '../api/useApi'
+import { openWatcherStream, type WatcherStreamStatus } from './stream'
 
 export interface ReplayQuery {
   from: Date | null
@@ -42,5 +42,5 @@ export const activationWatcherSource: WatcherSource = {
 
     return Array.isArray(rows) ? rows : []
   },
-  stream: (onEvent, onStatus) => openWatcherStream({onActivation: onEvent, onStatus}),
+  stream: (onEvent, onStatus) => openWatcherStream({ onActivation: onEvent, onStatus }),
 }

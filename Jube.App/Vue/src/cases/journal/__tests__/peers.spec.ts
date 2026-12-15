@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {ordinal} from '../peers'
+import { describe, expect, it } from 'vitest'
+import { ordinal } from '../peers'
 
 describe('journal peers', () => {
   it('turns a fraction into a whole percentile between 1 and 99', () => {

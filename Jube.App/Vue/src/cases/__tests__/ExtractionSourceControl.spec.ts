@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {areaFieldControls} from '../../formModel/areaFieldControls'
-import type {FormField} from '../../formModel/types'
-import {mountWith, stubApi, type Harness} from '../checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { areaFieldControls } from '../../formModel/areaFieldControls'
+import type { FormField } from '../../formModel/types'
+import { mountWith, stubApi, type Harness } from '../checklist/__tests__/support'
 import ExtractionSourceControl from '../ExtractionSourceControl.vue'
 import {
   missing,
@@ -25,7 +25,7 @@ import {
   stepsFor,
   typeBefore,
 } from '../extractionComposition'
-import {isChosen, sourceGroups, type SourceField} from '../extractionSourceApi'
+import { isChosen, sourceGroups, type SourceField } from '../extractionSourceApi'
 
 let harness: Harness | undefined
 let api: ReturnType<typeof stubApi> | undefined
@@ -37,7 +37,7 @@ afterEach(() => {
   api = undefined
 })
 
-const field = {name: 'sourceGuid', label: 'Source'} as unknown as FormField
+const field = { name: 'sourceGuid', label: 'Source' } as unknown as FormField
 
 const source = (patch: Partial<SourceField>): SourceField => ({
   guid: 'a0000000-0000-0000-0000-000000000001',
@@ -80,7 +80,7 @@ const fields = [
 
 async function mountControl(values: Record<string, unknown>, disabled = false) {
   api = stubApi([
-    ['GET', /^\/api\/CaseWorkflowXPath\/Fields\/5/, () => ({status: 200, body: fields})],
+    ['GET', /^\/api\/CaseWorkflowXPath\/Fields\/5/, () => ({ status: 200, body: fields })],
     [
       'POST',
       /^\/api\/CaseWorkflowXPath\/Preview/,
@@ -104,7 +104,7 @@ async function mountControl(values: Record<string, unknown>, disabled = false) {
       }),
     ],
   ])
-  harness = await mountWith(ExtractionSourceControl, {field, values, disabled}, ['change'])
+  harness = await mountWith(ExtractionSourceControl, { field, values, disabled }, ['change'])
   await harness.settle()
   await harness.settle()
 }
@@ -124,7 +124,7 @@ describe('ExtractionSourceControl', () => {
   })
 
   it('shows the path, badges and preview of the chosen source', async () => {
-    await mountControl({caseWorkflowId: 5, sourceGuid: fields[0]!.guid, sourceMemberId: 0})
+    await mountControl({ caseWorkflowId: 5, sourceGuid: fields[0]!.guid, sourceMemberId: 0 })
 
     expect(harness!.byTestId('extraction-source-path')!.textContent).toBe('payload.Amount')
     expect(harness!.byTestId('field-sourceGuid')!.textContent).toContain('Payload / Amount / Value')
@@ -133,14 +133,14 @@ describe('ExtractionSourceControl', () => {
   })
 
   it('asks for nothing about a preview until a source is chosen', async () => {
-    await mountControl({caseWorkflowId: 5, sourceGuid: '', sourceMemberId: null})
+    await mountControl({ caseWorkflowId: 5, sourceGuid: '', sourceMemberId: null })
 
     expect(harness!.byTestId('extraction-source-preview')).toBeNull()
     expect(harness!.byTestId('extraction-source-path')).toBeNull()
   })
 
   it('sets both the source guid and the member', async () => {
-    await mountControl({caseWorkflowId: 5, sourceGuid: ''})
+    await mountControl({ caseWorkflowId: 5, sourceGuid: '' })
 
     harness!.root.querySelector<HTMLElement>('[data-source="ShadowActivation.Velocity"]')!.click()
 
@@ -151,7 +151,7 @@ describe('ExtractionSourceControl', () => {
   })
 
   it('edits a composition instead of picking a source once a kind is chosen', async () => {
-    await mountControl({caseWorkflowId: 5, sourceGuid: ''})
+    await mountControl({ caseWorkflowId: 5, sourceGuid: '' })
 
     const select = harness!.byTestId('extraction-composition-kind') as HTMLSelectElement
     select.value = '2'
@@ -178,7 +178,7 @@ describe('ExtractionSourceControl', () => {
   })
 
   it('carries the chosen source into a composition and restores it on the way back', async () => {
-    await mountControl({caseWorkflowId: 5, sourceGuid: fields[0]!.guid, sourceMemberId: 0})
+    await mountControl({ caseWorkflowId: 5, sourceGuid: fields[0]!.guid, sourceMemberId: 0 })
 
     const select = harness!.byTestId('extraction-composition-kind') as HTMLSelectElement
     select.value = '1'
@@ -199,34 +199,34 @@ describe('ExtractionSourceControl', () => {
   })
 
   it('never takes the empty guid for a chosen source', () => {
-    const empty = source({guid: '00000000-0000-0000-0000-000000000000'})
+    const empty = source({ guid: '00000000-0000-0000-0000-000000000000' })
 
     expect(isChosen(empty, empty.guid, 0)).toBe(false)
     expect(isChosen(fields[0]!, fields[0]!.guid.toUpperCase(), 0)).toBe(true)
   })
 
   it('drops the steps that no longer suit the value once an input changes', () => {
-    const text = source({id: 'Payload.Name', entity: 'Name', dataTypeId: 1})
+    const text = source({ id: 'Payload.Name', entity: 'Name', dataTypeId: 1 })
     const all = [...fields, text]
-    const steps = [{operator: 'add', value: 1}, {operator: 'round'}]
+    const steps = [{ operator: 'add', value: 1 }, { operator: 'round' }]
 
     const kept = reconcile(
       3,
-      {...parseComposition(''), inputs: [{id: 'Payload.Amount'}], steps},
+      { ...parseComposition(''), inputs: [{ id: 'Payload.Amount' }], steps },
       all,
     )
     const dropped = reconcile(
       3,
-      {...parseComposition(''), inputs: [{id: 'Payload.Name'}], steps},
+      { ...parseComposition(''), inputs: [{ id: 'Payload.Name' }], steps },
       all,
     )
-    const waiting = reconcile(3, {...parseComposition(''), inputs: [{id: ''}], steps}, all)
+    const waiting = reconcile(3, { ...parseComposition(''), inputs: [{ id: '' }], steps }, all)
     const chained = reconcile(
       3,
       {
         ...parseComposition(''),
-        inputs: [{id: 'Payload.Name'}],
-        steps: [{operator: 'upper'}, {operator: 'length'}, {operator: 'trim'}],
+        inputs: [{ id: 'Payload.Name' }],
+        steps: [{ operator: 'upper' }, { operator: 'length' }, { operator: 'trim' }],
       },
       all,
     )
@@ -243,24 +243,24 @@ describe('ExtractionSourceControl', () => {
   it('names what a composition still needs before it is previewed', () => {
     const base = parseComposition('')
 
-    expect(missing(3, base)).toEqual({reason: 'inputs', number: 0})
-    expect(missing(3, {...base, inputs: [{id: 'Payload.Amount'}]})).toEqual({
+    expect(missing(3, base)).toEqual({ reason: 'inputs', number: 0 })
+    expect(missing(3, { ...base, inputs: [{ id: 'Payload.Amount' }] })).toEqual({
       reason: 'steps',
       number: 0,
     })
     expect(
       missing(3, {
         ...base,
-        inputs: [{id: 'Payload.Amount'}],
-        steps: [{operator: 'absolute'}, {operator: 'clamp', value: [5, 1]}],
+        inputs: [{ id: 'Payload.Amount' }],
+        steps: [{ operator: 'absolute' }, { operator: 'clamp', value: [5, 1] }],
       }),
-    ).toEqual({reason: 'operand', number: 2})
-    expect(missing(4, base)).toEqual({reason: 'cases', number: 0})
-    expect(missing(5, {...base, inputs: [{id: 'Payload.Amount'}]})).toBeNull()
+    ).toEqual({ reason: 'operand', number: 2 })
+    expect(missing(4, base)).toEqual({ reason: 'cases', number: 0 })
+    expect(missing(5, { ...base, inputs: [{ id: 'Payload.Amount' }] })).toBeNull()
   })
 
   it('says what is missing instead of asking for a preview', async () => {
-    await mountControl({caseWorkflowId: 5, compositionKindId: 3, composition: '{"inputs":[]}'})
+    await mountControl({ caseWorkflowId: 5, compositionKindId: 3, composition: '{"inputs":[]}' })
 
     expect(harness!.byTestId('extraction-preview-hint')!.textContent).toContain('every input')
     expect(harness!.byTestId('extraction-source-preview')).toBeNull()
@@ -287,9 +287,9 @@ describe('ExtractionSourceControl', () => {
     down[0]!.click()
 
     expect(JSON.parse(harness!.mounted.emitted.change!.at(-1)![1] as string).steps).toEqual([
-      {operator: 'trim'},
-      {operator: 'upper'},
-      {operator: 'length'},
+      { operator: 'trim' },
+      { operator: 'upper' },
+      { operator: 'length' },
     ])
 
     const second = harness!.root.querySelectorAll<HTMLSelectElement>(
@@ -306,11 +306,11 @@ describe('ExtractionSourceControl', () => {
     )
 
     expect(JSON.parse(serialiseComposition(3, composition))).toEqual({
-      inputs: [{id: 'Payload.Amount'}],
-      steps: [{operator: 'absolute'}],
+      inputs: [{ id: 'Payload.Amount' }],
+      steps: [{ operator: 'absolute' }],
     })
-    expect(JSON.parse(serialiseComposition(5, composition))).toEqual({inputs: composition.inputs})
-    expect(JSON.parse(serialiseComposition(4, composition))).toEqual({cases: []})
+    expect(JSON.parse(serialiseComposition(5, composition))).toEqual({ inputs: composition.inputs })
+    expect(JSON.parse(serialiseComposition(4, composition))).toEqual({ cases: [] })
   })
 
   it('offers each step only the operators of the type reaching it', () => {

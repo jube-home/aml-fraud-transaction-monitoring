@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ApiError} from '../../api/useApi'
+import { ApiError } from '../../api/useApi'
 
 export interface SplitErrors {
   fields: Record<string, string>
@@ -19,7 +19,7 @@ export interface SplitErrors {
 }
 
 export function splitFieldErrors(error: unknown, names: readonly string[]): SplitErrors {
-  const result: SplitErrors = {fields: {}, rest: []}
+  const result: SplitErrors = { fields: {}, rest: [] }
 
   if (!(error instanceof ApiError)) return result
 

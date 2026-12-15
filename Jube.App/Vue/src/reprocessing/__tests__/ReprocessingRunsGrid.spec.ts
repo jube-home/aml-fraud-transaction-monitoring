@@ -10,18 +10,18 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
 import ReprocessingRunsGrid from '../ReprocessingRunsGrid.vue'
-import type {ReprocessingRun} from '../types'
+import type { ReprocessingRun } from '../types'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
 
 vi.mock('../../components/DataGrid.vue', async () => {
-  const {recordingGrid} = await import('../../test-support/recordingGrid')
+  const { recordingGrid } = await import('../../test-support/recordingGrid')
 
-  return {default: recordingGrid(grids)}
+  return { default: recordingGrid(grids) }
 })
 
 let harness: Harness | undefined
@@ -32,26 +32,26 @@ afterEach(() => {
   grids.length = 0
 })
 
-const row = (statusId: number) => ({id: 1, statusId}) as ReprocessingRun
+const row = (statusId: number) => ({ id: 1, statusId }) as ReprocessingRun
 
 const column = (field: string) => grids[0]!.columns.find((candidate) => candidate.field === field)!
 
 describe('ReprocessingRunsGrid', () => {
   it('says there are no runs yet', async () => {
-    harness = await mountWith(ReprocessingRunsGrid, {rows: [], canStop: true})
+    harness = await mountWith(ReprocessingRunsGrid, { rows: [], canStop: true })
 
     expect(harness.root.textContent).toContain('No runs yet.')
   })
 
   it('shows the status by name', async () => {
-    harness = await mountWith(ReprocessingRunsGrid, {rows: [], canStop: true})
+    harness = await mountWith(ReprocessingRunsGrid, { rows: [], canStop: true })
 
-    expect(column('statusId').badge!(0)).toEqual({label: 'Not Allocated', tone: 'neutral'})
-    expect(column('statusId').badge!(5)).toEqual({label: 'Failed', tone: 'error'})
+    expect(column('statusId').badge!(0)).toEqual({ label: 'Not Allocated', tone: 'neutral' })
+    expect(column('statusId').badge!(5)).toEqual({ label: 'Failed', tone: 'error' })
   })
 
   it('offers Stop only on an unfinished run', async () => {
-    harness = await mountWith(ReprocessingRunsGrid, {rows: [], canStop: true})
+    harness = await mountWith(ReprocessingRunsGrid, { rows: [], canStop: true })
 
     const actions = column('actions').actions!
 
@@ -61,7 +61,7 @@ describe('ReprocessingRunsGrid', () => {
   })
 
   it('offers no Stop without the permission', async () => {
-    harness = await mountWith(ReprocessingRunsGrid, {rows: [], canStop: false})
+    harness = await mountWith(ReprocessingRunsGrid, { rows: [], canStop: false })
 
     expect(column('actions').actions!(row(3))).toEqual([])
   })

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {dueBy, legKindText} from '../holdText'
+import { describe, expect, it } from 'vitest'
+import { dueBy, legKindText } from '../holdText'
 
 describe('dueBy', () => {
   it('takes the earlier of the hold period and the case diary and says which', () => {

@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   recommendationCell,
   recommendationTiers,
@@ -25,7 +25,7 @@ import {
 
 defineProps<{ comparison: Comparison }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const tiers = computed(() => recommendationTiers)
 </script>
@@ -37,25 +37,25 @@ const tiers = computed(() => recommendationTiers)
     </p>
     <table class="table table-sm table-zebra jube-table">
       <thead>
-      <tr>
-        <th scope="col">{{ t('askJoobyBenchmark.recommendation.role') }}</th>
-        <th v-for="tier in tiers" :key="tier" scope="col">{{ t(tierLabelKey(tier)) }}</th>
-      </tr>
+        <tr>
+          <th scope="col">{{ t('askJoobyBenchmark.recommendation.role') }}</th>
+          <th v-for="tier in tiers" :key="tier" scope="col">{{ t(tierLabelKey(tier)) }}</th>
+        </tr>
       </thead>
       <tbody>
-      <tr v-for="role in roles" :key="role">
-        <th scope="row" class="text-start">{{ t(roleLabelKey(role)) }}</th>
-        <td v-for="tier in tiers" :key="tier" :data-testid="`recommendation-${role}-${tier}`">
+        <tr v-for="role in roles" :key="role">
+          <th scope="row" class="text-start">{{ t(roleLabelKey(role)) }}</th>
+          <td v-for="tier in tiers" :key="tier" :data-testid="`recommendation-${role}-${tier}`">
             <span v-if="recommendationCell(comparison, role, tier)?.profileName" dir="auto">{{
-                recommendationCell(comparison, role, tier)?.profileName
-              }}</span>
-          <span v-else class="text-secondary">{{
+              recommendationCell(comparison, role, tier)?.profileName
+            }}</span>
+            <span v-else class="text-secondary">{{
               t(
                 `askJoobyBenchmark.recommendation.notes.${recommendationCell(comparison, role, tier)?.noteId ?? 2}`,
               )
             }}</span>
-        </td>
-      </tr>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>

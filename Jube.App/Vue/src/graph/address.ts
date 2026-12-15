@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {LocationQueryRaw} from 'vue-router'
-import type {GraphLayoutId} from './types'
+import type { LocationQueryRaw } from 'vue-router'
+import type { GraphLayoutId } from './types'
 
 export type GraphView = 'relevance' | 'hops' | 'flow'
 
@@ -168,7 +168,7 @@ function flowOf(text: string | undefined): GraphFlow | null {
 
   if (seed === '') return null
 
-  return {seed, direction: direction === 'b' ? 'backward' : 'forward'}
+  return { seed, direction: direction === 'b' ? 'backward' : 'forward' }
 }
 
 function cursorOf(text: string | undefined): number | null {
@@ -183,10 +183,10 @@ function hoursOf(text: string | undefined): number | null {
   const value = Number(text)
 
   return text !== undefined &&
-  text !== '' &&
-  Number.isInteger(value) &&
-  value >= 1 &&
-  value <= maximumFlowWindowHours
+    text !== '' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= maximumFlowWindowHours
     ? value
     : null
 }
@@ -195,10 +195,10 @@ function toleranceOf(text: string | undefined): number | null {
   const value = Number(text)
 
   return text !== undefined &&
-  text !== '' &&
-  Number.isFinite(value) &&
-  value >= 0 &&
-  value <= maximumFlowTolerance
+    text !== '' &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= maximumFlowTolerance
     ? value
     : null
 }
@@ -230,10 +230,10 @@ function boundedOf(text: string | undefined, maximum: number): number | null {
   const value = Number(text)
 
   return text !== undefined &&
-  text !== '' &&
-  Number.isInteger(value) &&
-  value >= 1 &&
-  value <= maximum
+    text !== '' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= maximum
     ? value
     : null
 }
@@ -311,7 +311,7 @@ export function mergeGraphAddress(query: Query, address: GraphAddress): Location
     ),
   )
 
-  return {...kept, ...serialiseGraphAddress(address)} as LocationQueryRaw
+  return { ...kept, ...serialiseGraphAddress(address) } as LocationQueryRaw
 }
 
 export function graphAddressText(address: GraphAddress): string {

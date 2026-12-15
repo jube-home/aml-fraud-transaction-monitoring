@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {blockDepthAfter, formatRuleText, indentLevelFor} from '../format'
+import { describe, expect, it } from 'vitest'
+import { blockDepthAfter, formatRuleText, indentLevelFor } from '../format'
 
 const longCondition =
   'If (Payload.Amount > 100 AND ( Payload.Country = "GB" OR Payload.Country = "FR" OR Payload.Country = "DE" ) AND NOT ( Payload.Flag = True AND Payload.Count.In(1, 2, 3) )  AND Payload.Name.StartsWith("Smith, John")) Then\n  Return True\nEnd If'
@@ -58,7 +58,7 @@ describe('formatRuleText', () => {
 
   it('expands a nested group that is itself too long', () => {
     const inner = Array.from(
-      {length: 6},
+      { length: 6 },
       (_, i) => `Payload.Country = "COUNTRY${i}XXXXXXXX"`,
     ).join(' OR ')
     const formatted = formatRuleText(

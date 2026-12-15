@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ClipboardCheck, ListChecks, TriangleAlert} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ClipboardCheck, ListChecks, TriangleAlert } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
 import DataGrid from '../components/DataGrid.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useDirtyScope} from '../composables/useDirtyScope'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {governanceApi, governanceKey, type InventoryRow} from './governanceApi'
-import {signalColumns} from './governanceGrid'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { governanceApi, governanceKey, type InventoryRow } from './governanceApi'
+import { signalColumns } from './governanceGrid'
 import ModelGovernanceSubject from './ModelGovernanceSubject.vue'
 import ModelSignalDetail from './ModelSignalDetail.vue'
 import {
@@ -45,8 +45,8 @@ const props = defineProps<{ modelGuid: string; focus?: string }>()
 
 const emit = defineEmits<{ dirty: [dirty: boolean] }>()
 
-const {t, locale} = useI18n()
-const {number, percent, fixed} = useFormat()
+const { t, locale } = useI18n()
+const { number, percent, fixed } = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
@@ -101,10 +101,10 @@ const scores = computed(() =>
   signalRows(signals.data.value, scoreSources, observations.data.value ?? [], scoring.value),
 )
 
-const format = {number, percent, fixed}
+const format = { number, percent, fixed }
 
-const ruleColumns = computed(() => signalColumns({t, tags: tags.value, scores: false, ...format}))
-const scoreColumns = computed(() => signalColumns({t, tags: tags.value, scores: true, ...format}))
+const ruleColumns = computed(() => signalColumns({ t, tags: tags.value, scores: false, ...format }))
+const scoreColumns = computed(() => signalColumns({ t, tags: tags.value, scores: true, ...format }))
 
 const focused = computed(() => {
   const found = scores.value.find((row) => row.modelGuid === props.focus)
@@ -124,7 +124,7 @@ watch(unsaved, (value) => emit('dirty', value))
 <template>
   <div class="flex min-w-0 flex-col gap-4 [--grid-port:24rem]" data-testid="model-governance-panel">
     <div v-if="inventory.isError.value" key="error" role="alert" class="alert alert-error">
-      <TriangleAlert class="size-5" aria-hidden="true"/>
+      <TriangleAlert class="size-5" aria-hidden="true" />
       <span>{{ t('governance.failed') }}</span>
     </div>
     <div
@@ -138,14 +138,14 @@ watch(unsaved, (value) => emit('dirty', value))
     <template v-else>
       <PanelCard v-if="model" key="model" :title="t('governance.panel')" :level="2">
         <template #icon>
-          <ClipboardCheck class="size-4"/>
+          <ClipboardCheck class="size-4" />
         </template>
-        <ModelGovernanceSubject :row="model"/>
+        <ModelGovernanceSubject :row="model" />
       </PanelCard>
 
       <PanelCard :title="t('governance.signals')" :level="2" :hint="t('governance.signalsHint')">
         <template #icon>
-          <ListChecks class="size-4"/>
+          <ListChecks class="size-4" />
         </template>
         <template #actions>
           <label class="flex items-center gap-2">
@@ -157,14 +157,14 @@ watch(unsaved, (value) => emit('dirty', value))
               @change="days = periodOf(($event.target as HTMLSelectElement).value)"
             >
               <option v-for="period in periods" :key="period" :value="period">
-                {{ t('governance.days', {n: period}) }}
+                {{ t('governance.days', { n: period }) }}
               </option>
             </select>
           </label>
         </template>
 
         <div v-if="signals.isError.value" key="failed" role="alert" class="alert alert-error">
-          <TriangleAlert class="size-5" aria-hidden="true"/>
+          <TriangleAlert class="size-5" aria-hidden="true" />
           <span>{{ t('governance.signalsFailed') }}</span>
         </div>
         <div
@@ -212,7 +212,7 @@ watch(unsaved, (value) => emit('dirty', value))
             <div class="flex items-center gap-2">
               <h4 class="text-sm heading-title">{{ t('governance.rules') }}</h4>
               <span class="badge badge-ghost badge-sm">{{ t('governance.activated') }}</span>
-              <FieldHelp :label="t('governance.rules')" :text="t('governance.rulesHint')"/>
+              <FieldHelp :label="t('governance.rules')" :text="t('governance.rulesHint')" />
             </div>
             <DataGrid
               :columns="ruleColumns"
@@ -242,9 +242,9 @@ watch(unsaved, (value) => emit('dirty', value))
             <div class="flex items-center gap-2">
               <h4 class="text-sm heading-title">{{ t('governance.scores') }}</h4>
               <span class="badge badge-ghost badge-sm">{{
-                  t('governance.breachedNotActivated')
-                }}</span>
-              <FieldHelp :label="t('governance.scores')" :text="t('governance.scoresHint')"/>
+                t('governance.breachedNotActivated')
+              }}</span>
+              <FieldHelp :label="t('governance.scores')" :text="t('governance.scoresHint')" />
             </div>
             <DataGrid
               :columns="scoreColumns"

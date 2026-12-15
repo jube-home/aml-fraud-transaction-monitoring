@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {ApprovalKind, ApprovalState, ApprovalStatus} from '../approval/model'
-import {stateOf} from '../approval/model'
-import type {ApprovalTarget} from '../composables/useRecordApprovals'
-import type {OverrideKind} from './types'
+import type { ApprovalKind, ApprovalState, ApprovalStatus } from '../approval/model'
+import { stateOf } from '../approval/model'
+import type { ApprovalTarget } from '../composables/useRecordApprovals'
+import type { OverrideKind } from './types'
 
 export interface ForceApprovalArea {
   endpoint: string
@@ -23,7 +23,7 @@ export interface ForceApprovalArea {
 
 export const modelOverrideArea: ForceApprovalArea = {
   endpoint: '/api/EntityAnalysisModelOverride',
-  approval: {kind: 22, historyRoute: '/api/EntityAnalysisModelOverrideVersionHistory'},
+  approval: { kind: 22, historyRoute: '/api/EntityAnalysisModelOverrideVersionHistory' },
 }
 
 export const ruleOverrideArea: ForceApprovalArea = {
@@ -45,7 +45,7 @@ export function isGoverned(row: ForceRow): boolean {
 }
 
 export function forceTargets(rows: ForceRow[], area: ForceApprovalArea): ApprovalTarget[] {
-  return rows.filter(isGoverned).map((row) => ({kind: area.approval.kind, id: row.overrideId}))
+  return rows.filter(isGoverned).map((row) => ({ kind: area.approval.kind, id: row.overrideId }))
 }
 
 export function approvalStateOf(status: ApprovalStatus | undefined): ApprovalState | undefined {

@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   effortClass,
   isQuiet,
@@ -29,7 +29,7 @@ import {
 
 const props = defineProps<{ health: TurnHealth }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const meters = computed(() => visibleMeters(props.health))
 const measures = computed(() => props.health.measures ?? [])

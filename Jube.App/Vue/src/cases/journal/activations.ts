@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {activationCardKind, type ActivationCard} from './types'
+import { activationCardKind, type ActivationCard } from './types'
 
 export type ActivationSort = 'score' | 'fired' | 'recent' | 'name'
 

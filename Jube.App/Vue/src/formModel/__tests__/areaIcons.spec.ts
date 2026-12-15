@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {Boxes, Folder, Zap} from 'lucide-vue-next'
-import {describe, expect, it} from 'vitest'
-import {iconForArea} from '../areaIcons'
+import { Boxes, Folder, Zap } from 'lucide-vue-next'
+import { describe, expect, it } from 'vitest'
+import { iconForArea } from '../areaIcons'
 
 describe('iconForArea', () => {
   it('gives each known area its own icon', () => {

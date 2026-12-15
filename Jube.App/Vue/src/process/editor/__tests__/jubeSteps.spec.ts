@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {topicKeys} from '../../diagramExplain'
+import { describe, expect, it } from 'vitest'
+import { topicKeys } from '../../diagramExplain'
 import {
   conditionFor,
   decodeChoice,
@@ -88,8 +88,8 @@ describe('gateway conditions', () => {
   })
 
   it('carries a choice through a select value and back', () => {
-    const outcome = {kind: 'outcome', taskId: 'review', key: 'approve'} as const
-    const verdict = {kind: 'verdict', stepId: 'assess', verdict: 'OK'} as const
+    const outcome = { kind: 'outcome', taskId: 'review', key: 'approve' } as const
+    const verdict = { kind: 'verdict', stepId: 'assess', verdict: 'OK' } as const
 
     expect(decodeChoice(encodeChoice(outcome))).toEqual(outcome)
     expect(decodeChoice(encodeChoice(verdict))).toEqual(verdict)

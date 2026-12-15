@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {TabulatorFull} from 'tabulator-tables'
-import type {WaitingItem} from '../waitingGrid'
+import { TabulatorFull } from 'tabulator-tables'
+import type { WaitingItem } from '../waitingGrid'
 
 export function gridTable(): TabulatorFull {
   return (TabulatorFull.findTable('.tabulator') as TabulatorFull[])[0]!

@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, onScopeDispose, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../../auth/me'
-import {useToasts} from '../../stores/toasts'
-import {operationsApi} from './operationsApi'
-import type {CaseNoteEntry} from './types'
-import {queryKeys} from '../../api/queryKeys'
+import { computed, onScopeDispose, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../../auth/me'
+import { useToasts } from '../../stores/toasts'
+import { operationsApi } from './operationsApi'
+import type { CaseNoteEntry } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const casesPermission = 1
 const pollMilliseconds = 4_000
@@ -31,7 +31,7 @@ const refusalKeys: Record<string, string> = {
 }
 
 export function useNarrativeActions(caseId: () => number) {
-  const {t} = useI18n()
+  const { t } = useI18n()
   const toasts = useToasts()
   const client = useQueryClient()
   const me = useQuery(meQueryOptions)
@@ -51,8 +51,8 @@ export function useNarrativeActions(caseId: () => number) {
 
   function reload(): Promise<unknown> {
     return Promise.all([
-      client.invalidateQueries({queryKey: [...queryKeys.service('Case'), 'notes']}),
-      client.invalidateQueries({queryKey: [...queryKeys.service('Case'), 'summary']}),
+      client.invalidateQueries({ queryKey: [...queryKeys.service('Case'), 'notes'] }),
+      client.invalidateQueries({ queryKey: [...queryKeys.service('Case'), 'summary'] }),
     ])
   }
 
@@ -132,5 +132,5 @@ export function useNarrativeActions(caseId: () => number) {
     onError: (error) => toasts.apiError(error),
   })
 
-  return {mayAct, canRefresh, refreshing, fix, refresh}
+  return { mayAct, canRefresh, refreshing, fix, refresh }
 }

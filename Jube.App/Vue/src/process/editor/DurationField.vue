@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   durationUnits,
   fromIsoDuration,
@@ -31,7 +31,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ change: [iso: string | null] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const parsed = computed(() => fromIsoDuration(props.iso))
 const unrepresentable = computed(() => props.iso.trim() !== '' && parsed.value === null)
@@ -97,10 +97,10 @@ function commit(): void {
       </select>
     </div>
     <p v-if="unrepresentable" class="text-base-content/70 text-xs" :data-testid="`${testid}-other`">
-      {{ t('editor.durationOther', {value: iso}) }}
+      {{ t('editor.durationOther', { value: iso }) }}
     </p>
     <p v-if="invalid" role="alert" class="text-error text-xs">
-      {{ t('editor.durationInvalid', {max: ceiling}) }}
+      {{ t('editor.durationInvalid', { max: ceiling }) }}
     </p>
   </fieldset>
 </template>

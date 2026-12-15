@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {defineComponent, h} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {GridColumn} from '../../components/dataGridTypes'
-import type {ColumnRole} from '../state'
-import type {IntrospectionColumn} from '../types'
+import { defineComponent, h } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { GridColumn } from '../../components/dataGridTypes'
+import type { ColumnRole } from '../state'
+import type { IntrospectionColumn } from '../types'
 import DatasourceColumnGrid from '../DatasourceColumnGrid.vue'
 
-const captured = vi.hoisted(() => ({props: undefined as Record<string, unknown> | undefined}))
+const captured = vi.hoisted(() => ({ props: undefined as Record<string, unknown> | undefined }))
 
 vi.mock('../../components/DataGrid.vue', async () => {
   const Stub = (await import('../../test-support/gridStub')).gridStub(
@@ -29,7 +29,7 @@ vi.mock('../../components/DataGrid.vue', async () => {
   return {
     default: defineComponent({
       inheritAttrs: false,
-      setup(_, {attrs}) {
+      setup(_, { attrs }) {
         return () => {
           captured.props = attrs
 
@@ -49,14 +49,14 @@ afterEach(() => {
 })
 
 const columns: IntrospectionColumn[] = [
-  {name: 'total', ordinal: 2, dataTypeName: 'numeric', dataTypeId: 3},
-  {name: 'region', ordinal: 1, dataTypeName: 'text', dataTypeId: 1},
-  {name: 'note', ordinal: 3, dataTypeName: 'text', dataTypeId: 1},
+  { name: 'total', ordinal: 2, dataTypeName: 'numeric', dataTypeId: 3 },
+  { name: 'region', ordinal: 1, dataTypeName: 'text', dataTypeId: 1 },
+  { name: 'note', ordinal: 3, dataTypeName: 'text', dataTypeId: 1 },
 ]
 
 const roles = new Map<string, ColumnRole>([
-  ['region', {name: 'Category', explicit: false}],
-  ['total', {name: 'Values', explicit: true}],
+  ['region', { name: 'Category', explicit: false }],
+  ['total', { name: 'Values', explicit: true }],
 ])
 
 function prop(name: string): unknown {
@@ -75,7 +75,7 @@ function badgeOf(text: string) {
 
 describe('DatasourceColumnGrid', () => {
   it('lists the result columns on the grid in the order of the SQL', async () => {
-    harness = await mountWith(DatasourceColumnGrid, {columns, roles})
+    harness = await mountWith(DatasourceColumnGrid, { columns, roles })
 
     const rows = [...harness.root.querySelectorAll('[data-testid^="datasource-column-"]')]
 
@@ -92,27 +92,27 @@ describe('DatasourceColumnGrid', () => {
   })
 
   it('names the role a column draws and how it was given', async () => {
-    harness = await mountWith(DatasourceColumnGrid, {columns, roles})
+    harness = await mountWith(DatasourceColumnGrid, { columns, roles })
 
     expect(harness.byTestId('datasource-column-1')!.textContent).toContain('Category, by position')
     expect(harness.byTestId('datasource-column-2')!.textContent).toContain('Values, chosen')
     expect(harness.byTestId('datasource-column-3')!.textContent).toContain('Not drawn')
-    expect(badgeOf('Values, chosen')).toEqual({label: 'Values, chosen', tone: 'info'})
+    expect(badgeOf('Values, chosen')).toEqual({ label: 'Values, chosen', tone: 'info' })
     expect(badgeOf('Category, by position')).toEqual({
       label: 'Category, by position',
       tone: 'neutral',
     })
-    expect(badgeOf('Not drawn')).toEqual({label: 'Not drawn', tone: 'neutral'})
+    expect(badgeOf('Not drawn')).toEqual({ label: 'Not drawn', tone: 'neutral' })
   })
 
   it('shows the four columns with the ordinal narrow and the names in mono', async () => {
-    harness = await mountWith(DatasourceColumnGrid, {columns, roles})
+    harness = await mountWith(DatasourceColumnGrid, { columns, roles })
 
     const shown = gridColumns()
 
     expect(shown.map((column) => column.field)).toEqual(['ordinal', 'name', 'dataTypeName', 'role'])
     expect(shown.map((column) => column.title)).toEqual(['#', 'Name', 'Type', 'Role'])
-    expect(shown[0]).toMatchObject({type: 'number', mono: true, width: 64})
+    expect(shown[0]).toMatchObject({ type: 'number', mono: true, width: 64 })
     expect(shown[1]!.mono).toBe(true)
     expect(shown[2]!.mono).toBe(true)
     expect(prop('movable')).toBeUndefined()
@@ -150,7 +150,7 @@ describe('DatasourceColumnGrid', () => {
   it('asks to toggle the column whose button is pressed', async () => {
     harness = await mountWith(
       DatasourceColumnGrid,
-      {columns, roles, includeGrid: true, gridHidden: []},
+      { columns, roles, includeGrid: true, gridHidden: [] },
       ['toggle'],
     )
 

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {recordFacts, type FactLabels} from '../facts'
-import type {FormModel} from '../../formModel/types'
+import { describe, expect, it } from 'vitest'
+import { recordFacts, type FactLabels } from '../facts'
+import type { FormModel } from '../../formModel/types'
 
 const labels: FactLabels = {
   active: 'Active',
@@ -24,33 +24,33 @@ const labels: FactLabels = {
 }
 
 const model = {
-  fields: [{name: 'active', type: 'boolean'}],
+  fields: [{ name: 'active', type: 'boolean' }],
   lockFields: ['locked'],
 } as unknown as FormModel
 
 describe('recordFacts', () => {
   it('lists version, state and lock', () => {
-    expect(recordFacts(model, {version: 14, active: true, locked: true}, labels)).toEqual([
-      {text: 'v14'},
-      {text: 'Active', tone: 'success'},
-      {text: 'Locked', tone: 'warning'},
+    expect(recordFacts(model, { version: 14, active: true, locked: true }, labels)).toEqual([
+      { text: 'v14' },
+      { text: 'Active', tone: 'success' },
+      { text: 'Locked', tone: 'warning' },
     ])
   })
 
   it('says inactive and omits a lock that is off', () => {
-    expect(recordFacts(model, {version: 2, active: false, locked: false}, labels)).toEqual([
-      {text: 'v2'},
-      {text: 'Inactive', tone: 'neutral'},
+    expect(recordFacts(model, { version: 2, active: false, locked: false }, labels)).toEqual([
+      { text: 'v2' },
+      { text: 'Inactive', tone: 'neutral' },
     ])
   })
 
   it('adds awaiting approvals only when there are some', () => {
-    expect(recordFacts(undefined, {}, labels, 3)).toEqual([{text: '3 awaiting', tone: 'warning'}])
+    expect(recordFacts(undefined, {}, labels, 3)).toEqual([{ text: '3 awaiting', tone: 'warning' }])
     expect(recordFacts(undefined, {}, labels, 0)).toEqual([])
     expect(recordFacts(undefined, {}, labels, undefined)).toEqual([])
   })
 
   it('states nothing it cannot know without a model', () => {
-    expect(recordFacts(undefined, {version: 1}, labels)).toEqual([{text: 'v1'}])
+    expect(recordFacts(undefined, { version: 1 }, labels)).toEqual([{ text: 'v1' }])
   })
 })

@@ -22,21 +22,21 @@ import {
   useTemplateRef,
   watch,
 } from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import {
   TabulatorFull as Tabulator,
   type ColumnDefinition,
   type Options,
   type RowComponent,
 } from 'tabulator-tables'
-import {toTabulatorColumns, type GridLabels} from './dataGridColumns'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {useExpandHosts} from '../composables/useExpandHosts'
+import { toTabulatorColumns, type GridLabels } from './dataGridColumns'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { useExpandHosts } from '../composables/useExpandHosts'
 import GridDetailScope from './GridDetailScope.vue'
-import {holdFocus} from './gridFocus'
-import {viewStateFor} from '../story/viewState'
-import {buildWorkbook, exportableColumns, saveBuffer} from '../export/xlsx'
+import { holdFocus } from './gridFocus'
+import { viewStateFor } from '../story/viewState'
+import { buildWorkbook, exportableColumns, saveBuffer } from '../export/xlsx'
 import type {
   GridActionEvent,
   GridColumn,
@@ -122,7 +122,7 @@ const sizes = computed(() => props.pageSizes ?? defaultPageSizes)
 
 const slots = useSlots()
 
-const {hosts, onExpand: trackHost} = useExpandHosts()
+const { hosts, onExpand: trackHost } = useExpandHosts()
 
 const discard = useDiscardAsk()
 const unsavedRows = new Set<unknown>()
@@ -145,10 +145,10 @@ function rowOf(id: unknown): object | undefined {
   return props.rows.find((row) => (row as Record<string, unknown>)[key] === id)
 }
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 function labels(): GridLabels {
-  return {actions: t('crud.actions')}
+  return { actions: t('crud.actions') }
 }
 
 const handlers = {
@@ -234,8 +234,7 @@ function holdPlace(): () => void {
   const element = host.value
   const holder = element?.querySelector<HTMLElement>('.tabulator-tableholder')
 
-  if (!element || !holder) return () => {
-  }
+  if (!element || !holder) return () => {}
 
   const restore = scrolledAround(holder)
 
@@ -262,7 +261,7 @@ function redrawInPlace(): void {
 }
 
 function writable(rows: readonly object[]): object[] {
-  return rows.map((row) => ({...toRaw(row)}))
+  return rows.map((row) => ({ ...toRaw(row) }))
 }
 
 function replaceRows(rows: object[]): void {
@@ -326,7 +325,7 @@ function restoreFocus(): void {
 function showDetail(row: RowComponent): void {
   const host = hostOf(row)
 
-  announce({id: keyOf(row), row: row.getData(), host})
+  announce({ id: keyOf(row), row: row.getData(), host })
   fit(row, true)
 }
 
@@ -343,7 +342,7 @@ function hideDetail(row: RowComponent): void {
     detail.remove()
   }
 
-  announce({id: keyOf(row), row: row.getData(), host: undefined})
+  announce({ id: keyOf(row), row: row.getData(), host: undefined })
   fit(row, false)
 }
 
@@ -542,7 +541,7 @@ async function resetExpansion(): Promise<void> {
 }
 
 function downloadCsv(filename: string): void {
-  table?.download('csv', filename, {bom: true})
+  table?.download('csv', filename, { bom: true })
 }
 
 function groupHeader(value: unknown, count: number): HTMLElement {
@@ -558,7 +557,7 @@ function groupHeader(value: unknown, count: number): HTMLElement {
 function grouping(): Partial<Options> {
   if (!props.groupBy) return {}
 
-  return {groupBy: props.groupBy, groupHeader: groupHeader as unknown as Options['groupHeader']}
+  return { groupBy: props.groupBy, groupHeader: groupHeader as unknown as Options['groupHeader'] }
 }
 
 function pagination(): Partial<Options> {
@@ -639,7 +638,7 @@ async function showMarked(): Promise<void> {
 
   if (props.pageSize) await table.setPageToRow(first)
 
-  first.getElement().scrollIntoView?.({block: 'nearest'})
+  first.getElement().scrollIntoView?.({ block: 'nearest' })
 }
 
 function build(): void {
@@ -655,8 +654,8 @@ function build(): void {
       toTabulatorColumns(props.columns, props.direction ?? 'ltr', handlers, labels()),
     ),
     layout: 'fitColumns',
-    ...(props.movable ? {movableColumns: true} : {}),
-    ...(props.fill ? {height: '100%'} : {renderVertical: 'basic' as const}),
+    ...(props.movable ? { movableColumns: true } : {}),
+    ...(props.fill ? { height: '100%' } : { renderVertical: 'basic' as const }),
     rowFormatter: (row) => {
       paintRow(row)
       if (canExpand.value && expanded.has(keyOf(row))) showDetail(row)
@@ -667,16 +666,16 @@ function build(): void {
     ...grouping(),
     ...(props.tree
       ? {
-        dataTree: true,
-        dataTreeStartExpanded: true,
-        dataTreeChildIndent: 18,
-        dataTreeBranchElement: false,
-      }
+          dataTree: true,
+          dataTreeStartExpanded: true,
+          dataTreeChildIndent: 18,
+          dataTreeBranchElement: false,
+        }
       : {}),
-    initialSort: props.sort ? [{column: props.sort.field, dir: props.sort.dir}] : undefined,
+    initialSort: props.sort ? [{ column: props.sort.field, dir: props.sort.dir }] : undefined,
     initialFilter:
       props.filterField && props.filterText
-        ? [{field: props.filterField, type: 'like', value: props.filterText}]
+        ? [{ field: props.filterField, type: 'like', value: props.filterText }]
         : undefined,
   })
 
@@ -720,7 +719,7 @@ function build(): void {
     table.on('columnResized', (column) => {
       const field = column.getField()
 
-      if (field) emit('columnResized', {field, width: column.getWidth()})
+      if (field) emit('columnResized', { field, width: column.getWidth() })
     })
   }
 
@@ -734,7 +733,7 @@ function build(): void {
 
     emit(
       'sort',
-      first ? {field: first.field, dir: first.dir === 'desc' ? 'desc' : 'asc'} : undefined,
+      first ? { field: first.field, dir: first.dir === 'desc' ? 'desc' : 'asc' } : undefined,
     )
   })
 }
@@ -827,7 +826,7 @@ watch(
   () => {
     void showMarked()
   },
-  {deep: true},
+  { deep: true },
 )
 
 watch(() => [props.filterField, props.filterText], applyFilter)
@@ -900,7 +899,7 @@ defineExpose({
             data-testid="grid-pager-first"
             @click="goTo(1)"
           >
-            <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronsLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
@@ -910,7 +909,7 @@ defineExpose({
             data-testid="grid-pager-previous"
             @click="goTo(page - 1)"
           >
-            <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronLeft aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
           <span
             class="join-item flex items-center border border-base-300 bg-base-100 px-3 font-mono text-xs tabular-nums"
@@ -926,7 +925,7 @@ defineExpose({
             data-testid="grid-pager-next"
             @click="goTo(page + 1)"
           >
-            <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronRight aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
@@ -936,7 +935,7 @@ defineExpose({
             data-testid="grid-pager-last"
             @click="goTo(pages)"
           >
-            <ChevronsRight aria-hidden="true" class="size-4 rtl:rotate-180"/>
+            <ChevronsRight aria-hidden="true" class="size-4 rtl:rotate-180" />
           </button>
         </div>
       </div>

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   statusApproved,
   statusDraft,
@@ -19,7 +19,7 @@ import {
   statusRetired,
   statusSuperseded,
 } from '../../processApi'
-import {statusTone} from '../statusTone'
+import { statusTone } from '../statusTone'
 
 describe('statusTone', () => {
   it.each([

@@ -271,7 +271,7 @@ export function validateRuleValue(
       value === '' ||
       (Array.isArray(value) && value.length === 0)
 
-    return blank ? null : {argument: operator.label, code: 'extra'}
+    return blank ? null : { argument: operator.label, code: 'extra' }
   }
 
   const inputs = operator.arguments.length === 1 ? [value] : ((value as unknown[]) ?? [])
@@ -280,20 +280,20 @@ export function validateRuleValue(
     const kind = argumentKind(argument, dataType)
     const items = argumentItems(argument, inputs[index])
 
-    if (items.length === 0) return {argument: argument.name, code: 'needed'}
-    if (items.length > maximumRules) return {argument: argument.name, code: 'tooMany'}
+    if (items.length === 0) return { argument: argument.name, code: 'needed' }
+    if (items.length > maximumRules) return { argument: argument.name, code: 'tooMany' }
 
     for (const item of items) {
       const code = itemError(context, kind, dataType, item)
 
-      if (code) return {argument: argument.name, code}
+      if (code) return { argument: argument.name, code }
     }
 
     const referable = fieldsOfTypes(context, referableTypes(kind, dataType))
     const references = items.filter((item) => referable.includes(String(item).trim())).length
 
     if (references > 0 && references < items.length)
-      return {argument: argument.name, code: 'mixed'}
+      return { argument: argument.name, code: 'mixed' }
   }
 
   return null
@@ -317,8 +317,8 @@ export function validateRules(context: RuleContext, group: BuilderGroup): Struct
   let count = 0
 
   function walk(node: BuilderGroup, depth: number): StructureFailure | null {
-    if (depth > maximumDepth) return {code: 'tooDeep'}
-    if (!Array.isArray(node.rules) || node.rules.length === 0) return {code: 'emptyGroup'}
+    if (depth > maximumDepth) return { code: 'tooDeep' }
+    if (!Array.isArray(node.rules) || node.rules.length === 0) return { code: 'emptyGroup' }
 
     for (const child of node.rules) {
       if (isGroup(child)) {
@@ -331,21 +331,21 @@ export function validateRules(context: RuleContext, group: BuilderGroup): Struct
 
       count++
 
-      if (count > maximumRules) return {code: 'tooManyRules'}
+      if (count > maximumRules) return { code: 'tooManyRules' }
 
       const dataType = context.fieldTypes[child.id]
 
-      if (!dataType) return {code: 'unknownField', field: child.id}
+      if (!dataType) return { code: 'unknownField', field: child.id }
 
       const operator = operatorOf(context, child.operator)
 
-      if (!operator) return {code: 'unknownOperator', field: child.id}
+      if (!operator) return { code: 'unknownOperator', field: child.id }
       if (!operator.applyTo.includes(dataType))
-        return {code: 'operatorNotForType', field: child.id}
+        return { code: 'operatorNotForType', field: child.id }
 
       const failure = validateRuleValue(context, operator, child.id, child.value)
 
-      if (failure) return {code: failure.code, field: child.id, argument: failure.argument}
+      if (failure) return { code: failure.code, field: child.id, argument: failure.argument }
     }
 
     return null
@@ -491,5 +491,5 @@ export function dropUnknownFields(
     }
   }
 
-  return {group: strip(group), dropped}
+  return { group: strip(group), dropped }
 }

@@ -11,19 +11,19 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {reactive} from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
 
-const route = vi.hoisted(() => ({query: {} as Record<string, unknown>}))
-const router = vi.hoisted(() => ({push: vi.fn(), replace: vi.fn()}))
+const route = vi.hoisted(() => ({ query: {} as Record<string, unknown> }))
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }))
 
 vi.mock('vue-router', () => ({
   useRoute: () => reactive(route),
   useRouter: () => router,
 }))
 
-import {defaultState} from '../pageState'
-import {useCasesState} from '../useCasesState'
+import { defaultState } from '../pageState'
+import { useCasesState } from '../useCasesState'
 
 const workflow = '11111111-1111-1111-1111-111111111111'
 
@@ -39,16 +39,16 @@ describe('useCasesState', () => {
   })
 
   it('reads the workflow and tab from the query', () => {
-    route.query = {wf: workflow, tab: 'health'}
+    route.query = { wf: workflow, tab: 'health' }
 
-    const {state} = useCasesState()
+    const { state } = useCasesState()
 
     expect(state.value.workflow).toBe(workflow)
     expect(state.value.tab).toBe('health')
   })
 
   it('pushes a new history entry by default', () => {
-    useCasesState().go({...defaultState, tab: 'quality'})
+    useCasesState().go({ ...defaultState, tab: 'quality' })
 
     expect(router.push).toHaveBeenCalledTimes(1)
     expect(router.replace).not.toHaveBeenCalled()
@@ -56,7 +56,7 @@ describe('useCasesState', () => {
   })
 
   it('replaces the current entry when asked to', () => {
-    useCasesState().go({...defaultState, tab: 'quality'}, true)
+    useCasesState().go({ ...defaultState, tab: 'quality' }, true)
 
     expect(router.replace).toHaveBeenCalledTimes(1)
     expect(router.push).not.toHaveBeenCalled()

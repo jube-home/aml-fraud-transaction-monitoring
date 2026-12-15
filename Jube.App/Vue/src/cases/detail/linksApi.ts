@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface CaseLink {
   otherCaseId: number
@@ -30,9 +30,9 @@ export const maximumReason = 500
 export const linksApi = {
   list: (caseId: number) => useApi<CaseLink[]>(`/api/CaseLink/ByCaseId/${caseId}`),
   link: (caseId: number, otherCaseId: number, reason: string | null) =>
-    useApi('/api/CaseLink/Link', {method: 'POST', body: {caseId, otherCaseId, reason}}),
+    useApi('/api/CaseLink/Link', { method: 'POST', body: { caseId, otherCaseId, reason } }),
   unlink: (caseId: number, otherCaseId: number) =>
-    useApi('/api/CaseLink/Unlink', {method: 'POST', body: {caseId, otherCaseId, reason: null}}),
+    useApi('/api/CaseLink/Unlink', { method: 'POST', body: { caseId, otherCaseId, reason: null } }),
 }
 
 export function parseCaseNumber(text: string): number | null {

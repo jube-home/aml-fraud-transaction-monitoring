@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Undo2} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Undo2 } from 'lucide-vue-next'
 import FieldHelp from '../../components/FieldHelp.vue'
 import CaseActionLauncher from '../detail/CaseActionLauncher.vue'
 
@@ -31,13 +31,13 @@ const emit = defineEmits<{
   dismiss: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
   <div class="contents" data-testid="journal-tag-bar">
     <span v-if="count > 0" key="selected" class="text-sm" data-testid="journal-selected">
-      {{ t('journal.tags.selected', {n: count}) }}
+      {{ t('journal.tags.selected', { n: count }) }}
     </span>
     <CaseActionLauncher
       v-if="count > 0"
@@ -64,10 +64,10 @@ const {t} = useI18n()
       data-testid="journal-select-all"
       @click="emit('selectAll')"
     >
-      {{ t('journal.tags.selectAll', {n: total}) }}
+      {{ t('journal.tags.selectAll', { n: total }) }}
     </button>
-    <CaseActionLauncher action="journalTagAll" density="button" place="journal"/>
-    <FieldHelp :label="t('journal.tags.tag')" :text="t('journal.help.tags')"/>
+    <CaseActionLauncher action="journalTagAll" density="button" place="journal" />
+    <FieldHelp :label="t('journal.tags.tag')" :text="t('journal.help.tags')" />
 
     <div
       v-if="undoText !== null"
@@ -85,7 +85,7 @@ const {t} = useI18n()
           :disabled="busy"
           @click="emit('undo')"
         >
-          <Undo2 class="size-4" aria-hidden="true"/>
+          <Undo2 class="size-4" aria-hidden="true" />
           {{ t('journal.tags.undo') }}
         </button>
         <button type="button" class="btn btn-sm btn-ghost" @click="emit('dismiss')">

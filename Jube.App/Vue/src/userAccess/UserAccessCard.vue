@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {KeySquare, LogIn, LogOut, ShieldOff} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { KeySquare, LogIn, LogOut, ShieldOff } from 'lucide-vue-next'
 import HubTile from '../components/HubTile.vue'
-import {queryKeys} from '../api/queryKeys'
-import {useToasts} from '../stores/toasts'
-import {userAccessApi} from './api'
+import { queryKeys } from '../api/queryKeys'
+import { useToasts } from '../stores/toasts'
+import { userAccessApi } from './api'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import EnrolmentCodePanel from './EnrolmentCodePanel.vue'
 import TemporaryPasswordPanel from './TemporaryPasswordPanel.vue'
@@ -31,7 +31,7 @@ const props = defineProps<{
   passwordLocked: boolean
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -113,7 +113,7 @@ function confirmRevoke(): void {
         data-testid="hub-access-password"
         @click="askingPassword = true"
       >
-        <KeySquare aria-hidden="true" class="size-4"/>
+        <KeySquare aria-hidden="true" class="size-4" />
       </button>
       <button
         type="button"
@@ -130,7 +130,7 @@ function confirmRevoke(): void {
           class="loading loading-spinner loading-xs"
           aria-hidden="true"
         ></span>
-        <LogOut v-else key="icon" aria-hidden="true" class="size-4"/>
+        <LogOut v-else key="icon" aria-hidden="true" class="size-4" />
       </button>
       <button
         type="button"
@@ -141,7 +141,7 @@ function confirmRevoke(): void {
         data-testid="hub-access-reset-authenticator"
         @click="askingReset = true"
       >
-        <ShieldOff aria-hidden="true" class="size-4"/>
+        <ShieldOff aria-hidden="true" class="size-4" />
       </button>
     </HubTile>
     <TemporaryPasswordPanel

@@ -65,5 +65,5 @@ export function deriveGate(
 }
 
 export function progressOf(view: ChecklistView | undefined): { done: number; required: number } {
-  return {done: view?.done ?? 0, required: view?.required ?? 0}
+  return { done: view?.done ?? 0, required: view?.required ?? 0 }
 }

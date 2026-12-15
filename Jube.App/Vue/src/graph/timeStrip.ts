@@ -32,7 +32,7 @@ export function parseTimeStripBins(svg: string): TimeStripBin[] {
     const to = Number(element.getAttribute('data-to'))
 
     if (Number.isFinite(index) && Number.isFinite(from) && Number.isFinite(to))
-      bins.push({index, from, to})
+      bins.push({ index, from, to })
   }
 
   return bins.sort((a, b) => a.index - b.index)

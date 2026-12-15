@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ChecklistSlaChip from '../ChecklistSlaChip.vue'
-import {slaState} from '../types'
-import {item, mountWith, type Harness} from './support'
+import { slaState } from '../types'
+import { item, mountWith, type Harness } from './support'
 
 let harness: Harness | undefined
 
@@ -24,14 +24,14 @@ const chip = () => harness!.byTestId('checklist-sla-1')
 
 describe('ChecklistSlaChip', () => {
   it('shows nothing for an item with no service level', async () => {
-    harness = await mountWith(ChecklistSlaChip, {item: item({slaStateId: slaState.none})})
+    harness = await mountWith(ChecklistSlaChip, { item: item({ slaStateId: slaState.none }) })
 
     expect(chip()).toBeNull()
   })
 
   it('says how long is left on a neutral chip when on track', async () => {
     harness = await mountWith(ChecklistSlaChip, {
-      item: item({slaStateId: slaState.onTrack, minutesRemaining: 135}),
+      item: item({ slaStateId: slaState.onTrack, minutesRemaining: 135 }),
     })
 
     expect(chip()?.textContent).toContain('Due in 2 h 15 min')
@@ -41,7 +41,7 @@ describe('ChecklistSlaChip', () => {
 
   it('says how long it is overdue on an error chip when breached', async () => {
     harness = await mountWith(ChecklistSlaChip, {
-      item: item({slaStateId: slaState.breached, minutesRemaining: -45}),
+      item: item({ slaStateId: slaState.breached, minutesRemaining: -45 }),
     })
 
     expect(chip()?.textContent).toContain('Overdue by 45 min')
@@ -51,7 +51,7 @@ describe('ChecklistSlaChip', () => {
 
   it('says it was done on time', async () => {
     harness = await mountWith(ChecklistSlaChip, {
-      item: item({slaStateId: slaState.completedOnTime}),
+      item: item({ slaStateId: slaState.completedOnTime }),
     })
 
     expect(chip()?.textContent).toContain('Done on time')
@@ -60,7 +60,7 @@ describe('ChecklistSlaChip', () => {
 
   it('says it was done late without turning red', async () => {
     harness = await mountWith(ChecklistSlaChip, {
-      item: item({slaStateId: slaState.completedLate}),
+      item: item({ slaStateId: slaState.completedLate }),
     })
 
     expect(chip()?.textContent).toContain('Done late')

@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {onBeforeRouteUpdate, useRoute, useRouter} from 'vue-router'
-import {useQuery} from '@tanstack/vue-query'
-import {ShieldAlert} from 'lucide-vue-next'
-import {meQueryOptions} from '../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldAlert } from 'lucide-vue-next'
+import { meQueryOptions } from '../auth/me'
 import CrudPanel from '../components/CrudPanel.vue'
 import TabStrip from '../components/TabStrip.vue'
-import {useDirtyScope} from '../composables/useDirtyScope'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
 
 const areas = ['OpenTelemetryLogCounter', 'OpenTelemetryExclude'] as const
 
-const {t} = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
@@ -33,8 +33,8 @@ const me = useQuery(meQueryOptions)
 const allowed = computed(() => me.data.value?.landlord === true)
 
 const tabs = computed(() => [
-  {key: areas[0], label: t('adminTelemetry.logCounters')},
-  {key: areas[1], label: t('adminTelemetry.excludes')},
+  { key: areas[0], label: t('adminTelemetry.logCounters') },
+  { key: areas[1], label: t('adminTelemetry.excludes') },
 ])
 
 const areaOf = (value: unknown) => areas.find((area) => area === value) ?? areas[0]
@@ -51,7 +51,7 @@ onBeforeRouteUpdate((to, from) => {
 })
 
 function choose(area: string): void {
-  void router.replace({query: {...route.query, area}})
+  void router.replace({ query: { ...route.query, area } })
 }
 </script>
 
@@ -78,13 +78,13 @@ function choose(area: string): void {
       class="alert alert-error"
       data-testid="adminTelemetry-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('adminTelemetry.denied') }}</span>
     </div>
 
     <template v-else>
-      <TabStrip :label="t('nav.adminTelemetry')" :current="current" :tabs="tabs" @choose="choose"/>
-      <CrudPanel :key="current" :area="current" :level="2"/>
+      <TabStrip :label="t('nav.adminTelemetry')" :current="current" :tabs="tabs" @choose="choose" />
+      <CrudPanel :key="current" :area="current" :level="2" />
     </template>
   </section>
 </template>

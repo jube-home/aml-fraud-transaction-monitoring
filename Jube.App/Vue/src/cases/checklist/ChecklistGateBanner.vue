@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ListChecks, ShieldAlert} from 'lucide-vue-next'
-import type {ChecklistOverride, OpenStep} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ListChecks, ShieldAlert } from 'lucide-vue-next'
+import type { ChecklistOverride, OpenStep } from './types'
 
 const props = defineProps<{
   names: string[]
@@ -29,7 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ openChecklist: []; openStep: []; override: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const shown = computed(() => props.names.slice(0, 5))
 const hidden = computed(() => Math.max(0, props.names.length - shown.value.length))
@@ -39,12 +39,12 @@ const hiddenSteps = computed(() => Math.max(0, openSteps.value.length - shownSte
 
 function stepText(step: OpenStep): string {
   return step.assignee === null
-    ? t('caseDetail.checklist.gate.step', {step: step.stepName, process: step.processName})
+    ? t('caseDetail.checklist.gate.step', { step: step.stepName, process: step.processName })
     : t('caseDetail.checklist.gate.stepHeld', {
-      step: step.stepName,
-      process: step.processName,
-      user: step.assignee,
-    })
+        step: step.stepName,
+        process: step.processName,
+        user: step.assignee,
+      })
 }
 </script>
 
@@ -56,9 +56,9 @@ function stepText(step: OpenStep): string {
     class="alert alert-info alert-soft alert-vertical text-sm sm:alert-horizontal"
     :data-testid="`${testid}-override`"
   >
-    <ShieldAlert class="size-5 shrink-0" aria-hidden="true"/>
+    <ShieldAlert class="size-5 shrink-0" aria-hidden="true" />
     <span v-if="own" key="own" :data-testid="`${testid}-override-own`">
-      {{ t('caseDetail.checklist.gate.ownOverride', {reason: override.reason}) }}
+      {{ t('caseDetail.checklist.gate.ownOverride', { reason: override.reason }) }}
     </span>
     <span v-else key="other">
       {{
@@ -76,7 +76,7 @@ function stepText(step: OpenStep): string {
     class="alert alert-warning alert-soft alert-vertical text-sm sm:alert-horizontal"
     :data-testid="testid"
   >
-    <ListChecks class="size-5 shrink-0" aria-hidden="true"/>
+    <ListChecks class="size-5 shrink-0" aria-hidden="true" />
     <div class="flex min-w-0 flex-col gap-1">
       <span
         v-if="names.length > 0"
@@ -84,7 +84,7 @@ function stepText(step: OpenStep): string {
         class="font-medium"
         :data-testid="`${testid}-count`"
       >
-        {{ t('caseDetail.checklist.gate.open', {n: names.length}, names.length) }}
+        {{ t('caseDetail.checklist.gate.open', { n: names.length }, names.length) }}
       </span>
       <ul
         v-if="names.length > 0"
@@ -96,7 +96,7 @@ function stepText(step: OpenStep): string {
           {{ name }}
         </li>
         <li v-if="hidden > 0" key="more">
-          {{ t('caseDetail.checklist.gate.more', {n: hidden}) }}
+          {{ t('caseDetail.checklist.gate.more', { n: hidden }) }}
         </li>
       </ul>
       <span
@@ -105,7 +105,7 @@ function stepText(step: OpenStep): string {
         class="font-medium"
         :data-testid="`${testid}-step-count`"
       >
-        {{ t('caseDetail.checklist.gate.openSteps', {n: openSteps.length}, openSteps.length) }}
+        {{ t('caseDetail.checklist.gate.openSteps', { n: openSteps.length }, openSteps.length) }}
       </span>
       <ul
         v-if="openSteps.length > 0"
@@ -121,7 +121,7 @@ function stepText(step: OpenStep): string {
           {{ stepText(step) }}
         </li>
         <li v-if="hiddenSteps > 0" key="moreSteps">
-          {{ t('caseDetail.checklist.gate.more', {n: hiddenSteps}) }}
+          {{ t('caseDetail.checklist.gate.more', { n: hiddenSteps }) }}
         </li>
       </ul>
     </div>

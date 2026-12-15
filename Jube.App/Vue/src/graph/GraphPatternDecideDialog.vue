@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Gavel} from 'lucide-vue-next'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Gavel } from 'lucide-vue-next'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
-import {useFormat} from '../composables/useFormat'
-import {patternKind} from './patternKinds'
-import {patternStateKey, patternStates} from './state'
-import type {GraphPattern} from './types'
-import {allowedDecisions} from './useGraphFindings'
+import { useFormat } from '../composables/useFormat'
+import { patternKind } from './patternKinds'
+import { patternStateKey, patternStates } from './state'
+import type { GraphPattern } from './types'
+import { allowedDecisions } from './useGraphFindings'
 
 const props = withDefaults(
   defineProps<{
@@ -31,13 +31,13 @@ const props = withDefaults(
     problem?: string
     returnTo?: string
   }>(),
-  {initial: null, busy: false, problem: '', returnTo: undefined},
+  { initial: null, busy: false, problem: '', returnTo: undefined },
 )
 
 const emit = defineEmits<{ decide: [stateId: number, caseId: number | null]; close: [] }>()
 
-const {t} = useI18n()
-const {fixed, number} = useFormat()
+const { t } = useI18n()
+const { fixed, number } = useFormat()
 const group = useId()
 
 const choice = ref<number | null>(null)
@@ -83,7 +83,7 @@ watch(
           : null
     choice.value = start.value
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const kind = computed(() => (props.pattern ? patternKind(props.pattern.kindId) : null))

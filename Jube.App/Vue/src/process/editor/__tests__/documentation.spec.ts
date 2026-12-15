@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {ProcessTool} from '../../toolApi'
-import {composePurpose, documentEverything, parsePurpose, stepSentence} from '../documentation'
+import { describe, expect, it } from 'vitest'
+import type { ProcessTool } from '../../toolApi'
+import { composePurpose, documentEverything, parsePurpose, stepSentence } from '../documentation'
 import {
   readDocumentation,
   readName,
@@ -21,7 +21,7 @@ import {
   writeDocumentation,
   writeStep,
 } from '../moddleAccess'
-import {load} from './support'
+import { load } from './support'
 
 const t = (key: string, params?: Record<string, string | number>): string =>
   key + (params === undefined ? '' : JSON.stringify(params))
@@ -54,11 +54,11 @@ describe('documentation', () => {
     expect(composePurpose(parts)).toBe(
       'Purpose: Review an alert.\nStarts when: An alert is raised.\nProduces: A decision.\nOwner: Analysts',
     )
-    expect(composePurpose({purpose: 'Only this.', startsWhen: '', produces: '', owner: ''})).toBe(
+    expect(composePurpose({ purpose: 'Only this.', startsWhen: '', produces: '', owner: '' })).toBe(
       'Purpose: Only this.',
     )
     expect(parsePurpose('Just a sentence.').purpose).toBe('Just a sentence.')
-    expect(parsePurpose('')).toEqual({purpose: '', startsWhen: '', produces: '', owner: ''})
+    expect(parsePurpose('')).toEqual({ purpose: '', startsWhen: '', produces: '', owner: '' })
   })
 
   it('generates a plain sentence for a tool step, a known topic and an agent', async () => {

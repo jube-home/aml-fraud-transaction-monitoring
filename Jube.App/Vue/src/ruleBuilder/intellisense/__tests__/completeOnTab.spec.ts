@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {EditorState} from '@codemirror/state'
-import {EditorView, keymap} from '@codemirror/view'
-import {defaultKeymap, indentWithTab} from '@codemirror/commands'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { EditorState } from '@codemirror/state'
+import { EditorView, keymap } from '@codemirror/view'
+import { defaultKeymap, indentWithTab } from '@codemirror/commands'
 import {
   autocompletion,
   completionStatus,
@@ -22,8 +22,8 @@ import {
   startCompletion,
   type CompletionSource,
 } from '@codemirror/autocomplete'
-import {ruleIntellisense, type IntellisenseOptions} from '../extension'
-import {buildVocabulary} from '../typeResolver'
+import { ruleIntellisense, type IntellisenseOptions } from '../extension'
+import { buildVocabulary } from '../typeResolver'
 
 const options: IntellisenseOptions = {
   getFields: () => [],
@@ -38,7 +38,7 @@ const source: CompletionSource = (context) => {
 
   return word.from === word.to && !context.explicit
     ? null
-    : {from: word.from, options: names.map((label) => ({label}))}
+    : { from: word.from, options: names.map((label) => ({ label })) }
 }
 
 let view: EditorView | undefined
@@ -48,10 +48,10 @@ function editor(doc: string): EditorView {
     parent: document.body,
     state: EditorState.create({
       doc,
-      selection: {anchor: doc.length},
+      selection: { anchor: doc.length },
       extensions: [
         keymap.of([...defaultKeymap, indentWithTab]),
-        autocompletion({selectOnOpen: false, override: [source], interactionDelay: 0}),
+        autocompletion({ selectOnOpen: false, override: [source], interactionDelay: 0 }),
         ...ruleIntellisense(options),
       ],
     }),
@@ -66,7 +66,7 @@ async function opened(target: EditorView): Promise<void> {
 }
 
 function press(target: EditorView, key: string, keyCode: number): boolean {
-  const event = new KeyboardEvent('keydown', {key, keyCode, bubbles: true, cancelable: true})
+  const event = new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true })
 
   target.contentDOM.dispatchEvent(event)
 
@@ -97,7 +97,7 @@ describe('Tab in the rule coder', () => {
     const target = editor('Payload.')
 
     await opened(target)
-    target.dispatch({effects: []})
+    target.dispatch({ effects: [] })
     moveCompletionSelection(true)(target)
     moveCompletionSelection(true)(target)
     tab(target)

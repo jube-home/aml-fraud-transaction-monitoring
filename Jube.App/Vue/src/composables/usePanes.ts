@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
+import { ref } from 'vue'
 
 export interface PaneState {
   left: boolean
@@ -20,7 +20,7 @@ export interface PaneState {
 
 const prefix = 'jube.panes.'
 
-const shown: PaneState = {left: true, right: true}
+const shown: PaneState = { left: true, right: true }
 
 export function readPanes(key: string, fallback: PaneState = shown): PaneState {
   try {
@@ -28,7 +28,7 @@ export function readPanes(key: string, fallback: PaneState = shown): PaneState {
     const parsed: unknown = raw ? JSON.parse(raw) : null
 
     if (parsed && typeof parsed === 'object') {
-      const {left, right} = parsed as Record<string, unknown>
+      const { left, right } = parsed as Record<string, unknown>
 
       return {
         left: typeof left === 'boolean' ? left : fallback.left,
@@ -36,10 +36,10 @@ export function readPanes(key: string, fallback: PaneState = shown): PaneState {
       }
     }
   } catch {
-    return {...fallback}
+    return { ...fallback }
   }
 
-  return {...fallback}
+  return { ...fallback }
 }
 
 export function usePanes(key: string, fallback: PaneState = shown) {
@@ -49,7 +49,7 @@ export function usePanes(key: string, fallback: PaneState = shown) {
 
   function save(): void {
     try {
-      localStorage.setItem(prefix + key, JSON.stringify({left: left.value, right: right.value}))
+      localStorage.setItem(prefix + key, JSON.stringify({ left: left.value, right: right.value }))
     } catch {
       return
     }
@@ -65,5 +65,5 @@ export function usePanes(key: string, fallback: PaneState = shown) {
     save()
   }
 
-  return {left, right, toggleLeft, toggleRight}
+  return { left, right, toggleLeft, toggleRight }
 }

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {stubApi} from '../../cases/checklist/__tests__/support'
-import {conversationRunAddress} from '../conversationRunAddress'
+import { afterEach, describe, expect, it } from 'vitest'
+import { stubApi } from '../../cases/checklist/__tests__/support'
+import { conversationRunAddress } from '../conversationRunAddress'
 
 let api: ReturnType<typeof stubApi> | undefined
 
@@ -28,7 +28,7 @@ describe('conversationRunAddress', () => {
       [
         'GET',
         /\/api\/AskJoobyConversationSearch\/Turns\/11$/,
-        () => ({status: 200, body: {rootRunId: 11, conversationId: 21}}),
+        () => ({ status: 200, body: { rootRunId: 11, conversationId: 21 } }),
       ],
     ])
 
@@ -39,7 +39,7 @@ describe('conversationRunAddress', () => {
   })
 
   it.each([403, 404, 500])('has no address when the server answers %i', async (status) => {
-    api = stubApi([['GET', /\/Turns\/\d+$/, () => ({status})]])
+    api = stubApi([['GET', /\/Turns\/\d+$/, () => ({ status })]])
 
     expect(await conversationRunAddress(11)).toBeUndefined()
   })

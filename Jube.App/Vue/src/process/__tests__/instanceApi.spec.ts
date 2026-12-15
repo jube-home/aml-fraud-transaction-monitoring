@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {formatWhen, historyMarkers, stateClass, type ProcessInstanceDetail} from '../instanceApi'
+import { describe, expect, it } from 'vitest'
+import { formatWhen, historyMarkers, stateClass, type ProcessInstanceDetail } from '../instanceApi'
 
 function detail(patch: Partial<ProcessInstanceDetail> = {}): ProcessInstanceDetail {
   return {
@@ -95,12 +95,12 @@ describe('history markers', () => {
       }),
     )
 
-    expect(markers).toEqual({completed: ['B'], active: [], incident: []})
+    expect(markers).toEqual({ completed: ['B'], active: [], incident: [] })
   })
 
   it('shows an activity that ran again and is now active as active only', () => {
     const markers = historyMarkers(
-      detail({activities: [activity('Loop', '2026-11-17T09:00:02Z'), activity('Loop', null)]}),
+      detail({ activities: [activity('Loop', '2026-11-17T09:00:02Z'), activity('Loop', null)] }),
     )
 
     expect(markers.active).toEqual(['Loop'])

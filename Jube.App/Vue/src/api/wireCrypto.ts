@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {serverClock} from '../auth/sessionExpiry'
+import { serverClock } from '../auth/sessionExpiry'
 
 export const encryptedType = 'application/x-jube-encrypted'
 export const wireKeyHeader = 'X-Wire-Key'
@@ -63,7 +63,7 @@ function serverKey(publicKey: string): Promise<CryptoKey> {
     imported = subtle().importKey(
       'spki',
       fromBase64(publicKey),
-      {name: 'RSA-OAEP', hash: 'SHA-256'},
+      { name: 'RSA-OAEP', hash: 'SHA-256' },
       false,
       ['wrapKey'],
     )
@@ -98,7 +98,7 @@ export async function sealBytes(
 ): Promise<ArrayBuffer> {
   const cipher = new Uint8Array(
     await subtle().encrypt(
-      {name: 'AES-GCM', iv: nonce, additionalData: associatedData, tagLength: tagBits},
+      { name: 'AES-GCM', iv: nonce, additionalData: associatedData, tagLength: tagBits },
       key,
       plaintext,
     ),
@@ -146,11 +146,11 @@ export async function sealRequest(
   plaintext: Uint8Array<ArrayBuffer> | undefined,
 ): Promise<SealedRequest> {
   const rsa = await serverKey(publicKey)
-  const key = await subtle().generateKey({name: 'AES-GCM', length: 256}, true, [
+  const key = await subtle().generateKey({ name: 'AES-GCM', length: 256 }, true, [
     'encrypt',
     'decrypt',
   ])
-  const wrapped = await subtle().wrapKey('raw', key, rsa, {name: 'RSA-OAEP'})
+  const wrapped = await subtle().wrapKey('raw', key, rsa, { name: 'RSA-OAEP' })
   const time = String(serverClock())
   const headers: Record<string, string> = {
     [wireKeyHeader]: toBase64(wrapped),

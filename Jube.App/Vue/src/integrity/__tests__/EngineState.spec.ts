@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
 import EngineState from '../EngineState.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -48,7 +48,7 @@ const state = {
       instance: 'node-a',
       started: true,
       capturedDate: '2026-03-01T10:00:00Z',
-      loaded: [{kind: 'ActivationRule', count: 3, entities: []}],
+      loaded: [{ kind: 'ActivationRule', count: 3, entities: [] }],
     },
   ],
 }
@@ -56,29 +56,29 @@ const state = {
 describe('EngineState', () => {
   it('reads the engine state of the model and lists an engine instance per row with what it loaded', async () => {
     api = stubApi([
-      ['GET', /^\/api\/EntityAnalysisModelEngineState\/41$/, () => ({status: 200, body: state})],
+      ['GET', /^\/api\/EntityAnalysisModelEngineState\/41$/, () => ({ status: 200, body: state })],
     ])
-    harness = await mountWith(EngineState, {modelId: 41})
+    harness = await mountWith(EngineState, { modelId: 41 })
 
     expect(api.calls.map((call) => call.path)).toContain('/api/EntityAnalysisModelEngineState/41')
     expect(grids[0]!.label).toBe('Engine instances')
-    expect(grids[0]!.rows).toMatchObject([{instance: 'node-a', started: true, loadedTotal: 3}])
+    expect(grids[0]!.rows).toMatchObject([{ instance: 'node-a', started: true, loadedTotal: 3 }])
   })
 
   it('badges a started model as started, a loaded one as loaded and an absent one as not loaded', async () => {
-    api = stubApi([['GET', /EngineState/, () => ({status: 200, body: state})]])
-    harness = await mountWith(EngineState, {modelId: 41})
+    api = stubApi([['GET', /EngineState/, () => ({ status: 200, body: state })]])
+    harness = await mountWith(EngineState, { modelId: 41 })
 
     const badge = grids[0]!.columns.find((column) => column.field === 'started')!.badge!
 
-    expect(badge(true)).toEqual({label: 'Started', tone: 'success'})
-    expect(badge(false)).toEqual({label: 'Loaded, not started', tone: 'warning'})
-    expect(badge(null)).toEqual({label: 'Not loaded', tone: 'neutral'})
+    expect(badge(true)).toEqual({ label: 'Started', tone: 'success' })
+    expect(badge(false)).toEqual({ label: 'Loaded, not started', tone: 'warning' })
+    expect(badge(null)).toEqual({ label: 'Not loaded', tone: 'neutral' })
   })
 
   it('leaves a missing date blank', async () => {
-    api = stubApi([['GET', /EngineState/, () => ({status: 200, body: state})]])
-    harness = await mountWith(EngineState, {modelId: 41})
+    api = stubApi([['GET', /EngineState/, () => ({ status: 200, body: state })]])
+    harness = await mountWith(EngineState, { modelId: 41 })
 
     const reported = grids[0]!.columns.find((column) => column.field === 'heartbeatDate')!
 
@@ -91,10 +91,10 @@ describe('EngineState', () => {
       [
         'GET',
         /EngineState/,
-        () => ({status: 200, body: {source: 'engine', nodes: [], instances: []}}),
+        () => ({ status: 200, body: { source: 'engine', nodes: [], instances: [] } }),
       ],
     ])
-    harness = await mountWith(EngineState, {modelId: 41})
+    harness = await mountWith(EngineState, { modelId: 41 })
 
     expect(harness.byTestId('engine-state')!.textContent).toContain(
       "No engine instance has synchronised this tenant's models.",
@@ -102,8 +102,8 @@ describe('EngineState', () => {
   })
 
   it('shows an alert instead of the grid when the state cannot be read', async () => {
-    api = stubApi([['GET', /EngineState/, () => ({status: 500})]])
-    harness = await mountWith(EngineState, {modelId: 41})
+    api = stubApi([['GET', /EngineState/, () => ({ status: 500 })]])
+    harness = await mountWith(EngineState, { modelId: 41 })
     await harness.settle()
 
     expect(harness.byTestId('engine-state')!.textContent).toContain(

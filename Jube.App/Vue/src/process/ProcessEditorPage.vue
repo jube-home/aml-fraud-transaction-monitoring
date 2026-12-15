@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   Download,
   FilePenLine,
@@ -27,20 +27,20 @@ import {
   Undo2,
   X,
 } from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {hasPermission, meQueryOptions} from '../auth/me'
+import { queryKeys } from '../api/queryKeys'
+import { hasPermission, meQueryOptions } from '../auth/me'
 import DiagramZoom from '../components/DiagramZoom.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {permissionApi} from '../permissions/api'
-import {useToasts} from '../stores/toasts'
-import {definitionLabel} from './definitionName'
-import {downloadText} from './download'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { permissionApi } from '../permissions/api'
+import { useToasts } from '../stores/toasts'
+import { definitionLabel } from './definitionName'
+import { downloadText } from './download'
 import ElementPropertiesPanel from './editor/ElementPropertiesPanel.vue'
 import TryItPanel from './editor/TryItPanel.vue'
-import type {TryItSaved, TryItTarget} from './editor/tryItApi'
+import type { TryItSaved, TryItTarget } from './editor/tryItApi'
 import {
   blankDiagram,
   guardKeyPattern,
@@ -56,8 +56,8 @@ import {
   processElementOf,
   type EditorFinding,
 } from './editor/findings'
-import {paletteTitleKeys} from './editor/paletteModule'
-import {caseType, processTypes} from './editor/processType'
+import { paletteTitleKeys } from './editor/paletteModule'
+import { caseType, processTypes } from './editor/processType'
 import {
   writeProcessProps,
   writeProcessProperties,
@@ -65,16 +65,16 @@ import {
   readName,
   processBoOf,
 } from './editor/moddleAccess'
-import {hasTemplateDelimiter} from './editor/delimiters'
+import { hasTemplateDelimiter } from './editor/delimiters'
 import {
   parseVariables,
   serialiseVariables,
   undeclaredVariableIn,
   variablesProperty,
 } from './editor/processVariables'
-import {useBpmnModeler} from './editor/useBpmnModeler'
-import {useNotesOverlay} from './editor/useNotesOverlay'
-import {toolApi, toolsKey, triggerAddPermission} from './toolApi'
+import { useBpmnModeler } from './editor/useBpmnModeler'
+import { useNotesOverlay } from './editor/useNotesOverlay'
+import { toolApi, toolsKey, triggerAddPermission } from './toolApi'
 import {
   authorPermission,
   processApi,
@@ -97,7 +97,7 @@ const emit = defineEmits<{
 
 defineSlots<{ footer?(): unknown; after?(): unknown }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -268,7 +268,7 @@ watch(
       void nextTick(start)
     }
   },
-  {immediate: true, flush: 'post'},
+  { immediate: true, flush: 'post' },
 )
 
 watch(
@@ -314,7 +314,7 @@ function commitName(): void {
     commitKey()
   }
 
-  if (nameValid.value) writeProcessProps(services, root, {name: name.value.trim()})
+  if (nameValid.value) writeProcessProps(services, root, { name: name.value.trim() })
 }
 
 function commitKey(): void {
@@ -323,7 +323,7 @@ function commitKey(): void {
 
   if (services === null || root === null || !keyValid.value) return
 
-  writeProcessProps(services, root, {id: key.value})
+  writeProcessProps(services, root, { id: key.value })
 }
 
 const current = computed(() => handle.selected.value ?? handle.root.value)
@@ -386,16 +386,16 @@ async function saveForTryIt(): Promise<TryItSaved | null> {
   guardFindings.value = orderFindings(mapFindings(result.findings, handle.exists))
 
   if (!result.accepted || result.version === null)
-    return {versionId: null, findings: result.findings}
+    return { versionId: null, findings: result.findings }
 
   held.value = result.version
   cleanRevision.value = revision
 
-  return {versionId: result.version.id, findings: result.findings}
+  return { versionId: result.version.id, findings: result.findings }
 }
 
 function release(): void {
-  if (held.value !== null) void client.invalidateQueries({queryKey: processKey})
+  if (held.value !== null) void client.invalidateQueries({ queryKey: processKey })
 
   emit('hold', false)
 }
@@ -429,7 +429,7 @@ const tryTarget = computed<TryItTarget>(() => {
 const save = useMutation({
   mutationFn: async () => {
     if (held.value !== null && !dirty.value)
-      return {accepted: true, version: held.value, findings: []}
+      return { accepted: true, version: held.value, findings: [] }
 
     return uploadDraft()
   },
@@ -447,14 +447,14 @@ const save = useMutation({
     held.value = null
     cleanRevision.value = handle.revision.value
     emit('hold', false)
-    void client.invalidateQueries({queryKey: processKey})
+    void client.invalidateQueries({ queryKey: processKey })
 
     const warnings = result.findings.filter((finding) => finding.isWarning === true).length
 
     toasts.success(
       warnings === 0
-        ? t('editor.saved', {version: result.version.versionNumber})
-        : t('editor.savedWithWarnings', {version: result.version.versionNumber, count: warnings}),
+        ? t('editor.saved', { version: result.version.versionNumber })
+        : t('editor.savedWithWarnings', { version: result.version.versionNumber, count: warnings }),
     )
 
     emit('saved', result.version.processDefinitionId, result.version.id)
@@ -548,7 +548,7 @@ async function chooseStart(): Promise<void> {
 const versionLabel = computed(() =>
   version.data.value === undefined
     ? ''
-    : t('editor.stateVersion', {version: version.data.value.versionNumber}),
+    : t('editor.stateVersion', { version: version.data.value.versionNumber }),
 )
 
 const heading = computed(() => (editing.value ? t('editor.titleEdit') : t('editor.titleNew')))
@@ -564,12 +564,12 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
       key="record-header"
       class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
     >
-      <FilePenLine v-if="editing" key="edit" class="size-5" aria-hidden="true"/>
-      <FilePlus v-else key="new" class="size-5" aria-hidden="true"/>
+      <FilePenLine v-if="editing" key="edit" class="size-5" aria-hidden="true" />
+      <FilePlus v-else key="new" class="size-5" aria-hidden="true" />
       <h3 class="text-base font-semibold">{{ editing ? rootName : heading }}</h3>
       <span v-if="editing && version.data.value !== undefined" class="badge badge-sm font-mono">{{
-          versionLabel
-        }}</span>
+        versionLabel
+      }}</span>
       <span
         v-if="editing && version.data.value !== undefined"
         class="badge badge-sm whitespace-nowrap"
@@ -592,7 +592,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
       >
         {{ t(`process.types.${storedType}`) }}
       </span>
-      <FieldHelp :label="heading" :text="t('editor.hint')"/>
+      <FieldHelp :label="heading" :text="t('editor.hint')" />
     </header>
 
     <div class="flex min-w-0 flex-col gap-3 p-5">
@@ -603,7 +603,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
         class="alert alert-error"
         data-testid="editor-denied"
       >
-        <ShieldAlert class="size-5" aria-hidden="true"/>
+        <ShieldAlert class="size-5" aria-hidden="true" />
         <span>{{ t('editor.denied') }}</span>
       </div>
 
@@ -763,7 +763,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   data-testid="editor-undo"
                   @click="handle.undo()"
                 >
-                  <Undo2 class="size-4" aria-hidden="true"/>
+                  <Undo2 class="size-4" aria-hidden="true" />
                   {{ t('editor.undo') }}
                 </button>
                 <button
@@ -773,7 +773,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   data-testid="editor-redo"
                   @click="handle.redo()"
                 >
-                  <Redo2 class="size-4" aria-hidden="true"/>
+                  <Redo2 class="size-4" aria-hidden="true" />
                   {{ t('editor.redo') }}
                 </button>
                 <button
@@ -785,7 +785,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   data-testid="editor-notes"
                   @click="showNotes = !showNotes"
                 >
-                  <StickyNote class="size-4" aria-hidden="true"/>
+                  <StickyNote class="size-4" aria-hidden="true" />
                   {{ showNotes ? t('editor.docs.hideNotes') : t('editor.docs.showNotes') }}
                 </button>
               </div>
@@ -804,7 +804,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                 data-testid="editor-try-it-open"
                 @click="tryOpen = !tryOpen"
               >
-                <FlaskConical class="size-4" aria-hidden="true"/>
+                <FlaskConical class="size-4" aria-hidden="true" />
                 {{ t('editor.tryIt.button') }}
               </button>
               <button
@@ -814,7 +814,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                 data-testid="editor-download"
                 @click="download"
               >
-                <Download class="size-4" aria-hidden="true"/>
+                <Download class="size-4" aria-hidden="true" />
                 {{ t('editor.download') }}
               </button>
             </div>
@@ -883,8 +883,8 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
               {{ localFindings.length + guardFindings.length }}
             </span>
             <span v-else key="clear" class="badge badge-sm badge-success">{{
-                t('editor.findingsNone')
-              }}</span>
+              t('editor.findingsNone')
+            }}</span>
           </template>
           <p
             v-if="localFindings.length === 0"
@@ -939,7 +939,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
                   <code>{{ finding.code }}</code> {{ findingText(finding) }}
                 </button>
                 <span v-else
-                ><code>{{ finding.code }}</code> {{ findingText(finding) }}</span
+                  ><code>{{ finding.code }}</code> {{ findingText(finding) }}</span
                 >
                 <button
                   v-if="finding.code === 'VariableNotDeclared'"
@@ -961,7 +961,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
           :target="tryTarget"
           @close="tryOpen = false"
         />
-        <slot name="after"/>
+        <slot name="after" />
       </template>
     </div>
 
@@ -983,14 +983,14 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
         {{ t('crud.upToDate') }}
       </span>
       <div class="ms-auto flex flex-wrap items-center gap-2">
-        <slot name="footer"/>
+        <slot name="footer" />
         <button
           type="button"
           class="btn btn-sm btn-ghost"
           data-testid="editor-close"
           @click="closeEditor"
         >
-          <X class="size-4" aria-hidden="true"/>
+          <X class="size-4" aria-hidden="true" />
           {{ t('crud.close') }}
         </button>
         <button
@@ -1001,7 +1001,7 @@ const rootName = computed(() => (handle.root.value === null ? '' : readName(hand
           data-testid="editor-save"
           @click="save.mutate()"
         >
-          <Save class="size-4" aria-hidden="true"/>
+          <Save class="size-4" aria-hidden="true" />
           {{ editing ? t('crud.save') : t('crud.create') }}
         </button>
       </div>

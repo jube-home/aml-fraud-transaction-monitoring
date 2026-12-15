@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   effectiveValue,
   limitsOf,
@@ -23,7 +23,7 @@ import {
   withParameter,
   type ParameterMap,
 } from '../formModel/aggregationParameters'
-import type {FormParameter, FormParameterSet} from '../formModel/types'
+import type { FormParameter, FormParameterSet } from '../formModel/types'
 import FieldHelp from './FieldHelp.vue'
 
 const props = defineProps<{
@@ -34,7 +34,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: ParameterMap | null] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const baseId = useId()
 
 const rows = computed(() =>
@@ -49,11 +49,11 @@ const rows = computed(() =>
 )
 
 function limitText(bound: string, value: number): string {
-  if (bound === 'atLeast') return t('aggregationParameters.atLeast', {value})
-  if (bound === 'moreThan') return t('aggregationParameters.moreThan', {value})
-  if (bound === 'atMost') return t('aggregationParameters.atMost', {value})
+  if (bound === 'atLeast') return t('aggregationParameters.atLeast', { value })
+  if (bound === 'moreThan') return t('aggregationParameters.moreThan', { value })
+  if (bound === 'atMost') return t('aggregationParameters.atMost', { value })
 
-  return t('aggregationParameters.lessThan', {value})
+  return t('aggregationParameters.lessThan', { value })
 }
 
 function typed(parameter: FormParameter, event: Event): void {
@@ -82,7 +82,7 @@ function toggled(parameter: FormParameter, event: Event): void {
         v-if="set.orderSensitive"
         class="badge badge-ghost badge-sm font-mono"
         data-testid="aggregation-order-sensitive"
-      >{{ t('aggregationParameters.orderSensitive') }}</span
+        >{{ t('aggregationParameters.orderSensitive') }}</span
       >
     </div>
 
@@ -118,13 +118,13 @@ function toggled(parameter: FormParameter, event: Event): void {
             />
             <span class="text-sm font-medium">{{ row.label }}</span>
           </label>
-          <FieldHelp :label="row.label" :text="row.parameter.description"/>
+          <FieldHelp :label="row.label" :text="row.parameter.description" />
         </div>
 
         <template v-else>
           <div class="flex items-center gap-1">
             <label :for="row.id" class="text-xs font-medium text-secondary">{{ row.label }}</label>
-            <FieldHelp :label="row.label" :text="row.parameter.description"/>
+            <FieldHelp :label="row.label" :text="row.parameter.description" />
           </div>
           <input
             :id="row.id"
@@ -143,17 +143,17 @@ function toggled(parameter: FormParameter, event: Event): void {
 
         <div class="flex flex-wrap gap-1">
           <span class="badge badge-ghost badge-sm font-mono">{{
-              row.parameter.kind === 'boolean'
-                ? row.parameter.default === 1
-                  ? t('aggregationParameters.defaultOn')
-                  : t('aggregationParameters.defaultOff')
-                : t('aggregationParameters.default', {value: row.parameter.default})
-            }}</span>
+            row.parameter.kind === 'boolean'
+              ? row.parameter.default === 1
+                ? t('aggregationParameters.defaultOn')
+                : t('aggregationParameters.defaultOff')
+              : t('aggregationParameters.default', { value: row.parameter.default })
+          }}</span>
           <span
             v-for="limit in row.limits"
             :key="limit.bound"
             class="badge badge-ghost badge-sm font-mono"
-          >{{ limitText(limit.bound, limit.value) }}</span
+            >{{ limitText(limit.bound, limit.value) }}</span
           >
         </div>
       </div>

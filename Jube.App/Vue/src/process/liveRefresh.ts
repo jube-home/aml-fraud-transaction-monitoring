@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onScopeDispose, ref, watch} from 'vue'
-import {useQueryClient} from '@tanstack/vue-query'
-import {decisionKey} from '../cases/detail/decisionApi'
-import {eventStreamStatus} from '../events/appEvents'
-import {instanceKey} from './instanceApi'
-import {searchKey} from './searchApi'
-import {taskListKey} from './taskApi'
-import {queryKeys} from '../api/queryKeys'
+import { onScopeDispose, ref, watch } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
+import { decisionKey } from '../cases/detail/decisionApi'
+import { eventStreamStatus } from '../events/appEvents'
+import { instanceKey } from './instanceApi'
+import { searchKey } from './searchApi'
+import { taskListKey } from './taskApi'
+import { queryKeys } from '../api/queryKeys'
 
 export const safetyNetMilliseconds = 60_000
 
@@ -28,29 +28,29 @@ export function useProcessRefresh(caseId?: () => number | null) {
 
   function invalidate(everything: boolean): Promise<unknown> {
     const id = caseId?.() ?? null
-    const options = {cancelRefetch: false}
+    const options = { cancelRefetch: false }
 
     return Promise.all([
-      client.invalidateQueries({queryKey: taskListKey}, options),
-      client.invalidateQueries({queryKey: instanceKey}, options),
-      client.invalidateQueries({queryKey: searchKey}, options),
+      client.invalidateQueries({ queryKey: taskListKey }, options),
+      client.invalidateQueries({ queryKey: instanceKey }, options),
+      client.invalidateQueries({ queryKey: searchKey }, options),
       ...(id === null
         ? []
         : [
-          client.invalidateQueries({queryKey: decisionKey(id)}, options),
-          ...(everything
-            ? [client.invalidateQueries({queryKey: queryKeys.service('Case')}, options)]
-            : [
-              client.invalidateQueries(
-                {queryKey: ['service', 'Case', 'detail', id]},
-                options,
-              ),
-              client.invalidateQueries(
-                {queryKey: ['service', 'Case', 'summary', id]},
-                options,
-              ),
-            ]),
-        ]),
+            client.invalidateQueries({ queryKey: decisionKey(id) }, options),
+            ...(everything
+              ? [client.invalidateQueries({ queryKey: queryKeys.service('Case') }, options)]
+              : [
+                  client.invalidateQueries(
+                    { queryKey: ['service', 'Case', 'detail', id] },
+                    options,
+                  ),
+                  client.invalidateQueries(
+                    { queryKey: ['service', 'Case', 'summary', id] },
+                    options,
+                  ),
+                ]),
+          ]),
     ])
   }
 
@@ -72,5 +72,5 @@ export function useProcessRefresh(caseId?: () => number | null) {
 
   onScopeDispose(stop)
 
-  return {refresh, refreshing}
+  return { refresh, refreshing }
 }

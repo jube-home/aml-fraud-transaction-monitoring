@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {patternKind} from './patternKinds'
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { patternKind } from './patternKinds'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Banknote,
   Camera,
@@ -28,9 +28,9 @@ import {
   Users,
 } from 'lucide-vue-next'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import {useFormat} from '../composables/useFormat'
-import {caseIdOf, isCaseNode, patternStateKey, tagChips} from './state'
-import type {GraphCombo, GraphNode, GraphNodeFacts, GraphPattern} from './types'
+import { useFormat } from '../composables/useFormat'
+import { caseIdOf, isCaseNode, patternStateKey, tagChips } from './state'
+import type { GraphCombo, GraphNode, GraphNodeFacts, GraphPattern } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -76,8 +76,8 @@ const emit = defineEmits<{
   community: [communityId: number]
 }>()
 
-const {t} = useI18n()
-const {number, dateTime, fixed} = useFormat()
+const { t } = useI18n()
+const { number, dateTime, fixed } = useFormat()
 
 const asking = ref(false)
 
@@ -97,8 +97,8 @@ const tags = computed(() => tagChips(shown.value))
 
 function tagChip(tag: string, distance: number): string {
   return distance === 0
-    ? t('graph.panel.tagHere', {tag})
-    : t('graph.panel.tagHops', {tag, count: distance}, distance)
+    ? t('graph.panel.tagHere', { tag })
+    : t('graph.panel.tagHops', { tag, count: distance }, distance)
 }
 
 const stateLabels = computed<Record<'new' | 'seen' | 'dismissed' | 'cased', string>>(() => ({
@@ -133,7 +133,7 @@ function patternName(pattern: { kindId: number; kind?: string | null }): string 
 
 function pivot(): void {
   if (shown.value?.key && shown.value.value)
-    emit('pivot', {key: shown.value.key, value: shown.value.value})
+    emit('pivot', { key: shown.value.key, value: shown.value.value })
 }
 </script>
 
@@ -149,14 +149,14 @@ function pivot(): void {
     </h3>
 
     <div v-if="combo" key="combo" class="flex flex-col gap-2" data-testid="graph-combo-panel">
-      <p>{{ t('graph.panel.combo', {count: combo.count, key: combo.key ?? ''}) }}</p>
+      <p>{{ t('graph.panel.combo', { count: combo.count, key: combo.key ?? '' }) }}</p>
       <button
         type="button"
         class="btn btn-sm w-fit"
         data-testid="graph-combo-explode"
         @click="emit('explodeCombo', combo)"
       >
-        <Rows3 class="size-4" aria-hidden="true"/>
+        <Rows3 class="size-4" aria-hidden="true" />
         {{ t('graph.panel.comboExplode') }}
       </button>
     </div>
@@ -189,7 +189,7 @@ function pivot(): void {
           key="case-head"
           class="font-semibold"
           data-testid="graph-panel-value"
-        >{{ t('graph.panel.caseNode', {id: shown.value ?? ''}) }}</span
+          >{{ t('graph.panel.caseNode', { id: shown.value ?? '' }) }}</span
         >
         <template v-else>
           <span dir="auto" class="badge badge-ghost badge-sm font-mono">{{ shown.key }}</span>
@@ -197,23 +197,23 @@ function pivot(): void {
             dir="ltr"
             class="break-all font-mono font-semibold"
             data-testid="graph-panel-value"
-          >{{ shown.value }}</span
+            >{{ shown.value }}</span
           >
         </template>
         <span v-if="props.node?.seed || shown.seed" key="seed" class="badge badge-soft badge-sm">{{
-            t('graph.panel.seed')
-          }}</span>
+          t('graph.panel.seed')
+        }}</span>
         <span v-if="shown.hub" key="hub" class="badge badge-soft badge-sm">{{
-            t('graph.panel.hub')
-          }}</span>
+          t('graph.panel.hub')
+        }}</span>
         <span
           v-if="shown.cases.confirmed > 0"
           key="confirmed"
           class="badge badge-error badge-sm gap-1"
           data-testid="graph-panel-confirmed"
         >
-          <Star class="size-3" aria-hidden="true"/>
-          {{ t('graph.panel.confirmed', {count: shown.cases.confirmed}) }}
+          <Star class="size-3" aria-hidden="true" />
+          {{ t('graph.panel.confirmed', { count: shown.cases.confirmed }) }}
         </span>
       </div>
 
@@ -247,7 +247,7 @@ function pivot(): void {
               class="badge badge-soft badge-sm gap-1"
               :data-testid="`graph-panel-tag-${item.tag}`"
             >
-              <Tag class="size-3" aria-hidden="true"/>
+              <Tag class="size-3" aria-hidden="true" />
               {{ tagChip(item.tag ?? '', item.distance) }}
             </span>
           </dd>
@@ -266,7 +266,7 @@ function pivot(): void {
         data-testid="graph-panel-community"
         @click="emit('community', facts.community.id)"
       >
-        <Users class="size-4" aria-hidden="true"/>
+        <Users class="size-4" aria-hidden="true" />
         <span dir="auto">{{ facts.community.label ?? t('graph.panel.community') }}</span>
         <span
           v-if="facts.community.tenantRateRatio !== null"
@@ -274,7 +274,7 @@ function pivot(): void {
           class="badge badge-ghost badge-xs font-mono tabular-nums"
         >
           {{
-            t('graph.panel.communityRatio', {ratio: fixed(facts.community.tenantRateRatio, 1)})
+            t('graph.panel.communityRatio', { ratio: fixed(facts.community.tenantRateRatio, 1) })
           }}
         </span>
       </button>
@@ -311,7 +311,7 @@ function pivot(): void {
         >
           <span dir="auto">{{ definition.name }}</span>
           <span class="badge badge-ghost badge-xs font-mono tabular-nums">
-            {{ t('graph.panel.counterparts', {count: definition.counterparts}) }}
+            {{ t('graph.panel.counterparts', { count: definition.counterparts }) }}
           </span>
         </li>
       </ul>
@@ -333,9 +333,9 @@ function pivot(): void {
           data-testid="graph-panel-expand"
           @click="expand"
         >
-          <Expand class="size-4" aria-hidden="true"/>
+          <Expand class="size-4" aria-hidden="true" />
           {{
-            expanded ? t('graph.panel.expanded') : t('graph.panel.expand', {count: adds}, adds)
+            expanded ? t('graph.panel.expanded') : t('graph.panel.expand', { count: adds }, adds)
           }}
         </button>
         <button
@@ -346,7 +346,7 @@ function pivot(): void {
           data-testid="graph-panel-paths"
           @click="emit('paths')"
         >
-          <Route class="size-4" aria-hidden="true"/>
+          <Route class="size-4" aria-hidden="true" />
           {{ pathsPicking ? t('graph.panel.pathsPicking') : t('graph.panel.paths') }}
         </button>
         <button
@@ -357,7 +357,7 @@ function pivot(): void {
           data-testid="graph-panel-follow"
           @click="emit('follow', nodeId!)"
         >
-          <Banknote class="size-4" aria-hidden="true"/>
+          <Banknote class="size-4" aria-hidden="true" />
           {{ t('graph.panel.follow') }}
         </button>
         <button
@@ -368,7 +368,7 @@ function pivot(): void {
           data-testid="graph-panel-pivot"
           @click="pivot"
         >
-          <Rows3 class="size-4" aria-hidden="true"/>
+          <Rows3 class="size-4" aria-hidden="true" />
           {{ reseeds ? t('graph.panel.reseed') : t('graph.panel.pivot') }}
         </button>
         <button
@@ -379,7 +379,7 @@ function pivot(): void {
           data-testid="graph-panel-link"
           @click="emit('link', shown)"
         >
-          <Link2 class="size-4" aria-hidden="true"/>
+          <Link2 class="size-4" aria-hidden="true" />
           {{ t('graph.panel.link') }}
         </button>
         <button
@@ -390,8 +390,8 @@ function pivot(): void {
           data-testid="graph-panel-open-case"
           @click="emit('openCase', openCaseId)"
         >
-          <ExternalLink class="size-4" aria-hidden="true"/>
-          {{ t('graph.panel.openCase', {id: openCaseId}) }}
+          <ExternalLink class="size-4" aria-hidden="true" />
+          {{ t('graph.panel.openCase', { id: openCaseId }) }}
         </button>
         <button
           v-if="canCapture"
@@ -401,7 +401,7 @@ function pivot(): void {
           data-testid="graph-panel-capture"
           @click="emit('capture')"
         >
-          <Camera class="size-4" aria-hidden="true"/>
+          <Camera class="size-4" aria-hidden="true" />
           {{ t('graph.panel.capture') }}
         </button>
       </div>

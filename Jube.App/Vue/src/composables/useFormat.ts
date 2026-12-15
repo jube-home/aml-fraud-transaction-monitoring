@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 
 export function intlTag(locale: string): string {
   return `${locale === 'en' ? 'en-GB' : locale}-u-nu-latn`
 }
 
 export function useFormat() {
-  const {locale} = useI18n()
+  const { locale } = useI18n()
 
   function currency(value: number, currencyCode: string): string {
     return new Intl.NumberFormat(intlTag(locale.value), {
@@ -46,7 +46,7 @@ export function useFormat() {
   }
 
   function evidenceNumber(value: number): string {
-    return new Intl.NumberFormat(intlTag(locale.value), {maximumFractionDigits: 4}).format(value)
+    return new Intl.NumberFormat(intlTag(locale.value), { maximumFractionDigits: 4 }).format(value)
   }
 
   function fixed(value: number | null, digits = 2): string {
@@ -66,5 +66,5 @@ export function useFormat() {
     }).format(typeof value === 'string' ? new Date(value) : value)
   }
 
-  return {currency, date, dateTime, evidenceNumber, fixed, number, percent}
+  return { currency, date, dateTime, evidenceNumber, fixed, number, percent }
 }

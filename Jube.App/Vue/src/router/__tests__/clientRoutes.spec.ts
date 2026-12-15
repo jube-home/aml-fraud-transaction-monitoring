@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {readFileSync} from 'node:fs'
-import {describe, expect, it, vi} from 'vitest'
-import {QueryClient} from '@tanstack/vue-query'
-import {createMemoryHistory} from 'vue-router'
-import {createAppRouter} from '..'
-import {clientRouteManifestPath, invalidClientRoutes} from '../../../vite.config.clientRoutes.ts'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/vue-query'
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '..'
+import { clientRouteManifestPath, invalidClientRoutes } from '../../../vite.config.clientRoutes.ts'
 
 const catchAll = '/:pathMatch(.*)*'
 

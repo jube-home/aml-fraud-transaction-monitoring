@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {ChevronDown} from 'lucide-vue-next'
+import { ChevronDown } from 'lucide-vue-next'
 
 defineProps<{ label: string; busy?: boolean; testid: string }>()
 
@@ -29,7 +29,7 @@ const emit = defineEmits<{ more: [] }>()
       @click="emit('more')"
     >
       <span v-if="busy" class="loading loading-spinner loading-xs" aria-hidden="true"></span>
-      <ChevronDown v-else class="size-4" aria-hidden="true"/>
+      <ChevronDown v-else class="size-4" aria-hidden="true" />
       {{ label }}
     </button>
   </div>

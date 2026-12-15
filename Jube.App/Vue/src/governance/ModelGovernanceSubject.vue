@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {TriangleAlert} from 'lucide-vue-next'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {queryKeys} from '../api/queryKeys'
-import {useFormat} from '../composables/useFormat'
-import {useCollapsedCards} from '../preferences/useCollapsedCards'
-import {statusClass} from './governanceGrid'
-import {useToasts} from '../stores/toasts'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { TriangleAlert } from 'lucide-vue-next'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { queryKeys } from '../api/queryKeys'
+import { useFormat } from '../composables/useFormat'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
+import { statusClass } from './governanceGrid'
+import { useToasts } from '../stores/toasts'
 import {
   governanceApi,
   maximumText,
@@ -36,9 +36,9 @@ const props = defineProps<{ row: InventoryRow }>()
 
 const emit = defineEmits<{ dirty: [dirty: boolean] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
-const {dateTime} = useFormat()
+const { dateTime } = useFormat()
 const client = useQueryClient()
 const cards = useCollapsedCards()
 
@@ -108,7 +108,7 @@ watch(
 
     loaded.value = entered.value
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const ready = computed(
@@ -147,7 +147,7 @@ const save = useMutation({
   onSuccess: (_result, _variables, sent) => {
     loaded.value = sent
     toasts.success(t('governance.saved'))
-    void client.invalidateQueries({queryKey: queryKeys.service('ModelGovernance')})
+    void client.invalidateQueries({ queryKey: queryKeys.service('ModelGovernance') })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -162,16 +162,16 @@ const save = useMutation({
       class="alert alert-warning alert-soft"
       data-testid="governance-triggered"
     >
-      <TriangleAlert class="size-5" aria-hidden="true"/>
+      <TriangleAlert class="size-5" aria-hidden="true" />
       <span>{{
-          t('governance.triggered', {
-            action: t(
-              row.kindId === 1
-                ? 'notifications.driftAction.backtest'
-                : 'notifications.driftAction.retrain',
-            ),
-          })
-        }}</span>
+        t('governance.triggered', {
+          action: t(
+            row.kindId === 1
+              ? 'notifications.driftAction.backtest'
+              : 'notifications.driftAction.retrain',
+          ),
+        })
+      }}</span>
     </div>
 
     <h4 class="text-sm heading-title">{{ t('governance.statement') }}</h4>
@@ -185,18 +185,18 @@ const save = useMutation({
       data-testid="governance-provenance"
     >
       <span>{{
-          t('governance.provenance', {
-            version: current.version,
-            user: current.createdUser,
-            when: dateTime(new Date(current.createdDate)),
-          })
-        }}</span>
+        t('governance.provenance', {
+          version: current.version,
+          user: current.createdUser,
+          when: dateTime(new Date(current.createdDate)),
+        })
+      }}</span>
       <span v-if="current.nextReviewDate" key="review" class="font-mono"
-      >{{ t('governance.nextReview') }}: {{ current.nextReviewDate.slice(0, 10) }}</span
+        >{{ t('governance.nextReview') }}: {{ current.nextReviewDate.slice(0, 10) }}</span
       >
       <span class="badge badge-sm" :class="statusClass(row.reviewStatusId)">{{
-          t(`governance.statuses.${row.reviewStatusId}`)
-        }}</span>
+        t(`governance.statuses.${row.reviewStatusId}`)
+      }}</span>
     </div>
     <p
       v-if="statement.data.value && !statement.data.value.current"
@@ -212,7 +212,7 @@ const save = useMutation({
         <select v-model="owner" class="select select-sm w-full" data-testid="governance-owner">
           <option value="" disabled>{{ t('governance.ownerChoose') }}</option>
           <option v-if="gone" key="gone" :value="owner" disabled>
-            {{ t('governance.ownerGone', {name: owner}) }}
+            {{ t('governance.ownerGone', { name: owner }) }}
           </option>
           <option v-for="name in choices" :key="name" :value="name">{{ name }}</option>
         </select>
@@ -279,7 +279,7 @@ const save = useMutation({
         {{ t('governance.saveHint') }}
       </p>
       <p class="label text-xs whitespace-normal">
-        {{ t('governance.offered', {months: reviewMonths(tier)}) }}
+        {{ t('governance.offered', { months: reviewMonths(tier) }) }}
       </p>
     </fieldset>
 
@@ -292,7 +292,7 @@ const save = useMutation({
       @toggle="cards.toggled('governance:previous', $event, false, true)"
     >
       <summary class="collapse-title text-sm font-semibold">
-        {{ t('governance.previous', {count: previous.length}) }}
+        {{ t('governance.previous', { count: previous.length }) }}
       </summary>
       <ul class="collapse-content flex flex-col gap-3">
         <li
@@ -302,17 +302,17 @@ const save = useMutation({
         >
           <p class="flex flex-wrap gap-x-3 text-xs">
             <span>{{
-                t('governance.provenance', {
-                  version: item.version,
-                  user: item.createdUser,
-                  when: dateTime(new Date(item.createdDate)),
-                })
-              }}</span>
+              t('governance.provenance', {
+                version: item.version,
+                user: item.createdUser,
+                when: dateTime(new Date(item.createdDate)),
+              })
+            }}</span>
             <span>{{ item.ownerUser }}</span>
             <span>{{ t(`governance.tiers.${item.riskTierId}`) }}</span>
             <span v-if="item.nextReviewDate" key="review" class="font-mono">{{
-                item.nextReviewDate.slice(0, 10)
-              }}</span>
+              item.nextReviewDate.slice(0, 10)
+            }}</span>
           </p>
           <p dir="auto">{{ item.intendedPurpose }}</p>
           <p dir="auto" class="text-base-content/70">{{ item.humanOversight }}</p>

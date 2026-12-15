@@ -11,21 +11,21 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {sourceLabelKey, sourceTone} from './environmentSettingsApi'
+import type { GridColumn } from '../components/dataGridTypes'
+import { sourceLabelKey, sourceTone } from './environmentSettingsApi'
 
 export interface EnvironmentSettingsGridContext {
   t: (key: string, named?: Record<string, unknown>) => string
 }
 
 export function settingColumns(context: EnvironmentSettingsGridContext): GridColumn[] {
-  const {t} = context
+  const { t } = context
 
   const text = (value: unknown): string =>
     value === null || value === undefined || value === '' ? '–' : String(value)
 
   return [
-    {field: 'key', title: t('environmentSettings.columns.key'), minWidth: 260, mono: true},
+    { field: 'key', title: t('environmentSettings.columns.key'), minWidth: 260, mono: true },
     {
       field: 'value',
       title: t('environmentSettings.columns.running'),
@@ -55,7 +55,7 @@ export function settingColumns(context: EnvironmentSettingsGridContext): GridCol
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{id: 'edit', label: t('environmentSettings.edit')}],
+      actions: () => [{ id: 'edit', label: t('environmentSettings.edit') }],
     },
   ]
 }

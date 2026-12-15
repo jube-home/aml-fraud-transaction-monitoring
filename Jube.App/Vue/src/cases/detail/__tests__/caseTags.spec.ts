@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {remainingChoices, sameTags, tagNames, withTag, withoutTag} from '../caseTags'
-import type {CaseTag} from '../types'
+import { describe, expect, it } from 'vitest'
+import { remainingChoices, sameTags, tagNames, withTag, withoutTag } from '../caseTags'
+import type { CaseTag } from '../types'
 
 const tag = (id: number, name: string | null): CaseTag => ({
   id,

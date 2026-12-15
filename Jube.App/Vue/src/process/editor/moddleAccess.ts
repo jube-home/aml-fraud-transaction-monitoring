@@ -67,17 +67,17 @@ export interface NameValue {
 function nameValueOf(parameter: Bo): NameValue {
   const bo = parameter as Bo & { get?: (name: string) => unknown }
   const variable = text(bo.get?.('jube:variable'))
-  const read = {name: text(parameter.name), value: text(parameter.value)}
+  const read = { name: text(parameter.name), value: text(parameter.value) }
 
-  return variable === '' ? read : {...read, variable}
+  return variable === '' ? read : { ...read, variable }
 }
 
 function parameterProperties(row: NameValue): Record<string, unknown> {
   const variable = row.variable ?? ''
 
   return variable === ''
-    ? {name: row.name.trim(), value: row.value}
-    : {name: row.name.trim(), 'jube:variable': variable}
+    ? { name: row.name.trim(), value: row.value }
+    : { name: row.name.trim(), 'jube:variable': variable }
 }
 
 export type BoundaryKind = 'error' | 'timer' | 'message'
@@ -134,15 +134,15 @@ export function writeDocumentation(services: Services, element: ElementLike, val
   const trimmed = value.trim()
 
   if (trimmed === '') {
-    services.modeling.updateProperties(element, {documentation: []})
+    services.modeling.updateProperties(element, { documentation: [] })
 
     return
   }
 
-  const documentation = services.bpmnFactory.create('bpmn:Documentation', {text: trimmed})
+  const documentation = services.bpmnFactory.create('bpmn:Documentation', { text: trimmed })
   documentation.$parent = element.businessObject
 
-  services.modeling.updateProperties(element, {documentation: [documentation]})
+  services.modeling.updateProperties(element, { documentation: [documentation] })
 }
 
 function extensionOf(element: ElementLike): Bo | undefined {
@@ -162,9 +162,9 @@ function ensureChild(
   let extension = extensionOf(element)
 
   if (extension === undefined) {
-    extension = services.bpmnFactory.create('bpmn:ExtensionElements', {values: []})
+    extension = services.bpmnFactory.create('bpmn:ExtensionElements', { values: [] })
     extension.$parent = element.businessObject
-    services.modeling.updateProperties(element, {extensionElements: extension})
+    services.modeling.updateProperties(element, { extensionElements: extension })
   }
 
   const existing = listOf(extension.values).find((value) => value.$type === type)
@@ -188,9 +188,9 @@ function dropChild(services: Services, element: ElementLike, child: Bo): void {
   const remaining = listOf(extension.values).filter((value) => value !== child)
 
   if (remaining.length === 0) {
-    services.modeling.updateProperties(element, {extensionElements: undefined})
+    services.modeling.updateProperties(element, { extensionElements: undefined })
   } else {
-    services.modeling.updateModdleProperties(element, extension, {values: remaining})
+    services.modeling.updateModdleProperties(element, extension, { values: remaining })
   }
 }
 
@@ -219,7 +219,7 @@ export function writeProperties(
   )
     return
 
-  const container = existing ?? ensureChild(services, element, 'camunda:Properties', {values: []})
+  const container = existing ?? ensureChild(services, element, 'camunda:Properties', { values: [] })
   let values = listOf(container.values)
 
   for (const [name, value] of Object.entries(updates)) {
@@ -228,11 +228,11 @@ export function writeProperties(
     if (value === null || value === '') {
       values = values.filter((property) => property.name !== name)
     } else if (current === undefined) {
-      const created = services.bpmnFactory.create('camunda:Property', {name, value})
+      const created = services.bpmnFactory.create('camunda:Property', { name, value })
       created.$parent = container
       values = [...values, created]
     } else if (current.value !== value) {
-      const replacement = services.bpmnFactory.create('camunda:Property', {name, value})
+      const replacement = services.bpmnFactory.create('camunda:Property', { name, value })
       replacement.$parent = container
       values = values.map((property) => (property === current ? replacement : property))
     }
@@ -241,7 +241,7 @@ export function writeProperties(
   if (values.length === 0) {
     dropChild(services, element, container)
   } else {
-    services.modeling.updateModdleProperties(element, container, {values})
+    services.modeling.updateModdleProperties(element, container, { values })
   }
 }
 
@@ -256,7 +256,7 @@ export function writeInputs(services: Services, element: ElementLike, rows: Name
   if (existing === undefined && usable.length === 0) return
 
   const container =
-    existing ?? ensureChild(services, element, 'camunda:InputOutput', {inputParameters: []})
+    existing ?? ensureChild(services, element, 'camunda:InputOutput', { inputParameters: [] })
 
   if (usable.length === 0 && listOf(container.outputParameters).length === 0) {
     dropChild(services, element, container)
@@ -274,7 +274,7 @@ export function writeInputs(services: Services, element: ElementLike, rows: Name
     return parameter
   })
 
-  services.modeling.updateModdleProperties(element, container, {inputParameters: parameters})
+  services.modeling.updateModdleProperties(element, container, { inputParameters: parameters })
 }
 
 export function readOutputs(element: ElementLike): NameValue[] {
@@ -310,7 +310,7 @@ export function writeOutputs(services: Services, element: ElementLike, rows: Nam
     return parameter
   })
 
-  services.modeling.updateModdleProperties(element, container, {outputParameters: parameters})
+  services.modeling.updateModdleProperties(element, container, { outputParameters: parameters })
 }
 
 export function readStep(element: ElementLike): string {
@@ -318,7 +318,7 @@ export function readStep(element: ElementLike): string {
 }
 
 export function writeStep(services: Services, element: ElementLike, topic: string | null): void {
-  writeAttrs(services, element, {type: topic === null ? null : 'external', topic})
+  writeAttrs(services, element, { type: topic === null ? null : 'external', topic })
 }
 
 function definitionOf(element: ElementLike): Bo | undefined {
@@ -339,7 +339,7 @@ export function writeTimer(services: Services, element: ElementLike, iso: string
   let expression: Bo | undefined
 
   if (iso !== null) {
-    expression = services.bpmnFactory.create('bpmn:FormalExpression', {body: iso})
+    expression = services.bpmnFactory.create('bpmn:FormalExpression', { body: iso })
     expression.$parent = definition
   }
 
@@ -369,7 +369,7 @@ export function writeMessageName(services: Services, element: ElementLike, name:
   if (definition === undefined) return
 
   if (trimmed === '') {
-    services.modeling.updateModdleProperties(element, definition, {messageRef: undefined})
+    services.modeling.updateModdleProperties(element, definition, { messageRef: undefined })
 
     return
   }
@@ -379,7 +379,7 @@ export function writeMessageName(services: Services, element: ElementLike, name:
   let message = roots.find((root) => root.$type === 'bpmn:Message' && root.name === trimmed)
 
   if (message === undefined) {
-    message = services.bpmnFactory.create('bpmn:Message', {name: trimmed})
+    message = services.bpmnFactory.create('bpmn:Message', { name: trimmed })
 
     if (definitions !== undefined) {
       message.$parent = definitions
@@ -389,7 +389,7 @@ export function writeMessageName(services: Services, element: ElementLike, name:
     }
   }
 
-  services.modeling.updateModdleProperties(element, definition, {messageRef: message})
+  services.modeling.updateModdleProperties(element, definition, { messageRef: message })
 }
 
 export function readCalled(element: ElementLike): string {
@@ -397,7 +397,7 @@ export function readCalled(element: ElementLike): string {
 }
 
 export function writeCalled(services: Services, element: ElementLike, key: string): void {
-  services.modeling.updateProperties(element, {calledElement: key === '' ? undefined : key})
+  services.modeling.updateProperties(element, { calledElement: key === '' ? undefined : key })
 }
 
 export function outgoingFlows(element: ElementLike): ElementLike[] {
@@ -414,15 +414,15 @@ export function writeCondition(services: Services, flow: ElementLike, body: stri
   const trimmed = body.trim()
 
   if (trimmed === '') {
-    services.modeling.updateProperties(flow, {conditionExpression: undefined})
+    services.modeling.updateProperties(flow, { conditionExpression: undefined })
 
     return
   }
 
-  const expression = services.bpmnFactory.create('bpmn:FormalExpression', {body: trimmed})
+  const expression = services.bpmnFactory.create('bpmn:FormalExpression', { body: trimmed })
   expression.$parent = flow.businessObject
 
-  services.modeling.updateProperties(flow, {conditionExpression: expression})
+  services.modeling.updateProperties(flow, { conditionExpression: expression })
 }
 
 export function readDefaultFlowId(gateway: ElementLike): string {
@@ -475,7 +475,7 @@ export function attachBoundary(services: Services, host: ElementLike, kind: Boun
       y: (host.y ?? 0) + (host.height ?? 80),
     },
     host,
-    {attach: true},
+    { attach: true },
   )
 }
 
@@ -520,15 +520,15 @@ export function writeProcessDocumentation(
   if (process === undefined) return
 
   if (trimmed === '') {
-    writeProcessProps(services, root, {documentation: []})
+    writeProcessProps(services, root, { documentation: [] })
 
     return
   }
 
-  const documentation = services.bpmnFactory.create('bpmn:Documentation', {text: trimmed})
+  const documentation = services.bpmnFactory.create('bpmn:Documentation', { text: trimmed })
   documentation.$parent = process
 
-  writeProcessProps(services, root, {documentation: [documentation]})
+  writeProcessProps(services, root, { documentation: [documentation] })
 }
 
 function processPropertiesOf(process: Bo): Bo | undefined {
@@ -573,12 +573,12 @@ export function writeProcessProperties(
     let extension = process.extensionElements as Bo | undefined
 
     if (extension === undefined) {
-      extension = services.bpmnFactory.create('bpmn:ExtensionElements', {values: []})
+      extension = services.bpmnFactory.create('bpmn:ExtensionElements', { values: [] })
       extension.$parent = process
-      services.modeling.updateModdleProperties(root, process, {extensionElements: extension})
+      services.modeling.updateModdleProperties(root, process, { extensionElements: extension })
     }
 
-    container = services.bpmnFactory.create('camunda:Properties', {values: []})
+    container = services.bpmnFactory.create('camunda:Properties', { values: [] })
     container.$parent = extension
     services.modeling.updateModdleProperties(root, extension, {
       values: [...listOf(extension.values), container],
@@ -593,7 +593,7 @@ export function writeProcessProperties(
     if (value === null || value === '') {
       values = values.filter((property) => property.name !== name)
     } else if (current === undefined || current.value !== value) {
-      const created = services.bpmnFactory.create('camunda:Property', {name, value})
+      const created = services.bpmnFactory.create('camunda:Property', { name, value })
       created.$parent = container
       values =
         current === undefined
@@ -608,11 +608,11 @@ export function writeProcessProperties(
     const remaining = listOf(extension.values).filter((value) => value !== container)
 
     if (remaining.length === 0) {
-      services.modeling.updateModdleProperties(root, process, {extensionElements: undefined})
+      services.modeling.updateModdleProperties(root, process, { extensionElements: undefined })
     } else {
-      services.modeling.updateModdleProperties(root, extension, {values: remaining})
+      services.modeling.updateModdleProperties(root, extension, { values: remaining })
     }
   } else {
-    services.modeling.updateModdleProperties(root, container, {values})
+    services.modeling.updateModdleProperties(root, container, { values })
   }
 }

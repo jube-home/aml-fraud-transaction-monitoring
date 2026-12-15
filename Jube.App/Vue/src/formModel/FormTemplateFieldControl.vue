@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormTemplate} from '../cases/workflowTest/useFormTemplate'
-import type {FormField, RecordValues} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormTemplate } from '../cases/workflowTest/useFormTemplate'
+import type { FormField, RecordValues } from './types'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 
@@ -24,9 +24,9 @@ const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 const requiredWhen = 2
 const compare = 6
 
-const {t} = useI18n()
+const { t } = useI18n()
 
-const {names} = useFormTemplate(computed(() => String(props.values.caseWorkflowFormGuid ?? '')))
+const { names } = useFormTemplate(computed(() => String(props.values.caseWorkflowFormGuid ?? '')))
 
 const current = computed(() => String(props.values[props.field.name] ?? ''))
 
@@ -63,7 +63,7 @@ function change(event: Event): void {
   >
     <option value="" disabled>{{ t('caseTest.chooseField') }}</option>
     <option v-if="current !== '' && !matched" key="missing" :value="current">
-      {{ t('caseTest.notInTemplate', {name: current}) }}
+      {{ t('caseTest.notInTemplate', { name: current }) }}
     </option>
     <option v-for="name in names" :key="name" :value="name">{{ name }}</option>
   </select>

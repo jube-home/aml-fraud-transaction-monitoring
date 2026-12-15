@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DurationField from './DurationField.vue'
-import {fromIsoDuration, type DurationUnit} from './durations'
+import { fromIsoDuration, type DurationUnit } from './durations'
 import FormPicker from './FormPicker.vue'
 import FormVariablesEditor from './FormVariablesEditor.vue'
-import type {ProcessCaseForm} from '../processApi'
+import type { ProcessCaseForm } from '../processApi'
 import {
   formGuidOf,
   formKeyOf,
@@ -53,10 +53,10 @@ const props = withDefaults(
     forms?: ProcessCaseForm[]
     allowForms?: boolean
   }>(),
-  {forms: undefined, allowForms: true},
+  { forms: undefined, allowForms: true },
 )
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const groupPattern = /^[A-Za-z0-9 _.,-]{1,200}$/
 
@@ -176,7 +176,7 @@ function commitOutcomes(): void {
 }
 
 function addOutcome(): void {
-  outcomes.value = [...outcomes.value, {key: '', label: '', needsReason: false}]
+  outcomes.value = [...outcomes.value, { key: '', label: '', needsReason: false }]
 }
 
 function removeOutcome(index: number): void {
@@ -216,7 +216,7 @@ function changeReason(index: number, needsReason: boolean): void {
 function commitGuid(next: string): void {
   guid.value = next.trim()
 
-  writeAttrs(props.services, props.element, {formKey: formKeyOf(guid.value)})
+  writeAttrs(props.services, props.element, { formKey: formKeyOf(guid.value) })
 }
 
 function commitVariables(): void {
@@ -273,8 +273,8 @@ function changeVariables(next: FormVariable[]): void {
       </datalist>
       <span class="text-base-content/70 text-xs">{{ t('editor.whoHint') }}</span>
       <span v-if="whoInvalid" role="alert" class="text-error text-xs">{{
-          t('editor.whoInvalid')
-        }}</span>
+        t('editor.whoInvalid')
+      }}</span>
     </label>
 
     <DurationField
@@ -297,8 +297,8 @@ function changeVariables(next: FormVariable[]): void {
       {{ t('editor.workingHours') }}
     </label>
     <span v-if="workingHours" class="text-base-content/70 -mt-2 text-xs">{{
-        t('editor.workingHoursHint')
-      }}</span>
+      t('editor.workingHoursHint')
+    }}</span>
 
     <label class="flex items-center gap-2 text-sm">
       <input

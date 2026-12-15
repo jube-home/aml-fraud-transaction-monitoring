@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {isolate} from './state'
-import type {CandidateKey} from './types'
+import { useI18n } from 'vue-i18n'
+import { isolate } from './state'
+import type { CandidateKey } from './types'
 
 defineProps<{ keys: CandidateKey[]; loading: boolean; failed: boolean; modelValue: string }>()
 
 const emit = defineEmits<{ 'update:modelValue': [name: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -68,7 +68,7 @@ const {t} = useI18n()
             class="text-xs"
             :data-testid="`suppress-key-disabled-${entry.name}`"
           >
-            {{ t('suppression.key.disabled', {name: isolate(entry.name)}) }}
+            {{ t('suppression.key.disabled', { name: isolate(entry.name) }) }}
           </span>
         </span>
       </label>

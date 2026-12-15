@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   decodeProcessAddress,
   encodeProcessAddress,
@@ -26,22 +26,22 @@ const none: ProcessAddress = {
 
 describe('encodeProcessAddress', () => {
   it('is empty without a definition', () => {
-    expect(encodeProcessAddress({...none, branch: 'versions'})).toBe('')
+    expect(encodeProcessAddress({ ...none, branch: 'versions' })).toBe('')
   })
 
   it('names the definition alone, or with a branch', () => {
-    expect(encodeProcessAddress({...none, definitionId: 5})).toBe('definition:5')
-    expect(encodeProcessAddress({...none, definitionId: 5, branch: 'instances'})).toBe(
+    expect(encodeProcessAddress({ ...none, definitionId: 5 })).toBe('definition:5')
+    expect(encodeProcessAddress({ ...none, definitionId: 5, branch: 'instances' })).toBe(
       'definition:5,instances',
     )
   })
 
   it('adds the version only under the versions branch and the instance only under the instances branch', () => {
     expect(
-      encodeProcessAddress({definitionId: 5, branch: 'versions', versionId: 9, instanceId: 3}),
+      encodeProcessAddress({ definitionId: 5, branch: 'versions', versionId: 9, instanceId: 3 }),
     ).toBe('definition:5,versions,version:9')
     expect(
-      encodeProcessAddress({definitionId: 5, branch: 'instances', versionId: 9, instanceId: 3}),
+      encodeProcessAddress({ definitionId: 5, branch: 'instances', versionId: 9, instanceId: 3 }),
     ).toBe('definition:5,instances,instance:3')
   })
 })
@@ -99,8 +99,8 @@ describe('decodeProcessAddress', () => {
   })
 
   it('addresses a section of the processes spine and refuses an unknown one', () => {
-    expect(encodeProcessAddress({...none, section: 'status'})).toBe('section:status')
-    expect(decodeProcessAddress('section:map')).toEqual({...none, section: 'map'})
+    expect(encodeProcessAddress({ ...none, section: 'status' })).toBe('section:status')
+    expect(decodeProcessAddress('section:map')).toEqual({ ...none, section: 'map' })
     expect(decodeProcessAddress('section:nothing')).toEqual(none)
     expect(encodeProcessAddress(none)).toBe('')
   })

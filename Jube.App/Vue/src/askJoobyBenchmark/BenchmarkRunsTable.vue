@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {History} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { History } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {runColumns} from './modelBenchmarkGrid'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { runColumns } from './modelBenchmarkGrid'
 import {
   isActive,
   listRefetchInterval,
@@ -34,13 +34,13 @@ import {
   type BenchmarkInstance,
 } from './modelBenchmarkApi'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import {useToasts} from '../stores/toasts'
+import { useToasts } from '../stores/toasts'
 
 const props = defineProps<{ profileGuid?: string }>()
 
 const emit = defineEmits<{ open: [guid: string] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -53,7 +53,7 @@ const stop = useMutation({
   onSuccess: () => {
     stopping.value = null
     toasts.success(t('askJoobyBenchmark.run.cancelled'))
-    void client.invalidateQueries({queryKey: runsKey})
+    void client.invalidateQueries({ queryKey: runsKey })
   },
   onError: (error) => {
     stopping.value = null
@@ -103,10 +103,10 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :level="2" :title="t('askJoobyBenchmark.run.many')" :flush="rows.length > 0">
     <template #icon>
-      <History class="size-4"/>
+      <History class="size-4" />
     </template>
     <template #actions>
-      <slot name="actions"/>
+      <slot name="actions" />
     </template>
     <ApiAlert v-if="runs.isError.value" key="failed" data-testid="benchmark-runs-failed">
       {{ t('askJoobyBenchmark.failed') }}

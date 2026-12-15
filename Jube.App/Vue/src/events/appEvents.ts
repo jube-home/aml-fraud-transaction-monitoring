@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import type {QueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {affectedByCaseChange, isCaseScopedArea} from '../cases/caseKeys'
-import {applyTarget} from './clientVersion'
-import {openSharedStream} from './sharedStream'
+import { ref } from 'vue'
+import type { QueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { affectedByCaseChange, isCaseScopedArea } from '../cases/caseKeys'
+import { applyTarget } from './clientVersion'
+import { openSharedStream } from './sharedStream'
 import {
   firstRetryMilliseconds,
   maximumRetryMilliseconds,
@@ -61,7 +61,7 @@ export function onServiceChange(listener: ServiceChangeListener): () => void {
   return () => listeners.delete(listener)
 }
 
-const alsoChanged: Record<string, string[]> = {CaseSupervision: ['Case']}
+const alsoChanged: Record<string, string[]> = { CaseSupervision: ['Case'] }
 
 const familyPrefixes: [prefix: string, family: string][] = [
   ['Visualisation', 'visualisation'],
@@ -183,13 +183,13 @@ export function startAppEvents(handlers: AppEventHandlers): void {
       })
     } else {
       for (const area of [change.area, ...(alsoChanged[change.area] ?? [])])
-        void handlers.client.invalidateQueries({queryKey: queryKeys.service(area)})
+        void handlers.client.invalidateQueries({ queryKey: queryKeys.service(area) })
     }
 
     for (const family of familiesOf(change.area))
-      void handlers.client.invalidateQueries({queryKey: [family]})
+      void handlers.client.invalidateQueries({ queryKey: [family] })
 
-    void handlers.client.invalidateQueries({queryKey: queryKeys.integrityPendingAll()})
+    void handlers.client.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() })
 
     for (const listener of listeners) listener(change)
   })

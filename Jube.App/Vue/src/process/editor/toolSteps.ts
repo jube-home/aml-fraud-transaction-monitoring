@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {safeVariable} from './conditions'
-import type {ProcessTool} from '../toolApi'
-import type {NameValue} from './moddleAccess'
+import { safeVariable } from './conditions'
+import type { ProcessTool } from '../toolApi'
+import type { NameValue } from './moddleAccess'
 
 export const toolPrefix = 'jube.tool.'
 export const agentGroup = 'Agent step'
@@ -43,7 +43,7 @@ export function toolNameOf(topic: string | null | undefined): string | null {
     : null
 }
 
-export {safeVariable}
+export { safeVariable }
 
 export function outcomeVariable(stepId: string): string {
   return `${safeVariable(stepId)}_outcome`
@@ -73,7 +73,7 @@ export function groupTools(tools: ProcessTool[], query: string): ToolGroup[] {
     groups.set(tool.group, list)
   }
 
-  return [...groups.entries()].map(([name, list]) => ({name, tools: list}))
+  return [...groups.entries()].map(([name, list]) => ({ name, tools: list }))
 }
 
 const outcomeSuffix = '_outcome'
@@ -81,18 +81,18 @@ const outcomeSuffix = '_outcome'
 export function bindingOf(input: NameValue | undefined): ParameterBinding {
   const variable = input?.variable ?? ''
 
-  if (variable === caseVariable) return {source: 'case', value: ''}
+  if (variable === caseVariable) return { source: 'case', value: '' }
 
   if (variable.endsWith(outcomeSuffix) && variable.length > outcomeSuffix.length)
-    return {source: 'choice', value: variable.slice(0, -outcomeSuffix.length)}
+    return { source: 'choice', value: variable.slice(0, -outcomeSuffix.length) }
 
-  if (variable !== '') return {source: 'variable', value: variable}
+  if (variable !== '') return { source: 'variable', value: variable }
 
-  return {source: 'value', value: input?.value ?? ''}
+  return { source: 'value', value: input?.value ?? '' }
 }
 
 function bound(name: string, variable: string): NameValue {
-  return variable === '' ? {name, value: ''} : {name, value: '', variable}
+  return variable === '' ? { name, value: '' } : { name, value: '', variable }
 }
 
 export function inputOf(name: string, binding: ParameterBinding): NameValue {
@@ -106,7 +106,7 @@ export function inputOf(name: string, binding: ParameterBinding): NameValue {
     case 'variable':
       return bound(name, chosen)
     default:
-      return {name, value: binding.value}
+      return { name, value: binding.value }
   }
 }
 

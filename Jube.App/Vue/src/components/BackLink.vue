@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {RouterLink, type RouteLocationRaw} from 'vue-router'
-import {ArrowLeft} from 'lucide-vue-next'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
 
 defineProps<{ to: RouteLocationRaw }>()
 </script>
 
 <template>
   <RouterLink :to="to" class="btn btn-sm w-fit">
-    <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-    <slot/>
+    <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+    <slot />
   </RouterLink>
 </template>

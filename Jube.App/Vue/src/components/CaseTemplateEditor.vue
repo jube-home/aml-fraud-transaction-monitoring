@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import DatasourceTemplateEditor from '../datasource/DatasourceTemplateEditor.vue'
 import PanelCard from './PanelCard.vue'
 import TemplatePreview from './TemplatePreview.vue'
@@ -21,7 +21,7 @@ defineProps<{ modelValue: string; locked?: boolean; placeholder?: string }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -37,7 +37,7 @@ const {t} = useI18n()
     </PanelCard>
     <PanelCard :title="t('caseTemplate.preview')" compact>
       <p class="text-xs text-base-content/70">{{ t('caseTemplate.previewHint') }}</p>
-      <TemplatePreview :html="modelValue" :label="t('caseTemplate.preview')"/>
+      <TemplatePreview :html="modelValue" :label="t('caseTemplate.preview')" />
     </PanelCard>
   </div>
 </template>

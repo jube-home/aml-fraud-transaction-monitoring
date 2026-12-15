@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CaseEventEntry} from './types'
+import type { CaseEventEntry } from './types'
 
 const viewEventTypes = [4, 16]
 
@@ -40,7 +40,7 @@ export function collapseEvents(events: CaseEventEntry[], showViews: boolean): Co
     ) {
       last.repeats += 1
     } else {
-      rows.push({event, repeats: 1})
+      rows.push({ event, repeats: 1 })
     }
   }
 

@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {caseSelectLabel} from '../filterBuilder/filters'
-import {closedStatusKeys, diaryTypeKeys, statusPriorityKeys} from './labels'
-import type {CaseColumn, CaseRow} from './types'
+import type { GridColumn } from '../components/dataGridTypes'
+import { caseSelectLabel } from '../filterBuilder/filters'
+import { closedStatusKeys, diaryTypeKeys, statusPriorityKeys } from './labels'
+import type { CaseColumn, CaseRow } from './types'
 
 export const columnKind = {
   text: 1,
@@ -89,7 +89,7 @@ export function buildFilterColumns(
     field: `filterColumn${index}`,
     title: columnTitle(column),
     minWidth: 120,
-    ...(column.kindId === columnKind.number ? {align: 'end' as const} : {}),
+    ...(column.kindId === columnKind.number ? { align: 'end' as const } : {}),
     mono: column.kindId === columnKind.number || column.kindId === columnKind.date,
     type:
       column.kindId === columnKind.number

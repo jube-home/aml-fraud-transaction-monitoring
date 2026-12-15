@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useFormat} from '../composables/useFormat'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useToasts} from '../stores/toasts'
-import {approvalBusinessKey, approvalPermissions, startApproval} from '../integrity/approvalStep'
-import type {PendingEntity} from '../integrity/model'
-import {instanceApi, instanceListKey} from '../process/instanceApi'
-import {taskApi, taskListKey} from '../process/taskApi'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useFormat } from '../composables/useFormat'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useToasts } from '../stores/toasts'
+import { approvalBusinessKey, approvalPermissions, startApproval } from '../integrity/approvalStep'
+import type { PendingEntity } from '../integrity/model'
+import { instanceApi, instanceListKey } from '../process/instanceApi'
+import { taskApi, taskListKey } from '../process/taskApi'
 import TaskActions from '../process/TaskActions.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {queryKeys} from '../api/queryKeys'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ entity: PendingEntity; bound?: boolean }>()
 const emit = defineEmits<{ changed: [] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -39,7 +39,7 @@ const key = computed(() =>
   approvalBusinessKey(props.entity.kind, props.entity.entityId, props.entity.version),
 )
 
-const tasks = useQuery({queryKey: taskListKey, queryFn: taskApi.list, retry: false})
+const tasks = useQuery({ queryKey: taskListKey, queryFn: taskApi.list, retry: false })
 const task = computed(() =>
   tasks.data.value?.find((candidate) => candidate.businessKey === key.value),
 )
@@ -59,16 +59,16 @@ const send = useMutation({
   mutationFn: () => startApproval(props.entity.kind, props.entity.entityId, props.entity.version),
   onSuccess: async () => {
     toasts.success(t('integrity.pending.step.sent'))
-    await client.invalidateQueries({queryKey: queryKeys.service('ProcessInstance')})
-    await client.invalidateQueries({queryKey: taskListKey})
+    await client.invalidateQueries({ queryKey: queryKeys.service('ProcessInstance') })
+    await client.invalidateQueries({ queryKey: taskListKey })
     emit('changed')
   },
   onError: (error) => toasts.apiError(error),
 })
 
 async function done(): Promise<void> {
-  await client.invalidateQueries({queryKey: taskListKey})
-  await client.invalidateQueries({queryKey: queryKeys.service('ProcessInstance')})
+  await client.invalidateQueries({ queryKey: taskListKey })
+  await client.invalidateQueries({ queryKey: queryKeys.service('ProcessInstance') })
   emit('changed')
 }
 </script>
@@ -92,10 +92,10 @@ async function done(): Promise<void> {
         {{
           task.overdue
             ? t('integrity.pending.step.overdue')
-            : t('integrity.pending.step.due', {when: dateTime(task.dueDate)})
+            : t('integrity.pending.step.due', { when: dateTime(task.dueDate) })
         }}
       </p>
-      <TaskActions :task="task" @done="done"/>
+      <TaskActions :task="task" @done="done" />
     </div>
   </PanelCard>
   <PanelCard

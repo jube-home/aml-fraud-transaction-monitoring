@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Play, Siren} from 'lucide-vue-next'
+import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Play, Siren } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
 import FieldHelp from '../components/FieldHelp.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
 import {
   firstResponderApi,
   firstResponderKey,
   listRefetchInterval,
   type FirstResponderInstance,
 } from './firstResponderApi'
-import {instanceColumns} from './firstResponderListGrid'
+import { instanceColumns } from './firstResponderListGrid'
 
 const emit = defineEmits<{
   open: [guid: string]
@@ -40,7 +40,7 @@ const emit = defineEmits<{
   shown: [count: number]
 }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -69,7 +69,7 @@ watch(
   (count) => {
     if (count !== undefined) emit('shown', count)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function onAction(event: GridActionEvent): void {
@@ -80,10 +80,10 @@ function onAction(event: GridActionEvent): void {
 <template>
   <PanelCard :level="2" :flush="rows.length > 0">
     <template #icon>
-      <Siren class="size-4"/>
+      <Siren class="size-4" />
     </template>
     <template #actions>
-      <FieldHelp :label="t('firstResponder.title')" :text="t('firstResponder.hint')"/>
+      <FieldHelp :label="t('firstResponder.title')" :text="t('firstResponder.hint')" />
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
       <button
         type="button"
@@ -91,7 +91,7 @@ function onAction(event: GridActionEvent): void {
         data-testid="first-responder-new"
         @click="emit('start')"
       >
-        <Play class="size-4 rtl:-scale-x-100" aria-hidden="true"/>
+        <Play class="size-4 rtl:-scale-x-100" aria-hidden="true" />
         {{ t('firstResponder.run') }}
       </button>
     </template>

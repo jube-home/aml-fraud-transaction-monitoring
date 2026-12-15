@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {Eraser, FilePenLine, Save, X} from 'lucide-vue-next'
-import {validationReasons} from '../api/problems'
-import {ApiError} from '../api/useApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { Eraser, FilePenLine, Save, X } from 'lucide-vue-next'
+import { validationReasons } from '../api/problems'
+import { ApiError } from '../api/useApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useToasts} from '../stores/toasts'
+import { useToasts } from '../stores/toasts'
 import {
   environmentSettingApi,
   environmentSettingKey,
@@ -40,7 +40,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -52,9 +52,9 @@ const dirty = computed(
   () => text.value !== (props.setting.overrideValue ?? '') || allInstances.value,
 )
 
-watch(dirty, (value) => emit('dirty', value), {immediate: true})
+watch(dirty, (value) => emit('dirty', value), { immediate: true })
 
-const heading = computed(() => t('crud.editTitle', {area: t('environmentSettings.columns.key')}))
+const heading = computed(() => t('crud.editTitle', { area: t('environmentSettings.columns.key') }))
 
 function failure(error: unknown): void {
   if (error instanceof ApiError && error.kind === 'validation') {
@@ -66,7 +66,7 @@ function failure(error: unknown): void {
   if (error instanceof ApiError && error.kind === 'conflict') {
     reasons.value = [t('environmentSettings.conflict')]
     emit('conflict', true)
-    void client.invalidateQueries({queryKey: environmentSettingKey})
+    void client.invalidateQueries({ queryKey: environmentSettingKey })
 
     return
   }
@@ -85,7 +85,7 @@ const save = useMutation({
     toasts.success(
       value === null ? t('environmentSettings.cleared') : t('environmentSettings.saved'),
     )
-    void client.invalidateQueries({queryKey: environmentSettingKey})
+    void client.invalidateQueries({ queryKey: environmentSettingKey })
     emit('done')
   },
   onError: failure,
@@ -97,7 +97,7 @@ const save = useMutation({
     <header
       class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
     >
-      <FilePenLine aria-hidden="true" class="size-5"/>
+      <FilePenLine aria-hidden="true" class="size-5" />
       <h3 class="text-base font-semibold">{{ heading }}</h3>
       <span class="badge badge-sm font-mono" dir="auto">{{ setting.key }}</span>
     </header>
@@ -138,8 +138,8 @@ const save = useMutation({
             data-testid="environment-setting-input"
           ></textarea>
           <span class="text-xs text-base-content/70">{{
-              t('environmentSettings.overrideHelp')
-            }}</span>
+            t('environmentSettings.overrideHelp')
+          }}</span>
         </label>
 
         <label class="flex items-center gap-2 text-sm">
@@ -173,7 +173,7 @@ const save = useMutation({
           data-testid="environment-setting-clear"
           @click="save.mutate(null)"
         >
-          <Eraser aria-hidden="true" class="size-4"/>
+          <Eraser aria-hidden="true" class="size-4" />
           {{ t('environmentSettings.clear') }}
         </button>
         <button
@@ -182,7 +182,7 @@ const save = useMutation({
           data-testid="environment-setting-close"
           @click="emit('close')"
         >
-          <X aria-hidden="true" class="size-4"/>
+          <X aria-hidden="true" class="size-4" />
           {{ t('crud.close') }}
         </button>
         <button
@@ -192,7 +192,7 @@ const save = useMutation({
           data-testid="environment-setting-save"
           @click="save.mutate(text)"
         >
-          <Save aria-hidden="true" class="size-4"/>
+          <Save aria-hidden="true" class="size-4" />
           {{ t('environmentSettings.save') }}
         </button>
       </div>

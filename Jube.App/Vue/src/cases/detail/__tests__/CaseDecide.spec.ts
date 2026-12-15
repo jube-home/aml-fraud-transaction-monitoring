@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {useToastStore} from '../../../stores/toasts'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { useToastStore } from '../../../stores/toasts'
 import {
   installDialogStubs,
   item,
@@ -24,10 +24,10 @@ import {
   type Harness,
   type StubRoute,
 } from '../../checklist/__tests__/support'
-import {itemState, slaState, type ChecklistOverride} from '../../checklist/types'
-import {activeCommands} from '../../../hotkeys/commands'
+import { itemState, slaState, type ChecklistOverride } from '../../checklist/types'
+import { activeCommands } from '../../../hotkeys/commands'
 import CaseDecide from './CaseActionsHarness.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
 const record = {
   id: 9041,
@@ -51,8 +51,8 @@ const override: ChecklistOverride = {
 }
 
 const openView = view([
-  item({id: 1, name: 'Contact the customer'}),
-  item({id: 2, name: 'Check related cases', stateId: itemState.done}),
+  item({ id: 1, name: 'Contact the customer' }),
+  item({ id: 2, name: 'Check related cases', stateId: itemState.done }),
 ])
 
 const breachedView = view([
@@ -64,7 +64,7 @@ const breachedView = view([
   }),
 ])
 
-const doneView = view([item({id: 1, stateId: itemState.done})])
+const doneView = view([item({ id: 1, stateId: itemState.done })])
 
 let harness: Harness | undefined
 let stub: ReturnType<typeof stubApi> | undefined
@@ -88,16 +88,16 @@ async function mount(
 ): Promise<Harness> {
   const routes = [
     ...(options.routes ?? []),
-    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({status: 200, body: checklist})],
-    ['GET', /^\/api\/Case\/9041$/, () => ({status: 200, body: record})],
-    ['PUT', /^\/api\/Case$/, options.put ?? (() => ({status: 200, body: record}))],
+    ['GET', /^\/api\/CaseChecklist\/9041$/, () => ({ status: 200, body: checklist })],
+    ['GET', /^\/api\/Case\/9041$/, () => ({ status: 200, body: record })],
+    ['PUT', /^\/api\/Case$/, options.put ?? (() => ({ status: 200, body: record }))],
   ] satisfies StubRoute[]
 
   stub = stubApi(routes)
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: {template: '<div></div>'}}],
+    routes: [{ path: '/', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')
@@ -106,7 +106,7 @@ async function mount(
   return mountWith(
     CaseDecide,
     {
-      detail: {...record, ...options.detail} as unknown as CaseDetail,
+      detail: { ...record, ...options.detail } as unknown as CaseDetail,
       row: null,
       userName: options.userName ?? 'alex',
       canOverrideChecklist: options.permitted ?? false,
@@ -200,7 +200,7 @@ describe('CaseDecide close gate', () => {
   })
 
   it('lets the case be closed with an override in place', async () => {
-    harness = await mount({...openView, override})
+    harness = await mount({ ...openView, override })
 
     closeCase()
     await settle()
@@ -213,7 +213,7 @@ describe('CaseDecide close gate', () => {
     harness = await mount(openView, {
       userName: 'sam',
       permitted: true,
-      detail: {locked: false, lockedUser: null},
+      detail: { locked: false, lockedUser: null },
     })
 
     closeCase()
@@ -225,7 +225,7 @@ describe('CaseDecide close gate', () => {
   })
 
   it('never offers the override to the holder', async () => {
-    harness = await mount(openView, {userName: 'alex', permitted: true})
+    harness = await mount(openView, { userName: 'alex', permitted: true })
 
     closeCase()
     await settle()
@@ -271,7 +271,7 @@ describe('CaseDecide close gate', () => {
 
 describe('CaseDecide reopen', () => {
   it('reopens a closed case as Open, never as Suspended, closed', async () => {
-    harness = await mount(view([]), {detail: {closedStatusId: 3}})
+    harness = await mount(view([]), { detail: { closedStatusId: 3 } })
 
     harness.byTestId('case-reopen')!.click()
     await settle()
@@ -287,13 +287,13 @@ describe('CaseDecide panel', () => {
     [
       'GET',
       /CaseWorkflowForm\/ByCasesWorkflowGuidActiveOnly/,
-      () => ({status: 200, body: [{id: 4, name: 'A very long form name '.repeat(8)}]}),
+      () => ({ status: 200, body: [{ id: 4, name: 'A very long form name '.repeat(8) }] }),
     ],
-    ['GET', /CaseWorkflowMacro\//, () => ({status: 200, body: [{id: 7, name: 'Escalate'}]})],
+    ['GET', /CaseWorkflowMacro\//, () => ({ status: 200, body: [{ id: 7, name: 'Escalate' }] })],
   ]
 
   it('is one panel of titled cards with no second layout', async () => {
-    harness = await mount(openView, {routes: formsAndMacros})
+    harness = await mount(openView, { routes: formsAndMacros })
 
     expect(harness.root.querySelectorAll('[data-testid="case-decide"]')).toHaveLength(1)
     expect(harness.root.querySelector('[data-layout]')).toBeNull()
@@ -308,7 +308,7 @@ describe('CaseDecide panel', () => {
   })
 
   it('shows the forms and macros as tiles without a collapse', async () => {
-    harness = await mount(openView, {routes: formsAndMacros})
+    harness = await mount(openView, { routes: formsAndMacros })
 
     expect(harness.byTestId('case-decide-forms-macros')).toBeNull()
     expect(harness.byTestId('case-decide-tab-form')).not.toBeNull()
@@ -329,7 +329,7 @@ describe('CaseDecide panel', () => {
 
 describe('CaseDecide overrides', () => {
   const suppressions: StubRoute[] = [
-    ['GET', /CaseSuppression\/5$/, () => ({status: 404})],
+    ['GET', /CaseSuppression\/5$/, () => ({ status: 404 })],
     [
       'GET',
       /CaseSuppression\/ByCase\/9041/,
@@ -349,7 +349,7 @@ describe('CaseDecide overrides', () => {
   ]
 
   it('is one tile carrying the count of requests to act on', async () => {
-    harness = await mount(openView, {routes: suppressions})
+    harness = await mount(openView, { routes: suppressions })
     await settle()
 
     expect(harness.byTestId('case-decide-tab-suppression')).toBeNull()
@@ -363,7 +363,7 @@ describe('CaseDecide overrides', () => {
   })
 
   it('opens it on the requests from the approval command', async () => {
-    harness = await mount(openView, {routes: suppressions})
+    harness = await mount(openView, { routes: suppressions })
     await settle()
 
     activeCommands()

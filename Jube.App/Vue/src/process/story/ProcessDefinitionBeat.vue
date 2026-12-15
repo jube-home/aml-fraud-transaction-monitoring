@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, type Component, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter, type RouteLocationRaw} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {GitBranch, Map as MapIcon, Trash2, Workflow, X} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../../auth/me'
+import { computed, ref, type Component, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter, type RouteLocationRaw } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { GitBranch, Map as MapIcon, Trash2, Workflow, X } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../../auth/me'
 import GridRowSummary from '../../components/GridRowSummary.vue'
-import type {GridSummaryFact, GridSummaryStat} from '../../components/gridRowSummaryTypes'
+import type { GridSummaryFact, GridSummaryStat } from '../../components/gridRowSummaryTypes'
 import HubDeck from '../../components/HubDeck.vue'
 import HubTile from '../../components/HubTile.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useBeatBack} from '../../story/beatBack'
-import {useConfirmStore} from '../../stores/confirm'
-import {useToasts} from '../../stores/toasts'
-import {mapPermission} from '../mapApi'
+import { useFormat } from '../../composables/useFormat'
+import { useBeatBack } from '../../story/beatBack'
+import { useConfirmStore } from '../../stores/confirm'
+import { useToasts } from '../../stores/toasts'
+import { mapPermission } from '../mapApi'
 import {
   approvePermission,
   authorPermission,
@@ -37,11 +37,11 @@ import {
   type ProcessDefinition,
   type ProcessVersion,
 } from '../processApi'
-import {defaultFilters, requestOf, searchApi, searchKey, searchPermission} from '../searchApi'
+import { defaultFilters, requestOf, searchApi, searchKey, searchPermission } from '../searchApi'
 import ProcessEditorPage from '../ProcessEditorPage.vue'
-import type {ProcessBranch} from './processStoryPath'
+import type { ProcessBranch } from './processStoryPath'
 import ApprovalPanel from '../../components/ApprovalPanel.vue'
-import {processApprovalSource} from '../processApprovalSource'
+import { processApprovalSource } from '../processApprovalSource'
 import ProcessSubmitForm from './ProcessSubmitForm.vue'
 
 const props = defineProps<{ definition: ProcessDefinition }>()
@@ -64,15 +64,15 @@ interface Tile {
   open: () => void
 }
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const router = useRouter()
 const toasts = useToasts()
 const confirm = useConfirmStore()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
 
-useBeatBack(() => ({label: t('process.title'), testid: 'process-back', run: () => emit('back')}))
+useBeatBack(() => ({ label: t('process.title'), testid: 'process-back', run: () => emit('back') }))
 
 const caller = computed(() => ({
   userName: me.data.value?.userName ?? '',
@@ -95,7 +95,7 @@ const instances = useQuery({
   queryFn: () =>
     searchApi.search(
       requestOf(
-        {...defaultFilters, state: 'all', definitionKey: props.definition.definitionKey},
+        { ...defaultFilters, state: 'all', definitionKey: props.definition.definitionKey },
         undefined,
       ),
     ),
@@ -135,7 +135,7 @@ watch(
   ([id, held]) => {
     if (!held) editorVersion.value = id
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const editable = computed(
@@ -160,7 +160,7 @@ const children = computed<Tile[]>(() => {
       meta:
         running === undefined
           ? t('adminHub.cards.processInstances')
-          : t('hierarchy.active', {count: running}),
+          : t('hierarchy.active', { count: running }),
       icon: GitBranch,
       count: instances.data.value?.total,
       pending: instances.isPending.value,
@@ -175,7 +175,7 @@ const children = computed<Tile[]>(() => {
       meta: t('adminHub.cards.processMap'),
       icon: MapIcon,
       pending: false,
-      open: () => go({name: 'adminProcessMap'}),
+      open: () => go({ name: 'adminProcessMap' }),
     })
   }
 
@@ -183,7 +183,7 @@ const children = computed<Tile[]>(() => {
 })
 
 function versionText(value: number | null): string {
-  return value === null ? '—' : t('process.versionLabel', {version: value})
+  return value === null ? '—' : t('process.versionLabel', { version: value })
 }
 
 const stats = computed<GridSummaryStat[]>(() => [
@@ -192,13 +192,13 @@ const stats = computed<GridSummaryStat[]>(() => [
     value: versionText(props.definition.latestVersionNumber),
     hint: t(`process.statuses.${props.definition.latestStatus}`),
   },
-  {label: t('process.approved'), value: versionText(props.definition.approvedVersionNumber)},
+  { label: t('process.approved'), value: versionText(props.definition.approvedVersionNumber) },
 ])
 
 const facts = computed<GridSummaryFact[]>(() => [
-  {label: t('process.name'), value: props.definition.name},
-  {label: t('editor.processKey'), value: props.definition.definitionKey, mono: true},
-  {label: t('process.kind'), value: t(`process.kinds.${props.definition.kind}`)},
+  { label: t('process.name'), value: props.definition.name },
+  { label: t('editor.processKey'), value: props.definition.definitionKey, mono: true },
+  { label: t('process.kind'), value: t(`process.kinds.${props.definition.kind}`) },
   {
     label: t('process.uploadedBy'),
     value: [
@@ -214,7 +214,7 @@ const retire = useMutation({
   mutationFn: () => processApi.retire(props.definition.id),
   onSuccess: () => {
     toasts.success(t('process.done.retire'))
-    void client.invalidateQueries({queryKey: processKey})
+    void client.invalidateQueries({ queryKey: processKey })
     emit('back')
   },
   onError: (error) => toasts.apiError(error),
@@ -262,7 +262,7 @@ async function askDelete(): Promise<void> {
       @close="emit('back')"
     >
       <template #after>
-        <ApprovalPanel :source="approvalSource"/>
+        <ApprovalPanel :source="approvalSource" />
         <ProcessSubmitForm
           v-if="submitting"
           :version="submitting"
@@ -279,7 +279,7 @@ async function askDelete(): Promise<void> {
           :data-testid="`process-retire-${definition.id}`"
           @click="askDelete()"
         >
-          <Trash2 class="size-4" aria-hidden="true"/>
+          <Trash2 class="size-4" aria-hidden="true" />
           {{ t('process.retire') }}
         </button>
       </template>
@@ -294,13 +294,13 @@ async function askDelete(): Promise<void> {
       <header
         class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
       >
-        <Workflow class="size-5" aria-hidden="true"/>
+        <Workflow class="size-5" aria-hidden="true" />
         <h3 class="text-base font-semibold">{{ definition.name }}</h3>
         <span class="badge badge-sm font-mono">{{ definition.definitionKey }}</span>
       </header>
       <div class="flex flex-col gap-4 p-5">
-        <GridRowSummary :stats="stats" :facts="facts" :testid="`process-facts-${definition.id}`"/>
-        <ApprovalPanel :source="approvalSource"/>
+        <GridRowSummary :stats="stats" :facts="facts" :testid="`process-facts-${definition.id}`" />
+        <ApprovalPanel :source="approvalSource" />
         <ProcessSubmitForm
           v-if="submitting"
           :version="submitting"
@@ -319,7 +319,7 @@ async function askDelete(): Promise<void> {
           :data-testid="`process-retire-${definition.id}`"
           @click="askDelete()"
         >
-          <Trash2 class="size-4" aria-hidden="true"/>
+          <Trash2 class="size-4" aria-hidden="true" />
           {{ t('process.retire') }}
         </button>
         <button
@@ -328,7 +328,7 @@ async function askDelete(): Promise<void> {
           data-testid="process-close"
           @click="emit('back')"
         >
-          <X class="size-4" aria-hidden="true"/>
+          <X class="size-4" aria-hidden="true" />
           {{ t('crud.close') }}
         </button>
       </footer>

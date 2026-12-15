@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import {standing} from '../state'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { standing } from '../state'
 import SuppressionStanding from '../SuppressionStanding.vue'
 
 let harness: Harness | undefined
@@ -31,7 +31,7 @@ describe('SuppressionStanding', () => {
     [standing.expired, 'expired', 'Expired', 'badge-ghost'],
     [standing.removed, 'removed', 'Removed', 'badge-error'],
   ])('shows standing %i as %s with its word and its tone', async (id, key, word, tone) => {
-    harness = await mountWith(SuppressionStanding, {standing: id})
+    harness = await mountWith(SuppressionStanding, { standing: id })
 
     const badge = harness.byTestId(`suppression-standing-${key}`)!
 
@@ -40,7 +40,7 @@ describe('SuppressionStanding', () => {
   })
 
   it('reads an unknown standing as awaiting approval', async () => {
-    harness = await mountWith(SuppressionStanding, {standing: 99})
+    harness = await mountWith(SuppressionStanding, { standing: 99 })
 
     expect(harness.byTestId('suppression-standing-pending')).not.toBeNull()
   })

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {CardStyle} from './types'
-import {styleMode} from './types'
+import type { CardStyle } from './types'
+import { styleMode } from './types'
 
 let sheet: CSSStyleSheet | null = null
 

@@ -12,32 +12,32 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {approvalApi} from '../approval/api'
-import type {ApprovalChange, ChangeLine} from '../approval/model'
-import {useFormat} from '../composables/useFormat'
-import {factValueOfText} from '../formModel/recordFacts'
-import type {FormField} from '../formModel/types'
-import {useFormModels} from '../formModel/useFormModels'
-import {useLookupNames} from '../formModel/useLookupNames'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { approvalApi } from '../approval/api'
+import type { ApprovalChange, ChangeLine } from '../approval/model'
+import { useFormat } from '../composables/useFormat'
+import { factValueOfText } from '../formModel/recordFacts'
+import type { FormField } from '../formModel/types'
+import { useFormModels } from '../formModel/useFormModels'
+import { useLookupNames } from '../formModel/useLookupNames'
 import DataGrid from './DataGrid.vue'
-import type {GridColumn} from './dataGridTypes'
-import {wrappedCell} from './gridCells'
+import type { GridColumn } from './dataGridTypes'
+import { wrappedCell } from './gridCells'
 import GridSection from './GridSection.vue'
-import {directionFor} from '../i18n'
+import { directionFor } from '../i18n'
 
 const props = defineProps<{ kind: number; entityId: number; version: number }>()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const forms = useFormModels()
 
 const target = computed(() => ({
   endpoint: '',
-  kind: {kind: props.kind, historyRoute: ''},
+  kind: { kind: props.kind, historyRoute: '' },
   entityId: props.entityId,
 }))
 
@@ -73,7 +73,7 @@ const roles = computed(() =>
   (model.value?.editors ?? [])
     .filter((editor) => editor.kind === 'ruleBuilder')
     .flatMap((editor) =>
-      Object.entries(editor.roles).map(([role, name]) => ({role, name: name.toLowerCase()})),
+      Object.entries(editor.roles).map(([role, name]) => ({ role, name: name.toLowerCase() })),
     ),
 )
 
@@ -91,11 +91,11 @@ const scripts = computed(() =>
         change.lines.length > 0
           ? change.lines
           : (
-            [
-              {kind: 'Removed', text: change.before},
-              {kind: 'Added', text: change.after},
-            ] as ChangeLine[]
-          ).filter((line) => line.text !== ''),
+              [
+                { kind: 'Removed', text: change.before },
+                { kind: 'Added', text: change.after },
+              ] as ChangeLine[]
+            ).filter((line) => line.text !== ''),
     })),
 )
 
@@ -119,7 +119,7 @@ const names = useLookupNames(
   () => new Set<string>(),
 )
 
-const format = {yes: t('crud.yes'), no: t('crud.no'), dateTime}
+const format = { yes: t('crud.yes'), no: t('crud.no'), dateTime }
 
 const rows = computed(() =>
   shownChanges.value.map((change) => {
@@ -183,7 +183,7 @@ const direction = computed(() => directionFor(locale.value))
 type ChangeRow = (typeof rows.value)[number]
 
 function sideColumn(field: 'before' | 'after', title: string): GridColumn {
-  return {field, title, draw: (row) => wrappedCell(dash((row as ChangeRow)[field]))}
+  return { field, title, draw: (row) => wrappedCell(dash((row as ChangeRow)[field])) }
 }
 
 const changeColumns = computed<GridColumn[]>(() => [
@@ -234,9 +234,9 @@ function changeTestId(row: object): string {
     <template v-else>
       <p class="text-xs text-secondary">
         <span v-if="outcome === 'Restored'" key="restored" data-testid="approval-restored"
-        >{{ t('approval.changes.restored') }}
+          >{{ t('approval.changes.restored') }}
         </span>
-        {{ t('approval.changes.against', {version: changes.data.value!.against}) }}
+        {{ t('approval.changes.against', { version: changes.data.value!.against }) }}
       </p>
       <p
         v-if="rows.length === 0 && scripts.length === 0"

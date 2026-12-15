@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {ApiKey} from './model'
+import { useApi } from '../api/useApi'
+import type { ApiKey } from './model'
 
 const base = '/api/UserRegistryApiKey'
 
 export const apiKeyApi = {
   list: (userRegistryId: number) => useApi<ApiKey[]>(`${base}/ByUserRegistryId/${userRegistryId}`),
   create: (body: Pick<ApiKey, 'userRegistryId' | 'name' | 'description'>) =>
-    useApi<ApiKey>(base, {method: 'POST', body}),
-  revoke: (id: number) => useApi(`${base}/${id}`, {method: 'DELETE'}),
+    useApi<ApiKey>(base, { method: 'POST', body }),
+  revoke: (id: number) => useApi(`${base}/${id}`, { method: 'DELETE' }),
 }

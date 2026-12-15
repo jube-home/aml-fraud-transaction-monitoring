@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {storeToRefs} from 'pinia'
-import {useI18n} from 'vue-i18n'
-import {Plus} from 'lucide-vue-next'
-import {useJoobyContextStore} from '../stores/joobyContext'
-import {useJoobyWidgetStore} from './widgetState'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import { Plus } from 'lucide-vue-next'
+import { useJoobyContextStore } from '../stores/joobyContext'
+import { useJoobyWidgetStore } from './widgetState'
 import JoobyChat from './JoobyChat.vue'
-import {useJooby} from './useJooby'
+import { useJooby } from './useJooby'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const context = useJoobyContextStore()
-const {controller, offline, landlord, guard} = useJooby(() => context.serialised())
+const { controller, offline, landlord, guard } = useJooby(() => context.serialised())
 const state = controller.state
 const viewing = computed(() => context.context.location.title || context.context.pageName)
 
 const widget = useJoobyWidgetStore()
-const {open} = storeToRefs(widget)
+const { open } = storeToRefs(widget)
 let loaded = false
 const heading = ref<HTMLElement>()
 
@@ -91,7 +91,7 @@ watch(
     await nextTick()
     heading.value?.focus()
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 async function close(): Promise<void> {
@@ -126,14 +126,14 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
         :aria-label="t('askJooby.newConversation')"
         @click="restart"
       >
-        <Plus aria-hidden="true" class="size-4"/>
+        <Plus aria-hidden="true" class="size-4" />
       </button>
     </div>
     <p
       class="badge badge-ghost badge-sm max-w-full justify-start truncate"
       data-testid="widget-viewing"
     >
-      {{ t('askJooby.viewing', {page: viewing}) }}
+      {{ t('askJooby.viewing', { page: viewing }) }}
     </p>
     <div class="min-h-0 flex-1">
       <JoobyChat

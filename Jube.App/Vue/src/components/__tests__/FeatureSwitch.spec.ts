@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import FeatureSwitch from '../FeatureSwitch.vue'
 
 let harness: Harness | undefined
@@ -21,7 +21,7 @@ afterEach(() => harness?.unmount())
 
 describe('FeatureSwitch', () => {
   it('shows an on switch with the on word', async () => {
-    harness = await mountWith(FeatureSwitch, {name: 'cache', label: 'Cache', on: true})
+    harness = await mountWith(FeatureSwitch, { name: 'cache', label: 'Cache', on: true })
 
     const input = harness.byTestId('field-cache') as HTMLInputElement
 
@@ -31,7 +31,7 @@ describe('FeatureSwitch', () => {
   })
 
   it('shows an off switch with the off word', async () => {
-    harness = await mountWith(FeatureSwitch, {name: 'cache', label: 'Cache', on: false})
+    harness = await mountWith(FeatureSwitch, { name: 'cache', label: 'Cache', on: false })
 
     expect((harness.byTestId('field-cache') as HTMLInputElement).checked).toBe(false)
     expect(harness.root.textContent).toContain('Off')
@@ -49,7 +49,7 @@ describe('FeatureSwitch', () => {
   })
 
   it('emits its name and the new state when toggled on', async () => {
-    harness = await mountWith(FeatureSwitch, {name: 'cache', label: 'Cache', on: false}, [
+    harness = await mountWith(FeatureSwitch, { name: 'cache', label: 'Cache', on: false }, [
       'change',
     ])
 
@@ -59,7 +59,7 @@ describe('FeatureSwitch', () => {
   })
 
   it('emits its name and false when toggled off', async () => {
-    harness = await mountWith(FeatureSwitch, {name: 'cache', label: 'Cache', on: true}, [
+    harness = await mountWith(FeatureSwitch, { name: 'cache', label: 'Cache', on: true }, [
       'change',
     ])
 

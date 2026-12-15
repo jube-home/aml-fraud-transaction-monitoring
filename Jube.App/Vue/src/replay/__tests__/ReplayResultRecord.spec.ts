@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import {row} from '../../cases/__tests__/fixtures'
+import { afterEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import { row } from '../../cases/__tests__/fixtures'
 import ReplayPage from '../ReplayPage.vue'
 import ReplayResultRecord from '../ReplayResultRecord.vue'
 
@@ -58,17 +58,17 @@ const results = {
 }
 
 const summary = {
-  case: row({caseId: 702, diary: false}),
-  checklist: {required: 0, done: 0, open: 0, breached: 0, nextDueDate: null, complete: true},
+  case: row({ caseId: 702, diary: false }),
+  checklist: { required: 0, done: 0, open: 0, breached: 0, nextDueDate: null, complete: true },
   contributions: [],
   baseRate: null,
   impact: null,
   riskHistory: [],
   stays: [],
   recentEvents: [],
-  notes: [{note: 'Customer confirmed the payment.', user: 'pat', date: iso}],
-  keyHistory: {closed: 3, confirmed: 1, newestClosedDate: null, otherOpenCases: 0},
-  since: {firstLook: true, lastViewedDate: null, priorityThen: null, priorityNow: 1, changes: []},
+  notes: [{ note: 'Customer confirmed the payment.', user: 'pat', date: iso }],
+  keyHistory: { closed: 3, confirmed: 1, newestClosedDate: null, otherOpenCases: 0 },
+  since: { firstLook: true, lastViewedDate: null, priorityThen: null, priorityNow: 1, changes: [] },
   narrative: null,
 }
 
@@ -78,22 +78,22 @@ async function mount(
   summaryStatus = 200,
 ): Promise<Harness> {
   api = stubApi([
-    ['GET', /CaseAgentReplay\/.*\/Results/, () => ({status: 200, body: results})],
-    ['GET', /CaseAgentReplay\/Result\/\d+\/Notes/, () => ({status: 200, body: []})],
-    ['GET', /CaseAgentReplay$/, () => ({status: 200, body: []})],
-    ['GET', /UserPreference/, () => ({status: 204})],
+    ['GET', /CaseAgentReplay\/.*\/Results/, () => ({ status: 200, body: results })],
+    ['GET', /CaseAgentReplay\/Result\/\d+\/Notes/, () => ({ status: 200, body: [] })],
+    ['GET', /CaseAgentReplay$/, () => ({ status: 200, body: [] })],
+    ['GET', /UserPreference/, () => ({ status: 204 })],
     [
       'GET',
       /CaseSummary\/702/,
-      () => (summaryStatus === 200 ? {status: 200, body: summary} : {status: summaryStatus}),
+      () => (summaryStatus === 200 ? { status: 200, body: summary } : { status: summaryStatus }),
     ],
   ])
 
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      {path: '/', component: {render: () => null}},
-      {path: '/cases/:caseId', name: 'caseDetail', component: {render: () => null}},
+      { path: '/', component: { render: () => null } },
+      { path: '/cases/:caseId', name: 'caseDetail', component: { render: () => null } },
     ],
   })
 
@@ -122,7 +122,7 @@ function summaryCalls(): number {
 
 describe('the case card of a replay result', () => {
   it('stays closed and fetches nothing until it is opened', async () => {
-    harness = await mount(ReplayResultRecord, {guid, resultId: 2})
+    harness = await mount(ReplayResultRecord, { guid, resultId: 2 })
 
     const details = harness.byTestId('replay-result-peek') as HTMLDetailsElement
 
@@ -133,7 +133,7 @@ describe('the case card of a replay result', () => {
   })
 
   it('shows the case read only when opened, with no follow up or decide controls', async () => {
-    harness = await mount(ReplayResultRecord, {guid, resultId: 2})
+    harness = await mount(ReplayResultRecord, { guid, resultId: 2 })
     await openPeek()
 
     expect(summaryCalls()).toBe(1)
@@ -152,7 +152,7 @@ describe('the case card of a replay result', () => {
   })
 
   it('says so when the case cannot be read', async () => {
-    harness = await mount(ReplayResultRecord, {guid, resultId: 2}, 403)
+    harness = await mount(ReplayResultRecord, { guid, resultId: 2 }, 403)
     await openPeek()
 
     expect(harness.byTestId('cases-peek')?.querySelector('[role="alert"]')).not.toBeNull()
@@ -160,7 +160,7 @@ describe('the case card of a replay result', () => {
   })
 
   it('leaves the audit finding clean when the card is opened and closed', async () => {
-    harness = await mount(ReplayResultRecord, {guid, resultId: 2})
+    harness = await mount(ReplayResultRecord, { guid, resultId: 2 })
     await openPeek()
 
     const details = harness.byTestId('replay-result-peek') as HTMLDetailsElement

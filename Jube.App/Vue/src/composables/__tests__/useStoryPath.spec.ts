@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createApp, defineComponent, h, inject, nextTick, reactive} from 'vue'
-import {beforeEach, describe, expect, it, vi} from 'vitest'
-import type {RouteLocationNormalized} from 'vue-router'
-import {runInApp} from '../../test-support/runInApp'
-import {storyPathOwnerKey} from '../storyPathOwnerKey'
+import { createApp, defineComponent, h, inject, nextTick, reactive } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { RouteLocationNormalized } from 'vue-router'
+import { runInApp } from '../../test-support/runInApp'
+import { storyPathOwnerKey } from '../storyPathOwnerKey'
 
-const route = vi.hoisted(() => ({query: {} as Record<string, unknown>}))
-const router = vi.hoisted(() => ({replace: vi.fn()}))
+const route = vi.hoisted(() => ({ query: {} as Record<string, unknown> }))
+const router = vi.hoisted(() => ({ replace: vi.fn() }))
 
 const live = reactive(route)
 
@@ -27,10 +27,10 @@ vi.mock('vue-router', () => ({
   useRouter: () => router,
 }))
 
-import {useStoryPath} from '../useStoryPath'
+import { useStoryPath } from '../useStoryPath'
 
 const location = (path?: string) =>
-  ({query: path === undefined ? {} : {path}}) as unknown as RouteLocationNormalized
+  ({ query: path === undefined ? {} : { path } }) as unknown as RouteLocationNormalized
 
 beforeEach(() => {
   live.query = {}
@@ -39,42 +39,42 @@ beforeEach(() => {
 
 describe('useStoryPath', () => {
   it('starts from the path in the address', () => {
-    live.query = {path: 'a>b'}
+    live.query = { path: 'a>b' }
 
-    const {result} = runInApp(() => useStoryPath())
+    const { result } = runInApp(() => useStoryPath())
 
     expect(result.start.value).toBe('a>b')
     expect(result.generation.value).toBe(0)
   })
 
   it('starts from nothing when the address has no path', () => {
-    const {result} = runInApp(() => useStoryPath())
+    const { result } = runInApp(() => useStoryPath())
 
     expect(result.start.value).toBeUndefined()
   })
 
   it('writes a remembered path into the address and keeps the other query values', () => {
-    live.query = {tab: 'x'}
-    const {result} = runInApp(() => useStoryPath())
+    live.query = { tab: 'x' }
+    const { result } = runInApp(() => useStoryPath())
 
     result.remember('a>b')
 
-    expect(router.replace).toHaveBeenCalledWith({query: {tab: 'x', path: 'a>b'}})
+    expect(router.replace).toHaveBeenCalledWith({ query: { tab: 'x', path: 'a>b' } })
   })
 
   it('removes the path from the address when the remembered path is empty', () => {
-    live.query = {path: 'a'}
-    const {result} = runInApp(() => useStoryPath())
+    live.query = { path: 'a' }
+    const { result } = runInApp(() => useStoryPath())
 
     result.remember('')
 
-    expect(router.replace).toHaveBeenCalledWith({query: {path: undefined}})
+    expect(router.replace).toHaveBeenCalledWith({ query: { path: undefined } })
   })
 
   it('moves to a path that changed in the address from outside and counts a new generation', async () => {
-    const {result} = runInApp(() => useStoryPath())
+    const { result } = runInApp(() => useStoryPath())
 
-    live.query = {path: 'elsewhere'}
+    live.query = { path: 'elsewhere' }
     await nextTick()
 
     expect(result.start.value).toBe('elsewhere')
@@ -82,10 +82,10 @@ describe('useStoryPath', () => {
   })
 
   it('does not restart when the address change is the path it just wrote', async () => {
-    const {result} = runInApp(() => useStoryPath())
+    const { result } = runInApp(() => useStoryPath())
 
     result.remember('a>b')
-    live.query = {path: 'a>b'}
+    live.query = { path: 'a>b' }
     await nextTick()
 
     expect(result.generation.value).toBe(0)

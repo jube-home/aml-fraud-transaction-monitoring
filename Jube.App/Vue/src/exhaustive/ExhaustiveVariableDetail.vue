@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {exhaustiveApi} from './api'
-import {correlationTone, sortedVariance} from './model'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { exhaustiveApi } from './api'
+import { correlationTone, sortedVariance } from './model'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{
@@ -31,8 +31,8 @@ const props = defineProps<{
   version: string
 }>()
 
-const {t, locale} = useI18n()
-const {fixed} = useFormat()
+const { t, locale } = useI18n()
+const { fixed } = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -47,7 +47,7 @@ const classes = computed(() => `?large=true&counts=${props.counts ? 'true' : 'fa
 const route = computed(() => `${props.instanceId}/${props.variableId}`)
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('exhaustive.variables.correlatedWith'), minWidth: 220},
+  { field: 'name', title: t('exhaustive.variables.correlatedWith'), minWidth: 220 },
   {
     field: 'correlation',
     title: t('exhaustive.variables.correlation'),

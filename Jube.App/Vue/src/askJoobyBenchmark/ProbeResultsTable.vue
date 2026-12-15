@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
 import PresentationSample from './PresentationSample.vue'
-import {probeColumns} from './modelBenchmarkGrid'
+import { probeColumns } from './modelBenchmarkGrid'
 import {
   isActive,
   modelBenchmarkApi,
@@ -36,7 +36,7 @@ import {
 
 const props = defineProps<{ guid: string; statusId: number }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -113,7 +113,7 @@ const columns = computed(() =>
       </ul>
       <div v-if="sample" key="sample" class="flex flex-col gap-1 p-2">
         <span class="text-sm font-semibold">{{ t('askJoobyBenchmark.probes.sample') }}</span>
-        <PresentationSample :sample="sample"/>
+        <PresentationSample :sample="sample" />
       </div>
     </template>
   </PanelCard>

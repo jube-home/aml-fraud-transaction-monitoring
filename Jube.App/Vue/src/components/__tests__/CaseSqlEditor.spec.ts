@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, settle, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, settle, type Harness } from '../../cases/checklist/__tests__/support'
 
 vi.mock('../caseSqlApi', () => ({
-  caseSqlApi: {test: vi.fn<(sql: string, caseId: number) => Promise<unknown>>()},
+  caseSqlApi: { test: vi.fn<(sql: string, caseId: number) => Promise<unknown>>() },
 }))
 
-import {caseSqlApi} from '../caseSqlApi'
+import { caseSqlApi } from '../caseSqlApi'
 import CaseSqlEditor from '../CaseSqlEditor.vue'
 
 let harness: Harness | undefined
@@ -43,7 +43,7 @@ async function enter(caseId: string): Promise<void> {
 
 describe('CaseSqlEditor', () => {
   it('shows the author access note and the bound parameters', async () => {
-    harness = await mountWith(CaseSqlEditor, {modelValue: ''})
+    harness = await mountWith(CaseSqlEditor, { modelValue: '' })
 
     expect(harness.byTestId('case-sql-author-access')?.getAttribute('role')).toBe('note')
     expect(
@@ -54,7 +54,7 @@ describe('CaseSqlEditor', () => {
   })
 
   it('keeps run disabled until there is SQL and a positive case id', async () => {
-    harness = await mountWith(CaseSqlEditor, {modelValue: 'select 1'})
+    harness = await mountWith(CaseSqlEditor, { modelValue: 'select 1' })
 
     expect(run().disabled).toBe(true)
     expect(harness.byTestId('case-sql-nocase')?.getAttribute('data-tip')).toBeTruthy()
@@ -68,7 +68,7 @@ describe('CaseSqlEditor', () => {
   })
 
   it('keeps run disabled while the SQL is empty', async () => {
-    harness = await mountWith(CaseSqlEditor, {modelValue: '  '})
+    harness = await mountWith(CaseSqlEditor, { modelValue: '  ' })
 
     await enter('9')
 
@@ -85,7 +85,7 @@ describe('CaseSqlEditor', () => {
       truncated: false,
       milliseconds: 1,
     })
-    harness = await mountWith(CaseSqlEditor, {modelValue: 'select 1'})
+    harness = await mountWith(CaseSqlEditor, { modelValue: 'select 1' })
 
     await enter('9')
     run().click()
@@ -99,13 +99,13 @@ describe('CaseSqlEditor', () => {
     vi.mocked(caseSqlApi.test).mockResolvedValue({
       ok: true,
       error: null,
-      columns: [{name: 'Name'}],
-      rows: [{Name: 'Ada'}],
+      columns: [{ name: 'Name' }],
+      rows: [{ Name: 'Ada' }],
       rowCount: 1,
       truncated: false,
       milliseconds: 4,
     } as never)
-    harness = await mountWith(CaseSqlEditor, {modelValue: 'select 1'})
+    harness = await mountWith(CaseSqlEditor, { modelValue: 'select 1' })
 
     await enter('7')
     run().click()

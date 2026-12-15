@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ApiError} from './useApi'
+import { ApiError } from './useApi'
 
 export interface ProblemText {
   failed: string

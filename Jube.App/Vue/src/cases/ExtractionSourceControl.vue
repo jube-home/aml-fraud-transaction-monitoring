@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useQuery} from '@tanstack/vue-query'
-import {CircleAlert} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {useDebounced} from '../composables/useDebounced'
-import type {FormField, RecordValues} from '../formModel/types'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { CircleAlert } from 'lucide-vue-next'
+import { ApiError } from '../api/useApi'
+import { useDebounced } from '../composables/useDebounced'
+import type { FormField, RecordValues } from '../formModel/types'
 import ExtractionCompositionEditor from './ExtractionCompositionEditor.vue'
 import ExtractionPreviewTable from './ExtractionPreviewTable.vue'
 import ExtractionSourcePicker from './ExtractionSourcePicker.vue'
@@ -32,13 +32,13 @@ import {
   serialiseComposition,
   type Composition,
 } from './extractionComposition'
-import {extractionSourceApi, isChosen, type SourceField} from './extractionSourceApi'
+import { extractionSourceApi, isChosen, type SourceField } from './extractionSourceApi'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const workflowId = computed(() => Number(props.values.caseWorkflowId) || 0)
 const guid = computed(() => String(props.values[props.field.name] ?? ''))
@@ -130,7 +130,7 @@ const hint = computed(() => {
 
   const gap = absent.value
 
-  return gap ? t(`extractionSource.composition.missing.${gap.reason}`, {number: gap.number}) : ''
+  return gap ? t(`extractionSource.composition.missing.${gap.reason}`, { number: gap.number }) : ''
 })
 
 const refusal = computed(() => {
@@ -163,7 +163,7 @@ function chooseKind(event: Event): void {
   const before = chosen.value
   const all = fields.data.value ?? []
 
-  if (kindId.value === 0 && before) single = {guid: guid.value, memberId: memberId.value}
+  if (kindId.value === 0 && before) single = { guid: guid.value, memberId: memberId.value }
 
   emit('change', 'compositionKindId', next)
 
@@ -183,7 +183,7 @@ function chooseKind(event: Event): void {
 
   const seeded =
     before && !composition.value.inputs.some((input) => input.id)
-      ? {...composition.value, inputs: [{id: before.id}]}
+      ? { ...composition.value, inputs: [{ id: before.id }] }
       : composition.value
 
   write(next, all.length ? reconcile(next, seeded, all).composition : seeded)
@@ -247,9 +247,8 @@ function chooseKind(event: Event): void {
                   dir="ltr"
                   :aria-label="t('extractionSource.path')"
                   data-testid="extraction-source-path"
-                >{{ chosen.path }}
-                </output
-                >
+                  >{{ chosen.path }}
+                </output>
               </div>
               <div
                 v-if="legacyPath"
@@ -264,9 +263,8 @@ function chooseKind(event: Event): void {
                   class="min-w-0 font-mono text-xs break-all text-secondary"
                   dir="ltr"
                   :aria-label="t('extractionSource.path')"
-                >{{ legacyPath }}
-                </output
-                >
+                  >{{ legacyPath }}
+                </output>
               </div>
             </template>
           </div>
@@ -311,7 +309,7 @@ function chooseKind(event: Event): void {
             class="alert alert-error alert-soft text-sm"
             data-testid="extraction-preview-failed"
           >
-            <CircleAlert aria-hidden="true" class="size-4"/>
+            <CircleAlert aria-hidden="true" class="size-4" />
             <span>{{ refusal }}</span>
           </div>
           <ExtractionPreviewTable

@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import {useDiscardAsk} from '../../composables/useDiscardAsk'
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {FolderOpen, Trash2} from 'lucide-vue-next'
-import {queryKeys} from '../../api/queryKeys'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FolderOpen, Trash2 } from 'lucide-vue-next'
+import { queryKeys } from '../../api/queryKeys'
 import PanelCard from '../../components/PanelCard.vue'
-import {useToasts} from '../../stores/toasts'
+import { useToasts } from '../../stores/toasts'
 import DecideDialog from '../detail/DecideDialog.vue'
-import {refusalText} from '../detail/refusalText'
-import {journalApi} from './api'
-import {serialiseFilter} from './filter'
-import {journalHost} from './journalHost'
-import {mergeText, viewPatch} from './saved'
+import { refusalText } from '../detail/refusalText'
+import { journalApi } from './api'
+import { serialiseFilter } from './filter'
+import { journalHost } from './journalHost'
+import { mergeText, viewPatch } from './saved'
 import {
   defaultJournalState,
   defaultLimitKmh,
   defaultMinimumKilometres,
   type JournalState,
 } from './state'
-import type {SavedView} from './types'
+import type { SavedView } from './types'
 
 const props = defineProps<{
   open: boolean
@@ -43,7 +43,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; load: [patch: Partial<JournalState>] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -64,7 +64,7 @@ watch(
   (count) => {
     journalHost.views = count
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -75,7 +75,7 @@ watch(
     viewName.value = ''
     problem.value = ''
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 function invalidate(): void {
@@ -188,7 +188,7 @@ function submitSave(): void {
         >
           <span class="flex min-w-0 flex-col">
             <span class="truncate text-sm font-semibold" dir="auto">{{ view.name }}</span>
-            <span class="text-xs">{{ t('journal.window.days', {n: view.days}) }}</span>
+            <span class="text-xs">{{ t('journal.window.days', { n: view.days }) }}</span>
           </span>
           <span class="flex shrink-0 gap-1">
             <button
@@ -208,7 +208,7 @@ function submitSave(): void {
               data-testid="journal-views-delete"
               @click="deleting.mutate(view.guid)"
             >
-              <Trash2 class="size-4" aria-hidden="true"/>
+              <Trash2 class="size-4" aria-hidden="true" />
             </button>
           </span>
         </li>

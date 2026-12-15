@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useFormat} from '../composables/useFormat'
-import {exhaustiveApi} from './api'
-import {controlsOf, initialParams} from './model'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useFormat } from '../composables/useFormat'
+import { exhaustiveApi } from './api'
+import { controlsOf, initialParams } from './model'
 import ExhaustiveNarrative from './ExhaustiveNarrative.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ instanceId: number; guid: string; version: string }>()
 
-const {t} = useI18n()
-const {fixed} = useFormat()
+const { t } = useI18n()
+const { fixed } = useFormat()
 const id = useId()
 
 const settleMs = 250
@@ -46,9 +46,9 @@ watch(
   controls,
   (value) => {
     params.value = initialParams(value)
-    settled.value = {...params.value}
+    settled.value = { ...params.value }
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(
@@ -56,10 +56,10 @@ watch(
   (value) => {
     clearTimeout(timer)
     timer = setTimeout(() => {
-      settled.value = {...value}
+      settled.value = { ...value }
     }, settleMs)
   },
-  {deep: true},
+  { deep: true },
 )
 
 onBeforeUnmount(() => clearTimeout(timer))
@@ -77,21 +77,21 @@ const recall = useQuery({
 })
 
 const topologyBody = computed(() =>
-  recall.data.value ? {nodeRelevance: recall.data.value.nodeRelevance} : undefined,
+  recall.data.value ? { nodeRelevance: recall.data.value.nodeRelevance } : undefined,
 )
 
 function setNumber(name: string, event: Event): void {
-  params.value = {...params.value, [name]: Number((event.target as HTMLInputElement).value)}
+  params.value = { ...params.value, [name]: Number((event.target as HTMLInputElement).value) }
 }
 
 function setCategory(name: string, event: Event): void {
-  params.value = {...params.value, [name]: (event.target as HTMLSelectElement).value}
+  params.value = { ...params.value, [name]: (event.target as HTMLSelectElement).value }
 }
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-4" data-testid="exhaustive-sensitivity">
-    <ExhaustiveNarrative :instance-id="instanceId" group="Sensitivity" :version="version"/>
+    <ExhaustiveNarrative :instance-id="instanceId" group="Sensitivity" :version="version" />
 
     <ProblemAlert
       v-if="variables.isError.value"
@@ -113,14 +113,14 @@ function setCategory(name: string, event: Event): void {
       >
         <span class="text-xs text-secondary">{{ t('exhaustive.sensitivity.score') }}</span>
         <span class="font-mono text-3xl tabular-nums">{{
-            recall.data.value ? fixed(recall.data.value.score, 4) : '–'
-          }}</span>
+          recall.data.value ? fixed(recall.data.value.score, 4) : '–'
+        }}</span>
         <span
           v-if="recall.isError.value"
           key="recall-failed"
           class="text-sm text-error"
           role="alert"
-        >{{ t('exhaustive.sensitivity.recallFailed') }}</span
+          >{{ t('exhaustive.sensitivity.recallFailed') }}</span
         >
       </div>
 

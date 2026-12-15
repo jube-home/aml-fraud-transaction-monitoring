@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Download, FileCode2, Workflow} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../../auth/me'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Download, FileCode2, Workflow } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../../auth/me'
 import GridRowSummary from '../../components/GridRowSummary.vue'
-import type {GridSummaryFact} from '../../components/gridRowSummaryTypes'
+import type { GridSummaryFact } from '../../components/gridRowSummaryTypes'
 import PanelCard from '../../components/PanelCard.vue'
-import {useBeatBack} from '../../story/beatBack'
+import { useBeatBack } from '../../story/beatBack'
 import BpmnPreview from '../BpmnPreview.vue'
 import ProcessEditorPage from '../ProcessEditorPage.vue'
-import {definitionFileName, downloadText} from '../download'
-import {authorPermission, processApi, processVersionKey} from '../processApi'
-import {useCollapsedCards} from '../../preferences/useCollapsedCards'
+import { definitionFileName, downloadText } from '../download'
+import { authorPermission, processApi, processVersionKey } from '../processApi'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ versionId: number; backLabel: string }>()
 
 const emit = defineEmits<{ back: []; saved: [versionId: number] }>()
 const cards = useCollapsedCards()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
 
 useBeatBack(() => ({
@@ -58,13 +58,13 @@ const facts = computed<GridSummaryFact[]>(() => {
   if (!version) return []
 
   return [
-    {label: t('process.topics'), value: version.topics.join(', ') || '—', mono: true},
+    { label: t('process.topics'), value: version.topics.join(', ') || '—', mono: true },
     {
       label: t('process.calls'),
       value: [...version.calledDefinitionKeys, ...version.decisionKeys].join(', ') || '—',
       mono: true,
     },
-    {label: t('process.runAs'), value: version.runAsUser ?? '—'},
+    { label: t('process.runAs'), value: version.runAsUser ?? '—' },
     {
       label: t('process.requiredPermissionsShort'),
       value: version.requiredPermissions.join(', ') || '—',
@@ -76,7 +76,7 @@ const facts = computed<GridSummaryFact[]>(() => {
       mono: true,
     },
     ...(version.decisionReason
-      ? [{label: t('process.reason'), value: version.decisionReason}]
+      ? [{ label: t('process.reason'), value: version.decisionReason }]
       : []),
   ]
 })
@@ -118,7 +118,7 @@ function download(): void {
           data-testid="process-viewer-download"
           @click="download()"
         >
-          <Download class="size-4" aria-hidden="true"/>
+          <Download class="size-4" aria-hidden="true" />
           {{ viewed.data.value.kind === 2 ? t('editor.downloadDmn') : t('editor.downloadBpmn') }}
         </button>
       </div>
@@ -129,9 +129,9 @@ function download(): void {
         compact
       >
         <template #icon>
-          <Workflow class="size-4"/>
+          <Workflow class="size-4" />
         </template>
-        <BpmnPreview :xml="viewed.data.value.content"/>
+        <BpmnPreview :xml="viewed.data.value.content" />
       </PanelCard>
 
       <ProcessEditorPage
@@ -143,7 +143,7 @@ function download(): void {
       />
 
       <PanelCard compact>
-        <GridRowSummary :facts="facts" :testid="`process-version-facts-${versionId}`"/>
+        <GridRowSummary :facts="facts" :testid="`process-version-facts-${versionId}`" />
       </PanelCard>
 
       <details
@@ -153,14 +153,14 @@ function download(): void {
         @toggle="cards.toggled('processVersion:source', $event)"
       >
         <summary class="collapse-title flex items-center gap-2 py-3 text-sm heading-title">
-          <FileCode2 class="size-4" aria-hidden="true"/>
+          <FileCode2 class="size-4" aria-hidden="true" />
           {{ t('process.showSource') }}
         </summary>
         <div class="collapse-content min-w-0">
           <pre
             class="max-h-96 overflow-auto rounded-field bg-base-200 p-3 font-mono text-xs"
             data-testid="process-source"
-          >{{ viewed.data.value.content }}</pre>
+            >{{ viewed.data.value.content }}</pre>
         </div>
       </details>
     </div>

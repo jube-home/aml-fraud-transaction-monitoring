@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {FlaskConical} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { FlaskConical } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
 import PanelCard from '../../components/PanelCard.vue'
-import {workflowTestApi, type SqlTestResult} from './api'
+import { workflowTestApi, type SqlTestResult } from './api'
 import CaseTestResult from './CaseTestResult.vue'
 import CaseKeyFields from './CaseKeyFields.vue'
 
 const props = defineProps<{ itemId: number; caseWorkflowId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 const conditionId = ref('1')
@@ -50,7 +50,7 @@ const test = useMutation({
 <template>
   <PanelCard :title="t('caseTest.item.title')" data-testid="item-test">
     <template #icon>
-      <FlaskConical class="size-4"/>
+      <FlaskConical class="size-4" />
     </template>
     <div class="flex flex-col gap-3">
       <p class="max-w-prose text-xs text-secondary">{{ t('caseTest.item.hint') }}</p>
@@ -82,7 +82,7 @@ const test = useMutation({
           {{ t('caseTest.run') }}
         </button>
       </div>
-      <CaseTestResult v-if="result" key="result" :result="result"/>
+      <CaseTestResult v-if="result" key="result" :result="result" />
     </div>
   </PanelCard>
 </template>

@@ -12,33 +12,33 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Plus, RefreshCw, Search} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {describeApiError} from '../api/problems'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {useApprovalState} from '../composables/useApprovalState'
-import {useModelApprovals} from '../composables/useModelApprovals'
-import {usePendingCounts} from '../composables/usePendingCounts'
-import {stateOf, type ApprovalState} from '../approval/model'
-import {formModelApi} from '../formModel/api'
-import {useFormModel} from '../formModel/useFormModels'
-import type {RecordValues} from '../formModel/types'
-import {modelArea, type StoryStep} from '../story/path'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {integrityPermission} from '../integrity/model'
-import {operationPermitted} from '../permissions/areaOperations'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Plus, RefreshCw, Search } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { describeApiError } from '../api/problems'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { useApprovalState } from '../composables/useApprovalState'
+import { useModelApprovals } from '../composables/useModelApprovals'
+import { usePendingCounts } from '../composables/usePendingCounts'
+import { stateOf, type ApprovalState } from '../approval/model'
+import { formModelApi } from '../formModel/api'
+import { useFormModel } from '../formModel/useFormModels'
+import type { RecordValues } from '../formModel/types'
+import { modelArea, type StoryStep } from '../story/path'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { integrityPermission } from '../integrity/model'
+import { operationPermitted } from '../permissions/areaOperations'
 import DataGrid from '../components/DataGrid.vue'
 import ModelSynchronisation from '../integrity/ModelSynchronisation.vue'
-import type {GridActionEvent, GridBadge, GridColumn} from '../components/dataGridTypes'
+import type { GridActionEvent, GridBadge, GridColumn } from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import RecordSummary from '../components/RecordSummary.vue'
-import {viewStateFor} from '../story/viewState'
+import { viewStateFor } from '../story/viewState'
 
 const emit = defineEmits<{
   open: [values: RecordValues]
@@ -46,8 +46,8 @@ const emit = defineEmits<{
   glimpse: [steps: StoryStep[]]
 }>()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 const listed = ['name', 'version', 'active', 'locked', 'updatedDate', 'updatedUser']
@@ -98,10 +98,10 @@ const shown = computed(() => {
   return needle === ''
     ? rows.value.length
     : rows.value.filter((row) =>
-      String((row as RecordValues).name ?? '')
-        .toLowerCase()
-        .includes(needle),
-    ).length
+        String((row as RecordValues).name ?? '')
+          .toLowerCase()
+          .includes(needle),
+      ).length
 })
 
 function statusState(id: number): ApprovalState | undefined {
@@ -111,11 +111,11 @@ function statusState(id: number): ApprovalState | undefined {
 }
 
 function approvalBadge(value: unknown): GridBadge {
-  if (typeof value !== 'string') return {label: t('models.unknown'), tone: 'neutral'}
+  if (typeof value !== 'string') return { label: t('models.unknown'), tone: 'neutral' }
 
   const state = value as ApprovalState
 
-  return {label: approvalState.label(state), tone: approvalState.tone(state)}
+  return { label: approvalState.label(state), tone: approvalState.tone(state) }
 }
 
 const canCreate = computed(
@@ -128,20 +128,20 @@ const failure = computed(() => {
   const error = model.error.value ?? records.error.value
 
   return error
-    ? describeApiError(error, {failed: t('models.failed'), refused: t('models.refused')})
+    ? describeApiError(error, { failed: t('models.failed'), refused: t('models.refused') })
     : undefined
 })
 
 function awaitingBadge(value: unknown): GridBadge {
-  if (typeof value !== 'number') return {label: t('models.unknown'), tone: 'neutral'}
+  if (typeof value !== 'number') return { label: t('models.unknown'), tone: 'neutral' }
 
   return value > 0
-    ? {label: t('models.awaitingFact', {count: value}), tone: 'warning'}
-    : {label: t('models.noneAwaiting'), tone: 'neutral'}
+    ? { label: t('models.awaitingFact', { count: value }), tone: 'warning' }
+    : { label: t('models.noneAwaiting'), tone: 'neutral' }
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('models.col.name'), minWidth: 200},
+  { field: 'name', title: t('models.col.name'), minWidth: 200 },
   {
     field: 'version',
     title: t('models.col.version'),
@@ -156,8 +156,8 @@ const columns = computed<GridColumn[]>(() => [
     width: 130,
     badge: (value) =>
       value === true
-        ? {label: t('models.active'), tone: 'success'}
-        : {label: t('models.inactive'), tone: 'neutral'},
+        ? { label: t('models.active'), tone: 'success' }
+        : { label: t('models.inactive'), tone: 'neutral' },
   },
   {
     field: 'locked',
@@ -165,11 +165,11 @@ const columns = computed<GridColumn[]>(() => [
     width: 130,
     badge: (value) =>
       value === true
-        ? {label: t('models.locked'), tone: 'warning'}
-        : {label: t('models.editable'), tone: 'neutral'},
+        ? { label: t('models.locked'), tone: 'warning' }
+        : { label: t('models.editable'), tone: 'neutral' },
   },
-  {field: 'approval', title: t('models.col.approval'), width: 190, badge: approvalBadge},
-  {field: 'awaiting', title: t('models.col.awaiting'), width: 190, badge: awaitingBadge},
+  { field: 'approval', title: t('models.col.approval'), width: 190, badge: approvalBadge },
+  { field: 'awaiting', title: t('models.col.awaiting'), width: 190, badge: awaitingBadge },
   {
     field: 'updatedDate',
     title: t('models.col.updated'),
@@ -178,13 +178,13 @@ const columns = computed<GridColumn[]>(() => [
     type: 'date',
     format: (value) => (value ? dateTime(String(value)) : ''),
   },
-  {field: 'updatedUser', title: t('models.col.by'), width: 140},
+  { field: 'updatedUser', title: t('models.col.by'), width: 140 },
   {
     field: '',
     title: t('crud.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{id: 'open', label: t('models.open')}],
+    actions: () => [{ id: 'open', label: t('models.open') }],
   },
 ])
 
@@ -202,7 +202,7 @@ function onAction(event: GridActionEvent): void {
   <div class="flex flex-col gap-3" data-testid="models-table">
     <div class="flex flex-wrap items-center gap-3">
       <label class="input input-sm w-full max-w-xs">
-        <Search class="size-4 opacity-60" aria-hidden="true"/>
+        <Search class="size-4 opacity-60" aria-hidden="true" />
         <input
           v-model="search"
           type="search"
@@ -216,7 +216,7 @@ function onAction(event: GridActionEvent): void {
         key="count"
         class="badge badge-sm badge-neutral font-mono"
         data-testid="models-count"
-      >{{ t('models.count', {count: shown}) }}</span
+        >{{ t('models.count', { count: shown }) }}</span
       >
       <button
         v-if="canSynchronise"
@@ -227,7 +227,7 @@ function onAction(event: GridActionEvent): void {
         data-testid="models-sync-all"
         @click="syncing = !syncing"
       >
-        <RefreshCw class="size-4" aria-hidden="true"/>
+        <RefreshCw class="size-4" aria-hidden="true" />
         {{ t('models.syncAll') }}
       </button>
       <button
@@ -238,14 +238,14 @@ function onAction(event: GridActionEvent): void {
         data-testid="models-new"
         @click="emit('create')"
       >
-        <Plus class="size-4" aria-hidden="true"/>
+        <Plus class="size-4" aria-hidden="true" />
         {{ t('models.new') }}
       </button>
     </div>
 
-    <ModelSynchronisation v-if="syncing && canSynchronise" key="synchronise"/>
+    <ModelSynchronisation v-if="syncing && canSynchronise" key="synchronise" />
 
-    <ProblemAlert v-if="failure" key="failure" :reasons="failure"/>
+    <ProblemAlert v-if="failure" key="failure" :reasons="failure" />
 
     <div v-else-if="records.isPending.value" key="loading" class="skeleton h-64 w-full"></div>
 

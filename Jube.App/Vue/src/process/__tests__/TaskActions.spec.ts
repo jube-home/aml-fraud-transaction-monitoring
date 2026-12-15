@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import {
   mountWith,
   stubApi,
@@ -20,15 +20,15 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import TaskActions from '../TaskActions.vue'
-import type {ProcessTask} from '../taskApi'
+import type { ProcessTask } from '../taskApi'
 
 vi.mock('../../datasource/TemplateForm.vue', () => ({
   default: defineComponent({
-    props: {html: {type: String, default: ''}, errors: {type: Object, default: () => ({})}},
+    props: { html: { type: String, default: '' }, errors: { type: Object, default: () => ({}) } },
     setup: (props) => () =>
       h(
         'div',
-        {'data-testid': 'template-form', 'data-errors': JSON.stringify(props.errors)},
+        { 'data-testid': 'template-form', 'data-errors': JSON.stringify(props.errors) },
         props.html,
       ),
   }),
@@ -70,7 +70,7 @@ const plain: ProcessTask = {
 const complete: StubRoute = [
   'POST',
   /\/api\/ProcessTask\/t1\/Complete$/,
-  () => ({status: 200, body: {alreadyCompleted: false, formEntryId: null}}),
+  () => ({ status: 200, body: { alreadyCompleted: false, formEntryId: null } }),
 ]
 
 async function click(testId: string): Promise<void> {
@@ -84,7 +84,7 @@ async function click(testId: string): Promise<void> {
 describe('TaskActions', () => {
   it('completes a plain task with no submission, outcome or reason and says it is done', async () => {
     api = stubApi([complete])
-    harness = await mountWith(TaskActions, {task: plain}, ['done'])
+    harness = await mountWith(TaskActions, { task: plain }, ['done'])
     await click('task-complete')
 
     expect(api.calls.find((c) => c.path.endsWith('/Complete'))?.body).toEqual({
@@ -97,7 +97,7 @@ describe('TaskActions', () => {
 
   it('invalidates the task, instance and case queries after completing', async () => {
     api = stubApi([complete])
-    harness = await mountWith(TaskActions, {task: plain})
+    harness = await mountWith(TaskActions, { task: plain })
 
     const invalidate = vi.spyOn(harness.client, 'invalidateQueries')
 
@@ -115,7 +115,7 @@ describe('TaskActions', () => {
   it('offers approve and reject, sends the trimmed reason and offers cancel only when asked to', async () => {
     api = stubApi([complete])
     harness = await mountWith(TaskActions, {
-      task: {...plain, offersOutcome: true, subject: 'A change'},
+      task: { ...plain, offersOutcome: true, subject: 'A change' },
     })
 
     expect(harness.byTestId('task-complete')).toBeNull()
@@ -124,7 +124,7 @@ describe('TaskActions', () => {
     const reason = harness.byTestId('task-reason') as HTMLInputElement
 
     reason.value = '  Looks fine  '
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     await click('task-approve')
 
@@ -137,7 +137,7 @@ describe('TaskActions', () => {
 
   it('emits cancel from the cancel button when cancellable', async () => {
     api = stubApi([])
-    harness = await mountWith(TaskActions, {task: plain, cancellable: true}, ['cancel'])
+    harness = await mountWith(TaskActions, { task: plain, cancellable: true }, ['cancel'])
 
     const cancel = Array.from(harness.root.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === 'Cancel',
@@ -151,7 +151,7 @@ describe('TaskActions', () => {
 
   it('disables completion of a task held by someone else', async () => {
     api = stubApi([])
-    harness = await mountWith(TaskActions, {task: {...plain, assignee: 'sam'}})
+    harness = await mountWith(TaskActions, { task: { ...plain, assignee: 'sam' } })
 
     expect((harness.byTestId('task-complete') as HTMLButtonElement).disabled).toBe(true)
   })
@@ -161,17 +161,17 @@ describe('TaskActions', () => {
       [
         'POST',
         /\/CaseWorkflowDisplayExecution\/Form$/,
-        () => ({status: 200, body: {html: '<input/>', visibleFields: [], fields: []}}),
+        () => ({ status: 200, body: { html: '<input/>', visibleFields: [], fields: [] } }),
       ],
       [
         'POST',
         /\/api\/ProcessTask\/t1\/Complete$/,
-        () => ({status: 400, body: {errors: {'Payload.note': ['A note is required.']}}}),
+        () => ({ status: 400, body: { errors: { 'Payload.note': ['A note is required.'] } } }),
       ],
     ])
     harness = await mountWith(
       TaskActions,
-      {task: {...plain, caseWorkflowFormId: 9, formName: 'Review form'}},
+      { task: { ...plain, caseWorkflowFormId: 9, formName: 'Review form' } },
       ['done'],
     )
     await click('task-submit')
@@ -184,18 +184,18 @@ describe('TaskActions', () => {
 
   describe('task choices', () => {
     const three = [
-      {key: 'cleared', label: 'Cleared', needsReason: false},
-      {key: 'escalate', label: 'Escalate', needsReason: true},
-      {key: 'defer', label: 'Defer', needsReason: false},
+      { key: 'cleared', label: 'Cleared', needsReason: false },
+      { key: 'escalate', label: 'Escalate', needsReason: true },
+      { key: 'defer', label: 'Defer', needsReason: false },
     ]
 
-    const four = [...three, {key: 'other', label: 'Something else', needsReason: false}]
+    const four = [...three, { key: 'other', label: 'Something else', needsReason: false }]
 
     async function choose(testId: string): Promise<void> {
       const radio = harness!.byTestId(testId) as HTMLInputElement
 
       radio.checked = true
-      radio.dispatchEvent(new Event('change', {bubbles: true}))
+      radio.dispatchEvent(new Event('change', { bubbles: true }))
       await harness!.settle()
     }
 
@@ -203,14 +203,14 @@ describe('TaskActions', () => {
       const input = harness!.byTestId(testId) as HTMLInputElement
 
       input.value = text
-      input.dispatchEvent(new Event('input', {bubbles: true}))
+      input.dispatchEvent(new Event('input', { bubbles: true }))
       await harness!.settle()
     }
 
     it('shows radios for three outcomes or fewer and one Done button disabled until a choice is made', async () => {
       api = stubApi([complete])
       harness = await mountWith(TaskActions, {
-        task: {...plain, offersOutcome: true, outcomes: three},
+        task: { ...plain, offersOutcome: true, outcomes: three },
       })
 
       expect(harness.byTestId('task-outcome-radios')).not.toBeNull()
@@ -240,7 +240,7 @@ describe('TaskActions', () => {
     it('shows a labelled select for more than three outcomes', async () => {
       api = stubApi([complete])
       harness = await mountWith(TaskActions, {
-        task: {...plain, offersOutcome: true, outcomes: four},
+        task: { ...plain, offersOutcome: true, outcomes: four },
       })
 
       const select = harness.byTestId('task-outcome-select') as HTMLSelectElement
@@ -258,7 +258,7 @@ describe('TaskActions', () => {
       )
 
       select.value = 'other'
-      select.dispatchEvent(new Event('change', {bubbles: true}))
+      select.dispatchEvent(new Event('change', { bubbles: true }))
       await harness.settle()
       await click('task-done')
 
@@ -270,7 +270,7 @@ describe('TaskActions', () => {
     it('requires a reason for an outcome that needs one and sends it trimmed', async () => {
       api = stubApi([complete])
       harness = await mountWith(TaskActions, {
-        task: {...plain, offersOutcome: true, outcomes: three},
+        task: { ...plain, offersOutcome: true, outcomes: three },
       })
       await choose('task-outcome-escalate')
 
@@ -294,7 +294,7 @@ describe('TaskActions', () => {
 
     it('does not require a reason for an outcome that does not need one', async () => {
       api = stubApi([])
-      harness = await mountWith(TaskActions, {task: {...plain, outcomes: three}})
+      harness = await mountWith(TaskActions, { task: { ...plain, outcomes: three } })
       await choose('task-outcome-defer')
 
       expect((harness.byTestId('task-outcome-reason') as HTMLInputElement).required).toBe(false)
@@ -304,7 +304,7 @@ describe('TaskActions', () => {
     it('keeps the approve and reject buttons when there are no outcomes', async () => {
       api = stubApi([])
       harness = await mountWith(TaskActions, {
-        task: {...plain, offersOutcome: true, subject: 'A change', outcomes: []},
+        task: { ...plain, offersOutcome: true, subject: 'A change', outcomes: [] },
       })
 
       expect(harness.byTestId('task-approve')).not.toBeNull()

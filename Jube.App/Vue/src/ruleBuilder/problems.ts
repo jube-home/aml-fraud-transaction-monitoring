@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {ErrorSpan} from './types'
+import type { ErrorSpan } from './types'
 
 export interface Problem {
   source: 'compiler' | 'builder'
@@ -43,7 +43,7 @@ export function builderProblem(message: string): Problem {
   const split = /^([^:]{1,60}):\s+(.+)$/s.exec(message)
   const text = split ? `${sentence(split[1]!)}: ${split[2]!.replace(/\.$/, '')}` : sentence(message)
 
-  return {source: 'builder', line: null, column: null, endColumn: null, text}
+  return { source: 'builder', line: null, column: null, endColumn: null, text }
 }
 
 export function toProblems(spans: ErrorSpan[], builderMessages: string[]): Problem[] {

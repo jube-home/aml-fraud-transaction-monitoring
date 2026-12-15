@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {ApiError} from '../../api/useApi'
-import {formModelApi} from '../api'
-import type {FormModel} from '../types'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/useApi'
+import { formModelApi } from '../api'
+import type { FormModel } from '../types'
 
 const useApi = vi.hoisted(() => vi.fn())
 
@@ -26,7 +26,7 @@ function modelWith(parent: string | null): FormModel {
   return {
     area: 'Thing',
     endpoint: '/api/Thing',
-    keys: {id: 'id', parent, naturalKey: 'name'},
+    keys: { id: 'id', parent, naturalKey: 'name' },
   } as unknown as FormModel
 }
 

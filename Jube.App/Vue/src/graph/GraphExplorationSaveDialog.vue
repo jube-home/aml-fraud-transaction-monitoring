@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Bookmark} from 'lucide-vue-next'
+import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Bookmark } from 'lucide-vue-next'
 import DecideDialog from '../cases/detail/DecideDialog.vue'
 
 const props = withDefaults(
@@ -25,12 +25,12 @@ const props = withDefaults(
     problem?: string
     returnTo?: string
   }>(),
-  {busy: false, problem: '', returnTo: undefined},
+  { busy: false, problem: '', returnTo: undefined },
 )
 
 const emit = defineEmits<{ save: [name: string]; close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const name = ref('')
 
 watch(

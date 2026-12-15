@@ -34,7 +34,7 @@ export function normalise(address: OverrideAddress): OverrideAddress {
   const value = key ? address.value.trim() : ''
   const model = value ? address.model.trim() : ''
 
-  return {key, value, model}
+  return { key, value, model }
 }
 
 export function readAddress(query: Record<string, unknown>): OverrideAddress {
@@ -74,9 +74,9 @@ export function levelsOf(address: OverrideAddress): OverrideLevel[] {
 }
 
 export function reopen(address: OverrideAddress, index: number): OverrideAddress {
-  if (index <= 0) return {key: '', value: '', model: ''}
+  if (index <= 0) return { key: '', value: '', model: '' }
 
-  if (index === 1) return {key: address.key, value: '', model: ''}
+  if (index === 1) return { key: address.key, value: '', model: '' }
 
   return address
 }

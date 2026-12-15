@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Search} from 'lucide-vue-next'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Search } from 'lucide-vue-next'
 import {
   paletteRequests,
   readRecents,
@@ -23,17 +23,17 @@ import {
   type Command,
 } from './commands'
 import HotkeyHint from './HotkeyHint.vue'
-import {parseRecents, pushRecent, serialiseRecents} from './recents'
-import {slotOf, useSlots} from './slots'
-import {useEverything} from './useEverything'
-import {useJsonPreference} from '../preferences/useJsonPreference'
+import { parseRecents, pushRecent, serialiseRecents } from './recents'
+import { slotOf, useSlots } from './slots'
+import { useEverything } from './useEverything'
+import { useJsonPreference } from '../preferences/useJsonPreference'
 
 interface Section {
   title: string
   commands: Command[]
 }
 
-const {t} = useI18n()
+const { t } = useI18n()
 const panel = useTemplateRef<HTMLElement>('panel')
 const field = useTemplateRef<HTMLInputElement>('field')
 const open = ref(false)
@@ -43,7 +43,7 @@ const recents = ref<string[]>([])
 let cameFrom: HTMLElement | null = null
 
 const everything = useEverything()
-const {slots, pin, unpin} = useSlots()
+const { slots, pin, unpin } = useSlots()
 const remembered = useJsonPreference<string[]>('paletteRecents', parseRecents, serialiseRecents)
 
 function grouped(commands: Command[]): Section[] {
@@ -52,7 +52,7 @@ function grouped(commands: Command[]): Section[] {
   for (const command of commands)
     byGroup.set(command.group, [...(byGroup.get(command.group) ?? []), command])
 
-  return [...byGroup.entries()].map(([title, list]) => ({title, commands: list}))
+  return [...byGroup.entries()].map(([title, list]) => ({ title, commands: list }))
 }
 
 const sections = computed((): Section[] => {
@@ -66,7 +66,7 @@ const sections = computed((): Section[] => {
   const rest = grouped(all.filter((command) => !recent.includes(command)))
 
   return recent.length > 0
-    ? [{title: t('palette.group.recent'), commands: recent}, ...rest]
+    ? [{ title: t('palette.group.recent'), commands: recent }, ...rest]
     : rest
 })
 
@@ -75,7 +75,7 @@ const rows = computed(() => {
 
   return sections.value.map((section) => ({
     title: section.title,
-    options: section.commands.map((command) => ({command, index: index++})),
+    options: section.commands.map((command) => ({ command, index: index++ })),
   }))
 })
 
@@ -102,7 +102,7 @@ function leave(): void {
   close()
   field.value?.blur()
 
-  if (back !== null && back.isConnected) back.focus({preventScroll: true})
+  if (back !== null && back.isConnected) back.focus({ preventScroll: true })
 }
 
 watch(paletteRequests, () => {
@@ -160,7 +160,7 @@ function keydown(event: KeyboardEvent): void {
     const number = Number(event.code.slice(5))
 
     if (number === 0) void unpin(target.id)
-    else void pin(number, {id: target.id, title: target.title})
+    else void pin(number, { id: target.id, title: target.title })
 
     return
   }
@@ -189,7 +189,7 @@ function keydown(event: KeyboardEvent): void {
 
 watch(active, async () => {
   await nextTick()
-  document.getElementById(`palette-option-${active.value}`)?.scrollIntoView?.({block: 'nearest'})
+  document.getElementById(`palette-option-${active.value}`)?.scrollIntoView?.({ block: 'nearest' })
 })
 </script>
 
@@ -204,7 +204,7 @@ watch(active, async () => {
     <label
       class="input input-sm w-10 gap-2 focus-within:w-full md:w-64 md:focus-within:w-64 lg:w-80 lg:focus-within:w-80 [anchor-name:--palette-bar]"
     >
-      <Search class="size-4 shrink-0" aria-hidden="true"/>
+      <Search class="size-4 shrink-0" aria-hidden="true" />
       <span class="sr-only">{{ t('palette.label') }}</span>
       <input
         ref="field"
@@ -225,7 +225,7 @@ watch(active, async () => {
         @blur="close"
         @keydown="keydown"
       />
-      <span class="max-md:hidden" aria-hidden="true"><HotkeyHint spec="mod+k"/></span>
+      <span class="max-md:hidden" aria-hidden="true"><HotkeyHint spec="mod+k" /></span>
     </label>
     <div
       ref="panel"
@@ -270,7 +270,7 @@ watch(active, async () => {
                   v-if="slotOf(slots, option.command.id) !== null"
                   :spec="`ctrl+shift+${slotOf(slots, option.command.id)}`"
                 />
-                <HotkeyHint v-else-if="option.command.hotkey" :spec="option.command.hotkey"/>
+                <HotkeyHint v-else-if="option.command.hotkey" :spec="option.command.hotkey" />
               </span>
             </button>
           </li>
@@ -280,13 +280,13 @@ watch(active, async () => {
         class="text-base-content/70 border-base-300 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-2 pt-2 text-xs"
       >
         <span class="inline-flex items-center gap-1"
-        ><HotkeyHint spec="up"/><HotkeyHint spec="down"/>{{ t('palette.move') }}</span
+          ><HotkeyHint spec="up" /><HotkeyHint spec="down" />{{ t('palette.move') }}</span
         >
         <span class="inline-flex items-center gap-1"
-        ><HotkeyHint spec="enter"/>{{ t('palette.run') }}</span
+          ><HotkeyHint spec="enter" />{{ t('palette.run') }}</span
         >
         <span class="inline-flex items-center gap-1"
-        ><HotkeyHint spec="esc"/>{{ t('palette.close') }}</span
+          ><HotkeyHint spec="esc" />{{ t('palette.close') }}</span
         >
         <span class="basis-full">{{ t('palette.pinHint') }}</span>
       </p>

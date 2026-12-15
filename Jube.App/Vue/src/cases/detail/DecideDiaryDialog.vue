@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {CalendarClock} from 'lucide-vue-next'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { CalendarClock } from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import {useFormat} from '../../composables/useFormat'
-import {isoToLocalInput, localInputToIso} from '../diaryApi'
-import {relativeText} from '../duration'
-import {caseLabel, closedStatusKeys, diaryTypeKeys} from '../labels'
-import type {CaseRow} from '../types'
-import {useDiaryActions} from '../useDiaryActions'
+import { useFormat } from '../../composables/useFormat'
+import { isoToLocalInput, localInputToIso } from '../diaryApi'
+import { relativeText } from '../duration'
+import { caseLabel, closedStatusKeys, diaryTypeKeys } from '../labels'
+import type { CaseRow } from '../types'
+import { useDiaryActions } from '../useDiaryActions'
 import DecideDialog from './DecideDialog.vue'
 
 type Choice = 'set' | 'suspend' | 'clear' | 'resume'
@@ -31,8 +31,8 @@ const props = defineProps<{ open: boolean; row: CaseRow }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
-const {number, dateTime} = useFormat()
+const { t } = useI18n()
+const { number, dateTime } = useFormat()
 const id = useId()
 
 const step = ref<Step>('what')
@@ -70,7 +70,7 @@ watch(
     due.value = isoToLocalInput(props.row.diary ? props.row.diaryDate : null)
     suspendTo.value = '1'
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const iso = computed(() => localInputToIso(due.value))
@@ -84,7 +84,7 @@ const dirty = computed(
 )
 
 const types = computed(() =>
-  Object.entries(diaryTypeKeys).map(([value, key]) => ({value, label: t(key)})),
+  Object.entries(diaryTypeKeys).map(([value, key]) => ({ value, label: t(key) })),
 )
 
 const current = computed(() => {
@@ -92,7 +92,7 @@ const current = computed(() => {
     const status = t(closedStatusKeys[props.row.closedStatusId] ?? 'cases.closedStatus.open')
 
     return props.row.diaryDate
-      ? t('cases.diary.suspend.current', {status, when: dateTime(props.row.diaryDate)})
+      ? t('cases.diary.suspend.current', { status, when: dateTime(props.row.diaryDate) })
       : status
   }
 
@@ -138,7 +138,7 @@ const sentence = computed(() => {
   }
 })
 
-const {save, suspend, resume, clear} = useDiaryActions(
+const { save, suspend, resume, clear } = useDiaryActions(
   () => props.row.caseId,
   () => emit('close'),
 )
@@ -166,9 +166,9 @@ function back(): void {
 }
 
 function apply(): void {
-  if (choice.value === 'set') save.mutate({diaryTypeId: Number(type.value), dueDate: iso.value!})
+  if (choice.value === 'set') save.mutate({ diaryTypeId: Number(type.value), dueDate: iso.value! })
   else if (choice.value === 'suspend')
-    suspend.mutate({closedStatusId: Number(suspendTo.value), diaryDate: iso.value!})
+    suspend.mutate({ closedStatusId: Number(suspendTo.value), diaryDate: iso.value! })
   else if (choice.value === 'clear') clear.mutate()
   else resume.mutate()
 }
@@ -240,8 +240,8 @@ function apply(): void {
       </fieldset>
       <fieldset v-else key="mode" class="fieldset">
         <label class="label" :for="`${id}-suspend-to`">{{
-            t('cases.diary.suspend.modeLabel')
-          }}</label>
+          t('cases.diary.suspend.modeLabel')
+        }}</label>
         <select
           :id="`${id}-suspend-to`"
           v-model="suspendTo"

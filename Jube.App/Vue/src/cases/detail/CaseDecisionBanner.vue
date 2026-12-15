@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {RouterLink} from 'vue-router'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {CircleCheck, CircleX, Hourglass, TriangleAlert} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../../auth/me'
-import {useFormat} from '../../composables/useFormat'
-import {useToasts} from '../../stores/toasts'
-import {formatWhen} from '../../process/instanceApi'
-import {monitoringPermission} from '../../process/statusApi'
-import {durationText} from '../duration'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { CircleCheck, CircleX, Hourglass, TriangleAlert } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../../auth/me'
+import { useFormat } from '../../composables/useFormat'
+import { useToasts } from '../../stores/toasts'
+import { formatWhen } from '../../process/instanceApi'
+import { monitoringPermission } from '../../process/statusApi'
+import { durationText } from '../duration'
 import {
   administerPermission,
   decisionAllKey,
@@ -39,14 +39,14 @@ import {
   rememberDismissed,
   waitingKey,
 } from './decisionText'
-import {queryKeys} from '../../api/queryKeys'
-import {useCollapsedCards} from '../../preferences/useCollapsedCards'
+import { queryKeys } from '../../api/queryKeys'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ caseId: number; userName: string }>()
 const cards = useCollapsedCards()
 
-const {t, locale} = useI18n()
-const {number} = useFormat()
+const { t, locale } = useI18n()
+const { number } = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -122,8 +122,8 @@ function namesText(detail: DecisionDetail): string {
   const more = (detail.approverCount ?? 0) - names.length
 
   return more > 0
-    ? t('caseDetail.decision.approversMore', {names: names.join(', '), n: number(more)})
-    : t('caseDetail.decision.approvers', {names: names.join(', ')})
+    ? t('caseDetail.decision.approversMore', { names: names.join(', '), n: number(more) })
+    : t('caseDetail.decision.approvers', { names: names.join(', ') })
 }
 
 function dismiss(id: number): void {
@@ -135,9 +135,9 @@ const withdraw = useMutation({
   mutationFn: (id: number) => decisionApi.withdraw(id, null),
   onSuccess: () => {
     toasts.success(t('caseDetail.decision.withdrawn'))
-    void client.invalidateQueries({queryKey: decisionKey(props.caseId)})
-    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
-    void client.invalidateQueries({queryKey: decisionAllKey(props.caseId)})
+    void client.invalidateQueries({ queryKey: decisionKey(props.caseId) })
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
+    void client.invalidateQueries({ queryKey: decisionAllKey(props.caseId) })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -156,10 +156,10 @@ const withdraw = useMutation({
       role="status"
       data-testid="decision-pending"
     >
-      <Hourglass class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
+      <Hourglass class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="text-sm font-medium">
-          {{ t('caseDetail.decision.banner', {kind: kindText(request.kind)}) }}
+          {{ t('caseDetail.decision.banner', { kind: kindText(request.kind) }) }}
         </span>
         <span class="text-xs">
           {{
@@ -194,14 +194,14 @@ const withdraw = useMutation({
               }}
             </span>
             <span class="text-xs" data-testid="decision-waiting">{{
-                waitingText(detailOf(request.id) as DecisionDetail)
-              }}</span>
+              waitingText(detailOf(request.id) as DecisionDetail)
+            }}</span>
             <span class="text-xs" data-testid="decision-expiry">
               {{
                 request.expiresDate
                   ? t('caseDetail.decision.expires', {
-                    when: formatWhen(request.expiresDate, locale),
-                  })
+                      when: formatWhen(request.expiresDate, locale),
+                    })
                   : t('caseDetail.decision.noExpiry')
               }}
             </span>
@@ -209,7 +209,7 @@ const withdraw = useMutation({
               {{
                 request.requester === userName
                   ? t('caseDetail.decision.fourEyesYou')
-                  : t('caseDetail.decision.fourEyes', {user: request.requester})
+                  : t('caseDetail.decision.fourEyes', { user: request.requester })
               }}
             </span>
             <template v-if="approverState(detailOf(request.id) as DecisionDetail) === 'viewer'">
@@ -225,7 +225,7 @@ const withdraw = useMutation({
               {{
                 request.requester === userName
                   ? t('caseDetail.decision.onlyRequesterYou')
-                  : t('caseDetail.decision.onlyRequester', {user: request.requester})
+                  : t('caseDetail.decision.onlyRequester', { user: request.requester })
               }}
             </span>
             <span
@@ -285,9 +285,9 @@ const withdraw = useMutation({
       role="status"
       :data-testid="`decision-outcome-${request.id}`"
     >
-      <CircleCheck v-if="request.state === 2" class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
-      <CircleX v-else-if="request.state === 5" class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
-      <TriangleAlert v-else class="mt-0.5 size-5 shrink-0" aria-hidden="true"/>
+      <CircleCheck v-if="request.state === 2" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <CircleX v-else-if="request.state === 5" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <TriangleAlert v-else class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="text-sm font-medium">
           {{
@@ -298,15 +298,15 @@ const withdraw = useMutation({
           }}
         </span>
         <span v-if="request.decisionReason" class="text-xs">
-          {{ t('caseDetail.decision.reason', {reason: request.decisionReason}) }}
+          {{ t('caseDetail.decision.reason', { reason: request.decisionReason }) }}
         </span>
         <span class="text-xs">
           {{
             request.decidedUser
               ? t('caseDetail.decision.decidedBy', {
-                user: request.decidedUser,
-                when: formatWhen(request.decidedDate ?? null, locale),
-              })
+                  user: request.decidedUser,
+                  when: formatWhen(request.decidedDate ?? null, locale),
+                })
               : formatWhen(request.decidedDate ?? null, locale)
           }}
         </span>

@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi}))
+vi.mock('../../api/useApi', () => ({ useApi }))
 
-import {applyRoleChanges, roleAllocationApi} from '../api'
+import { applyRoleChanges, roleAllocationApi } from '../api'
 
 const target = {
   baseEndpoint: '/api/CaseWorkflowStatusRole',
@@ -44,22 +44,22 @@ describe('roleAllocationApi', () => {
 
 describe('applyRoleChanges', () => {
   it('posts one assignment per wanted role with the parent key and deletes by assignment id', async () => {
-    await applyRoleChanges(target, {assign: ['role-a', 'role-b'], unassign: [40]})
+    await applyRoleChanges(target, { assign: ['role-a', 'role-b'], unassign: [40] })
 
     expect(useApi).toHaveBeenCalledTimes(3)
     expect(useApi).toHaveBeenCalledWith('/api/CaseWorkflowStatusRole', {
       method: 'POST',
-      body: {caseWorkflowStatusGuid: target.guid, roleRegistryGuid: 'role-a'},
+      body: { caseWorkflowStatusGuid: target.guid, roleRegistryGuid: 'role-a' },
     })
     expect(useApi).toHaveBeenCalledWith('/api/CaseWorkflowStatusRole', {
       method: 'POST',
-      body: {caseWorkflowStatusGuid: target.guid, roleRegistryGuid: 'role-b'},
+      body: { caseWorkflowStatusGuid: target.guid, roleRegistryGuid: 'role-b' },
     })
-    expect(useApi).toHaveBeenCalledWith('/api/CaseWorkflowStatusRole/40', {method: 'DELETE'})
+    expect(useApi).toHaveBeenCalledWith('/api/CaseWorkflowStatusRole/40', { method: 'DELETE' })
   })
 
   it('sends nothing when nothing changed', async () => {
-    await applyRoleChanges(target, {assign: [], unassign: []})
+    await applyRoleChanges(target, { assign: [], unassign: [] })
 
     expect(useApi).not.toHaveBeenCalled()
   })
@@ -69,7 +69,7 @@ describe('applyRoleChanges', () => {
 
     useApi.mockRejectedValueOnce(refused)
 
-    await expect(applyRoleChanges(target, {assign: ['role-a'], unassign: []})).rejects.toBe(
+    await expect(applyRoleChanges(target, { assign: ['role-a'], unassign: [] })).rejects.toBe(
       refused,
     )
   })

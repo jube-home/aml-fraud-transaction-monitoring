@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent} from '../components/dataGridTypes'
+import type { GridActionEvent } from '../components/dataGridTypes'
 import GridRowSummary from '../components/GridRowSummary.vue'
 import GridSection from '../components/GridSection.vue'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {directionFor} from '../i18n'
-import type {RunRow} from './askJoobyRunMonitorApi'
-import {encodeConversationAddress} from './conversationStoryPath'
-import {conversationWhen} from './conversationWhen'
-import {turnColumns, turnFacts, turnStats, type TurnGridContext} from './turnGrid'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { directionFor } from '../i18n'
+import type { RunRow } from './askJoobyRunMonitorApi'
+import { encodeConversationAddress } from './conversationStoryPath'
+import { conversationWhen } from './conversationWhen'
+import { turnColumns, turnFacts, turnStats, type TurnGridContext } from './turnGrid'
 
 const props = defineProps<{
   conversationId: number
@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ open: [rootRunId: number] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const expandLabels = useGridExpandLabels()
 
@@ -47,15 +47,15 @@ const context = computed<TurnGridContext>(() => ({
   turnHref: (rootRunId) =>
     router.resolve({
       name: 'adminAskJoobyConversations',
-      query: {path: encodeConversationAddress(props.conversationId, rootRunId)},
+      query: { path: encodeConversationAddress(props.conversationId, rootRunId) },
     }).href,
-  processHref: (id) => router.resolve({name: 'adminProcessInstance', params: {id}}).href,
+  processHref: (id) => router.resolve({ name: 'adminProcessInstance', params: { id } }).href,
   open: (rootRunId) => emit('open', rootRunId),
-  openProcess: (id) => void router.push({name: 'adminProcessInstance', params: {id}}),
+  openProcess: (id) => void router.push({ name: 'adminProcessInstance', params: { id } }),
 }))
 
 const columns = computed(() => turnColumns(context.value))
-const mark = computed(() => ({field: 'rootRunId', values: props.matching}))
+const mark = computed(() => ({ field: 'rootRunId', values: props.matching }))
 
 function onAction(event: GridActionEvent): void {
   if (event.id === 'open') emit('open', (event.row as RunRow).rootRunId)
@@ -73,15 +73,15 @@ function rowTestId(row: object): string {
   >
     <template #actions>
       <span class="badge badge-sm font-mono tabular-nums" data-testid="turns-count">{{
-          turns.length
-        }}</span>
+        turns.length
+      }}</span>
       <span
         v-if="matching.length > 0"
         key="matching"
         class="badge badge-sm badge-primary badge-outline"
         data-testid="turns-matching"
       >
-        {{ t('askJoobyConversations.runs.matching', {count: matching.length}) }}
+        {{ t('askJoobyConversations.runs.matching', { count: matching.length }) }}
       </span>
       <span
         v-if="turns.length > 0 && total > turns.length"
@@ -89,7 +89,7 @@ function rowTestId(row: object): string {
         class="text-xs text-base-content/70"
         data-testid="turns-latest"
       >
-        {{ t('askJoobyConversations.runs.latest', {shown: turns.length, count: total}) }}
+        {{ t('askJoobyConversations.runs.latest', { shown: turns.length, count: total }) }}
       </span>
     </template>
 

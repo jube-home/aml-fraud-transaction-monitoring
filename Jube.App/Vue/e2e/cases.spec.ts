@@ -12,12 +12,12 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import {expect, type Page} from '@playwright/test'
-import {test} from './fixtures'
-import type {CaseSummary} from '../src/cases/types'
-import {svirfdFreshLookup, svirfdLookup, wireSchema} from './svirfdStub'
-import {me} from './hierarchyStub'
-import {setLanguage, setTheme, settleAnimations} from './support'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
+import type { CaseSummary } from '../src/cases/types'
+import { svirfdFreshLookup, svirfdLookup, wireSchema } from './svirfdStub'
+import { me } from './hierarchyStub'
+import { setLanguage, setTheme, settleAnimations } from './support'
 import {
   journalParams,
   workflow,
@@ -43,13 +43,13 @@ import {
 } from './casesStub'
 
 test.describe('Cases page', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('is reached from the menu and shows the ranked list with its why', async ({page}) => {
-    const {pages} = await stub(page)
+  test('is reached from the menu and shows the ranked list with its why', async ({ page }) => {
+    const { pages } = await stub(page)
 
     await page.goto('/sanctions')
-    const link = page.getByRole('link', {name: 'Cases'}).first()
+    const link = page.getByRole('link', { name: 'Cases' }).first()
 
     await expect(link).toHaveAttribute('href', '/cases')
     await link.dispatchEvent('click')
@@ -68,13 +68,13 @@ test.describe('Cases page', () => {
   })
 
   test('keeps a long list in a port whose scroll bars and frozen actions stay on screen', async ({
-                                                                                                   page,
-                                                                                                 }) => {
-    await page.setViewportSize({width: 1366, height: 768})
-    await stub(page, {many: 100})
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await stub(page, { many: 100 })
 
     await page.goto('/cases')
-    await expect(page.getByText('C-9199', {exact: true})).toBeAttached()
+    await expect(page.getByText('C-9199', { exact: true })).toBeAttached()
 
     const holder = page.getByTestId('cases-list').locator('.tabulator > .tabulator-tableholder')
 
@@ -103,23 +103,23 @@ test.describe('Cases page', () => {
   })
 
   test('flags a case picked for quality review and offers the quality review view', async ({
-                                                                                             page,
-                                                                                           }) => {
-    const {pages} = await stub(page)
+    page,
+  }) => {
+    const { pages } = await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toContainText('QA sample')
 
     await page
       .getByTestId('cases-filters')
-      .getByRole('button', {name: /Quality review/})
+      .getByRole('button', { name: /Quality review/ })
       .click()
     await expect(page).toHaveURL(/view=7/)
     await expect.poll(() => pages.some((p) => p.get('view') === '7')).toBe(true)
   })
 
-  test('downloads every row of the current filter as a flat csv', async ({page}) => {
-    const {pages} = await stub(page)
+  test('downloads every row of the current filter as a flat csv', async ({ page }) => {
+    const { pages } = await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toBeVisible()
@@ -138,7 +138,7 @@ test.describe('Cases page', () => {
     expect(pages.some((p) => p.get('take') === '200')).toBe(true)
   })
 
-  test('returns to the last used queue when opened with no address state', async ({page}) => {
+  test('returns to the last used queue when opened with no address state', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases?view=2')
@@ -147,27 +147,27 @@ test.describe('Cases page', () => {
     await expect(page).toHaveURL(/view=2/)
   })
 
-  test('holds the chosen queue and its sort in the address', async ({page}) => {
-    const {pages} = await stub(page)
+  test('holds the chosen queue and its sort in the address', async ({ page }) => {
+    const { pages } = await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toBeVisible()
 
     await page
       .getByTestId('cases-filters')
-      .getByRole('button', {name: /Returned to me/})
+      .getByRole('button', { name: /Returned to me/ })
       .click()
     await expect(page).toHaveURL(/view=2/)
 
     await page
       .getByTestId('cases-filters')
-      .getByRole('button', {name: /Structuring/})
+      .getByRole('button', { name: /Structuring/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`filter=${filter}`))
 
     await page
       .getByTestId('cases-own')
-      .getByRole('button', {name: /High value/})
+      .getByRole('button', { name: /High value/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`mine=${own}`))
 
@@ -179,35 +179,35 @@ test.describe('Cases page', () => {
   })
 
   test('flags a case with an overdue checklist, offers the checklist views and says so in the peek', async ({
-                                                                                                              page,
-                                                                                                            }) => {
-    const {pages} = await stub(page)
+    page,
+  }) => {
+    const { pages } = await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toContainText('Checklist overdue')
 
     await page
       .getByTestId('cases-filters')
-      .getByRole('button', {name: /Checklist items open/})
+      .getByRole('button', { name: /Checklist items open/ })
       .click()
     await expect(page).toHaveURL(/view=9/)
     await expect.poll(() => pages.some((p) => p.get('view') === '9')).toBe(true)
 
     await page
       .getByTestId('cases-filters')
-      .getByRole('button', {name: /Checklist overdue/})
+      .getByRole('button', { name: /Checklist overdue/ })
       .click()
     await expect(page).toHaveURL(/view=8/)
 
-    await page.getByRole('button', {name: 'Peek'}).first().click()
+    await page.getByRole('button', { name: 'Peek' }).first().click()
     await expect(page.getByTestId('cases-peek-checklist')).toContainText('3 of 5 done, 1 overdue')
   })
 
-  test('peeks a case without leaving the list and closes with Escape', async ({page}) => {
+  test('peeks a case without leaving the list and closes with Escape', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases')
-    await page.getByRole('button', {name: 'Peek'}).first().click()
+    await page.getByRole('button', { name: 'Peek' }).first().click()
 
     await expect(page).toHaveURL(/case=9041/)
     await expect(page.getByTestId('cases-peek')).toBeVisible()
@@ -229,8 +229,8 @@ test.describe('Cases page', () => {
     await expect(page.locator(':focus')).toHaveAttribute('data-testid', 'grid-expand')
   })
 
-  test('takes the next case with the button and the W key', async ({page}) => {
-    const {skims} = await stub(page)
+  test('takes the next case with the button and the W key', async ({ page }) => {
+    const { skims } = await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toBeVisible()
@@ -246,9 +246,9 @@ test.describe('Cases page', () => {
   })
 
   test('shows the columns a filter stores after the flow columns, sorted as the filter says', async ({
-                                                                                                       page,
-                                                                                                     }) => {
-    const {pages, skims} = await stub(page, {filterColumns: true})
+    page,
+  }) => {
+    const { pages, skims } = await stub(page, { filterColumns: true })
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toBeVisible()
@@ -256,16 +256,16 @@ test.describe('Cases page', () => {
 
     await page
       .getByTestId('cases-filters')
-      .getByRole('button', {name: /Structuring/})
+      .getByRole('button', { name: /Structuring/ })
       .click()
     await expect(page).toHaveURL(new RegExp(`filter=${filter}`))
     await expect(page.getByText('C-9051')).toBeVisible()
 
     const headers = page.getByTestId('cases-list').locator('.tabulator-col-title')
 
-    await expect(headers.filter({hasText: 'CreatedDate'})).toBeVisible()
-    await expect(headers.filter({hasText: 'ClosedStatus'})).toBeVisible()
-    await expect(headers.filter({hasText: 'Payload.Amount'})).toBeVisible()
+    await expect(headers.filter({ hasText: 'CreatedDate' })).toBeVisible()
+    await expect(headers.filter({ hasText: 'ClosedStatus' })).toBeVisible()
+    await expect(headers.filter({ hasText: 'Payload.Amount' })).toBeVisible()
 
     const titles = await headers.allTextContents()
 
@@ -301,7 +301,7 @@ test.describe('Cases page', () => {
         pages.some((p) => p.get('caseWorkflowFilterGuid') === filter && p.get('sort') === '6'),
       )
       .toBe(true)
-    await expect(headers.filter({hasText: 'Payload.Amount'})).toBeVisible()
+    await expect(headers.filter({ hasText: 'Payload.Amount' })).toBeVisible()
     await expect(page.getByTestId('cases-sort').locator('option[value="7"]')).toHaveCount(1)
 
     await page.getByTestId('cases-skim').click()
@@ -309,8 +309,8 @@ test.describe('Cases page', () => {
     expect(skims).toHaveLength(1)
   })
 
-  test('exports the columns a filter shows after the list columns', async ({page}) => {
-    await stub(page, {filterColumns: true})
+  test('exports the columns a filter shows after the list columns', async ({ page }) => {
+    await stub(page, { filterColumns: true })
 
     await page.goto(`/cases?filter=${filter}`)
     await expect(page.getByText('C-9051')).toBeVisible()
@@ -329,8 +329,8 @@ test.describe('Cases page', () => {
     expect(first).toMatch(/,2026-10-20T09:30:00\.000Z,Open,1250\.5$/)
   })
 
-  test('says so when there is nothing to take', async ({page}) => {
-    await stub(page, {skim: {case: null, nextCaseIds: [], remaining: 0}})
+  test('says so when there is nothing to take', async ({ page }) => {
+    await stub(page, { skim: { case: null, nextCaseIds: [], remaining: 0 } })
 
     await page.goto('/cases')
     await page.getByTestId('cases-skim').click()
@@ -338,16 +338,16 @@ test.describe('Cases page', () => {
     await expect(page.getByTestId('cases-skim-empty')).toBeVisible()
   })
 
-  test('refuses a role without the cases permission', async ({page}) => {
-    await stub(page, {permissions: [29]})
+  test('refuses a role without the cases permission', async ({ page }) => {
+    await stub(page, { permissions: [29] })
 
     await page.goto('/cases')
 
     await expect(page.getByTestId('cases-refused')).toBeVisible()
   })
 
-  test('builds a new search, saves it and lands on it', async ({page}) => {
-    const {saves} = await stub(page)
+  test('builds a new search, saves it and lands on it', async ({ page }) => {
+    const { saves } = await stub(page)
 
     await page.goto('/cases')
     await page.getByTestId('cases-new-filter').click()
@@ -381,9 +381,9 @@ test.describe('Cases page', () => {
     expect(String(sent.filterJson)).toContain('Smith')
   })
 
-  test('disables sharing and says why when the roles cannot be listed', async ({page}) => {
+  test('disables sharing and says why when the roles cannot be listed', async ({ page }) => {
     await stub(page)
-    await page.route('**/api/RoleRegistry', (route) => route.fulfill({status: 403, body: ''}))
+    await page.route('**/api/RoleRegistry', (route) => route.fulfill({ status: 403, body: '' }))
 
     await page.goto('/cases')
     await page.getByTestId('cases-new-filter').click()
@@ -393,9 +393,9 @@ test.describe('Cases page', () => {
   })
 
   test('edits an own search with its saved name and deletes it after confirming', async ({
-                                                                                           page,
-                                                                                         }) => {
-    const {saves} = await stub(page)
+    page,
+  }) => {
+    const { saves } = await stub(page)
 
     await page.goto(`/cases?mine=${own}`)
     await page.getByTestId('cases-edit-search').click()
@@ -409,7 +409,7 @@ test.describe('Cases page', () => {
     expect(saves.map((save) => save.method)).toEqual(['DELETE'])
   })
 
-  test("offers no edit for a search that is not the caller's own", async ({page}) => {
+  test("offers no edit for a search that is not the caller's own", async ({ page }) => {
     await stub(page)
 
     await page.goto(`/cases?filter=${filter}`)
@@ -418,21 +418,21 @@ test.describe('Cases page', () => {
     await expect(page.getByTestId('cases-edit-search')).toHaveCount(0)
   })
 
-  test('has no accessibility violations with the editor open', async ({page}) => {
+  test('has no accessibility violations with the editor open', async ({ page }) => {
     await stub(page)
 
-    await page.setViewportSize({width: 1440, height: 1000})
+    await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto('/cases')
     await page.getByTestId('cases-new-filter').click()
     await expect(page.getByTestId('where-builder').locator('.rule-container')).toHaveCount(1)
     await expect(page.getByTestId('compile-status')).toContainText('Incomplete')
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })
 
-  test('shows how the evidence moved the likelihood in the peek', async ({page}) => {
+  test('shows how the evidence moved the likelihood in the peek', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases?case=9041')
@@ -443,9 +443,9 @@ test.describe('Cases page', () => {
   })
 
   test('opens the queue health canvas from the page and asks for the workflow and period', async ({
-                                                                                                    page,
-                                                                                                  }) => {
-    const {charts, chartBodies} = await stub(page)
+    page,
+  }) => {
+    const { charts, chartBodies } = await stub(page)
 
     await page.goto('/cases')
     await page.getByTestId('cases-tab-health').click()
@@ -473,8 +473,8 @@ test.describe('Cases page', () => {
   })
 
   test('says there is nothing to chart rather than failing when a workflow has no data', async ({
-                                                                                                  page,
-                                                                                                }) => {
+    page,
+  }) => {
     await stub(page)
     await page.route(/\/api\/CaseAnalytics\/Chart\/Aging/, (route) =>
       route.fulfill({
@@ -493,9 +493,9 @@ test.describe('Cases page', () => {
   })
 
   test('opens the quality canvas with the rule, ranking and calibration sections', async ({
-                                                                                            page,
-                                                                                          }) => {
-    const {charts} = await stub(page)
+    page,
+  }) => {
+    const { charts } = await stub(page)
 
     await page.goto('/cases/quality')
 
@@ -506,8 +506,8 @@ test.describe('Cases page', () => {
   })
 
   test('shows what the randomly picked cases turned out to be on the quality canvas', async ({
-                                                                                               page,
-                                                                                             }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/quality')
@@ -518,8 +518,8 @@ test.describe('Cases page', () => {
     await expect(page.getByTestId('cases-qa-few')).toHaveCount(0)
   })
 
-  test('refuses the canvases to a role without the cases permission', async ({page}) => {
-    await stub(page, {permissions: [29]})
+  test('refuses the canvases to a role without the cases permission', async ({ page }) => {
+    await stub(page, { permissions: [29] })
 
     await page.goto('/cases/queue-health')
 
@@ -527,25 +527,25 @@ test.describe('Cases page', () => {
   })
 
   for (const canvas of ['queue-health', 'quality'] as const) {
-    test(`has no accessibility violations on the ${canvas} canvas`, async ({page}) => {
+    test(`has no accessibility violations on the ${canvas} canvas`, async ({ page }) => {
       await stub(page)
 
-      await page.setViewportSize({width: 1440, height: 1000})
+      await page.setViewportSize({ width: 1440, height: 1000 })
       await page.goto(`/cases/${canvas}`)
       await expect(page.getByTestId('server-chart').first()).toBeVisible()
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
   }
 
   test('draws the risk history on a true time scale and shows the selected change', async ({
-                                                                                             page,
-                                                                                           }) => {
+    page,
+  }) => {
     await stub(page)
 
-    await page.setViewportSize({width: 1600, height: 1000})
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto('/cases?case=9041')
 
     const markers = page.getByTestId('risk-timeline-marker')
@@ -594,11 +594,11 @@ test.describe('Cases page', () => {
   })
 
   test('keeps the risk history timeline inside its own scroller at phone width', async ({
-                                                                                          page,
-                                                                                        }) => {
-    await stubSummary(page, {riskHistory: historyOver(800, 5)})
+    page,
+  }) => {
+    await stubSummary(page, { riskHistory: historyOver(800, 5) })
 
-    await page.setViewportSize({width: 390, height: 844})
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/cases?case=9041')
 
     const scroll = page.getByTestId('risk-timeline-scroll')
@@ -678,14 +678,14 @@ test.describe('Cases page', () => {
   async function stubSummary(page: Page, patch: Partial<CaseSummary>) {
     await stub(page)
     await page.route(/\/api\/CaseSummary\/\d+$/, (route) =>
-      route.fulfill({json: {...summary, ...patch}}),
+      route.fulfill({ json: { ...summary, ...patch } }),
     )
   }
 
   function historyOver(days: number, count: number): CaseSummary['riskHistory'] {
     const start = Date.parse('2026-10-23T12:00:00Z') - days * 86_400_000
 
-    return Array.from({length: count}, (_, index) => ({
+    return Array.from({ length: count }, (_, index) => ({
       ...summary.riskHistory[0]!,
       sequence: index + 1,
       createdDate: new Date(start + (days * 86_400_000 * index) / (count - 1)).toISOString(),
@@ -702,10 +702,10 @@ test.describe('Cases page', () => {
     }))
   }
 
-  test('fills the container with a short risk history and does not scroll', async ({page}) => {
-    await stubSummary(page, {riskHistory: historyOver(2 / 24, 3)})
+  test('fills the container with a short risk history and does not scroll', async ({ page }) => {
+    await stubSummary(page, { riskHistory: historyOver(2 / 24, 3) })
 
-    await page.setViewportSize({width: 1600, height: 1000})
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto('/cases?case=9041')
     await expect(page.getByTestId('risk-timeline-marker')).toHaveCount(3)
 
@@ -723,10 +723,10 @@ test.describe('Cases page', () => {
     expect(m.page).toBeLessThanOrEqual(m.view)
   })
 
-  test('refits the risk history when the viewport is resized', async ({page}) => {
-    await stubSummary(page, {riskHistory: historyOver(2 / 24, 3)})
+  test('refits the risk history when the viewport is resized', async ({ page }) => {
+    await stubSummary(page, { riskHistory: historyOver(2 / 24, 3) })
 
-    await page.setViewportSize({width: 1600, height: 1000})
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto('/cases?case=9041')
     await expect(page.getByTestId('risk-timeline-marker')).toHaveCount(3)
     await expect
@@ -739,7 +739,7 @@ test.describe('Cases page', () => {
 
     const before = await timelineMetrics(page)
 
-    await page.setViewportSize({width: 800, height: 1000})
+    await page.setViewportSize({ width: 800, height: 1000 })
 
     await expect
       .poll(async () => {
@@ -751,11 +751,11 @@ test.describe('Cases page', () => {
   })
 
   test('scrolls a long risk history inside its scroller and the page does not scroll', async ({
-                                                                                                page,
-                                                                                              }) => {
-    await stubSummary(page, {riskHistory: historyOver(800, 5)})
+    page,
+  }) => {
+    await stubSummary(page, { riskHistory: historyOver(800, 5) })
 
-    await page.setViewportSize({width: 1600, height: 1000})
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto('/cases?case=9041')
     await expect(page.getByTestId('risk-timeline-marker')).toHaveCount(5)
 
@@ -771,10 +771,10 @@ test.describe('Cases page', () => {
     expect(scrolled).toBeGreaterThan(0)
   })
 
-  test('lists the time in each status in time order', async ({page}) => {
-    await stubSummary(page, {stays: stayLife})
+  test('lists the time in each status in time order', async ({ page }) => {
+    await stubSummary(page, { stays: stayLife })
 
-    await page.setViewportSize({width: 1600, height: 1000})
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto('/cases?case=9041')
 
     const stays = page.getByTestId('cases-peek-stays')
@@ -804,10 +804,10 @@ test.describe('Cases page', () => {
     await expect(stays.getByTestId('stay-row').nth(3).locator('progress')).toHaveCount(0)
   })
 
-  test('shows a status breach with the words over limit', async ({page}) => {
-    await stubSummary(page, {stays: stayLife})
+  test('shows a status breach with the words over limit', async ({ page }) => {
+    await stubSummary(page, { stays: stayLife })
 
-    await page.setViewportSize({width: 1600, height: 1000})
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await page.goto('/cases?case=9041')
 
     const stays = page.getByTestId('cases-peek-stays')
@@ -819,18 +819,18 @@ test.describe('Cases page', () => {
     await expect(stays.getByTestId('stay-row').nth(0)).not.toContainText('over limit')
   })
 
-  test('shows no time in each status block without stays', async ({page}) => {
-    await stubSummary(page, {stays: []})
+  test('shows no time in each status block without stays', async ({ page }) => {
+    await stubSummary(page, { stays: [] })
 
     await page.goto('/cases?case=9041')
     await expect(page.getByTestId('case-summary-body').first()).toBeVisible()
     await expect(page.getByTestId('cases-peek-stays')).toHaveCount(0)
   })
 
-  test('keeps the time in each status inside the page at phone width', async ({page}) => {
-    await stubSummary(page, {stays: stayLife})
+  test('keeps the time in each status inside the page at phone width', async ({ page }) => {
+    await stubSummary(page, { stays: stayLife })
 
-    await page.setViewportSize({width: 390, height: 844})
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/cases?case=9041')
 
     const stays = page.getByTestId('cases-peek-stays')
@@ -849,18 +849,18 @@ test.describe('Cases page', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the ${theme} theme with the time in each status`, async ({
-                                                                                                        page,
-                                                                                                      }) => {
-      await stubSummary(page, {stays: stayLife})
+      page,
+    }) => {
+      await stubSummary(page, { stays: stayLife })
 
-      await page.setViewportSize({width: 1600, height: 1000})
+      await page.setViewportSize({ width: 1600, height: 1000 })
       await page.goto('/cases?case=9041')
       await expect(page.getByTestId('cases-peek-stays')).toBeVisible()
       await page.getByTestId('account-button').click()
       await setTheme(page, theme)
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="cases-peek-stays"]')
         .analyze()
 
@@ -870,18 +870,18 @@ test.describe('Cases page', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the ${theme} theme with the risk timeline`, async ({
-                                                                                                  page,
-                                                                                                }) => {
+      page,
+    }) => {
       await stub(page)
 
-      await page.setViewportSize({width: 1600, height: 1000})
+      await page.setViewportSize({ width: 1600, height: 1000 })
       await page.goto('/cases?case=9041')
       await expect(page.getByTestId('risk-timeline')).toBeVisible()
       await page.getByTestId('account-button').click()
       await setTheme(page, theme)
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="risk-timeline"]')
         .analyze()
 
@@ -891,18 +891,18 @@ test.describe('Cases page', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the ${theme} theme with the peek open`, async ({
-                                                                                              page,
-                                                                                            }) => {
+      page,
+    }) => {
       await stub(page)
 
-      await page.setViewportSize({width: 1600, height: 1000})
+      await page.setViewportSize({ width: 1600, height: 1000 })
       await page.goto('/cases?case=9041')
       await expect(page.getByTestId('cases-peek-stays')).toBeVisible()
       await page.getByTestId('account-button').click()
       await setTheme(page, theme)
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
@@ -980,7 +980,7 @@ async function stubFormatting(page: Page) {
       ],
     }
 
-    return route.fulfill({json: body})
+    return route.fulfill({ json: body })
   })
 }
 
@@ -999,7 +999,7 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
     body.meta = {
       ...body.meta,
       rowCount: params.has('filter') ? 1 : 2,
-      location: {latitude: 'Latitude', longitude: 'Longitude'},
+      location: { latitude: 'Latitude', longitude: 'Longitude' },
     }
     body.columns = [
       ...body.columns,
@@ -1030,7 +1030,7 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
       Longitude: index === 0 ? -0.12 : -74,
     }))
 
-    return route.fulfill({json: body})
+    return route.fulfill({ json: body })
   })
 
   const trackCalls: URLSearchParams[] = []
@@ -1069,7 +1069,7 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
     const everything = filtered && params.get('includeUnmatched') === 'true'
     const shown = filtered ? points.slice(1) : points
     const drawn = everything
-      ? points.map((point, index) => ({...point, Matched: index > 0}))
+      ? points.map((point, index) => ({ ...point, Matched: index > 0 }))
       : shown
 
     return route.fulfill({
@@ -1085,7 +1085,7 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
           unlocated: 0,
           limit: 20000,
           truncated: false,
-          location: {latitude: 'Latitude', longitude: 'Longitude'},
+          location: { latitude: 'Latitude', longitude: 'Longitude' },
         },
         summary: {
           legs: shown.length - 1,
@@ -1095,18 +1095,18 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
           worst: filtered
             ? []
             : [
-              {
-                lane: 'A',
-                fromTransaction: 'tx-1',
-                toTransaction: 'tx-2',
-                fromDate: '2026-10-19T09:00:00Z',
-                toDate: '2026-10-19T11:00:00Z',
-                kilometres: 5570.4,
-                hours: 2,
-                speedKmh: 2785.2,
-                impossible: true,
-              },
-            ],
+                {
+                  lane: 'A',
+                  fromTransaction: 'tx-1',
+                  toTransaction: 'tx-2',
+                  fromDate: '2026-10-19T09:00:00Z',
+                  toDate: '2026-10-19T11:00:00Z',
+                  kilometres: 5570.4,
+                  hours: 2,
+                  speedKmh: 2785.2,
+                  impossible: true,
+                },
+              ],
         },
         points: drawn,
       },
@@ -1132,7 +1132,7 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
       posts.push(body)
       replays.unshift(created)
 
-      return route.fulfill({json: created})
+      return route.fulfill({ json: created })
     }
 
     if (request.method() === 'DELETE') {
@@ -1144,69 +1144,69 @@ async function stubLocation(page: Page, calls?: URLSearchParams[]) {
         1,
       )
 
-      return route.fulfill({status: 204})
+      return route.fulfill({ status: 204 })
     }
 
-    return route.fulfill({json: {replays}})
+    return route.fulfill({ json: { replays } })
   })
 
-  return {trackCalls, replays, posts, deletes}
+  return { trackCalls, replays, posts, deletes }
 }
 
 async function stubSupervision(page: Page, options: { permissions?: number[] } = {}) {
   const posts: { path: string; body: unknown }[] = []
   const idles: string[] = []
 
-  await stub(page, {permissions: options.permissions ?? [1, 18]})
+  await stub(page, { permissions: options.permissions ?? [1, 18] })
   await page.route('**/api/CaseSupervision/Workload', (route) =>
-    route.fulfill({json: supervision}),
+    route.fulfill({ json: supervision }),
   )
   await page.route('**/api/CaseSupervision/StuckLocks**', (route) => {
     idles.push(
       String((route.request().postDataJSON() as { idleMinutes?: number }).idleMinutes ?? ''),
     )
 
-    return route.fulfill({json: stuckLocks})
+    return route.fulfill({ json: stuckLocks })
   })
   await page.route('**/api/CaseSupervision/BreakLock', (route) => {
-    posts.push({path: 'BreakLock', body: route.request().postDataJSON()})
+    posts.push({ path: 'BreakLock', body: route.request().postDataJSON() })
 
-    return route.fulfill({status: 204})
+    return route.fulfill({ status: 204 })
   })
   await page.route('**/api/CaseSupervision/Reassign', (route) => {
-    posts.push({path: 'Reassign', body: route.request().postDataJSON()})
+    posts.push({ path: 'Reassign', body: route.request().postDataJSON() })
 
-    return route.fulfill({status: 204})
+    return route.fulfill({ status: 204 })
   })
 
-  return {posts, idles}
+  return { posts, idles }
 }
 
 test.describe('Case diary', () => {
-  test.use({viewport: {width: 1700, height: 1000}})
+  test.use({ viewport: { width: 1700, height: 1000 } })
 
   async function stubDiary(page: Page, diary: Record<string, unknown> = {}) {
     const posts: { path: string; body: unknown }[] = []
 
     await stub(page)
     await page.route(/\/api\/CaseSummary\/\d+$/, (route) =>
-      route.fulfill({json: {...summary, case: {...rows[0]!, ...diary}}}),
+      route.fulfill({ json: { ...summary, case: { ...rows[0]!, ...diary } } }),
     )
     await page.route('**/api/CaseDiary/Set', (route) => {
-      posts.push({path: 'Set', body: route.request().postDataJSON()})
+      posts.push({ path: 'Set', body: route.request().postDataJSON() })
 
-      return route.fulfill({status: 204})
+      return route.fulfill({ status: 204 })
     })
     await page.route('**/api/CaseDiary/Clear', (route) => {
-      posts.push({path: 'Clear', body: route.request().postDataJSON()})
+      posts.push({ path: 'Clear', body: route.request().postDataJSON() })
 
-      return route.fulfill({status: 204})
+      return route.fulfill({ status: 204 })
     })
 
     return posts
   }
 
-  test('sets a regulatory deadline from the peek, reading the picker as UTC', async ({page}) => {
+  test('sets a regulatory deadline from the peek, reading the picker as UTC', async ({ page }) => {
     const posts = await stubDiary(page)
 
     await page.goto('/cases?case=9041')
@@ -1221,11 +1221,11 @@ test.describe('Case diary', () => {
     await expect.poll(() => posts.length).toBe(1)
     expect(posts[0]).toEqual({
       path: 'Set',
-      body: {caseId: 9041, diaryTypeId: 3, dueDate: '2026-10-30T09:30:00.000Z'},
+      body: { caseId: 9041, diaryTypeId: 3, dueDate: '2026-10-30T09:30:00.000Z' },
     })
   })
 
-  test('shows the diary a case already has and clears it', async ({page}) => {
+  test('shows the diary a case already has and clears it', async ({ page }) => {
     const posts = await stubDiary(page, {
       diary: true,
       diaryTypeId: 4,
@@ -1244,22 +1244,22 @@ test.describe('Case diary', () => {
     await page.getByTestId('cases-diary-clear').click()
 
     await expect.poll(() => posts.length).toBe(1)
-    expect(posts[0]).toEqual({path: 'Clear', body: {caseId: 9041}})
+    expect(posts[0]).toEqual({ path: 'Clear', body: { caseId: 9041 } })
   })
 
   test('suspends an open case until the diary date and says what happens then', async ({
-                                                                                         page,
-                                                                                       }) => {
+    page,
+  }) => {
     const puts: unknown[] = []
 
     await stubDiary(page)
     await page.route('**/api/Case/9041', (route) =>
-      route.fulfill({json: {id: 9041, closedStatusId: 0, diary: false, diaryDate: null}}),
+      route.fulfill({ json: { id: 9041, closedStatusId: 0, diary: false, diaryDate: null } }),
     )
     await page.route('**/api/Case', (route) => {
       puts.push(route.request().postDataJSON())
 
-      return route.fulfill({json: {}})
+      return route.fulfill({ json: {} })
     })
 
     await page.goto('/cases?case=9041')
@@ -1279,7 +1279,7 @@ test.describe('Case diary', () => {
     })
   })
 
-  test('shows a suspended case with its outcome and lets it resume', async ({page}) => {
+  test('shows a suspended case with its outcome and lets it resume', async ({ page }) => {
     const puts: unknown[] = []
 
     await stubDiary(page, {
@@ -1288,12 +1288,12 @@ test.describe('Case diary', () => {
       diaryDate: '2026-10-30T09:30:00Z',
     })
     await page.route('**/api/Case/9041', (route) =>
-      route.fulfill({json: {id: 9041, closedStatusId: 1, diary: true, diaryDate: null}}),
+      route.fulfill({ json: { id: 9041, closedStatusId: 1, diary: true, diaryDate: null } }),
     )
     await page.route('**/api/Case', (route) => {
       puts.push(route.request().postDataJSON())
 
-      return route.fulfill({json: {}})
+      return route.fulfill({ json: {} })
     })
 
     await page.goto('/cases?case=9041')
@@ -1305,11 +1305,11 @@ test.describe('Case diary', () => {
     await page.getByTestId('cases-suspend-resume').click()
 
     await expect.poll(() => puts.length).toBe(1)
-    expect(puts[0]).toMatchObject({id: 9041, closedStatusId: 0})
+    expect(puts[0]).toMatchObject({ id: 9041, closedStatusId: 0 })
   })
 
-  test('offers no form on a case that is not open', async ({page}) => {
-    await stubDiary(page, {closedStatusId: 3})
+  test('offers no form on a case that is not open', async ({ page }) => {
+    await stubDiary(page, { closedStatusId: 3 })
 
     await page.goto('/cases?case=9041')
 
@@ -1317,37 +1317,37 @@ test.describe('Case diary', () => {
     await expect(page.getByTestId('cases-diary-form')).toHaveCount(0)
   })
 
-  test('has no accessibility violations with the diary form open', async ({page}) => {
+  test('has no accessibility violations with the diary form open', async ({ page }) => {
     await stubDiary(page)
 
     await page.goto('/cases?case=9041')
     await expect(page.getByTestId('cases-diary-form')).toBeVisible()
 
-    const results = await new AxeBuilder({page}).analyze()
+    const results = await new AxeBuilder({ page }).analyze()
 
     expect(results.violations).toEqual([])
   })
 })
 
 test.describe('Case supervision', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
-  test('is offered to a supervisor and hidden from everyone else', async ({page}) => {
+  test('is offered to a supervisor and hidden from everyone else', async ({ page }) => {
     await stubSupervision(page)
     await page.goto('/cases')
     await expect(page.getByTestId('cases-tab-supervision')).toBeVisible()
 
     const other = await page.context().newPage()
 
-    await stubSupervision(other, {permissions: [1]})
-    await other.route('**/api/WireSchema**', (route) => route.fulfill({json: wireSchema}))
+    await stubSupervision(other, { permissions: [1] })
+    await other.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
     await other.route('**/api/UserNotification**', (route) =>
       route.request().method() === 'GET'
-        ? route.fulfill({json: []})
-        : route.fulfill({status: 204}),
+        ? route.fulfill({ json: [] })
+        : route.fulfill({ status: 204 }),
     )
     await other.route('**/api/UserPreference/**', (route) =>
-      route.fulfill({status: route.request().method() === 'GET' ? 404 : 204}),
+      route.fulfill({ status: route.request().method() === 'GET' ? 404 : 204 }),
     )
     await other.goto('/cases')
     await expect(other.getByTestId('cases-list')).toBeVisible()
@@ -1355,9 +1355,9 @@ test.describe('Case supervision', () => {
   })
 
   test('shows the workload of each analyst and the locks that have gone stale', async ({
-                                                                                         page,
-                                                                                       }) => {
-    const {idles} = await stubSupervision(page)
+    page,
+  }) => {
+    const { idles } = await stubSupervision(page)
 
     await page.goto('/cases/supervision')
 
@@ -1373,11 +1373,11 @@ test.describe('Case supervision', () => {
     await expect.poll(() => idles.includes('480')).toBe(true)
   })
 
-  test('breaks a lock with a reason after the supervisor confirms', async ({page}) => {
-    const {posts} = await stubSupervision(page)
+  test('breaks a lock with a reason after the supervisor confirms', async ({ page }) => {
+    const { posts } = await stubSupervision(page)
 
     await page.goto('/cases/supervision')
-    await page.getByRole('button', {name: 'Break lock'}).first().click()
+    await page.getByRole('button', { name: 'Break lock' }).first().click()
     await expect(page.getByTestId('cases-supervision-dialog')).toBeVisible()
 
     await page.getByTestId('cases-supervision-reason').fill('Analyst on leave')
@@ -1386,18 +1386,18 @@ test.describe('Case supervision', () => {
     await expect.poll(() => posts.length).toBe(1)
     expect(posts[0]).toEqual({
       path: 'BreakLock',
-      body: {caseId: 9041, reason: 'Analyst on leave'},
+      body: { caseId: 9041, reason: 'Analyst on leave' },
     })
     await expect(page.getByTestId('cases-supervision-dialog')).toBeHidden()
   })
 
   test('reassigns a case to another analyst and never offers the current holder', async ({
-                                                                                           page,
-                                                                                         }) => {
-    const {posts} = await stubSupervision(page)
+    page,
+  }) => {
+    const { posts } = await stubSupervision(page)
 
     await page.goto('/cases/supervision')
-    await page.getByRole('button', {name: 'Reassign'}).first().click()
+    await page.getByRole('button', { name: 'Reassign' }).first().click()
 
     const choices = page.getByTestId('cases-supervision-analyst').locator('option')
 
@@ -1408,11 +1408,11 @@ test.describe('Case supervision', () => {
     await page.getByTestId('cases-supervision-confirm').click()
 
     await expect.poll(() => posts.length).toBe(1)
-    expect(posts[0]).toEqual({path: 'Reassign', body: {caseId: 9041, toUser: 'alex'}})
+    expect(posts[0]).toEqual({ path: 'Reassign', body: { caseId: 9041, toUser: 'alex' } })
   })
 
-  test('refuses a role without the supervision permission', async ({page}) => {
-    await stubSupervision(page, {permissions: [1]})
+  test('refuses a role without the supervision permission', async ({ page }) => {
+    await stubSupervision(page, { permissions: [1] })
 
     await page.goto('/cases/supervision')
 
@@ -1422,8 +1422,8 @@ test.describe('Case supervision', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the ${theme} theme with the dialog open`, async ({
-                                                                                                page,
-                                                                                              }) => {
+      page,
+    }) => {
       await stubSupervision(page)
 
       await page.goto('/cases/supervision')
@@ -1432,7 +1432,7 @@ test.describe('Case supervision', () => {
       await setTheme(page, theme)
       await page.keyboard.press('Escape')
       await settleAnimations(page)
-      await page.getByRole('button', {name: 'Reassign'}).first().click()
+      await page.getByRole('button', { name: 'Reassign' }).first().click()
       await expect(page.getByTestId('cases-supervision-analyst')).toBeVisible()
       await expect
         .poll(() =>
@@ -1450,7 +1450,7 @@ test.describe('Case supervision', () => {
         )
         .toBe(0)
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
@@ -1458,16 +1458,16 @@ test.describe('Case supervision', () => {
 })
 
 test.describe('Case page', () => {
-  test.use({viewport: {width: 1400, height: 1000}})
+  test.use({ viewport: { width: 1400, height: 1000 } })
 
   test('opens from the queue with the key, status, lock and risk in the header', async ({
-                                                                                          page,
-                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases')
     await expect(page.getByTestId('cases-list')).toBeVisible()
-    await page.getByRole('button', {name: 'Open case'}).first().click()
+    await page.getByRole('button', { name: 'Open case' }).first().click()
 
     await expect(page).toHaveURL(/\/cases\/9041/)
     await expect(page.getByTestId('case-title')).toHaveText('C-9041')
@@ -1477,8 +1477,8 @@ test.describe('Case page', () => {
   })
 
   test('tells the case as one story: why it is here, then the payload fields, then what fired', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1497,20 +1497,20 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-decide')).toBeVisible()
   })
 
-  test('jumps to a section from the index and keeps it in the address', async ({page}) => {
+  test('jumps to a section from the index and keeps it in the address', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
-    await page.getByRole('button', {name: /Notes/}).first().click()
+    await page.getByRole('button', { name: /Notes/ }).first().click()
 
     await expect(page).toHaveURL(/section=notes/)
     await expect(page.getByTestId('case-notes')).toBeVisible()
   })
 
   test('shows the journal with the strip, what stands out and the grid, asking for the case key', async ({
-                                                                                                           page,
-                                                                                                         }) => {
-    const {journalCalls, analyticsCalls} = await stub(page)
+    page,
+  }) => {
+    const { journalCalls, analyticsCalls } = await stub(page)
 
     await page.goto('/cases/9041')
 
@@ -1527,8 +1527,8 @@ test.describe('Case page', () => {
     expect(analyticsCalls[0]?.get('sections')).toContain('notable')
   })
 
-  test('tags the selected transactions together and undoes it', async ({page}) => {
-    const {tagPuts} = await stub(page)
+  test('tags the selected transactions together and undoes it', async ({ page }) => {
+    const { tagPuts } = await stub(page)
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
@@ -1562,12 +1562,12 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-tag-undo')).toHaveCount(0)
     expect(tagPuts[1]?.path).toBe('/api/CaseKeyJournal/Tags/Restore')
     expect(tagPuts[1]?.body.sets).toEqual([
-      {transaction: 'tx-1', tag: ['mule']},
-      {transaction: 'tx-2', tag: []},
+      { transaction: 'tx-1', tag: ['mule'] },
+      { transaction: 'tx-2', tag: [] },
     ])
   })
 
-  test('selects single rows and clears the selection', async ({page}) => {
+  test('selects single rows and clears the selection', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1582,8 +1582,8 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-select').nth(1)).not.toBeChecked()
   })
 
-  test('switches lens, window and activations-only through the address', async ({page}) => {
-    const {journalCalls} = await stub(page)
+  test('switches lens, window and activations-only through the address', async ({ page }) => {
+    const { journalCalls } = await stub(page)
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
@@ -1602,7 +1602,7 @@ test.describe('Case page', () => {
       .toBe(true)
   })
 
-  test('shows what fired across the journal as cards directly above the grid', async ({page}) => {
+  test('shows what fired across the journal as cards directly above the grid', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1625,7 +1625,7 @@ test.describe('Case page', () => {
     const grid = await page.getByTestId('journal-card').getByRole('grid').first().boundingBox()
     const heading = await page
       .getByTestId('journal-card')
-      .getByRole('heading', {name: 'Transactions'})
+      .getByRole('heading', { name: 'Transactions' })
       .boundingBox()
 
     expect(heading!.y).toBeLessThan(above!.y)
@@ -1633,9 +1633,9 @@ test.describe('Case page', () => {
   })
 
   test('scopes the cards by the same window, filters and merged keys as the grid', async ({
-                                                                                            page,
-                                                                                          }) => {
-    const {activationCalls} = await stub(page)
+    page,
+  }) => {
+    const { activationCalls } = await stub(page)
 
     await page.goto(`/cases/9041?jw=30&ja=1&jm=${encodeURIComponent('[["Device","D-9"]]')}`)
 
@@ -1651,8 +1651,8 @@ test.describe('Case page', () => {
   })
 
   test('narrows the cards to the ones of this case and keeps that in the address', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1668,7 +1668,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-activations-count')).toHaveText('3')
   })
 
-  test('sorts the cards and takes an anchor to its transaction', async ({page}) => {
+  test('sorts the cards and takes an anchor to its transaction', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1689,8 +1689,8 @@ test.describe('Case page', () => {
   })
 
   test('opens what fired for a transaction with the rule values and the model waterfall', async ({
-                                                                                                   page,
-                                                                                                 }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1716,8 +1716,8 @@ test.describe('Case page', () => {
   })
 
   test('opens the model facts with every model stacked, the first open, and jumps between them', async ({
-                                                                                                          page,
-                                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
     await page.route(/\/api\/CaseKeyJournal\/Transaction(\?|$)/, (route) =>
       route.fulfill({
@@ -1771,10 +1771,10 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-drawer')).toBeVisible()
   })
 
-  test('says so when nothing fired in the view', async ({page}) => {
+  test('says so when nothing fired in the view', async ({ page }) => {
     await stub(page)
     await page.route(/\/api\/CaseKeyJournal\/Activations/, (route) =>
-      route.fulfill({json: {...activationsPayload, cards: []}}),
+      route.fulfill({ json: { ...activationsPayload, cards: [] } }),
     )
 
     await page.goto('/cases/9041')
@@ -1785,14 +1785,14 @@ test.describe('Case page', () => {
   })
 
   test('compares an archived IP with a fresh Svirfd lookup from the transaction panel', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await stub(page)
     const calls: URLSearchParams[] = []
 
-    await page.route('**/api/WireSchema**', (route) => route.fulfill({json: wireSchema}))
+    await page.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
     await page.route('**/api/Me', (route) =>
-      route.fulfill({json: {...me, permissions: [1, 72], svirfd: true}}),
+      route.fulfill({ json: { ...me, permissions: [1, 72], svirfd: true } }),
     )
     await page.route(/\/api\/CaseKeyJournal\/Transaction(\?|$)/, (route) =>
       route.fulfill({
@@ -1800,7 +1800,7 @@ test.describe('Case page', () => {
           ...transactionCard,
           keys: [
             ...transactionCard.keys,
-            {name: 'IP', value: '8.8.8.8', drill: false, payloadKey: 'IP', dataTypeId: 8},
+            { name: 'IP', value: '8.8.8.8', drill: false, payloadKey: 'IP', dataTypeId: 8 },
           ],
         },
       }),
@@ -1815,14 +1815,14 @@ test.describe('Case page', () => {
           storedJson: svirfdLookup.recordJson,
           storedAt: '2026-10-20T09:00:00Z',
           fresh: svirfdFreshLookup,
-          drift: [{path: 'Asn.Name', stored: 'Google LLC', fresh: 'Google Cloud'}],
+          drift: [{ path: 'Asn.Name', stored: 'Google LLC', fresh: 'Google Cloud' }],
         },
       })
     })
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
-    await page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).last().click()
+    await page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).last().click()
     await expect(page.getByTestId('journal-drawer')).toContainText('Transaction 2')
     await page.getByTestId('journal-svirfd-IP').click()
 
@@ -1837,18 +1837,18 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-svirfd')).toHaveCount(0)
   })
 
-  test('shows the archived record alone when a fresh lookup is not available', async ({page}) => {
+  test('shows the archived record alone when a fresh lookup is not available', async ({ page }) => {
     await stub(page)
 
-    await page.route('**/api/WireSchema**', (route) => route.fulfill({json: wireSchema}))
+    await page.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
     await page.route('**/api/Me', (route) =>
-      route.fulfill({json: {...me, permissions: [1, 72], svirfd: true}}),
+      route.fulfill({ json: { ...me, permissions: [1, 72], svirfd: true } }),
     )
     await page.route(/\/api\/CaseKeyJournal\/Transaction(\?|$)/, (route) =>
       route.fulfill({
         json: {
           ...transactionCard,
-          keys: [{name: 'IP', value: '8.8.8.8', drill: false, payloadKey: 'IP', dataTypeId: 8}],
+          keys: [{ name: 'IP', value: '8.8.8.8', drill: false, payloadKey: 'IP', dataTypeId: 8 }],
         },
       }),
     )
@@ -1867,7 +1867,7 @@ test.describe('Case page', () => {
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
-    await page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).last().click()
+    await page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).last().click()
     await expect(page.getByTestId('journal-drawer')).toContainText('Transaction 2')
     await page.getByTestId('journal-svirfd-IP').click()
 
@@ -1876,26 +1876,26 @@ test.describe('Case page', () => {
   })
 
   test('offers no Svirfd button when Svirfd is off, though the IP key is still shown', async ({
-                                                                                                page,
-                                                                                              }) => {
+    page,
+  }) => {
     await stub(page)
 
-    await page.route('**/api/WireSchema**', (route) => route.fulfill({json: wireSchema}))
+    await page.route('**/api/WireSchema**', (route) => route.fulfill({ json: wireSchema }))
     await page.route('**/api/Me', (route) =>
-      route.fulfill({json: {...me, permissions: [1, 72], svirfd: false}}),
+      route.fulfill({ json: { ...me, permissions: [1, 72], svirfd: false } }),
     )
     await page.route(/\/api\/CaseKeyJournal\/Transaction(\?|$)/, (route) =>
       route.fulfill({
         json: {
           ...transactionCard,
-          keys: [{name: 'IP', value: '8.8.8.8', drill: false, payloadKey: 'IP', dataTypeId: 8}],
+          keys: [{ name: 'IP', value: '8.8.8.8', drill: false, payloadKey: 'IP', dataTypeId: 8 }],
         },
       }),
     )
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
-    await page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).last().click()
+    await page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).last().click()
 
     await expect(page.getByTestId('journal-drawer')).toContainText('Transaction 2')
     await expect(page.getByTestId('journal-drawer-keys')).toContainText('8.8.8.8')
@@ -1903,13 +1903,13 @@ test.describe('Case page', () => {
   })
 
   test('opens a transaction from the grid and shows each model with its decision journey', async ({
-                                                                                                    page,
-                                                                                                  }) => {
-    const {transactionCharts} = await stub(page)
+    page,
+  }) => {
+    const { transactionCharts } = await stub(page)
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
-    await page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).last().click()
+    await page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).last().click()
 
     const drawer = page.getByTestId('journal-drawer')
 
@@ -1945,7 +1945,7 @@ test.describe('Case page', () => {
     await expect(page).not.toHaveURL(/jt=/)
   })
 
-  test('opens a transaction from what stands out', async ({page}) => {
+  test('opens a transaction from what stands out', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -1955,8 +1955,8 @@ test.describe('Case page', () => {
     await expect(page).toHaveURL(/jt=2/)
   })
 
-  test('reads the payload only when asked and says the read is recorded', async ({page}) => {
-    const {payloadCalls} = await stub(page)
+  test('reads the payload only when asked and says the read is recorded', async ({ page }) => {
+    const { payloadCalls } = await stub(page)
 
     await page.goto('/cases/9041?jt=2')
     await expect(page.getByTestId('journal-drawer')).toContainText(
@@ -1972,9 +1972,9 @@ test.describe('Case page', () => {
   })
 
   test('pivots to an identifier from a transaction and comes back to the case key', async ({
-                                                                                             page,
-                                                                                           }) => {
-    const {journalCalls} = await stub(page)
+    page,
+  }) => {
+    const { journalCalls } = await stub(page)
 
     await page.goto('/cases/9041?jt=2')
     await expect(page.getByTestId('journal-pivot-Account')).toHaveCount(0)
@@ -1992,7 +1992,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-pivot')).toHaveCount(0)
   })
 
-  test('compares the key with its peers and says when peers are not built', async ({page}) => {
+  test('compares the key with its peers and says when peers are not built', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2007,8 +2007,8 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-peer-Amount')).toContainText('Few transactions')
   })
 
-  test('tells the analyst peer comparison is not ready when no peers exist', async ({page}) => {
-    await stub(page, {peersNotComputed: true})
+  test('tells the analyst peer comparison is not ready when no peers exist', async ({ page }) => {
+    await stub(page, { peersNotComputed: true })
 
     await page.goto('/cases/9041')
 
@@ -2018,9 +2018,9 @@ test.describe('Case page', () => {
   })
 
   test('stacks the Decide panel under the story below 2xl when both panes are open', async ({
-                                                                                              page,
-                                                                                            }) => {
-    await page.setViewportSize({width: 1440, height: 900})
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2039,9 +2039,9 @@ test.describe('Case page', () => {
   })
 
   test('closes and reopens the left and right panes so the story can use the width', async ({
-                                                                                              page,
-                                                                                            }) => {
-    await page.setViewportSize({width: 1600, height: 900})
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 })
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2083,9 +2083,9 @@ test.describe('Case page', () => {
   })
 
   test('tags every matching transaction in the background, shows progress and undoes it', async ({
-                                                                                                   page,
-                                                                                                 }) => {
-    const {jobCalls, holdTagJob} = await stub(page)
+    page,
+  }) => {
+    const { jobCalls, holdTagJob } = await stub(page)
 
     holdTagJob('Queued')
     await page.goto('/cases/9041')
@@ -2135,7 +2135,7 @@ test.describe('Case page', () => {
     )
   })
 
-  test('dismisses a finished tagging job', async ({page}) => {
+  test('dismisses a finished tagging job', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2154,8 +2154,8 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-job')).toHaveCount(0)
   })
 
-  test('pins a transaction for the whole case and shows only the pinned ones', async ({page}) => {
-    const {pinPuts, journalCalls} = await stub(page)
+  test('pins a transaction for the whole case and shows only the pinned ones', async ({ page }) => {
+    const { pinPuts, journalCalls } = await stub(page)
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-journal')).toContainText('Globex')
@@ -2164,7 +2164,7 @@ test.describe('Case page', () => {
     await page.getByTestId('journal-pin').nth(1).click()
 
     await expect(page.getByTestId('journal-pin').nth(1)).toHaveAttribute('aria-pressed', 'true')
-    expect(pinPuts[0]).toEqual({caseId: 9041, transactions: ['tx-2'], pinned: true})
+    expect(pinPuts[0]).toEqual({ caseId: 9041, transactions: ['tx-2'], pinned: true })
     await expect(page.getByTestId('case-journal')).toContainText('Pinned only (1)')
     expect(journalCalls.at(-1)?.get('caseId')).toBe('9041')
 
@@ -2176,13 +2176,13 @@ test.describe('Case page', () => {
 
     await page.getByTestId('journal-pin').click()
     await expect(page.getByTestId('journal-pin')).toHaveCount(0)
-    expect(pinPuts[1]).toEqual({caseId: 9041, transactions: ['tx-2'], pinned: false})
+    expect(pinPuts[1]).toEqual({ caseId: 9041, transactions: ['tx-2'], pinned: false })
   })
 
   test('merges another key onto the timeline as a lettered lane and removes it', async ({
-                                                                                          page,
-                                                                                        }) => {
-    const {journalCalls} = await stub(page)
+    page,
+  }) => {
+    const { journalCalls } = await stub(page)
 
     await page.goto('/cases/9041?jt=2')
     await page.getByTestId('journal-merge-Device').click()
@@ -2195,7 +2195,7 @@ test.describe('Case page', () => {
       .poll(() => journalCalls.some((call) => call.get('merge')?.includes('Device')))
       .toBe(true)
     expect(JSON.parse(journalCalls.at(-1)?.get('merge') ?? '[]')).toEqual([
-      {key: 'Device', value: 'D-9'},
+      { key: 'Device', value: 'D-9' },
     ])
 
     await page.getByTestId('journal-drawer-close').click()
@@ -2207,7 +2207,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-lane')).toHaveCount(1)
   })
 
-  test('shows the same day around a transaction and opens one of them', async ({page}) => {
+  test('shows the same day around a transaction and opens one of them', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041?jt=2')
@@ -2220,10 +2220,10 @@ test.describe('Case page', () => {
     await expect(page).toHaveURL(/jt=1/)
   })
 
-  test('says so when the journal cannot be loaded', async ({page}) => {
+  test('says so when the journal cannot be loaded', async ({ page }) => {
     await stub(page)
     await page.route(/\/api\/CaseKeyJournal\/Rows$/, (route) =>
-      route.fulfill({status: 500, json: {}}),
+      route.fulfill({ status: 500, json: {} }),
     )
 
     await page.goto('/cases/9041')
@@ -2233,7 +2233,7 @@ test.describe('Case page', () => {
     )
   })
 
-  test('shows notes as plain text and never runs markup inside them', async ({page}) => {
+  test('shows notes as plain text and never runs markup inside them', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041?section=notes')
@@ -2242,7 +2242,7 @@ test.describe('Case page', () => {
     expect(await page.evaluate(() => (window as { hacked?: boolean }).hacked)).toBeUndefined()
   })
 
-  test('lists other cases and events on the key', async ({page}) => {
+  test('lists other cases and events on the key', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041?section=events')
@@ -2252,8 +2252,8 @@ test.describe('Case page', () => {
   })
 
   test('holds a place for the forms and shows no network section when the workflow has no graph', async ({
-                                                                                                           page,
-                                                                                                         }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041?section=forms')
@@ -2262,29 +2262,29 @@ test.describe('Case page', () => {
   })
 
   test('shows the network of the case key when the workflow has a graph, filters the journal from an edge and expands a node', async ({
-                                                                                                                                        page,
-                                                                                                                                      }) => {
+    page,
+  }) => {
     await stub(page)
 
     const renders: string[] = []
 
     await page.route('**/api/CaseWorkflow/ByEntityAnalysisModelIdActiveOnly**', (route) =>
       route.fulfill({
-        json: [{guid: workflow, enableGraph: true, graphRegistryGuid: 'graph-guid'}],
+        json: [{ guid: workflow, enableGraph: true, graphRegistryGuid: 'graph-guid' }],
       }),
     )
     await page.route('**/api/GraphRegistry/GetByGuidActiveOnly/*', (route) =>
-      route.fulfill({json: graphRegistry}),
+      route.fulfill({ json: graphRegistry }),
     )
     await page.route('**/api/Graph/Render', (route) => {
       renders.push(route.request().postData() ?? '')
 
-      return route.fulfill({json: graphRender})
+      return route.fulfill({ json: graphRender })
     })
     await page.route('**/api/Graph/TimeStrip/Svg**', (route) =>
-      route.fulfill({contentType: 'image/svg+xml', body: graphTimeStrip}),
+      route.fulfill({ contentType: 'image/svg+xml', body: graphTimeStrip }),
     )
-    await page.route('**/api/Graph/Node**', (route) => route.fulfill({json: graphNodeFacts}))
+    await page.route('**/api/Graph/Node**', (route) => route.fulfill({ json: graphNodeFacts }))
 
     await page.goto('/cases/9041?section=network')
 
@@ -2313,7 +2313,7 @@ test.describe('Case page', () => {
       'aria-pressed',
       'false',
     )
-    await page.route('**/api/Graph/Explode**', (route) => route.fulfill({json: graphExplode}))
+    await page.route('**/api/Graph/Explode**', (route) => route.fulfill({ json: graphExplode }))
     await network.getByTestId('graph-explode-toggle').click()
     await expect(network.getByTestId('graph-explode-toggle')).toHaveAttribute(
       'aria-pressed',
@@ -2324,9 +2324,9 @@ test.describe('Case page', () => {
   })
 
   test('edits the case tags in a lightbox opened from the Decide tile, merging the whole list on save and refusing a name outside the vocabulary', async ({
-                                                                                                                                                            page,
-                                                                                                                                                          }) => {
-    const {tagMerges} = await stub(page)
+    page,
+  }) => {
+    const { tagMerges } = await stub(page)
 
     await page.goto('/cases/9041')
 
@@ -2349,7 +2349,7 @@ test.describe('Case page', () => {
     await tags.getByTestId('case-tags-save').click()
     await expect(tags).toContainText('Tag Reviewed is not in the vocabulary.')
     await expect(tags).toBeVisible()
-    expect(tagMerges).toEqual([{caseId: 9041, tags: ['Mule', 'Reviewed']}])
+    expect(tagMerges).toEqual([{ caseId: 9041, tags: ['Mule', 'Reviewed'] }])
 
     await tags.getByTestId('case-tag-remove-Reviewed').click()
     await tags.getByTestId('case-tag-remove-Mule').click()
@@ -2360,15 +2360,15 @@ test.describe('Case page', () => {
     await tags.getByTestId('case-tags-save').click()
 
     await expect(page.getByTestId('toasts')).toContainText('Tags saved')
-    expect(tagMerges[1]).toEqual({caseId: 9041, tags: ['Victim']})
+    expect(tagMerges[1]).toEqual({ caseId: 9041, tags: ['Victim'] })
     await expect(tags).toBeHidden()
     await expect(page.getByTestId('case-decide-tab-tags')).toContainText('1 tag')
   })
 
   test('opens a case form from its own button in a lightbox, showing and hiding fields as the answers change', async ({
-                                                                                                                        page,
-                                                                                                                      }) => {
-    const {formsPosted} = await stub(page)
+    page,
+  }) => {
+    const { formsPosted } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-form').click()
@@ -2389,7 +2389,7 @@ test.describe('Case page', () => {
     await expect(form.getByRole('alert')).toContainText('not valid')
     expect(formsPosted[0]).toMatchObject({
       caseWorkflowFormId: 7,
-      payload: {reason: 'other', detail: 'Odd pattern', amount: '999'},
+      payload: { reason: 'other', detail: 'Odd pattern', amount: '999' },
     })
 
     await form.getByLabel('Amount').fill('12')
@@ -2400,8 +2400,8 @@ test.describe('Case page', () => {
   })
 
   test('draws the submitted forms read only, and lists what a form can no longer draw', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041?section=forms')
@@ -2423,8 +2423,8 @@ test.describe('Case page', () => {
   })
 
   test('shows every message the case workflow sent, with its outcome and what was sent', async ({
-                                                                                                  page,
-                                                                                                }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041?section=messages')
@@ -2448,8 +2448,8 @@ test.describe('Case page', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the messages section in the ${theme} theme`, async ({
-                                                                                                   page,
-                                                                                                 }) => {
+      page,
+    }) => {
       await stub(page)
       await page.goto('/cases/9041?section=messages')
       await expect(page.getByTestId('case-message-52')).toBeVisible()
@@ -2458,7 +2458,7 @@ test.describe('Case page', () => {
       await expect(page.getByTestId('case-message-52')).toBeVisible()
       await settleAnimations(page)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="case-messages"]')
         .analyze()
 
@@ -2466,22 +2466,22 @@ test.describe('Case page', () => {
     })
   }
 
-  test('takes and releases the case through the whole record', async ({page}) => {
-    const {changes} = await stub(page)
+  test('takes and releases the case through the whole record', async ({ page }) => {
+    const { changes } = await stub(page)
 
     await page.route('**/api/GetCaseByIdQuery/*', (route) =>
-      route.fulfill({json: {...caseDetail, locked: false, lockedUser: null}}),
+      route.fulfill({ json: { ...caseDetail, locked: false, lockedUser: null } }),
     )
     await page.goto('/cases/9041')
     await page.getByTestId('case-take').click()
 
     await expect.poll(() => changes.length).toBe(1)
-    expect(changes[0]).toMatchObject({id: 9041, locked: true, lockedUser: 'alex'})
+    expect(changes[0]).toMatchObject({ id: 9041, locked: true, lockedUser: 'alex' })
     expect(changes[0]).toHaveProperty('caseKeyValue', 'ACC-441')
   })
 
-  test('moves the case to another workflow status', async ({page}) => {
-    const {changes} = await stub(page)
+  test('moves the case to another workflow status', async ({ page }) => {
+    const { changes } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-status').click()
@@ -2495,8 +2495,8 @@ test.describe('Case page', () => {
     })
   })
 
-  test('escalates to the status the current one escalates to', async ({page}) => {
-    const {changes} = await stub(page)
+  test('escalates to the status the current one escalates to', async ({ page }) => {
+    const { changes } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-status').click()
@@ -2509,8 +2509,8 @@ test.describe('Case page', () => {
     })
   })
 
-  test('asks before closing and then closes', async ({page}) => {
-    const {changes} = await stub(page)
+  test('asks before closing and then closes', async ({ page }) => {
+    const { changes } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-close').click()
@@ -2522,11 +2522,11 @@ test.describe('Case page', () => {
     await page.getByTestId('case-close-confirm').click()
 
     await expect.poll(() => changes.length).toBe(1)
-    expect(changes[0]).toMatchObject({closedStatusId: 3})
+    expect(changes[0]).toMatchObject({ closedStatusId: 3 })
   })
 
-  test('adds a coded note against the key', async ({page}) => {
-    const {notesPosted} = await stub(page)
+  test('adds a coded note against the key', async ({ page }) => {
+    const { notesPosted } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-note').click()
@@ -2547,16 +2547,16 @@ test.describe('Case page', () => {
     })
   })
 
-  test('attaches files to the note it adds', async ({page}) => {
-    const {notesPosted, uploadsPosted} = await stub(page)
+  test('attaches files to the note it adds', async ({ page }) => {
+    const { notesPosted, uploadsPosted } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-note').click()
     await page.getByTestId('case-note-action').selectOption('7')
     await page.getByTestId('case-note-text-input').fill('Statement received')
     await page.getByTestId('case-note-files-input').setInputFiles([
-      {name: 'statement.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4')},
-      {name: 'letter.txt', mimeType: 'text/plain', buffer: Buffer.from('hello')},
+      { name: 'statement.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+      { name: 'letter.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') },
     ])
     await page.getByTestId('case-note-add').click()
 
@@ -2568,9 +2568,9 @@ test.describe('Case page', () => {
   })
 
   test('shows the latest AskJooby narrative as read only with its earlier versions behind it', async ({
-                                                                                                        page,
-                                                                                                      }) => {
-    const {narrativeFixes, narrativeRefreshes} = await stub(page, {richNotes: true})
+    page,
+  }) => {
+    const { narrativeFixes, narrativeRefreshes } = await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
@@ -2616,21 +2616,21 @@ test.describe('Case page', () => {
     await expect(narrative.getByTestId('case-narrative-fix-earlier')).toHaveCount(1)
 
     await narrative.getByTestId('case-narrative-refresh').click()
-    await expect.poll(() => narrativeRefreshes).toEqual([{caseId: 9041}])
+    await expect.poll(() => narrativeRefreshes).toEqual([{ caseId: 9041 }])
 
     await narrative.getByTestId('case-narrative-fix').click()
-    await expect.poll(() => narrativeFixes).toEqual([{id: 4, fixed: true}])
+    await expect.poll(() => narrativeFixes).toEqual([{ id: 4, fixed: true }])
   })
 
   test('tells the user to reload later when a queued refresh produces no new narrative', async ({
-                                                                                                  page,
-                                                                                                }) => {
+    page,
+  }) => {
     await page.clock.install()
-    await stub(page, {richNotes: true})
+    await stub(page, { richNotes: true })
     await page.route('**/api/CaseNote/NarrativeRefresh', (route) =>
       route.request().method() === 'GET'
-        ? route.fulfill({json: {available: true, queued: false, outcome: ''}})
-        : route.fulfill({json: {available: true, queued: true, outcome: ''}}),
+        ? route.fulfill({ json: { available: true, queued: false, outcome: '' } })
+        : route.fulfill({ json: { available: true, queued: true, outcome: '' } }),
     )
 
     await page.goto('/cases/9041?section=notes')
@@ -2653,9 +2653,9 @@ test.describe('Case page', () => {
   })
 
   test('labels who wrote each note and lets only the author mark their own as a finding', async ({
-                                                                                                   page,
-                                                                                                 }) => {
-    const {findingsPosted} = await stub(page, {richNotes: true})
+    page,
+  }) => {
+    const { findingsPosted } = await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
@@ -2673,19 +2673,19 @@ test.describe('Case page', () => {
 
     await page
       .getByTestId('case-decide-finding')
-      .filter({hasText: 'Spoke to the branch'})
+      .filter({ hasText: 'Spoke to the branch' })
       .getByTestId('case-note-finding-toggle')
       .click()
 
     await expect.poll(() => findingsPosted.length).toBe(1)
-    expect(findingsPosted[0]).toEqual({id: 2, isFinding: true})
+    expect(findingsPosted[0]).toEqual({ id: 2, isFinding: true })
     await expect(page.getByTestId('case-note-dialog')).toHaveAttribute('open', '')
   })
 
   test('draws who wrote each note and each piece of research as a same-sized accessible circle', async ({
-                                                                                                          page,
-                                                                                                        }) => {
-    await stub(page, {richNotes: true})
+    page,
+  }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
@@ -2723,26 +2723,26 @@ test.describe('Case page', () => {
     expect(new Set(sizes.map((size) => size.join('x'))).size).toBe(1)
   })
 
-  test('shows Notes and Research as two distinct subsections of one section', async ({page}) => {
-    await stub(page, {richNotes: true})
+  test('shows Notes and Research as two distinct subsections of one section', async ({ page }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
-    await expect(page.getByRole('button', {name: /Notes and research/}).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /Notes and research/ }).first()).toBeVisible()
     await expect(
-      page.getByTestId('case-notes').getByRole('heading', {name: 'Notes'}),
+      page.getByTestId('case-notes').getByRole('heading', { name: 'Notes' }),
     ).toBeVisible()
     await expect(
-      page.getByTestId('case-research-section').getByRole('heading', {name: 'Research'}),
+      page.getByTestId('case-research-section').getByRole('heading', { name: 'Research' }),
     ).toBeVisible()
     await expect(page.getByTestId('case-notes').getByTestId('case-research')).toHaveCount(0)
     await expect(page.getByTestId('case-research-section').getByTestId('case-note')).toHaveCount(0)
   })
 
-  test('shows counts and one line when the key has no notes and no research', async ({page}) => {
+  test('shows counts and one line when the key has no notes and no research', async ({ page }) => {
     await stub(page)
     await page.route(/\/api\/GetCaseNoteByCaseKeyValueQuery/, (route) =>
-      route.fulfill({json: []}),
+      route.fulfill({ json: [] }),
     )
 
     await page.goto('/cases/9041?section=notes')
@@ -2755,9 +2755,9 @@ test.describe('Case page', () => {
   })
 
   test('keeps one Decide panel in the right pane, hidden with it and brought back by G then D', async ({
-                                                                                                         page,
-                                                                                                       }) => {
-    await page.setViewportSize({width: 1600, height: 1000})
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 })
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2787,8 +2787,8 @@ test.describe('Case page', () => {
   })
 
   test('records the analyst assessment from a lightbox and never with a field in the canvas', async ({
-                                                                                                       page,
-                                                                                                     }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2810,7 +2810,7 @@ test.describe('Case page', () => {
     ).toBeVisible()
   })
 
-  test('drops the one line once the key has notes', async ({page}) => {
+  test('drops the one line once the key has notes', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041?section=notes')
@@ -2821,13 +2821,13 @@ test.describe('Case page', () => {
   })
 
   test('shows research with its topic, findings, a sources table with safe links, hosts and files', async ({
-                                                                                                             page,
-                                                                                                           }) => {
-    await stub(page, {richNotes: true})
+    page,
+  }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
-    const research = page.getByTestId('case-research').filter({hasText: 'Who owns ACME Ltd?'})
+    const research = page.getByTestId('case-research').filter({ hasText: 'Who owns ACME Ltd?' })
 
     await expect(research.getByTestId('case-research-topic-text')).toHaveText('Who owns ACME Ltd?')
     await expect(research.getByTestId('case-research-source')).toHaveText('Analyst')
@@ -2854,9 +2854,9 @@ test.describe('Case page', () => {
   })
 
   test('keeps the canvas display only: no form fields, and Research is launched from Decide', async ({
-                                                                                                       page,
-                                                                                                     }) => {
-    await stub(page, {richNotes: true})
+    page,
+  }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
     await expect(page.getByTestId('case-notes')).toBeVisible()
@@ -2870,9 +2870,9 @@ test.describe('Case page', () => {
   })
 
   test('captures research from the Decide lightbox into its own record, with sources and files, without AskJooby', async ({
-                                                                                                                            page,
-                                                                                                                          }) => {
-    const {notesPosted, researchPosted, uploadsPosted} = await stub(page)
+    page,
+  }) => {
+    const { notesPosted, researchPosted, uploadsPosted } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-research').click()
@@ -2909,7 +2909,7 @@ test.describe('Case page', () => {
     await page
       .getByTestId('case-research-files-input')
       .setInputFiles([
-        {name: 'filing.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4')},
+        { name: 'filing.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
       ])
     await page.getByTestId('case-research-add').click()
 
@@ -2934,7 +2934,7 @@ test.describe('Case page', () => {
     expect(uploadsPosted[0]).not.toContain('"caseNoteId"')
   })
 
-  test('stops at fifty sources in the research lightbox', async ({page}) => {
+  test('stops at fifty sources in the research lightbox', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -2955,8 +2955,8 @@ test.describe('Case page', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the ${theme} theme in the research lightbox`, async ({
-                                                                                                    page,
-                                                                                                  }) => {
+      page,
+    }) => {
       await stub(page)
 
       await page.goto('/cases/9041')
@@ -2970,13 +2970,13 @@ test.describe('Case page', () => {
       await page.getByTestId('case-research-dialog').evaluate((dialog) =>
         Promise.all(
           dialog
-            .getAnimations({subtree: true})
+            .getAnimations({ subtree: true })
             .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
             .map((animation) => animation.finished.catch(() => null)),
         ),
       )
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="case-research-dialog"]')
         .analyze()
 
@@ -2984,8 +2984,8 @@ test.describe('Case page', () => {
     })
   }
 
-  test('shows the AskJooby narrative with the run it was written from', async ({page}) => {
-    await stub(page, {richNotes: true})
+  test('shows the AskJooby narrative with the run it was written from', async ({ page }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
@@ -2994,9 +2994,9 @@ test.describe('Case page', () => {
   })
 
   test('downloads an attachment from the note and from the research that carry it', async ({
-                                                                                             page,
-                                                                                           }) => {
-    await stub(page, {richNotes: true})
+    page,
+  }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
@@ -3004,7 +3004,7 @@ test.describe('Case page', () => {
 
     await page
       .getByTestId('case-note')
-      .filter({hasText: 'Migrated Document'})
+      .filter({ hasText: 'Migrated Document' })
       .getByTestId('case-note-file-download')
       .click()
 
@@ -3018,13 +3018,13 @@ test.describe('Case page', () => {
   })
 
   test('shows every attachment with its name, size, type, who and when, on every kind of note', async ({
-                                                                                                         page,
-                                                                                                       }) => {
-    await stub(page, {richNotes: true})
+    page,
+  }) => {
+    await stub(page, { richNotes: true })
 
     await page.goto('/cases/9041?section=notes')
 
-    const migrated = page.getByTestId('case-note').filter({hasText: 'Migrated Document'})
+    const migrated = page.getByTestId('case-note').filter({ hasText: 'Migrated Document' })
 
     await expect(migrated.getByTestId('case-note-file-name')).toHaveText('statement.pdf')
     await expect(migrated.getByTestId('case-note-file-type')).toHaveText('application/pdf')
@@ -3037,9 +3037,9 @@ test.describe('Case page', () => {
 
   for (const theme of ['light', 'dark'] as const) {
     test(`has no accessibility violations in the ${theme} theme with notes, narratives, research and attachments`, async ({
-                                                                                                                            page,
-                                                                                                                          }) => {
-      await stub(page, {richNotes: true})
+      page,
+    }) => {
+      await stub(page, { richNotes: true })
 
       await page.goto('/cases/9041?section=notes')
       await page.getByTestId('account-button').click()
@@ -3050,7 +3050,7 @@ test.describe('Case page', () => {
       await expect(page.getByTestId('case-narrative')).toBeVisible()
       await expect(page.getByTestId('case-research')).toHaveCount(2)
 
-      const results = await new AxeBuilder({page})
+      const results = await new AxeBuilder({ page })
         .include('[data-testid="case-narrative-band"]')
         .include('[data-testid="case-notes"]')
         .include('[data-testid="case-research-section"]')
@@ -3060,8 +3060,8 @@ test.describe('Case page', () => {
     })
   }
 
-  test('runs a macro on the case', async ({page}) => {
-    const {macrosRun} = await stub(page)
+  test('runs a macro on the case', async ({ page }) => {
+    const { macrosRun } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-macro').click()
@@ -3069,12 +3069,12 @@ test.describe('Case page', () => {
     await page.getByTestId('case-macro-run').click()
 
     await expect.poll(() => macrosRun.length).toBe(1)
-    expect(macrosRun[0]).toEqual({caseId: 9041, caseWorkflowMacroId: 5})
+    expect(macrosRun[0]).toEqual({ caseId: 9041, caseWorkflowMacroId: 5 })
   })
 
   test('records an analyst assessment beside the computed likelihood and withdraws it', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await stub(page)
 
     const history: Record<string, unknown>[] = []
@@ -3082,7 +3082,7 @@ test.describe('Case page', () => {
 
     await page.route(/\/api\/CaseAnalystAssessment\/ByCaseId\/\d+$/, (route) =>
       route.fulfill({
-        json: {current: history.find((item) => item.withdrawnDate === null) ?? null, history},
+        json: { current: history.find((item) => item.withdrawnDate === null) ?? null, history },
       }),
     )
     await page.route('**/api/CaseAnalystAssessment/Record', (route) => {
@@ -3101,12 +3101,12 @@ test.describe('Case page', () => {
         mine: true,
       })
 
-      return route.fulfill({json: history[0]})
+      return route.fulfill({ json: history[0] })
     })
     await page.route('**/api/CaseAnalystAssessment/Withdraw', (route) => {
       history[0]!.withdrawnDate = '2026-11-14T10:05:00Z'
 
-      return route.fulfill({status: 204})
+      return route.fulfill({ status: 204 })
     })
 
     await page.goto('/cases/9041')
@@ -3130,7 +3130,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-assessment-current')).toContainText('Known mule pattern')
     await expect(page.getByTestId('case-assessment-current')).toContainText('12%')
     await expect(page.getByTestId('case-lede-analyst')).toHaveText('Analyst view: High')
-    expect(recorded).toEqual([{caseId: 9041, likelihoodId: 3, reason: 'Known mule pattern'}])
+    expect(recorded).toEqual([{ caseId: 9041, likelihoodId: 3, reason: 'Known mule pattern' }])
 
     await page.getByTestId('case-decide-tab-assessment').click()
     await page.getByTestId('case-assessment-withdraw').click()
@@ -3141,8 +3141,8 @@ test.describe('Case page', () => {
   })
 
   test('lists the similar cases with how they were decided and what they share, never a value', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3171,7 +3171,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-similar')).toContainText('Showing the 2 most similar of 12')
   })
 
-  test('the header badge counts the similar cases and jumps to them', async ({page}) => {
+  test('the header badge counts the similar cases and jumps to them', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3184,8 +3184,8 @@ test.describe('Case page', () => {
   })
 
   test('chooses between the payload fields and a case display, shown with no scripts', async ({
-                                                                                                page,
-                                                                                              }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3202,15 +3202,15 @@ test.describe('Case page', () => {
     expect(await page.evaluate(() => (window as { shown?: boolean }).shown)).toBeUndefined()
   })
 
-  test('offers the held payment only when one is held', async ({page}) => {
+  test('offers the held payment only when one is held', async ({ page }) => {
     await stub(page)
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-decide')).toBeVisible()
     await expect(page.getByTestId('case-decide-tab-hold')).toHaveCount(0)
   })
 
-  test('shows the held payment with its range and releases it with a reason', async ({page}) => {
-    const {holdDecisions} = await stub(page, {holds: true, permissions: [1, 68]})
+  test('shows the held payment with its range and releases it with a reason', async ({ page }) => {
+    const { holdDecisions } = await stub(page, { holds: true, permissions: [1, 68] })
 
     await page.goto('/cases/9041')
     await expect(page.getByTestId('case-decide-tab-hold')).toContainText('1 held')
@@ -3249,8 +3249,8 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-hold-decision')).toContainText('Verified with the customer')
   })
 
-  test('refuses a held payment with a reason', async ({page}) => {
-    const {holdDecisions} = await stub(page, {holds: true, permissions: [1, 68]})
+  test('refuses a held payment with a reason', async ({ page }) => {
+    const { holdDecisions } = await stub(page, { holds: true, permissions: [1, 68] })
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-hold').click()
@@ -3265,8 +3265,8 @@ test.describe('Case page', () => {
     ).toHaveText('Refused')
   })
 
-  test('keeps the payment held when the release hook fails', async ({page}) => {
-    const {holdDecisions} = await stub(page, {
+  test('keeps the payment held when the release hook fails', async ({ page }) => {
+    const { holdDecisions } = await stub(page, {
       holds: true,
       permissions: [1, 68],
       holdStatus: 502,
@@ -3285,8 +3285,8 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-hold-confirm')).toBeVisible()
   })
 
-  test('does not offer release or refusal without the release permission', async ({page}) => {
-    await stub(page, {holds: true, permissions: [1]})
+  test('does not offer release or refusal without the release permission', async ({ page }) => {
+    await stub(page, { holds: true, permissions: [1] })
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-decide-tab-hold').click()
@@ -3297,8 +3297,8 @@ test.describe('Case page', () => {
     ).toHaveCount(0)
   })
 
-  test('opens the held payment lightbox from a deep link on that payment', async ({page}) => {
-    await stub(page, {holds: true, permissions: [1, 68]})
+  test('opens the held payment lightbox from a deep link on that payment', async ({ page }) => {
+    await stub(page, { holds: true, permissions: [1, 68] })
 
     await page.goto('/cases/9041?action=hold&ref=33333333-3333-3333-3333-333333333333')
 
@@ -3307,15 +3307,15 @@ test.describe('Case page', () => {
     await expect(page).not.toHaveURL(/action=hold/)
   })
 
-  test('shows the messages sent about a held payment in the messages section', async ({page}) => {
-    await stub(page, {holds: true})
+  test('shows the messages sent about a held payment in the messages section', async ({ page }) => {
+    await stub(page, { holds: true })
 
     await page.goto('/cases/9041?section=messages')
 
     await expect(page.getByTestId('case-hold-messages')).toContainText('Web hook')
   })
 
-  test('shows the checklist tile with its progress and opens the checklist', async ({page}) => {
+  test('shows the checklist tile with its progress and opens the checklist', async ({ page }) => {
     await stub(page)
     await page.route(/\/api\/CaseChecklist\/9041$/, (route) =>
       route.fulfill({
@@ -3381,7 +3381,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('checklist-history')).toBeVisible()
   })
 
-  test('shows where the planned features will land', async ({page}) => {
+  test('shows where the planned features will land', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3394,12 +3394,12 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-soon-events')).toHaveCount(0)
   })
 
-  test('filters the journal from the address and says how many remain', async ({page}) => {
-    const {jobCalls} = await stub(page)
+  test('filters the journal from the address and says how many remain', async ({ page }) => {
+    const { jobCalls } = await stub(page)
 
     const filter = {
       condition: 'AND',
-      rules: [{id: 'Payload.Amount', operator: 'greater', value: '1000'}],
+      rules: [{ id: 'Payload.Amount', operator: 'greater', value: '1000' }],
     }
 
     await page.goto(`/cases/9041?jf=${encodeURIComponent(JSON.stringify(filter))}`)
@@ -3423,7 +3423,7 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('journal-select')).toHaveCount(2)
   })
 
-  test('builds a journal filter in the dialog', async ({page}) => {
+  test('builds a journal filter in the dialog', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3435,7 +3435,7 @@ test.describe('Case page', () => {
     await dialog
       .locator('.rule-filter-container select')
       .first()
-      .selectOption({label: 'Payload.Counterparty'})
+      .selectOption({ label: 'Payload.Counterparty' })
     await dialog.locator('.rule-operator-container select').first().selectOption('like')
     await dialog.locator('.rule-value-container input').first().fill('%acme%')
     await page.getByTestId('journal-filter-apply').click()
@@ -3445,7 +3445,7 @@ test.describe('Case page', () => {
     await expect(page).toHaveURL(/jf=/)
   })
 
-  test('paints the bold line and a formatted cell and says why', async ({page}) => {
+  test('paints the bold line and a formatted cell and says why', async ({ page }) => {
     await stub(page)
     await stubFormatting(page)
 
@@ -3464,13 +3464,13 @@ test.describe('Case page', () => {
     await expect(journal.locator('.tabulator-row').first()).not.toHaveCSS('font-weight', '700')
   })
 
-  test('carries the highlight reasons into the transaction panel', async ({page}) => {
+  test('carries the highlight reasons into the transaction panel', async ({ page }) => {
     await stub(page)
     await stubFormatting(page)
 
     await page.goto('/cases/9041')
 
-    await page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).nth(1).click()
+    await page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).nth(1).click()
 
     await expect(page.getByTestId('journal-drawer-highlights')).toContainText(
       'Same Counterparty as this case: Globex',
@@ -3478,11 +3478,11 @@ test.describe('Case page', () => {
   })
 
   test('does not draw the correlation and drift charts when there is nothing to chart', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await stub(page)
     await page.route(/\/api\/CaseKeyJournal\/Chart\/(Correlation|Drift)/, (route) =>
-      route.fulfill({status: 422, contentType: 'application/json', body: '"Too few measures."'}),
+      route.fulfill({ status: 422, contentType: 'application/json', body: '"Too few measures."' }),
     )
 
     await page.goto('/cases/9041')
@@ -3495,21 +3495,21 @@ test.describe('Case page', () => {
     const cards = charts.getByTestId('journal-chart-card')
 
     await expect
-      .poll(async () => (await cards.count()) - (await cards.filter({visible: true}).count()))
+      .poll(async () => (await cards.count()) - (await cards.filter({ visible: true }).count()))
       .toBe(2)
-    await expect(charts.getByTestId('server-chart-empty').filter({visible: true})).toHaveCount(0)
+    await expect(charts.getByTestId('server-chart-empty').filter({ visible: true })).toHaveCount(0)
   })
 
   test('puts the workflow dashboard first, given only the case id and its own filters', async ({
-                                                                                                 page,
-                                                                                               }) => {
+    page,
+  }) => {
     await stub(page)
 
     const cards: string[] = []
 
     await page.route('**/api/GetCaseByIdQuery/*', (route) =>
       route.fulfill({
-        json: {...caseDetail, enableVisualisation: true, visualisationRegistryGuid: 'reg-guid'},
+        json: { ...caseDetail, enableVisualisation: true, visualisationRegistryGuid: 'reg-guid' },
       }),
     )
     await page.route('**/api/VisualisationRegistry/GetByGuidActiveOnly/*', (route) =>
@@ -3528,14 +3528,14 @@ test.describe('Case page', () => {
       '**/api/VisualisationRegistryParameter/ByVisualisationRegistryIdActiveOnly/5',
       (route) =>
         route.fulfill({
-          json: [{id: 11, name: 'Region', dataTypeId: 1, defaultValue: 'North', required: false}],
+          json: [{ id: 11, name: 'Region', dataTypeId: 1, defaultValue: 'North', required: false }],
         }),
     )
     await page.route(
       '**/api/VisualisationRegistryDatasource/ByVisualisationRegistryIdActiveOnly/5',
       (route) =>
         route.fulfill({
-          json: [{id: 21, name: 'Totals', columnSpan: 1, rowSpan: 1, priority: 1}],
+          json: [{ id: 21, name: 'Totals', columnSpan: 1, rowSpan: 1, priority: 1 }],
         }),
     )
     await page.route('**/api/VisualisationRegistryDatasource/*/Card', (route) => {
@@ -3555,8 +3555,8 @@ test.describe('Case page', () => {
           truncated: false,
           executionMilliseconds: 3,
           display: null,
-          grid: {columns: [{name: 'total', ordinal: 1, dataTypeId: 3}], rows: [[12]]},
-          style: {modeId: 1, version: 'v1', css: null},
+          grid: { columns: [{ name: 'total', ordinal: 1, dataTypeId: 3 }], rows: [[12]] },
+          style: { modeId: 1, version: 'v1', css: null },
         },
       })
     })
@@ -3575,7 +3575,7 @@ test.describe('Case page', () => {
     expect(sent.contextId).toBe(9041)
     expect(sent).not.toHaveProperty('caseKey')
     expect(sent).not.toHaveProperty('caseKeyValue')
-    expect(sent.parameters).toEqual([{id: 11, value: 'North'}])
+    expect(sent.parameters).toEqual([{ id: 11, value: 'North' }])
 
     const sections = await story
       .locator('[data-testid^="canvas-"]')
@@ -3589,8 +3589,8 @@ test.describe('Case page', () => {
   })
 
   test('has no dashboard card and numbers the sections from one when it is not turned on', async ({
-                                                                                                    page,
-                                                                                                  }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3602,8 +3602,8 @@ test.describe('Case page', () => {
   })
 
   test('tells the story in order: the window and statistics, then one card with the grid and the map', async ({
-                                                                                                                page,
-                                                                                                              }) => {
+    page,
+  }) => {
     await stub(page)
     await stubLocation(page)
 
@@ -3665,14 +3665,14 @@ test.describe('Case page', () => {
   })
 
   test('narrows the map with the shared filter and adds a key from the scope bar', async ({
-                                                                                            page,
-                                                                                          }) => {
+    page,
+  }) => {
     await stub(page)
 
-    const {trackCalls} = await stubLocation(page)
+    const { trackCalls } = await stubLocation(page)
     const filter = {
       condition: 'AND',
-      rules: [{id: 'Payload.Amount', operator: 'greater', value: '1000'}],
+      rules: [{ id: 'Payload.Amount', operator: 'greater', value: '1000' }],
     }
 
     await page.goto(`/cases/9041?jf=${encodeURIComponent(JSON.stringify(filter))}`)
@@ -3713,11 +3713,11 @@ test.describe('Case page', () => {
   })
 
   test('sends the speed and distance limits to the track and keeps them in the address', async ({
-                                                                                                  page,
-                                                                                                }) => {
+    page,
+  }) => {
     await stub(page)
 
-    const {trackCalls} = await stubLocation(page)
+    const { trackCalls } = await stubLocation(page)
 
     await page.goto('/cases/9041')
 
@@ -3761,11 +3761,11 @@ test.describe('Case page', () => {
   })
 
   test('shows only the impossible legs when asked and saves that with the view', async ({
-                                                                                          page,
-                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
 
-    const {posts} = await stubLocation(page)
+    const { posts } = await stubLocation(page)
 
     await page.goto('/cases/9041')
 
@@ -3797,7 +3797,7 @@ test.describe('Case page', () => {
     await views.getByTestId('journal-views-apply').click()
 
     await expect.poll(() => posts.length).toBe(1)
-    expect(posts[0]).toMatchObject({impossibleOnly: true, limitKmh: 300})
+    expect(posts[0]).toMatchObject({ impossibleOnly: true, limitKmh: 300 })
 
     await page.goto('/cases/9041')
     await page.getByTestId('case-launch-journalViews-journal').click()
@@ -3808,13 +3808,13 @@ test.describe('Case page', () => {
     await expect(journal.getByTestId('journal-map-limit')).toHaveValue('300')
   })
 
-  test('can draw every transaction with the filtered ones picked out', async ({page}) => {
+  test('can draw every transaction with the filtered ones picked out', async ({ page }) => {
     await stub(page)
 
-    const {trackCalls} = await stubLocation(page)
+    const { trackCalls } = await stubLocation(page)
     const filter = {
       condition: 'AND',
-      rules: [{id: 'Payload.Amount', operator: 'greater', value: '1000'}],
+      rules: [{ id: 'Payload.Amount', operator: 'greater', value: '1000' }],
     }
 
     await page.goto('/cases/9041')
@@ -3843,13 +3843,13 @@ test.describe('Case page', () => {
     await expect(page).not.toHaveURL(/jb=1/)
   })
 
-  test('saves a view as settings only, opens it again and deletes it', async ({page}) => {
+  test('saves a view as settings only, opens it again and deletes it', async ({ page }) => {
     await stub(page)
 
-    const {posts, deletes} = await stubLocation(page)
+    const { posts, deletes } = await stubLocation(page)
     const filter = {
       condition: 'AND',
-      rules: [{id: 'Payload.Amount', operator: 'greater', value: '1000'}],
+      rules: [{ id: 'Payload.Amount', operator: 'greater', value: '1000' }],
     }
 
     await page.goto(
@@ -3900,20 +3900,20 @@ test.describe('Case page', () => {
     await expect(badge).toHaveCount(0)
   })
 
-  test('offers no map action when the key cannot be located', async ({page}) => {
+  test('offers no map action when the key cannot be located', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
 
     const journal = page.getByTestId('case-journal')
 
-    await expect(journal.getByRole('button', {name: 'Open'}).first()).toBeVisible()
-    await expect(journal.getByRole('button', {name: 'Map'})).toHaveCount(0)
+    await expect(journal.getByRole('button', { name: 'Open' }).first()).toBeVisible()
+    await expect(journal.getByRole('button', { name: 'Map' })).toHaveCount(0)
   })
 
   test('takes a transaction from the grid to the map and from the map to the transaction panel', async ({
-                                                                                                          page,
-                                                                                                        }) => {
+    page,
+  }) => {
     await stub(page)
     await stubLocation(page)
 
@@ -3921,8 +3921,8 @@ test.describe('Case page', () => {
 
     const journal = page.getByTestId('case-journal')
 
-    await expect(journal.getByRole('button', {name: 'Map'})).toHaveCount(2)
-    await journal.getByRole('button', {name: 'Map'}).nth(1).click()
+    await expect(journal.getByRole('button', { name: 'Map' })).toHaveCount(2)
+    await journal.getByRole('button', { name: 'Map' }).nth(1).click()
 
     await expect(journal.getByTestId('journal-map-selected')).toContainText('key A')
 
@@ -3938,8 +3938,8 @@ test.describe('Case page', () => {
   })
 
   test('marks the row of the open transaction in the grid and moves the mark with it', async ({
-                                                                                                page,
-                                                                                              }) => {
+    page,
+  }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -3947,10 +3947,10 @@ test.describe('Case page', () => {
     const journal = page.getByTestId('case-journal')
     const marked = journal.locator('.tabulator-row[aria-current="true"]')
 
-    await expect(journal.getByRole('button', {name: 'Open'}).first()).toBeVisible()
+    await expect(journal.getByRole('button', { name: 'Open' }).first()).toBeVisible()
     await expect(marked).toHaveCount(0)
 
-    await journal.getByRole('button', {name: 'Open'}).first().click()
+    await journal.getByRole('button', { name: 'Open' }).first().click()
 
     await expect(page.getByTestId('journal-drawer')).toBeVisible()
     await expect(marked).toHaveCount(1)
@@ -3960,12 +3960,12 @@ test.describe('Case page', () => {
     await expect(marked).toHaveCount(0)
   })
 
-  test('takes the open transaction from its panel to its place on the map', async ({page}) => {
+  test('takes the open transaction from its panel to its place on the map', async ({ page }) => {
     await stub(page)
     await stubLocation(page)
     await page.route(/\/api\/CaseKeyJournal\/Transaction(\?|$)/, (route) =>
       route.fulfill({
-        json: {...transactionCard, id: 1, entityAnalysisModelInstanceEntryGuid: 'tx-1'},
+        json: { ...transactionCard, id: 1, entityAnalysisModelInstanceEntryGuid: 'tx-1' },
       }),
     )
 
@@ -3977,25 +3977,25 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-journal').getByTestId('journal-map-selected')).toBeVisible()
   })
 
-  test('says so when the model has no location columns the caller can see', async ({page}) => {
+  test('says so when the model has no location columns the caller can see', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
 
     await expect(
-      page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).first(),
+      page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).first(),
     ).toBeVisible()
     await expect(page.getByTestId('journal-map-block')).toHaveCount(0)
   })
 
-  test('hides a journal column with its switch and saves the layout', async ({page}) => {
-    const {layoutPosts} = await stub(page)
+  test('hides a journal column with its switch and saves the layout', async ({ page }) => {
+    const { layoutPosts } = await stub(page)
 
     await page.goto('/cases/9041')
 
     const header = page
       .getByTestId('canvas-journal')
-      .getByRole('columnheader', {name: 'Elevation'})
+      .getByRole('columnheader', { name: 'Elevation' })
 
     await expect(header).toHaveCount(1)
 
@@ -4012,16 +4012,16 @@ test.describe('Case page', () => {
     expect(saved.lenses.payload?.find((e) => e.field === 'ResponseElevation')?.hidden).toBe(true)
   })
 
-  test('saves the order after a journal column is dragged', async ({page}) => {
-    const {layoutPosts} = await stub(page)
+  test('saves the order after a journal column is dragged', async ({ page }) => {
+    const { layoutPosts } = await stub(page)
 
     await page.goto('/cases/9041')
     await page.getByTestId('pane-toggle-left').click()
     await page.getByTestId('pane-toggle-right').click()
 
     const headers = page.getByTestId('canvas-journal').getByRole('columnheader')
-    const first = headers.filter({hasText: 'Activations'})
-    const second = headers.filter({hasText: 'Elevation'})
+    const first = headers.filter({ hasText: 'Activations' })
+    const second = headers.filter({ hasText: 'Elevation' })
 
     await expect(second).toHaveCount(1)
     await second.scrollIntoViewIfNeeded()
@@ -4034,7 +4034,7 @@ test.describe('Case page', () => {
     await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2)
     await page.mouse.down()
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 400)))
-    await page.mouse.move(to!.x + to!.width * 0.75, to!.y + to!.height / 2, {steps: 30})
+    await page.mouse.move(to!.x + to!.width * 0.75, to!.y + to!.height / 2, { steps: 30 })
     await page.mouse.move(to!.x + to!.width * 0.8, to!.y + to!.height / 2)
     await page.mouse.up()
 
@@ -4048,19 +4048,19 @@ test.describe('Case page', () => {
     expect(order.indexOf('Activations')).toBeLessThan(order.indexOf('ResponseElevation'))
   })
 
-  test('opens the journal with the saved column layout and resets it', async ({page}) => {
+  test('opens the journal with the saved column layout and resets it', async ({ page }) => {
     const layout = JSON.stringify({
       version: 1,
-      lenses: {payload: [{field: 'ResponseElevation', hidden: true}]},
+      lenses: { payload: [{ field: 'ResponseElevation', hidden: true }] },
     })
 
-    const {layoutPosts} = await stub(page, {layout})
+    const { layoutPosts } = await stub(page, { layout })
 
     await page.goto('/cases/9041')
 
     const header = page
       .getByTestId('canvas-journal')
-      .getByRole('columnheader', {name: 'Elevation'})
+      .getByRole('columnheader', { name: 'Elevation' })
 
     await expect(page.getByTestId('journal-controls')).toBeVisible()
     await expect(header).toHaveCount(0)
@@ -4070,10 +4070,10 @@ test.describe('Case page', () => {
 
     await expect(header).toHaveCount(1)
     await expect.poll(() => layoutPosts.length).toBe(1)
-    expect(JSON.parse(layoutPosts[0]?.json ?? '{}')).toEqual({version: 1, lenses: {}})
+    expect(JSON.parse(layoutPosts[0]?.json ?? '{}')).toEqual({ version: 1, lenses: {} })
   })
 
-  test('explains the journal controls in help popovers', async ({page}) => {
+  test('explains the journal controls in help popovers', async ({ page }) => {
     await stub(page)
 
     await page.goto('/cases/9041')
@@ -4086,8 +4086,8 @@ test.describe('Case page', () => {
     await expect(controls.getByTestId('field-help-text').first()).toContainText('Payload')
   })
 
-  test('holds Next while the open case still matches the queue', async ({page}) => {
-    const {skims} = await stub(page)
+  test('holds Next while the open case still matches the queue', async ({ page }) => {
+    const { skims } = await stub(page)
 
     await page.goto('/cases/9041')
 
@@ -4096,8 +4096,8 @@ test.describe('Case page', () => {
     expect(skims).toHaveLength(0)
   })
 
-  test('takes the next case from inside a case', async ({page}) => {
-    const {skims} = await stub(page)
+  test('takes the next case from inside a case', async ({ page }) => {
+    const { skims } = await stub(page)
 
     await page.route('**/api/CaseSearch/Run', (route) =>
       route.fulfill({
@@ -4120,10 +4120,10 @@ test.describe('Case page', () => {
     expect((skims[0] as { caseWorkflowGuid: string }).caseWorkflowGuid).toBe(workflow)
   })
 
-  test('says so when the case cannot be loaded', async ({page}) => {
+  test('says so when the case cannot be loaded', async ({ page }) => {
     await stub(page)
     await page.route('**/api/GetCaseByIdQuery/*', (route) =>
-      route.fulfill({status: 404, json: {}}),
+      route.fulfill({ status: 404, json: {} }),
     )
 
     await page.goto('/cases/9041')
@@ -4131,8 +4131,8 @@ test.describe('Case page', () => {
     await expect(page.getByTestId('case-failed')).toBeVisible()
   })
 
-  test('refuses a role without the cases permission', async ({page}) => {
-    await stub(page, {permissions: [29]})
+  test('refuses a role without the cases permission', async ({ page }) => {
+    await stub(page, { permissions: [29] })
 
     await page.goto('/cases/9041')
 
@@ -4141,7 +4141,7 @@ test.describe('Case page', () => {
   })
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`has no accessibility violations in the ${theme} theme`, async ({page}) => {
+    test(`has no accessibility violations in the ${theme} theme`, async ({ page }) => {
       await stub(page)
 
       await page.goto('/cases/9041')
@@ -4152,17 +4152,17 @@ test.describe('Case page', () => {
       await settleAnimations(page)
 
       await expect(page.getByTestId('case-journal')).toContainText('Globex')
-      await page.getByTestId('case-journal').getByRole('button', {name: 'Open'}).last().click()
+      await page.getByTestId('case-journal').getByRole('button', { name: 'Open' }).last().click()
       await expect(page.getByTestId('journal-drawer-launch')).toBeVisible()
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
 
     test(`has no accessibility violations in the ${theme} theme with the activation cards and both tabs`, async ({
-                                                                                                                   page,
-                                                                                                                 }) => {
+      page,
+    }) => {
       await stub(page)
 
       await page.goto('/cases/9041')
@@ -4177,7 +4177,7 @@ test.describe('Case page', () => {
 
       await settleAnimations(page)
 
-      const band = await new AxeBuilder({page}).analyze()
+      const band = await new AxeBuilder({ page }).analyze()
 
       expect(band.violations).toEqual([])
 
@@ -4186,7 +4186,7 @@ test.describe('Case page', () => {
 
       await settleAnimations(page)
 
-      const fired = await new AxeBuilder({page}).analyze()
+      const fired = await new AxeBuilder({ page }).analyze()
 
       expect(fired.violations).toEqual([])
 
@@ -4195,15 +4195,15 @@ test.describe('Case page', () => {
 
       await settleAnimations(page)
 
-      const facts = await new AxeBuilder({page}).analyze()
+      const facts = await new AxeBuilder({ page }).analyze()
 
       expect(facts.violations).toEqual([])
     })
 
     if (theme === 'light') {
       test('has no accessibility violations in Arabic with the activation cards and both tabs', async ({
-                                                                                                         page,
-                                                                                                       }) => {
+        page,
+      }) => {
         await stub(page)
 
         await page.goto('/cases/9041')
@@ -4217,22 +4217,22 @@ test.describe('Case page', () => {
         await page.getByTestId('activation-card-details').first().click()
         await expect(page.getByTestId('journal-adaptation-StructNet')).toBeVisible()
 
-        const fired = await new AxeBuilder({page}).analyze()
+        const fired = await new AxeBuilder({ page }).analyze()
 
         expect(fired.violations).toEqual([])
 
         await page.getByTestId('journal-fired-facts-StructNet').click()
         await expect(page.getByTestId('journal-facts-identity-StructNet')).toBeVisible()
 
-        const facts = await new AxeBuilder({page}).analyze()
+        const facts = await new AxeBuilder({ page }).analyze()
 
         expect(facts.violations).toEqual([])
       })
     }
 
     test(`has no accessibility violations in the ${theme} theme with a merged lane and a pin`, async ({
-                                                                                                        page,
-                                                                                                      }) => {
+      page,
+    }) => {
       await stub(page)
 
       await page.goto(`/cases/9041?jm=${encodeURIComponent('[["Device","D-9"]]')}`)
@@ -4247,14 +4247,14 @@ test.describe('Case page', () => {
       await expect(page.getByTestId('journal-pin').nth(1)).toHaveAttribute('aria-pressed', 'true')
       await expect(page.getByTestId('journal-lane')).toHaveCount(2)
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
 
     test(`has no accessibility violations in the ${theme} theme with the tag all dialog and a job`, async ({
-                                                                                                             page,
-                                                                                                           }) => {
+      page,
+    }) => {
       await stub(page)
 
       await page.goto('/cases/9041')
@@ -4270,11 +4270,11 @@ test.describe('Case page', () => {
       await page.getByTestId('journal-tag-all-dialog').evaluate(async (dialog) => {
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
         await Promise.all(
-          dialog.getAnimations({subtree: true}).map((animation) => animation.finished),
+          dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
         )
       })
 
-      const dialog = await new AxeBuilder({page}).analyze()
+      const dialog = await new AxeBuilder({ page }).analyze()
 
       expect(dialog.violations).toEqual([])
 
@@ -4283,20 +4283,20 @@ test.describe('Case page', () => {
       await expect(page.getByTestId('journal-tag-all-dialog')).toBeHidden()
       await expect(page.getByTestId('journal-job-progress')).toBeVisible()
 
-      const card = await new AxeBuilder({page}).analyze()
+      const card = await new AxeBuilder({ page }).analyze()
 
       expect(card.violations).toEqual([])
     })
 
     test(`has no accessibility violations in the ${theme} theme with the map open`, async ({
-                                                                                             page,
-                                                                                           }) => {
+      page,
+    }) => {
       await stub(page)
       await stubLocation(page)
 
       const filter = {
         condition: 'AND',
-        rules: [{id: 'Payload.Amount', operator: 'greater', value: '1000'}],
+        rules: [{ id: 'Payload.Amount', operator: 'greater', value: '1000' }],
       }
 
       await page.goto(`/cases/9041?jb=1&jf=${encodeURIComponent(JSON.stringify(filter))}`)
@@ -4309,14 +4309,14 @@ test.describe('Case page', () => {
       await expect(page.getByTestId('activation-map')).toBeVisible()
       await expect(page.getByTestId('watcher-legend')).toContainText('Not matching the filter')
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
 
     test(`has no accessibility violations in the ${theme} theme with painted rows`, async ({
-                                                                                             page,
-                                                                                           }) => {
+      page,
+    }) => {
       await stub(page)
       await stubFormatting(page)
 
@@ -4329,19 +4329,19 @@ test.describe('Case page', () => {
 
       await expect(page.getByTestId('case-journal')).toContainText('Same Counterparty as this case')
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
 
     test(`has no accessibility violations in the ${theme} theme with the filter dialog open`, async ({
-                                                                                                       page,
-                                                                                                     }) => {
+      page,
+    }) => {
       await stub(page)
 
       const filter = {
         condition: 'AND',
-        rules: [{id: 'Payload.Amount', operator: 'greater', value: '1000'}],
+        rules: [{ id: 'Payload.Amount', operator: 'greater', value: '1000' }],
       }
 
       await page.goto(`/cases/9041?jf=${encodeURIComponent(JSON.stringify(filter))}`)
@@ -4359,18 +4359,18 @@ test.describe('Case page', () => {
         .getByTestId('journal-filter-dialog')
         .evaluate((dialog) =>
           Promise.all(
-            dialog.getAnimations({subtree: true}).map((animation) => animation.finished),
+            dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
           ),
         )
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
 
     test(`has no accessibility violations in the ${theme} theme with the tag dialog open`, async ({
-                                                                                                    page,
-                                                                                                  }) => {
+      page,
+    }) => {
       await stub(page)
 
       await page.goto('/cases/9041')
@@ -4389,11 +4389,11 @@ test.describe('Case page', () => {
         .getByTestId('journal-tag-dialog')
         .evaluate((dialog) =>
           Promise.all(
-            dialog.getAnimations({subtree: true}).map((animation) => animation.finished),
+            dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
           ),
         )
 
-      const results = await new AxeBuilder({page}).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
       expect(results.violations).toEqual([])
     })
@@ -4401,7 +4401,7 @@ test.describe('Case page', () => {
 })
 
 test.describe('Create case round trip', () => {
-  test.use({viewport: {width: 1500, height: 1100}})
+  test.use({ viewport: { width: 1500, height: 1100 } })
 
   async function stubCreate(page: Page, refusals: number) {
     await stub(page)
@@ -4412,20 +4412,20 @@ test.describe('Create case round trip', () => {
     await page.route('**/api/CaseSearch/Workflows', (route) =>
       route.fulfill({
         json: [
-          {guid: workflow, name: 'AML structuring', modelName: 'Retail', modelGuid: 'model-1'},
+          { guid: workflow, name: 'AML structuring', modelName: 'Retail', modelGuid: 'model-1' },
         ],
       }),
     )
     await page.route('**/api/CaseWorkflowStatus/ByCasesWorkflowGuidActiveOnly/*', (route) =>
       route.fulfill({
         json: [
-          {guid: 'status-1', name: 'Awaiting review'},
-          {guid: 'status-2', name: 'Escalated'},
+          { guid: 'status-1', name: 'Awaiting review' },
+          { guid: 'status-2', name: 'Escalated' },
         ],
       }),
     )
     await page.route('**/api/GetEntityAnalysisPotentialMultiPartStringNames/*', (route) =>
-      route.fulfill({json: ['AccountId', 'IpAddress']}),
+      route.fulfill({ json: ['AccountId', 'IpAddress'] }),
     )
     await page.route('**/api/Case/CreateFromCaseKeyValue', (route) => {
       posted.push(route.request().postDataJSON())
@@ -4433,16 +4433,16 @@ test.describe('Create case round trip', () => {
       if (refused > 0) {
         refused -= 1
 
-        return route.fulfill({status: 403, json: {}})
+        return route.fulfill({ status: 403, json: {} })
       }
 
-      return route.fulfill({json: {id: 9041}})
+      return route.fulfill({ json: { id: 9041 } })
     })
 
     return posted
   }
 
-  test('posts the chosen workflow, status and key, then opens the new case', async ({page}) => {
+  test('posts the chosen workflow, status and key, then opens the new case', async ({ page }) => {
     const posted = await stubCreate(page, 0)
 
     await page.goto('/cases')
@@ -4466,7 +4466,7 @@ test.describe('Create case round trip', () => {
     ])
   })
 
-  test('says why a refused case was not created and stays on the list', async ({page}) => {
+  test('says why a refused case was not created and stays on the list', async ({ page }) => {
     await stubCreate(page, 1)
 
     await page.goto('/cases')
@@ -4484,10 +4484,10 @@ test.describe('Create case round trip', () => {
 test.describe('Decide panel layout', () => {
   for (const width of [1280, 1536, 1920]) {
     test(`keeps every card inside the panel and the page still at ${width} wide`, async ({
-                                                                                           page,
-                                                                                         }) => {
-      await page.setViewportSize({width, height: 1000})
-      await stub(page, {richNotes: true})
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1000 })
+      await stub(page, { richNotes: true })
       await page.goto('/cases/9041')
 
       const panel = page.getByTestId('case-decide')
@@ -4505,7 +4505,7 @@ test.describe('Decide panel layout', () => {
             .filter(
               (element) =>
                 element.closest('dialog') === null &&
-                element.checkVisibility({visibilityProperty: true}),
+                element.checkVisibility({ visibilityProperty: true }),
             )
             .filter((element) => {
               const box = element.getBoundingClientRect()

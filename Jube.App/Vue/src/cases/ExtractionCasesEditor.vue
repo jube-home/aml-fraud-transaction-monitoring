@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, ref, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Plus, X} from 'lucide-vue-next'
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Plus, X } from 'lucide-vue-next'
 import RuleBuilderIsland from '../components/RuleBuilderIsland.vue'
-import {ruleBuilderApi} from '../ruleBuilder/api'
-import {filtersFromCompletions} from '../ruleBuilder/filters'
-import type {BuilderGroup} from '../ruleBuilder/types'
+import { ruleBuilderApi } from '../ruleBuilder/api'
+import { filtersFromCompletions } from '../ruleBuilder/filters'
+import type { BuilderGroup } from '../ruleBuilder/types'
 import {
   conditionCompletions,
   maximumParts,
   operatorsForConditions,
   type CompositionCase,
 } from './extractionComposition'
-import type {SourceField} from './extractionSourceApi'
+import type { SourceField } from './extractionSourceApi'
 
 const props = defineProps<{
   cases: CompositionCase[]
@@ -36,11 +36,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{ change: [cases: CompositionCase[]] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 let next = 0
 
-const rows = ref(props.cases.map((item) => ({key: next++, initial: item.when, failed: false})))
+const rows = ref(props.cases.map((item) => ({ key: next++, initial: item.when, failed: false })))
 
 const islands = useTemplateRef<{ getRules: (lenient?: boolean) => BuilderGroup | null }[]>('island')
 
@@ -73,7 +73,7 @@ function read(key: number): void {
 
       emit(
         'change',
-        props.cases.map((item, at) => (at === index ? {...item, when: rules} : item)),
+        props.cases.map((item, at) => (at === index ? { ...item, when: rules } : item)),
       )
     }, 250),
   )
@@ -84,15 +84,15 @@ function setLabel(index: number, event: Event): void {
 
   emit(
     'change',
-    props.cases.map((item, at) => (at === index ? {...item, label} : item)),
+    props.cases.map((item, at) => (at === index ? { ...item, label } : item)),
   )
 }
 
 function add(): void {
-  const when: BuilderGroup = {condition: 'AND', rules: []}
+  const when: BuilderGroup = { condition: 'AND', rules: [] }
 
-  rows.value = [...rows.value, {key: next++, initial: when, failed: false}]
-  emit('change', [...props.cases, {when, label: ''}])
+  rows.value = [...rows.value, { key: next++, initial: when, failed: false }]
+  emit('change', [...props.cases, { when, label: '' }])
 }
 
 function remove(index: number): void {
@@ -118,7 +118,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearTimeout(timer)))
     <h4 class="flex items-center gap-2 text-sm heading-title">
       {{ t('extractionSource.composition.cases') }}
       <span class="badge badge-ghost badge-xs tabular-nums">
-        {{ t('extractionSource.of', {count: rows.length, total: maximumParts}) }}
+        {{ t('extractionSource.of', { count: rows.length, total: maximumParts }) }}
       </span>
     </h4>
     <p v-if="operators.isError.value" class="text-sm text-error" role="alert">
@@ -132,7 +132,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearTimeout(timer)))
         data-testid="extraction-case"
       >
         <legend class="fieldset-legend">
-          {{ t('extractionSource.composition.case', {number: index + 1}) }}
+          {{ t('extractionSource.composition.case', { number: index + 1 }) }}
         </legend>
         <RuleBuilderIsland
           ref="island"
@@ -174,7 +174,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearTimeout(timer)))
             :aria-label="t('extractionSource.composition.removeCase', { number: index + 1 })"
             @click="remove(index)"
           >
-            <X aria-hidden="true" class="size-4"/>
+            <X aria-hidden="true" class="size-4" />
             {{ t('extractionSource.composition.remove') }}
           </button>
         </div>
@@ -187,7 +187,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearTimeout(timer)))
       data-testid="extraction-add-case"
       @click="add"
     >
-      <Plus aria-hidden="true" class="size-4"/>
+      <Plus aria-hidden="true" class="size-4" />
       {{ t('extractionSource.composition.addCase') }}
     </button>
   </div>

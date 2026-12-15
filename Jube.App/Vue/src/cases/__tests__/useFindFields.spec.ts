@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {runInQueryApp, settleQueries, type QueryApp} from '../../test-support/runInQueryApp'
+import { ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { runInQueryApp, settleQueries, type QueryApp } from '../../test-support/runInQueryApp'
 
 const caseCompletions = vi.hoisted(() => vi.fn())
 
-vi.mock('../../filterBuilder/api', () => ({filterBuilderApi: {caseCompletions}}))
+vi.mock('../../filterBuilder/api', () => ({ filterBuilderApi: { caseCompletions } }))
 
-import {useFindFields} from '../useFindFields'
+import { useFindFields } from '../useFindFields'
 
 let mounted: QueryApp<unknown> | undefined
 
@@ -35,11 +35,11 @@ afterEach(() => {
 describe('useFindFields', () => {
   it('lists the payload fields of the workflow without their prefix, once each', async () => {
     caseCompletions.mockResolvedValue([
-      {name: 'Payload.Amount'},
-      {name: 'Status'},
-      {name: 'Payload.Currency'},
-      {name: 'Payload.Amount'},
-      {name: 'Payload.'},
+      { name: 'Payload.Amount' },
+      { name: 'Status' },
+      { name: 'Payload.Currency' },
+      { name: 'Payload.Amount' },
+      { name: 'Payload.' },
     ])
 
     const app = runInQueryApp(() => useFindFields(ref('11111111-1111-1111-1111-111111111111')))

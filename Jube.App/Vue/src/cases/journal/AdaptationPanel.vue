@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ServerChart from '../../components/ServerChart.vue'
-import {useFormat} from '../../composables/useFormat'
-import {useUiStore} from '../../stores/ui'
-import {transactionChartBody, transactionChartUrl, type TransactionChartBody} from './api'
-import {adaptationSource, type Adaptation} from './types'
-import {useCollapsedCards} from '../../preferences/useCollapsedCards'
+import { useFormat } from '../../composables/useFormat'
+import { useUiStore } from '../../stores/ui'
+import { transactionChartBody, transactionChartUrl, type TransactionChartBody } from './api'
+import { adaptationSource, type Adaptation } from './types'
+import { useCollapsedCards } from '../../preferences/useCollapsedCards'
 
 const props = defineProps<{ adaptation: Adaptation; workflow: string; id: number }>()
 const cards = useCollapsedCards()
 
-const {t} = useI18n()
-const {fixed, number} = useFormat()
+const { t } = useI18n()
+const { fixed, number } = useFormat()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
@@ -104,12 +104,12 @@ function nodeText(index: number): string {
         key="threshold"
         class="font-mono text-xs text-base-content/70"
       >
-        {{ t('journal.drawer.threshold', {n: fixed(adaptation.result.threshold, 2)}) }}
+        {{ t('journal.drawer.threshold', { n: fixed(adaptation.result.threshold, 2) }) }}
       </span>
     </p>
 
     <p v-if="adaptation.error" key="error" class="text-sm" role="alert">
-      {{ t('journal.drawer.error', {text: adaptation.error}) }}
+      {{ t('journal.drawer.error', { text: adaptation.error }) }}
     </p>
     <p v-if="adaptation.narrative" key="narrative" dir="auto" class="text-sm">
       {{ adaptation.narrative }}
@@ -171,7 +171,7 @@ function nodeText(index: number): string {
         key="hidden"
         class="text-xs text-base-content/70"
       >
-        {{ t('journal.drawer.hiddenInputs', {n: adaptation.contribution?.hiddenItems}) }}
+        {{ t('journal.drawer.hiddenInputs', { n: adaptation.contribution?.hiddenItems }) }}
       </p>
     </div>
 

@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {Check, Minus} from 'lucide-vue-next'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {ruleEditorInitial} from '../formModel/editors'
-import {parentValueOf, recordName} from '../formModel/hierarchy'
-import {recordFactGroups} from '../formModel/recordFacts'
-import {useLookupNames} from '../formModel/useLookupNames'
-import type {FormChild, FormModel, RecordValues} from '../formModel/types'
-import {withUnsetChoices} from '../formModel/values'
-import type {StoryStep} from '../story/path'
+import { computed } from 'vue'
+import { Check, Minus } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { ruleEditorInitial } from '../formModel/editors'
+import { parentValueOf, recordName } from '../formModel/hierarchy'
+import { recordFactGroups } from '../formModel/recordFacts'
+import { useLookupNames } from '../formModel/useLookupNames'
+import type { FormChild, FormModel, RecordValues } from '../formModel/types'
+import { withUnsetChoices } from '../formModel/values'
+import type { StoryStep } from '../story/path'
 import BuilderCoder from './BuilderCoder.vue'
 import GridRowSummary from './GridRowSummary.vue'
 import HubDeck from './HubDeck.vue'
@@ -38,15 +38,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{ open: [steps: StoryStep[]] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const id = computed(() => props.row[props.model.keys.id] as number)
 
 const ruleEditors = computed(() =>
   props.model.editors
     .filter((editor) => editor.kind === 'ruleBuilder' && editor.parseType !== null)
-    .map((editor) => ({editor, initial: ruleEditorInitial(editor, props.row)}))
+    .map((editor) => ({ editor, initial: ruleEditorInitial(editor, props.row) }))
     .filter((entry) => entry.initial !== undefined),
 )
 
@@ -77,9 +77,9 @@ const groups = computed(() =>
   recordFactGroups(
     props.model,
     withUnsetChoices(props.model, props.row),
-    {yes: t('crud.yes'), no: t('crud.no'), dateTime},
+    { yes: t('crud.yes'), no: t('crud.no'), dateTime },
     props.listed,
-    {skip: claimed.value, resolved: resolved.value},
+    { skip: claimed.value, resolved: resolved.value },
   ),
 )
 
@@ -165,7 +165,7 @@ function parentOf(child: FormChild): number | string | undefined {
               group.feature === 'on' ? 'badge-accent' : 'badge-soft',
             ]"
             :data-testid="`crud-summary-${id}-feature-${group.path}`"
-          >{{ group.feature === 'on' ? t('rule.on') : t('rule.off') }}</span
+            >{{ group.feature === 'on' ? t('rule.on') : t('rule.off') }}</span
           >
         </template>
         <div v-for="section in group.sections" :key="section.path" class="flex flex-col gap-1">

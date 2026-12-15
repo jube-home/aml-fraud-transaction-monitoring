@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {durationText, relativeText, type Translate} from '../cases/duration'
-import {byUrgency, heldByOther, type ProcessTask} from '../process/taskApi'
-import type {GridColumn} from './dataGridTypes'
+import { durationText, relativeText, type Translate } from '../cases/duration'
+import { byUrgency, heldByOther, type ProcessTask } from '../process/taskApi'
+import type { GridColumn } from './dataGridTypes'
 
 export interface WaitingItem {
   rowId: string
@@ -62,7 +62,7 @@ export function processName(task: ProcessTask): string {
 
 export function taskHolder(task: ProcessTask, t: Translate): string | null {
   return heldByOther(task) && task.assignee
-    ? t('cases.needsAction.heldBy', {name: task.assignee})
+    ? t('cases.needsAction.heldBy', { name: task.assignee })
     : null
 }
 
@@ -80,8 +80,8 @@ export function sinceText(sinceIso: string | null, context: WaitingContext): str
   return minutes < 1
     ? context.t('cases.needsAction.justNow')
     : context.t('cases.needsAction.ago', {
-      duration: durationText(context.t, minutes, context.number),
-    })
+        duration: durationText(context.t, minutes, context.number),
+      })
 }
 
 function element(tag: string, className: string, text?: string): HTMLElement {
@@ -157,7 +157,7 @@ export function waitingColumns(
   context: WaitingContext,
   open: (item: WaitingItem) => void,
 ): GridColumn[] {
-  const {t} = context
+  const { t } = context
   const models = mode === 'models'
 
   return [
@@ -167,14 +167,14 @@ export function waitingColumns(
       width: 170,
       draw: (row) => keyCell(row as WaitingItem, mode, open),
     },
-    ...(models ? [{field: 'kindLabel', title: t('models.waiting.column.kind'), width: 160}] : []),
+    ...(models ? [{ field: 'kindLabel', title: t('models.waiting.column.kind'), width: 160 }] : []),
     {
       field: 'what',
       title: t('cases.needsAction.column.what'),
       minWidth: 260,
       draw: (row) => whatCell(row as WaitingItem),
     },
-    {field: 'process', title: t('cases.needsAction.column.process'), width: 170},
+    { field: 'process', title: t('cases.needsAction.column.process'), width: 170 },
     {
       field: 'dueIso',
       title: t('cases.needsAction.column.due'),
@@ -196,14 +196,14 @@ export function waitingColumns(
     ...(models
       ? []
       : [
-        {
-          field: 'actions',
-          title: t('cases.needsAction.column.actions'),
-          hiddenTitle: t('cases.needsAction.column.actions'),
-          width: 110,
-          pinned: true,
-          actions: () => [{id: 'open', label: t('cases.needsAction.open')}],
-        },
-      ]),
+          {
+            field: 'actions',
+            title: t('cases.needsAction.column.actions'),
+            hiddenTitle: t('cases.needsAction.column.actions'),
+            width: 110,
+            pinned: true,
+            actions: () => [{ id: 'open', label: t('cases.needsAction.open') }],
+          },
+        ]),
   ]
 }

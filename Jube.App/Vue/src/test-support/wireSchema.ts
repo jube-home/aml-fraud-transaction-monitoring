@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach} from 'vitest'
-import {setWireSchema} from '../api/wire'
+import { beforeEach } from 'vitest'
+import { setWireSchema } from '../api/wire'
 
 beforeEach(() => {
-  setWireSchema({hash: 'test', types: {}, routes: []})
+  setWireSchema({ hash: 'test', types: {}, routes: [] })
 })

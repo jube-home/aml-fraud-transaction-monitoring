@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {ArrowRightLeft, ChevronsUp, Star} from 'lucide-vue-next'
-import {useToasts} from '../../stores/toasts'
-import {handleChecklistRefusal} from '../checklist/refusal'
-import {noteBlocked, noteDecision, noteGateRefusal} from './decisionApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { ArrowRightLeft, ChevronsUp, Star } from 'lucide-vue-next'
+import { useToasts } from '../../stores/toasts'
+import { handleChecklistRefusal } from '../checklist/refusal'
+import { noteBlocked, noteDecision, noteGateRefusal } from './decisionApi'
 import PanelCard from '../../components/PanelCard.vue'
 import ChecklistGateBanner from '../checklist/ChecklistGateBanner.vue'
-import {useChecklistGate} from '../checklist/useCaseChecklist'
-import {caseSubtitle} from './caseSubtitle'
+import { useChecklistGate } from '../checklist/useCaseChecklist'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import {escalationTarget} from './decide'
-import {closedStatus, operationsApi, type CaseRecord} from './operationsApi'
-import {refusalText} from './refusalText'
-import type {CaseDetail, CaseStatusChoice} from './types'
-import {queryKeys} from '../../api/queryKeys'
+import { escalationTarget } from './decide'
+import { closedStatus, operationsApi, type CaseRecord } from './operationsApi'
+import { refusalText } from './refusalText'
+import type { CaseDetail, CaseStatusChoice } from './types'
+import { queryKeys } from '../../api/queryKeys'
 
 const props = defineProps<{
   open: boolean
@@ -42,7 +42,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; openChecklist: []; openStep: []; overrideChecklist: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 
@@ -51,7 +51,7 @@ const rating = ref(props.detail.rating)
 const stars = [1, 2, 3, 4, 5]
 const problem = ref('')
 
-const {gate} = useChecklistGate(
+const { gate } = useChecklistGate(
   () => props.detail.id,
   () => ({
     open: props.detail.closedStatusId !== closedStatus.closed,
@@ -102,7 +102,7 @@ const change = useMutation({
     }
 
     toasts.success(t('caseDetail.decide.saved'))
-    void client.invalidateQueries({queryKey: queryKeys.service('Case')})
+    void client.invalidateQueries({ queryKey: queryKeys.service('Case') })
     emit('close')
   },
   onMutate: () => {
@@ -134,11 +134,11 @@ const change = useMutation({
 })
 
 function save(): void {
-  change.mutate({caseWorkflowStatusGuid: status.value, rating: rating.value})
+  change.mutate({ caseWorkflowStatusGuid: status.value, rating: rating.value })
 }
 
 function escalate(): void {
-  if (target.value) change.mutate({caseWorkflowStatusGuid: target.value.guid})
+  if (target.value) change.mutate({ caseWorkflowStatusGuid: target.value.guid })
 }
 </script>
 
@@ -175,11 +175,11 @@ function escalate(): void {
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="badge badge-sm font-mono" data-testid="case-decide-status">{{
-            current?.name ?? ''
-          }}</span>
+          current?.name ?? ''
+        }}</span>
         <div class="flex min-w-0 flex-wrap items-center gap-3">
           <span v-if="target" key="target" class="truncate text-xs text-base-content/70">
-            {{ t('caseDetail.decide.escalateTo', {status: target.name ?? ''}) }}
+            {{ t('caseDetail.decide.escalateTo', { status: target.name ?? '' }) }}
           </span>
           <span v-else key="none" class="text-xs text-base-content/70">
             {{ t('caseDetail.decide.noEscalation') }}
@@ -195,7 +195,7 @@ function escalate(): void {
               data-testid="case-status-escalate"
               @click="escalate()"
             >
-              <ChevronsUp class="size-4" aria-hidden="true"/>
+              <ChevronsUp class="size-4" aria-hidden="true" />
               {{ t('caseDetail.decide.escalate') }}
             </button>
           </div>

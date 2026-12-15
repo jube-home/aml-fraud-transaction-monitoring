@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {ListTodo} from 'lucide-vue-next'
-import type {ProcessTask} from '../../process/taskApi'
+import { useI18n } from 'vue-i18n'
+import { ListTodo } from 'lucide-vue-next'
+import type { ProcessTask } from '../../process/taskApi'
 import DecideTile from './DecideTile.vue'
 
 withDefaults(defineProps<{ tasks: ProcessTask[]; firstHotkey?: string }>(), {
@@ -23,7 +23,7 @@ withDefaults(defineProps<{ tasks: ProcessTask[]; firstHotkey?: string }>(), {
 
 const emit = defineEmits<{ select: [task: ProcessTask] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>

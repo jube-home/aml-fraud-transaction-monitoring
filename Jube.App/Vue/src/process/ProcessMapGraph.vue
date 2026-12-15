@@ -12,19 +12,19 @@
   see <https://www.gnu.org/licenses/>.
 -->
 <script setup vapor lang="ts">
-import {computed, useTemplateRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useApi} from '../api/useApi'
+import { computed, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useApi } from '../api/useApi'
 import DiagramZoom from '../components/DiagramZoom.vue'
 import JubeChart from '../components/JubeChart.vue'
-import {useSvgViewport} from '../components/useSvgViewport'
-import {useUiStore} from '../stores/ui'
-import {mapKey} from './mapApi'
+import { useSvgViewport } from '../components/useSvgViewport'
+import { useUiStore } from '../stores/ui'
+import { mapKey } from './mapApi'
 
 const props = defineProps<{ path: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const ui = useUiStore()
 const wrap = useTemplateRef<HTMLDivElement>('wrap')
 const scroller = useTemplateRef<HTMLDivElement>('scroller')
@@ -33,7 +33,7 @@ const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
 const svg = useQuery({
   queryKey: computed(() => [...mapKey, 'svg', props.path, dark.value] as const),
-  queryFn: () => useApi<string>(props.path, {query: {dark: dark.value}}),
+  queryFn: () => useApi<string>(props.path, { query: { dark: dark.value } }),
   retry: false,
 })
 
@@ -89,7 +89,7 @@ const markup = computed(() => {
       @wheel="viewport.onWheel"
     >
       <div ref="wrap" class="min-w-full">
-        <JubeChart :svg="markup!" :label="t('processMap.graphLabel')"/>
+        <JubeChart :svg="markup!" :label="t('processMap.graphLabel')" />
       </div>
     </div>
   </div>

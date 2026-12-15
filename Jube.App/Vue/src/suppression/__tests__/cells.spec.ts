@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {tickCell} from '../cells'
+import { describe, expect, it, vi } from 'vitest'
+import { tickCell } from '../cells'
 
 describe('tickCell', () => {
   it('draws a labelled checkbox that reports each change', () => {

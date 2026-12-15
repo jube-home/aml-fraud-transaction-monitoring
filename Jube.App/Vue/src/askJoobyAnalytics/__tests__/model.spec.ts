@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   allocatedModelIds,
   bestVersionIds,
@@ -21,8 +21,8 @@ import {
   liveStanding,
   movementOf,
 } from '../model'
-import type {AnalyticsInstance, ModelVersion} from '../types'
-import type {ValueStatus} from '../../valueGrid/model'
+import type { AnalyticsInstance, ModelVersion } from '../types'
+import type { ValueStatus } from '../../valueGrid/model'
 
 const version = (id: number, overrides: Partial<ModelVersion> = {}): ModelVersion => ({
   id,
@@ -44,9 +44,9 @@ const version = (id: number, overrides: Partial<ModelVersion> = {}): ModelVersio
 describe('bestVersionIds', () => {
   it('marks the highest AUC and the lowest loss, and every version that ties', () => {
     const best = bestVersionIds([
-      version(1, {testRocAuc: 0.9, testLogLoss: 0.4}),
-      version(2, {testRocAuc: 0.95, testLogLoss: 0.4}),
-      version(3, {testRocAuc: 0.95, testLogLoss: 0.5}),
+      version(1, { testRocAuc: 0.9, testLogLoss: 0.4 }),
+      version(2, { testRocAuc: 0.95, testLogLoss: 0.4 }),
+      version(3, { testRocAuc: 0.95, testLogLoss: 0.5 }),
     ])
 
     expect(best.testRocAuc).toEqual([2, 3])
@@ -54,7 +54,7 @@ describe('bestVersionIds', () => {
   })
 
   it('marks nothing for a metric with fewer than two scores', () => {
-    const best = bestVersionIds([version(1), version(2, {testBrierScore: null})])
+    const best = bestVersionIds([version(1), version(2, { testBrierScore: null })])
 
     expect(best.testBrierScore).toEqual([])
     expect(best.testRocAuc.length).toBeGreaterThan(0)
@@ -64,8 +64,8 @@ describe('bestVersionIds', () => {
 describe('liveStanding', () => {
   it('counts the metrics on which the live version is best, a tie counting as best', () => {
     const standing = liveStanding([
-      version(1, {isActive: true, testRocAuc: 0.96, testAveragePrecision: 0.4}),
-      version(2, {testRocAuc: 0.9, testAveragePrecision: 0.6}),
+      version(1, { isActive: true, testRocAuc: 0.96, testAveragePrecision: 0.4 }),
+      version(2, { testRocAuc: 0.9, testAveragePrecision: 0.6 }),
     ])
 
     expect(standing.liveId).toBe(1)
@@ -91,13 +91,13 @@ describe('liveStanding', () => {
   })
 
   it('has no standing without a live version', () => {
-    expect(liveStanding([version(1)])).toEqual({liveId: null, best: 0, of: 0, allBest: false})
+    expect(liveStanding([version(1)])).toEqual({ liveId: null, best: 0, of: 0, allBest: false })
   })
 })
 
 describe('defaultViewedVersion', () => {
   it('starts on the live version, else the newest', () => {
-    expect(defaultViewedVersion([version(1), version(2, {isActive: true})])).toBe(2)
+    expect(defaultViewedVersion([version(1), version(2, { isActive: true })])).toBe(2)
     expect(defaultViewedVersion([version(1), version(3)])).toBe(3)
     expect(defaultViewedVersion([])).toBeNull()
   })
@@ -132,8 +132,8 @@ describe('movementOf', () => {
 
 describe('comparability', () => {
   it('names what differs and is comparable only when nothing does', () => {
-    const all = {sameSeed: true, sameSplitSizes: true, sameVariables: true}
-    const some = {sameSeed: false, sameSplitSizes: true, sameVariables: false}
+    const all = { sameSeed: true, sameSplitSizes: true, sameVariables: true }
+    const some = { sameSeed: false, sameSplitSizes: true, sameVariables: false }
 
     expect(comparable(all)).toBe(true)
     expect(differences(all)).toEqual([])
@@ -176,9 +176,9 @@ describe('instanceRows', () => {
 
   it('names the allocated model, or says it is not allocated', () => {
     const rows = instanceRows(
-      [instance(1), instance(2, {entityAnalysisModelId: null})],
+      [instance(1), instance(2, { entityAnalysisModelId: null })],
       [],
-      [{id: 7, name: 'Payments'}],
+      [{ id: 7, name: 'Payments' }],
       false,
       'Not allocated',
     )
@@ -189,7 +189,7 @@ describe('instanceRows', () => {
   it('carries the approval state and progress of an instance awaiting a checker', () => {
     const [row] = instanceRows(
       [instance(1)],
-      [status(1, {pending: true, canApprove: true, approvalsRecorded: 1, approvalsRequired: 2})],
+      [status(1, { pending: true, canApprove: true, approvalsRecorded: 1, approvalsRequired: 2 })],
       [],
       false,
       '-',
@@ -207,11 +207,11 @@ describe('instanceRows', () => {
   it('hides a deleted instance once its deletion is settled, but not while it is pending or rejected', () => {
     const rows = instanceRows(
       [
-        instance(1, {deletedUser: 'x'}),
-        instance(2, {deletedUser: 'x'}),
-        instance(3, {deletedUser: 'x'}),
+        instance(1, { deletedUser: 'x' }),
+        instance(2, { deletedUser: 'x' }),
+        instance(3, { deletedUser: 'x' }),
       ],
-      [status(2, {pending: true}), status(3, {rejected: true})],
+      [status(2, { pending: true }), status(3, { rejected: true })],
       [],
       false,
       '-',
@@ -232,10 +232,10 @@ describe('allocatedModelIds', () => {
   it('lists each allocated model once', () => {
     expect(
       allocatedModelIds([
-        {entityAnalysisModelId: 7},
-        {entityAnalysisModelId: null},
-        {entityAnalysisModelId: 7},
-        {entityAnalysisModelId: 9},
+        { entityAnalysisModelId: 7 },
+        { entityAnalysisModelId: null },
+        { entityAnalysisModelId: 7 },
+        { entityAnalysisModelId: 9 },
       ]),
     ).toEqual([7, 9])
   })

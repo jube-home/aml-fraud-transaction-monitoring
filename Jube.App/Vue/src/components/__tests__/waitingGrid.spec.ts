@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {ProcessTask} from '../../process/taskApi'
+import { describe, expect, it } from 'vitest'
+import type { ProcessTask } from '../../process/taskApi'
 import {
   dueText,
   instruction,
@@ -94,22 +94,22 @@ function item(patch: Partial<WaitingItem>): WaitingItem {
 
 describe('waitingGrid', () => {
   it('prefers the description, then the subject, then the name, and titles a described task', () => {
-    expect(instruction(task({description: 'Call back', subject: 'S'}))).toBe('Call back')
-    expect(instructionTitle(task({description: 'Call back', subject: 'S'}))).toBe('S')
-    expect(instruction(task({subject: 'S'}))).toBe('S')
+    expect(instruction(task({ description: 'Call back', subject: 'S' }))).toBe('Call back')
+    expect(instructionTitle(task({ description: 'Call back', subject: 'S' }))).toBe('S')
+    expect(instruction(task({ subject: 'S' }))).toBe('S')
     expect(instruction(task({}))).toBe('Review')
-    expect(instructionTitle(task({description: '  '}))).toBeNull()
+    expect(instructionTitle(task({ description: '  ' }))).toBeNull()
   })
 
   it('names the process by its definition name, falling back to the key', () => {
-    expect(processName(task({definitionName: 'Breach review'}))).toBe('Breach review')
-    expect(processName(task({definitionName: null}))).toBe('review')
+    expect(processName(task({ definitionName: 'Breach review' }))).toBe('Breach review')
+    expect(processName(task({ definitionName: null }))).toBe('review')
   })
 
   it('orders by urgency without changing the input', () => {
     const input = [
-      task({taskId: 'b', created: '2026-11-02T00:00:00Z'}),
-      task({taskId: 'a', overdue: true}),
+      task({ taskId: 'b', created: '2026-11-02T00:00:00Z' }),
+      task({ taskId: 'a', overdue: true }),
     ]
 
     expect(ordered(input).map((row) => row.taskId)).toEqual(['a', 'b'])
@@ -117,13 +117,13 @@ describe('waitingGrid', () => {
   })
 
   it('names the holder only when someone else holds the task', () => {
-    expect(taskHolder(task({assignee: 'sam'}), context.t)).toBe('Held by sam')
-    expect(taskHolder(task({assignee: 'alex', claimedByMe: true}), context.t)).toBeNull()
+    expect(taskHolder(task({ assignee: 'sam' }), context.t)).toBe('Held by sam')
+    expect(taskHolder(task({ assignee: 'alex', claimedByMe: true }), context.t)).toBeNull()
   })
 
   it('writes the due time relative to now, and the waiting time as ago', () => {
-    expect(dueText(item({dueIso: '2026-11-20T14:00:00Z'}), context)).toBe('in 2 h')
-    expect(dueText(item({dueIso: '2026-11-20T11:00:00Z'}), context)).toBe('1 h overdue')
+    expect(dueText(item({ dueIso: '2026-11-20T14:00:00Z' }), context)).toBe('in 2 h')
+    expect(dueText(item({ dueIso: '2026-11-20T11:00:00Z' }), context)).toBe('1 h overdue')
     expect(dueText(item({}), context)).toBe('')
     expect(sinceText('2026-11-20T09:00:00Z', context)).toBe('3 h ago')
     expect(sinceText('2026-11-20T11:59:50Z', context)).toBe('Just now')
@@ -162,10 +162,10 @@ describe('waitingGrid', () => {
     expect(link.getAttribute('href')).toBe('/cases/1')
 
     link.addEventListener('click', (event) => event.preventDefault())
-    link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}))
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
     expect(opened).toEqual([])
 
-    link.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     expect(opened).toEqual(['r1'])
   })
 
@@ -175,9 +175,9 @@ describe('waitingGrid', () => {
     )!
 
     expect(
-      column.draw!(item({overdue: true, dueIso: '2026-11-20T11:00:00Z'})).textContent,
+      column.draw!(item({ overdue: true, dueIso: '2026-11-20T11:00:00Z' })).textContent,
     ).toContain('Overdue')
-    expect(column.draw!(item({dueIso: '2026-11-20T14:00:00Z'})).textContent).not.toContain(
+    expect(column.draw!(item({ dueIso: '2026-11-20T14:00:00Z' })).textContent).not.toContain(
       'Overdue',
     )
   })

@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {nextTick} from 'vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import GridRowSummary from '../GridRowSummary.vue'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 
 let mounted: MountedVapor | undefined
 
@@ -24,7 +24,7 @@ async function mountSummary(props: Record<string, unknown> = {}): Promise<HTMLEl
 
   await loadLocale(i18n.global, 'en')
 
-  mounted = mountVapor(GridRowSummary, {props, plugins: [i18n]})
+  mounted = mountVapor(GridRowSummary, { props, plugins: [i18n] })
   await nextTick()
 
   return mounted.root
@@ -39,8 +39,8 @@ describe('GridRowSummary', () => {
   it('renders each stat with its title, value and hint', async () => {
     const root = await mountSummary({
       stats: [
-        {label: 'Runs', value: '12', hint: 'Last 30 days'},
-        {label: 'Failed', value: '3'},
+        { label: 'Runs', value: '12', hint: 'Last 30 days' },
+        { label: 'Failed', value: '3' },
       ],
     })
 
@@ -56,8 +56,8 @@ describe('GridRowSummary', () => {
   it('marks an error stat with the error colour and leaves others plain', async () => {
     const root = await mountSummary({
       stats: [
-        {label: 'Failed', value: '3', tone: 'error'},
-        {label: 'Runs', value: '12'},
+        { label: 'Failed', value: '3', tone: 'error' },
+        { label: 'Runs', value: '12' },
       ],
     })
 
@@ -70,8 +70,8 @@ describe('GridRowSummary', () => {
   it('lists facts as term and definition pairs', async () => {
     const root = await mountSummary({
       facts: [
-        {label: 'Owner', value: 'Ada'},
-        {label: 'Version', value: '7', mono: true},
+        { label: 'Owner', value: 'Ada' },
+        { label: 'Version', value: '7', mono: true },
       ],
     })
 
@@ -93,7 +93,7 @@ describe('GridRowSummary', () => {
   it('shows only a skeleton while loading', async () => {
     const root = await mountSummary({
       loading: true,
-      stats: [{label: 'Runs', value: '12'}],
+      stats: [{ label: 'Runs', value: '12' }],
     })
 
     expect(root.querySelector('.skeleton')).not.toBeNull()
@@ -103,7 +103,7 @@ describe('GridRowSummary', () => {
   it('shows the localised failure message instead of content when failed', async () => {
     const root = await mountSummary({
       failed: true,
-      stats: [{label: 'Runs', value: '12'}],
+      stats: [{ label: 'Runs', value: '12' }],
     })
 
     expect(root.querySelector('[role="alert"]')?.textContent).toBe('Could not load the summary.')
@@ -111,7 +111,7 @@ describe('GridRowSummary', () => {
   })
 
   it('uses the supplied test id, defaulting to grid-summary', async () => {
-    const root = await mountSummary({testid: 'custom-summary'})
+    const root = await mountSummary({ testid: 'custom-summary' })
 
     expect(root.querySelector('[data-testid="custom-summary"]')).not.toBeNull()
     expect(root.querySelector('[data-testid="grid-summary"]')).toBeNull()

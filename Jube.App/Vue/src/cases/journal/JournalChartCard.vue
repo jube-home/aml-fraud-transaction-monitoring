@@ -20,8 +20,8 @@ defineProps<{ title: string; help: string }>()
 <template>
   <div class="relative min-w-0" data-testid="journal-chart-card">
     <div class="absolute end-1 top-1 z-10">
-      <FieldHelp :label="title" :text="help"/>
+      <FieldHelp :label="title" :text="help" />
     </div>
-    <slot/>
+    <slot />
   </div>
 </template>

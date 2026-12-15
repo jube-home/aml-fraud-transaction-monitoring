@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {defaultDestination, safeReturnAddress} from '../returnAddress'
+import { describe, expect, it } from 'vitest'
+import { defaultDestination, safeReturnAddress } from '../returnAddress'
 
 describe('safeReturnAddress', () => {
   it('keeps a local path with its query', () => {

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   comparisonColumns,
   profileColumns,
@@ -43,8 +43,8 @@ describe('modelBenchmarkGrid', () => {
       -1,
     )!.actions!
 
-    expect(actions({active: true}).map((a) => a.id)).toEqual(['open', 'stop'])
-    expect(actions({active: false}).map((a) => a.id)).toEqual(['open'])
+    expect(actions({ active: true }).map((a) => a.id)).toEqual(['open', 'stop'])
+    expect(actions({ active: false }).map((a) => a.id)).toEqual(['open'])
   })
 
   it('shows the key state of a profile as a badge and never as a column of the key itself', () => {

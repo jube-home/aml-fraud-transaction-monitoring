@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import type {Router} from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Router } from 'vue-router'
 import {
   installDialogStubs,
   type Harness,
   type StubRoute,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import {mountActions} from './caseActionsSupport'
+import { mountActions } from './caseActionsSupport'
 
 const task = {
   taskId: 'n1',
@@ -74,15 +74,15 @@ const request = {
 let requests: object[] = [request]
 
 const routes: StubRoute[] = [
-  ['GET', /^\/api\/ProcessTask$/, () => ({status: 200, body: [task]})],
-  ['GET', /^\/api\/CaseSuppression\/ByCase\/9041$/, () => ({status: 200, body: requests})],
-  ['POST', /CaseDecisionRequest\/Search$/, () => ({status: 200, body: []})],
-  ['GET', /^\/api\/CaseSuppression\/5$/, () => ({status: 200, body: request})],
-  ['GET', /^\/api\/Case\/Holds\/9041$|\/Holds?\//, () => ({status: 200, body: []})],
+  ['GET', /^\/api\/ProcessTask$/, () => ({ status: 200, body: [task] })],
+  ['GET', /^\/api\/CaseSuppression\/ByCase\/9041$/, () => ({ status: 200, body: requests })],
+  ['POST', /CaseDecisionRequest\/Search$/, () => ({ status: 200, body: [] })],
+  ['GET', /^\/api\/CaseSuppression\/5$/, () => ({ status: 200, body: request })],
+  ['GET', /^\/api\/Case\/Holds\/9041$|\/Holds?\//, () => ({ status: 200, body: [] })],
   [
     'GET',
     /CaseWorkflowForm\//,
-    () => ({status: 200, body: [{id: 4, name: 'Customer contact'}]}),
+    () => ({ status: 200, body: [{ id: 4, name: 'Customer contact' }] }),
   ],
   [
     'GET',
@@ -90,15 +90,15 @@ const routes: StubRoute[] = [
     () => ({
       status: 200,
       body: [
-        {definitionKey: 'plain', definitionName: 'Plain'},
-        {definitionKey: 'with-form', definitionName: 'With form', startFormGuid: 'g'},
+        { definitionKey: 'plain', definitionName: 'Plain' },
+        { definitionKey: 'with-form', definitionName: 'With form', startFormGuid: 'g' },
       ],
     }),
   ],
   [
     'POST',
     /^\/api\/CaseSupervision\/TakeOver$/,
-    () => ({status: 200, body: {previousHolder: 'sam'}}),
+    () => ({ status: 200, body: { previousHolder: 'sam' } }),
   ],
 ]
 
@@ -125,7 +125,7 @@ async function mount(
   } = {},
 ): Promise<Harness> {
   const mounted = await mountActions(
-    {canSuppress: true, ...options.props},
+    { canSuppress: true, ...options.props },
     {
       routes,
       url,
@@ -148,7 +148,7 @@ function isOpen(testid: string): boolean {
 }
 
 function query(): Record<string, unknown> {
-  return {...router!.currentRoute.value.query}
+  return { ...router!.currentRoute.value.query }
 }
 
 describe('case deep links', () => {
@@ -160,7 +160,7 @@ describe('case deep links', () => {
     await mount(`/?action=${id}&keep=1`)
 
     expect(isOpen(dialog)).toBe(true)
-    expect(query()).toEqual({keep: '1'})
+    expect(query()).toEqual({ keep: '1' })
   })
 
   it('opens a process task by its reference', async () => {
@@ -214,12 +214,12 @@ describe('case deep links', () => {
   it('ignores an unknown action without error', async () => {
     await mount('/?action=nonsense&ref=1&keep=1')
 
-    expect(query()).toEqual({keep: '1'})
+    expect(query()).toEqual({ keep: '1' })
     expect(isOpen('case-note-dialog')).toBe(false)
   })
 
   it('never runs a one click action from an address', async () => {
-    await mount('/?action=release', {detail: {locked: true, lockedUser: 'alex'}})
+    await mount('/?action=release', { detail: { locked: true, lockedUser: 'alex' } })
 
     expect(
       stub!.calls
@@ -230,8 +230,8 @@ describe('case deep links', () => {
   })
 
   it('ignores an action the viewer is not permitted', async () => {
-    requests = [{...request, canDecide: false}]
-    await mount('/?action=overrides&ref=5', {props: {canSuppress: false}})
+    requests = [{ ...request, canDecide: false }]
+    await mount('/?action=overrides&ref=5', { props: { canSuppress: false } })
 
     expect(isOpen('case-overrides-dialog')).toBe(false)
     expect(query()).toEqual({})
@@ -250,7 +250,7 @@ describe('case deep links', () => {
     expect(isOpen('case-note-dialog')).toBe(true)
     ;(harness!.byTestId('case-note-cancel') as HTMLButtonElement | null)?.click()
     await harness!.settle()
-    await router!.replace({query: {...router!.currentRoute.value.query}})
+    await router!.replace({ query: { ...router!.currentRoute.value.query } })
     await harness!.settle()
 
     expect(query()).toEqual({})
@@ -258,22 +258,22 @@ describe('case deep links', () => {
 
   it('strips a link left on the address when the lightbox closes', async () => {
     await mount('/')
-    await router!.replace({query: {keep: '1'}})
+    await router!.replace({ query: { keep: '1' } })
 
     const actions = harness!.byTestId('case-decide-tab-note') as HTMLButtonElement
 
     actions.click()
     await harness!.settle()
-    await router!.replace({query: {keep: '1', action: 'nonsense'}})
+    await router!.replace({ query: { keep: '1', action: 'nonsense' } })
     await harness!.settle()
 
-    expect(query()).toEqual({keep: '1'})
+    expect(query()).toEqual({ keep: '1' })
   })
 
   it('continues to the requested action after a successful take over', async () => {
     await mount('/?action=status', {
       permissions: [1, 18],
-      detail: {lockedUser: 'sam'},
+      detail: { lockedUser: 'sam' },
     })
 
     expect(isOpen('case-takeover-dialog')).toBe(true)
@@ -282,7 +282,7 @@ describe('case deep links', () => {
     const reason = harness!.byTestId('case-takeover-reason') as HTMLTextAreaElement
 
     reason.value = 'On leave'
-    reason.dispatchEvent(new Event('input', {bubbles: true}))
+    reason.dispatchEvent(new Event('input', { bubbles: true }))
     await harness!.settle()
     ;(harness!.byTestId('case-takeover-confirm') as HTMLButtonElement).click()
     await harness!.settle()
@@ -295,7 +295,7 @@ describe('case deep links', () => {
   it('forgets the requested action when the take over is cancelled', async () => {
     await mount('/?action=status', {
       permissions: [1, 18],
-      detail: {lockedUser: 'sam'},
+      detail: { lockedUser: 'sam' },
     })
     ;(harness!.byTestId('case-takeover-cancel') as HTMLButtonElement).click()
     await harness!.settle()

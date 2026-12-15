@@ -11,18 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import TaskAgentFinding from '../TaskAgentFinding.vue'
 
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
+    props: { to: { type: [Object, String], default: '' } },
     setup:
-      (_props, {slots}) =>
-        () =>
-          h('a', slots.default?.()),
+      (_props, { slots }) =>
+      () =>
+        h('a', slots.default?.()),
   }),
 }))
 
@@ -56,21 +56,21 @@ function detail(variables: { name: string; type: string; value: string }[]) {
 
 async function mountFor(variables: { name: string; type: string; value: string }[]) {
   api = stubApi([
-    ['GET', /\/api\/ProcessInstance\/7$/, () => ({status: 200, body: detail(variables)})],
+    ['GET', /\/api\/ProcessInstance\/7$/, () => ({ status: 200, body: detail(variables) })],
   ])
-  harness = await mountWith(TaskAgentFinding, {instanceId: 7})
+  harness = await mountWith(TaskAgentFinding, { instanceId: 7 })
 }
 
 describe('TaskAgentFinding', () => {
   it('shows what the agent step answered and a link to its run', async () => {
     await mountFor([
-      {name: 'assess_agentStatus', type: 'String', value: 'Completed'},
+      { name: 'assess_agentStatus', type: 'String', value: 'Completed' },
       {
         name: 'assess_answer',
         type: 'String',
         value: 'VERDICT: DEGRADED\nOne container keeps restarting.',
       },
-      {name: 'assess_rootRunId', type: 'Integer', value: '39'},
+      { name: 'assess_rootRunId', type: 'Integer', value: '39' },
     ])
 
     expect(harness!.byTestId('task-agent-answer')?.textContent).toContain(
@@ -82,7 +82,7 @@ describe('TaskAgentFinding', () => {
 
   it('says plainly that Ask Jooby was not available when the step took the error route', async () => {
     await mountFor([
-      {name: 'assess_agentStatus', type: 'String', value: 'Unavailable'},
+      { name: 'assess_agentStatus', type: 'String', value: 'Unavailable' },
       {
         name: 'assess_answer',
         type: 'String',
@@ -98,8 +98,8 @@ describe('TaskAgentFinding', () => {
 
   it('warns that the agent did not finish when it wrapped up or ran out of budget', async () => {
     await mountFor([
-      {name: 'assess_agentStatus', type: 'String', value: 'BudgetExhausted'},
-      {name: 'assess_answer', type: 'String', value: 'Partial.'},
+      { name: 'assess_agentStatus', type: 'String', value: 'BudgetExhausted' },
+      { name: 'assess_answer', type: 'String', value: 'Partial.' },
     ])
 
     expect(harness!.byTestId('task-agent-incomplete')?.textContent).toContain('BudgetExhausted')
@@ -107,7 +107,7 @@ describe('TaskAgentFinding', () => {
   })
 
   it('shows nothing for a process that had no agent step', async () => {
-    await mountFor([{name: 'score', type: 'Integer', value: '7'}])
+    await mountFor([{ name: 'score', type: 'Integer', value: '7' }])
 
     expect(harness!.byTestId('task-agent-finding')).toBeNull()
   })

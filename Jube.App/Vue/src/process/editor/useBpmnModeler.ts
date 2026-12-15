@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onUnmounted, ref, shallowRef, type Ref} from 'vue'
-import {createJubeModule, type Titles} from './paletteModule'
-import type {ElementLike, Services} from './moddleAccess'
-import {attachZoom, type ZoomHandle, type ZoomScrollLike} from '../bpmnZoom'
-import {fitWithMargins, isStillFitted, type FitCanvas, type FitResult} from './fitView'
+import { onUnmounted, ref, shallowRef, type Ref } from 'vue'
+import { createJubeModule, type Titles } from './paletteModule'
+import type { ElementLike, Services } from './moddleAccess'
+import { attachZoom, type ZoomHandle, type ZoomScrollLike } from '../bpmnZoom'
+import { fitWithMargins, isStillFitted, type FitCanvas, type FitResult } from './fitView'
 
 interface BusLike {
   on: (event: string, callback: (event: { newSelection?: ElementLike[] }) => void) => void
@@ -123,7 +123,7 @@ export function useBpmnModeler(
   }
 
   async function create(): Promise<ModelerLike | null> {
-    const [{default: Modeler}, {default: camunda}, {default: jube}] = await Promise.all([
+    const [{ default: Modeler }, { default: camunda }, { default: jube }] = await Promise.all([
       import('bpmn-js/lib/Modeler'),
       import('camunda-bpmn-moddle/resources/camunda.json'),
       import('./jubeModdle.json'),
@@ -137,7 +137,7 @@ export function useBpmnModeler(
     const created = new Modeler({
       container: container.value,
       additionalModules: [createJubeModule(titles())],
-      moddleExtensions: {camunda, jube},
+      moddleExtensions: { camunda, jube },
     }) as unknown as ModelerLike
 
     const bus = created.get<BusLike>('eventBus')
@@ -197,7 +197,7 @@ export function useBpmnModeler(
     if (modeler.value === null) return null
 
     try {
-      const {xml} = await modeler.value.saveXML({format: true})
+      const { xml } = await modeler.value.saveXML({ format: true })
 
       return xml ?? null
     } catch {

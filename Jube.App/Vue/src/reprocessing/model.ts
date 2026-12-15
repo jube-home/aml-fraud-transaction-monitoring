@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridTone} from '../components/dataGridTypes'
-import type {ReprocessingRun} from './types'
+import type { GridTone } from '../components/dataGridTypes'
+import type { ReprocessingRun } from './types'
 
 export const completedStatusId = 4
 

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {thresholdColumns, thresholdVersionColumns} from '../firstResponderThresholdsGrid'
+import { describe, expect, it } from 'vitest'
+import { thresholdColumns, thresholdVersionColumns } from '../firstResponderThresholdsGrid'
 
 const t = (key: string) => key
 
 describe('the first responder threshold columns', () => {
-  const columns = thresholdColumns({t})
+  const columns = thresholdColumns({ t })
 
   it('offers the columns of a check in order, ending in the actions', () => {
     expect(columns.map((column) => column.field)).toEqual([
@@ -54,22 +54,22 @@ describe('the first responder threshold columns', () => {
   it('opens an orphaned override and edits every other check', () => {
     const actions = columns.at(-1)!.actions!
 
-    expect(actions({orphaned: false})).toEqual([
-      {id: 'edit', label: 'environmentSettings.edit'},
+    expect(actions({ orphaned: false })).toEqual([
+      { id: 'edit', label: 'environmentSettings.edit' },
     ])
-    expect(actions({orphaned: true})).toEqual([{id: 'edit', label: 'crud.open'}])
+    expect(actions({ orphaned: true })).toEqual([{ id: 'edit', label: 'crud.open' }])
   })
 })
 
 describe('the first responder threshold version columns', () => {
-  const columns = thresholdVersionColumns({t})
+  const columns = thresholdVersionColumns({ t })
 
   it('offers revert only on a revertable version', () => {
     const actions = columns.at(-1)!.actions!
 
-    expect(actions({revertable: true})).toEqual([
-      {id: 'revert', label: 'firstResponder.thresholds.revert'},
+    expect(actions({ revertable: true })).toEqual([
+      { id: 'revert', label: 'firstResponder.thresholds.revert' },
     ])
-    expect(actions({revertable: false})).toEqual([])
+    expect(actions({ revertable: false })).toEqual([])
   })
 })

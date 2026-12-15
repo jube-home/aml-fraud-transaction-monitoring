@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {stubApi} from '../../cases/checklist/__tests__/support'
-import {tryItApi} from '../editor/tryItApi'
+import { afterEach, describe, expect, it } from 'vitest'
+import { stubApi } from '../../cases/checklist/__tests__/support'
+import { tryItApi } from '../editor/tryItApi'
 
 let api: ReturnType<typeof stubApi> | undefined
 
@@ -21,9 +21,9 @@ afterEach(() => api?.restore())
 
 describe('tryItApi', () => {
   it('names the stored version in the address and sends no document', async () => {
-    api = stubApi([['POST', /Version/, () => ({status: 200, body: {}})]])
+    api = stubApi([['POST', /Version/, () => ({ status: 200, body: {} })]])
 
-    await tryItApi.dryRunVersion(4, {variables: [], choices: [], results: [], failingSteps: []})
+    await tryItApi.dryRunVersion(4, { variables: [], choices: [], results: [], failingSteps: [] })
     await tryItApi.backtestVersion(5, {
       caseWorkflowGuid: null,
       caseWorkflowStatusGuid: null,

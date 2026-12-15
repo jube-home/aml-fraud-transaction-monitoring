@@ -12,14 +12,14 @@
 -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {RefreshCw} from 'lucide-vue-next'
-import {useNarrativeActions} from './useNarrativeActions'
+import { useI18n } from 'vue-i18n'
+import { RefreshCw } from 'lucide-vue-next'
+import { useNarrativeActions } from './useNarrativeActions'
 
 const props = defineProps<{ caseId: number; closed?: boolean }>()
 
-const {t} = useI18n()
-const {canRefresh, refreshing, refresh} = useNarrativeActions(() => props.caseId)
+const { t } = useI18n()
+const { canRefresh, refreshing, refresh } = useNarrativeActions(() => props.caseId)
 </script>
 
 <template>
@@ -31,7 +31,7 @@ const {canRefresh, refreshing, refresh} = useNarrativeActions(() => props.caseId
     data-testid="case-narrative-refresh"
     @click="refresh.mutate()"
   >
-    <RefreshCw class="size-3" :class="{ 'animate-spin': refreshing }" aria-hidden="true"/>
+    <RefreshCw class="size-3" :class="{ 'animate-spin': refreshing }" aria-hidden="true" />
     {{
       refreshing
         ? t('caseDetail.notes.narrative.refreshing')

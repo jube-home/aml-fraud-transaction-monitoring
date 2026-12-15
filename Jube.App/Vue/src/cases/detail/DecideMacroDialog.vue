@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Zap} from 'lucide-vue-next'
+import { computed, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Zap } from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
-import {caseSubtitle} from './caseSubtitle'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
-import type {MacroChoice} from './operationsApi'
-import type {CaseDetail} from './types'
+import type { MacroChoice } from './operationsApi'
+import type { CaseDetail } from './types'
 
 const props = defineProps<{
   open: boolean
@@ -32,7 +32,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; choose: [id: number]; run: [id: number] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const choiceId = useId()
 
 const chosen = computed(() => props.macros.find((macro) => macro.id === props.macroId) ?? null)

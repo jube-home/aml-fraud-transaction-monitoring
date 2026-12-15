@@ -13,7 +13,7 @@
 
 <script setup vapor lang="ts">
 import PanelCard from '../../components/PanelCard.vue'
-import type {FailedFile} from './attachFiles'
+import type { FailedFile } from './attachFiles'
 
 defineProps<{ title: string; failed: FailedFile[]; prefix: string }>()
 </script>

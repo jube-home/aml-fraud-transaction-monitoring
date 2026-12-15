@@ -12,25 +12,25 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ApiError} from '../api/useApi'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {exhaustiveApi} from './api'
-import {batchErrorText, batchNotes} from './model'
-import type {BatchResult} from './types'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ApiError } from '../api/useApi'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { exhaustiveApi } from './api'
+import { batchErrorText, batchNotes } from './model'
+import type { BatchResult } from './types'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import FileUpload from '../components/FileUpload.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ guid: string }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const pagerLabels = usePagerLabels()
-const {fixed, number} = useFormat()
+const { fixed, number } = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 const result = ref<BatchResult | null>(null)
@@ -51,7 +51,7 @@ function failed(error: unknown): void {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'rowNumber', title: t('exhaustive.batch.row'), align: 'end', mono: true, width: 90},
+  { field: 'rowNumber', title: t('exhaustive.batch.row'), align: 'end', mono: true, width: 90 },
   {
     field: 'score',
     title: t('exhaustive.batch.score'),
@@ -68,7 +68,7 @@ const columns = computed<GridColumn[]>(() => [
     width: 130,
     format: (value) => (typeof value === 'number' ? fixed(value, 4) : ''),
   },
-  {field: 'error', title: t('exhaustive.batch.error'), minWidth: 240},
+  { field: 'error', title: t('exhaustive.batch.error'), minWidth: 240 },
 ])
 </script>
 

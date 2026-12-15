@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed} from 'vue'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {useToasts} from '../stores/toasts'
-import {preferenceApi, preferenceKey, type Preference, type PreferenceKey} from './api'
+import { computed } from 'vue'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useToasts } from '../stores/toasts'
+import { preferenceApi, preferenceKey, type Preference, type PreferenceKey } from './api'
 
 export function useJsonPreference<T>(
   key: PreferenceKey,
@@ -37,7 +37,7 @@ export function useJsonPreference<T>(
     const previous = client.getQueryData<Preference | null>(preferenceKey(key))
     const json = serialise(next)
 
-    client.setQueryData(preferenceKey(key), {key, json})
+    client.setQueryData(preferenceKey(key), { key, json })
 
     try {
       await preferenceApi.put(key, json)
@@ -47,5 +47,5 @@ export function useJsonPreference<T>(
     }
   }
 
-  return {value, loaded: computed(() => query.isFetched.value), set}
+  return { value, loaded: computed(() => query.isFetched.value), set }
 }

@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Plus, RefreshCw, Search} from 'lucide-vue-next'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {directionFor} from '../i18n'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Plus, RefreshCw, Search } from 'lucide-vue-next'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { directionFor } from '../i18n'
 import DataGrid from '../components/DataGrid.vue'
 import DefaultProvisionButton from '../defaults/DefaultProvisionButton.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {dashboardApi} from './api'
-import {listedEntries, type EditTarget} from './url'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { dashboardApi } from './api'
+import { listedEntries, type EditTarget } from './url'
 
 const emit = defineEmits<{ open: [guid: string, inactive: boolean]; edit: [target: EditTarget] }>()
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const pagerLabels = usePagerLabels()
 
 const search = ref('')
@@ -64,7 +64,7 @@ const windowDays = computed(() => summary.data.value?.[0]?.windowDays ?? 30)
 
 const rows = computed(() =>
   [
-    ...listedEntries(directory.data.value ?? []).map((entry) => ({...entry, active: true})),
+    ...listedEntries(directory.data.value ?? []).map((entry) => ({ ...entry, active: true })),
     ...(includeInactive.value
       ? listedEntries(everything.data.value ?? []).filter((entry) => !entry.active)
       : []),
@@ -106,7 +106,7 @@ function failedCell(row: object): Element {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'name', title: t('visualisation.directory.col.name'), minWidth: 220},
+  { field: 'name', title: t('visualisation.directory.col.name'), minWidth: 220 },
   {
     field: 'tiles',
     title: t('visualisation.directory.col.tiles'),
@@ -137,8 +137,8 @@ const columns = computed<GridColumn[]>(() => [
     width: 130,
     badge: (value) =>
       value === false
-        ? {label: t('models.inactive'), tone: 'warning'}
-        : {label: t('models.active'), tone: 'success'},
+        ? { label: t('models.inactive'), tone: 'warning' }
+        : { label: t('models.active'), tone: 'success' },
   },
   {
     field: 'failed',
@@ -152,7 +152,7 @@ const columns = computed<GridColumn[]>(() => [
     title: t('crud.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{id: 'open', label: t('visualisation.directory.open')}],
+    actions: () => [{ id: 'open', label: t('visualisation.directory.open') }],
   },
 ])
 
@@ -169,7 +169,7 @@ function onAction(event: GridActionEvent): void {
   <div class="flex min-w-0 flex-col gap-3" data-testid="visualisation-directory">
     <div class="flex flex-wrap items-center gap-3">
       <label class="input input-sm w-full max-w-xs">
-        <Search class="size-4 opacity-60" aria-hidden="true"/>
+        <Search class="size-4 opacity-60" aria-hidden="true" />
         <input
           v-model="search"
           type="search"
@@ -183,7 +183,7 @@ function onAction(event: GridActionEvent): void {
         key="count"
         class="badge badge-sm badge-neutral font-mono"
         data-testid="directory-count"
-      >{{ t('visualisation.directory.count', {count: shown}) }}</span
+        >{{ t('visualisation.directory.count', { count: shown }) }}</span
       >
       <label v-if="canCreate" class="label cursor-pointer gap-2 text-sm">
         <input
@@ -201,10 +201,10 @@ function onAction(event: GridActionEvent): void {
         data-testid="directory-refresh"
         @click="directory.refetch()"
       >
-        <RefreshCw aria-hidden="true" class="size-4"/>
+        <RefreshCw aria-hidden="true" class="size-4" />
         {{ t('visualisation.refresh') }}
       </button>
-      <DefaultProvisionButton :area-id="1"/>
+      <DefaultProvisionButton :area-id="1" />
       <button
         v-if="canCreate"
         type="button"
@@ -212,7 +212,7 @@ function onAction(event: GridActionEvent): void {
         data-testid="directory-new"
         @click="emit('edit', { kind: 'new' })"
       >
-        <Plus aria-hidden="true" class="size-4"/>
+        <Plus aria-hidden="true" class="size-4" />
         {{ t('visualisation.directory.new') }}
       </button>
     </div>
@@ -265,7 +265,7 @@ function onAction(event: GridActionEvent): void {
         @action="onAction"
       />
       <p class="text-xs text-secondary" data-testid="directory-window-note">
-        {{ t('visualisation.directory.windowNote', {days: windowDays}) }}
+        {{ t('visualisation.directory.windowNote', { days: windowDays }) }}
       </p>
     </div>
   </div>

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {FormOption} from '../formModel/types'
-import type {PayloadStatistics} from '../statistics/model'
+import type { FormOption } from '../formModel/types'
+import type { PayloadStatistics } from '../statistics/model'
 
 export type GridFormat =
   'default' | 'integer' | 'decimal' | 'percent' | 'dateTime' | 'date' | 'code'

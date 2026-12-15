@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {canonicalise, complete, suggest, tokenAt} from '../findText'
+import { describe, expect, it } from 'vitest'
+import { canonicalise, complete, suggest, tokenAt } from '../findText'
 
 const names = ['AccountId', 'BillingCountry', 'AmountEUR', 'Channel']
 
 describe('tokenAt', () => {
   it('finds the word the caret is in', () => {
-    expect(tokenAt('ACC-1 Bill', 10)).toEqual({start: 6, end: 10, text: 'Bill'})
-    expect(tokenAt('ACC-1 Bill', 2)).toEqual({start: 0, end: 5, text: 'ACC-1'})
+    expect(tokenAt('ACC-1 Bill', 10)).toEqual({ start: 6, end: 10, text: 'Bill' })
+    expect(tokenAt('ACC-1 Bill', 2)).toEqual({ start: 0, end: 5, text: 'ACC-1' })
     expect(tokenAt('', 0).text).toBe('')
   })
 })
@@ -41,7 +41,7 @@ describe('suggest', () => {
   it('caps the list', () => {
     expect(
       suggest(
-        Array.from({length: 20}, (_, i) => `Field${i}`),
+        Array.from({ length: 20 }, (_, i) => `Field${i}`),
         'f',
         5,
       ),

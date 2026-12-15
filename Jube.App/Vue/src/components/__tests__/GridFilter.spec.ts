@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import GridFilter from '../GridFilter.vue'
 
 let harness: Harness | undefined
@@ -21,7 +21,7 @@ afterEach(() => harness?.unmount())
 
 describe('GridFilter', () => {
   it('shows the current value in a labelled search box', async () => {
-    harness = await mountWith(GridFilter, {modelValue: 'acme'})
+    harness = await mountWith(GridFilter, { modelValue: 'acme' })
 
     const input = harness.byTestId('grid-filter') as HTMLInputElement
 
@@ -43,7 +43,7 @@ describe('GridFilter', () => {
   })
 
   it('ties the label to the input', async () => {
-    harness = await mountWith(GridFilter, {modelValue: ''})
+    harness = await mountWith(GridFilter, { modelValue: '' })
 
     const label = harness.root.querySelector('label')!
     const input = harness.byTestId('grid-filter')!
@@ -53,12 +53,12 @@ describe('GridFilter', () => {
   })
 
   it('emits the typed text as the new value', async () => {
-    harness = await mountWith(GridFilter, {modelValue: ''}, ['update:modelValue'])
+    harness = await mountWith(GridFilter, { modelValue: '' }, ['update:modelValue'])
 
     const input = harness.byTestId('grid-filter') as HTMLInputElement
 
     input.value = 'bank'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    input.dispatchEvent(new Event('input', { bubbles: true }))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([['bank']])
   })

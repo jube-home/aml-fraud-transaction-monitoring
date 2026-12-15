@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {toolKind, type ProcessTool} from '../toolApi'
-import {agentGroup, groupTools} from './toolSteps'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toolKind, type ProcessTool } from '../toolApi'
+import { agentGroup, groupTools } from './toolSteps'
 
 const props = defineProps<{
   tools: ProcessTool[]
@@ -25,7 +25,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ choose: [tool: ProcessTool]; agent: []; close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const query = ref('')
 
@@ -36,7 +36,7 @@ const searching = computed(() => query.value.trim() !== '')
 function permissionText(tool: ProcessTool): string {
   return tool.requiredPermissions.length === 0
     ? t('editor.tools.noPermission')
-    : t('editor.tools.permission', {permissions: tool.requiredPermissions.join(', ')})
+    : t('editor.tools.permission', { permissions: tool.requiredPermissions.join(', ') })
 }
 </script>
 
@@ -72,7 +72,7 @@ function permissionText(tool: ProcessTool): string {
       {{ t('editor.tools.loadFailed') }}
     </p>
     <p v-else class="text-base-content/70 text-xs" data-testid="editor-tool-count">
-      {{ t('editor.tools.results', {count}) }}
+      {{ t('editor.tools.results', { count }) }}
     </p>
 
     <div class="flex max-h-96 flex-col gap-1 overflow-auto" data-testid="editor-tool-groups">

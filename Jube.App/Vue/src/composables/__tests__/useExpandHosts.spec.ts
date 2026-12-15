@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {GridExpandEvent} from '../../components/dataGridTypes'
-import {useExpandHosts} from '../useExpandHosts'
+import { describe, expect, it } from 'vitest'
+import type { GridExpandEvent } from '../../components/dataGridTypes'
+import { useExpandHosts } from '../useExpandHosts'
 
 const expand = (id: unknown, host: HTMLElement | null): GridExpandEvent =>
-  ({id, host}) as unknown as GridExpandEvent
+  ({ id, host }) as unknown as GridExpandEvent
 
 describe('useExpandHosts', () => {
   it('starts with no hosts', () => {
@@ -24,7 +24,7 @@ describe('useExpandHosts', () => {
   })
 
   it('records the host of a row that expands', () => {
-    const {hosts, onExpand} = useExpandHosts()
+    const { hosts, onExpand } = useExpandHosts()
     const host = document.createElement('div')
 
     onExpand(expand(7, host))
@@ -33,7 +33,7 @@ describe('useExpandHosts', () => {
   })
 
   it('forgets the host of a row that collapses and keeps the others', () => {
-    const {hosts, onExpand} = useExpandHosts()
+    const { hosts, onExpand } = useExpandHosts()
     const first = document.createElement('div')
     const second = document.createElement('div')
 
@@ -46,7 +46,7 @@ describe('useExpandHosts', () => {
   })
 
   it('replaces the map on each change so dependants see it', () => {
-    const {hosts, onExpand} = useExpandHosts()
+    const { hosts, onExpand } = useExpandHosts()
     const before = hosts.value
 
     onExpand(expand(1, document.createElement('div')))

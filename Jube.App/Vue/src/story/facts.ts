@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {FormModel, RecordValues} from '../formModel/types'
-import type {StoryFact} from './model'
+import type { FormModel, RecordValues } from '../formModel/types'
+import type { StoryFact } from './model'
 
 export interface FactLabels {
   active: string
@@ -31,22 +31,22 @@ export function recordFacts(
   const facts: StoryFact[] = []
   const version = values.version
 
-  if (typeof version === 'number' && version > 0) facts.push({text: labels.version(version)})
+  if (typeof version === 'number' && version > 0) facts.push({ text: labels.version(version) })
 
   if (model?.fields.some((field) => field.name === 'active' && field.type === 'boolean')) {
     facts.push(
       values.active === true
-        ? {text: labels.active, tone: 'success'}
-        : {text: labels.inactive, tone: 'neutral'},
+        ? { text: labels.active, tone: 'success' }
+        : { text: labels.inactive, tone: 'neutral' },
     )
   }
 
   const lock = model?.lockFields[0]
 
-  if (lock && values[lock] === true) facts.push({text: labels.locked, tone: 'warning'})
+  if (lock && values[lock] === true) facts.push({ text: labels.locked, tone: 'warning' })
 
   if (awaiting !== undefined && awaiting > 0) {
-    facts.push({text: labels.awaiting(awaiting), tone: 'warning'})
+    facts.push({ text: labels.awaiting(awaiting), tone: 'warning' })
   }
 
   return facts

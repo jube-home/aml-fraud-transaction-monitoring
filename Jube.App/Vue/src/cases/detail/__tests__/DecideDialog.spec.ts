@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useConfirmStore} from '../../../stores/confirm'
-import {installDialogStubs, mountWith, type Harness} from '../../checklist/__tests__/support'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useConfirmStore } from '../../../stores/confirm'
+import { installDialogStubs, mountWith, type Harness } from '../../checklist/__tests__/support'
 import DecideDialogHost from './DecideDialogHost.vue'
 
 let harness: Harness | undefined
@@ -57,10 +57,10 @@ describe('DecideDialog shell', () => {
   })
 
   it.each([
-    [{size: 'sm'}, 'max-w-lg'],
-    [{size: 'md'}, 'max-w-3xl'],
-    [{size: 'lg'}, 'max-w-5xl'],
-    [{wide: true}, 'max-w-5xl'],
+    [{ size: 'sm' }, 'max-w-lg'],
+    [{ size: 'md' }, 'max-w-3xl'],
+    [{ size: 'lg' }, 'max-w-5xl'],
+    [{ wide: true }, 'max-w-5xl'],
   ])('sizes the box for %o', async (props, expected) => {
     harness = await mount(props)
 
@@ -68,13 +68,13 @@ describe('DecideDialog shell', () => {
   })
 
   it('shows the subtitle under the title', async () => {
-    harness = await mount({subtitle: 'AML-9041 A-1'})
+    harness = await mount({ subtitle: 'AML-9041 A-1' })
 
     expect(harness.byTestId('shell-subtitle')!.textContent).toContain('AML-9041 A-1')
   })
 
   it('draws the footer after the body, inside the dialog, with the body scrolling', async () => {
-    harness = await mount({size: 'md', footed: true})
+    harness = await mount({ size: 'md', footed: true })
     harness.byTestId('field')!.click()
     await harness.settle()
 
@@ -88,38 +88,38 @@ describe('DecideDialog shell', () => {
   })
 
   it('clicks the enabled primary of the footer on Ctrl and Enter', async () => {
-    harness = await mount({footed: true}, ['save'])
+    harness = await mount({ footed: true }, ['save'])
     submitKey()
 
     expect(harness.mounted.emitted.save).toHaveLength(1)
   })
 
   it('does nothing on Ctrl and Enter when the primary of the footer is disabled', async () => {
-    harness = await mount({footed: true, disabled: true}, ['save'])
+    harness = await mount({ footed: true, disabled: true }, ['save'])
     submitKey()
 
     expect(harness.mounted.emitted.save).toBeUndefined()
   })
 
   it('draws a problem as an alert and nothing for an empty one', async () => {
-    harness = await mount({problem: 'The server refused.'})
+    harness = await mount({ problem: 'The server refused.' })
 
     expect(harness.root.querySelector('[role="alert"]')!.textContent).toContain(
       'The server refused.',
     )
     harness.unmount()
-    harness = await mount({problem: ''})
+    harness = await mount({ problem: '' })
 
     expect(harness.root.querySelector('[role="alert"]')).toBeNull()
   })
 
   it('still asks before closing over typed text', async () => {
-    harness = await mount({size: 'md', footed: true}, ['close'])
+    harness = await mount({ size: 'md', footed: true }, ['close'])
 
     const field = harness.byTestId('field') as HTMLInputElement
 
     field.value = 'typed'
-    field.dispatchEvent(new Event('input', {bubbles: true}))
+    field.dispatchEvent(new Event('input', { bubbles: true }))
     const ask = vi.spyOn(useConfirmStore(harness.pinia), 'ask').mockResolvedValue(false)
 
     ;(harness.root.querySelector('header button') as HTMLButtonElement).click()
@@ -130,7 +130,7 @@ describe('DecideDialog shell', () => {
   })
 
   it('names the dialog by its title and describes it by its subtitle', async () => {
-    harness = await mount({subtitle: 'AML-9041 A-1'})
+    harness = await mount({ subtitle: 'AML-9041 A-1' })
 
     const dialog = harness.byTestId('shell')!
     const named = harness.root.querySelector(`[id="${dialog.getAttribute('aria-labelledby')}"]`)
@@ -150,11 +150,11 @@ describe('DecideDialog shell', () => {
 
   describe('focus', () => {
     async function opened(props: Record<string, unknown> = {}, events: string[] = ['close']) {
-      harness = await mount({footed: true, shown: false, ...props}, events)
+      harness = await mount({ footed: true, shown: false, ...props }, events)
       const launcher = harness.byTestId('launcher') as HTMLButtonElement
 
       launcher.focus()
-      harness.mounted.setProps({shown: true})
+      harness.mounted.setProps({ shown: true })
       await harness.settle()
 
       return launcher
@@ -167,7 +167,7 @@ describe('DecideDialog shell', () => {
     })
 
     it('moves to the field the caller names', async () => {
-      await opened({autofocus: '[data-testid="field"]'})
+      await opened({ autofocus: '[data-testid="field"]' })
 
       expect(document.activeElement).toBe(harness!.byTestId('field'))
     })
@@ -175,7 +175,7 @@ describe('DecideDialog shell', () => {
     it('returns to the element that launched it on close', async () => {
       const launcher = await opened()
 
-      harness!.mounted.setProps({shown: false})
+      harness!.mounted.setProps({ shown: false })
       await harness!.settle()
 
       expect(document.activeElement).toBe(launcher)
@@ -186,20 +186,20 @@ describe('DecideDialog shell', () => {
       const again = launcher.cloneNode(true) as HTMLButtonElement
 
       launcher.replaceWith(again)
-      harness!.mounted.setProps({shown: false})
+      harness!.mounted.setProps({ shown: false })
       await harness!.settle()
 
       expect(document.activeElement).toBe(again)
     })
 
     it('returns to the element the caller names when the launcher is gone', async () => {
-      const launcher = await opened({returnTo: '[data-testid="fallback"]'})
+      const launcher = await opened({ returnTo: '[data-testid="fallback"]' })
       const fallback = document.createElement('button')
 
       fallback.dataset.testid = 'fallback'
       harness!.root.append(fallback)
       launcher.remove()
-      harness!.mounted.setProps({shown: false})
+      harness!.mounted.setProps({ shown: false })
       await harness!.settle()
 
       expect(document.activeElement).toBe(fallback)
@@ -208,7 +208,7 @@ describe('DecideDialog shell', () => {
 
   describe('closing', () => {
     async function ready(props: Record<string, unknown>) {
-      harness = await mount({footed: true, ...props}, ['close'])
+      harness = await mount({ footed: true, ...props }, ['close'])
 
       return vi.spyOn(useConfirmStore(harness.pinia), 'ask').mockResolvedValue(false)
     }
@@ -217,13 +217,13 @@ describe('DecideDialog shell', () => {
       const field = harness!.byTestId('field') as HTMLInputElement
 
       field.value = 'typed'
-      field.dispatchEvent(new Event('input', {bubbles: true}))
+      field.dispatchEvent(new Event('input', { bubbles: true }))
     }
 
     function escape(): void {
       harness!
         .byTestId('shell')!
-        .dispatchEvent(new Event('cancel', {bubbles: false, cancelable: true}))
+        .dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
     }
 
     function backdrop(): void {
@@ -234,7 +234,7 @@ describe('DecideDialog shell', () => {
       ['escape', escape],
       ['the backdrop', backdrop],
     ])('asks on %s when the caller says it is dirty, even with nothing typed', async (_, act) => {
-      const ask = await ready({dirty: true})
+      const ask = await ready({ dirty: true })
 
       act()
       await harness!.settle()
@@ -247,7 +247,7 @@ describe('DecideDialog shell', () => {
       ['escape', escape],
       ['the backdrop', backdrop],
     ])('closes on %s without asking when the caller says it is clean', async (_, act) => {
-      const ask = await ready({dirty: false})
+      const ask = await ready({ dirty: false })
 
       type()
       act()
@@ -258,7 +258,7 @@ describe('DecideDialog shell', () => {
     })
 
     it('closes after the discard question is confirmed', async () => {
-      const ask = await ready({dirty: true})
+      const ask = await ready({ dirty: true })
 
       ask.mockResolvedValue(true)
       escape()
@@ -280,7 +280,7 @@ describe('DecideDialog shell', () => {
 
   describe('loading', () => {
     it('draws a status skeleton instead of the body and disables the footer', async () => {
-      harness = await mount({footed: true, loading: true}, ['save'])
+      harness = await mount({ footed: true, loading: true }, ['save'])
 
       const status = harness.root.querySelector('[role="status"]')!
 
@@ -295,10 +295,10 @@ describe('DecideDialog shell', () => {
     })
 
     it('draws the body again when loading ends', async () => {
-      harness = await mount({footed: true, loading: true, shown: false}, ['save'])
-      harness.mounted.setProps({shown: true})
+      harness = await mount({ footed: true, loading: true, shown: false }, ['save'])
+      harness.mounted.setProps({ shown: true })
       await harness.settle()
-      harness.mounted.setProps({loading: false})
+      harness.mounted.setProps({ loading: false })
       await harness.settle()
 
       expect(harness.root.querySelector('[role="status"]')).toBeNull()

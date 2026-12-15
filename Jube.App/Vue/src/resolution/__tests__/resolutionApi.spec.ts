@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {canDecide, matchDecision, percent, type EntityMatch} from '../resolutionApi'
+import { describe, expect, it } from 'vitest'
+import { canDecide, matchDecision, percent, type EntityMatch } from '../resolutionApi'
 
 const match = (decisionId: number): EntityMatch => ({
   id: 1,

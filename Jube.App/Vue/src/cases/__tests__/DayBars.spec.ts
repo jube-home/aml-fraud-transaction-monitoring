@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../checklist/__tests__/support'
 import DayBars from '../DayBars.vue'
 
 let harness: Harness | undefined
@@ -26,7 +26,7 @@ const heights = () =>
 
 describe('DayBars', () => {
   it('is an image with the given accessible name', async () => {
-    harness = await mountWith(DayBars, {values: [1, 2], label: 'Cases per day'})
+    harness = await mountWith(DayBars, { values: [1, 2], label: 'Cases per day' })
 
     expect(harness.root.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
       'Cases per day',
@@ -34,31 +34,31 @@ describe('DayBars', () => {
   })
 
   it('draws one bar per value, scaled to the largest', async () => {
-    harness = await mountWith(DayBars, {values: [10, 5, 20], label: 'x'})
+    harness = await mountWith(DayBars, { values: [10, 5, 20], label: 'x' })
 
     expect(heights()).toEqual(['50%', '25%', '100%'])
   })
 
   it('never draws a bar shorter than six percent', async () => {
-    harness = await mountWith(DayBars, {values: [0, 1, 100], label: 'x'})
+    harness = await mountWith(DayBars, { values: [0, 1, 100], label: 'x' })
 
     expect(heights()).toEqual(['6%', '6%', '100%'])
   })
 
   it('draws all minimum bars when every value is zero', async () => {
-    harness = await mountWith(DayBars, {values: [0, 0], label: 'x'})
+    harness = await mountWith(DayBars, { values: [0, 0], label: 'x' })
 
     expect(heights()).toEqual(['6%', '6%'])
   })
 
   it('draws nothing for no values', async () => {
-    harness = await mountWith(DayBars, {values: [], label: 'x'})
+    harness = await mountWith(DayBars, { values: [], label: 'x' })
 
     expect(heights()).toEqual([])
   })
 
   it('highlights only the last bar', async () => {
-    harness = await mountWith(DayBars, {values: [1, 2, 3], label: 'x'})
+    harness = await mountWith(DayBars, { values: [1, 2, 3], label: 'x' })
 
     const bars = [...harness.root.querySelectorAll('[role="img"] > span')]
 

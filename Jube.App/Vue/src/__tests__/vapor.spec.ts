@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 const components = import.meta.glob<{ default: Record<string, unknown> }>('../**/*.vue', {
   eager: true,

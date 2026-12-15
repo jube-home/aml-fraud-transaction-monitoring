@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {Gauge} from 'lucide-vue-next'
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { Gauge } from 'lucide-vue-next'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import PerformanceCard from '../PerformanceCard.vue'
 
 let harness: Harness | undefined
 
 afterEach(() => harness?.unmount())
 
-const props = {id: 'latency', title: 'Latency', icon: Gauge, openLabel: 'Open latency'}
+const props = { id: 'latency', title: 'Latency', icon: Gauge, openLabel: 'Open latency' }
 
 describe('PerformanceCard', () => {
   it('shows the title and the hint as a hub tile', async () => {
-    harness = await mountWith(PerformanceCard, {...props, hint: 'p95 under a second'})
+    harness = await mountWith(PerformanceCard, { ...props, hint: 'p95 under a second' })
 
     const tile = harness.byTestId('hub-latency')!
 
@@ -37,7 +37,7 @@ describe('PerformanceCard', () => {
     expect(harness.byTestId('hub-pill-latency')).toBeNull()
     harness.unmount()
 
-    harness = await mountWith(PerformanceCard, {...props, pill: 'Slow'})
+    harness = await mountWith(PerformanceCard, { ...props, pill: 'Slow' })
     expect(harness.byTestId('hub-pill-latency')?.textContent).toBe('Slow')
   })
 

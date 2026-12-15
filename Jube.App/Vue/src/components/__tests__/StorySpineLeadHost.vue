@@ -12,9 +12,9 @@
  -->
 
 <script setup vapor lang="ts">
-import {provide} from 'vue'
-import {hubStoryKey, type HubStory} from '../../composables/hubStoryKey'
-import type {Beat} from '../../story/model'
+import { provide } from 'vue'
+import { hubStoryKey, type HubStory } from '../../composables/hubStoryKey'
+import type { Beat } from '../../story/model'
 import StorySpine from '../StorySpine.vue'
 
 const props = defineProps<{ story: HubStory; beats: Beat[] }>()

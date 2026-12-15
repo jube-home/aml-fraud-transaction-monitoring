@@ -12,20 +12,20 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {Plus, Trash2} from 'lucide-vue-next'
-import type {FormField, RecordValues} from '../formModel/types'
-import {eventsKey, hookApi, toMapping, toRows, type MappingRow} from './hookApi'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { Plus, Trash2 } from 'lucide-vue-next'
+import type { FormField, RecordValues } from '../formModel/types'
+import { eventsKey, hookApi, toMapping, toRows, type MappingRow } from './hookApi'
 import TablePort from '../components/TablePort.vue'
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 const emit = defineEmits<{ change: [name: string, value: unknown] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
-const events = useQuery({queryKey: eventsKey, queryFn: () => hookApi.events(), retry: false})
+const events = useQuery({ queryKey: eventsKey, queryFn: () => hookApi.events(), retry: false })
 
 function mappingOf(value: unknown): Record<string, string> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -56,7 +56,7 @@ function publish(): void {
 }
 
 function add(): void {
-  rows.value.push({target: '', source: exposed.value[0] ?? ''})
+  rows.value.push({ target: '', source: exposed.value[0] ?? '' })
   publish()
 }
 
@@ -83,7 +83,7 @@ function remove(index: number): void {
   >
     <div class="flex flex-wrap items-center gap-3">
       <p class="min-w-0 flex-1 text-xs text-secondary">
-        {{ t('processHooks.mappingNote', {variables: exposed.join(', ')}) }}
+        {{ t('processHooks.mappingNote', { variables: exposed.join(', ') }) }}
       </p>
       <span
         class="inline-flex"
@@ -96,7 +96,7 @@ function remove(index: number): void {
           data-testid="hook-add-mapping"
           @click="add"
         >
-          <Plus aria-hidden="true" class="size-4"/>
+          <Plus aria-hidden="true" class="size-4" />
           {{ t('processHooks.addMapping') }}
         </button>
       </span>
@@ -113,59 +113,59 @@ function remove(index: number): void {
     <TablePort v-else key="rows">
       <table class="table table-sm table-zebra table-pin-rows jube-table">
         <thead>
-        <tr>
-          <th>{{ t('processHooks.source') }}</th>
-          <th>{{ t('processHooks.target') }}</th>
-          <th class="w-px">{{ t('crud.actions') }}</th>
-        </tr>
+          <tr>
+            <th>{{ t('processHooks.source') }}</th>
+            <th>{{ t('processHooks.target') }}</th>
+            <th class="w-px">{{ t('crud.actions') }}</th>
+          </tr>
         </thead>
         <tbody>
-        <tr v-for="(row, index) in rows" :key="index" data-testid="hook-mapping-row">
-          <td>
-            <select
-              class="select select-sm w-full min-w-40"
-              :value="row.source"
-              :aria-label="t('processHooks.source')"
-              :disabled="disabled"
-              data-testid="hook-mapping-source"
-              @change="setSource(index, $event)"
-            >
-              <option
-                v-for="name in exposed"
-                :key="name"
-                :value="name"
-                :selected="name === row.source"
+          <tr v-for="(row, index) in rows" :key="index" data-testid="hook-mapping-row">
+            <td>
+              <select
+                class="select select-sm w-full min-w-40"
+                :value="row.source"
+                :aria-label="t('processHooks.source')"
+                :disabled="disabled"
+                data-testid="hook-mapping-source"
+                @change="setSource(index, $event)"
               >
-                {{ name }}
-              </option>
-            </select>
-          </td>
-          <td>
-            <input
-              type="text"
-              :value="row.target"
-              class="input input-sm w-full min-w-40 font-mono"
-              maxlength="64"
-              :placeholder="t('processHooks.targetExample')"
-              :aria-label="t('processHooks.target')"
-              :disabled="disabled"
-              data-testid="hook-mapping-target"
-              @input="setTarget(index, $event)"
-            />
-          </td>
-          <td>
-            <button
-              type="button"
-              class="btn btn-sm btn-error btn-outline"
-              :disabled="disabled"
-              data-testid="hook-mapping-remove"
-              @click="remove(index)"
-            >
-              <Trash2 aria-hidden="true" class="size-4"/>
-              {{ t('processHooks.remove') }}
-            </button>
-          </td>
-        </tr>
+                <option
+                  v-for="name in exposed"
+                  :key="name"
+                  :value="name"
+                  :selected="name === row.source"
+                >
+                  {{ name }}
+                </option>
+              </select>
+            </td>
+            <td>
+              <input
+                type="text"
+                :value="row.target"
+                class="input input-sm w-full min-w-40 font-mono"
+                maxlength="64"
+                :placeholder="t('processHooks.targetExample')"
+                :aria-label="t('processHooks.target')"
+                :disabled="disabled"
+                data-testid="hook-mapping-target"
+                @input="setTarget(index, $event)"
+              />
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-error btn-outline"
+                :disabled="disabled"
+                data-testid="hook-mapping-remove"
+                @click="remove(index)"
+              >
+                <Trash2 aria-hidden="true" class="size-4" />
+                {{ t('processHooks.remove') }}
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </TablePort>

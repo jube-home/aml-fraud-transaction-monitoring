@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, inject} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {useFormat} from '../composables/useFormat'
-import {fieldAreaKey} from '../formModel/fieldControlsKey'
-import type {FormField, RecordValues} from '../formModel/types'
+import { computed, inject } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { useFormat } from '../composables/useFormat'
+import { fieldAreaKey } from '../formModel/fieldControlsKey'
+import type { FormField, RecordValues } from '../formModel/types'
 import {
   archiveKeyAreaKinds,
   archiveKeyFieldKey,
@@ -29,7 +29,7 @@ import {
 
 const props = defineProps<{ field: FormField; values: RecordValues; disabled?: boolean }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 
 const area = inject(fieldAreaKey, '')
@@ -53,21 +53,21 @@ const line = computed<{ text: string; tone: 'quiet' | 'error' } | undefined>(() 
   const found = status.data.value
 
   if (!found.hasRecord || found.statusId === archiveKeyStatus.none)
-    return flagged.value ? {text: t('archiveKeys.field.afterApproval'), tone: 'quiet'} : undefined
+    return flagged.value ? { text: t('archiveKeys.field.afterApproval'), tone: 'quiet' } : undefined
 
   if (found.statusId === archiveKeyStatus.retired) return undefined
 
   if (found.statusId === archiveKeyStatus.failed)
-    return {text: found.errorMessage ?? t('archiveKeys.field.failed'), tone: 'error'}
+    return { text: found.errorMessage ?? t('archiveKeys.field.failed'), tone: 'error' }
 
   if (found.statusId === archiveKeyStatus.indexed)
     return {
       text: found.completedDate
         ? t('archiveKeys.field.written', {
-          date: format.date(found.completedDate),
-          count: format.number(found.withValue),
-        })
-        : t('archiveKeys.field.writtenUndated', {count: format.number(found.withValue)}),
+            date: format.date(found.completedDate),
+            count: format.number(found.withValue),
+          })
+        : t('archiveKeys.field.writtenUndated', { count: format.number(found.withValue) }),
       tone: 'quiet',
     }
 
@@ -77,9 +77,9 @@ const line = computed<{ text: string; tone: 'quiet' | 'error' } | undefined>(() 
     text:
       found.statusId === archiveKeyStatus.running
         ? t('archiveKeys.field.running', {
-          phrase,
-          percent: format.percent(found.percent / 100),
-        })
+            phrase,
+            percent: format.percent(found.percent / 100),
+          })
         : phrase,
     tone: 'quiet',
   }

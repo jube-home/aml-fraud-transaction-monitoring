@@ -12,27 +12,27 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ListChecks, Search} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {directionFor} from '../i18n'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {integrityApi} from './api'
-import {findingRows} from './model'
-import type {Severity} from './types'
-import {categoriesLabel, entityKindLabel} from './labels'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ListChecks, Search } from 'lucide-vue-next'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { directionFor } from '../i18n'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { integrityApi } from './api'
+import { findingRows } from './model'
+import type { Severity } from './types'
+import { categoriesLabel, entityKindLabel } from './labels'
 import DataGrid from '../components/DataGrid.vue'
 import PanelCard from '../components/PanelCard.vue'
-import type {GridBadge, GridColumn, GridTone} from '../components/dataGridTypes'
+import type { GridBadge, GridColumn, GridTone } from '../components/dataGridTypes'
 import IntegrityChecksDetail from './IntegrityChecksDetail.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ modelId: number }>()
 
-const {t, te, locale} = useI18n()
+const { t, te, locale } = useI18n()
 const expandLabels = useGridExpandLabels()
 const search = ref('')
 
@@ -49,7 +49,7 @@ const forbidden = computed(
   () => report.error.value instanceof ApiError && report.error.value.kind === 'forbidden',
 )
 
-const tones: Record<Severity, GridTone> = {Error: 'error', Warning: 'warning', Info: 'info'}
+const tones: Record<Severity, GridTone> = { Error: 'error', Warning: 'warning', Info: 'info' }
 
 function worstBadge(value: unknown): GridBadge {
   const severity = (value as number) === 0 ? 'Error' : (value as number) === 1 ? 'Warning' : 'Info'
@@ -78,7 +78,7 @@ const columns = computed<GridColumn[]>(() => [
     width: 190,
     format: (value) => entityKindLabel(t, te, String(value)),
   },
-  {field: 'name', title: t('integrity.findings.col.entity'), minWidth: 200},
+  { field: 'name', title: t('integrity.findings.col.entity'), minWidth: 200 },
   {
     field: 'categories',
     title: t('integrity.findings.col.categories'),
@@ -118,12 +118,12 @@ const columns = computed<GridColumn[]>(() => [
     data-testid="integrity-section-findings"
   >
     <template #icon>
-      <ListChecks class="size-4" aria-hidden="true"/>
+      <ListChecks class="size-4" aria-hidden="true" />
     </template>
     <template #actions>
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ rows.length }}</span>
       <label class="input input-sm ms-auto w-56">
-        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70"/>
+        <Search aria-hidden="true" class="size-4 shrink-0 opacity-70" />
         <input
           v-model="search"
           type="search"
@@ -161,7 +161,7 @@ const columns = computed<GridColumn[]>(() => [
         :expand-labels="expandLabels"
       >
         <template #summary="{ id: id }">
-          <IntegrityChecksDetail :checks="rows.find((row) => row.id === id)?.checks ?? []"/>
+          <IntegrityChecksDetail :checks="rows.find((row) => row.id === id)?.checks ?? []" />
         </template>
       </DataGrid>
     </div>

@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {mapRowsOf, type MapHost, type MapNode, type ProcessMap} from '../mapApi'
+import { describe, expect, it } from 'vitest'
+import { mapRowsOf, type MapHost, type MapNode, type ProcessMap } from '../mapApi'
 
 function node(id: string, kindId: number, name: string): MapNode {
-  return {id, kindId, name, detail: null, enabled: true, running: 0, runs24Hours: 0}
+  return { id, kindId, name, detail: null, enabled: true, running: 0, runs24Hours: 0 }
 }
 
 const workflowBinding: MapHost = {
@@ -40,12 +40,12 @@ const map: ProcessMap = {
     node('process:close', 8, 'close'),
   ],
   edges: [
-    {from: 'model:m', to: 'workflow:1', label: null},
-    {from: 'workflow:1', to: 'process:close', label: 'Decides closing the case'},
-    {from: 'workflow:1', to: 'status:s', label: null},
-    {from: 'workflow:1', to: 'status:idle', label: null},
-    {from: 'workflow:1', to: 'form:f', label: null},
-    {from: 'status:s', to: 'process:review', label: 'Decides moving the status'},
+    { from: 'model:m', to: 'workflow:1', label: null },
+    { from: 'workflow:1', to: 'process:close', label: 'Decides closing the case' },
+    { from: 'workflow:1', to: 'status:s', label: null },
+    { from: 'workflow:1', to: 'status:idle', label: null },
+    { from: 'workflow:1', to: 'form:f', label: null },
+    { from: 'status:s', to: 'process:review', label: 'Decides moving the status' },
   ],
   hosts: [
     workflowBinding,

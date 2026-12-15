@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {describeApiError} from '../api/problems'
-import {queryKeys} from '../api/queryKeys'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {useFormat} from '../composables/useFormat'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {directionFor} from '../i18n'
-import {datasetApi} from './api'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { describeApiError } from '../api/problems'
+import { queryKeys } from '../api/queryKeys'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useFormat } from '../composables/useFormat'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { directionFor } from '../i18n'
+import { datasetApi } from './api'
 import {
   canInclude,
   confirmBody,
@@ -46,20 +46,20 @@ import {
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn, GridInputEvent} from '../components/dataGridTypes'
+import type { GridColumn, GridInputEvent } from '../components/dataGridTypes'
 import FileUpload from '../components/FileUpload.vue'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = withDefaults(
   defineProps<{ modelValue: string; locked?: boolean; allowed?: boolean }>(),
-  {locked: false, allowed: true},
+  { locked: false, allowed: true },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t, locale} = useI18n()
-const {number} = useFormat()
+const { t, locale } = useI18n()
+const { number } = useFormat()
 const queryClient = useQueryClient()
 const expandLabels = useGridExpandLabels()
 
@@ -165,7 +165,7 @@ function fail(error: unknown, fallback: string): void {
   } else if (error instanceof ApiError && error.kind === 'conflict') {
     problems.value = [t('dataset.inUse')]
   } else {
-    problems.value = describeApiError(error, {failed: fallback, refused: t('dataset.refused')})
+    problems.value = describeApiError(error, { failed: fallback, refused: t('dataset.refused') })
   }
 }
 
@@ -217,8 +217,8 @@ function describeProblem(code: 'none' | 'name' | 'duplicate', index?: number): s
   if (code === 'none') return t('dataset.problem.none')
 
   return code === 'name'
-    ? t('dataset.problem.name', {column: header})
-    : t('dataset.problem.duplicate', {column: header})
+    ? t('dataset.problem.name', { column: header })
+    : t('dataset.problem.duplicate', { column: header })
 }
 
 async function confirm(): Promise<void> {
@@ -241,7 +241,7 @@ async function confirm(): Promise<void> {
 
     draft.value = null
     opened.value = false
-    await queryClient.invalidateQueries({queryKey: queryKeys.datasets()})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.datasets() })
     emit('update:modelValue', reference(confirmed))
   } catch (error) {
     fail(error, t('dataset.confirmFailed'))
@@ -286,7 +286,7 @@ async function remove(): Promise<void> {
 
   try {
     await datasetApi.remove(target.kind, target.id)
-    await queryClient.invalidateQueries({queryKey: queryKeys.datasets()})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.datasets() })
     emit('update:modelValue', '')
   } catch (error) {
     fail(error, t('dataset.deleteFailed'))
@@ -304,7 +304,7 @@ function includeBox(row: DatasetColumn): Element {
   box.className = 'toggle toggle-sm'
   box.checked = mappingOf(row.index)?.include ?? row.include
   box.disabled = !editable.value || !canInclude(row)
-  box.setAttribute('aria-label', t('dataset.includeColumn', {column: row.header ?? ''}))
+  box.setAttribute('aria-label', t('dataset.includeColumn', { column: row.header ?? '' }))
   box.dataset.testid = `dataset-include-${row.index}`
   box.addEventListener('change', () => {
     const entry = mappingOf(row.index)
@@ -320,7 +320,7 @@ function processingSelect(row: DatasetColumn): Element {
 
   select.className = 'select select-xs'
   select.disabled = !editable.value
-  select.setAttribute('aria-label', t('dataset.processingFor', {column: row.header ?? ''}))
+  select.setAttribute('aria-label', t('dataset.processingFor', { column: row.header ?? '' }))
   select.dataset.testid = `dataset-processing-${row.index}`
 
   for (const type of processingTypes) {
@@ -374,9 +374,9 @@ const columns = computed<GridColumn[]>(() => [
     width: 90,
     draw: (row) => includeBox(row as DatasetColumn),
   },
-  {field: 'header', title: t('dataset.col.column'), minWidth: 160},
-  {field: 'kind', title: t('dataset.col.type'), width: 100},
-  {field: 'isCategorical', title: t('dataset.col.categorical'), width: 120, format: yes},
+  { field: 'header', title: t('dataset.col.column'), minWidth: 160 },
+  { field: 'kind', title: t('dataset.col.type'), width: 100 },
+  { field: 'isCategorical', title: t('dataset.col.categorical'), width: 120, format: yes },
   {
     field: 'missingCount',
     title: t('dataset.col.missing'),
@@ -403,33 +403,33 @@ const columns = computed<GridColumn[]>(() => [
   },
   editable.value
     ? {
-      field: 'name',
-      title: t('dataset.col.name'),
-      minWidth: 180,
-      input: (row) => ({
-        placeholder: t('dataset.col.name'),
-        label: t('dataset.nameFor', {column: (row as DatasetColumn).header ?? ''}),
-        value: mappingOf((row as DatasetColumn).index)?.name ?? '',
-      }),
-    }
-    : {field: 'name', title: t('dataset.col.name'), minWidth: 180},
+        field: 'name',
+        title: t('dataset.col.name'),
+        minWidth: 180,
+        input: (row) => ({
+          placeholder: t('dataset.col.name'),
+          label: t('dataset.nameFor', { column: (row as DatasetColumn).header ?? '' }),
+          value: mappingOf((row as DatasetColumn).index)?.name ?? '',
+        }),
+      }
+    : { field: 'name', title: t('dataset.col.name'), minWidth: 180 },
   editable.value
     ? {
-      field: 'processingTypeId',
-      title: t('dataset.col.processing'),
-      minWidth: 200,
-      draw: (row) => processingSelect(row as DatasetColumn),
-    }
+        field: 'processingTypeId',
+        title: t('dataset.col.processing'),
+        minWidth: 200,
+        draw: (row) => processingSelect(row as DatasetColumn),
+      }
     : {
-      field: 'processingTypeId',
-      title: t('dataset.col.processing'),
-      minWidth: 200,
-      format: (value) => processingLabel(Number(value)),
-    },
+        field: 'processingTypeId',
+        title: t('dataset.col.processing'),
+        minWidth: 200,
+        format: (value) => processingLabel(Number(value)),
+      },
 ])
 
 const distinctColumns = computed<GridColumn[]>(() => [
-  {field: 'value', title: t('dataset.distinct.value'), minWidth: 200},
+  { field: 'value', title: t('dataset.distinct.value'), minWidth: 200 },
   {
     field: 'count',
     title: t('dataset.distinct.count'),
@@ -566,7 +566,7 @@ function distinctOf(id: unknown) {
               })
             }}
             <template v-if="inspected.delimiter">
-              {{ t('dataset.delimiter', {delimiter: inspected.delimiter}) }}
+              {{ t('dataset.delimiter', { delimiter: inspected.delimiter }) }}
             </template>
           </p>
 

@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {importColumns, type SanctionImportGridContext} from '../sanctionImportGrid'
+import { describe, expect, it } from 'vitest'
+import { importColumns, type SanctionImportGridContext } from '../sanctionImportGrid'
 
 const context: SanctionImportGridContext = {
   t: (key) => key,
@@ -73,13 +73,13 @@ describe('the sanctions import list columns', () => {
   it('draws the status as a badge with its tone', () => {
     const status = columns.find((column) => column.field === 'statusId')!
 
-    expect(status.badge?.(1)).toEqual({label: 'sanctionsLoader.states.pending', tone: 'neutral'})
-    expect(status.badge?.(2)).toEqual({label: 'sanctionsLoader.states.running', tone: 'info'})
+    expect(status.badge?.(1)).toEqual({ label: 'sanctionsLoader.states.pending', tone: 'neutral' })
+    expect(status.badge?.(2)).toEqual({ label: 'sanctionsLoader.states.running', tone: 'info' })
     expect(status.badge?.(3)).toEqual({
       label: 'sanctionsLoader.states.succeeded',
       tone: 'success',
     })
-    expect(status.badge?.(4)).toEqual({label: 'sanctionsLoader.states.failed', tone: 'error'})
+    expect(status.badge?.(4)).toEqual({ label: 'sanctionsLoader.states.failed', tone: 'error' })
   })
 
   it('formats a count through the page and shows a dash until it is known', () => {

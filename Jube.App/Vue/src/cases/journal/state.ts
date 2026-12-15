@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {LocationQueryRaw} from 'vue-router'
-import {isLaneOperator, type LaneOperator} from './lanes'
-import type {BuilderGroup} from '../../ruleBuilder/types'
-import {parseFilter, serialiseFilter} from './filter'
-import {journalLenses, type JournalLens} from './types'
+import type { LocationQueryRaw } from 'vue-router'
+import { isLaneOperator, type LaneOperator } from './lanes'
+import type { BuilderGroup } from '../../ruleBuilder/types'
+import { parseFilter, serialiseFilter } from './filter'
+import { journalLenses, type JournalLens } from './types'
 
 export const windowDays = [7, 30, 90, 365] as const
 
@@ -110,10 +110,10 @@ function bounded(text: string | undefined, fallback: number, low: number, high: 
   const value = Number(text)
 
   return text !== undefined &&
-  text !== '' &&
-  Number.isFinite(value) &&
-  value >= low &&
-  value <= high
+    text !== '' &&
+    Number.isFinite(value) &&
+    value >= low &&
+    value <= high
     ? value
     : fallback
 }
@@ -170,7 +170,7 @@ export function parseLanes(raw: string | undefined): Lane[] {
           const [key, value] = item as unknown[]
 
           return typeof key === 'string' && typeof value === 'string' && key !== '' && value !== ''
-            ? {key, value}
+            ? { key, value }
             : null
         }
 
@@ -183,10 +183,10 @@ export function parseLanes(raw: string | undefined): Lane[] {
           if (op !== 'between' && to !== undefined) return null
 
           return op === 'eq'
-            ? {key, value}
+            ? { key, value }
             : op === 'between'
-              ? {key, value, op, to: to as string}
-              : {key, value, op}
+              ? { key, value, op, to: to as string }
+              : { key, value, op }
         }
 
         return null
@@ -210,7 +210,7 @@ export function parseJournalState(query: Query): JournalState {
       ? (lens as JournalLens)
       : defaultJournalState.lens,
     days: (windowDays as readonly number[]).includes(days) ? days : defaultWindow,
-    pivot: key && value ? {key, value} : null,
+    pivot: key && value ? { key, value } : null,
     transaction: Number.isSafeInteger(transaction) && transaction > 0 ? transaction : null,
     activationsOnly: first(query.ja) === '1',
     merge: parseLanes(first(query.jm)),
@@ -266,7 +266,7 @@ export function mergeJournalState(query: Query, state: JournalState): LocationQu
     Object.entries(query).filter(([name]) => !stateKeys.includes(name)),
   )
 
-  return {...kept, ...serialiseJournalState(state)} as LocationQueryRaw
+  return { ...kept, ...serialiseJournalState(state) } as LocationQueryRaw
 }
 
 export function windowFrom(days: number, now: Date): string {

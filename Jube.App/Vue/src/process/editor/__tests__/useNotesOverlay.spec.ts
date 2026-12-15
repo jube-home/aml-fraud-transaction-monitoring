@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {notesOverlayType, noteElement, refreshNotes} from '../useNotesOverlay'
-import {writeDocumentation} from '../moddleAccess'
-import {load} from './support'
+import { describe, expect, it, vi } from 'vitest'
+import { notesOverlayType, noteElement, refreshNotes } from '../useNotesOverlay'
+import { writeDocumentation } from '../moddleAccess'
+import { load } from './support'
 
 function overlays() {
-  return {add: vi.fn(() => 'id'), remove: vi.fn()}
+  return { add: vi.fn(() => 'id'), remove: vi.fn() }
 }
 
 describe('useNotesOverlay', () => {
@@ -33,7 +33,7 @@ describe('useNotesOverlay', () => {
     const added = refreshNotes(fake, [route, close, loaded.element('end')], true)
 
     expect(added).toBe(2)
-    expect(fake.remove).toHaveBeenCalledWith({type: notesOverlayType})
+    expect(fake.remove).toHaveBeenCalledWith({ type: notesOverlayType })
     expect(fake.add).toHaveBeenCalledTimes(2)
   })
 

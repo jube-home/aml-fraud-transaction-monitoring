@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {stateOf, type ValueState, type ValueStatus} from '../valueGrid/model'
+import { stateOf, type ValueState, type ValueStatus } from '../valueGrid/model'
 import type {
   AnalyticsInstance,
   MetricComparison,
@@ -27,11 +27,11 @@ export type MetricKey =
   | 'testExpectedCalibrationError'
 
 export const versionMetrics: { key: MetricKey; better: 'higher' | 'lower' }[] = [
-  {key: 'testRocAuc', better: 'higher'},
-  {key: 'testAveragePrecision', better: 'higher'},
-  {key: 'testLogLoss', better: 'lower'},
-  {key: 'testBrierScore', better: 'lower'},
-  {key: 'testExpectedCalibrationError', better: 'lower'},
+  { key: 'testRocAuc', better: 'higher' },
+  { key: 'testAveragePrecision', better: 'higher' },
+  { key: 'testLogLoss', better: 'lower' },
+  { key: 'testBrierScore', better: 'lower' },
+  { key: 'testExpectedCalibrationError', better: 'lower' },
 ]
 
 const kindKeys: Record<number, string> = {
@@ -45,7 +45,7 @@ const kindKeys: Record<number, string> = {
   8: 'densityEstimator',
 }
 
-const sourceKeys: Record<number, string> = {1: 'agent', 2: 'upload'}
+const sourceKeys: Record<number, string> = { 1: 'agent', 2: 'upload' }
 
 export function kindKey(kind: number): string | undefined {
   return kindKeys[kind]
@@ -90,7 +90,7 @@ export interface LiveStanding {
 export function liveStanding(versions: ModelVersion[]): LiveStanding {
   const live = versions.find((version) => version.isActive)
 
-  if (!live) return {liveId: null, best: 0, of: 0, allBest: false}
+  if (!live) return { liveId: null, best: 0, of: 0, allBest: false }
 
   const bests = bestVersionIds(versions)
   const compared = versionMetrics.filter((metric) => bests[metric.key].length > 0)

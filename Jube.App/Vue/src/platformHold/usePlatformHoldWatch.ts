@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {watch} from 'vue'
-import {useRouter} from 'vue-router'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {platformHoldApi, platformHoldStatusKey, shellStatusInterval} from './platformHoldApi'
-import {createPlatformHoldHandler, notePlatformHold, platformHeld} from './platformHoldState'
+import { watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { platformHoldApi, platformHoldStatusKey, shellStatusInterval } from './platformHoldApi'
+import { createPlatformHoldHandler, notePlatformHold, platformHeld } from './platformHoldState'
 
 export function usePlatformHoldWatch(): void {
   const router = useRouter()
@@ -38,7 +38,7 @@ export function usePlatformHoldWatch(): void {
       if (held === true) react()
       if (held === false) notePlatformHold(false)
     },
-    {immediate: true},
+    { immediate: true },
   )
 
   watch(platformHeld, (now, before) => {

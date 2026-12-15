@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import type {ConversationRow} from '../conversationSearchApi'
+import { describe, expect, it, vi } from 'vitest'
+import type { ConversationRow } from '../conversationSearchApi'
 import {
   conversationCell,
   conversationColumns,
@@ -79,7 +79,7 @@ describe('startedCell', () => {
   })
 
   it('leaves the user blank when there is none', () => {
-    const cell = startedCell(conversation({createdUser: null}), context())
+    const cell = startedCell(conversation({ createdUser: null }), context())
 
     expect(cell.children[1]?.textContent).toBe('')
   })
@@ -109,7 +109,7 @@ describe('conversationCell', () => {
 
   it('falls back to the untitled wording when there is no title', () => {
     const anchor = byTestId(
-      conversationCell(conversation({title: null}), context()),
+      conversationCell(conversation({ title: null }), context()),
       'conversations-open-12',
     )
 
@@ -119,10 +119,10 @@ describe('conversationCell', () => {
   it('opens the conversation in place on a plain left click', () => {
     const open = vi.fn()
     const anchor = byTestId(
-      conversationCell(conversation(), context({open})),
+      conversationCell(conversation(), context({ open })),
       'conversations-open-12',
     )!
-    const click = new MouseEvent('click', {button: 0, cancelable: true, bubbles: true})
+    const click = new MouseEvent('click', { button: 0, cancelable: true, bubbles: true })
 
     anchor.dispatchEvent(click)
 
@@ -131,17 +131,17 @@ describe('conversationCell', () => {
   })
 
   it.each([
-    ['control', {ctrlKey: true}],
-    ['meta', {metaKey: true}],
-    ['shift', {shiftKey: true}],
-    ['middle button', {button: 1}],
+    ['control', { ctrlKey: true }],
+    ['meta', { metaKey: true }],
+    ['shift', { shiftKey: true }],
+    ['middle button', { button: 1 }],
   ])('lets the browser handle a %s click', (_name, init) => {
     const open = vi.fn()
     const anchor = byTestId(
-      conversationCell(conversation(), context({open})),
+      conversationCell(conversation(), context({ open })),
       'conversations-open-12',
     )!
-    const click = new MouseEvent('click', {cancelable: true, bubbles: true, ...init})
+    const click = new MouseEvent('click', { cancelable: true, bubbles: true, ...init })
 
     anchor.addEventListener('click', (event) => event.preventDefault())
     anchor.dispatchEvent(click)
@@ -152,7 +152,7 @@ describe('conversationCell', () => {
   it('shows the excerpt only when the row has one', () => {
     expect(conversationCell(conversation(), context()).querySelector('mark')).toBeNull()
     expect(
-      conversationCell(conversation({excerpt: 'a [[b]] c'}), context()).querySelector('mark')
+      conversationCell(conversation({ excerpt: 'a [[b]] c' }), context()).querySelector('mark')
         ?.textContent,
     ).toBe('b')
   })
@@ -168,7 +168,7 @@ describe('originCell', () => {
 
   it('gives any other origin the info badge', () => {
     const badge = byTestId(
-      originCell(conversation({origin: 'CaseTriage'}), context()),
+      originCell(conversation({ origin: 'CaseTriage' }), context()),
       'conversations-origin-12',
     )
 
@@ -185,7 +185,7 @@ describe('marksCell', () => {
 
   it('shows a mark for each of deleted, flagged and guard rejected', () => {
     const cell = marksCell(
-      conversation({deleted: true, flagged: true, guardRejected: true}),
+      conversation({ deleted: true, flagged: true, guardRejected: true }),
       context(),
     )
 
@@ -200,8 +200,8 @@ describe('marksCell', () => {
 describe('a reader of runs who may not read what was said', () => {
   it('names an untitled conversation by its number, never as untitled', () => {
     const cell = conversationCell(
-      conversation({title: null}),
-      context({canReadTranscript: false}),
+      conversation({ title: null }),
+      context({ canReadTranscript: false }),
     )
 
     expect(byTestId(cell, 'conversations-open-12')?.textContent).toBe(
@@ -212,7 +212,7 @@ describe('a reader of runs who may not read what was said', () => {
 
 describe('the live mark', () => {
   it('leads the marks of a conversation with a run still going', () => {
-    const cell = marksCell(conversation({liveTurns: 1, flagged: true}), context())
+    const cell = marksCell(conversation({ liveTurns: 1, flagged: true }), context())
 
     expect(cell.children).toHaveLength(2)
     expect(cell.children[0]!.textContent).toBe('askJoobyRuns.states.Live')
@@ -226,9 +226,9 @@ describe('healthCell', () => {
   })
 
   it('shows the worst level, and the effort only when it is not proportionate', () => {
-    const quiet = healthCell(conversation({healthLevel: 'Watching'}), context())
+    const quiet = healthCell(conversation({ healthLevel: 'Watching' }), context())
     const loud = healthCell(
-      conversation({healthLevel: 'OffTrack', healthEffort: 'Extreme'}),
+      conversation({ healthLevel: 'OffTrack', healthEffort: 'Extreme' }),
       context(),
     )
 
@@ -245,7 +245,7 @@ describe('healthCell', () => {
 describe('the run columns', () => {
   it('follow the run count, before the marks, only for someone who may read runs', () => {
     expect(
-      conversationColumns(context({canReadTurns: true})).map((column) => column.field),
+      conversationColumns(context({ canReadTurns: true })).map((column) => column.field),
     ).toEqual([
       'createdDate',
       'title',
@@ -262,7 +262,7 @@ describe('the run columns', () => {
   })
 
   it('draw the health chips, a badge for each flag and the three token sums', () => {
-    const columns = conversationColumns(context({canReadTurns: true}))
+    const columns = conversationColumns(context({ canReadTurns: true }))
     const row = conversation({
       healthLevel: 'Watching',
       health: ['Drift', 'WrapUp'],
@@ -317,6 +317,6 @@ describe('conversationColumns', () => {
     expect(columns[4]!.type).toBe('number')
     expect(columns[5]!.type).toBe('number')
     expect(columns[7]!.pinned).toBe(true)
-    expect(columns[7]!.actions?.({})).toEqual([{id: 'open', label: 'crud.open'}])
+    expect(columns[7]!.actions?.({})).toEqual([{ id: 'open', label: 'crud.open' }])
   })
 })

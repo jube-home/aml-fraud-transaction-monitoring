@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {actionButtonClass} from '../components/gridActionTones'
-import type {DeadRow} from './queueApi'
+import type { GridColumn } from '../components/dataGridTypes'
+import { actionButtonClass } from '../components/gridActionTones'
+import type { DeadRow } from './queueApi'
 
 export interface QueueGridContext {
   t: (key: string) => string
@@ -64,18 +64,18 @@ export function actionsCell(row: DeadRow, context: QueueGridContext): HTMLElemen
 }
 
 export function deadColumns(context: QueueGridContext): GridColumn[] {
-  const {t} = context
+  const { t } = context
 
   return [
-    {field: 'entityAnalysisModelGuid', title: t('queue.model'), mono: true, minWidth: 280},
-    {field: 'attempts', title: t('queue.attempts'), type: 'number', mono: true, width: 100},
+    { field: 'entityAnalysisModelGuid', title: t('queue.model'), mono: true, minWidth: 280 },
+    { field: 'attempts', title: t('queue.attempts'), type: 'number', mono: true, width: 100 },
     {
       field: 'lastError',
       title: t('queue.error'),
       minWidth: 280,
       draw: (row) => errorCell(row as DeadRow),
     },
-    {field: 'enqueuedBy', title: t('queue.by'), minWidth: 120},
+    { field: 'enqueuedBy', title: t('queue.by'), minWidth: 120 },
     {
       field: 'createdDate',
       title: t('queue.created'),

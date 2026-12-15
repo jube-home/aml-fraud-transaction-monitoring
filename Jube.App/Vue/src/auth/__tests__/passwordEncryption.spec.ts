@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {encryptPassword} from '../passwordEncryption'
-import {decrypt, keyPair} from './passwordKeys'
+import { describe, expect, it } from 'vitest'
+import { encryptPassword } from '../passwordEncryption'
+import { decrypt, keyPair } from './passwordKeys'
 
 describe('encryptPassword', () => {
   it('returns the password unchanged when there is no public key', async () => {
@@ -22,7 +22,7 @@ describe('encryptPassword', () => {
   })
 
   it('encrypts with RSA-OAEP and SHA-256 so the matching private key recovers the password', async () => {
-    const {publicKey, privateKey} = await keyPair()
+    const { publicKey, privateKey } = await keyPair()
 
     const encrypted = await encryptPassword('p@ss wörd', publicKey)
 
@@ -31,7 +31,7 @@ describe('encryptPassword', () => {
   })
 
   it('is randomised, so the same password never produces the same ciphertext twice', async () => {
-    const {publicKey} = await keyPair()
+    const { publicKey } = await keyPair()
 
     expect(await encryptPassword('same', publicKey)).not.toBe(
       await encryptPassword('same', publicKey),

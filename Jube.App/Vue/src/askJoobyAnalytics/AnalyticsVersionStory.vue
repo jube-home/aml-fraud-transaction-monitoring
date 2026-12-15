@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
-import {analyticsApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
+import { analyticsApi } from './api'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ versionId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const promotion = useQuery({
   queryKey: computed(() => queryKeys.analyticsPromotion(props.versionId)),
@@ -54,7 +54,7 @@ const allocation = computed(() => {
   const id = data.value.allocatedEntityAnalysisModelId
   const name = names.data.value?.find((model) => model.id === id)?.name ?? String(id)
 
-  return t('analytics.story.allocated', {model: name})
+  return t('analytics.story.allocated', { model: name })
 })
 </script>
 
@@ -78,15 +78,15 @@ const allocation = computed(() => {
     <template v-else-if="data">
       <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" data-testid="analytics-facts">
         <span class="font-semibold">{{
-            t('analytics.story.version', {name: data.modelName ?? '', version: data.versionNumber})
-          }}</span>
+          t('analytics.story.version', { name: data.modelName ?? '', version: data.versionNumber })
+        }}</span>
         <span v-if="data.isActiveVersion" key="live" class="badge badge-sm badge-success">{{
-            t('analytics.versions.live')
-          }}</span>
+          t('analytics.versions.live')
+        }}</span>
         <span class="text-secondary">{{ allocation }}</span>
         <span class="font-mono text-xs tabular-nums text-secondary">{{
-            t('analytics.story.seed', {seed: data.seed})
-          }}</span>
+          t('analytics.story.seed', { seed: data.seed })
+        }}</span>
       </p>
 
       <div

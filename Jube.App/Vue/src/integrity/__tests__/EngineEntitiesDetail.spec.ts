@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
 import EngineEntitiesDetail from '../EngineEntitiesDetail.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -33,8 +33,8 @@ describe('EngineEntitiesDetail', () => {
   it('lists each loaded entity as a row labelled for the entities grid', async () => {
     harness = await mountWith(EngineEntitiesDetail, {
       entities: [
-        {name: 'Velocity', id: 3, guid: 'g-1'},
-        {name: 'Velocity', id: 4, guid: null},
+        { name: 'Velocity', id: 3, guid: 'g-1' },
+        { name: 'Velocity', id: 4, guid: null },
       ],
     })
 
@@ -45,7 +45,7 @@ describe('EngineEntitiesDetail', () => {
   })
 
   it('says an entity with no guid is not in the database', async () => {
-    harness = await mountWith(EngineEntitiesDetail, {entities: []})
+    harness = await mountWith(EngineEntitiesDetail, { entities: [] })
 
     const guid = grids[0]!.columns.find((column) => column.field === 'guid')!
 
@@ -54,7 +54,7 @@ describe('EngineEntitiesDetail', () => {
   })
 
   it('shows the none text when nothing is loaded', async () => {
-    harness = await mountWith(EngineEntitiesDetail, {entities: []})
+    harness = await mountWith(EngineEntitiesDetail, { entities: [] })
 
     expect(grids[0]!.rows).toEqual([])
     expect(harness.root.textContent).toContain(grids[0]!.emptyText)

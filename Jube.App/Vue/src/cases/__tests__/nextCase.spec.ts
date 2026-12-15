@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {probeRequest, stillFirstCandidate} from '../nextCase'
-import type {CasesPageState} from '../pageState'
-import type {CaseRow} from '../types'
+import { describe, expect, it } from 'vitest'
+import { probeRequest, stillFirstCandidate } from '../nextCase'
+import type { CasesPageState } from '../pageState'
+import type { CaseRow } from '../types'
 
 function row(over: Partial<CaseRow>): CaseRow {
-  return {caseId: 9, closedStatusId: 0, locked: true, lockedUser: 'me', ...over} as CaseRow
+  return { caseId: 9, closedStatusId: 0, locked: true, lockedUser: 'me', ...over } as CaseRow
 }
 
 describe('stillFirstCandidate', () => {
@@ -26,23 +26,23 @@ describe('stillFirstCandidate', () => {
   })
 
   it('counts an open unlocked case', () => {
-    expect(stillFirstCandidate([row({locked: false, lockedUser: null})], 9, 'me')).toBe(true)
+    expect(stillFirstCandidate([row({ locked: false, lockedUser: null })], 9, 'me')).toBe(true)
   })
 
   it('does not count a case locked to someone else', () => {
-    expect(stillFirstCandidate([row({lockedUser: 'other'})], 9, 'me')).toBe(false)
+    expect(stillFirstCandidate([row({ lockedUser: 'other' })], 9, 'me')).toBe(false)
   })
 
   it('counts a suspended case that is still open', () => {
-    expect(stillFirstCandidate([row({closedStatusId: 1})], 9, 'me')).toBe(true)
+    expect(stillFirstCandidate([row({ closedStatusId: 1 })], 9, 'me')).toBe(true)
   })
 
   it.each([2, 3, 4])('does not count closed status %i', (closedStatusId) => {
-    expect(stillFirstCandidate([row({closedStatusId})], 9, 'me')).toBe(false)
+    expect(stillFirstCandidate([row({ closedStatusId })], 9, 'me')).toBe(false)
   })
 
   it('does not count a case the rows do not carry', () => {
-    expect(stillFirstCandidate([row({caseId: 10})], 9, 'me')).toBe(false)
+    expect(stillFirstCandidate([row({ caseId: 10 })], 9, 'me')).toBe(false)
   })
 })
 
@@ -50,7 +50,7 @@ describe('probeRequest', () => {
   it('asks with the last used filter, narrowed to the key value', () => {
     const state: CasesPageState = {
       workflow: 'wf',
-      source: {kind: 'own', guid: 'filter'},
+      source: { kind: 'own', guid: 'filter' },
       sort: 7,
       caseId: null,
       tab: 'queue',

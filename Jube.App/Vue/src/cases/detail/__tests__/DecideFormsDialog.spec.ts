@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import {
   installDialogStubs,
   mountWith,
@@ -20,10 +20,10 @@ import {
   type Harness,
 } from '../../checklist/__tests__/support'
 import DecideFormsDialog from '../DecideFormsDialog.vue'
-import type {CaseDetail} from '../types'
+import type { CaseDetail } from '../types'
 
 vi.mock('../../../datasource/TemplateForm.vue', () => ({
-  default: defineComponent({setup: () => () => h('div')}),
+  default: defineComponent({ setup: () => () => h('div') }),
 }))
 
 let harness: Harness | undefined
@@ -42,23 +42,23 @@ describe('DecideFormsDialog', () => {
       [
         'POST',
         /\/CaseWorkflowDisplayExecution\/Form$/,
-        () => ({status: 200, body: {html: '', visibleFields: [], fields: []}}),
+        () => ({ status: 200, body: { html: '', visibleFields: [], fields: [] } }),
       ],
       [
         'POST',
         /^\/api\/CaseWorkflowFormEntry$/,
-        () => ({status: 409, body: {message: 'The form is withdrawn.'}}),
+        () => ({ status: 409, body: { message: 'The form is withdrawn.' } }),
       ],
     ])
     harness = await mountWith(
       DecideFormsDialog,
       {
         open: true,
-        detail: {id: 9041} as CaseDetail,
+        detail: { id: 9041 } as CaseDetail,
         formId: 4,
         forms: [
-          {id: 4, name: 'Contact'},
-          {id: 5, name: 'Escalation'},
+          { id: 4, name: 'Contact' },
+          { id: 5, name: 'Escalation' },
         ],
       },
       ['close', 'choose'],
@@ -81,18 +81,18 @@ describe('DecideFormsDialog', () => {
       [
         'POST',
         /\/CaseWorkflowDisplayExecution\/Form$/,
-        () => ({status: 200, body: {html: '', visibleFields: [], fields: []}}),
+        () => ({ status: 200, body: { html: '', visibleFields: [], fields: [] } }),
       ],
     ])
     harness = await mountWith(
       DecideFormsDialog,
       {
         open: true,
-        detail: {id: 9041} as CaseDetail,
+        detail: { id: 9041 } as CaseDetail,
         formId: 0,
         forms: [
-          {id: 4, name: 'Contact'},
-          {id: 5, name: 'Escalation'},
+          { id: 4, name: 'Contact' },
+          { id: 5, name: 'Escalation' },
         ],
       },
       ['close', 'choose'],
@@ -109,7 +109,7 @@ describe('DecideFormsDialog', () => {
     expect(stub.calls.filter((call) => call.path.endsWith('/Form'))).toHaveLength(0)
 
     choice.value = '5'
-    choice.dispatchEvent(new Event('change', {bubbles: true}))
+    choice.dispatchEvent(new Event('change', { bubbles: true }))
     await harness.settle()
 
     expect(harness.mounted.emitted.choose).toEqual([[5]])

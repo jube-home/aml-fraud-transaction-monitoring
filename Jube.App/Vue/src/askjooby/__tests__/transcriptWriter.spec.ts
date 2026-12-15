@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import type {ChatSurface, SurfaceMessage} from '../controller'
-import {createTranscriptWriter, type TranscriptWriterOptions} from '../transcriptWriter'
-import type {TranscriptEntry} from '../types'
+import { describe, expect, it, vi } from 'vitest'
+import type { ChatSurface, SurfaceMessage } from '../controller'
+import { createTranscriptWriter, type TranscriptWriterOptions } from '../transcriptWriter'
+import type { TranscriptEntry } from '../types'
 
 function setup(patch: Partial<TranscriptWriterOptions> = {}) {
   const messages: SurfaceMessage[] = []
   const surface: ChatSurface = {
-    add: (message) => messages.push({...message}) - 1,
+    add: (message) => messages.push({ ...message }) - 1,
     update: (index, change) => Object.assign(messages[index]!, change),
     clear: () => {
       messages.length = 0
@@ -36,7 +36,7 @@ function setup(patch: Partial<TranscriptWriterOptions> = {}) {
     ...patch,
   })
 
-  return {writer, messages}
+  return { writer, messages }
 }
 
 const entries: TranscriptEntry[] = [
@@ -54,7 +54,7 @@ const entries: TranscriptEntry[] = [
     role: 'User',
     text: 'Count them',
     createdDate: '2026-11-01T09:01:00Z',
-    attachments: [{id: 7, name: 'a.csv'}],
+    attachments: [{ id: 7, name: 'a.csv' }],
   },
   {
     kind: 'Step',
@@ -74,12 +74,12 @@ const entries: TranscriptEntry[] = [
 ]
 
 const plan = (status: string) =>
-  JSON.stringify({revision: 1, reason: null, steps: [{step: 'Look', status, specialist: null}]})
+  JSON.stringify({ revision: 1, reason: null, steps: [{ step: 'Look', status, specialist: null }] })
 
 describe('transcript writer', () => {
   it('writes messages, activity and attachment chips in order and returns the times', () => {
     const onMessage = vi.fn()
-    const {writer, messages} = setup({onMessage})
+    const { writer, messages } = setup({ onMessage })
 
     const times = writer.renderTranscript(entries)
 
@@ -102,7 +102,7 @@ describe('transcript writer', () => {
   })
 
   it('clears what was there before writing again', () => {
-    const {writer, messages} = setup()
+    const { writer, messages } = setup()
 
     writer.renderTranscript(entries)
     writer.renderTranscript(entries)
@@ -111,7 +111,7 @@ describe('transcript writer', () => {
   })
 
   it('updates the plan in place until the plan is reset', () => {
-    const {writer, messages} = setup()
+    const { writer, messages } = setup()
 
     writer.showPlan('Plan', plan('pending'))
     writer.showPlan('Plan', plan('done'))
@@ -126,7 +126,7 @@ describe('transcript writer', () => {
 
   it('offers feedback and flag only when interactive', () => {
     const answered = (interactive: boolean) => {
-      const {writer, messages} = setup({interactive})
+      const { writer, messages } = setup({ interactive })
 
       writer.renderTranscript(entries)
 
@@ -140,7 +140,7 @@ describe('transcript writer', () => {
   })
 
   it('names an attachment without a link when no file address is given', () => {
-    const {writer, messages} = setup({fileUrl: undefined, fileText: undefined})
+    const { writer, messages } = setup({ fileUrl: undefined, fileText: undefined })
 
     writer.renderTranscript(entries)
 
@@ -149,7 +149,7 @@ describe('transcript writer', () => {
   })
 
   it('shows a validation note as its own card under the reply it belongs to', () => {
-    const {writer, messages} = setup()
+    const { writer, messages } = setup()
 
     writer.addMessage(
       'Assistant',
@@ -165,11 +165,11 @@ describe('transcript writer', () => {
   })
 
   it('draws a chart in the place of the reply that carried it, not at the end', async () => {
-    const {writer, messages} = setup({
+    const { writer, messages } = setup({
       fileText: async () => '<svg viewBox="0 0 1 1"></svg>',
     })
 
-    writer.addMessage('Assistant', 'First', {attachments: [{id: 9, name: 'c.svg'}]})
+    writer.addMessage('Assistant', 'First', { attachments: [{ id: 9, name: 'c.svg' }] })
     writer.addMessage('Assistant', 'Second')
 
     await vi.waitFor(() => expect(messages[1]!.html).toContain('jooby-diagram'))
@@ -178,11 +178,11 @@ describe('transcript writer', () => {
 
   it('drops a chart that arrives after the transcript was cleared', async () => {
     let deliver: (svg: string) => void = () => undefined
-    const {writer, messages} = setup({
+    const { writer, messages } = setup({
       fileText: () => new Promise<string>((resolve) => (deliver = resolve)),
     })
 
-    const drawn = writer.addAttachments([{id: 9, name: 'c.svg'}])
+    const drawn = writer.addAttachments([{ id: 9, name: 'c.svg' }])
 
     writer.clear()
     writer.addMessage('User', 'Another conversation')

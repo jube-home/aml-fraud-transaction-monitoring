@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {useId} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 defineProps<{ modelValue: string; label?: string; testid?: string }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const id = useId()
 </script>
 

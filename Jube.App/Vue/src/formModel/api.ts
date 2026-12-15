@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
-import type {FormModel, RecordValues} from './types'
+import { useApi } from '../api/useApi'
+import type { FormModel, RecordValues } from './types'
 
 function capitalise(name: string): string {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
@@ -38,8 +38,8 @@ export const formModelApi = {
   },
   record: (model: FormModel, id: number) => useApi<RecordValues>(`${model.endpoint}/${id}`),
   create: (model: FormModel, body: RecordValues) =>
-    useApi<RecordValues>(model.endpoint, {method: 'POST', body}),
+    useApi<RecordValues>(model.endpoint, { method: 'POST', body }),
   update: (model: FormModel, body: RecordValues) =>
-    useApi<RecordValues>(model.endpoint, {method: 'PUT', body}),
-  remove: (model: FormModel, id: number) => useApi(`${model.endpoint}/${id}`, {method: 'DELETE'}),
+    useApi<RecordValues>(model.endpoint, { method: 'PUT', body }),
+  remove: (model: FormModel, id: number) => useApi(`${model.endpoint}/${id}`, { method: 'DELETE' }),
 }

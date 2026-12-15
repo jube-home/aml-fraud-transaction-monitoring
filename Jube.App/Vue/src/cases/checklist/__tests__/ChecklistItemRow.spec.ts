@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ChecklistItemRow from '../ChecklistItemRow.vue'
-import {itemState} from '../types'
-import {item, mountWith, type Harness} from './support'
+import { itemState } from '../types'
+import { item, mountWith, type Harness } from './support'
 
 let harness: Harness | undefined
 
 afterEach(() => harness?.unmount())
 
-const base = {item: item(), editable: true, pending: false, refusal: null}
+const base = { item: item(), editable: true, pending: false, refusal: null }
 
 const tick = () => harness!.byTestId('checklist-tick-1') as HTMLInputElement
 
@@ -52,18 +52,18 @@ describe('ChecklistItemRow', () => {
   it('omits the completed line when no user completed it', async () => {
     harness = await mountWith(ChecklistItemRow, {
       ...base,
-      item: item({stateId: itemState.done}),
+      item: item({ stateId: itemState.done }),
     })
 
     expect(harness.byTestId('checklist-by-1')).toBeNull()
   })
 
   it('disables the box when the checklist is not editable or a change is pending', async () => {
-    harness = await mountWith(ChecklistItemRow, {...base, editable: false})
+    harness = await mountWith(ChecklistItemRow, { ...base, editable: false })
     expect(tick().disabled).toBe(true)
     harness.unmount()
 
-    harness = await mountWith(ChecklistItemRow, {...base, pending: true})
+    harness = await mountWith(ChecklistItemRow, { ...base, pending: true })
     expect(tick().disabled).toBe(true)
     harness.unmount()
 
@@ -83,7 +83,7 @@ describe('ChecklistItemRow', () => {
   it('asks to untick a done item', async () => {
     harness = await mountWith(
       ChecklistItemRow,
-      {...base, item: item({stateId: itemState.done})},
+      { ...base, item: item({ stateId: itemState.done }) },
       ['toggle'],
     )
 
@@ -94,7 +94,7 @@ describe('ChecklistItemRow', () => {
   })
 
   it('shows a refusal as an alert on the row', async () => {
-    harness = await mountWith(ChecklistItemRow, {...base, refusal: 'Someone else has this case'})
+    harness = await mountWith(ChecklistItemRow, { ...base, refusal: 'Someone else has this case' })
 
     const alert = harness.byTestId('checklist-refusal-1')
 
@@ -111,7 +111,7 @@ describe('ChecklistItemRow', () => {
   it('shows the service level chip for an item that has one', async () => {
     harness = await mountWith(ChecklistItemRow, {
       ...base,
-      item: item({slaStateId: 2, minutesRemaining: 30}),
+      item: item({ slaStateId: 2, minutesRemaining: 30 }),
     })
 
     expect(harness.byTestId('checklist-sla-1')?.textContent).toContain('Due in 30 min')

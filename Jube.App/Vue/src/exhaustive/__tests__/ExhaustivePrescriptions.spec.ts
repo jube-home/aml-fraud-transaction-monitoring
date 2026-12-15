@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
-import type {PrescriptionRow} from '../types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
+import type { PrescriptionRow } from '../types'
 import ExhaustivePrescriptions from '../ExhaustivePrescriptions.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -57,7 +57,7 @@ function row(patch: Partial<PrescriptionRow>): PrescriptionRow {
 
 function server(body: unknown, status = 200) {
   api = stubApi([
-    ['GET', /PromotedTrialInstanceVariablePrescriptionQuery\/9$/, () => ({status, body})],
+    ['GET', /PromotedTrialInstanceVariablePrescriptionQuery\/9$/, () => ({ status, body })],
   ])
 }
 
@@ -65,9 +65,9 @@ describe('ExhaustivePrescriptions', () => {
   it('shows one row per variable with its positive and negative prescriptions side by side', async () => {
     server([
       row({}),
-      row({positive: false, prescriptionMean: -4, promotedTrialInstanceVariableId: 78}),
+      row({ positive: false, prescriptionMean: -4, promotedTrialInstanceVariableId: 78 }),
     ])
-    harness = await mountWith(ExhaustivePrescriptions, {promotedId: 9, version: 'v1'})
+    harness = await mountWith(ExhaustivePrescriptions, { promotedId: 9, version: 'v1' })
 
     expect(harness.byTestId('prescriptions-9')).not.toBeNull()
     expect(grids[0]!.rows).toHaveLength(1)
@@ -80,7 +80,7 @@ describe('ExhaustivePrescriptions', () => {
 
   it('writes figures to three places and leaves a missing figure blank', async () => {
     server([])
-    harness = await mountWith(ExhaustivePrescriptions, {promotedId: 9, version: 'v1'})
+    harness = await mountWith(ExhaustivePrescriptions, { promotedId: 9, version: 'v1' })
 
     const sensitivity = grids[0]!.columns.find((column) => column.field === 'sensitivity')!
 
@@ -90,7 +90,7 @@ describe('ExhaustivePrescriptions', () => {
 
   it('draws the histogram and the summary of a row from the chart ids of the promoted model when the row opens', async () => {
     server([row({})])
-    harness = await mountWith(ExhaustivePrescriptions, {promotedId: 9, version: 'v1'})
+    harness = await mountWith(ExhaustivePrescriptions, { promotedId: 9, version: 'v1' })
 
     expect(harness.byTestId('chart-Prescription histogram')!.dataset.url).toBe(
       '/api/Chart/Exhaustive/PrescriptionHistogram/9/77',
@@ -102,14 +102,14 @@ describe('ExhaustivePrescriptions', () => {
 
   it('says no prescription was recorded when there are none', async () => {
     server([])
-    harness = await mountWith(ExhaustivePrescriptions, {promotedId: 9, version: 'v1'})
+    harness = await mountWith(ExhaustivePrescriptions, { promotedId: 9, version: 'v1' })
 
     expect(harness.root.textContent).toContain('No prescription was recorded for this model.')
   })
 
   it('shows an alert instead of the grid when the prescriptions cannot be read', async () => {
     server({}, 500)
-    harness = await mountWith(ExhaustivePrescriptions, {promotedId: 9, version: 'v1'})
+    harness = await mountWith(ExhaustivePrescriptions, { promotedId: 9, version: 'v1' })
     await harness.settle()
 
     expect(harness.byTestId('prescriptions-9')!.textContent).toContain(

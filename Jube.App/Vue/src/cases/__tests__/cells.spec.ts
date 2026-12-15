@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   caseCell,
   checklistChip,
@@ -22,8 +22,8 @@ import {
   valueText,
   whyCell,
 } from '../cells'
-import type {CellContext} from '../cells'
-import {row} from './fixtures'
+import type { CellContext } from '../cells'
+import { row } from './fixtures'
 
 const context: CellContext = {
   t: (key, params) => (params ? `${key}|${Object.values(params).join('|')}` : key),
@@ -35,7 +35,7 @@ const context: CellContext = {
 describe('case cells', () => {
   it('shows the lane as a word, tinted only for the urgent lanes, with the risk beneath', () => {
     const standard = riskCell(row(), context)
-    const urgent = riskCell(row({risk: {...row().risk, lane: 1}}), context)
+    const urgent = riskCell(row({ risk: { ...row().risk, lane: 1 } }), context)
 
     expect(standard.textContent).toContain('cases.lane.standard')
     expect(standard.querySelector('.badge-error')).toBeNull()
@@ -45,7 +45,7 @@ describe('case cells', () => {
   })
 
   it('says a case has not been assessed instead of showing zeros', () => {
-    const unassessed = row({risk: {...row().risk, assessed: false, priority: 0, likelihood: 0}})
+    const unassessed = row({ risk: { ...row().risk, assessed: false, priority: 0, likelihood: 0 } })
 
     expect(riskText(unassessed, context)).toBe('cases.risk.notAssessed')
     expect(riskCell(unassessed, context).textContent).not.toContain('0%')
@@ -65,7 +65,7 @@ describe('case cells', () => {
       row({
         attention: {
           needed: true,
-          reasons: [{code: 1, text: 'Reopened since you last looked'}],
+          reasons: [{ code: 1, text: 'Reopened since you last looked' }],
           lastViewedDate: null,
           changesSince: 0,
           priorityRise: 0,
@@ -82,8 +82,8 @@ describe('case cells', () => {
   })
 
   it('falls back to the lane reason and then to saying there is nothing', () => {
-    const noDriver = row({risk: {...row().risk, topDriver: null}})
-    const nothing = row({risk: {...row().risk, topDriver: null, laneReason: null}})
+    const noDriver = row({ risk: { ...row().risk, topDriver: null } })
+    const nothing = row({ risk: { ...row().risk, topDriver: null, laneReason: null } })
 
     expect(whyCell(noDriver, context).textContent).toBe('No deadline applies.')
     expect(whyCell(nothing, context).textContent).toBe('cases.why.none')
@@ -91,7 +91,7 @@ describe('case cells', () => {
 
   it('formats the value or says there is none', () => {
     expect(valueText(row(), context)).toBe('45000')
-    expect(valueText(row({value: null}), context)).toBe('cases.value.none')
+    expect(valueText(row({ value: null }), context)).toBe('cases.value.none')
   })
 
   it('shows the worst service level with its colour and a countdown, or the next deadline', () => {
@@ -120,7 +120,7 @@ describe('case cells', () => {
     expect(cell.textContent).toContain('cases.time.overdue')
 
     const deadline = dueCell(
-      row({risk: {...row().risk, nextDeadline: '2026-10-23T14:00:00Z'}}),
+      row({ risk: { ...row().risk, nextDeadline: '2026-10-23T14:00:00Z' } }),
       context,
     )
 
@@ -144,15 +144,15 @@ describe('case cells', () => {
   it('says who holds a case, and whether it is free or yours', () => {
     expect(lockCell(row(), context).textContent).toContain('cases.lock.free')
     expect(
-      lockCell(row({locked: true, mine: true, lockedUser: 'me'}), context).textContent,
+      lockCell(row({ locked: true, mine: true, lockedUser: 'me' }), context).textContent,
     ).toContain('cases.lock.you')
-    expect(lockCell(row({locked: true, lockedUser: 'sam'}), context).textContent).toContain(
+    expect(lockCell(row({ locked: true, lockedUser: 'sam' }), context).textContent).toContain(
       'cases.lock.heldBy|\u2068sam\u2069',
     )
   })
 
   it('flags a case with an overdue checklist in red, whatever else is open', () => {
-    const chip = checklistChip(row({checklistOpen: 3, checklistBreached: 2}), context)
+    const chip = checklistChip(row({ checklistOpen: 3, checklistBreached: 2 }), context)
 
     expect(chip?.textContent).toBe('cases.checklist.overdue')
     expect(chip?.className).toContain('badge-error')
@@ -161,7 +161,7 @@ describe('case cells', () => {
   })
 
   it('counts the open checklist items quietly when none is overdue', () => {
-    const chip = checklistChip(row({checklistOpen: 3}), context)
+    const chip = checklistChip(row({ checklistOpen: 3 }), context)
 
     expect(chip?.textContent).toBe('cases.checklist.open|3')
     expect(chip?.className).not.toContain('badge-error')
@@ -174,14 +174,14 @@ describe('case cells', () => {
   })
 
   it('puts the checklist indicator in the status cell beneath the holder', () => {
-    const cell = lockCell(row({checklistBreached: 1, checklistOpen: 1}), context)
+    const cell = lockCell(row({ checklistBreached: 1, checklistOpen: 1 }), context)
 
     expect(cell.querySelector('[data-checklist="breached"]')).not.toBeNull()
     expect(cell.lastElementChild?.getAttribute('data-checklist')).toBe('breached')
   })
 
   it('flags a case picked for quality review and says why it is there', () => {
-    const sampled = whyCell(row({qaSample: true}), context)
+    const sampled = whyCell(row({ qaSample: true }), context)
     const plain = whyCell(row(), context)
 
     expect(sampled.querySelector('.badge')?.textContent).toBe('cases.qa.badge')
@@ -191,12 +191,12 @@ describe('case cells', () => {
 
   it('names a regulatory deadline or payment hold beside its countdown and leaves a review diary plain', () => {
     const due = '2026-10-25T12:00:00Z'
-    const risk = {...row().risk, nextDeadline: due}
-    const regulatory = dueCell(row({diary: true, diaryTypeId: 3, risk}), context)
-    const hold = dueCell(row({diary: true, diaryTypeId: 4, risk}), context)
-    const customer = dueCell(row({diary: true, diaryTypeId: 2, risk}), context)
-    const review = dueCell(row({diary: true, diaryTypeId: 1, risk}), context)
-    const off = dueCell(row({diary: false, diaryTypeId: 3, risk}), context)
+    const risk = { ...row().risk, nextDeadline: due }
+    const regulatory = dueCell(row({ diary: true, diaryTypeId: 3, risk }), context)
+    const hold = dueCell(row({ diary: true, diaryTypeId: 4, risk }), context)
+    const customer = dueCell(row({ diary: true, diaryTypeId: 2, risk }), context)
+    const review = dueCell(row({ diary: true, diaryTypeId: 1, risk }), context)
+    const off = dueCell(row({ diary: false, diaryTypeId: 3, risk }), context)
 
     expect(regulatory.querySelector('.badge-error')?.textContent).toBe(
       'cases.diary.type.regulatoryDeadline',

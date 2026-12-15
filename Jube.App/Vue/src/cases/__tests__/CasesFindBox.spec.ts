@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../checklist/__tests__/support'
 import CasesFindBox from '../CasesFindBox.vue'
 
 let harness: Harness | undefined
@@ -55,10 +55,10 @@ async function mount(): Promise<{ update: ReturnType<typeof vi.fn> }> {
     ],
   ])
 
-  harness = await mountWith(CasesFindBox, {workflow: 'w1', 'onUpdate:modelValue': update})
+  harness = await mountWith(CasesFindBox, { workflow: 'w1', 'onUpdate:modelValue': update })
   await harness.settle()
 
-  return {update}
+  return { update }
 }
 
 async function type(text: string): Promise<HTMLInputElement> {
@@ -66,7 +66,7 @@ async function type(text: string): Promise<HTMLInputElement> {
 
   field.value = text
   field.setSelectionRange(text.length, text.length)
-  field.dispatchEvent(new Event('input', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 
   return field
@@ -104,11 +104,11 @@ describe('CasesFindBox', () => {
   })
 
   it('completes the first suggestion with Tab and puts the colon after it', async () => {
-    const {update} = await mount()
+    const { update } = await mount()
     const field = await type('bill')
 
     field.dispatchEvent(
-      new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}),
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
     )
     await harness!.settle()
 
@@ -116,24 +116,24 @@ describe('CasesFindBox', () => {
   })
 
   it('moves through the suggestions with the arrow keys and Enter accepts the highlighted one only', async () => {
-    const {update} = await mount()
+    const { update } = await mount()
     const field = await type('c')
 
     field.dispatchEvent(
-      new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}),
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
     )
     await harness!.settle()
 
     expect(update).not.toHaveBeenCalledWith('Channel:')
 
     field.dispatchEvent(
-      new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true, cancelable: true}),
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
     )
     field.dispatchEvent(
-      new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true, cancelable: true}),
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
     )
     field.dispatchEvent(
-      new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}),
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
     )
     await harness!.settle()
 
@@ -143,7 +143,7 @@ describe('CasesFindBox', () => {
   it('closes the list with Escape and keeps what was typed', async () => {
     await mount()
     const field = await type('c')
-    const escape = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
 
     expect(harness!.byTestId('case-find-options')).not.toBeNull()
 
@@ -159,8 +159,8 @@ describe('the find a case search card', () => {
   it('sends a search from the submit button inside the card', async () => {
     const search = vi.fn()
 
-    api = stubApi([['GET', /\/api\/Completions/, () => ({status: 200, body: []})]])
-    harness = await mountWith(CasesFindBox, {workflow: 'w1', modelValue: '', onSearch: search})
+    api = stubApi([['GET', /\/api\/Completions/, () => ({ status: 200, body: [] })]])
+    harness = await mountWith(CasesFindBox, { workflow: 'w1', modelValue: '', onSearch: search })
     await harness.settle()
     ;(harness.byTestId('case-find-submit') as HTMLElement).click()
 

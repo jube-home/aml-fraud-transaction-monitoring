@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {builderProblem, compilerProblem, toProblems} from '../problems'
+import { describe, expect, it } from 'vitest'
+import { builderProblem, compilerProblem, toProblems } from '../problems'
 
 describe('compilerProblem', () => {
   it('moves the line prefix into the line and capitalises the message', () => {
     expect(
-      compilerProblem({start: 0, length: 1, line: 2, message: 'Line 3: expression expected.'}),
+      compilerProblem({ start: 0, length: 1, line: 2, message: 'Line 3: expression expected.' }),
     ).toEqual({
       source: 'compiler',
       line: 3,
@@ -46,7 +46,7 @@ describe('compilerProblem', () => {
 
   it('leaves a message with no prefix alone', () => {
     expect(
-      compilerProblem({start: 0, length: 0, line: 0, message: 'The rule never sets Matched.'})
+      compilerProblem({ start: 0, length: 0, line: 0, message: 'The rule never sets Matched.' })
         .text,
     ).toBe('The rule never sets Matched.')
   })
@@ -69,7 +69,7 @@ describe('builderProblem', () => {
 describe('toProblems', () => {
   it('lists compiler problems first and de-duplicates builder ones', () => {
     const problems = toProblems(
-      [{start: 0, length: 1, line: 0, message: 'Line 1: Expression expected.'}],
+      [{ start: 0, length: 1, line: 0, message: 'Line 1: Expression expected.' }],
       ['Value: a value is needed.', 'Value: a value is needed.'],
     )
 

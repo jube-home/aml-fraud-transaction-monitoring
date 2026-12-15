@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {BuilderGroup, BuilderRule} from '../../ruleBuilder/types'
+import type { BuilderGroup, BuilderRule } from '../../ruleBuilder/types'
 
 const maximumDepth = 6
 
@@ -53,11 +53,11 @@ function clean(group: BuilderGroup): BuilderGroup {
 
       if (inner.rules.length > 0) rules.push(inner)
     } else {
-      rules.push({id: node.id, operator: node.operator, value: node.value})
+      rules.push({ id: node.id, operator: node.operator, value: node.value })
     }
   }
 
-  return {condition: group.condition, rules}
+  return { condition: group.condition, rules }
 }
 
 export function parseFilter(raw: string | undefined): BuilderGroup | null {

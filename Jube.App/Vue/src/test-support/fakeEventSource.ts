@@ -48,7 +48,7 @@ export class FakeEventSource {
   }
 
   emit(type: string, data: unknown): void {
-    this.listeners.get(type)?.(new MessageEvent(type, {data: JSON.stringify(data)}))
+    this.listeners.get(type)?.(new MessageEvent(type, { data: JSON.stringify(data) }))
   }
 }
 

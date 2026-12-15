@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createPinia, setActivePinia} from 'pinia'
-import {beforeEach, describe, expect, it} from 'vitest'
-import {useJoobyWidgetStore} from '../widgetState'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useJoobyWidgetStore } from '../widgetState'
 
 beforeEach(() => {
   setActivePinia(createPinia())

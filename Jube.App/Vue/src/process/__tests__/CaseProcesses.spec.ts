@@ -11,33 +11,33 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import CaseProcesses from '../../cases/detail/CaseProcesses.vue'
 
 const me = vi.fn()
 
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
+    props: { to: { type: [Object, String], default: '' } },
     setup:
-      (props, {slots}) =>
-        () =>
-          h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
+      (props, { slots }) =>
+      () =>
+        h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
 }))
 
 vi.mock('../../process/BpmnPreview.vue', () => ({
   default: defineComponent({
-    props: {xml: {type: String, default: ''}, markers: {type: Object, default: undefined}},
-    setup: (props) => () => h('div', {'data-testid': 'preview-stub', 'data-xml': props.xml}),
+    props: { xml: { type: String, default: '' }, markers: { type: Object, default: undefined } },
+    setup: (props) => () => h('div', { 'data-testid': 'preview-stub', 'data-xml': props.xml }),
   }),
 }))
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-case-processes-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-case-processes-test'], queryFn: () => me() },
 }))
 
 let harness: Harness | undefined
@@ -74,7 +74,7 @@ const task = {
 }
 
 function tasksRoute(...tasks: object[]): [string, RegExp, () => { status: number; body: unknown }] {
-  return ['GET', /\/api\/ProcessTask$/, () => ({status: 200, body: tasks})]
+  return ['GET', /\/api\/ProcessTask$/, () => ({ status: 200, body: tasks })]
 }
 
 const instance = {
@@ -143,18 +143,18 @@ const detailBody = {
 
 describe('CaseProcesses', () => {
   it('shows the processes started for the case and asks by its id', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-processes')?.textContent).toContain('review')
     expect(harness.byTestId('case-process-5')).not.toBeNull()
   })
 
   it('puts the task waiting for the person on this case first, with its instruction, due time and an overdue badge', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
     api = stubApi([
       tasksRoute(
         {
@@ -163,10 +163,10 @@ describe('CaseProcesses', () => {
           dueDate: '2026-11-17T09:00:00Z',
           overdue: true,
         },
-        {...task, taskId: 'b', name: 'Elsewhere', caseId: 1, businessKey: '1'},
+        { ...task, taskId: 'b', name: 'Elsewhere', caseId: 1, businessKey: '1' },
       ),
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     const block = harness.byTestId('case-process-next')
 
@@ -179,9 +179,9 @@ describe('CaseProcesses', () => {
   })
 
   it('shows no instruction line when the task carries no description', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
     api = stubApi([tasksRoute(task)])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-next')).not.toBeNull()
     expect(harness.byTestId('case-process-description')).toBeNull()
@@ -189,10 +189,10 @@ describe('CaseProcesses', () => {
   })
 
   it('carries no action controls on the canvas and points at Decide when it is the person’s step', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83, 82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [83, 82], landlord: false })
     api = stubApi([
-      tasksRoute({...task, offersOutcome: true, caseWorkflowFormId: 9}),
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
+      tasksRoute({ ...task, offersOutcome: true, caseWorkflowFormId: 9 }),
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
       [
         'GET',
         /\/api\/ProcessDefinition$/,
@@ -213,7 +213,7 @@ describe('CaseProcesses', () => {
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-do-from-decide')?.textContent).toContain('Decide')
     expect(harness.root.querySelectorAll('form, input, select, textarea')).toHaveLength(0)
@@ -226,30 +226,30 @@ describe('CaseProcesses', () => {
   })
 
   it('does not point at Decide for a task held by someone else', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
-    api = stubApi([tasksRoute({...task, assignee: 'sam'})])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    api = stubApi([tasksRoute({ ...task, assignee: 'sam' })])
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-held')).not.toBeNull()
     expect(harness.byTestId('case-process-do-from-decide')).toBeNull()
   })
 
   it('lists further tasks of the case as plain text under the first', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [83], landlord: false})
-    api = stubApi([tasksRoute(task, {...task, taskId: 'c', name: 'Second job'})])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    me.mockResolvedValue({ userName: 'x', permissions: [83], landlord: false })
+    api = stubApi([tasksRoute(task, { ...task, taskId: 'c', name: 'Second job' })])
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-more-c')?.tagName).toBe('LI')
     expect(harness.byTestId('case-process-more-c')?.textContent).toContain('Second job')
   })
 
   it('names who the case is waiting for from the search data when nothing waits for this person', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
 
     const since = new Date(Date.now() - 3 * 3_600_000).toISOString()
 
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
       [
         'POST',
         /\/api\/ProcessSearch$/,
@@ -288,7 +288,7 @@ describe('CaseProcesses', () => {
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     const text = harness.byTestId('case-process-summary-5')?.textContent ?? ''
 
@@ -301,7 +301,7 @@ describe('CaseProcesses', () => {
   })
 
   it('names a person, a timer and a reply as what the case is waiting for', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
 
     const row = (kind: number, name: string | null) => ({
       instanceId: kind,
@@ -329,7 +329,7 @@ describe('CaseProcesses', () => {
       [
         'POST',
         /\/api\/ProcessInstance\/Search$/,
-        () => ({status: 200, body: [2, 3, 4].map((id) => ({...instance, instanceId: id}))}),
+        () => ({ status: 200, body: [2, 3, 4].map((id) => ({ ...instance, instanceId: id })) }),
       ],
       [
         'POST',
@@ -347,7 +347,7 @@ describe('CaseProcesses', () => {
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
     harness.byTestId('case-process-group-toggle-review')?.click()
     await harness.settle()
 
@@ -362,7 +362,7 @@ describe('CaseProcesses', () => {
   })
 
   it('shows the display name of a process and falls back to its key when the backend sends none', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
       [
         'POST',
@@ -370,25 +370,25 @@ describe('CaseProcesses', () => {
         () => ({
           status: 200,
           body: [
-            {...instance, definitionName: 'Approve a change'},
-            {...instance, instanceId: 6, definitionKey: 'bare-key'},
+            { ...instance, definitionName: 'Approve a change' },
+            { ...instance, instanceId: 6, definitionKey: 'bare-key' },
           ],
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-5')?.textContent).toContain('Approve a change')
     expect(harness.byTestId('case-process-6')?.textContent).toContain('bare-key')
   })
 
   it('shows an active process as one compact card and keeps its steps closed when a next step is waiting', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82, 83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82, 83], landlord: false })
     api = stubApi([
       tasksRoute(task),
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-active')?.querySelectorAll('li')).toHaveLength(1)
     expect(harness.byTestId('case-process-5')?.getAttribute('aria-expanded')).toBe('false')
@@ -397,12 +397,12 @@ describe('CaseProcesses', () => {
   })
 
   it('opens the only active process in place when nothing waits for this person and shows where it is up to', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
-      ['GET', /\/api\/ProcessInstance\/5$/, () => ({status: 200, body: detailBody})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
+      ['GET', /\/api\/ProcessInstance\/5$/, () => ({ status: 200, body: detailBody })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     const names = Array.from(
       harness.byTestId('case-process-path')?.querySelectorAll('li[data-state]') ?? [],
@@ -419,12 +419,12 @@ describe('CaseProcesses', () => {
   })
 
   it('shows what the process author wrote for the current step and mutes the generic sentence when nothing was written', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
-      ['GET', /\/api\/ProcessInstance\/5$/, () => ({status: 200, body: detailBody})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
+      ['GET', /\/api\/ProcessInstance\/5$/, () => ({ status: 200, body: detailBody })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     const current = harness.byTestId('case-process-step-explanation-Task_ask')
 
@@ -444,13 +444,13 @@ describe('CaseProcesses', () => {
   })
 
   it('opens a card in place without leaving the case, and the full page link opens a new tab', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82, 83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82, 83], landlord: false })
     api = stubApi([
       tasksRoute(task),
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
-      ['GET', /\/api\/ProcessInstance\/5$/, () => ({status: 200, body: detailBody})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
+      ['GET', /\/api\/ProcessInstance\/5$/, () => ({ status: 200, body: detailBody })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     const before = window.location.href
 
@@ -467,12 +467,12 @@ describe('CaseProcesses', () => {
   })
 
   it('keeps the diagram behind a Show diagram button', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
-      ['GET', /\/api\/ProcessInstance\/5$/, () => ({status: 200, body: detailBody})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
+      ['GET', /\/api\/ProcessInstance\/5$/, () => ({ status: 200, body: detailBody })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('preview-stub')).toBeNull()
 
@@ -489,7 +489,7 @@ describe('CaseProcesses', () => {
   })
 
   it('collapses finished and stopped processes under one earlier line that expands in place', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
 
     const ended = new Date(Date.now() - 3 * 86_400_000).toISOString()
 
@@ -514,12 +514,12 @@ describe('CaseProcesses', () => {
               state: 'EXTERNALLY_TERMINATED',
               endTime: ended,
             },
-            {...instance, definitionName: 'Approve a change'},
+            { ...instance, definitionName: 'Approve a change' },
           ],
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-active')?.textContent).toContain('Approve a change')
     expect(harness.byTestId('case-process-active')?.textContent).not.toContain('Escalate on breach')
@@ -543,19 +543,19 @@ describe('CaseProcesses', () => {
   })
 
   it('looks for the next step every few seconds while a process waits for a reply from outside', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82, 83], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82, 83], landlord: false })
 
     let taskCalls = 0
 
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
       [
         'GET',
         /\/api\/ProcessTask$/,
         () => {
           taskCalls++
 
-          return {status: 200, body: []}
+          return { status: 200, body: [] }
         },
       ],
       [
@@ -596,7 +596,7 @@ describe('CaseProcesses', () => {
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     const before = taskCalls
 
@@ -607,14 +607,14 @@ describe('CaseProcesses', () => {
   })
 
   it('shows the process behind a pending decision as one line pointing at Decide, not as a card, and keeps the other processes as cards', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
       [
         'POST',
         /\/api\/ProcessInstance\/Search$/,
         () => ({
           status: 200,
-          body: [instance, {...instance, instanceId: 6, definitionKey: 'other'}],
+          body: [instance, { ...instance, instanceId: 6, definitionKey: 'other' }],
         }),
       ],
       [
@@ -622,11 +622,11 @@ describe('CaseProcesses', () => {
         /\/api\/CaseDecisionRequest\/Search$/,
         () => ({
           status: 200,
-          body: [{id: 9, caseId: 4812, kind: 1, state: 1, requester: 'x', processInstanceId: 5}],
+          body: [{ id: 9, caseId: 4812, kind: 1, state: 1, requester: 'x', processInstanceId: 5 }],
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-decided-5')?.textContent).toContain(
       'is the decision waiting in Decide',
@@ -637,7 +637,7 @@ describe('CaseProcesses', () => {
   })
 
   it('folds several running processes of the same kind into one line with a count that opens in place', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
       [
         'POST',
@@ -646,13 +646,13 @@ describe('CaseProcesses', () => {
           status: 200,
           body: [
             instance,
-            {...instance, instanceId: 8},
-            {...instance, instanceId: 9, definitionKey: 'other'},
+            { ...instance, instanceId: 8 },
+            { ...instance, instanceId: 9, definitionKey: 'other' },
           ],
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-group-toggle-review')?.textContent).toContain('2 running')
     expect(harness.byTestId('case-process-card-5')).toBeNull()
@@ -667,7 +667,7 @@ describe('CaseProcesses', () => {
   })
 
   it('shows the decisions a process made inside its own opened card instead of in the case log', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
 
     const made = {
       id: 1,
@@ -685,11 +685,11 @@ describe('CaseProcesses', () => {
     }
 
     api = stubApi([
-      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({status: 200, body: [instance]})],
-      ['GET', /\/api\/ProcessInstance\/5$/, () => ({status: 200, body: detailBody})],
-      ['POST', /\/api\/ProcessDecisionLog\/Search$/, () => ({status: 200, body: [made]})],
+      ['POST', /\/api\/ProcessInstance\/Search$/, () => ({ status: 200, body: [instance] })],
+      ['GET', /\/api\/ProcessInstance\/5$/, () => ({ status: 200, body: detailBody })],
+      ['POST', /\/api\/ProcessDecisionLog\/Search$/, () => ({ status: 200, body: [made] })],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-body-5')?.textContent).toContain('review_routing')
     expect(harness.byTestId('case-process-body-5')?.textContent).toContain(
@@ -698,18 +698,18 @@ describe('CaseProcesses', () => {
   })
 
   it('shows no active list when every process has finished', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
       [
         'POST',
         /\/api\/ProcessInstance\/Search$/,
         () => ({
           status: 200,
-          body: [{...instance, state: 'COMPLETED', endTime: '2026-11-17T10:00:00Z'}],
+          body: [{ ...instance, state: 'COMPLETED', endTime: '2026-11-17T10:00:00Z' }],
         }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-process-active')).toBeNull()
     expect(harness.byTestId('case-process-earlier-toggle')?.textContent).toContain(
@@ -718,15 +718,15 @@ describe('CaseProcesses', () => {
   })
 
   it('says the first step is being prepared for a process the search copy has not caught up with yet', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
     api = stubApi([
       [
         'POST',
         /\/api\/ProcessInstance\/Search$/,
-        () => ({status: 200, body: [instance, {...instance, instanceId: 8}]}),
+        () => ({ status: 200, body: [instance, { ...instance, instanceId: 8 }] }),
       ],
     ])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
     harness.byTestId('case-process-group-toggle-review')?.click()
     await harness.settle()
 
@@ -737,17 +737,17 @@ describe('CaseProcesses', () => {
   })
 
   it('renders nothing when the case has no process', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [82], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessInstance/, () => ({status: 200, body: []})]])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    me.mockResolvedValue({ userName: 'x', permissions: [82], landlord: false })
+    api = stubApi([['GET', /\/api\/ProcessInstance/, () => ({ status: 200, body: [] })]])
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-processes')).toBeNull()
   })
 
   it('asks for nothing and renders nothing without the permission', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [1], landlord: false})
-    api = stubApi([['GET', /\/api\/ProcessInstance/, () => ({status: 200, body: [instance]})]])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    me.mockResolvedValue({ userName: 'x', permissions: [1], landlord: false })
+    api = stubApi([['GET', /\/api\/ProcessInstance/, () => ({ status: 200, body: [instance] })]])
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-processes')).toBeNull()
     expect(api.calls.filter((c) => c.path.startsWith('/api/ProcessInstance'))).toEqual([])
@@ -756,7 +756,7 @@ describe('CaseProcesses', () => {
   it('survives a user record that carries no permissions', async () => {
     me.mockResolvedValue([])
     api = stubApi([])
-    harness = await mountWith(CaseProcesses, {caseId: 4812})
+    harness = await mountWith(CaseProcesses, { caseId: 4812 })
 
     expect(harness.byTestId('case-processes')).toBeNull()
   })

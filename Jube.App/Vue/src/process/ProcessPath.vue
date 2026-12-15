@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Check, ChevronDown, ChevronRight, Circle, CircleDot} from 'lucide-vue-next'
-import type {ElementDetail} from './diagramExplain'
-import {renderMessage} from './diagramText'
-import type {PathStep} from './processPath'
-import {plainState} from './pathText'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Check, ChevronDown, ChevronRight, Circle, CircleDot } from 'lucide-vue-next'
+import type { ElementDetail } from './diagramExplain'
+import { renderMessage } from './diagramText'
+import type { PathStep } from './processPath'
+import { plainState } from './pathText'
 
 const props = defineProps<{ steps: PathStep[]; details?: Record<string, ElementDetail> }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 
 const chosen = ref<string | null>(null)
 const fallback = computed(() => props.steps.find((step) => step.state === 'current')?.id ?? null)
@@ -34,7 +34,7 @@ function choose(id: string): void {
 
 function label(step: PathStep): string {
   return step.kind === 'end' && step.state !== 'current'
-    ? t('caseProcess.endsAs', {name: step.name})
+    ? t('caseProcess.endsAs', { name: step.name })
     : step.name
 }
 </script>
@@ -69,7 +69,7 @@ function label(step: PathStep): string {
           class="text-info mt-0.5 size-4 shrink-0"
           aria-hidden="true"
         />
-        <Circle v-else class="text-base-content/40 mt-0.5 size-4 shrink-0" aria-hidden="true"/>
+        <Circle v-else class="text-base-content/40 mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span class="flex min-w-0 flex-1 flex-col">
           <span
             class="flex flex-wrap items-center gap-2"
@@ -83,14 +83,14 @@ function label(step: PathStep): string {
           >
             <span>{{ label(step) }}</span>
             <span v-if="step.state === 'current'" class="badge badge-info badge-sm">{{
-                t('caseProcess.now')
-              }}</span>
+              t('caseProcess.now')
+            }}</span>
             <span v-else-if="step.state === 'next'" class="text-base-content/60 text-xs">{{
-                t('caseProcess.next')
-              }}</span>
+              t('caseProcess.next')
+            }}</span>
             <span v-if="step.kind === 'automatic'" class="text-base-content/60 text-xs">{{
-                t('caseProcess.automatic')
-              }}</span>
+              t('caseProcess.automatic')
+            }}</span>
           </span>
           <span
             v-if="step.state !== 'next' && plainState(t, details?.[step.id], locale) !== ''"
@@ -136,7 +136,7 @@ function label(step: PathStep): string {
         <li v-for="(branch, index) in step.branches" :key="index">
           {{
             branch.flow
-              ? t('processDiagram.nextFlow', {flow: branch.flow, target: branch.target})
+              ? t('processDiagram.nextFlow', { flow: branch.flow, target: branch.target })
               : branch.target
           }}
         </li>

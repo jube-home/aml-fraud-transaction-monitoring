@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {escapeToken} from '../naming/tokenName'
-import {guessType, referencedNames} from './parameters'
-import {parameterType} from './types'
-import type {ParameterDefinition, TileDefinition} from './types'
+import { escapeToken } from '../naming/tokenName'
+import { guessType, referencedNames } from './parameters'
+import { parameterType } from './types'
+import type { ParameterDefinition, TileDefinition } from './types'
 
 export interface ParameterDraft {
   name: string
@@ -49,7 +49,7 @@ export function suits(dataTypeId: number, value: string): boolean {
 export function newDraft(name = ''): ParameterDraft {
   const dataTypeId = name === '' ? parameterType.text : guessType(name)
 
-  return {name, dataTypeId, defaultValue: typeDefault(dataTypeId), required: false}
+  return { name, dataTypeId, defaultValue: typeDefault(dataTypeId), required: false }
 }
 
 export function draftOf(definition: ParameterDefinition): ParameterDraft {

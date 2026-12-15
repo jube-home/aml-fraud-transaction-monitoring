@@ -84,37 +84,37 @@ export const paletteAdditions: Definition[] = [
     key: 'create.parallel-gateway',
     group: 'gateway',
     className: 'bpmn-icon-gateway-parallel',
-    shape: {type: 'bpmn:ParallelGateway'},
+    shape: { type: 'bpmn:ParallelGateway' },
   },
   {
     key: 'create.event-based-gateway',
     group: 'gateway',
     className: 'bpmn-icon-gateway-eventbased',
-    shape: {type: 'bpmn:EventBasedGateway'},
+    shape: { type: 'bpmn:EventBasedGateway' },
   },
   {
     key: 'create.user-task',
     group: 'activity',
     className: 'bpmn-icon-user-task',
-    shape: {type: 'bpmn:UserTask'},
+    shape: { type: 'bpmn:UserTask' },
   },
   {
     key: 'create.service-task',
     group: 'activity',
     className: 'bpmn-icon-service-task',
-    shape: {type: 'bpmn:ServiceTask'},
+    shape: { type: 'bpmn:ServiceTask' },
   },
   {
     key: 'create.business-rule-task',
     group: 'activity',
     className: 'bpmn-icon-business-rule-task',
-    shape: {type: 'bpmn:BusinessRuleTask'},
+    shape: { type: 'bpmn:BusinessRuleTask' },
   },
   {
     key: 'create.call-activity',
     group: 'activity',
     className: 'bpmn-icon-call-activity',
-    shape: {type: 'bpmn:CallActivity'},
+    shape: { type: 'bpmn:CallActivity' },
   },
 ]
 
@@ -123,31 +123,31 @@ export const appendAdditions: Definition[] = [
     key: 'append.user-task',
     group: 'model',
     className: 'bpmn-icon-user-task',
-    shape: {type: 'bpmn:UserTask'},
+    shape: { type: 'bpmn:UserTask' },
   },
   {
     key: 'append.service-task',
     group: 'model',
     className: 'bpmn-icon-service-task',
-    shape: {type: 'bpmn:ServiceTask'},
+    shape: { type: 'bpmn:ServiceTask' },
   },
   {
     key: 'append.business-rule-task',
     group: 'model',
     className: 'bpmn-icon-business-rule-task',
-    shape: {type: 'bpmn:BusinessRuleTask'},
+    shape: { type: 'bpmn:BusinessRuleTask' },
   },
   {
     key: 'append.call-activity',
     group: 'model',
     className: 'bpmn-icon-call-activity',
-    shape: {type: 'bpmn:CallActivity'},
+    shape: { type: 'bpmn:CallActivity' },
   },
   {
     key: 'append.exclusive-gateway',
     group: 'model',
     className: 'bpmn-icon-gateway-xor',
-    shape: {type: 'bpmn:ExclusiveGateway'},
+    shape: { type: 'bpmn:ExclusiveGateway' },
   },
   {
     key: 'append.timer-wait',
@@ -171,7 +171,7 @@ export const appendAdditions: Definition[] = [
     key: 'append.end-event',
     group: 'model',
     className: 'bpmn-icon-end-event-none',
-    shape: {type: 'bpmn:EndEvent'},
+    shape: { type: 'bpmn:EndEvent' },
   },
 ]
 
@@ -182,8 +182,8 @@ export interface BoundaryDefinition {
 }
 
 export const boundaryAdditions: BoundaryDefinition[] = [
-  {key: 'boundary.error', kind: 'error', className: 'bpmn-icon-intermediate-event-catch-error'},
-  {key: 'boundary.timer', kind: 'timer', className: 'bpmn-icon-intermediate-event-catch-timer'},
+  { key: 'boundary.error', kind: 'error', className: 'bpmn-icon-intermediate-event-catch-error' },
+  { key: 'boundary.timer', kind: 'timer', className: 'bpmn-icon-intermediate-event-catch-timer' },
   {
     key: 'boundary.message',
     kind: 'message',
@@ -264,14 +264,14 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
 
         for (const definition of paletteAdditions) {
           const start = (event: unknown): void => {
-            this.create.start(event, this.factory.createShape({...definition.shape}))
+            this.create.start(event, this.factory.createShape({ ...definition.shape }))
           }
 
           kept[definition.key] = {
             group: definition.group,
             className: definition.className,
             title: titles[definition.key] ?? definition.key,
-            action: {dragstart: start, click: start},
+            action: { dragstart: start, click: start },
           }
         }
 
@@ -319,11 +319,11 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
         if (mayAppendFrom(element)) {
           for (const definition of appendAdditions) {
             const place = (_event: unknown, target: ElementLike): void => {
-              this.autoPlace.append(target, this.factory.createShape({...definition.shape}))
+              this.autoPlace.append(target, this.factory.createShape({ ...definition.shape }))
             }
 
             const drag = (event: unknown): void => {
-              this.create.start(event, this.factory.createShape({...definition.shape}), {
+              this.create.start(event, this.factory.createShape({ ...definition.shape }), {
                 source: element,
               })
             }
@@ -332,7 +332,7 @@ export function createJubeModule(titles: Titles): Record<string, unknown> {
               group: definition.group,
               className: definition.className,
               title: titles[definition.key] ?? definition.key,
-              action: {click: place, dragstart: drag},
+              action: { click: place, dragstart: drag },
             }
           }
         }

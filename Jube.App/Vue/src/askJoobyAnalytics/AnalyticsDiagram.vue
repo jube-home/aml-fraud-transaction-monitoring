@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {analyticsApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { analyticsApi } from './api'
 import ServerChart from '../components/ServerChart.vue'
 
 const props = defineProps<{ versionId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const narrative = useQuery({
   queryKey: computed(() => queryKeys.analyticsNarrative(props.versionId)),

@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import GraphExplorer from '../../graph/GraphExplorer.vue'
-import {daysOfWindow, nearestDays, windowFromDays} from '../../graph/state'
-import type {GraphWindow} from '../../graph/types'
-import {mergeJournalState, parseJournalState, windowDays} from '../journal/state'
+import { daysOfWindow, nearestDays, windowFromDays } from '../../graph/state'
+import type { GraphWindow } from '../../graph/types'
+import { mergeJournalState, parseJournalState, windowDays } from '../journal/state'
 
 const props = defineProps<{
   registryGuid: string
@@ -44,12 +44,12 @@ function onWindow(next: GraphWindow): void {
   if (days === journal.value.days) return
 
   void router.replace({
-    query: mergeJournalState(route.query, {...journal.value, days, transaction: null}),
+    query: mergeJournalState(route.query, { ...journal.value, days, transaction: null }),
   })
 }
 
 function scrollToJournal(): void {
-  document.getElementById('journal')?.scrollIntoView({block: 'start'})
+  document.getElementById('journal')?.scrollIntoView({ block: 'start' })
 }
 
 function onFilterJournal(archiveIds: number[]): void {
@@ -67,21 +67,21 @@ function onPivot(target: { key: string; value: string }): void {
   const pivot = target.key === props.caseKey && target.value === props.caseKeyValue ? null : target
 
   void router.replace({
-    query: mergeJournalState(route.query, {...journal.value, pivot, transaction: null}),
+    query: mergeJournalState(route.query, { ...journal.value, pivot, transaction: null }),
   })
   scrollToJournal()
 }
 
 function onSelection(archiveId: number | null): void {
   void router.replace({
-    query: mergeJournalState(route.query, {...journal.value, transaction: archiveId}),
+    query: mergeJournalState(route.query, { ...journal.value, transaction: archiveId }),
   })
 }
 
 function onOpenCase(caseId: number): void {
   if (caseId === props.caseId) return
 
-  void router.push({name: 'caseDetail', params: {caseId}, query: {section: 'network'}})
+  void router.push({ name: 'caseDetail', params: { caseId }, query: { section: 'network' } })
 }
 </script>
 

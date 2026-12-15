@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Save, Undo2} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {useToasts} from '../stores/toasts'
-import {applyRoleChanges, roleAllocationApi, type RoleAllocationTarget} from './api'
-import {changeCount, planRoleChanges} from './plan'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Save, Undo2 } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { useToasts } from '../stores/toasts'
+import { applyRoleChanges, roleAllocationApi, type RoleAllocationTarget } from './api'
+import { changeCount, planRoleChanges } from './plan'
 import TransferList from '../components/TransferList.vue'
 
 const props = defineProps<RoleAllocationTarget>()
 
 const emit = defineEmits<{ saved: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const queryClient = useQueryClient()
 
@@ -39,7 +39,7 @@ const target = computed<RoleAllocationTarget>(() => ({
 
 const key = computed(() => queryKeys.roleAllocation(props.baseEndpoint, props.guid))
 
-const roles = useQuery({queryKey: queryKeys.permissionRoles(), queryFn: roleAllocationApi.roles})
+const roles = useQuery({ queryKey: queryKeys.permissionRoles(), queryFn: roleAllocationApi.roles })
 const assignments = useQuery({
   queryKey: key,
   queryFn: () => roleAllocationApi.assignments(target.value),
@@ -52,11 +52,11 @@ watch(
   (rows) => {
     desired.value = new Set((rows ?? []).map((row) => row.roleRegistryGuid))
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const items = computed(() =>
-  (roles.data.value ?? []).map((role) => ({key: role.guid, label: role.name})),
+  (roles.data.value ?? []).map((role) => ({ key: role.guid, label: role.name })),
 )
 
 const changes = computed(() => planRoleChanges(assignments.data.value ?? [], desired.value))
@@ -73,16 +73,16 @@ const save = useMutation({
   mutationFn: () => applyRoleChanges(target.value, changes.value),
   onSuccess: async () => {
     toasts.success(t('roleAllocation.saved'))
-    await queryClient.invalidateQueries({queryKey: key.value})
+    await queryClient.invalidateQueries({ queryKey: key.value })
     emit('saved')
   },
   onError: async (error) => {
     toasts.apiError(error)
-    await queryClient.invalidateQueries({queryKey: key.value})
+    await queryClient.invalidateQueries({ queryKey: key.value })
   },
 })
 
-defineExpose({dirty})
+defineExpose({ dirty })
 </script>
 
 <template>
@@ -117,7 +117,7 @@ defineExpose({dirty})
           data-testid="role-save"
           @click="save.mutate()"
         >
-          <Save aria-hidden="true" class="size-4"/>
+          <Save aria-hidden="true" class="size-4" />
           {{ t('roleAllocation.save') }}
         </button>
         <button
@@ -127,11 +127,11 @@ defineExpose({dirty})
           data-testid="role-discard"
           @click="discard"
         >
-          <Undo2 aria-hidden="true" class="size-4"/>
+          <Undo2 aria-hidden="true" class="size-4" />
           {{ t('roleAllocation.discard') }}
         </button>
         <span v-if="dirty" class="badge badge-sm font-mono" data-testid="role-dirty">
-          {{ t('roleAllocation.unsaved', {count: pending}) }}
+          {{ t('roleAllocation.unsaved', { count: pending }) }}
         </span>
       </div>
     </template>

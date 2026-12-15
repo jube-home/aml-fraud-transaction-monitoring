@@ -28,9 +28,9 @@ import {
   withoutSvgBlocks,
   withoutValidationNotes,
 } from './render'
-import type {FeedbackLabels, PlanLabels} from './render'
-import type {ChatSurface, SurfaceMessage} from './controller'
-import type {ActivityKind, Attachment, TranscriptEntry} from './types'
+import type { FeedbackLabels, PlanLabels } from './render'
+import type { ChatSurface, SurfaceMessage } from './controller'
+import type { ActivityKind, Attachment, TranscriptEntry } from './types'
 
 export type Say = (key: string, fallback: string, params?: Record<string, unknown>) => string
 
@@ -86,7 +86,7 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
     timestamp?: string | Date | null,
   ): void {
     if (kind === 'Thought' || kind === 'Thinking') {
-      show({role: activityRoles[kind], text})
+      show({ role: activityRoles[kind], text })
       return
     }
 
@@ -102,10 +102,10 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
     return {
       title: say('planTitle', defaultPlanLabels.title),
       progress: (done, total) =>
-        say('planProgress', defaultPlanLabels.progress(done, total), {done, total}),
+        say('planProgress', defaultPlanLabels.progress(done, total), { done, total }),
       revision: (revision) =>
-        say('planRevision', defaultPlanLabels.revision(revision), {revision}),
-      reason: (reason) => say('planReason', defaultPlanLabels.reason(reason), {reason}),
+        say('planRevision', defaultPlanLabels.revision(revision), { revision }),
+      reason: (reason) => say('planReason', defaultPlanLabels.reason(reason), { reason }),
       status: {
         pending: say('planPending', defaultPlanLabels.status.pending),
         in_progress: say('planInProgress', defaultPlanLabels.status.in_progress),
@@ -136,12 +136,12 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
     }
 
     if (planIndex !== null) {
-      options.surface()?.update(planIndex, {html})
+      options.surface()?.update(planIndex, { html })
       options.surface()?.scrollToBottom()
       return
     }
 
-    planIndex = show({role: activityRoles.Plan, html})
+    planIndex = show({ role: activityRoles.Plan, html })
   }
 
   function prose(text: string): string {
@@ -154,7 +154,7 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
     const title = options.say('validationNoteTitle', 'Validation note')
 
     extractValidationNotes(text).forEach((note) => {
-      show({role: 'note', html: validationNoteHtml(note, title)})
+      show({ role: 'note', html: validationNoteHtml(note, title) })
     })
   }
 
@@ -162,35 +162,35 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
     extractSvgBlocks(text).forEach((source, index) => {
       const html = svgDiagramHtml(`diagram-${index + 1}`, source)
 
-      if (html) show({role: 'files', html})
+      if (html) show({ role: 'files', html })
     })
   }
 
   async function addAttachments(attachments: Attachment[]): Promise<void> {
-    const {fileUrl, fileText} = options
+    const { fileUrl, fileText } = options
     const isImage = (attachment: Attachment): boolean =>
       fileText !== undefined && /\.svg$/i.test(attachment.name)
     const images = attachments.filter(isImage)
     const files = attachments.filter((attachment) => !isImage(attachment))
 
     if (files.length > 0) {
-      show({role: 'files', html: attachmentsHtml(files, fileUrl)})
+      show({ role: 'files', html: attachmentsHtml(files, fileUrl) })
     }
 
     const written = epoch
     const surface = options.surface()
     const slots = images.map((image) => ({
       image,
-      index: show({role: 'files', html: attachmentsHtml([image], fileUrl)}),
+      index: show({ role: 'files', html: attachmentsHtml([image], fileUrl) }),
     }))
 
-    for (const {image, index} of slots) {
+    for (const { image, index } of slots) {
       try {
         const html = svgDiagramHtml(image.name, await fileText!(image.id))
 
         if (!html || written !== epoch || surface !== options.surface()) continue
 
-        surface?.update(index, {html})
+        surface?.update(index, { html })
         surface?.scrollToBottom()
       } catch {
         continue
@@ -230,7 +230,7 @@ export function createTranscriptWriter(options: TranscriptWriterOptions) {
         }),
       })
     } else if (extras.timestamp) {
-      show({role: 'meta', html: metaHtml({timestamp: extras.timestamp})})
+      show({ role: 'meta', html: metaHtml({ timestamp: extras.timestamp }) })
     }
 
     return index

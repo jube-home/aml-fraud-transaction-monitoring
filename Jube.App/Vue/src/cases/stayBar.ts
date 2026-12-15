@@ -31,7 +31,7 @@ export interface StaySegment {
 
 export function orderStays<T extends { enteredDate: string }>(stays: T[]): T[] {
   return stays
-    .map((stay, index) => ({stay, index}))
+    .map((stay, index) => ({ stay, index }))
     .sort(
       (a, b) =>
         Date.parse(a.stay.enteredDate) - Date.parse(b.stay.enteredDate) || a.index - b.index,
@@ -49,7 +49,7 @@ export function layoutStays(stays: StayInput[]): StaySegment[] {
   const totals = new Map<string, { minutes: number; visits: number }>()
 
   for (const stay of stays) {
-    const entry = totals.get(stay.caseWorkflowStatusGuid) ?? {minutes: 0, visits: 0}
+    const entry = totals.get(stay.caseWorkflowStatusGuid) ?? { minutes: 0, visits: 0 }
 
     entry.minutes += stay.minutes
     entry.visits += 1

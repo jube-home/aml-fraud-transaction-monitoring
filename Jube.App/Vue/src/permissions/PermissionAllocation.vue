@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Lock, Save, Undo2} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {useToasts} from '../stores/toasts'
-import {groupPermissions, type AreaKey} from './areas'
-import {applyChanges, permissionApi} from './api'
-import {grantedIds, planChanges} from './plan'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Lock, Save, Undo2 } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { useToasts } from '../stores/toasts'
+import { groupPermissions, type AreaKey } from './areas'
+import { applyChanges, permissionApi } from './api'
+import { grantedIds, planChanges } from './plan'
 
 const props = defineProps<{ roleRegistryId?: number }>()
 
 const emit = defineEmits<{ saved: [roleRegistryId: number] }>()
 
-const {t, te} = useI18n()
+const { t, te } = useI18n()
 
 function permissionName(item: { id: number; name: string }): string {
   const key = `permissions.names.${item.id}`
@@ -42,7 +42,7 @@ const roleId = ref<number | undefined>(props.roleRegistryId)
 const search = ref('')
 const desired = ref<Set<number>>(new Set())
 
-const roles = useQuery({queryKey: queryKeys.permissionRoles(), queryFn: permissionApi.roles})
+const roles = useQuery({ queryKey: queryKeys.permissionRoles(), queryFn: permissionApi.roles })
 const specifications = useQuery({
   queryKey: queryKeys.permissionSpecifications(),
   queryFn: permissionApi.specifications,
@@ -65,7 +65,7 @@ watch(
   (rows) => {
     desired.value = grantedIds(rows ?? [])
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const original = computed(() => grantedIds(grants.data.value ?? []))
@@ -123,16 +123,16 @@ const save = useMutation({
   mutationFn: () => applyChanges(roleId.value!, grants.data.value ?? [], changes.value),
   onSuccess: async () => {
     toasts.success(t('permissions.saved'))
-    await queryClient.invalidateQueries({queryKey: queryKeys.permissionGrants(roleId.value!)})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.permissionGrants(roleId.value!) })
     emit('saved', roleId.value!)
   },
   onError: async (error) => {
     toasts.apiError(error)
-    await queryClient.invalidateQueries({queryKey: queryKeys.permissionGrants(roleId.value!)})
+    await queryClient.invalidateQueries({ queryKey: queryKeys.permissionGrants(roleId.value!) })
   },
 })
 
-defineExpose({dirty})
+defineExpose({ dirty })
 </script>
 
 <template>
@@ -166,7 +166,7 @@ defineExpose({dirty})
         class="badge badge-sm font-mono"
         data-testid="permission-count"
       >
-        {{ t('permissions.granted', {count: grantedCount}) }}
+        {{ t('permissions.granted', { count: grantedCount }) }}
       </p>
     </div>
 
@@ -214,7 +214,7 @@ defineExpose({dirty})
               />
               <span class="flex-1">{{ permissionName(item) }}</span>
               <span v-if="lockedIds.has(item.id)" class="badge badge-sm font-mono">
-                <Lock aria-hidden="true" class="size-3"/>
+                <Lock aria-hidden="true" class="size-3" />
                 {{ t('permissions.locked') }}
               </span>
             </label>
@@ -234,7 +234,7 @@ defineExpose({dirty})
         data-testid="permission-save"
         @click="save.mutate()"
       >
-        <Save aria-hidden="true" class="size-4"/>
+        <Save aria-hidden="true" class="size-4" />
         {{ t('permissions.save') }}
       </button>
       <button
@@ -244,11 +244,11 @@ defineExpose({dirty})
         data-testid="permission-discard"
         @click="discard"
       >
-        <Undo2 aria-hidden="true" class="size-4"/>
+        <Undo2 aria-hidden="true" class="size-4" />
         {{ t('permissions.discard') }}
       </button>
       <span v-if="dirty" class="badge badge-sm font-mono" data-testid="permission-dirty">
-        {{ t('permissions.unsaved', {count: changes.length}) }}
+        {{ t('permissions.unsaved', { count: changes.length }) }}
       </span>
     </div>
   </section>

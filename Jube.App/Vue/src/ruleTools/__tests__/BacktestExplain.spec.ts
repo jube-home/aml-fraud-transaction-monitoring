@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
-import type {BacktestExplanation, BacktestRequest} from '../types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
+import type { BacktestExplanation, BacktestRequest } from '../types'
 import BacktestExplain from '../BacktestExplain.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -55,8 +55,8 @@ function explanation(patch: Partial<BacktestExplanation> = {}): BacktestExplanat
     positive: true,
     tags: ['risky', 'new'],
     values: [
-      {name: 'Payload.Amount', value: '12'},
-      {name: 'Payload.Note', value: null},
+      { name: 'Payload.Amount', value: '12' },
+      { name: 'Payload.Note', value: null },
     ],
     errors: [],
     ...patch,
@@ -68,10 +68,10 @@ async function mount(body: object | null, status = 200) {
     [
       'POST',
       /^\/api\/EntityAnalysisModelBacktest\/Explain$/,
-      () => ({status, body: body ?? undefined}),
+      () => ({ status, body: body ?? undefined }),
     ],
   ])
-  harness = await mountWith(BacktestExplain, {request, guid: 'entry-1'})
+  harness = await mountWith(BacktestExplain, { request, guid: 'entry-1' })
   await harness.settle()
 
   return harness
@@ -98,7 +98,7 @@ describe('BacktestExplain', () => {
   })
 
   it('leaves positive out when no class is defined', async () => {
-    await mount(explanation({positive: null, fired: false}))
+    await mount(explanation({ positive: null, fired: false }))
 
     const text = harness!.byTestId('backtest-explain')!.textContent!
 
@@ -118,7 +118,7 @@ describe('BacktestExplain', () => {
   })
 
   it('shows a filter error and a rule error when there are some', async () => {
-    await mount(explanation({filterError: 'bad filter', ruleError: 'bad rule'}))
+    await mount(explanation({ filterError: 'bad filter', ruleError: 'bad rule' }))
 
     const text = harness!.byTestId('backtest-explain')!.textContent!
 
@@ -127,7 +127,7 @@ describe('BacktestExplain', () => {
   })
 
   it('says none when there are no tags', async () => {
-    await mount(explanation({tags: []}))
+    await mount(explanation({ tags: [] }))
 
     expect(harness!.byTestId('backtest-explain')!.textContent).toContain('Tags: None')
   })
@@ -136,7 +136,7 @@ describe('BacktestExplain', () => {
     await mount(
       explanation({
         valid: false,
-        errors: [{propertyName: 'RuleText', message: 'Unexpected end', line: 3} as never],
+        errors: [{ propertyName: 'RuleText', message: 'Unexpected end', line: 3 } as never],
       }),
     )
 

@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import type {ExhaustiveFilterValue} from './exhaustiveFilterValue'
-import {onBeforeUnmount, onMounted, ref, shallowRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQueryClient} from '@tanstack/vue-query'
-import {TriangleAlert} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {exhaustiveSourceKey, filterBuilderApi, type ExhaustiveSource} from '../filterBuilder/api'
+import type { ExhaustiveFilterValue } from './exhaustiveFilterValue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQueryClient } from '@tanstack/vue-query'
+import { TriangleAlert } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { exhaustiveSourceKey, filterBuilderApi, type ExhaustiveSource } from '../filterBuilder/api'
 import {
   exhaustiveFilters,
   exhaustiveOperators,
   type FilterIslandApi,
   type SqlFilter,
 } from '../filterBuilder/filters'
-import {emptyGroup, prepareInitialRules, storedJson} from '../filterBuilder/initial'
-import {builderProblem, type Problem} from '../ruleBuilder/problems'
-import type {BuilderGroup, CompileState} from '../ruleBuilder/types'
+import { emptyGroup, prepareInitialRules, storedJson } from '../filterBuilder/initial'
+import { builderProblem, type Problem } from '../ruleBuilder/problems'
+import type { BuilderGroup, CompileState } from '../ruleBuilder/types'
 import BuilderStatus from './BuilderStatus.vue'
 import FilterBuilderIsland from './FilterBuilderIsland.vue'
 
@@ -44,7 +44,7 @@ const emit = defineEmits<{
 
 const settleDelayMs = 600
 
-const {t} = useI18n()
+const { t } = useI18n()
 const queryClient = useQueryClient()
 
 const loaded = ref(false)
@@ -63,7 +63,7 @@ let preserved = false
 function currentValue(): ExhaustiveFilterValue {
   const where = island.value
 
-  if (!where) return {filterJson: JSON.stringify(emptyGroup), valid: false}
+  if (!where) return { filterJson: JSON.stringify(emptyGroup), valid: false }
 
   const has = where.hasRules()
   const valid = has ? where.validate() : true
@@ -76,9 +76,9 @@ function currentValue(): ExhaustiveFilterValue {
   problems.value = found
   state.value = found.length > 0 ? 'errors' : has ? 'valid' : 'incomplete'
 
-  if (preserved) return {filterJson: storedJson(props.initialValue?.filterJson), valid}
+  if (preserved) return { filterJson: storedJson(props.initialValue?.filterJson), valid }
 
-  return {filterJson: JSON.stringify(where.getRules() ?? emptyGroup), valid}
+  return { filterJson: JSON.stringify(where.getRules() ?? emptyGroup), valid }
 }
 
 function onChanged(): void {
@@ -137,7 +137,7 @@ function getValue(): ExhaustiveFilterValue {
   return currentValue()
 }
 
-defineExpose({getValue})
+defineExpose({ getValue })
 </script>
 
 <template>
@@ -148,7 +148,7 @@ defineExpose({getValue})
       class="alert alert-error"
       data-testid="filter-builder-load-failed"
     >
-      <TriangleAlert aria-hidden="true" class="size-4"/>
+      <TriangleAlert aria-hidden="true" class="size-4" />
       <span>{{ t('filterBuilder.loadFailed') }}</span>
     </div>
 
@@ -185,14 +185,14 @@ defineExpose({getValue})
         class="alert text-sm"
         data-testid="filter-builder-warning"
       >
-        <TriangleAlert aria-hidden="true" class="size-4"/>
+        <TriangleAlert aria-hidden="true" class="size-4" />
         <span>{{
-            dropped.length > 0
-              ? t('filterBuilder.droppedFields', {fields: dropped.join(', ')})
-              : t('filterBuilder.restoreFailed')
-          }}</span>
+          dropped.length > 0
+            ? t('filterBuilder.droppedFields', { fields: dropped.join(', ') })
+            : t('filterBuilder.restoreFailed')
+        }}</span>
       </p>
-      <BuilderStatus :state="state" :problems="problems" @select="showProblem"/>
+      <BuilderStatus :state="state" :problems="problems" @select="showProblem" />
     </template>
   </section>
 </template>

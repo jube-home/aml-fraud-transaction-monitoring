@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   activeInterval,
   anyActive,
@@ -99,10 +99,10 @@ describe('Archive Key statuses', () => {
   })
 
   it('polls the list quickly only while a field is in progress', () => {
-    expect(listRefetchInterval([row({statusId: 3})])).toBe(activeInterval)
+    expect(listRefetchInterval([row({ statusId: 3 })])).toBe(activeInterval)
     expect(listRefetchInterval([row()])).toBe(listInterval)
     expect(listRefetchInterval(undefined)).toBe(listInterval)
-    expect(anyActive([row({statusId: 2})])).toBe(true)
+    expect(anyActive([row({ statusId: 2 })])).toBe(true)
   })
 
   it('polls a record and a field line only while in progress, the field line more gently', () => {
@@ -138,17 +138,17 @@ describe('Archive Key kinds', () => {
 
 describe('the model summary pill', () => {
   it('says failed first, then in progress, then all written', () => {
-    expect(summaryPill(summary({failed: 2, indexing: 1}))).toEqual({key: 'failed', count: 2})
-    expect(summaryPill(summary({indexing: 3, indexed: 2}))).toEqual({key: 'indexing', count: 3})
-    expect(summaryPill(summary())).toEqual({key: 'indexed', count: 5})
+    expect(summaryPill(summary({ failed: 2, indexing: 1 }))).toEqual({ key: 'failed', count: 2 })
+    expect(summaryPill(summary({ indexing: 3, indexed: 2 }))).toEqual({ key: 'indexing', count: 3 })
+    expect(summaryPill(summary())).toEqual({ key: 'indexed', count: 5 })
   })
 })
 
 describe('filtering the fields', () => {
   const rows = [
     row(),
-    row({guid: 'x', statusId: 5}),
-    row({guid: 'y', entityAnalysisModelGuid: 'other', entityAnalysisModelName: 'Cards'}),
+    row({ guid: 'x', statusId: 5 }),
+    row({ guid: 'y', entityAnalysisModelGuid: 'other', entityAnalysisModelName: 'Cards' }),
   ]
 
   it('filters by status and by model, and by neither', () => {

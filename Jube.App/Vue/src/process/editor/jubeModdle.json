@@ -9,10 +9,7 @@
   "types": [
     {
       "name": "Bound",
-      "extends": [
-        "camunda:InputParameter",
-        "camunda:OutputParameter"
-      ],
+      "extends": ["camunda:InputParameter", "camunda:OutputParameter"],
       "properties": [
         {
           "name": "variable",

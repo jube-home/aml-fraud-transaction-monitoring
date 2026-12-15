@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {formatIsoDuration, topicKeys} from '../diagramExplain'
-import {llmPromptTool} from './promptTokens'
-import {toolNameOf, toolSentence} from './toolSteps'
-import type {ProcessTool} from '../toolApi'
+import { formatIsoDuration, topicKeys } from '../diagramExplain'
+import { llmPromptTool } from './promptTokens'
+import { toolNameOf, toolSentence } from './toolSteps'
+import type { ProcessTool } from '../toolApi'
 import {
   outgoingFlows,
   readCondition,
@@ -30,7 +30,7 @@ import {
   type ElementLike,
   type Services,
 } from './moddleAccess'
-import {comparisonOf} from './conditionGrammar'
+import { comparisonOf } from './conditionGrammar'
 
 export interface PurposeParts {
   purpose: string
@@ -49,7 +49,7 @@ const labels: [keyof PurposeParts, string][] = [
 ]
 
 export function parsePurpose(text: string): PurposeParts {
-  const parts: PurposeParts = {purpose: '', startsWhen: '', produces: '', owner: ''}
+  const parts: PurposeParts = { purpose: '', startsWhen: '', produces: '', owner: '' }
   let current: keyof PurposeParts = 'purpose'
   let seenLabel = false
 
@@ -126,8 +126,8 @@ export function stepSentence(element: ElementLike, tools: ProcessTool[], t: Tran
     return prompt === ''
       ? t('editor.docs.llmSentencePlain')
       : t('editor.docs.llmSentence', {
-        prompt: prompt.length > 120 ? `${prompt.slice(0, 120)}…` : prompt,
-      })
+          prompt: prompt.length > 120 ? `${prompt.slice(0, 120)}…` : prompt,
+        })
   }
 
   if (toolName !== null) {
@@ -145,7 +145,7 @@ export function stepSentence(element: ElementLike, tools: ProcessTool[], t: Tran
   if (known !== undefined) return `${capitalise(t(`processDiagram.topics.${known}`))}.`
 
   if (topic.startsWith('jube.agent.') && topic.length > 'jube.agent.'.length) {
-    return t('editor.docs.agentSentence', {name: topic.slice('jube.agent.'.length)})
+    return t('editor.docs.agentSentence', { name: topic.slice('jube.agent.'.length) })
   }
 
   return ''
@@ -159,15 +159,15 @@ export function gatewaySentence(element: ElementLike, t: Translate): string {
   const question = readName(element)
 
   if (names.length === 0)
-    return question === '' ? '' : t('editor.docs.gatewayQuestion', {question})
+    return question === '' ? '' : t('editor.docs.gatewayQuestion', { question })
 
-  return t('editor.docs.gatewayWays', {ways: names.join('; ')})
+  return t('editor.docs.gatewayWays', { ways: names.join('; ') })
 }
 
 export function timerSentence(element: ElementLike, locale: string, t: Translate): string {
   const duration = formatIsoDuration(readTimer(element), locale)
 
-  return duration === null ? t('editor.docs.timerPlain') : t('editor.docs.timer', {duration})
+  return duration === null ? t('editor.docs.timerPlain') : t('editor.docs.timer', { duration })
 }
 
 export function endSentence(element: ElementLike, t: Translate): string {
@@ -189,7 +189,7 @@ export interface DocumentOptions {
 }
 
 export function documentEverything(options: DocumentOptions): number {
-  const {services, elements, tools, locale, t} = options
+  const { services, elements, tools, locale, t } = options
   let changed = 0
 
   for (const element of elements) {

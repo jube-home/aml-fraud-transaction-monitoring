@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface CaseSavedSearch {
   guid: string
@@ -37,8 +37,8 @@ export interface CaseSavedSearchInput {
 export const searchApi = {
   get: (guid: string) => useApi<CaseSavedSearch>(`/api/CaseSearchFilter/ByGuid/${guid}`),
   create: (body: CaseSavedSearchInput) =>
-    useApi<CaseSavedSearch>('/api/CaseSearchFilter', {method: 'POST', body}),
+    useApi<CaseSavedSearch>('/api/CaseSearchFilter', { method: 'POST', body }),
   update: (body: CaseSavedSearchInput) =>
-    useApi<CaseSavedSearch>('/api/CaseSearchFilter', {method: 'PUT', body}),
-  remove: (guid: string) => useApi(`/api/CaseSearchFilter/${guid}`, {method: 'DELETE'}),
+    useApi<CaseSavedSearch>('/api/CaseSearchFilter', { method: 'PUT', body }),
+  remove: (guid: string) => useApi(`/api/CaseSearchFilter/${guid}`, { method: 'DELETE' }),
 }

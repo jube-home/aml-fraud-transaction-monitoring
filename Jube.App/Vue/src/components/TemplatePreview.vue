@@ -12,8 +12,8 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, ref, useTemplateRef, watch} from 'vue'
-import {adoptHostStyles, previewDocument} from './previewDocument'
+import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { adoptHostStyles, previewDocument } from './previewDocument'
 
 const props = defineProps<{ html: string; label: string }>()
 

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {parseCaseNumber} from '../linksApi'
+import { describe, expect, it } from 'vitest'
+import { parseCaseNumber } from '../linksApi'
 
 describe('parseCaseNumber', () => {
   it('reads a plain number and one with a leading hash', () => {

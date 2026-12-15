@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {sourceTone, type AskJoobySetting, type SettingSource} from './askJoobySettingsApi'
+import type { GridColumn } from '../components/dataGridTypes'
+import { sourceTone, type AskJoobySetting, type SettingSource } from './askJoobySettingsApi'
 
 const sourceKeys: Record<SettingSource, string> = {
   Default: 'askJoobySettings.sources.Default',
@@ -36,11 +36,11 @@ function text(value: unknown): string {
 }
 
 export function settingColumns(context: SettingColumnsContext): GridColumn[] {
-  const {t, canWrite} = context
+  const { t, canWrite } = context
 
   return [
-    {field: 'label', title: t('environmentSettings.columns.key'), minWidth: 300},
-    {field: 'shown', title: t('ruleBuilder.value'), minWidth: 140, mono: true},
+    { field: 'label', title: t('environmentSettings.columns.key'), minWidth: 300 },
+    { field: 'shown', title: t('ruleBuilder.value'), minWidth: 140, mono: true },
     {
       field: 'source',
       title: t('environmentSettings.columns.source'),
@@ -77,19 +77,19 @@ export function settingColumns(context: SettingColumnsContext): GridColumn[] {
 }
 
 export function settingVersionColumns(context: SettingVersionColumnsContext): GridColumn[] {
-  const {t} = context
+  const { t } = context
 
   return [
-    {field: 'versionText', title: t('approval.col.version'), width: 100, mono: true},
+    { field: 'versionText', title: t('approval.col.version'), width: 100, mono: true },
     {
       field: 'actionText',
       title: t('caseDetail.checklist.history.columns.action'),
       minWidth: 160,
     },
-    {field: 'valueText', title: t('ruleBuilder.value'), minWidth: 160, mono: true},
-    {field: 'createdUser', title: t('models.col.by'), minWidth: 140},
-    {field: 'whenText', title: t('approval.col.when'), minWidth: 180},
-    {field: 'changeNote', title: t('askJoobySettings.note'), minWidth: 200},
+    { field: 'valueText', title: t('ruleBuilder.value'), minWidth: 160, mono: true },
+    { field: 'createdUser', title: t('models.col.by'), minWidth: 140 },
+    { field: 'whenText', title: t('approval.col.when'), minWidth: 180 },
+    { field: 'changeNote', title: t('askJoobySettings.note'), minWidth: 200 },
     {
       field: '',
       title: t('crud.actions'),
@@ -98,7 +98,7 @@ export function settingVersionColumns(context: SettingVersionColumnsContext): Gr
       pinned: true,
       actions: (row) =>
         (row as { revertable: boolean }).revertable
-          ? [{id: 'revert', label: t('askJoobySettings.revert')}]
+          ? [{ id: 'revert', label: t('askJoobySettings.revert') }]
           : [],
     },
   ]

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {createPinia, setActivePinia} from 'pinia'
-import {effectScope} from 'vue'
-import {useJoobyContextStore} from '../joobyContext'
-import {useJoobyPageContext} from '../../composables/useJoobyPageContext'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { effectScope } from 'vue'
+import { useJoobyContextStore } from '../joobyContext'
+import { useJoobyPageContext } from '../../composables/useJoobyPageContext'
 
-const route = (routeName: string, path = `/${routeName}`) => ({routeName, path})
+const route = (routeName: string, path = `/${routeName}`) => ({ routeName, path })
 
 describe('joobyContext', () => {
   beforeEach(() => setActivePinia(createPinia()))
@@ -25,19 +25,19 @@ describe('joobyContext', () => {
   it('falls back to the route when a page supplies nothing', () => {
     const store = useJoobyContextStore()
 
-    store.setRoute({...route('adminTenants'), query: {tab: 'a'}}, true)
+    store.setRoute({ ...route('adminTenants'), query: { tab: 'a' } }, true)
 
     const sent = JSON.parse(store.serialised())
 
     expect(sent.pageName).toBe('adminTenants')
-    expect(sent.location.query).toEqual({tab: 'a'})
+    expect(sent.location.query).toEqual({ tab: 'a' })
   })
 
   it('drops the previous page overlay when the route name changes', () => {
     const store = useJoobyContextStore()
 
     store.setRoute(route('cases'), true)
-    store.set({pageName: 'Cases', state: 'list'})
+    store.set({ pageName: 'Cases', state: 'list' })
     store.setRoute(route('adminTenants'), true)
 
     expect(JSON.parse(store.serialised()).pageName).toBe('adminTenants')
@@ -47,13 +47,13 @@ describe('joobyContext', () => {
     const store = useJoobyContextStore()
 
     store.setRoute(route('cases'), true)
-    store.set({pageName: 'Cases', state: 'list'})
-    store.setRoute({...route('cases'), query: {tab: 'health'}}, false)
+    store.set({ pageName: 'Cases', state: 'list' })
+    store.setRoute({ ...route('cases'), query: { tab: 'health' } }, false)
 
     const sent = JSON.parse(store.serialised())
 
     expect(sent.pageName).toBe('Cases')
-    expect(sent.location.query).toEqual({tab: 'health'})
+    expect(sent.location.query).toEqual({ tab: 'health' })
   })
 
   it('clears the overlay when the owning component unmounts', () => {
@@ -61,7 +61,7 @@ describe('joobyContext', () => {
     const scope = effectScope()
 
     store.setRoute(route('models'), true)
-    scope.run(() => useJoobyPageContext(() => ({pageName: 'Model', state: 'edit'})))
+    scope.run(() => useJoobyPageContext(() => ({ pageName: 'Model', state: 'edit' })))
     expect(store.context.pageName).toBe('Model')
 
     scope.stop()

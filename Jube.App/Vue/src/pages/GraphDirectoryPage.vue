@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useJoobyPageContext} from '../composables/useJoobyPageContext'
+import { useI18n } from 'vue-i18n'
+import { useJoobyPageContext } from '../composables/useJoobyPageContext'
 import GraphStory from '../graph/GraphStory.vue'
 
-const {t} = useI18n()
+const { t } = useI18n()
 
-useJoobyPageContext(() => ({pageName: 'GraphDirectory', state: 'readonly', record: undefined}))
+useJoobyPageContext(() => ({ pageName: 'GraphDirectory', state: 'readonly', record: undefined }))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-4" data-testid="graph-directory-page">
     <h1 class="sr-only">{{ t('nav.graph') }}</h1>
-    <GraphStory/>
+    <GraphStory />
   </section>
 </template>

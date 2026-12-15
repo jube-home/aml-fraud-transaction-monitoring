@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createJoobyController, type ChatSurface, type SurfaceMessage} from '../controller'
-import type {JoobyApi} from '../api'
-import type {TranscriptEntry} from '../types'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createJoobyController, type ChatSurface, type SurfaceMessage } from '../controller'
+import type { JoobyApi } from '../api'
+import type { TranscriptEntry } from '../types'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import JoobyTranscript from '../JoobyTranscript.vue'
 
 const messages: SurfaceMessage[] = []
 const surface: ChatSurface = {
-  add: (message) => messages.push({...message}) - 1,
+  add: (message) => messages.push({ ...message }) - 1,
   update: (index, change) => Object.assign(messages[index]!, change),
   clear: () => {
     messages.length = 0
@@ -29,7 +29,7 @@ const surface: ChatSurface = {
 }
 
 vi.mock('deep-chat', () => ({}))
-vi.mock('../deepChatSurface', () => ({createDeepChatSurface: () => surface}))
+vi.mock('../deepChatSurface', () => ({ createDeepChatSurface: () => surface }))
 
 if (!customElements.get('deep-chat')) {
   customElements.define(
@@ -52,25 +52,25 @@ afterEach(() => {
 
 const at = '2026-11-01T09:00:00Z'
 const entries: TranscriptEntry[] = [
-  {kind: 'Message', id: 1, role: 'User', text: 'Count them', createdDate: at, attachments: null},
-  {kind: 'Step', text: 'Searched', detail: null, iconId: null, createdDate: at},
+  { kind: 'Message', id: 1, role: 'User', text: 'Count them', createdDate: at, attachments: null },
+  { kind: 'Step', text: 'Searched', detail: null, iconId: null, createdDate: at },
   {
     kind: 'Plan',
     text: 'Plan',
     detail: JSON.stringify({
       revision: 1,
       reason: null,
-      steps: [{step: 'Look', status: 'done', specialist: null}],
+      steps: [{ step: 'Look', status: 'done', specialist: null }],
     }),
     iconId: null,
     createdDate: at,
   },
-  {kind: 'Message', id: 2, role: 'Assistant', text: 'Two', createdDate: at, attachments: null},
+  { kind: 'Message', id: 2, role: 'Assistant', text: 'Two', createdDate: at, attachments: null },
 ]
 
 describe('JoobyTranscript', () => {
   it('shows the same sequence the chat widget shows for the same entries', async () => {
-    harness = await mountWith(JoobyTranscript, {entries})
+    harness = await mountWith(JoobyTranscript, { entries })
     const record = messages.map((message) => message.role)
     harness.unmount()
     harness = undefined
@@ -97,7 +97,7 @@ describe('JoobyTranscript', () => {
   })
 
   it('offers no feedback or flag on an answer', async () => {
-    harness = await mountWith(JoobyTranscript, {entries})
+    harness = await mountWith(JoobyTranscript, { entries })
     const html = messages.map((message) => message.html ?? '').join('')
 
     expect(html).toContain('jooby-meta')
@@ -106,9 +106,9 @@ describe('JoobyTranscript', () => {
   })
 
   it('clears and writes again when the entries change', async () => {
-    harness = await mountWith(JoobyTranscript, {entries})
+    harness = await mountWith(JoobyTranscript, { entries })
 
-    harness.mounted.setProps({entries: entries.filter((entry) => entry.kind === 'Message')})
+    harness.mounted.setProps({ entries: entries.filter((entry) => entry.kind === 'Message') })
     await harness.settle()
 
     expect(messages.map((message) => message.role)).toEqual(['user', 'meta', 'ai', 'meta'])

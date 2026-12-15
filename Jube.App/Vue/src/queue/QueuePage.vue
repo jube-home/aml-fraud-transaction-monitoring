@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {Inbox, TriangleAlert} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Inbox, TriangleAlert } from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {useConfirmStore} from '../stores/confirm'
-import {useToasts} from '../stores/toasts'
-import {queueApi, queueKey} from './queueApi'
-import {deadColumns} from './queueGrid'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useConfirmStore } from '../stores/confirm'
+import { useToasts } from '../stores/toasts'
+import { queueApi, queueKey } from './queueApi'
+import { deadColumns } from './queueGrid'
 
-const {t, locale} = useI18n()
-const {dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const toasts = useToasts()
 const confirm = useConfirmStore()
 const client = useQueryClient()
@@ -56,7 +56,7 @@ const act = useMutation({
   mutationFn: (work: () => Promise<unknown>) => work(),
   onSuccess: () => {
     toasts.success(t('queue.done'))
-    void client.invalidateQueries({queryKey: queueKey})
+    void client.invalidateQueries({ queryKey: queueKey })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -80,7 +80,7 @@ function remove(id: number): void {
   void askRemove(id)
 }
 
-const columns = computed(() => deadColumns({t, dateTime, requeue, remove}))
+const columns = computed(() => deadColumns({ t, dateTime, requeue, remove }))
 </script>
 
 <template>
@@ -88,7 +88,7 @@ const columns = computed(() => deadColumns({t, dateTime, requeue, remove}))
     <h1 class="sr-only">{{ t('queue.title') }}</h1>
 
     <div v-if="depth.isError.value" role="alert" class="alert alert-error">
-      <TriangleAlert class="size-5" aria-hidden="true"/>
+      <TriangleAlert class="size-5" aria-hidden="true" />
       <span>{{ t('queue.failed') }}</span>
     </div>
     <div v-else-if="depth.isPending.value" class="skeleton h-24 w-full" role="status">
@@ -99,15 +99,14 @@ const columns = computed(() => deadColumns({t, dateTime, requeue, remove}))
       class="grid grid-cols-1 gap-3 sm:grid-cols-3"
       data-testid="queue-depth"
     >
-      <StatCard :title="t('queue.pending')" value-testid="queue-pending">{{
-          depth.data.value.pending
-        }}
+      <StatCard :title="t('queue.pending')" value-testid="queue-pending"
+        >{{ depth.data.value.pending }}
       </StatCard>
       <StatCard :title="t('queue.processing')">{{ depth.data.value.processing }}</StatCard>
       <StatCard :title="t('queue.dead')" value-testid="queue-dead-count">
         <span :class="depth.data.value.dead > 0 ? 'text-error' : ''">{{
-            depth.data.value.dead
-          }}</span>
+          depth.data.value.dead
+        }}</span>
       </StatCard>
     </div>
 
@@ -118,7 +117,7 @@ const columns = computed(() => deadColumns({t, dateTime, requeue, remove}))
       :flush="(dead.data.value ?? []).length > 0"
     >
       <template #icon>
-        <Inbox class="size-4"/>
+        <Inbox class="size-4" />
       </template>
       <template #actions>
         <span
@@ -130,7 +129,7 @@ const columns = computed(() => deadColumns({t, dateTime, requeue, remove}))
       </template>
 
       <div v-if="dead.isError.value" role="alert" class="alert alert-error">
-        <TriangleAlert class="size-5" aria-hidden="true"/>
+        <TriangleAlert class="size-5" aria-hidden="true" />
         <span>{{ t('queue.failed') }}</span>
       </div>
       <p

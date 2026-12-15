@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Circle} from 'lucide-vue-next'
-import {intlTag, useFormat} from '../composables/useFormat'
-import {impactKeys, laneKeys, laneTone, toneClass, triggerKeys} from './labels'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Circle } from 'lucide-vue-next'
+import { intlTag, useFormat } from '../composables/useFormat'
+import { impactKeys, laneKeys, laneTone, toneClass, triggerKeys } from './labels'
 import {
   defaultTimelineOptions,
   layoutTimeline,
@@ -24,15 +24,15 @@ import {
   scrollDelta,
   tickFormat,
 } from './riskTimeline'
-import type {CaseRiskHistoryItem} from './types'
+import type { CaseRiskHistoryItem } from './types'
 
 const props = defineProps<{ items: CaseRiskHistoryItem[] }>()
 
 const laneHeight = 64
 const stemTail = 20
 
-const {t, locale} = useI18n()
-const {number, percent, dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { number, percent, dateTime } = useFormat()
 
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const containerWidth = ref(0)
@@ -49,7 +49,7 @@ const layout = computed(() =>
 )
 
 const ordered = computed(() =>
-  layout.value.markers.map((marker) => ({marker, item: plotted.value[marker.index]!})),
+  layout.value.markers.map((marker) => ({ marker, item: plotted.value[marker.index]! })),
 )
 
 const picked = ref<number | null>(null)
@@ -69,7 +69,7 @@ const previous = computed(() =>
 const tickLabels = computed(() => {
   const format = new Intl.DateTimeFormat(intlTag(locale.value), tickFormat[layout.value.unit])
 
-  return layout.value.ticks.map((tick) => ({x: tick.x, text: format.format(tick.at)}))
+  return layout.value.ticks.map((tick) => ({ x: tick.x, text: format.format(tick.at) }))
 })
 
 const groupLabel = computed(() => {

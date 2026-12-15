@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {renderTaskLists} from '../taskLists'
+import { describe, expect, it } from 'vitest'
+import { renderTaskLists } from '../taskLists'
 
 function host(html: string): HTMLElement {
   const element = document.createElement('div')

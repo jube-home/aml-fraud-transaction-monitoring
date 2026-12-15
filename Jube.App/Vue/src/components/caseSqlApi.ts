@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface CaseSqlColumn {
   name: string
@@ -32,6 +32,6 @@ export const caseSqlApi = {
   test: (sql: string, caseId: number) =>
     useApi<CaseSqlResult>('/api/CaseWorkflowDisplayExecution/TestSql', {
       method: 'POST',
-      body: {sql, caseId},
+      body: { sql, caseId },
     }),
 }

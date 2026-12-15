@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   canDecide,
   canRetract,
@@ -50,13 +50,13 @@ describe('erasure rules', () => {
   })
 
   it('does not offer a decision once the request is no longer pending', () => {
-    expect(canDecide(request({stateId: erasureState.executed}), 'other')).toBe(false)
+    expect(canDecide(request({ stateId: erasureState.executed }), 'other')).toBe(false)
   })
 
   it('lets only the requester retract, and only while pending', () => {
     expect(canRetract(request({}), 'asker')).toBe(true)
     expect(canRetract(request({}), 'other')).toBe(false)
-    expect(canRetract(request({stateId: erasureState.approved}), 'asker')).toBe(false)
+    expect(canRetract(request({ stateId: erasureState.approved }), 'asker')).toBe(false)
   })
 
   it('needs a key name and value within the limits', () => {

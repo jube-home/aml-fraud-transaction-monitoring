@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {readFileSync} from 'node:fs'
-import {join} from 'node:path'
-import {defaultAreaOf, defaultAreas} from '../areas'
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { defaultAreaOf, defaultAreas } from '../areas'
 
 const keysSource = readFileSync(
   join(import.meta.dirname, '..', '..', 'api', 'queryKeys.ts'),

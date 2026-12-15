@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {holdFocus} from '../gridFocus'
+import { afterEach, describe, expect, it } from 'vitest'
+import { holdFocus } from '../gridFocus'
 
 function grid(rows: string[]): HTMLElement {
   const element = document.createElement('div')

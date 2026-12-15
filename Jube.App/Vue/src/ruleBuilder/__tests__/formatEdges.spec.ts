@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {blockDepthAfter, dedentOnInput, formatRuleText, indentLevelFor} from '../format'
+import { describe, expect, it } from 'vitest'
+import { blockDepthAfter, dedentOnInput, formatRuleText, indentLevelFor } from '../format'
 
 const lines = (...parts: string[]): string => parts.join('\n')
 
@@ -288,7 +288,7 @@ describe('formatRuleText wraps long conditions', () => {
   })
 
   it('E-37 a NOT group over the limit opens on its own line', () => {
-    const inner = Array.from({length: 6}, (_, i) => `Payload.Amount${i} > ${i}`).join(' AND ')
+    const inner = Array.from({ length: 6 }, (_, i) => `Payload.Amount${i} > ${i}`).join(' AND ')
     const output = formatRuleText(`If NOT (${inner}) Then\nReturn True\nEnd If`)
 
     expect(output.split('\n')[0]).toBe('If')
@@ -343,7 +343,7 @@ describe('formatRuleText wraps long conditions', () => {
   })
 
   it('E-42 a nested group over the limit is expanded inside its parent', () => {
-    const inner = Array.from({length: 5}, (_, i) => `Payload.Amount${i} > ${i}`).join(' OR ')
+    const inner = Array.from({ length: 5 }, (_, i) => `Payload.Amount${i} > ${i}`).join(' OR ')
     const output = formatRuleText(`If (Payload.Flag AND (${inner})) Then\nReturn True\nEnd If`)
 
     expect(output).toContain('\n  (\n')

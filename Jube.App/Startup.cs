@@ -238,8 +238,8 @@ namespace Jube.App
             ConfigureAuthentication(services, dynamicEnvironment, log);
             AddGenericServicesRequired(services, watcherStreamRegistry, serviceChangeStreamRegistry);
 
-            WireOptions.TryParse(dynamicEnvironment.AppSettings("WireSerialisationMode"), out var wireMode);
-            WireOptions.TryParseCompression(dynamicEnvironment.AppSettings("WireMessagePackCompression"),
+            _ = WireOptions.TryParse(dynamicEnvironment.AppSettings("WireSerialisationMode"), out var wireMode);
+            _ = WireOptions.TryParseCompression(dynamicEnvironment.AppSettings("WireMessagePackCompression"),
                 out var wireCompression);
             var wireGeneratedDecoders = !"False".Equals(dynamicEnvironment.AppSettings("WireGeneratedDecoders"),
                 StringComparison.OrdinalIgnoreCase);
@@ -262,9 +262,9 @@ namespace Jube.App
                     generatedDecoders: wireGeneratedDecoders));
             }
 
-            WireOptions.TryParseHttpCompression(dynamicEnvironment.AppSettings("WireHttpCompression"),
+            _ = WireOptions.TryParseHttpCompression(dynamicEnvironment.AppSettings("WireHttpCompression"),
                 out var wireHttpCompression);
-            WireOptions.TryParseHttpCompressionLevel(dynamicEnvironment.AppSettings("WireHttpCompressionLevel"),
+            _ = WireOptions.TryParseHttpCompressionLevel(dynamicEnvironment.AppSettings("WireHttpCompressionLevel"),
                 out var wireHttpCompressionLevel);
 
             if (wireHttpCompression != WireHttpCompressionKind.None)

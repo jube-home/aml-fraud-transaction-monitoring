@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {buildCacheName, staleCacheNames} from './cacheNames'
-import {isCacheable, shellMatchesBuild, shellPath} from './precacheManifest'
-import {decideRoute} from './routing'
+import { buildCacheName, staleCacheNames } from './cacheNames'
+import { isCacheable, shellMatchesBuild, shellPath } from './precacheManifest'
+import { decideRoute } from './routing'
 
 export interface WorkerEvent {
   waitUntil(promise: Promise<unknown>): void
@@ -53,7 +53,7 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
     const cache = await scope.caches.open(cacheName)
 
     const shell = await scope.fetch(
-      new Request(scope.location.origin + shellPath, {cache: 'reload'}),
+      new Request(scope.location.origin + shellPath, { cache: 'reload' }),
     )
     const html = await shell.clone().text()
 
@@ -65,7 +65,7 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
 
     for (const path of config.precache) {
       const response = await scope.fetch(
-        new Request(scope.location.origin + path, {cache: 'reload'}),
+        new Request(scope.location.origin + path, { cache: 'reload' }),
       )
       if (!isCacheable(response.status, response.headers.get('Vary'), response.type)) {
         throw new Error('Could not precache ' + path + ' as status ' + response.status)
@@ -84,7 +84,7 @@ export function installWorker(scope: WorkerScope, config: WorkerConfig): void {
 
   async function checkServerBuild(): Promise<void> {
     try {
-      const response = await scope.fetch('/build-id.txt', {cache: 'no-store'})
+      const response = await scope.fetch('/build-id.txt', { cache: 'no-store' })
       if (!response.ok) return
       const serverBuild = (await response.text()).trim()
       if (serverBuild && serverBuild !== config.buildId) await scope.registration.update()

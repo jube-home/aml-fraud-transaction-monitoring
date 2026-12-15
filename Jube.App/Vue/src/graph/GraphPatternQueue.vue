@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import EmptyState from '../components/EmptyState.vue'
 import GraphPatternCard from './GraphPatternCard.vue'
-import {patternKinds} from './patternKinds'
-import {patternDayChoices} from './address'
-import {patternStates} from './state'
-import type {GraphPattern} from './types'
+import { patternKinds } from './patternKinds'
+import { patternDayChoices } from './address'
+import { patternStates } from './state'
+import type { GraphPattern } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -57,13 +57,13 @@ const emit = defineEmits<{
   retry: []
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const stateChoices = computed(() => [
-  {id: patternStates.new, key: 'new', label: t('graph.pattern.state.new')},
-  {id: patternStates.seen, key: 'seen', label: t('graph.pattern.state.seen')},
-  {id: patternStates.dismissed, key: 'dismissed', label: t('graph.pattern.state.dismissed')},
-  {id: patternStates.cased, key: 'cased', label: t('graph.pattern.state.cased')},
+  { id: patternStates.new, key: 'new', label: t('graph.pattern.state.new') },
+  { id: patternStates.seen, key: 'seen', label: t('graph.pattern.state.seen') },
+  { id: patternStates.dismissed, key: 'dismissed', label: t('graph.pattern.state.dismissed') },
+  { id: patternStates.cased, key: 'cased', label: t('graph.pattern.state.cased') },
 ])
 
 const filtered = computed(() => props.state !== patternStates.new || props.kind !== null)
@@ -139,7 +139,7 @@ function onDays(event: Event): void {
             {{
               choice === 0
                 ? t('graph.findings.filter.anyTime')
-                : t('graph.findings.filter.periodDays', {count: choice})
+                : t('graph.findings.filter.periodDays', { count: choice })
             }}
           </option>
         </select>

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import ModelApprovalRequirements from '../ModelApprovalRequirements.vue'
 
 let harness: Harness | undefined
@@ -24,8 +24,8 @@ afterEach(() => {
   api?.restore()
 })
 
-const form = {area: 'EntityAnalysisModel', endpoint: '/api/EntityAnalysisModel'}
-const props = {modelId: 41, form}
+const form = { area: 'EntityAnalysisModel', endpoint: '/api/EntityAnalysisModel' }
+const props = { modelId: 41, form }
 
 const stored = (approvalRequirements: object[] | null) => ({
   id: 41,
@@ -38,13 +38,13 @@ const stored = (approvalRequirements: object[] | null) => ({
 
 function server(
   approvalRequirements: object[] | null,
-  put: () => { status: number; body?: unknown } = () => ({status: 200, body: stored([])}),
+  put: () => { status: number; body?: unknown } = () => ({ status: 200, body: stored([]) }),
 ) {
   api = stubApi([
     [
       'GET',
       /^\/api\/EntityAnalysisModel\/41$/,
-      () => ({status: 200, body: stored(approvalRequirements)}),
+      () => ({ status: 200, body: stored(approvalRequirements) }),
     ],
     ['PUT', /^\/api\/EntityAnalysisModel$/, put],
   ])
@@ -101,8 +101,8 @@ describe('ModelApprovalRequirements', () => {
 
   it('shows the number a model sets and the installation default for the rest', async () => {
     server([
-      {entityApprovalKindId: 16, requiredApprovals: 2},
-      {entityApprovalKindId: 22, requiredApprovals: 0},
+      { entityApprovalKindId: 16, requiredApprovals: 2 },
+      { entityApprovalKindId: 22, requiredApprovals: 0 },
     ])
     harness = await mountWith(ModelApprovalRequirements, props)
 
@@ -143,7 +143,7 @@ describe('ModelApprovalRequirements', () => {
   })
 
   it.each(['11', '-1', '1.5', ''])('refuses %s as a number and does not save it', async (text) => {
-    server([{entityApprovalKindId: 9, requiredApprovals: 2}])
+    server([{ entityApprovalKindId: 9, requiredApprovals: 2 }])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     await type(9, text)
@@ -160,7 +160,7 @@ describe('ModelApprovalRequirements', () => {
   })
 
   it.each(['0', '10'])('takes %s as a number', async (text) => {
-    server([{entityApprovalKindId: 9, requiredApprovals: 2}])
+    server([{ entityApprovalKindId: 9, requiredApprovals: 2 }])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     await type(9, text)
@@ -171,8 +171,8 @@ describe('ModelApprovalRequirements', () => {
 
   it('saves the whole list on the model as it was read, every other field unchanged', async () => {
     server([
-      {entityApprovalKindId: 16, requiredApprovals: 2},
-      {entityApprovalKindId: 22, requiredApprovals: 0},
+      { entityApprovalKindId: 16, requiredApprovals: 2 },
+      { entityApprovalKindId: 22, requiredApprovals: 0 },
     ])
     harness = await mountWith(ModelApprovalRequirements, props)
 
@@ -188,15 +188,15 @@ describe('ModelApprovalRequirements', () => {
     expect(puts()[0]!.body).toEqual({
       ...stored(null),
       approvalRequirements: [
-        {entityApprovalKindId: 9, requiredApprovals: 3},
-        {entityApprovalKindId: 16, requiredApprovals: 4},
-        {entityApprovalKindId: 22, requiredApprovals: 0},
+        { entityApprovalKindId: 9, requiredApprovals: 3 },
+        { entityApprovalKindId: 16, requiredApprovals: 4 },
+        { entityApprovalKindId: 22, requiredApprovals: 0 },
       ],
     })
   })
 
   it('reads the model again before it saves', async () => {
-    server([{entityApprovalKindId: 16, requiredApprovals: 2}])
+    server([{ entityApprovalKindId: 16, requiredApprovals: 2 }])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     await type(16, '3')
@@ -210,7 +210,7 @@ describe('ModelApprovalRequirements', () => {
   })
 
   it('sends an empty list when every kind is left at the installation default', async () => {
-    server([{entityApprovalKindId: 16, requiredApprovals: 2}])
+    server([{ entityApprovalKindId: 16, requiredApprovals: 2 }])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     await toggle(16, false)
@@ -222,7 +222,7 @@ describe('ModelApprovalRequirements', () => {
   })
 
   it('refreshes the model, the approvals and the pending counts after a save', async () => {
-    server([{entityApprovalKindId: 16, requiredApprovals: 2}])
+    server([{ entityApprovalKindId: 16, requiredApprovals: 2 }])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     const invalidated: unknown[] = []
@@ -250,7 +250,7 @@ describe('ModelApprovalRequirements', () => {
     const reason =
       'The number of approvals for Activation rule cannot be lowered while 2 change(s) of that kind are awaiting approval on this model. Approve or reject them first.'
 
-    server([{entityApprovalKindId: 16, requiredApprovals: 2}], () => ({
+    server([{ entityApprovalKindId: 16, requiredApprovals: 2 }], () => ({
       status: 400,
       body: {
         errors: [
@@ -273,7 +273,7 @@ describe('ModelApprovalRequirements', () => {
   })
 
   it('puts the numbers back as they were read on discard', async () => {
-    server([{entityApprovalKindId: 16, requiredApprovals: 2}])
+    server([{ entityApprovalKindId: 16, requiredApprovals: 2 }])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     await type(16, '7')
@@ -287,7 +287,7 @@ describe('ModelApprovalRequirements', () => {
   })
 
   it('says so when the model cannot be read', async () => {
-    api = stubApi([['GET', /^\/api\/EntityAnalysisModel\/41$/, () => ({status: 500})]])
+    api = stubApi([['GET', /^\/api\/EntityAnalysisModel\/41$/, () => ({ status: 500 })]])
     harness = await mountWith(ModelApprovalRequirements, props)
 
     expect(harness.byTestId('approval-requirements-failed')!.textContent).toContain(

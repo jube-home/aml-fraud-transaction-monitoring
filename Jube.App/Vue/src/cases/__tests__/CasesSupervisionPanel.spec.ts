@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../checklist/__tests__/support'
 import CasesSupervisionPanel from '../CasesSupervisionPanel.vue'
 
 const push = vi.fn()
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
-  useRoute: () => ({query: {}, params: {}, name: 'cases', path: '/cases'}),
-  useRouter: () => ({push, replace: vi.fn()}),
+  useRoute: () => ({ query: {}, params: {}, name: 'cases', path: '/cases' }),
+  useRouter: () => ({ push, replace: vi.fn() }),
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -43,21 +43,21 @@ describe('CasesSupervisionPanel', () => {
       [
         'POST',
         /CaseSupervision\/Workload/,
-        () => ({status: 200, body: {held: 1, unassigned: 0, analysts: []}}),
+        () => ({ status: 200, body: { held: 1, unassigned: 0, analysts: [] } }),
       ],
       [
         'POST',
         /CaseSupervision\/StuckLocks/,
         () => ({
           status: 200,
-          body: [{caseId: 1498, idleMinutes: 500, lastActivityDate: '2026-12-01T00:00:00Z'}],
+          body: [{ caseId: 1498, idleMinutes: 500, lastActivityDate: '2026-12-01T00:00:00Z' }],
         }),
       ],
     ])
-    harness = await mountWith(CasesSupervisionPanel, {workflow: 'w1'})
+    harness = await mountWith(CasesSupervisionPanel, { workflow: 'w1' })
     await harness.settle()
     ;(harness.byTestId('open-1498') as HTMLButtonElement).click()
 
-    expect(push).toHaveBeenCalledWith({name: 'caseDetail', params: {caseId: 1498}})
+    expect(push).toHaveBeenCalledWith({ name: 'caseDetail', params: { caseId: 1498 } })
   })
 })

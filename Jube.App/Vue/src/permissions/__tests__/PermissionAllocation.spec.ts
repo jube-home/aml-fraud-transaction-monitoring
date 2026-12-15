@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import PermissionAllocation from '../PermissionAllocation.vue'
 
 let harness: Harness | undefined
@@ -30,10 +30,10 @@ describe('PermissionAllocation', () => {
       [
         'GET',
         /PermissionSpecification/,
-        () => ({status: 200, body: [{id: 9137, name: 'Read the thing'}]}),
+        () => ({ status: 200, body: [{ id: 9137, name: 'Read the thing' }] }),
       ],
     ])
-    harness = await mountWith(PermissionAllocation, {roleRegistryId: 1})
+    harness = await mountWith(PermissionAllocation, { roleRegistryId: 1 })
 
     const row = harness.byTestId('permission-9137')!.closest('li')!
 

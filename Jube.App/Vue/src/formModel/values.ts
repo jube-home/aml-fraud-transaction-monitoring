@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {FormField, FormModel, RecordValues} from './types'
-import {fromLocalInput, toLocalInput} from '../composables/localDateTime'
+import type { FormField, FormModel, RecordValues } from './types'
+import { fromLocalInput, toLocalInput } from '../composables/localDateTime'
 
 export function defaultFor(field: FormField): unknown {
   if (field.newDefault !== null && field.newDefault !== undefined) return field.newDefault
@@ -42,7 +42,7 @@ function isUnset(value: unknown): boolean {
 }
 
 export function withUnsetChoices(model: FormModel, record: RecordValues): RecordValues {
-  const values = {...record}
+  const values = { ...record }
 
   for (const field of model.fields) {
     if (field.nullable || field.options.length === 0) continue
@@ -109,7 +109,7 @@ export function problemsOf(
 
       return typeof value === 'string' && value.trim() !== '' && !Number.isFinite(Number(value))
     })
-    .map((field) => ({field: field.name, code: 'number' as const}))
+    .map((field) => ({ field: field.name, code: 'number' as const }))
 }
 
 const emptyGuid = '00000000-0000-0000-0000-000000000000'
@@ -140,7 +140,7 @@ export function payloadOf(
   stored: RecordValues | undefined,
   parentId: number | string | undefined,
 ): RecordValues {
-  const body: RecordValues = {...stored}
+  const body: RecordValues = { ...stored }
 
   for (const field of editableFields(model)) body[field.name] = wireValue(field, values[field.name])
 

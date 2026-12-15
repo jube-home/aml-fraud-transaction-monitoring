@@ -12,38 +12,38 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {GitMerge, ShieldAlert} from 'lucide-vue-next'
-import {meQueryOptions} from '../auth/me'
-import type {AreaRoot} from '../areaStory/types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { GitMerge, ShieldAlert } from 'lucide-vue-next'
+import { meQueryOptions } from '../auth/me'
+import type { AreaRoot } from '../areaStory/types'
 import AreaStory from '../components/AreaStory.vue'
-import {useStoryPath} from '../composables/useStoryPath'
-import {adminGraphRoots} from '../graph/adminRoots'
+import { useStoryPath } from '../composables/useStoryPath'
+import { adminGraphRoots } from '../graph/adminRoots'
 import ResolutionPanel from '../resolution/ResolutionPanel.vue'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const me = useQuery(meQueryOptions)
-const {start, generation, remember} = useStoryPath()
+const { start, generation, remember } = useStoryPath()
 
 const roots = computed<AreaRoot[]>(() =>
   adminGraphRoots(me.data.value).map((root) =>
     root.id === 'resolution'
       ? {
-        id: root.id,
-        icon: GitMerge,
-        title: t('adminGraphs.resolutionTitle'),
-        singular: t('adminGraphs.resolutionSingular'),
-        hint: t('adminGraphs.resolutionHint'),
-      }
+          id: root.id,
+          icon: GitMerge,
+          title: t('adminGraphs.resolutionTitle'),
+          singular: t('adminGraphs.resolutionSingular'),
+          hint: t('adminGraphs.resolutionHint'),
+        }
       : {
-        id: root.id,
-        area: root.area,
-        title: t('adminGraphs.title'),
-        singular: t('adminGraphs.singular'),
-        hint: t('adminGraphs.hint'),
-      },
+          id: root.id,
+          area: root.area,
+          title: t('adminGraphs.title'),
+          singular: t('adminGraphs.singular'),
+          hint: t('adminGraphs.hint'),
+        },
   ),
 )
 </script>
@@ -71,7 +71,7 @@ const roots = computed<AreaRoot[]>(() =>
       class="alert alert-error"
       data-testid="adminGraphs-denied"
     >
-      <ShieldAlert class="size-5" aria-hidden="true"/>
+      <ShieldAlert class="size-5" aria-hidden="true" />
       <span>{{ t('adminGraphs.denied') }}</span>
     </div>
 
@@ -86,7 +86,7 @@ const roots = computed<AreaRoot[]>(() =>
       @path="remember"
     >
       <template #view="{ rootId }">
-        <ResolutionPanel v-if="rootId === 'resolution'"/>
+        <ResolutionPanel v-if="rootId === 'resolution'" />
       </template>
     </AreaStory>
   </section>

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface PlatformHoldNode {
   instance: string
@@ -58,9 +58,9 @@ const base = '/api/PlatformHold'
 
 export const platformHoldApi = {
   get: () => useApi<PlatformHoldState>(base),
-  status: () => useApi<PlatformHoldStatus>(`${base}/Status`, {anonymous: true}),
+  status: () => useApi<PlatformHoldStatus>(`${base}/Status`, { anonymous: true }),
   set: (request: PlatformHoldRequest) =>
-    useApi<PlatformHoldState>(base, {method: 'PUT', body: request}),
+    useApi<PlatformHoldState>(base, { method: 'PUT', body: request }),
 }
 
 export interface NodeTally {

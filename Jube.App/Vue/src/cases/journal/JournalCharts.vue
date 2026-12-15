@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ServerChart from '../../components/ServerChart.vue'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {useUiStore} from '../../stores/ui'
+import { useUiStore } from '../../stores/ui'
 import {
   chartBody,
   chartUrl,
@@ -25,11 +25,11 @@ import {
   type JournalQuery,
 } from './api'
 import JournalChartCard from './JournalChartCard.vue'
-import type {JournalField} from './types'
+import type { JournalField } from './types'
 
 const props = defineProps<{ query: JournalQuery; fields: JournalField[] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const ui = useUiStore()
 const dark = computed(() => ui.resolvedTheme === 'jube-dark')
 
@@ -67,7 +67,7 @@ function choose(event: Event): void {
   <section class="flex min-w-0 flex-col gap-3" data-testid="journal-charts">
     <label v-if="measures.length > 0" key="field" class="flex w-fit items-center gap-2">
       <span class="text-xs">{{ t('journal.charts.field') }}</span>
-      <FieldHelp :label="t('journal.charts.field')" :text="t('journal.charts.help.field')"/>
+      <FieldHelp :label="t('journal.charts.field')" :text="t('journal.charts.help.field')" />
       <select
         class="select select-sm max-w-xs"
         :value="field"

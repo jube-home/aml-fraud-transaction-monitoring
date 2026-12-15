@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type MaybeRefOrGetter, toValue} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {filterBuilderApi} from '../filterBuilder/api'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { filterBuilderApi } from '../filterBuilder/api'
 
 const payloadPrefix = 'Payload.'
 
 export function useFindFields(workflow: MaybeRefOrGetter<string>) {
   const completions = useQuery({
     queryKey: computed(() => queryKeys.caseFilterCompletions(toValue(workflow))),
-    queryFn: () => filterBuilderApi.caseCompletions({kind: 'guid', value: toValue(workflow)}),
+    queryFn: () => filterBuilderApi.caseCompletions({ kind: 'guid', value: toValue(workflow) }),
     enabled: computed(() => toValue(workflow) !== ''),
     staleTime: 5 * 60_000,
     retry: false,
@@ -30,13 +30,13 @@ export function useFindFields(workflow: MaybeRefOrGetter<string>) {
   return computed(() =>
     Array.isArray(completions.data.value)
       ? [
-        ...new Set(
-          completions.data.value
-            .filter((item) => item.name.startsWith(payloadPrefix))
-            .map((item) => item.name.slice(payloadPrefix.length))
-            .filter((name) => name !== ''),
-        ),
-      ]
+          ...new Set(
+            completions.data.value
+              .filter((item) => item.name.startsWith(payloadPrefix))
+              .map((item) => item.name.slice(payloadPrefix.length))
+              .filter((name) => name !== ''),
+          ),
+        ]
       : [],
   )
 }

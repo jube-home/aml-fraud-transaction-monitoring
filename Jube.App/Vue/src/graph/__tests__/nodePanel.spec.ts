@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick} from 'vue'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 import GraphNodePanel from '../GraphNodePanel.vue'
-import type {GraphCombo, GraphNode, GraphNodeFacts} from '../types'
+import type { GraphCombo, GraphNode, GraphNodeFacts } from '../types'
 
 const node: GraphNode = {
   id: 5,
@@ -49,16 +49,16 @@ const node: GraphNode = {
   depth: 1,
   viaNodeId: 1,
   seed: false,
-  cases: {open: 2, closed: 1, confirmed: 1, latestCaseId: 9044, latestOpenCaseId: 9044},
+  cases: { open: 2, closed: 1, confirmed: 1, latestCaseId: 9044, latestOpenCaseId: 9044 },
   nearestTag: 'Mule',
   nearestTagDistance: 2,
-  tags: [{tag: 'Mule', distance: 2, within1: 0, within2: 1, within3: 1}],
+  tags: [{ tag: 'Mule', distance: 2, within1: 0, within2: 1, within3: 1 }],
 }
 
 const facts: GraphNodeFacts = {
   node,
   definitions: [
-    {guid: 'def-device', name: 'Shares device', counterparts: 4, count: 12, total: 0},
+    { guid: 'def-device', name: 'Shares device', counterparts: 4, count: 12, total: 0 },
   ],
   community: null,
   patterns: [],
@@ -72,7 +72,7 @@ async function mount(props: Record<string, unknown> = {}): Promise<MountedVapor>
   await loadLocale(i18n.global, 'en')
 
   mounted = mountVapor(GraphNodePanel, {
-    props: {nodeId: null, node: null, combo: null, ...props},
+    props: { nodeId: null, node: null, combo: null, ...props },
     events: [
       'expand',
       'pivot',
@@ -114,7 +114,7 @@ describe('GraphNodePanel', () => {
   })
 
   it('shows the facts, the sentences and the counterparts of the selected node', async () => {
-    await mount({nodeId: '5', node, facts, adds: 10})
+    await mount({ nodeId: '5', node, facts, adds: 10 })
 
     expect(byTestId('graph-panel-value')?.textContent).toBe('DEV-8831A')
     expect(byTestId('graph-panel-confirmed')?.textContent).toContain('1 confirmed')
@@ -125,7 +125,7 @@ describe('GraphNodePanel', () => {
   })
 
   it('isolates the node value as left-to-right and the sentences as auto direction', async () => {
-    await mount({nodeId: '5', node, facts, adds: 10})
+    await mount({ nodeId: '5', node, facts, adds: 10 })
 
     expect(byTestId('graph-panel-value')?.getAttribute('dir')).toBe('ltr')
     expect(
@@ -143,8 +143,8 @@ describe('GraphNodePanel', () => {
         nearestTag: 'Victim',
         nearestTagDistance: 0,
         tags: [
-          {tag: 'Victim', distance: 0, within1: 1, within2: 1, within3: 1},
-          {tag: 'Mule', distance: 1, within1: 1, within2: 1, within3: 1},
+          { tag: 'Victim', distance: 0, within1: 1, within2: 1, within3: 1 },
+          { tag: 'Mule', distance: 1, within1: 1, within2: 1, within3: 1 },
         ],
       },
     })
@@ -162,7 +162,7 @@ describe('GraphNodePanel', () => {
         key: 'Case',
         value: '12',
         tags: [],
-        cases: {...node.cases, latestCaseId: null, latestOpenCaseId: null},
+        cases: { ...node.cases, latestCaseId: null, latestOpenCaseId: null },
       },
     })
 
@@ -192,26 +192,26 @@ describe('GraphNodePanel', () => {
     byTestId('graph-panel-link')!.click()
 
     expect(panel.emitted.expand).toEqual([['5']])
-    expect(panel.emitted.pivot).toEqual([[{key: 'DeviceId', value: 'DEV-8831A'}]])
+    expect(panel.emitted.pivot).toEqual([[{ key: 'DeviceId', value: 'DEV-8831A' }]])
     expect(panel.emitted.openCase).toEqual([[9044]])
     expect(panel.emitted.capture).toEqual([[]])
     expect(panel.emitted.link).toEqual([[node]])
   })
 
   it('disables Expand once expanded or when there is nothing to add', async () => {
-    await mount({nodeId: '5', node, expanded: true, adds: 3})
+    await mount({ nodeId: '5', node, expanded: true, adds: 3 })
 
     expect((byTestId('graph-panel-expand') as HTMLButtonElement).disabled).toBe(true)
     expect(byTestId('graph-panel-expand')?.textContent?.trim()).toBe('Expanded')
 
     mounted!.unmount()
-    await mount({nodeId: '5', node, adds: 0})
+    await mount({ nodeId: '5', node, adds: 0 })
 
     expect((byTestId('graph-panel-expand') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('asks before expanding a hub and expands only after confirming', async () => {
-    const panel = await mount({nodeId: '5', node: {...node, hub: true, degree: 480}, adds: 400})
+    const panel = await mount({ nodeId: '5', node: { ...node, hub: true, degree: 480 }, adds: 400 })
 
     byTestId('graph-panel-expand')!.click()
     await nextTick()
@@ -264,7 +264,7 @@ describe('GraphNodePanel', () => {
     const panel = await mount({
       nodeId: '5',
       node,
-      facts: {...facts, patterns: [pattern], community},
+      facts: { ...facts, patterns: [pattern], community },
     })
 
     expect(byTestId('graph-panel-interest')?.textContent?.trim()).toBe('0.80')
@@ -291,7 +291,7 @@ describe('GraphNodePanel', () => {
       count: 40,
       nodeIds: [],
     }
-    const panel = await mount({nodeId: 'c:1:AccountId', node: null, combo})
+    const panel = await mount({ nodeId: 'c:1:AccountId', node: null, combo })
 
     expect(byTestId('graph-combo-panel')?.textContent).toContain('40 AccountId nodes')
 

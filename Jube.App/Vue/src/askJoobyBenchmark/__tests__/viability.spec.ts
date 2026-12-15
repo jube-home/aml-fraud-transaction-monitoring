@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {formatViability, viabilityComponentKey, type Viability} from '../modelBenchmarkApi'
+import { describe, expect, it } from 'vitest'
+import { formatViability, viabilityComponentKey, type Viability } from '../modelBenchmarkApi'
 
 const plain = (value: number): string => String(value)
 
@@ -24,7 +24,7 @@ function viability(patch: Partial<Viability> = {}): Viability {
     noBaseline: false,
     tooFewAsks: false,
     gateFailures: [],
-    components: [{name: 'ToolRecall', weight: 50, value: 80}],
+    components: [{ name: 'ToolRecall', weight: 50, value: 80 }],
     version: 1,
     baselineWeak: false,
     partial: false,
@@ -38,14 +38,14 @@ describe('formatViability', () => {
   })
 
   it('shows a dash when there is no score', () => {
-    expect(formatViability(viability({score: null}), plain)).toBe('–')
+    expect(formatViability(viability({ score: null }), plain)).toBe('–')
     expect(formatViability(null, plain)).toBe('–')
   })
 
   it('shows only the score when the gate holds it at zero', () => {
     expect(
       formatViability(
-        viability({score: 0, low: 0, high: 0, gateFailures: ['ContextWindow']}),
+        viability({ score: 0, low: 0, high: 0, gateFailures: ['ContextWindow'] }),
         plain,
       ),
     ).toBe('0')

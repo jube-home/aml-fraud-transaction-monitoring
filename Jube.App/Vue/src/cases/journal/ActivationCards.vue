@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {keepPreviousData, useQuery} from '@tanstack/vue-query'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import FieldHelp from '../../components/FieldHelp.vue'
-import {journalApi, type JournalQuery} from './api'
-import {activationSorts, ownCards, parseSort, sortCards} from './activations'
+import { journalApi, type JournalQuery } from './api'
+import { activationSorts, ownCards, parseSort, sortCards } from './activations'
 import ActivationCard from './ActivationCard.vue'
 
 const props = defineProps<{
@@ -34,7 +34,7 @@ const emit = defineEmits<{
   own: [on: boolean]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const sort = ref(parseSort(null))
 
@@ -91,11 +91,11 @@ function sortText(name: string): string {
     <div class="flex flex-wrap items-center gap-2">
       <h3 id="journal-activations" class="flex items-center gap-1 text-sm heading-title">
         {{ t('journal.activations.title') }}
-        <FieldHelp :label="t('journal.activations.title')" :text="t('journal.activations.help')"/>
+        <FieldHelp :label="t('journal.activations.title')" :text="t('journal.activations.help')" />
       </h3>
       <span class="badge badge-soft badge-sm font-mono" data-testid="journal-activations-count">{{
-          cards.length
-        }}</span>
+        cards.length
+      }}</span>
 
       <div class="ms-auto flex flex-wrap items-center gap-2">
         <button

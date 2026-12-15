@@ -10,16 +10,16 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {escapeHtml, inputHtml, isCustomised, type InputText} from '../customInputs'
-import type {BuilderOperator, RuleContext} from '../types'
+import { describe, expect, it } from 'vitest'
+import { escapeHtml, inputHtml, isCustomised, type InputText } from '../customInputs'
+import type { BuilderOperator, RuleContext } from '../types'
 
 const operators: BuilderOperator[] = [
   {
     type: 'equal',
     label: 'is equal to',
     group: 'Comparison',
-    arguments: [{name: 'Value', kind: 'value', many: false}],
+    arguments: [{ name: 'Value', kind: 'value', many: false }],
     applyTo: ['string', 'integer', 'double'],
     template: ' = ?',
   },
@@ -27,7 +27,7 @@ const operators: BuilderOperator[] = [
     type: 'has',
     label: 'has',
     group: 'Lists',
-    arguments: [{name: 'Value', kind: 'field', many: false}],
+    arguments: [{ name: 'Value', kind: 'field', many: false }],
     applyTo: ['list'],
     template: '.contains(?)',
   },
@@ -91,8 +91,8 @@ describe('inputHtml', () => {
 
   it('escapes a field name or an argument name that carries markup', () => {
     const hostile: RuleContext = {
-      operators: [{...operators[0]!, arguments: [{name: '"><b>', kind: 'value', many: false}]}],
-      fieldTypes: {'Payload.a"b': 'integer'},
+      operators: [{ ...operators[0]!, arguments: [{ name: '"><b>', kind: 'value', many: false }] }],
+      fieldTypes: { 'Payload.a"b': 'integer' },
     }
 
     const html = inputHtml(hostile, text, 'r1', 'Payload.a"b', 'equal', 0)
@@ -104,7 +104,7 @@ describe('inputHtml', () => {
 
 describe('inputHtml labels', () => {
   it('uses the label the caller gives an argument for the placeholder owner, the aria label and the select', () => {
-    const labelled: InputText = {...text, label: () => 'القيمة'}
+    const labelled: InputText = { ...text, label: () => 'القيمة' }
 
     expect(inputHtml(context, labelled, 'r1', 'Payload.Count', 'equal', 0)).toContain(
       'aria-label="القيمة"',
@@ -117,15 +117,15 @@ describe('inputHtml labels', () => {
 
 describe('isCustomised', () => {
   it('customises an operator that takes values, but not a radio field or an operator with none', () => {
-    expect(isCustomised(context, {operator: {type: 'equal'}, filter: {input: 'text'}})).toBe(
+    expect(isCustomised(context, { operator: { type: 'equal' }, filter: { input: 'text' } })).toBe(
       true,
     )
-    expect(isCustomised(context, {operator: {type: 'equal'}, filter: {input: 'radio'}})).toBe(
+    expect(isCustomised(context, { operator: { type: 'equal' }, filter: { input: 'radio' } })).toBe(
       false,
     )
     expect(
-      isCustomised(context, {operator: {type: 'is_null'}, filter: {input: 'text'}}),
+      isCustomised(context, { operator: { type: 'is_null' }, filter: { input: 'text' } }),
     ).toBe(false)
-    expect(isCustomised(context, {filter: {input: 'text'}})).toBe(false)
+    expect(isCustomised(context, { filter: { input: 'text' } })).toBe(false)
   })
 })

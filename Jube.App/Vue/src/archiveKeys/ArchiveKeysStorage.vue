@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ChartBarBig, HardDrive} from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ChartBarBig, HardDrive } from 'lucide-vue-next'
 import ApiAlert from '../components/ApiAlert.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat, intlTag} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {formatBytes} from '../preservation/state'
-import {archiveKeysApi, archiveKeyStatisticsKey} from './archiveKeysApi'
-import {estimateColumns, storageColumns} from './archiveKeysGrid'
+import { useFormat, intlTag } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { formatBytes } from '../preservation/state'
+import { archiveKeysApi, archiveKeyStatisticsKey } from './archiveKeysApi'
+import { estimateColumns, storageColumns } from './archiveKeysGrid'
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
@@ -65,7 +65,7 @@ const keyEstimates = computed(() => statistics.data.value?.keyEstimates ?? [])
       flush
     >
       <template #icon>
-        <HardDrive class="size-4"/>
+        <HardDrive class="size-4" />
       </template>
 
       <ApiAlert
@@ -116,7 +116,7 @@ const keyEstimates = computed(() => statistics.data.value?.keyEstimates ?? [])
       :flush="keyEstimates.length > 0"
     >
       <template #icon>
-        <ChartBarBig class="size-4"/>
+        <ChartBarBig class="size-4" />
       </template>
 
       <EmptyState

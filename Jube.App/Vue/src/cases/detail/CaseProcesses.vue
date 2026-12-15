@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ChevronDown, ChevronRight, GitBranch, Hourglass} from 'lucide-vue-next'
-import {meQueryOptions} from '../../auth/me'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ChevronDown, ChevronRight, GitBranch, Hourglass } from 'lucide-vue-next'
+import { meQueryOptions } from '../../auth/me'
 import {
   formatWhen,
   instanceApi,
@@ -31,17 +31,17 @@ import {
   waitKinds,
   type SearchRow,
 } from '../../process/searchApi'
-import {completePermission, heldByOther, taskApi, taskListKey} from '../../process/taskApi'
+import { completePermission, heldByOther, taskApi, taskListKey } from '../../process/taskApi'
 import RefreshButton from '../../components/RefreshButton.vue'
-import {safetyNetMilliseconds, useProcessRefresh} from '../../process/liveRefresh'
+import { safetyNetMilliseconds, useProcessRefresh } from '../../process/liveRefresh'
 import CaseActionLauncher from './CaseActionLauncher.vue'
 import CaseProcessCard from './CaseProcessCard.vue'
-import {decisionApi, decisionKey} from './decisionApi'
-import {definitionLabel} from '../../process/definitionName'
+import { decisionApi, decisionKey } from './decisionApi'
+import { definitionLabel } from '../../process/definitionName'
 
 const props = defineProps<{ caseId: number }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const me = useQuery(meQueryOptions)
 
 const allowed = computed(() => {
@@ -104,7 +104,7 @@ const decidedIds = computed(
 function goToDecide(): void {
   document
     .querySelector('[data-testid="decision-banner"]')
-    ?.scrollIntoView({block: 'center', behavior: 'smooth'})
+    ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
 }
 
 const earlierRows = computed(() =>
@@ -121,7 +121,7 @@ const mine = computed(() => first.value !== null && !heldByOther(first.value))
 
 const waitingOn = useQuery({
   queryKey: computed(() => [...searchKey, 'case', props.caseId] as const),
-  queryFn: () => searchApi.search({businessKey: key.value, state: 'running', limit: 20}),
+  queryFn: () => searchApi.search({ businessKey: key.value, state: 'running', limit: 20 }),
   enabled: computed(() => allowed.value && runningRows.value.length > 0),
   staleTime: 10_000,
   refetchInterval: computed((): number | false => (polling.value ? 4_000 : safetyNetMilliseconds)),
@@ -147,7 +147,7 @@ const awaitingReply = computed((): boolean =>
 watch(
   [preparing, awaitingReply],
   ([isPreparing, isAwaiting]) => (polling.value = isPreparing || isAwaiting),
-  {immediate: true},
+  { immediate: true },
 )
 
 function urgency(row: { instanceId: number }): number {
@@ -212,7 +212,7 @@ function toggleGroup(key: string): void {
 
 const earlierOpen = ref(false)
 
-const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
+const { refresh, refreshing } = useProcessRefresh(() => props.caseId)
 </script>
 
 <template>
@@ -223,11 +223,11 @@ const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
   >
     <div class="flex items-center gap-2">
       <h3 class="flex items-center gap-2 text-sm heading-title">
-        <GitBranch class="size-4" aria-hidden="true"/>
+        <GitBranch class="size-4" aria-hidden="true" />
         {{ t('processInstances.caseCard') }}
       </h3>
       <div class="ms-auto">
-        <RefreshButton :busy="refreshing" testid="case-processes-refresh" @refresh="refresh"/>
+        <RefreshButton :busy="refreshing" testid="case-processes-refresh" @refresh="refresh" />
       </div>
     </div>
     <div
@@ -267,14 +267,14 @@ const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
         class="text-base-content/70 text-xs"
         data-testid="case-process-due"
       >
-        {{ t('processInstances.nextStepDue', {when: formatWhen(first.dueDate, locale)}) }}
+        {{ t('processInstances.nextStepDue', { when: formatWhen(first.dueDate, locale) }) }}
       </p>
       <p
         v-if="heldByOther(first)"
         class="text-base-content/70 text-sm"
         data-testid="case-process-held"
       >
-        {{ t('processTasks.heldByOther', {name: first.assignee}) }}
+        {{ t('processTasks.heldByOther', { name: first.assignee }) }}
       </p>
       <p v-if="mine" class="text-sm font-medium" data-testid="case-process-do-from-decide">
         {{ t('processInstances.doFromDecide') }}
@@ -293,10 +293,10 @@ const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
       >
         <span>{{ task.name }}</span>
         <span v-if="task.overdue" class="badge badge-error badge-sm">{{
-            t('processTasks.overdue')
-          }}</span>
+          t('processTasks.overdue')
+        }}</span>
         <span v-if="heldByOther(task)" class="text-base-content/70">
-          {{ t('processTasks.heldByOther', {name: task.assignee}) }}
+          {{ t('processTasks.heldByOther', { name: task.assignee }) }}
         </span>
       </li>
     </ul>
@@ -311,7 +311,7 @@ const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
         class="rounded-box border-base-300 bg-base-200 flex min-w-0 flex-wrap items-center gap-2 border px-3 py-2 text-sm"
         :data-testid="`case-process-decided-${row.instanceId}`"
       >
-        <Hourglass class="text-info size-4 shrink-0" aria-hidden="true"/>
+        <Hourglass class="text-info size-4 shrink-0" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           {{
             t('caseProcess.decidedInDecide', {
@@ -360,11 +360,11 @@ const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
               {{ definitionLabel(group.rows[0]!.definitionName, group.key) }}
             </span>
             <span v-if="group.overdue" class="badge badge-error badge-sm">{{
-                t('processTasks.overdue')
-              }}</span>
+              t('processTasks.overdue')
+            }}</span>
             <span class="badge badge-sm font-mono tabular-nums">{{
-                t('caseProcess.groupRunning', {count: group.rows.length})
-              }}</span>
+              t('caseProcess.groupRunning', { count: group.rows.length })
+            }}</span>
           </button>
           <ul
             v-if="openGroups.has(group.key)"
@@ -402,8 +402,8 @@ const {refresh, refreshing} = useProcessRefresh(() => props.caseId)
         />
         {{
           earlierOpen
-            ? t('caseProcess.hideEarlier', {count: earlierRows.length})
-            : t('caseProcess.showEarlier', {count: earlierRows.length})
+            ? t('caseProcess.hideEarlier', { count: earlierRows.length })
+            : t('caseProcess.showEarlier', { count: earlierRows.length })
         }}
       </button>
       <ul v-if="earlierOpen" class="flex flex-col gap-2" data-testid="case-process-earlier-list">

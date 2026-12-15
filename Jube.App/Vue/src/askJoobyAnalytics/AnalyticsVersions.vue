@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {useFormat} from '../composables/useFormat'
-import {directionFor} from '../i18n'
-import {analyticsApi} from './api'
-import {bestVersionIds, liveStanding, versionMetrics, type MetricKey} from './model'
-import type {ModelVersion} from './types'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { useFormat } from '../composables/useFormat'
+import { directionFor } from '../i18n'
+import { analyticsApi } from './api'
+import { bestVersionIds, liveStanding, versionMetrics, type MetricKey } from './model'
+import type { ModelVersion } from './types'
 import AnalyticsComparison from './AnalyticsComparison.vue'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ modelId: number; viewedId: number | null }>()
 
 const emit = defineEmits<{ show: [versionId: number] }>()
 
-const {t, locale} = useI18n()
-const {fixed, dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { fixed, dateTime } = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 const comparing = ref<number | null>(null)
@@ -77,11 +77,11 @@ const rows = computed<MatrixRow[]>(() => [
     kind: 'metric',
     metric: metric.key,
   })),
-  {id: 'testRows', label: t('analytics.versions.testRows'), kind: 'rows'},
-  {id: 'transformed', label: t('analytics.versions.transformed'), kind: 'transformed'},
-  {id: 'created', label: t('analytics.versions.created'), kind: 'created'},
-  {id: 'warnings', label: t('analytics.versions.warnings'), kind: 'warnings'},
-  {id: 'actions', label: t('analytics.versions.actions'), kind: 'actions'},
+  { id: 'testRows', label: t('analytics.versions.testRows'), kind: 'rows' },
+  { id: 'transformed', label: t('analytics.versions.transformed'), kind: 'transformed' },
+  { id: 'created', label: t('analytics.versions.created'), kind: 'created' },
+  { id: 'warnings', label: t('analytics.versions.warnings'), kind: 'warnings' },
+  { id: 'actions', label: t('analytics.versions.actions'), kind: 'actions' },
 ])
 
 function buttonFor(
@@ -172,11 +172,11 @@ function cellFor(row: object, version: ModelVersion): Element {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'label', title: t('analytics.versions.metric'), width: 170, pinned: true},
+  { field: 'label', title: t('analytics.versions.metric'), width: 170, pinned: true },
   ...ordered.value.map((version): GridColumn => ({
     field: `v${version.id}`,
     title: version.isActive
-      ? t('analytics.versions.liveTitle', {version: version.versionNumber})
+      ? t('analytics.versions.liveTitle', { version: version.versionNumber })
       : `v${version.versionNumber}`,
     width: 190,
     draw: (row) => cellFor(row, version),
@@ -190,7 +190,7 @@ const columns = computed<GridColumn[]>(() => [
       <template v-if="standing.liveId === null">{{ t('analytics.versions.noLive') }}</template>
       <template v-else-if="standing.allBest">{{ t('analytics.versions.bestOnAll') }}</template>
       <template v-else
-      >{{ t('analytics.versions.bestOn', {best: standing.best, of: standing.of}) }}
+        >{{ t('analytics.versions.bestOn', { best: standing.best, of: standing.of }) }}
       </template>
     </p>
     <p

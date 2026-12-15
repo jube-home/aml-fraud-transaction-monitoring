@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {journalApi} from '../cases/journal/api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { journalApi } from '../cases/journal/api'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridColumn} from '../components/dataGridTypes'
-import {useFormat} from '../composables/useFormat'
-import {directionFor} from '../i18n'
-import {graphApi} from './api'
-import type {GraphExplodeLane, GraphWindow} from './types'
+import type { GridColumn } from '../components/dataGridTypes'
+import { useFormat } from '../composables/useFormat'
+import { directionFor } from '../i18n'
+import { graphApi } from './api'
+import type { GraphExplodeLane, GraphWindow } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -32,11 +32,11 @@ const props = withDefaults(
     seedKey: string
     seedValue: string
   }>(),
-  {workflow: ''},
+  { workflow: '' },
 )
 
-const {t, locale} = useI18n()
-const {fixed, dateTime} = useFormat()
+const { t, locale } = useI18n()
+const { fixed, dateTime } = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -180,7 +180,7 @@ const useJournal = computed(() => props.workflow !== '' && props.seedKey !== '')
     </p>
     <template v-else>
       <p class="text-xs text-secondary">
-        {{ t('graph.explode.lane.journal', {count: archiveIds.length}) }}
+        {{ t('graph.explode.lane.journal', { count: archiveIds.length }) }}
       </p>
       <DataGrid
         v-if="useJournal && journal.data.value"

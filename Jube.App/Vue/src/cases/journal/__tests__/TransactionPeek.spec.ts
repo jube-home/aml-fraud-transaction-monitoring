@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import {installHotkeys} from '../../../hotkeys/dispatcher'
-import {mountWith, stubApi, type Harness, type StubRoute} from '../../checklist/__tests__/support'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { installHotkeys } from '../../../hotkeys/dispatcher'
+import { mountWith, stubApi, type Harness, type StubRoute } from '../../checklist/__tests__/support'
 import TransactionPeek from '../TransactionPeek.vue'
 
 const card = {
@@ -27,8 +27,8 @@ const card = {
   entryKeyValue: 'ACC-441',
   modelName: 'Structuring',
   tags: [],
-  activations: [{name: 'Structuring 9d'}],
-  values: [{group: 'counter', name: 'Deposits9d', value: 9500}],
+  activations: [{ name: 'Structuring 9d' }],
+  values: [{ group: 'counter', name: 'Deposits9d', value: 9500 }],
   keys: [],
   adaptations: [
     {
@@ -44,12 +44,12 @@ const card = {
 }
 
 const routes = (): StubRoute[] => [
-  ['GET', /^\/api\/Me$/, () => ({status: 200, body: {userName: 'alex', permissions: [1]}})],
-  ['POST', /^\/api\/CaseKeyJournal\/Transaction$/, () => ({status: 200, body: card})],
+  ['GET', /^\/api\/Me$/, () => ({ status: 200, body: { userName: 'alex', permissions: [1] } })],
+  ['POST', /^\/api\/CaseKeyJournal\/Transaction$/, () => ({ status: 200, body: card })],
   [
     'POST',
     /^\/api\/CaseKeyJournal\/Transaction\/Activations$/,
-    () => ({status: 200, body: {cards: []}}),
+    () => ({ status: 200, body: { cards: [] } }),
   ],
 ]
 
@@ -89,7 +89,7 @@ async function mount(patch: Record<string, unknown> = {}): Promise<Harness> {
 }
 
 async function escape(): Promise<void> {
-  window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
   await harness!.settle()
 }
 
@@ -116,13 +116,13 @@ describe('journal transaction panel', () => {
   })
 
   it('draws the tab it is given in place of the transaction sections', async () => {
-    await mount({tab: 'models'})
+    await mount({ tab: 'models' })
 
     expect(harness!.byTestId('journal-facts-drawer')).not.toBeNull()
     expect(harness!.byTestId('journal-facts-model-StructNet')).not.toBeNull()
     expect(harness!.byTestId('journal-drawer-values')).toBeNull()
 
-    harness!.mounted.setProps({tab: 'activations'})
+    harness!.mounted.setProps({ tab: 'activations' })
     for (let turn = 0; turn < 3; turn++) await harness!.settle()
 
     expect(harness!.byTestId('journal-fired-drawer')).not.toBeNull()
@@ -130,13 +130,13 @@ describe('journal transaction panel', () => {
   })
 
   it('goes back to the transaction tab on the first Escape and closes on the next', async () => {
-    await mount({tab: 'activations'})
+    await mount({ tab: 'activations' })
     await escape()
 
     expect(harness!.mounted.emitted.tab).toEqual([[null]])
     expect(harness!.mounted.emitted.close).toBeUndefined()
 
-    harness!.mounted.setProps({tab: null})
+    harness!.mounted.setProps({ tab: null })
     await harness!.settle()
     await escape()
 
@@ -144,7 +144,7 @@ describe('journal transaction panel', () => {
   })
 
   it('leaves Escape alone when it is not the open transaction', async () => {
-    await mount({active: false})
+    await mount({ active: false })
     await escape()
 
     expect(harness!.mounted.emitted.close).toBeUndefined()

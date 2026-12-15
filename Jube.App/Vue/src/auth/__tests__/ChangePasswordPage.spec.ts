@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import {resetAntiforgeryToken, setApiHandlers} from '../../api/useApi'
-import {meQueryOptions} from '../me'
-import {sha256Hex} from '../authentication'
-import {startAppEvents, stopAppEvents} from '../../events/appEvents'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { resetAntiforgeryToken, setApiHandlers } from '../../api/useApi'
+import { meQueryOptions } from '../me'
+import { sha256Hex } from '../authentication'
+import { startAppEvents, stopAppEvents } from '../../events/appEvents'
 import ChangePasswordPage from '../../pages/ChangePasswordPage.vue'
-import {QueryClient} from '@tanstack/vue-query'
+import { QueryClient } from '@tanstack/vue-query'
 
 vi.mock('../../api/wire', async (original) => ({
   ...(await original<typeof import('../../api/wire')>()),
@@ -40,7 +40,7 @@ beforeEach(() => {
   hashed = true
   sent = []
   onUnauthorized.mockReset()
-  setApiHandlers({onUnauthorized})
+  setApiHandlers({ onUnauthorized })
   resetAntiforgeryToken()
   vi.stubGlobal(
     'fetch',
@@ -48,13 +48,13 @@ beforeEach(() => {
       const url = String(input)
       const json = (code: number, body?: unknown) =>
         Promise.resolve(
-          new Response(body === undefined ? null : JSON.stringify(body), {status: code}),
+          new Response(body === undefined ? null : JSON.stringify(body), { status: code }),
         )
 
-      if (url === '/api/AntiforgeryToken') return json(200, {token: 'token'})
-      if (url === '/api/Authentication/Methods') return json(200, {passwordPublicKey: null})
+      if (url === '/api/AntiforgeryToken') return json(200, { token: 'token' })
+      if (url === '/api/Authentication/Methods') return json(200, { passwordPublicKey: null })
       if (url === '/api/Authentication/WirePasswordHash')
-        return json(200, {wirePasswordHash: hashed})
+        return json(200, { wirePasswordHash: hashed })
 
       if (url === '/api/Authentication/ChangePassword') {
         sent.push({
@@ -78,9 +78,9 @@ afterEach(() => {
 })
 
 async function open(canChangePassword = true): Promise<Harness> {
-  const client = new QueryClient({defaultOptions: {queries: {retry: false}}})
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-  client.setQueryDefaults(meQueryOptions.queryKey, {staleTime: Infinity})
+  client.setQueryDefaults(meQueryOptions.queryKey, { staleTime: Infinity })
   client.setQueryData(meQueryOptions.queryKey, {
     userName: 'alex',
     canChangePassword,
@@ -93,7 +93,7 @@ async function open(canChangePassword = true): Promise<Harness> {
 }
 
 async function fill(existing: string, next: string, repeat = next): Promise<void> {
-  const values = {existing, new: next, repeat}
+  const values = { existing, new: next, repeat }
 
   for (const [name, value] of Object.entries(values)) {
     const input = harness!.byTestId(`password-change-${name}`) as HTMLInputElement
@@ -171,12 +171,12 @@ describe('changing your own password', () => {
   it('shows the rules the server says were broken', async () => {
     hashed = false
     status = 400
-    reply = {errors: [{errorMessage: 'At least 12 characters'}]}
+    reply = { errors: [{ errorMessage: 'At least 12 characters' }] }
     await open()
     await fill('Old-Password-1!', 'short')
     await send()
 
-    expect(sent[0]!.body).toEqual({password: 'Old-Password-1!', newPassword: 'short'})
+    expect(sent[0]!.body).toEqual({ password: 'Old-Password-1!', newPassword: 'short' })
     expect(harness!.byTestId('change-password-problem')?.textContent).toContain(
       'At least 12 characters',
     )
@@ -190,14 +190,13 @@ describe('changing your own password', () => {
       class {
         static readonly CLOSED = 2
         readyState = 0
-        record = {closed: false, sentBefore: sent.length}
+        record = { closed: false, sentBefore: sent.length }
 
         constructor() {
           streams.push(this.record)
         }
 
-        addEventListener(): void {
-        }
+        addEventListener(): void {}
 
         close(): void {
           this.record.closed = true
@@ -205,13 +204,13 @@ describe('changing your own password', () => {
       },
     )
     await open()
-    startAppEvents({client: harness!.client, onNotification: vi.fn(), onRevoked: vi.fn()})
+    startAppEvents({ client: harness!.client, onNotification: vi.fn(), onRevoked: vi.fn() })
     await fill('Old-Password-1!', 'New-Password-1!')
     await send()
 
     expect(streams).toEqual([
-      {closed: true, sentBefore: 0},
-      {closed: false, sentBefore: 1},
+      { closed: true, sentBefore: 0 },
+      { closed: false, sentBefore: 1 },
     ])
     stopAppEvents()
   })

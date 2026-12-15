@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   approvalHistoryRoute,
   approvalKindOf,
@@ -25,7 +25,7 @@ import {
   verdictOf,
   sortedChecks,
 } from '../model'
-import type {IntegrityCheck, IntegrityReport, ModelGraph, PendingRow} from '../types'
+import type { IntegrityCheck, IntegrityReport, ModelGraph, PendingRow } from '../types'
 
 const check = (overrides: Partial<IntegrityCheck> = {}): IntegrityCheck => ({
   code: 'C1',
@@ -67,8 +67,8 @@ describe('findingRows', () => {
           entityName: 'High value',
           category: 'Syntax',
         }),
-        check({severity: 'Info'}),
-        check({severity: 'Error', entityKind: 'TtlCounter', entityId: 9, entityName: 'Spend'}),
+        check({ severity: 'Info' }),
+        check({ severity: 'Error', entityKind: 'TtlCounter', entityId: 9, entityName: 'Spend' }),
       ]),
     )
 
@@ -77,12 +77,12 @@ describe('findingRows', () => {
       ['TtlCounter', 'Spend', 'Error'],
       ['Model', 'Payments', 'Info'],
     ])
-    expect(rows[0]).toMatchObject({errors: 1, warnings: 1, infos: 0, categories: 'Rules, Syntax'})
+    expect(rows[0]).toMatchObject({ errors: 1, warnings: 1, infos: 0, categories: 'Rules, Syntax' })
   })
 
   it('names an engine check against a named instance as an engine instance', () => {
     expect(
-      findingRows(report([check({category: 'Engine', entityName: 'node-1'})]))[0]!.kind,
+      findingRows(report([check({ category: 'Engine', entityName: 'node-1' })]))[0]!.kind,
     ).toBe('EngineInstance')
   })
 
@@ -90,9 +90,9 @@ describe('findingRows', () => {
     expect(findingRows(report([]))).toEqual([])
     expect(
       sortedChecks([
-        check({severity: 'Info'}),
-        check({severity: 'Error'}),
-        check({severity: 'Warning'}),
+        check({ severity: 'Info' }),
+        check({ severity: 'Error' }),
+        check({ severity: 'Warning' }),
       ]).map((item) => item.severity),
     ).toEqual(['Error', 'Warning', 'Info'])
   })
@@ -103,8 +103,8 @@ describe('engineRows', () => {
     const rows = engineRows({
       source: 'in-process',
       nodes: [
-        {instance: 'a', heartbeatDate: '2026-10-21T10:00:00Z', synchronisedDate: null},
-        {instance: 'b', heartbeatDate: null, synchronisedDate: null},
+        { instance: 'a', heartbeatDate: '2026-10-21T10:00:00Z', synchronisedDate: null },
+        { instance: 'b', heartbeatDate: null, synchronisedDate: null },
       ],
       instances: [
         {
@@ -112,11 +112,11 @@ describe('engineRows', () => {
           started: true,
           capturedDate: '2026-10-21T10:00:00Z',
           loaded: [
-            {kind: 'Rule', count: 3, entities: []},
-            {kind: 'Counter', count: 2, entities: []},
+            { kind: 'Rule', count: 3, entities: [] },
+            { kind: 'Counter', count: 2, entities: [] },
           ],
         },
-        {instance: 'c', started: false, capturedDate: '2026-10-21T10:00:00Z', loaded: []},
+        { instance: 'c', started: false, capturedDate: '2026-10-21T10:00:00Z', loaded: [] },
       ],
     })
 
@@ -160,8 +160,8 @@ describe('dependencyRows', () => {
       },
     ],
     edges: [
-      {from: 'A', to: 'B', label: 'Spend', dashed: false},
-      {from: 'A', to: 'Missing:X', label: 'X', dashed: true},
+      { from: 'A', to: 'B', label: 'Spend', dashed: false },
+      { from: 'A', to: 'Missing:X', label: 'X', dashed: true },
     ],
     truncated: false,
     maxNodes: 200,
@@ -173,7 +173,7 @@ describe('dependencyRows', () => {
     const rows = dependencyRows(graph)
 
     expect(rows.map((row) => row.id)).toEqual(['A', 'B'])
-    expect(rows[0]).toMatchObject({usesCount: 2, usedByCount: 0, missingCount: 1})
+    expect(rows[0]).toMatchObject({ usesCount: 2, usedByCount: 0, missingCount: 1 })
     expect(rows[0]!.uses[0]).toEqual({
       entity: 'TtlCounter Counter',
       entityKind: 'TtlCounter',
@@ -208,9 +208,9 @@ describe('pendingGroups', () => {
 
   it('groups by kind and counts deletions', () => {
     const groups = pendingGroups([
-      row({entityId: 1}),
-      row({entityId: 2, deleted: true}),
-      row({kind: 6, entityId: 3}),
+      row({ entityId: 1 }),
+      row({ entityId: 2, deleted: true }),
+      row({ kind: 6, entityId: 3 }),
     ])
 
     expect(groups.map((group) => [group.kindName, group.count, group.deletions])).toEqual([
@@ -222,10 +222,10 @@ describe('pendingGroups', () => {
 
   it('folds list values under their list, counting them in the waiting total', () => {
     const groups = pendingGroups([
-      row({kind: 2, entityId: 10, name: 'Watch list'}),
-      row({kind: 3, entityId: 100, parentId: 10, name: 'v1'}),
-      row({kind: 3, entityId: 101, parentId: 10, name: 'v2'}),
-      row({kind: 3, entityId: 102, parentId: 99, name: 'orphan'}),
+      row({ kind: 2, entityId: 10, name: 'Watch list' }),
+      row({ kind: 3, entityId: 100, parentId: 10, name: 'v1' }),
+      row({ kind: 3, entityId: 101, parentId: 10, name: 'v2' }),
+      row({ kind: 3, entityId: 102, parentId: 99, name: 'orphan' }),
     ])
 
     expect(groups.map((group) => [group.kindName, group.count])).toEqual([
@@ -262,10 +262,10 @@ describe('pendingGroups', () => {
 
 describe('verdictOf', () => {
   it.each([
-    [{errors: 2, warnings: 0}, 'unsound'],
-    [{errors: 1, warnings: 5}, 'unsound'],
-    [{errors: 0, warnings: 3}, 'warnings'],
-    [{errors: 0, warnings: 0}, 'sound'],
+    [{ errors: 2, warnings: 0 }, 'unsound'],
+    [{ errors: 1, warnings: 5 }, 'unsound'],
+    [{ errors: 0, warnings: 3 }, 'warnings'],
+    [{ errors: 0, warnings: 0 }, 'sound'],
   ] as const)('%j is %s', (report, verdict) => {
     expect(verdictOf(report)).toBe(verdict)
   })
@@ -284,22 +284,22 @@ describe('awaiting by record and by kind', () => {
   })
 
   const rows = [
-    row({entityId: 4}),
-    row({entityId: 5, deleted: true}),
-    row({kind: 3, entityId: 70, parentId: 4}),
-    row({kind: 3, entityId: 71, parentId: 6}),
-    row({kind: 3, entityId: 72, parentId: 6}),
-    row({kind: 16, entityId: 4}),
+    row({ entityId: 4 }),
+    row({ entityId: 5, deleted: true }),
+    row({ kind: 3, entityId: 70, parentId: 4 }),
+    row({ kind: 3, entityId: 71, parentId: 6 }),
+    row({ kind: 3, entityId: 72, parentId: 6 }),
+    row({ kind: 16, entityId: 4 }),
   ]
 
   it('marks the records of a kind that await approval and counts their values', () => {
     expect([...awaitingByRecord(rows, 2)]).toEqual([
-      [4, {own: true, deletion: false, values: 1}],
-      [5, {own: true, deletion: true, values: 0}],
-      [6, {own: false, deletion: false, values: 2}],
+      [4, { own: true, deletion: false, values: 1 }],
+      [5, { own: true, deletion: true, values: 0 }],
+      [6, { own: false, deletion: false, values: 2 }],
     ])
     expect([...awaitingByRecord(rows, 16)]).toEqual([
-      [4, {own: true, deletion: false, values: 0}],
+      [4, { own: true, deletion: false, values: 0 }],
     ])
     expect(awaitingByRecord(rows, 4).size).toBe(0)
   })

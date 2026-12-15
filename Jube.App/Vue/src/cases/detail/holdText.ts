@@ -70,10 +70,10 @@ export interface DueBy {
 
 export function dueBy(dueDate?: string | null, diaryDate?: string | null): DueBy | null {
   if (dueDate && (!diaryDate || Date.parse(dueDate) <= Date.parse(diaryDate))) {
-    return {date: dueDate, source: 'period'}
+    return { date: dueDate, source: 'period' }
   }
 
-  return diaryDate ? {date: diaryDate, source: 'diary'} : null
+  return diaryDate ? { date: diaryDate, source: 'diary' } : null
 }
 
 export function isPast(date: string): boolean {

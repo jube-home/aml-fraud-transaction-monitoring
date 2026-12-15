@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../../api/useApi', () => ({useApi}))
+vi.mock('../../../api/useApi', () => ({ useApi }))
 
-import {operationsApi} from '../operationsApi'
+import { operationsApi } from '../operationsApi'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -32,13 +32,13 @@ describe('operationsApi.change', () => {
     })
     useApi.mockResolvedValueOnce({})
 
-    await operationsApi.change(9041, {locked: true, lockedUser: 'sam'})
+    await operationsApi.change(9041, { locked: true, lockedUser: 'sam' })
 
     const [url, options] = useApi.mock.calls[1]!
 
     expect(url).toBe('/api/Case')
     expect(options.method).toBe('PUT')
-    expect(options.body).toEqual({id: 9041, locked: true, lockedUser: 'sam', closedStatusId: 0})
+    expect(options.body).toEqual({ id: 9041, locked: true, lockedUser: 'sam', closedStatusId: 0 })
     expect(options.body).not.toHaveProperty('json')
   })
 })

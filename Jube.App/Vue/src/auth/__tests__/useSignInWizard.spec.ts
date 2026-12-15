@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {useSignInWizard} from '../useSignInWizard'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useSignInWizard } from '../useSignInWizard'
 
-const methods = vi.hoisted(() => ({read: vi.fn()}))
+const methods = vi.hoisted(() => ({ read: vi.fn() }))
 const authentication = vi.hoisted(() => ({
   negotiate: vi.fn(),
   negotiateMfa: vi.fn(),
@@ -24,7 +24,7 @@ const authentication = vi.hoisted(() => ({
   signIn: vi.fn(),
 }))
 
-vi.mock('qrcode', () => ({default: {toDataURL: vi.fn(async () => 'data:image/png;base64,QR')}}))
+vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(async () => 'data:image/png;base64,QR') } }))
 
 vi.mock('../methods', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../methods')>()),
@@ -50,7 +50,7 @@ describe('useSignInWizard single sign-on', () => {
   })
 
   it('shows the form at once when no single sign-on is on', async () => {
-    methods.read.mockResolvedValue({negotiate: false, oauth: false})
+    methods.read.mockResolvedValue({ negotiate: false, oauth: false })
     const wizard = useSignInWizard(signedIn, navigate)
 
     expect(wizard.checking.value).toBe(true)
@@ -64,7 +64,7 @@ describe('useSignInWizard single sign-on', () => {
   })
 
   it('sends the browser to the identity provider and keeps the return address', async () => {
-    methods.read.mockResolvedValue({negotiate: false, oauth: true})
+    methods.read.mockResolvedValue({ negotiate: false, oauth: true })
     const wizard = useSignInWizard(signedIn, navigate)
 
     await wizard.start('/preservation/move?tab=2')
@@ -78,7 +78,7 @@ describe('useSignInWizard single sign-on', () => {
   })
 
   it('signs in without a form when Negotiate succeeds', async () => {
-    methods.read.mockResolvedValue({negotiate: true, oauth: false})
+    methods.read.mockResolvedValue({ negotiate: true, oauth: false })
     authentication.negotiate.mockResolvedValue('signedIn')
     const wizard = useSignInWizard(signedIn, navigate)
 
@@ -88,7 +88,7 @@ describe('useSignInWizard single sign-on', () => {
   })
 
   it('asks only for the code when Negotiate needs one, then signs in', async () => {
-    methods.read.mockResolvedValue({negotiate: true, oauth: false})
+    methods.read.mockResolvedValue({ negotiate: true, oauth: false })
     authentication.negotiate.mockResolvedValue('mfaRequired')
     authentication.negotiateMfa.mockResolvedValue('signedIn')
     const wizard = useSignInWizard(signedIn, navigate)
@@ -107,7 +107,7 @@ describe('useSignInWizard single sign-on', () => {
   })
 
   it('clears a wrong code and reports it', async () => {
-    methods.read.mockResolvedValue({negotiate: true, oauth: false})
+    methods.read.mockResolvedValue({ negotiate: true, oauth: false })
     authentication.negotiate.mockResolvedValue('mfaRequired')
     authentication.negotiateMfa.mockResolvedValue('invalid')
     const wizard = useSignInWizard(signedIn, navigate)
@@ -116,13 +116,13 @@ describe('useSignInWizard single sign-on', () => {
     wizard.form.mfa = '000000'
     await wizard.submit()
 
-    expect(wizard.problem.value).toEqual({kind: 'invalid'})
+    expect(wizard.problem.value).toEqual({ kind: 'invalid' })
     expect(wizard.form.mfa).toBe('')
     expect(signedIn).not.toHaveBeenCalled()
   })
 
   it('explains instead of offering a form when Negotiate does not sign the user in', async () => {
-    methods.read.mockResolvedValue({negotiate: true, oauth: false})
+    methods.read.mockResolvedValue({ negotiate: true, oauth: false })
     authentication.negotiate.mockResolvedValue('unavailable')
     const wizard = useSignInWizard(signedIn, navigate)
 
@@ -155,8 +155,8 @@ describe('useSignInWizard password encryption', () => {
       totp: true,
       passwordPublicKey: 'a2V5',
     })
-    authentication.signIn.mockResolvedValue({kind: 'signedIn'})
-    authentication.enrol.mockResolvedValue({kind: 'invalid'})
+    authentication.signIn.mockResolvedValue({ kind: 'signedIn' })
+    authentication.enrol.mockResolvedValue({ kind: 'invalid' })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
     wizard.form.userName = 'alex'
@@ -176,7 +176,7 @@ describe('useSignInWizard password encryption', () => {
       totp: false,
       passwordPublicKey: null,
     })
-    authentication.signIn.mockResolvedValue({kind: 'signedIn'})
+    authentication.signIn.mockResolvedValue({ kind: 'signedIn' })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
     wizard.form.userName = 'alex'
@@ -206,7 +206,7 @@ describe('useSignInWizard authenticator set up', () => {
     const on = useSignInWizard(signedIn)
     await on.start()
 
-    methods.read.mockResolvedValue({negotiate: false, oauth: false, totp: false})
+    methods.read.mockResolvedValue({ negotiate: false, oauth: false, totp: false })
     const off = useSignInWizard(signedIn)
     await off.start()
 
@@ -223,7 +223,7 @@ describe('useSignInWizard authenticator set up', () => {
     })
     authentication.enrol.mockResolvedValue({
       kind: 'ready',
-      enrolment: {provisioningUri: 'otpauth://totp/Jube:alex?secret=ABC', secret: 'ABC'},
+      enrolment: { provisioningUri: 'otpauth://totp/Jube:alex?secret=ABC', secret: 'ABC' },
     })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
@@ -233,7 +233,7 @@ describe('useSignInWizard authenticator set up', () => {
     await wizard.enrol()
 
     expect(authentication.enrol).toHaveBeenCalledWith(wizard.form, false, null)
-    expect(wizard.enrolment.value).toEqual({qr: 'data:image/png;base64,QR', secret: 'ABC'})
+    expect(wizard.enrolment.value).toEqual({ qr: 'data:image/png;base64,QR', secret: 'ABC' })
     expect(wizard.problem.value).toBeUndefined()
   })
 
@@ -244,13 +244,13 @@ describe('useSignInWizard authenticator set up', () => {
       totp: true,
       passwordPublicKey: null,
     })
-    authentication.enrol.mockResolvedValue({kind: 'invalid'})
+    authentication.enrol.mockResolvedValue({ kind: 'invalid' })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
 
     await wizard.enrol()
 
-    expect(wizard.problem.value).toEqual({kind: 'invalid'})
+    expect(wizard.problem.value).toEqual({ kind: 'invalid' })
     expect(wizard.enrolment.value).toBeUndefined()
   })
 
@@ -261,14 +261,14 @@ describe('useSignInWizard authenticator set up', () => {
       totp: true,
       passwordPublicKey: null,
     })
-    authentication.enrol.mockResolvedValue({kind: 'codeRefused'})
+    authentication.enrol.mockResolvedValue({ kind: 'codeRefused' })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
     wizard.form.enrolmentCode = 'ABCD-EFGH-JKLM'
 
     await wizard.enrol()
 
-    expect(wizard.problem.value).toEqual({kind: 'enrolmentCodeRefused'})
+    expect(wizard.problem.value).toEqual({ kind: 'enrolmentCodeRefused' })
     expect(wizard.enrolment.value).toBeUndefined()
   })
 
@@ -295,13 +295,13 @@ describe('useSignInWizard authenticator set up', () => {
       totp: true,
       passwordPublicKey: null,
     })
-    authentication.enrol.mockResolvedValue({kind: 'already'})
+    authentication.enrol.mockResolvedValue({ kind: 'already' })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
 
     await wizard.enrol()
 
-    expect(wizard.problem.value).toEqual({kind: 'alreadyEnrolled'})
+    expect(wizard.problem.value).toEqual({ kind: 'alreadyEnrolled' })
   })
 
   it('forgets the QR code when the user starts again', async () => {
@@ -313,7 +313,7 @@ describe('useSignInWizard authenticator set up', () => {
     })
     authentication.enrol.mockResolvedValue({
       kind: 'ready',
-      enrolment: {provisioningUri: 'u', secret: 'S'},
+      enrolment: { provisioningUri: 'u', secret: 'S' },
     })
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
@@ -333,9 +333,9 @@ describe('useSignInWizard authenticator set up', () => {
     })
     authentication.enrol.mockResolvedValue({
       kind: 'ready',
-      enrolment: {provisioningUri: 'u', secret: 'S'},
+      enrolment: { provisioningUri: 'u', secret: 'S' },
     })
-    authentication.confirm.mockResolvedValue({kind: 'signedIn'})
+    authentication.confirm.mockResolvedValue({ kind: 'signedIn' })
     authentication.wire.mockResolvedValue(false)
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
@@ -361,9 +361,9 @@ describe('useSignInWizard authenticator set up', () => {
     })
     authentication.enrol.mockResolvedValue({
       kind: 'ready',
-      enrolment: {provisioningUri: 'u', secret: 'S'},
+      enrolment: { provisioningUri: 'u', secret: 'S' },
     })
-    authentication.confirm.mockResolvedValue({kind: 'invalid'})
+    authentication.confirm.mockResolvedValue({ kind: 'invalid' })
     authentication.wire.mockResolvedValue(false)
     const wizard = useSignInWizard(signedIn)
     await wizard.start()
@@ -373,7 +373,7 @@ describe('useSignInWizard authenticator set up', () => {
 
     await wizard.submit()
 
-    expect(wizard.problem.value).toEqual({kind: 'invalid'})
+    expect(wizard.problem.value).toEqual({ kind: 'invalid' })
     expect(wizard.enrolment.value).toBeDefined()
     expect(wizard.form.mfa).toBe('')
   })
@@ -387,7 +387,7 @@ describe('useSignInWizard authenticator set up', () => {
     })
     authentication.enrol.mockResolvedValue({
       kind: 'ready',
-      enrolment: {provisioningUri: 'u', secret: 'S'},
+      enrolment: { provisioningUri: 'u', secret: 'S' },
     })
     authentication.confirm.mockResolvedValue({
       kind: 'rejected',

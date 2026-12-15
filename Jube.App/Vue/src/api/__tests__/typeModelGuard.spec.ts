@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {readdirSync, readFileSync, statSync} from 'node:fs'
-import {join, relative, sep} from 'node:path'
-import {describe, expect, it} from 'vitest'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { describe, expect, it } from 'vitest'
 
 const root = join(__dirname, '..', '..', '..')
 const source = join(root, 'src')

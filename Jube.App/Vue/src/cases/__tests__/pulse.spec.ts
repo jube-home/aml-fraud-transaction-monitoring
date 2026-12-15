@@ -11,22 +11,22 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {againstTypical, dayState, ringValue, sparkPaths} from '../pulse'
+import { describe, expect, it } from 'vitest'
+import { againstTypical, dayState, ringValue, sparkPaths } from '../pulse'
 
 describe('sparkPaths', () => {
   it('draws a flat baseline for an empty series and no area', () => {
-    expect(sparkPaths([])).toEqual({line: 'M0 22H100', area: ''})
+    expect(sparkPaths([])).toEqual({ line: 'M0 22H100', area: '' })
   })
 
   it('puts the largest value at the top and the smallest on the floor', () => {
-    const {line} = sparkPaths([0, 10], 100, 24, 2)
+    const { line } = sparkPaths([0, 10], 100, 24, 2)
 
     expect(line).toBe('M0 22L100 2')
   })
 
   it('closes the area down to the floor', () => {
-    const {area} = sparkPaths([1, 2, 3])
+    const { area } = sparkPaths([1, 2, 3])
 
     expect(area.endsWith('L100 22L0 22Z')).toBe(true)
   })

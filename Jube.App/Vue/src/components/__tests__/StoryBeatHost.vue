@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import type {StoryFact} from '../../story/model'
+import type { StoryFact } from '../../story/model'
 import StoryBeat from '../StoryBeat.vue'
 import StoryBeatBackProbe from './StoryBeatBackProbe.vue'
 
@@ -42,7 +42,7 @@ const emit = defineEmits<{ reopen: [] }>()
       :working="working"
       @reopen="emit('reopen')"
     >
-      <StoryBeatBackProbe :run="run"/>
+      <StoryBeatBackProbe :run="run" />
     </StoryBeat>
   </ol>
 </template>

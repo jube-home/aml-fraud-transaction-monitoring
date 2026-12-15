@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {escapeToken, tokenGrammar} from '../naming/tokenName'
-import {parameterType} from './types'
-import type {ParameterDefinition, TileDefinition} from './types'
+import { escapeToken, tokenGrammar } from '../naming/tokenName'
+import { parameterType } from './types'
+import type { ParameterDefinition, TileDefinition } from './types'
 
 export interface ParameterUse {
   name: string
@@ -58,7 +58,7 @@ export function auditParameters(
         continue
       }
 
-      const use = missing.get(name.toLowerCase()) ?? {name, tiles: []}
+      const use = missing.get(name.toLowerCase()) ?? { name, tiles: [] }
 
       use.tiles.push(tile.id)
       missing.set(name.toLowerCase(), use)

@@ -10,12 +10,12 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it, vi} from 'vitest'
-import {gridLink, gridText} from '../gridLink'
+import { describe, expect, it, vi } from 'vitest'
+import { gridLink, gridText } from '../gridLink'
 
 function click(anchor: HTMLAnchorElement, init: MouseEventInit = {}): { prevented: boolean } {
-  const event = new MouseEvent('click', {bubbles: true, cancelable: true, ...init})
-  const seen = {prevented: false}
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
+  const seen = { prevented: false }
 
   anchor.addEventListener('click', (later) => {
     seen.prevented = later.defaultPrevented
@@ -43,27 +43,27 @@ describe('gridLink', () => {
   })
 
   it('leaves the test id off when none is given', () => {
-    const anchor = gridLink({text: 'Open', href: '/x/1', className: 'link', open: vi.fn()})
+    const anchor = gridLink({ text: 'Open', href: '/x/1', className: 'link', open: vi.fn() })
 
     expect(anchor.dataset.testid).toBeUndefined()
   })
 
   it('opens in the app and stops the browser following the link on a plain click', () => {
     const open = vi.fn()
-    const event = click(gridLink({text: 'Open', href: '/x/1', className: 'link', open}))
+    const event = click(gridLink({ text: 'Open', href: '/x/1', className: 'link', open }))
 
     expect(open).toHaveBeenCalledTimes(1)
     expect(event.prevented).toBe(true)
   })
 
   it.each([
-    ['control', {ctrlKey: true}],
-    ['meta', {metaKey: true}],
-    ['shift', {shiftKey: true}],
-    ['middle button', {button: 1}],
+    ['control', { ctrlKey: true }],
+    ['meta', { metaKey: true }],
+    ['shift', { shiftKey: true }],
+    ['middle button', { button: 1 }],
   ])('leaves the browser to follow the link on a %s click', (_name, init) => {
     const open = vi.fn()
-    const event = click(gridLink({text: 'Open', href: '/x/1', className: 'link', open}), init)
+    const event = click(gridLink({ text: 'Open', href: '/x/1', className: 'link', open }), init)
 
     expect(open).not.toHaveBeenCalled()
     expect(event.prevented).toBe(false)

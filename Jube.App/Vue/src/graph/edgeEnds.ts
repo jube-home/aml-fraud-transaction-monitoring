@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {iconComponent, iconNameForNodeKey} from './icons'
+import { iconComponent, iconNameForNodeKey } from './icons'
 
 export interface EdgeEndValues {
   fromKey?: unknown

@@ -179,15 +179,15 @@ export interface IpRecord {
     registryContradiction: boolean
     asnHubs:
       | {
-      city: string
-      country: string | null
-      lat: number
-      lon: number
-      routers: number
-      minRtt: number
-      weight: number
-      named: boolean
-    }[]
+          city: string
+          country: string | null
+          lat: number
+          lon: number
+          routers: number
+          minRtt: number
+          weight: number
+          named: boolean
+        }[]
       | null
   } | null
   bogon: boolean

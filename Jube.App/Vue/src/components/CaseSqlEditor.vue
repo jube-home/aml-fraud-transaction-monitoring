@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation} from '@tanstack/vue-query'
-import {Play} from 'lucide-vue-next'
-import {usePagerLabels} from '../composables/usePagerLabels'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation } from '@tanstack/vue-query'
+import { Play } from 'lucide-vue-next'
+import { usePagerLabels } from '../composables/usePagerLabels'
 import DatasourceSqlEditor from '../datasource/DatasourceSqlEditor.vue'
-import {useToasts} from '../stores/toasts'
-import {caseSqlApi} from './caseSqlApi'
+import { useToasts } from '../stores/toasts'
+import { caseSqlApi } from './caseSqlApi'
 import DataGrid from './DataGrid.vue'
-import type {GridColumn} from './dataGridTypes'
+import type { GridColumn } from './dataGridTypes'
 import PanelCard from './PanelCard.vue'
 import SqlFrame from './SqlFrame.vue'
 
@@ -29,7 +29,7 @@ const props = defineProps<{ modelValue: string; locked?: boolean }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const pagerLabels = usePagerLabels()
 
@@ -56,7 +56,7 @@ const blocked = computed(() => {
     : t('caseSql.noCase')
 })
 const columns = computed<GridColumn[]>(() =>
-  (result.value?.columns ?? []).map((column) => ({field: column.name, title: column.name})),
+  (result.value?.columns ?? []).map((column) => ({ field: column.name, title: column.name })),
 )
 </script>
 
@@ -92,7 +92,7 @@ const columns = computed<GridColumn[]>(() =>
               data-testid="case-sql-run"
               @click="run.mutate()"
             >
-              <Play aria-hidden="true" class="size-4"/>
+              <Play aria-hidden="true" class="size-4" />
               {{ t('caseSql.run') }}
             </button>
           </div>
@@ -117,7 +117,7 @@ const columns = computed<GridColumn[]>(() =>
         </div>
         <PanelCard v-else-if="result && result.ok" key="rows" :title="t('caseSql.grid')" compact>
           <p class="font-mono text-xs text-base-content/70" data-testid="case-sql-summary">
-            {{ t('caseSql.summary', {count: result.rowCount, ms: result.milliseconds}) }}
+            {{ t('caseSql.summary', { count: result.rowCount, ms: result.milliseconds }) }}
             <span v-if="result.truncated">{{ t('caseSql.truncated') }}</span>
           </p>
           <DataGrid

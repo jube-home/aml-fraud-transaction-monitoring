@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DataGrid from '../components/DataGrid.vue'
-import type {GridActionEvent, GridColumn} from '../components/dataGridTypes'
+import type { GridActionEvent, GridColumn } from '../components/dataGridTypes'
 import EmptyState from '../components/EmptyState.vue'
-import {useFormat} from '../composables/useFormat'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import type {GraphCommunity} from './types'
-import {communityRiskRatio} from './useGraphFindings'
+import { useFormat } from '../composables/useFormat'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import type { GraphCommunity } from './types'
+import { communityRiskRatio } from './useGraphFindings'
 
 withDefaults(
   defineProps<{ communities?: GraphCommunity[]; pending?: boolean; failed?: boolean }>(),
-  {communities: undefined, pending: false, failed: false},
+  { communities: undefined, pending: false, failed: false },
 )
 
 const emit = defineEmits<{ open: [community: GraphCommunity]; retry: [] }>()
 
-const {t, locale} = useI18n()
-const {fixed} = useFormat()
+const { t, locale } = useI18n()
+const { fixed } = useFormat()
 const pagerLabels = usePagerLabels()
 const direction = computed(() => directionFor(locale.value))
 
@@ -44,7 +44,7 @@ const columns = computed<GridColumn[]>(() => [
     width: 90,
     type: 'number',
   },
-  {field: 'label', title: t('graph.findings.community.label'), mono: true, minWidth: 180},
+  { field: 'label', title: t('graph.findings.community.label'), mono: true, minWidth: 180 },
   {
     field: 'size',
     title: t('graph.findings.community.size'),
@@ -85,23 +85,23 @@ const columns = computed<GridColumn[]>(() => [
     type: 'number',
     badge: (value) =>
       typeof value !== 'number'
-        ? {label: t('graph.findings.community.noRatio'), tone: 'neutral'}
+        ? { label: t('graph.findings.community.noRatio'), tone: 'neutral' }
         : value >= communityRiskRatio
           ? {
-            label: t('graph.findings.community.ratioAtRisk', {ratio: fixed(value, 1)}),
-            tone: 'error',
-          }
+              label: t('graph.findings.community.ratioAtRisk', { ratio: fixed(value, 1) }),
+              tone: 'error',
+            }
           : {
-            label: t('graph.findings.community.ratioValue', {ratio: fixed(value, 1)}),
-            tone: 'neutral',
-          },
+              label: t('graph.findings.community.ratioValue', { ratio: fixed(value, 1) }),
+              tone: 'neutral',
+            },
   },
   {
     field: '',
     title: t('crud.actions'),
     width: 110,
     pinned: true,
-    actions: () => [{id: 'open', label: t('graph.findings.open')}],
+    actions: () => [{ id: 'open', label: t('graph.findings.open') }],
   },
 ])
 

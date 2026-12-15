@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {CandidateKey} from '../types'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { CandidateKey } from '../types'
 import SuppressKeyStep from '../SuppressKeyStep.vue'
 
 let harness: Harness | undefined
@@ -23,12 +23,12 @@ afterEach(() => {
 })
 
 const keys: CandidateKey[] = [
-  {name: 'Account', isCaseKey: true, enabled: true, reason: null},
-  {name: 'Device', isCaseKey: false, enabled: true, reason: null},
-  {name: 'Ip', isCaseKey: false, enabled: false, reason: 'x'},
+  { name: 'Account', isCaseKey: true, enabled: true, reason: null },
+  { name: 'Device', isCaseKey: false, enabled: true, reason: null },
+  { name: 'Ip', isCaseKey: false, enabled: false, reason: 'x' },
 ]
 
-const props = {keys, loading: false, failed: false, modelValue: 'Device'}
+const props = { keys, loading: false, failed: false, modelValue: 'Device' }
 
 describe('SuppressKeyStep', () => {
   it('offers each key as a radio, the chosen one checked', async () => {
@@ -66,7 +66,7 @@ describe('SuppressKeyStep', () => {
   })
 
   it('says no key can be suppressed when there are none', async () => {
-    harness = await mountWith(SuppressKeyStep, {...props, keys: []})
+    harness = await mountWith(SuppressKeyStep, { ...props, keys: [] })
 
     expect(harness.byTestId('suppress-keys')!.textContent).toContain(
       'No key can be suppressed on this case.',
@@ -74,13 +74,13 @@ describe('SuppressKeyStep', () => {
   })
 
   it('shows a loading status while the keys load and an alert when they cannot', async () => {
-    harness = await mountWith(SuppressKeyStep, {...props, loading: true})
+    harness = await mountWith(SuppressKeyStep, { ...props, loading: true })
 
     expect(harness.root.querySelector('[role="status"]')).not.toBeNull()
     expect(harness.byTestId('suppress-key-Account')).toBeNull()
 
     harness.unmount()
-    harness = await mountWith(SuppressKeyStep, {...props, failed: true})
+    harness = await mountWith(SuppressKeyStep, { ...props, failed: true })
 
     expect(harness.root.querySelector('[role="alert"]')!.textContent).toContain(
       'The keys could not be loaded.',

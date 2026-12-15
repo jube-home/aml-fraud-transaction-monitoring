@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createPinia, setActivePinia} from 'pinia'
-import {createMemoryHistory, createRouter} from 'vue-router'
-import {createI18nInstance} from '../../i18n'
-import {useConfirmStore} from '../../stores/confirm'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { createI18nInstance } from '../../i18n'
+import { useConfirmStore } from '../../stores/confirm'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 import DataGridUnsavedHost from './DataGridUnsavedHost.vue'
 
 let mounted: MountedVapor | undefined
@@ -33,7 +33,7 @@ async function open() {
   const pinia = createPinia()
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: {render: () => null}}],
+    routes: [{ path: '/', component: { render: () => null } }],
   })
 
   setActivePinia(pinia)
@@ -51,7 +51,7 @@ async function type(text: string) {
   const input = find<HTMLInputElement>('[data-testid="draft"]')!
 
   input.value = text
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await settle()
 }
 

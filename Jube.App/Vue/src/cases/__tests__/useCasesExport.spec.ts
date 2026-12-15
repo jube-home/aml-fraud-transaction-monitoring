@@ -11,26 +11,26 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {runInApp} from '../../test-support/runInApp'
-import {row} from './fixtures'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { runInApp } from '../../test-support/runInApp'
+import { row } from './fixtures'
 
 const page = vi.hoisted(() => vi.fn())
 const buildWorkbook = vi.hoisted(() => vi.fn())
 const saveBuffer = vi.hoisted(() => vi.fn())
 const saveText = vi.hoisted(() => vi.fn())
 
-vi.mock('vue-i18n', () => ({useI18n: () => ({t: (key: string) => key})}))
-vi.mock('../api', () => ({casesApi: {page}}))
-vi.mock('../../export/xlsx', () => ({buildWorkbook, saveBuffer}))
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
+vi.mock('../api', () => ({ casesApi: { page } }))
+vi.mock('../../export/xlsx', () => ({ buildWorkbook, saveBuffer }))
 vi.mock('../exportRows', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../exportRows')>()),
   saveText,
 }))
 
-import {exportCap, exportPage} from '../exportRows'
-import {defaultState} from '../pageState'
-import {useCasesExport} from '../useCasesExport'
+import { exportCap, exportPage } from '../exportRows'
+import { defaultState } from '../pageState'
+import { useCasesExport } from '../useCasesExport'
 
 beforeEach(() => {
   page.mockReset()
@@ -43,15 +43,15 @@ beforeEach(() => {
 describe('useCasesExport', () => {
   it('fetches a page at a time until every row is read and saves one csv', async () => {
     page
-      .mockResolvedValueOnce({total: 3, rows: [row({caseId: 1}), row({caseId: 2})]})
-      .mockResolvedValueOnce({total: 3, rows: [row({caseId: 3})]})
-    const {result} = runInApp(() => useCasesExport())
+      .mockResolvedValueOnce({ total: 3, rows: [row({ caseId: 1 }), row({ caseId: 2 })] })
+      .mockResolvedValueOnce({ total: 3, rows: [row({ caseId: 3 })] })
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState)
 
     expect(page).toHaveBeenCalledTimes(2)
-    expect(page.mock.calls[0]![0]).toMatchObject({skip: 0, take: exportPage})
-    expect(page.mock.calls[1]![0]).toMatchObject({skip: 2, take: exportPage})
+    expect(page.mock.calls[0]![0]).toMatchObject({ skip: 0, take: exportPage })
+    expect(page.mock.calls[1]![0]).toMatchObject({ skip: 2, take: exportPage })
     expect(saveText).toHaveBeenCalledTimes(1)
     expect(saveText.mock.calls[0]![0].split('\r\n').length).toBe(5)
     expect(saveText.mock.calls[0]![1]).toMatch(/^cases-\d{4}-\d{2}-\d{2}\.csv$/)
@@ -64,12 +64,12 @@ describe('useCasesExport', () => {
     page.mockResolvedValue({
       total: 1,
       columns: [
-        {field: 'CreatedDate', label: 'CreatedDate', kindId: 3},
-        {field: 'Locked', label: 'Locked', kindId: 4},
+        { field: 'CreatedDate', label: 'CreatedDate', kindId: 3 },
+        { field: 'Locked', label: 'Locked', kindId: 4 },
       ],
-      rows: [row({columnValues: ['2026-10-20T09:30:00Z', 1]})],
+      rows: [row({ columnValues: ['2026-10-20T09:30:00Z', 1] })],
     })
-    const {result} = runInApp(() => useCasesExport())
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState)
 
@@ -80,17 +80,17 @@ describe('useCasesExport', () => {
   })
 
   it('carries the find text into every page request', async () => {
-    page.mockResolvedValue({total: 1, rows: [row()]})
-    const {result} = runInApp(() => useCasesExport())
+    page.mockResolvedValue({ total: 1, rows: [row()] })
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState, '  ACME  ')
 
-    expect(page.mock.calls[0]![0]).toMatchObject({caseKeyValue: 'ACME'})
+    expect(page.mock.calls[0]![0]).toMatchObject({ caseKeyValue: 'ACME' })
   })
 
   it('builds a workbook for the excel kind and saves it with an xlsx name', async () => {
-    page.mockResolvedValue({total: 1, rows: [row()]})
-    const {result} = runInApp(() => useCasesExport())
+    page.mockResolvedValue({ total: 1, rows: [row()] })
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('excel', defaultState)
 
@@ -102,8 +102,8 @@ describe('useCasesExport', () => {
   })
 
   it('stops when the server returns an empty page even if the total says more', async () => {
-    page.mockResolvedValue({total: 10, rows: []})
-    const {result} = runInApp(() => useCasesExport())
+    page.mockResolvedValue({ total: 10, rows: [] })
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState)
 
@@ -115,10 +115,10 @@ describe('useCasesExport', () => {
     page.mockImplementation(() =>
       Promise.resolve({
         total: exportCap + 100,
-        rows: Array.from({length: exportPage}, () => row()),
+        rows: Array.from({ length: exportPage }, () => row()),
       }),
     )
-    const {result} = runInApp(() => useCasesExport())
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState)
 
@@ -128,7 +128,7 @@ describe('useCasesExport', () => {
 
   it('reports a failure, saves nothing and clears busy when a request fails', async () => {
     page.mockRejectedValue(new Error('refused'))
-    const {result} = runInApp(() => useCasesExport())
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState)
 
@@ -138,8 +138,8 @@ describe('useCasesExport', () => {
   })
 
   it('clears an earlier failure when it runs again', async () => {
-    page.mockRejectedValueOnce(new Error('refused')).mockResolvedValue({total: 1, rows: [row()]})
-    const {result} = runInApp(() => useCasesExport())
+    page.mockRejectedValueOnce(new Error('refused')).mockResolvedValue({ total: 1, rows: [row()] })
+    const { result } = runInApp(() => useCasesExport())
 
     await result.run('csv', defaultState)
     await result.run('csv', defaultState)
@@ -151,7 +151,7 @@ describe('useCasesExport', () => {
   it('ignores a second run while one is in progress', async () => {
     let release!: (value: unknown) => void
     page.mockReturnValue(new Promise((resolve) => (release = resolve)))
-    const {result} = runInApp(() => useCasesExport())
+    const { result } = runInApp(() => useCasesExport())
 
     const first = result.run('csv', defaultState)
 
@@ -159,7 +159,7 @@ describe('useCasesExport', () => {
     await result.run('csv', defaultState)
     expect(page).toHaveBeenCalledTimes(1)
 
-    release({total: 0, rows: []})
+    release({ total: 0, rows: [] })
     await first
   })
 })

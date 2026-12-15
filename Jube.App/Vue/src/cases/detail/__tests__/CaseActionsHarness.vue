@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  -->
 <script setup vapor lang="ts">
-import type {CaseRow} from '../../types'
+import type { CaseRow } from '../../types'
 import CaseActionHost from '../CaseActionHost.vue'
 import CaseActionLauncher from '../CaseActionLauncher.vue'
-import type {CaseActionArgs, CaseActionId} from '../caseActionTypes'
+import type { CaseActionArgs, CaseActionId } from '../caseActionTypes'
 import CaseDecide from '../CaseDecide.vue'
-import type {CaseDetail} from '../types'
-import {useCaseActions} from '../useCaseActions'
+import type { CaseDetail } from '../types'
+import { useCaseActions } from '../useCaseActions'
 
 const props = withDefaults(
   defineProps<{
@@ -56,7 +56,7 @@ useCaseActions({
 </script>
 
 <template>
-  <CaseDecide v-if="showDecide" key="decide"/>
+  <CaseDecide v-if="showDecide" key="decide" />
   <CaseActionLauncher
     v-if="launcher"
     key="launcher"
@@ -65,5 +65,5 @@ useCaseActions({
     :density="density"
     place="test"
   />
-  <CaseActionHost/>
+  <CaseActionHost />
 </template>

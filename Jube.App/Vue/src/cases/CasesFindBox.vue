@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, nextTick, ref, useId} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { computed, nextTick, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import FieldHelp from '../components/FieldHelp.vue'
 import SearchCard from '../components/SearchCard.vue'
-import {useHotkey} from '../hotkeys/useHotkey'
-import {complete, suggest, tokenAt} from './findText'
-import {useFindFields} from './useFindFields'
+import { useHotkey } from '../hotkeys/useHotkey'
+import { complete, suggest, tokenAt } from './findText'
+import { useFindFields } from './useFindFields'
 
 const props = defineProps<{ workflow: string }>()
-const model = defineModel<string>({required: true})
+const model = defineModel<string>({ required: true })
 const emit = defineEmits<{ search: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const listId = useId()
 const input = ref<HTMLInputElement | null>(null)
 const caret = ref(0)
@@ -124,7 +124,7 @@ function keydown(event: KeyboardEvent): void {
           @blur="open = false"
         />
       </label>
-      <FieldHelp :label="t('cases.find.label')" :text="t('cases.find.help')"/>
+      <FieldHelp :label="t('cases.find.label')" :text="t('cases.find.help')" />
       <ul
         v-show="options.length > 0"
         :id="listId"

@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../api/useApi'
-import type {Completion} from '../ruleBuilder/types'
-import type {CaseStatus} from './filters'
+import { useApi } from '../api/useApi'
+import type { Completion } from '../ruleBuilder/types'
+import type { CaseStatus } from './filters'
 
 export type CaseWorkflowRef = { kind: 'guid'; value: string } | { kind: 'id'; value: number }
 
@@ -33,11 +33,11 @@ export const filterBuilderApi = {
   caseCompletions: (ref: CaseWorkflowRef) =>
     ref.kind === 'guid'
       ? useApi<Completion[]>('/api/Completions/ByCaseWorkflowGuidIncludingDeleted', {
-        query: {caseWorkflowGuid: ref.value},
-      })
+          query: { caseWorkflowGuid: ref.value },
+        })
       : useApi<Completion[]>('/api/Completions/ByCaseWorkflowIdIncludingDeleted', {
-        query: {caseWorkflowId: ref.value},
-      }),
+          query: { caseWorkflowId: ref.value },
+        }),
   caseStatuses: (ref: CaseWorkflowRef) =>
     useApi<CaseStatus[]>(
       ref.kind === 'guid'
@@ -47,9 +47,9 @@ export const filterBuilderApi = {
   exhaustiveCompletions: (source: ExhaustiveSource) =>
     source.kind === 'model'
       ? useApi<Completion[]>('/api/Completions/ByEntityAnalysisModelId', {
-        query: {entityAnalysisModelId: source.modelId},
-      })
+          query: { entityAnalysisModelId: source.modelId },
+        })
       : useApi<Completion[]>('/api/Completions/ByExhaustiveInstanceDataset', {
-        query: {kind: source.datasetKind, id: source.id},
-      }),
+          query: { kind: source.datasetKind, id: source.id },
+        }),
 }

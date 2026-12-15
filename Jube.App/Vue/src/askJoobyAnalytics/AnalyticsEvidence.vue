@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {analyticsApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { analyticsApi } from './api'
 import EvidenceTree from '../components/EvidenceTree.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 
 const props = defineProps<{ versionId: number }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const version = useQuery({
   queryKey: computed(() => queryKeys.analyticsVersion(props.versionId)),

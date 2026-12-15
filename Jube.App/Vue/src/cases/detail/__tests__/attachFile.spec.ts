@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../../api/useApi', () => ({useApi}))
+vi.mock('../../../api/useApi', () => ({ useApi }))
 
-import {operationsApi} from '../operationsApi'
+import { operationsApi } from '../operationsApi'
 
 beforeEach(() => {
   useApi.mockReset()
@@ -30,7 +30,7 @@ describe('operationsApi.attachFile', () => {
     })
 
     await operationsApi.attachFile(
-      {caseKey: 'Account', caseKeyValue: 'ACC-441', caseId: 9041, caseNoteId: 55},
+      { caseKey: 'Account', caseKeyValue: 'ACC-441', caseId: 9041, caseNoteId: 55 },
       file,
     )
 

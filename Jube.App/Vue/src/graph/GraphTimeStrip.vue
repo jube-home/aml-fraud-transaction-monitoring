@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Pause, Play, RotateCcw} from 'lucide-vue-next'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Pause, Play, RotateCcw } from 'lucide-vue-next'
 import JubeChart from '../components/JubeChart.vue'
-import {useFormat} from '../composables/useFormat'
-import {brushDebounceMilliseconds, playbackStepMilliseconds} from './state'
-import {parseTimeStripBins, type TimeStripBin} from './timeStrip'
-import type {GraphWindow} from './types'
+import { useFormat } from '../composables/useFormat'
+import { brushDebounceMilliseconds, playbackStepMilliseconds } from './state'
+import { parseTimeStripBins, type TimeStripBin } from './timeStrip'
+import type { GraphWindow } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -28,7 +28,7 @@ const props = withDefaults(
     pending?: boolean
     failed?: boolean
   }>(),
-  {pending: false, failed: false},
+  { pending: false, failed: false },
 )
 
 const emit = defineEmits<{
@@ -37,8 +37,8 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const bins = computed<TimeStripBin[]>(() => (props.svg ? parseTimeStripBins(props.svg) : []))
 const last = computed(() => Math.max(0, bins.value.length - 1))
@@ -62,7 +62,7 @@ watch(
     end.value = Math.max(0, value.length - 1)
     stop()
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const cursorIndex = computed(() => {
@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
       {{ t('graph.time.failed') }}
     </p>
     <template v-else-if="svg !== null">
-      <JubeChart :svg="svg" :label="t('graph.time.label')"/>
+      <JubeChart :svg="svg" :label="t('graph.time.label')" />
 
       <div class="flex flex-wrap items-center gap-3 text-xs" v-if="bins.length > 0">
         <label class="flex items-center gap-2">
@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
           data-testid="graph-window-reset"
           @click="emit('reset')"
         >
-          <RotateCcw class="size-3" aria-hidden="true"/>
+          <RotateCcw class="size-3" aria-hidden="true" />
           {{ t('graph.time.reset') }}
         </button>
 
@@ -234,8 +234,8 @@ onBeforeUnmount(() => {
             data-testid="graph-play"
             @click="toggle"
           >
-            <Pause v-if="playing" key="pause" class="size-3" aria-hidden="true"/>
-            <Play v-else key="play" class="size-3" aria-hidden="true"/>
+            <Pause v-if="playing" key="pause" class="size-3" aria-hidden="true" />
+            <Play v-else key="play" class="size-3" aria-hidden="true" />
             {{ playing ? t('graph.time.pause') : t('graph.time.play') }}
           </button>
           <label class="flex items-center gap-2">
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
             key="cursor"
             class="badge badge-ghost badge-sm font-mono"
             data-testid="graph-cursor-text"
-          >{{ cursorText }}</span
+            >{{ cursorText }}</span
           >
           <button
             v-if="cursor !== null"

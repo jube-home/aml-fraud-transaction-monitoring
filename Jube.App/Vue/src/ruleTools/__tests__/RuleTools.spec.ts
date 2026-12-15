@@ -11,12 +11,12 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {nextTick} from 'vue'
-import {VueQueryPlugin, QueryClient} from '@tanstack/vue-query'
-import {createPinia} from 'pinia'
-import {createI18nInstance, loadLocale} from '../../i18n'
-import {mountVapor, type MountedVapor} from '../../test-support/mountVapor'
+import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
+import { createI18nInstance, loadLocale } from '../../i18n'
+import { mountVapor, type MountedVapor } from '../../test-support/mountVapor'
 import RuleTools from '../RuleTools.vue'
 
 let mounted: MountedVapor | undefined
@@ -25,13 +25,13 @@ async function mount(props: Record<string, unknown>, locale = 'en'): Promise<Mou
   const i18n = createI18nInstance()
   await loadLocale(i18n.global, locale)
   mounted = mountVapor(RuleTools, {
-    props: {modelId: 1, ruleId: 7, ruleText: 'Amount > 5', ...props},
+    props: { modelId: 1, ruleId: 7, ruleText: 'Amount > 5', ...props },
     plugins: [
       i18n,
       createPinia(),
       [
         VueQueryPlugin,
-        {queryClient: new QueryClient({defaultOptions: {queries: {retry: false}}})},
+        { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
       ],
     ],
   })
@@ -49,7 +49,7 @@ afterEach(() => {
 
 describe('RuleTools', () => {
   it('offers all three tools open when every permission is held', async () => {
-    await mount({canBacktest: true, canCheckIntegrity: true, canDependencies: true})
+    await mount({ canBacktest: true, canCheckIntegrity: true, canDependencies: true })
 
     expect(has('rule-tools-backtest')).toBe(true)
     expect(has('rule-tools-dependencies')).toBe(true)
@@ -60,7 +60,7 @@ describe('RuleTools', () => {
   })
 
   it('leaves out the tools the user may not use', async () => {
-    await mount({canBacktest: false, canCheckIntegrity: true, canDependencies: false})
+    await mount({ canBacktest: false, canCheckIntegrity: true, canDependencies: false })
 
     expect(has('rule-tools-backtest')).toBe(false)
     expect(has('rule-tools-dependencies')).toBe(false)
@@ -68,14 +68,14 @@ describe('RuleTools', () => {
   })
 
   it('says so when no tool is permitted', async () => {
-    await mount({canBacktest: false, canCheckIntegrity: false, canDependencies: false})
+    await mount({ canBacktest: false, canCheckIntegrity: false, canDependencies: false })
 
     expect(has('rule-tools-denied')).toBe(true)
     expect(mounted!.root.querySelectorAll('details')).toHaveLength(0)
   })
 
   it('keeps a tool that is collapsed mounted, so what was entered is not lost', async () => {
-    await mount({canBacktest: false, canCheckIntegrity: true, canDependencies: false})
+    await mount({ canBacktest: false, canCheckIntegrity: true, canDependencies: false })
     const details = mounted!.root.querySelector('details') as HTMLDetailsElement
 
     details.open = true
@@ -88,7 +88,7 @@ describe('RuleTools', () => {
   })
 
   it('is labelled in the chosen language', async () => {
-    await mount({canBacktest: false, canCheckIntegrity: false, canDependencies: true}, 'ar')
+    await mount({ canBacktest: false, canCheckIntegrity: false, canDependencies: true }, 'ar')
 
     expect(mounted!.root.querySelector('section')?.getAttribute('aria-label')).not.toBe(
       'Rule tools',

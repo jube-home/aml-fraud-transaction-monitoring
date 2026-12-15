@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {readPanes, usePanes} from '../usePanes'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { readPanes, usePanes } from '../usePanes'
 
 describe('usePanes', () => {
   beforeEach(() => {
@@ -20,7 +20,7 @@ describe('usePanes', () => {
   })
 
   it('starts with both panes open', () => {
-    expect(readPanes('case')).toEqual({left: true, right: true})
+    expect(readPanes('case')).toEqual({ left: true, right: true })
   })
 
   it('remembers what was closed, per page', () => {
@@ -29,8 +29,8 @@ describe('usePanes', () => {
     panes.toggleLeft()
     panes.toggleRight()
 
-    expect(readPanes('case')).toEqual({left: false, right: false})
-    expect(readPanes('integrity')).toEqual({left: true, right: true})
+    expect(readPanes('case')).toEqual({ left: false, right: false })
+    expect(readPanes('integrity')).toEqual({ left: true, right: true })
 
     panes.toggleRight()
 
@@ -40,12 +40,12 @@ describe('usePanes', () => {
 
   it('ignores what it cannot read', () => {
     localStorage.setItem('jube.panes.case', '{not json')
-    expect(readPanes('case')).toEqual({left: true, right: true})
+    expect(readPanes('case')).toEqual({ left: true, right: true })
 
     localStorage.setItem('jube.panes.case', '"text"')
-    expect(readPanes('case')).toEqual({left: true, right: true})
+    expect(readPanes('case')).toEqual({ left: true, right: true })
 
-    localStorage.setItem('jube.panes.case', JSON.stringify({left: 'no', right: false}))
-    expect(readPanes('case')).toEqual({left: true, right: false})
+    localStorage.setItem('jube.panes.case', JSON.stringify({ left: 'no', right: false }))
+    expect(readPanes('case')).toEqual({ left: true, right: false })
   })
 })

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface SqlTestResult {
   passed: boolean
@@ -24,12 +24,12 @@ export const workflowTestApi = {
   validator: (id: number, caseKey: string, caseKeyValue: string, values: Record<string, string>) =>
     useApi<SqlTestResult>('/api/CaseWorkflowFormValidator/Test', {
       method: 'POST',
-      body: {id, caseKey, caseKeyValue, values},
+      body: { id, caseKey, caseKeyValue, values },
     }),
   checklistItem: (id: number, conditionId: number, caseKey: string, caseKeyValue: string) =>
     useApi<SqlTestResult>('/api/CaseWorkflowChecklistItem/Test', {
       method: 'POST',
-      body: {id, conditionId, caseKey, caseKeyValue},
+      body: { id, conditionId, caseKey, caseKeyValue },
     }),
 }
 

@@ -10,7 +10,7 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {RuleWordOverload, RuleWordParameter} from '../types'
+import type { RuleWordOverload, RuleWordParameter } from '../types'
 
 export function parameterText(parameter: RuleWordParameter): string {
   const base = `${parameter.name} As ${parameter.type}`
@@ -48,21 +48,21 @@ export interface KeywordSnippet {
 }
 
 export const blockSnippets: KeywordSnippet[] = [
-  {label: 'If', detail: 'If … Then … End If', template: 'If (${condition}) Then\n  ${}\nEnd If'},
+  { label: 'If', detail: 'If … Then … End If', template: 'If (${condition}) Then\n  ${}\nEnd If' },
   {
     label: 'If',
     detail: 'If … Then … Else … End If',
     template: 'If (${condition}) Then\n  ${}\nElse\n  ${}\nEnd If',
   },
-  {label: 'ElseIf', detail: 'ElseIf … Then', template: 'ElseIf (${condition}) Then\n  ${}'},
-  {label: 'Return', detail: 'Return True', template: 'Return True'},
-  {label: 'Return', detail: 'Return False', template: 'Return False'},
-  {label: 'Matched', detail: 'Matched = …', template: 'Matched = ${expression}'},
+  { label: 'ElseIf', detail: 'ElseIf … Then', template: 'ElseIf (${condition}) Then\n  ${}' },
+  { label: 'Return', detail: 'Return True', template: 'Return True' },
+  { label: 'Return', detail: 'Return False', template: 'Return False' },
+  { label: 'Matched', detail: 'Matched = …', template: 'Matched = ${expression}' },
 ]
 
 export const declarationSnippets: KeywordSnippet[] = [
-  {label: 'Dim', detail: 'Dim name As Type', template: 'Dim ${name} As ${Double}'},
-  {label: 'Static', detail: 'Static name As Type', template: 'Static ${name} As ${Integer}'},
+  { label: 'Dim', detail: 'Dim name As Type', template: 'Dim ${name} As ${Double}' },
+  { label: 'Static', detail: 'Static name As Type', template: 'Static ${name} As ${Integer}' },
 ]
 
 export type AbstractionPatternId =

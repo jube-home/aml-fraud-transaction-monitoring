@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ArrowDown, ArrowUp, ListOrdered, Save, X} from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ArrowDown, ArrowUp, ListOrdered, Save, X } from 'lucide-vue-next'
 import PanelCard from '../components/PanelCard.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useToasts} from '../stores/toasts'
-import {bindingPermission, kindWorkflow} from './bindingApi'
-import {definitionLabel} from './definitionName'
-import {offerApi, offerKey, type Offer} from './offerApi'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useToasts } from '../stores/toasts'
+import { bindingPermission, kindWorkflow } from './bindingApi'
+import { definitionLabel } from './definitionName'
+import { offerApi, offerKey, type Offer } from './offerApi'
 import ProcessPicker from './ProcessPicker.vue'
-import {processApi} from './processApi'
-import {queryKeys} from '../api/queryKeys'
+import { processApi } from './processApi'
+import { queryKeys } from '../api/queryKeys'
 
 const props = defineProps<{ kind: number; guid: string }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -92,14 +92,14 @@ watch(
       .map(entryOf)
     loaded.value = snapshot(entries.value.map((entry) => entry.key))
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 watch(adding, (key) => {
   if (key === '') return
 
   if (!entries.value.some((entry) => entry.key === key))
-    entries.value = [...entries.value, {key, name: nameOf(key)}]
+    entries.value = [...entries.value, { key, name: nameOf(key) }]
 
   adding.value = ''
 })
@@ -124,7 +124,7 @@ const save = useMutation({
   onSuccess: (_offers, keys) => {
     loaded.value = snapshot(keys)
     toasts.success(t('processOffer.saved'))
-    void client.invalidateQueries({queryKey: offerKey})
+    void client.invalidateQueries({ queryKey: offerKey })
   },
   onError: (error) => toasts.apiError(error),
 })
@@ -138,7 +138,7 @@ const save = useMutation({
     data-testid="offer-panel"
   >
     <template #icon>
-      <ListOrdered class="size-4"/>
+      <ListOrdered class="size-4" />
     </template>
     <template #actions>
       <span class="badge badge-primary badge-sm font-mono tabular-nums">{{ entries.length }}</span>
@@ -173,7 +173,7 @@ const save = useMutation({
             :data-testid="`offer-up-${entry.key}`"
             @click="move(index, -1)"
           >
-            <ArrowUp class="size-4" aria-hidden="true"/>
+            <ArrowUp class="size-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -183,7 +183,7 @@ const save = useMutation({
             :data-testid="`offer-down-${entry.key}`"
             @click="move(index, 1)"
           >
-            <ArrowDown class="size-4" aria-hidden="true"/>
+            <ArrowDown class="size-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -192,7 +192,7 @@ const save = useMutation({
             :data-testid="`offer-remove-${entry.key}`"
             @click="remove(index)"
           >
-            <X class="size-4" aria-hidden="true"/>
+            <X class="size-4" aria-hidden="true" />
           </button>
         </li>
       </ol>
@@ -214,7 +214,7 @@ const save = useMutation({
           :disabled="save.isPending.value"
           data-testid="offer-save"
         >
-          <Save class="size-4" aria-hidden="true"/>
+          <Save class="size-4" aria-hidden="true" />
           {{ t('processOffer.save') }}
         </button>
       </div>

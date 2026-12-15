@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {GridTone} from '../components/dataGridTypes'
+import { useApi } from '../api/useApi'
+import type { GridTone } from '../components/dataGridTypes'
 
 export interface EnvironmentSettingInstance {
   instance: string
@@ -53,9 +53,9 @@ const base = '/api/EnvironmentSetting'
 
 export const environmentSettingApi = {
   instances: () => useApi<EnvironmentSettingInstance[]>(`${base}/Instances`),
-  list: (instance: string) => useApi<EnvironmentSetting[]>(base, {query: {instance}}),
+  list: (instance: string) => useApi<EnvironmentSetting[]>(base, { query: { instance } }),
   set: (request: EnvironmentSettingOverrideRequest) =>
-    useApi<EnvironmentSetting>(base, {method: 'PUT', body: request}),
+    useApi<EnvironmentSetting>(base, { method: 'PUT', body: request }),
 }
 
 export const sourceDefault = 1
@@ -117,11 +117,11 @@ export function decodeEnvironmentSettingAddress(
 ): EnvironmentSettingAddress {
   const [kind, instance, key] = (text ?? '').split(':')
 
-  if (kind !== 'setting' || !instance || !key) return {kind: 'list'}
+  if (kind !== 'setting' || !instance || !key) return { kind: 'list' }
 
   try {
-    return {kind: 'setting', instance: decodeURIComponent(instance), key: decodeURIComponent(key)}
+    return { kind: 'setting', instance: decodeURIComponent(instance), key: decodeURIComponent(key) }
   } catch {
-    return {kind: 'list'}
+    return { kind: 'list' }
   }
 }

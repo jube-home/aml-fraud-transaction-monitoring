@@ -35,7 +35,7 @@ const clear = 'Clear'
     :busy="busy"
     @search="emit('search')"
   >
-    <input type="search" data-testid="term"/>
+    <input type="search" data-testid="term" />
     <template #secondary>
       <button type="button" data-testid="clear">{{ clear }}</button>
     </template>

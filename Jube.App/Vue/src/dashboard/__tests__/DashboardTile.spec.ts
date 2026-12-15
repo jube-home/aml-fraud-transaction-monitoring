@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import {ApiError} from '../../api/useApi'
-import type {TileDefinition, VisualisationRegistry} from '../types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import { ApiError } from '../../api/useApi'
+import type { TileDefinition, VisualisationRegistry } from '../types'
 
 const card = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({dashboardApi: {card}}))
+vi.mock('../api', () => ({ dashboardApi: { card } }))
 
 import DashboardTile from '../DashboardTile.vue'
 
@@ -33,9 +33,9 @@ const registry: VisualisationRegistry = {
   rowHeight: 80,
 }
 
-const tile: TileDefinition = {id: 7, name: 'Volume', columnSpan: 4, rowSpan: 2, priority: 1}
+const tile: TileDefinition = { id: 7, name: 'Volume', columnSpan: 4, rowSpan: 2, priority: 1 }
 
-const props = {registry, tile, parameters: [], generation: 0}
+const props = { registry, tile, parameters: [], generation: 0 }
 
 beforeEach(() => {
   card.mockReset()
@@ -55,9 +55,9 @@ describe('DashboardTile', () => {
   })
 
   it('asks for the card of the tile with its parameters, its size and the context', async () => {
-    const parameters = [{id: 3, value: 'x'}]
+    const parameters = [{ id: 3, value: 'x' }]
 
-    harness = await mountWith(DashboardTile, {...props, parameters, contextId: 55})
+    harness = await mountWith(DashboardTile, { ...props, parameters, contextId: 55 })
 
     expect(card).toHaveBeenCalledTimes(1)
     expect(card.mock.calls[0]![0]).toBe(7)
@@ -70,7 +70,7 @@ describe('DashboardTile', () => {
   })
 
   it('shows no failure while the card loads or after it arrives', async () => {
-    card.mockResolvedValue({state: 'ready'})
+    card.mockResolvedValue({ state: 'ready' })
 
     harness = await mountWith(DashboardTile, props)
 
@@ -101,7 +101,7 @@ describe('DashboardTile', () => {
 
   it('shows the reasons the server gave when the card is refused as invalid', async () => {
     card.mockRejectedValue(
-      new ApiError(400, {reasons: ['The query has no select', 'A parameter is missing']}),
+      new ApiError(400, { reasons: ['The query has no select', 'A parameter is missing'] }),
     )
 
     harness = await mountWith(DashboardTile, props)

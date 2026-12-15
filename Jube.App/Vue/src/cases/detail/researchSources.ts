@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {toLocalInput} from '../../composables/localDateTime'
-import {safeAddress} from './noteGroups'
+import { toLocalInput } from '../../composables/localDateTime'
+import { safeAddress } from './noteGroups'
 
 export const maximumSources = 50
 export const maximumTopicLength = 500
@@ -42,7 +42,7 @@ export function today(now: Date = new Date()): string {
 export function emptySource(retrieved: string = today()): SourceRow {
   counter += 1
 
-  return {key: counter, title: '', url: '', retrieved}
+  return { key: counter, title: '', url: '', retrieved }
 }
 
 export function isBlank(row: SourceRow): boolean {

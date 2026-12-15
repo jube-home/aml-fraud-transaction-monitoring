@@ -110,13 +110,13 @@ export function cursorContext(textBefore: string): CursorContext {
     const receiver = receiverBefore(textBefore, dotAt)
 
     if (receiver.length > 0) {
-      return {kind: 'member', receiver, prefix, from: textBefore.length - prefix.length}
+      return { kind: 'member', receiver, prefix, from: textBefore.length - prefix.length }
     }
   }
 
-  if (!word) return {kind: 'word', prefix: '', from: textBefore.length}
+  if (!word) return { kind: 'word', prefix: '', from: textBefore.length }
 
-  return {kind: 'word', prefix: word[0], from: textBefore.length - word[0].length}
+  return { kind: 'word', prefix: word[0], from: textBefore.length - word[0].length }
 }
 
 export function argumentContext(textBefore: string): ArgumentContext | null {
@@ -134,7 +134,7 @@ export function argumentContext(textBefore: string): ArgumentContext | null {
     } else if (character === '"') {
       literal = true
     } else if (character === '(') {
-      stack.push({at: index, commas: 0})
+      stack.push({ at: index, commas: 0 })
     } else if (character === ')') {
       stack.pop()
     } else if (character === ',' && stack.length > 0) {
@@ -155,5 +155,5 @@ export function argumentContext(textBefore: string): ArgumentContext | null {
   const dotAt = nameStart - 1
   const receiver = dotAt >= 0 && head[dotAt] === '.' ? receiverBefore(head, dotAt) : null
 
-  return {kind: 'argument', name: name[0], receiver, index: open.commas, openAt: open.at}
+  return { kind: 'argument', name: name[0], receiver, index: open.commas, openAt: open.at }
 }

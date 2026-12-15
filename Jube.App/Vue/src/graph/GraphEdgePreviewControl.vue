@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ArrowRight} from 'lucide-vue-next'
-import type {RecordValues} from '../formModel/types'
-import {fromEndIconName, fromNodeName, toEndIconName, toNodeName} from './edgeEnds'
-import {iconComponent} from './icons'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ArrowRight } from 'lucide-vue-next'
+import type { RecordValues } from '../formModel/types'
+import { fromEndIconName, fromNodeName, toEndIconName, toNodeName } from './edgeEnds'
+import { iconComponent } from './icons'
 
 const props = defineProps<{ values: RecordValues }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const directedKinds = [2, 3]
 
@@ -43,18 +43,18 @@ const name = computed(() => String(props.values.name ?? ''))
     data-testid="graph-edge-preview"
   >
     <span class="flex items-center gap-1" data-testid="graph-edge-preview-from">
-      <component :is="fromIcon" v-if="fromIcon" class="size-4" aria-hidden="true"/>
+      <component :is="fromIcon" v-if="fromIcon" class="size-4" aria-hidden="true" />
       <span class="font-mono">{{ from }}</span>
     </span>
     <span class="text-base-content/70 flex items-center gap-1">
       <span class="bg-base-content/40 h-px w-4" aria-hidden="true"></span>
-      <component :is="linkIcon" v-if="linkIcon" class="size-4" aria-hidden="true"/>
+      <component :is="linkIcon" v-if="linkIcon" class="size-4" aria-hidden="true" />
       <span>{{ name }}</span>
-      <ArrowRight v-if="directed" class="size-4 rtl:rotate-180" aria-hidden="true"/>
+      <ArrowRight v-if="directed" class="size-4 rtl:rotate-180" aria-hidden="true" />
       <span v-else class="bg-base-content/40 h-px w-4" aria-hidden="true"></span>
     </span>
     <span class="flex items-center gap-1" data-testid="graph-edge-preview-to">
-      <component :is="toIcon" v-if="toIcon" class="size-4" aria-hidden="true"/>
+      <component :is="toIcon" v-if="toIcon" class="size-4" aria-hidden="true" />
       <span class="font-mono">{{ to }}</span>
     </span>
   </div>

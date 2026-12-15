@@ -12,26 +12,26 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import {useQueries, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {analyticsApi} from '../askJoobyAnalytics/api'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {ApiError, useApi} from '../api/useApi'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { analyticsApi } from '../askJoobyAnalytics/api'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { ApiError, useApi } from '../api/useApi'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
-import {encodeAddress, modelArea, type StoryStep} from '../story/path'
-import {useApprovalDecisions} from './useApprovalDecisions'
+import { encodeAddress, modelArea, type StoryStep } from '../story/path'
+import { useApprovalDecisions } from './useApprovalDecisions'
 import WaitingApproval from './WaitingApproval.vue'
-import {integrityApi} from '../integrity/api'
-import {approvalKindLabel} from '../integrity/labels'
-import {isOverrideKind} from '../overrides/pendingScope'
-import {pendingGroups, type PendingEntity} from '../integrity/model'
+import { integrityApi } from '../integrity/api'
+import { approvalKindLabel } from '../integrity/labels'
+import { isOverrideKind } from '../overrides/pendingScope'
+import { pendingGroups, type PendingEntity } from '../integrity/model'
 import TaskActions from '../process/TaskActions.vue'
-import {completePermission, taskApi, taskListKey, type ProcessTask} from '../process/taskApi'
-import {useProcessEngine} from '../process/useProcessEngine'
+import { completePermission, taskApi, taskListKey, type ProcessTask } from '../process/taskApi'
+import { useProcessEngine } from '../process/useProcessEngine'
 import WaitingPanel from '../components/WaitingPanel.vue'
 import {
   instruction,
@@ -44,7 +44,7 @@ import {
 
 const approvalPermissions = [44, 45]
 
-const {t, te} = useI18n()
+const { t, te } = useI18n()
 const router = useRouter()
 const me = useQuery(meQueryOptions)
 const client = useQueryClient()
@@ -55,7 +55,7 @@ const mayComplete = computed(
   () => hasPermission(me.data.value, completePermission) && engine.on.value,
 )
 const decisions = useApprovalDecisions()
-const {problems, note, busyId} = decisions
+const { problems, note, busyId } = decisions
 
 const names = useQuery({
   queryKey: ['models', 'waiting', 'names'] as const,
@@ -92,13 +92,13 @@ function describe(entity: PendingEntity, modelName: string): string {
   const kind = approvalKindLabel(t, te, entity.kind, String(entity.kind))
 
   return entity.deleted
-    ? t('models.waiting.deletion', {kind, name: entity.name, model: modelName})
+    ? t('models.waiting.deletion', { kind, name: entity.name, model: modelName })
     : t('models.waiting.change', {
-      kind,
-      name: entity.name,
-      version: entity.version,
-      model: modelName,
-    })
+        kind,
+        name: entity.name,
+        version: entity.version,
+        model: modelName,
+      })
 }
 
 const waiting = computed(() => {
@@ -110,7 +110,7 @@ const waiting = computed(() => {
 
     return pendingGroups(Array.isArray(rows) ? rows : [])
       .flatMap((group) => group.entities)
-      .map((entity) => ({rowId: `${model.id}-${entity.kind}-${entity.entityId}`, model, entity}))
+      .map((entity) => ({ rowId: `${model.id}-${entity.kind}-${entity.entityId}`, model, entity }))
   })
 
   return [
@@ -120,7 +120,7 @@ const waiting = computed(() => {
 })
 
 const approvals = computed<WaitingItem[]>(() =>
-  waiting.value.map(({rowId, model, entity}) => ({
+  waiting.value.map(({ rowId, model, entity }) => ({
     rowId,
     kind: 'approval' as const,
     key: model.name,
@@ -132,7 +132,7 @@ const approvals = computed<WaitingItem[]>(() =>
     dueIso: null,
     overdue: false,
     sinceIso: null,
-    who: entity.makerUser ? t('models.waiting.madeBy', {name: entity.makerUser}) : null,
+    who: entity.makerUser ? t('models.waiting.madeBy', { name: entity.makerUser }) : null,
     taskId: null,
     modelId: model.id,
   })),
@@ -141,8 +141,8 @@ const approvals = computed<WaitingItem[]>(() =>
 const boundCandidates = computed(() =>
   engine.on.value
     ? [...new Map(waiting.value.map((row) => [row.model.id, row.model])).values()].flatMap(
-      (model) => (model.guid ? [{id: model.id, guid: model.guid}] : []),
-    )
+        (model) => (model.guid ? [{ id: model.id, guid: model.guid }] : []),
+      )
     : [],
 )
 
@@ -228,7 +228,7 @@ const visible = computed(
 )
 
 function modelRoute(modelId: number) {
-  return {name: 'models', query: {path: encodeAddress(addressOf(modelId, []))}}
+  return { name: 'models', query: { path: encodeAddress(addressOf(modelId, [])) } }
 }
 
 function entityRoute(modelId: number, entity: PendingEntity) {
@@ -245,7 +245,7 @@ function entityRoute(modelId: number, entity: PendingEntity) {
 }
 
 function addressOf(modelId: number, steps: StoryStep[]) {
-  return {modelId, operate: undefined, steps}
+  return { modelId, operate: undefined, steps }
 }
 
 function approvalOf(item: WaitingItem) {
@@ -268,7 +268,7 @@ function openRecord(modelId: number, steps: StoryStep[]): void {
 
   void router.push({
     name: 'models',
-    query: {path: encodeAddress(addressOf(modelId, below))},
+    query: { path: encodeAddress(addressOf(modelId, below)) },
   })
 }
 
@@ -278,11 +278,11 @@ async function refresh(): Promise<void> {
   refreshing.value = true
 
   try {
-    const options = {cancelRefetch: false}
+    const options = { cancelRefetch: false }
 
     await Promise.all([
-      client.invalidateQueries({queryKey: taskListKey}, options),
-      client.invalidateQueries({queryKey: ['integrity', 'pending']}, options),
+      client.invalidateQueries({ queryKey: taskListKey }, options),
+      client.invalidateQueries({ queryKey: ['integrity', 'pending'] }, options),
     ])
   } finally {
     refreshing.value = false
@@ -343,7 +343,7 @@ async function refresh(): Promise<void> {
         compact
         :title="taskOf(row as WaitingItem)!.subject ?? taskOf(row as WaitingItem)!.name"
       >
-        <TaskActions :task="taskOf(row as WaitingItem)!"/>
+        <TaskActions :task="taskOf(row as WaitingItem)!" />
       </PanelCard>
     </template>
   </WaitingPanel>

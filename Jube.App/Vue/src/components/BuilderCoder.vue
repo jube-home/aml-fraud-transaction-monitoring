@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, shallowRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useCollapsedCards} from '../preferences/useCollapsedCards'
-import {useQueryClient} from '@tanstack/vue-query'
-import {Lock, RotateCcw, TriangleAlert, WandSparkles} from 'lucide-vue-next'
-import {ApiError} from '../api/useApi'
-import {useConfirmStore} from '../stores/confirm'
-import {queryKeys} from '../api/queryKeys'
-import {ruleBuilderApi} from '../ruleBuilder/api'
-import {filtersFromCompletions, showsBuilder} from '../ruleBuilder/filters'
-import {formatRuleText, normaliseRuleText} from '../ruleBuilder/format'
-import {buildVocabulary, type Vocabulary} from '../ruleBuilder/intellisense/typeResolver'
-import {compiledCleanly, spansOf} from '../ruleBuilder/intellisense/serverDiagnostics'
-import {toProblems, type Problem} from '../ruleBuilder/problems'
-import {dropUnknownFields, emptyRuleText, ruleText} from '../ruleBuilder/ruleText'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useCollapsedCards } from '../preferences/useCollapsedCards'
+import { useQueryClient } from '@tanstack/vue-query'
+import { Lock, RotateCcw, TriangleAlert, WandSparkles } from 'lucide-vue-next'
+import { ApiError } from '../api/useApi'
+import { useConfirmStore } from '../stores/confirm'
+import { queryKeys } from '../api/queryKeys'
+import { ruleBuilderApi } from '../ruleBuilder/api'
+import { filtersFromCompletions, showsBuilder } from '../ruleBuilder/filters'
+import { formatRuleText, normaliseRuleText } from '../ruleBuilder/format'
+import { buildVocabulary, type Vocabulary } from '../ruleBuilder/intellisense/typeResolver'
+import { compiledCleanly, spansOf } from '../ruleBuilder/intellisense/serverDiagnostics'
+import { toProblems, type Problem } from '../ruleBuilder/problems'
+import { dropUnknownFields, emptyRuleText, ruleText } from '../ruleBuilder/ruleText'
 import type {
   BuilderCoderValue,
   BuilderFilter,
@@ -60,7 +60,7 @@ const emit = defineEmits<{
 const settleDelayMs = 1300
 const rateLimitedRetryMs = 10000
 
-const {t} = useI18n()
+const { t } = useI18n()
 const queryClient = useQueryClient()
 const cards = useCollapsedCards()
 
@@ -74,7 +74,7 @@ const completions = ref<Completion[]>([])
 const vocabulary = shallowRef<Vocabulary>(buildVocabulary([]))
 const operators = ref<BuilderOperator[]>([])
 const filters = ref<BuilderFilter[]>([])
-const context = ref<RuleContext>({operators: [], fieldTypes: {}})
+const context = ref<RuleContext>({ operators: [], fieldTypes: {} })
 const initialRules = ref<BuilderGroup>()
 const droppedFields = ref<string[]>([])
 const restoreFailed = ref(false)
@@ -109,7 +109,7 @@ let islandReady = false
 
 const warning = computed(() => {
   if (droppedFields.value.length > 0) {
-    return t('ruleBuilder.droppedFields', {fields: droppedFields.value.join(', ')})
+    return t('ruleBuilder.droppedFields', { fields: droppedFields.value.join(', ') })
   }
 
   if (restoreFailed.value) return t('ruleBuilder.restoreFailed')
@@ -135,7 +135,7 @@ function preserve(): void {
     ruleJsonBuilder:
       typeof stored?.ruleJsonBuilder === 'string'
         ? stored.ruleJsonBuilder
-        : JSON.stringify(stored?.ruleJsonBuilder ?? {condition: 'AND', rules: []}, null, 2),
+        : JSON.stringify(stored?.ruleJsonBuilder ?? { condition: 'AND', rules: [] }, null, 2),
   }
   builderText.value = preserved.value.ruleTextBuilder
   locked.value = true
@@ -163,7 +163,7 @@ function recomputeBuilderText(): string {
 }
 
 function currentValue(): BuilderCoderValue {
-  if (!builderShown.value) return {ruleTextCoder: coderText.value.trim()}
+  if (!builderShown.value) return { ruleTextCoder: coderText.value.trim() }
 
   if (preserved.value) {
     return {
@@ -183,7 +183,7 @@ function currentValue(): BuilderCoderValue {
   return {
     ruleTextBuilder: text === '' ? emptyRuleText : text,
     ruleJsonBuilder: JSON.stringify(
-      rules ?? initialRules.value ?? {condition: 'AND', rules: []},
+      rules ?? initialRules.value ?? { condition: 'AND', rules: [] },
       null,
       2,
     ),
@@ -372,10 +372,10 @@ onMounted(async () => {
       }),
       builderShown.value
         ? queryClient.fetchQuery({
-          queryKey: queryKeys.ruleOperators(),
-          queryFn: () => ruleBuilderApi.operators(),
-          staleTime: 5 * 60 * 1000,
-        })
+            queryKey: queryKeys.ruleOperators(),
+            queryFn: () => ruleBuilderApi.operators(),
+            staleTime: 5 * 60 * 1000,
+          })
         : Promise.resolve([] as BuilderOperator[]),
     ])
 
@@ -449,7 +449,7 @@ function getValue(): BuilderCoderValue {
   return currentValue()
 }
 
-defineExpose({getValue})
+defineExpose({ getValue })
 </script>
 
 <template>
@@ -464,7 +464,7 @@ defineExpose({getValue})
       class="alert alert-error"
       data-testid="builder-coder-load-failed"
     >
-      <TriangleAlert aria-hidden="true" class="size-4"/>
+      <TriangleAlert aria-hidden="true" class="size-4" />
       <span>{{ t('ruleBuilder.loadFailed') }}</span>
     </div>
 
@@ -490,10 +490,10 @@ defineExpose({getValue})
             class="alert text-sm"
             data-testid="builder-locked"
           >
-            <Lock aria-hidden="true" class="size-4"/>
+            <Lock aria-hidden="true" class="size-4" />
             <span>{{ preserved ? t('ruleBuilder.preserved') : t('ruleBuilder.diverged') }}</span>
             <button type="button" class="btn btn-sm" data-testid="builder-reset" @click="reset">
-              <RotateCcw aria-hidden="true" class="size-4"/>
+              <RotateCcw aria-hidden="true" class="size-4" />
               {{ t('ruleBuilder.reset') }}
             </button>
           </div>
@@ -523,7 +523,7 @@ defineExpose({getValue})
             class="alert alert-warning text-sm"
             data-testid="builder-warning"
           >
-            <TriangleAlert aria-hidden="true" class="size-4"/>
+            <TriangleAlert aria-hidden="true" class="size-4" />
             <span>{{ warning }}</span>
           </p>
         </section>
@@ -562,7 +562,7 @@ defineExpose({getValue})
               data-testid="coder-beautify"
               @click="beautify"
             >
-              <WandSparkles aria-hidden="true" class="size-4"/>
+              <WandSparkles aria-hidden="true" class="size-4" />
               {{ t('ruleBuilder.beautify') }}
             </button>
           </div>

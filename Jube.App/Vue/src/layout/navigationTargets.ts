@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {Me} from '../auth/me'
-import {adminHubs} from './adminHubs'
-import {visibleCards} from './menu'
-import type {MenuNode} from './menuTree'
+import type { Me } from '../auth/me'
+import { adminHubs } from './adminHubs'
+import { visibleCards } from './menu'
+import type { MenuNode } from './menuTree'
 
 export interface NavigationTarget {
   routeName: string
@@ -39,7 +39,7 @@ export function navigationTargets(items: MenuNode[], me: Me | undefined): Naviga
 
       for (const card of hub ? visibleCards(hub, me) : []) {
         if (!found.has(card.routeName))
-          found.set(card.routeName, {routeName: card.routeName, labelKey: card.labelKey})
+          found.set(card.routeName, { routeName: card.routeName, labelKey: card.labelKey })
       }
     }
 

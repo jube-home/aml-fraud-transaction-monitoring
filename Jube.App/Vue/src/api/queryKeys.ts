@@ -10,11 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {apiLanguage} from './language'
+import { apiLanguage } from './language'
 
-import type {MappingEntry} from '../datasource/types'
-import type {OverrideScope} from '../overrides/types'
-import type {SanctionParams} from '../sanction/types'
+import type { MappingEntry } from '../datasource/types'
+import type { OverrideScope } from '../overrides/types'
+import type { SanctionParams } from '../sanction/types'
 
 export const typeModelFamily = 'typeModel'
 

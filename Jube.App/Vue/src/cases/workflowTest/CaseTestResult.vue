@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import type {SqlTestResult} from './api'
+import { useI18n } from 'vue-i18n'
+import type { SqlTestResult } from './api'
 
 defineProps<{ result: SqlTestResult }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -41,12 +41,12 @@ const {t} = useI18n()
     <p v-if="result.caseId !== undefined" key="case" data-testid="case-test-found">
       {{
         result.caseId > 0
-          ? t('caseTest.caseFound', {id: result.caseId})
+          ? t('caseTest.caseFound', { id: result.caseId })
           : t('caseTest.caseNotFound')
       }}
     </p>
     <p class="text-xs text-base-content/70" data-testid="case-test-time">
-      {{ t('caseTest.milliseconds', {count: result.milliseconds}) }}
+      {{ t('caseTest.milliseconds', { count: result.milliseconds }) }}
     </p>
   </div>
 </template>

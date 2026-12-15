@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {cssColourHex} from '../themeColour'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cssColourHex } from '../themeColour'
 
 function stubCanvas(data: number[] | null) {
   const fillRect = vi.fn()
@@ -20,17 +20,17 @@ function stubCanvas(data: number[] | null) {
 
   const context = data
     ? {
-      set fillStyle(value: string) {
-        fillStyleSet(value)
-      },
-      fillRect,
-      getImageData: () => ({data}),
-    }
+        set fillStyle(value: string) {
+          fillStyleSet(value)
+        },
+        fillRect,
+        getImageData: () => ({ data }),
+      }
     : null
 
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never)
 
-  return {fillRect, fillStyleSet}
+  return { fillRect, fillStyleSet }
 }
 
 afterEach(() => {

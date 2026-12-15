@@ -10,14 +10,14 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {defineComponent, h} from 'vue'
+import { defineComponent, h } from 'vue'
 
 export const chartStub = defineComponent({
   props: {
-    url: {type: String, default: ''},
-    label: {type: String, default: ''},
-    version: {type: String, default: ''},
-    body: {type: Object, default: undefined},
+    url: { type: String, default: '' },
+    label: { type: String, default: '' },
+    version: { type: String, default: '' },
+    body: { type: Object, default: undefined },
   },
   setup: (props) => () =>
     h('div', {

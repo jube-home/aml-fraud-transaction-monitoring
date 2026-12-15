@@ -27,12 +27,12 @@ export async function keyPair(): Promise<{ publicKey: string; privateKey: Crypto
   const body = btoa(String.fromCharCode(...spki))
   const pem = `-----BEGIN PUBLIC KEY-----\n${body}\n-----END PUBLIC KEY-----\n`
 
-  return {publicKey: btoa(pem), privateKey: pair.privateKey}
+  return { publicKey: btoa(pem), privateKey: pair.privateKey }
 }
 
 export async function decrypt(privateKey: CryptoKey, value: string): Promise<string> {
   const bytes = Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-  const plain = await crypto.subtle.decrypt({name: 'RSA-OAEP'}, privateKey, bytes)
+  const plain = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privateKey, bytes)
 
   return new TextDecoder().decode(plain)
 }

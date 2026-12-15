@@ -18,10 +18,12 @@ namespace Jube.Test.Infrastructure
 {
     public static class MarkdownText
     {
+#pragma warning disable SYSLIB1045
         private static readonly Regex separatorCell = new("^:?-+:?$", RegexOptions.Compiled);
 
         private static readonly Regex softBreak = new(@"(?<=\S)\n[ \t]*(?=[^\s|#>`<{\-*+0-9])",
             RegexOptions.Compiled);
+#pragma warning restore SYSLIB1045
 
         public static string Unpadded(string text)
         {

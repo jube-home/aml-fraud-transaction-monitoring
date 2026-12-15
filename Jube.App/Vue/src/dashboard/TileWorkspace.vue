@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
-import {queryKeys} from '../api/queryKeys'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
+import { queryKeys } from '../api/queryKeys'
 import TabStrip from '../components/TabStrip.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
 import DatasourceBuilder from '../datasource/DatasourceBuilder.vue'
-import type {CardParameter, DatasourceValue} from '../datasource/types'
-import {dashboardApi} from './api'
-import {editedTile} from './tileEdit'
+import type { CardParameter, DatasourceValue } from '../datasource/types'
+import { dashboardApi } from './api'
+import { editedTile } from './tileEdit'
 import VisualisationRecord from './VisualisationRecord.vue'
-import type {TileDefinition} from './types'
+import type { TileDefinition } from './types'
 
 const props = defineProps<{
   tileId: number
@@ -34,7 +34,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ saved: [tile: TileDefinition] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const query = useQuery({
   queryKey: computed(() => queryKeys.visualisationTile(props.tileId)),
@@ -52,8 +52,8 @@ const value = ref<DatasourceValue | undefined>()
 const status = ref<'idle' | 'saving' | 'conflict' | 'invalid' | 'failed'>('idle')
 
 const tabs = computed(() => [
-  {key: 'query', label: t('visualisation.edit.tile.query')},
-  {key: 'details', label: t('visualisation.edit.tile.details')},
+  { key: 'query', label: t('visualisation.edit.tile.query') },
+  { key: 'details', label: t('visualisation.edit.tile.details') },
 ])
 const shownName = computed(() => name.value ?? String(source.value?.name ?? ''))
 const locked = computed(
@@ -65,7 +65,7 @@ const changed = computed(
     (shownName.value !== String(source.value.name ?? '') ||
       (value.value !== undefined &&
         JSON.stringify(editedTile(source.value, shownName.value, value.value)) !==
-        JSON.stringify(editedTile(source.value, String(source.value.name ?? ''), initial())))),
+          JSON.stringify(editedTile(source.value, String(source.value.name ?? ''), initial())))),
 )
 const committed = ref(false)
 const dirty = computed(() => changed.value && !committed.value)
@@ -191,7 +191,7 @@ useDirtyGuard(dirty, () => t('crud.leave'))
         />
       </div>
 
-      <VisualisationRecord v-if="tab === 'details'" :path="path"/>
+      <VisualisationRecord v-if="tab === 'details'" :path="path" />
     </template>
   </section>
 </template>

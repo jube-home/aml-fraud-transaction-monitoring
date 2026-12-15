@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   chartBody,
   chartUrl,
@@ -29,7 +29,7 @@ const query: JournalQuery = {
   caseId: 7,
   sections: 'summary',
   pinnedOnly: true,
-  merge: [{key: 'Ip', value: '10.0.0.1'}],
+  merge: [{ key: 'Ip', value: '10.0.0.1' }],
   activationsOnly: true,
   responseElevation: 5,
   archiveIds: '1,2',
@@ -73,7 +73,7 @@ describe('journal chart requests', () => {
   it('addresses a transaction chart by its kind alone and sends the transaction, the adaptation, the source and the theme in the body', () => {
     expect(transactionChartUrl('Gauge')).toBe('/api/CaseKeyJournal/Transaction/Chart/Gauge')
     expect(transactionChartBody('wf', 12, 'Score & <b>x</b>', 1, false)).toEqual({
-      request: {caseWorkflowGuid: 'wf', id: 12},
+      request: { caseWorkflowGuid: 'wf', id: 12 },
       adaptation: 'Score & <b>x</b>',
       sourceId: 1,
       dark: false,

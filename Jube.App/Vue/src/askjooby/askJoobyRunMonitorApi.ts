@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {EffortGrade, HealthLevel, TurnHealth} from './turnHealth'
+import { useApi } from '../api/useApi'
+import type { EffortGrade, HealthLevel, TurnHealth } from './turnHealth'
 
 export const readRunsPermission = 89
 export const controlRunsPermission = 90
@@ -423,9 +423,9 @@ export const runMonitorApi = {
   toolCall: (rootRunId: number, toolCallId: number) =>
     useApi<RunToolCall>(`${base}/${rootRunId}/ToolCalls/${toolCallId}`),
   stop: (rootRunId: number) =>
-    useApi<ControlResult>(`${base}/${rootRunId}/Stop`, {method: 'POST'}),
+    useApi<ControlResult>(`${base}/${rootRunId}/Stop`, { method: 'POST' }),
   steer: (rootRunId: number, text: string) =>
-    useApi<ControlResult>(`${base}/${rootRunId}/Steer`, {method: 'POST', body: {text}}),
+    useApi<ControlResult>(`${base}/${rootRunId}/Steer`, { method: 'POST', body: { text } }),
 }
 
 export const livePollMilliseconds = 3000
@@ -445,9 +445,9 @@ export function stateClass(stateId: number): string {
 
 export function healthClass(flag: HealthFlag): string {
   return flag === 'RoutingFallback' ||
-  flag === 'WrapUp' ||
-  flag === 'AnomalousFinish' ||
-  flag === 'OffAsk'
+    flag === 'WrapUp' ||
+    flag === 'AnomalousFinish' ||
+    flag === 'OffAsk'
     ? 'badge-warning'
     : 'badge-error'
 }
@@ -501,7 +501,7 @@ export interface TreeNode {
 }
 
 export function buildTree(nodes: RunNode[]): TreeNode[] {
-  const byId = new Map<number, TreeNode>(nodes.map((node) => [node.runId, {node, children: []}]))
+  const byId = new Map<number, TreeNode>(nodes.map((node) => [node.runId, { node, children: [] }]))
   const roots: TreeNode[] = []
 
   for (const entry of byId.values()) {
@@ -555,16 +555,16 @@ export function layoutPath(path: RunPath, minimumWidth = 900): PathLayout {
   const staged = path.items.map((item) => {
     const lane = laneOf(item)
 
-    if (lane === 'off') return {item, lane, x: 12 + offIndex++ * flowSpacing, row: 0}
+    if (lane === 'off') return { item, lane, x: 12 + offIndex++ * flowSpacing, row: 0 }
 
-    if (lane === 'flow') return {item, lane, x: 12 + flowIndex++ * flowSpacing, row: 0}
+    if (lane === 'flow') return { item, lane, x: 12 + flowIndex++ * flowSpacing, row: 0 }
 
     const x = stepX.get(item.planStepNumber ?? -1) ?? 12
     const row = rows.get(x) ?? 0
 
     rows.set(x, row + 1)
 
-    return {item, lane, x, row}
+    return { item, lane, x, row }
   })
 
   const planRows = Math.max(0, ...rows.values())

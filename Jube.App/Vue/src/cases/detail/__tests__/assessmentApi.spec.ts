@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   analystLikelihoodKeys,
   canRecord,
@@ -57,7 +57,7 @@ describe('assessmentApi', () => {
 
     expect(earlierOf(state).map((item) => item.guid)).toEqual(['c', 'a'])
     expect(
-      earlierOf({current: null, history: [assessment('a')]}).map((item) => item.guid),
+      earlierOf({ current: null, history: [assessment('a')] }).map((item) => item.guid),
     ).toEqual(['a'])
     expect(earlierOf(undefined)).toEqual([])
   })

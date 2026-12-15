@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../cases/checklist/__tests__/support'
-import {createQueryClient} from '../../api/queryClient'
-import type {FormModel} from '../../formModel/types'
+import { createQueryClient } from '../../api/queryClient'
+import type { FormModel } from '../../formModel/types'
 import CrudPanel from '../CrudPanel.vue'
 
 let harness: Harness | undefined
@@ -29,7 +29,7 @@ const thing = {
   area: 'Thing',
   endpoint: '/api/Thing',
   operations: ['list', 'read', 'create', 'update'],
-  keys: {id: 'id', naturalKey: 'name', parent: null},
+  keys: { id: 'id', naturalKey: 'name', parent: null },
   approval: null,
   roles: {
     endpoint: '/api/ThingRole',
@@ -75,7 +75,7 @@ const thing = {
   children: [],
 } as unknown as FormModel
 
-const record = {id: 12, guid: 'g-12', name: 'Velocity', version: 2}
+const record = { id: 12, guid: 'g-12', name: 'Velocity', version: 2 }
 
 const me = {
   userName: 'Administrator',
@@ -92,11 +92,11 @@ const me = {
 beforeEach(() => {
   installDialogStubs()
   stub = stubApi([
-    ['GET', /^\/api\/FormModel$/, () => ({status: 200, body: [thing]})],
-    ['GET', /^\/api\/Me/, () => ({status: 200, body: me})],
-    ['GET', /^\/api\/Thing\/12$/, () => ({status: 200, body: record})],
-    ['GET', /^\/api\/ThingRole/, () => ({status: 200, body: []})],
-    ['GET', /^\/api\/RoleRegistry/, () => ({status: 200, body: []})],
+    ['GET', /^\/api\/FormModel$/, () => ({ status: 200, body: [thing] })],
+    ['GET', /^\/api\/Me/, () => ({ status: 200, body: me })],
+    ['GET', /^\/api\/Thing\/12$/, () => ({ status: 200, body: record })],
+    ['GET', /^\/api\/ThingRole/, () => ({ status: 200, body: [] })],
+    ['GET', /^\/api\/RoleRegistry/, () => ({ status: 200, body: [] })],
   ])
 })
 
@@ -110,7 +110,7 @@ describe('the roles card of a record', () => {
   it('says what a role does for this kind of record', async () => {
     harness = await mountWith(
       CrudPanel,
-      {area: 'Thing', formOnly: true, initialId: 12},
+      { area: 'Thing', formOnly: true, initialId: 12 },
       ['dirty', 'opened'],
       [],
       createQueryClient(),

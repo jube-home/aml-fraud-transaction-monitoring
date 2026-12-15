@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {FileText, FileType, Paperclip, SendHorizontal, Square, X} from 'lucide-vue-next'
-import {acceptedExtensions, pastedFile} from './attachmentRules'
-import type {JoobyController} from './controller'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { FileText, FileType, Paperclip, SendHorizontal, Square, X } from 'lucide-vue-next'
+import { acceptedExtensions, pastedFile } from './attachmentRules'
+import type { JoobyController } from './controller'
 
 const props = defineProps<{
   controller: JoobyController
@@ -24,7 +24,7 @@ const props = defineProps<{
   attachments: boolean
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const state = props.controller.state
 const draft = ref('')
 const box = ref<HTMLTextAreaElement>()
@@ -143,13 +143,13 @@ function onFilesChosen(event: Event): void {
           :alt="attachment.name"
           class="size-12 rounded-field object-cover"
         />
-        <FileType v-else-if="attachment.kind === 'Pdf'" aria-hidden="true" class="size-3"/>
-        <FileText v-else aria-hidden="true" class="size-3"/>
+        <FileType v-else-if="attachment.kind === 'Pdf'" aria-hidden="true" class="size-3" />
+        <FileText v-else aria-hidden="true" class="size-3" />
         <span class="min-w-0 truncate">{{
-            attachment.uploading
-              ? t('askJooby.uploading', {name: attachment.name})
-              : attachment.name
-          }}</span>
+          attachment.uploading
+            ? t('askJooby.uploading', { name: attachment.name })
+            : attachment.name
+        }}</span>
         <button
           v-if="!attachment.uploading"
           type="button"
@@ -157,7 +157,7 @@ function onFilesChosen(event: Event): void {
           :aria-label="t('askJooby.removeAttachment', { name: attachment.name })"
           @click="props.controller.removeAttachment(attachment.key)"
         >
-          <X aria-hidden="true" class="size-3"/>
+          <X aria-hidden="true" class="size-3" />
         </button>
       </li>
     </ul>
@@ -184,7 +184,7 @@ function onFilesChosen(event: Event): void {
             data-testid="attach"
             @click="fileInput?.click()"
           >
-            <Paperclip aria-hidden="true" class="size-4"/>
+            <Paperclip aria-hidden="true" class="size-4" />
           </button>
         </span>
         <input
@@ -206,7 +206,7 @@ function onFilesChosen(event: Event): void {
           data-testid="stop"
           @click="props.controller.stop()"
         >
-          <Square aria-hidden="true" class="size-4"/>
+          <Square aria-hidden="true" class="size-4" />
           {{ state.stopping ? t('askJooby.forceStop') : t('askJooby.stop') }}
         </button>
         <span
@@ -221,7 +221,7 @@ function onFilesChosen(event: Event): void {
             data-testid="composer-send"
             @click="submit"
           >
-            <SendHorizontal aria-hidden="true" class="size-4 rtl:-scale-x-100"/>
+            <SendHorizontal aria-hidden="true" class="size-4 rtl:-scale-x-100" />
           </button>
         </span>
       </div>

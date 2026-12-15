@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   activeTone,
   decodeThresholdAddress,
@@ -78,15 +78,15 @@ function version(
 describe('the first responder threshold address', () => {
   it('round trips a check key, including one that needs escaping', () => {
     for (const key of ['Runtime.CpuShare', 'Http.Route/api:x y']) {
-      const text = encodeThresholdAddress({kind: 'threshold', key})
+      const text = encodeThresholdAddress({ kind: 'threshold', key })
 
       expect(text.startsWith('threshold:')).toBe(true)
-      expect(decodeThresholdAddress(text)).toEqual({kind: 'threshold', key})
+      expect(decodeThresholdAddress(text)).toEqual({ kind: 'threshold', key })
     }
   })
 
   it('falls back to the list for an empty, foreign or malformed address', () => {
-    expect(encodeThresholdAddress({kind: 'list'})).toBe('')
+    expect(encodeThresholdAddress({ kind: 'list' })).toBe('')
     for (const text of [
       undefined,
       '',
@@ -94,7 +94,7 @@ describe('the first responder threshold address', () => {
       'setting:Runtime.CpuShare',
       'threshold:%E0%A4%A',
     ]) {
-      expect(decodeThresholdAddress(text)).toEqual({kind: 'list'})
+      expect(decodeThresholdAddress(text)).toEqual({ kind: 'list' })
     }
   })
 })
@@ -113,7 +113,7 @@ describe('the first responder threshold keys', () => {
 describe('the first responder threshold draft', () => {
   it('starts from the override, empty when the check uses its default', () => {
     expect(storedOf(threshold())).toBe('')
-    expect(storedOf(threshold({overrideValue: 90, isSet: true}))).toBe('90')
+    expect(storedOf(threshold({ overrideValue: 90, isSet: true }))).toBe('90')
   })
 
   it('refuses what the server would refuse, at the limits of the check', () => {
@@ -128,11 +128,11 @@ describe('the first responder threshold draft', () => {
 
   it('allows an empty threshold when the check is switched off or already overridden', () => {
     expect(draftIssue(threshold(), '', false)).toBeNull()
-    expect(draftIssue(threshold({isSet: true, overrideValue: 90}), '', true)).toBeNull()
+    expect(draftIssue(threshold({ isSet: true, overrideValue: 90 }), '', true)).toBeNull()
   })
 
   it('never judges the value of a check whose threshold is fixed', () => {
-    const fixed = threshold({key: 'Runtime.Failed', valueEditable: false})
+    const fixed = threshold({ key: 'Runtime.Failed', valueEditable: false })
 
     expect(draftIssue(fixed, 'anything', true)).toBeNull()
     expect(draftValue(fixed, '5')).toBeNull()
@@ -144,7 +144,7 @@ describe('the first responder threshold draft', () => {
   })
 
   it('turns an empty save of an evaluated, overridden check into a reset', () => {
-    const set = threshold({isSet: true, overrideValue: 90})
+    const set = threshold({ isSet: true, overrideValue: 90 })
 
     expect(savesAsReset(set, '', true)).toBe(true)
     expect(savesAsReset(set, '', false)).toBe(false)
@@ -156,9 +156,9 @@ describe('the first responder threshold draft', () => {
 describe('the first responder threshold list helpers', () => {
   it('groups by family in the order the server sent them', () => {
     const groups = groupByFamily([
-      threshold({key: 'a', familyId: 3}),
-      threshold({key: 'b', familyId: 1}),
-      threshold({key: 'c', familyId: 3}),
+      threshold({ key: 'a', familyId: 3 }),
+      threshold({ key: 'b', familyId: 1 }),
+      threshold({ key: 'c', familyId: 3 }),
     ])
 
     expect(groups.map((group) => group.familyId)).toEqual([3, 1])
@@ -174,10 +174,10 @@ describe('the first responder threshold list helpers', () => {
   })
 
   it('marks an override and a switched off check apart from the default', () => {
-    expect(isOverridden(threshold({isSet: true}))).toBe(true)
+    expect(isOverridden(threshold({ isSet: true }))).toBe(true)
     expect(isOverridden(threshold())).toBe(false)
-    expect(sourceTone({sourceId: 2})).toBe('warning')
-    expect(sourceTone({sourceId: 1})).toBe('neutral')
+    expect(sourceTone({ sourceId: 2 })).toBe('warning')
+    expect(sourceTone({ sourceId: 1 })).toBe('neutral')
     expect(activeTone(true)).toBe('success')
     expect(activeTone(false)).toBe('warning')
   })
@@ -186,10 +186,10 @@ describe('the first responder threshold list helpers', () => {
 describe('the first responder threshold history', () => {
   it('names a version without a value as the default or as switched off', () => {
     expect(versionValueKey(version())).toBeNull()
-    expect(versionValueKey(version({overrideValue: null, actionId: 2}))).toBe(
+    expect(versionValueKey(version({ overrideValue: null, actionId: 2 }))).toBe(
       'firstResponder.thresholds.defaultValue',
     )
-    expect(versionValueKey(version({overrideValue: null, active: false}))).toBe(
+    expect(versionValueKey(version({ overrideValue: null, active: false }))).toBe(
       'firstResponder.thresholds.off',
     )
   })

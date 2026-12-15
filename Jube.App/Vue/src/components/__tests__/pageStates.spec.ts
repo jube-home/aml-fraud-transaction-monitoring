@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {defineComponent, h} from 'vue'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import ApiAlert from '../ApiAlert.vue'
 import BackLink from '../BackLink.vue'
 import EmptyState from '../EmptyState.vue'
@@ -21,11 +21,11 @@ import LoadingBlock from '../LoadingBlock.vue'
 
 vi.mock('vue-router', () => ({
   RouterLink: defineComponent({
-    props: {to: {type: [Object, String], default: ''}},
+    props: { to: { type: [Object, String], default: '' } },
     setup:
-      (props, {slots}) =>
-        () =>
-          h('a', {'data-to': JSON.stringify(props.to)}, slots.default?.()),
+      (props, { slots }) =>
+      () =>
+        h('a', { 'data-to': JSON.stringify(props.to) }, slots.default?.()),
   }),
 }))
 
@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe('ApiAlert', () => {
   it('is an error alert by default', async () => {
-    harness = await mountWith(ApiAlert, {'data-testid': 'a'})
+    harness = await mountWith(ApiAlert, { 'data-testid': 'a' })
 
     const root = harness.byTestId('a')
 
@@ -48,16 +48,16 @@ describe('ApiAlert', () => {
   })
 
   it('is an error alert for a denial, a warning for a warning and a polite note for information', async () => {
-    harness = await mountWith(ApiAlert, {kind: 'denied', 'data-testid': 'a'})
+    harness = await mountWith(ApiAlert, { kind: 'denied', 'data-testid': 'a' })
     expect(harness.byTestId('a')?.className).toContain('alert-error')
     harness.unmount()
 
-    harness = await mountWith(ApiAlert, {kind: 'warning', 'data-testid': 'a'})
+    harness = await mountWith(ApiAlert, { kind: 'warning', 'data-testid': 'a' })
     expect(harness.byTestId('a')?.className).toContain('alert-warning')
     expect(harness.byTestId('a')?.getAttribute('role')).toBe('alert')
     harness.unmount()
 
-    harness = await mountWith(ApiAlert, {kind: 'info', 'data-testid': 'a'})
+    harness = await mountWith(ApiAlert, { kind: 'info', 'data-testid': 'a' })
     expect(harness.byTestId('a')?.getAttribute('role')).toBe('note')
     expect(harness.byTestId('a')?.className).toContain('alert-info')
   })
@@ -79,7 +79,7 @@ describe('LoadingBlock', () => {
   })
 
   it('says the common loading text when no label is given', async () => {
-    harness = await mountWith(LoadingBlock, {'data-testid': 'l'})
+    harness = await mountWith(LoadingBlock, { 'data-testid': 'l' })
 
     expect(harness.byTestId('l')?.querySelector('.sr-only')?.textContent?.length).toBeGreaterThan(0)
   })
@@ -87,7 +87,7 @@ describe('LoadingBlock', () => {
 
 describe('EmptyState', () => {
   it('is centred muted text', async () => {
-    harness = await mountWith(EmptyState, {'data-testid': 'e'})
+    harness = await mountWith(EmptyState, { 'data-testid': 'e' })
 
     expect(harness.byTestId('e')?.className).toContain('text-center')
   })
@@ -95,11 +95,11 @@ describe('EmptyState', () => {
 
 describe('BackLink', () => {
   it('is a small button link with a mirrored arrow for right to left languages', async () => {
-    harness = await mountWith(BackLink, {to: {name: 'cases'}, 'data-testid': 'b'})
+    harness = await mountWith(BackLink, { to: { name: 'cases' }, 'data-testid': 'b' })
 
     const root = harness.byTestId('b')
 
-    expect(root?.getAttribute('data-to')).toBe(JSON.stringify({name: 'cases'}))
+    expect(root?.getAttribute('data-to')).toBe(JSON.stringify({ name: 'cases' }))
     expect(root?.querySelector('svg')?.getAttribute('class')).toContain('rtl:rotate-180')
   })
 })

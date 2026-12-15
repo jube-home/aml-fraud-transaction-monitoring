@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import {journalFrom, lookupFrom} from './convert'
+import { useApi } from '../api/useApi'
+import { journalFrom, lookupFrom } from './convert'
 import type {
   JournalSvirfd,
   JournalSvirfdDto,
@@ -29,7 +29,7 @@ export const svirfdApi = {
     journalFrom(
       await useApi<JournalSvirfdDto>('/api/CaseKeyJournal/Svirfd', {
         method: 'POST',
-        body: {caseWorkflowGuid: workflow, id, field},
+        body: { caseWorkflowGuid: workflow, id, field },
       }),
     ),
 }

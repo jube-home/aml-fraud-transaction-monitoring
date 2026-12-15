@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {promptAdditionAction, type PromptAddition} from './promptAdditionsApi'
+import type { GridColumn } from '../components/dataGridTypes'
+import { promptAdditionAction, type PromptAddition } from './promptAdditionsApi'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
@@ -65,23 +65,23 @@ export function additionRow(
 }
 
 export function additionColumns(context: AdditionColumnsContext): GridColumn[] {
-  const {t, canWrite} = context
+  const { t, canWrite } = context
 
   return [
-    {field: 'scopeText', title: t('promptAdditions.scope'), width: 190},
-    {field: 'body', title: t('promptAdditions.body'), minWidth: 320},
+    { field: 'scopeText', title: t('promptAdditions.scope'), width: 190 },
+    { field: 'body', title: t('promptAdditions.body'), minWidth: 320 },
     {
       field: 'active',
       title: t('models.col.status'),
       width: 130,
       badge: (value) =>
         value
-          ? {label: t('models.active'), tone: 'success'}
-          : {label: t('models.inactive'), tone: 'neutral'},
+          ? { label: t('models.active'), tone: 'success' }
+          : { label: t('models.inactive'), tone: 'neutral' },
     },
-    {field: 'versionText', title: t('models.col.version'), width: 100, mono: true},
-    {field: 'byText', title: t('models.col.by'), minWidth: 140},
-    {field: 'whenText', title: t('models.col.updated'), minWidth: 180},
+    { field: 'versionText', title: t('models.col.version'), width: 100, mono: true },
+    { field: 'byText', title: t('models.col.by'), minWidth: 140 },
+    { field: 'whenText', title: t('models.col.updated'), minWidth: 180 },
     {
       field: '',
       title: t('crud.actions'),
@@ -89,27 +89,27 @@ export function additionColumns(context: AdditionColumnsContext): GridColumn[] {
       width: 110,
       pinned: true,
       actions: () => [
-        {id: 'edit', label: canWrite ? t('environmentSettings.edit') : t('crud.open')},
+        { id: 'edit', label: canWrite ? t('environmentSettings.edit') : t('crud.open') },
       ],
     },
   ]
 }
 
 export function additionVersionColumns(context: AdditionVersionColumnsContext): GridColumn[] {
-  const {t} = context
+  const { t } = context
 
   return [
-    {field: 'versionText', title: t('approval.col.version'), width: 100, mono: true},
+    { field: 'versionText', title: t('approval.col.version'), width: 100, mono: true },
     {
       field: 'actionText',
       title: t('caseDetail.checklist.history.columns.action'),
       minWidth: 160,
     },
-    {field: 'scopeText', title: t('promptAdditions.scope'), width: 160},
-    {field: 'valueText', title: t('promptAdditions.body'), minWidth: 220},
-    {field: 'createdUser', title: t('models.col.by'), minWidth: 140},
-    {field: 'whenText', title: t('approval.col.when'), minWidth: 180},
-    {field: 'changeNote', title: t('askJoobySettings.note'), minWidth: 200},
+    { field: 'scopeText', title: t('promptAdditions.scope'), width: 160 },
+    { field: 'valueText', title: t('promptAdditions.body'), minWidth: 220 },
+    { field: 'createdUser', title: t('models.col.by'), minWidth: 140 },
+    { field: 'whenText', title: t('approval.col.when'), minWidth: 180 },
+    { field: 'changeNote', title: t('askJoobySettings.note'), minWidth: 200 },
     {
       field: '',
       title: t('crud.actions'),
@@ -118,7 +118,7 @@ export function additionVersionColumns(context: AdditionVersionColumnsContext): 
       pinned: true,
       actions: (row) =>
         (row as { revertable: boolean }).revertable
-          ? [{id: 'revert', label: t('askJoobySettings.revert')}]
+          ? [{ id: 'revert', label: t('askJoobySettings.revert') }]
           : [],
     },
   ]

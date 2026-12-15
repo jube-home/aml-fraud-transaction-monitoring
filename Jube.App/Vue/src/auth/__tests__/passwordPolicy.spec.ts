@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {failedPasswordRules} from '../passwordPolicy'
+import { describe, expect, it } from 'vitest'
+import { failedPasswordRules } from '../passwordPolicy'
 
 describe('password policy', () => {
   it('accepts a password that meets every rule', () => {

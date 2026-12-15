@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createComponent, defineVaporComponent} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createMemoryHistory, createRouter, RouterView, type Router} from 'vue-router'
+import { createComponent, defineVaporComponent } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import {
   mountWith,
   stubApi,
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import {forgetViewStates} from '../../story/viewState'
+import { forgetViewStates } from '../../story/viewState'
 import type {
   FirstResponderThreshold,
   FirstResponderThresholdList,
@@ -31,7 +31,7 @@ const me = vi.fn<() => Promise<unknown>>()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-first-responder-thresholds-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-first-responder-thresholds-test'], queryFn: () => me() },
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -145,20 +145,20 @@ function list(thresholds = [cpu, memory, offTrack, failed]): FirstResponderThres
 function routes(body = list(), extra: StubRoute[] = []): StubRoute[] {
   return [
     ...extra,
-    ['GET', /\/api\/FirstResponderThreshold$/, () => ({status: 200, body})],
-    ['GET', /\/api\/FirstResponderThreshold\/[^/]+\/Versions$/, () => ({status: 200, body: []})],
-    ['GET', /\/api\/FirstResponderInstance$/, () => ({status: 200, body: []})],
+    ['GET', /\/api\/FirstResponderThreshold$/, () => ({ status: 200, body })],
+    ['GET', /\/api\/FirstResponderThreshold\/[^/]+\/Versions$/, () => ({ status: 200, body: [] })],
+    ['GET', /\/api\/FirstResponderInstance$/, () => ({ status: 200, body: [] })],
   ]
 }
 
 function landlord(is = true): void {
-  me.mockResolvedValue({userName: 'x', permissions: [], landlord: is})
+  me.mockResolvedValue({ userName: 'x', permissions: [], landlord: is })
 }
 
 async function mount(query = ''): Promise<Harness> {
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: FirstResponderPage as never}],
+    routes: [{ path: '/', component: FirstResponderPage as never }],
   })
 
   await router.push(`/${query}`)
@@ -182,7 +182,7 @@ async function type(testId: string, value: string): Promise<void> {
 
   expect(input).not.toBeNull()
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -260,7 +260,7 @@ describe('FirstResponderPage thresholds list', () => {
 
   it('says it could not load inside the card when the server fails', async () => {
     landlord()
-    api = stubApi([['GET', /\/api\/FirstResponderThreshold$/, () => ({status: 500})]])
+    api = stubApi([['GET', /\/api\/FirstResponderThreshold$/, () => ({ status: 500 })]])
     await mount('?tab=thresholds')
 
     expect(
@@ -290,7 +290,7 @@ describe('FirstResponderPage threshold record', () => {
         [
           'PUT',
           /\/api\/FirstResponderThreshold\/Runtime\.CpuShare$/,
-          () => ({status: 200, body: cpu}),
+          () => ({ status: 200, body: cpu }),
         ],
       ]),
     )
@@ -315,7 +315,7 @@ describe('FirstResponderPage threshold record', () => {
         [
           'PUT',
           /\/api\/FirstResponderThreshold\/Runtime\.CpuShare$/,
-          () => ({status: 200, body: cpu}),
+          () => ({ status: 200, body: cpu }),
         ],
       ]),
     )
@@ -338,7 +338,7 @@ describe('FirstResponderPage threshold record', () => {
         [
           'POST',
           /\/api\/FirstResponderThreshold\/Runtime\.ContainerMemoryShare\/Reset$/,
-          () => ({status: 200, body: memory}),
+          () => ({ status: 200, body: memory }),
         ],
       ]),
     )
@@ -349,7 +349,7 @@ describe('FirstResponderPage threshold record', () => {
     await type('threshold-input', '')
     await click('threshold-save')
 
-    expect(sent('POST')).toEqual({changeNote: '', expectedVersion: 2})
+    expect(sent('POST')).toEqual({ changeNote: '', expectedVersion: 2 })
     expect(api.calls.some((call) => call.method === 'PUT')).toBe(false)
   })
 
@@ -401,7 +401,7 @@ describe('FirstResponderPage threshold record', () => {
         [
           'PUT',
           /\/api\/FirstResponderThreshold\/Runtime\.CpuShare$/,
-          () => ({status: 409, body: 'The threshold changed while you were editing.'}),
+          () => ({ status: 409, body: 'The threshold changed while you were editing.' }),
         ],
       ]),
     )

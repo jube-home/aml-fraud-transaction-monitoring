@@ -27,10 +27,12 @@ namespace Jube.Test.Convention
     [Trait("Category", "Convention")]
     public sealed class GridSortParityConventionTests
     {
+#pragma warning disable SYSLIB1045
         private static readonly Regex sortSwitch = new(@"sortField switch\s*\{(?<arms>.*?)\n\s*\};",
             RegexOptions.Compiled | RegexOptions.Singleline);
 
-        private static readonly Regex armName = new(@"""(?<name>\w+)""\s*(=>|or\b)", RegexOptions.Compiled);
+        private static readonly Regex armName = new(@"\x22(?<name>\w+)\x22\s*(=>|or\b)", RegexOptions.Compiled);
+#pragma warning restore SYSLIB1045
 
         private static Dictionary<string, HashSet<string>> SortSwitches()
         {

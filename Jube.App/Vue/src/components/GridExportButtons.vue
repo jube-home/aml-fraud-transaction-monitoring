@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {FileSpreadsheet, FileText} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { FileSpreadsheet, FileText } from 'lucide-vue-next'
 
 defineProps<{ disabled?: boolean }>()
 
 const emit = defineEmits<{ csv: []; excel: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -31,7 +31,7 @@ const {t} = useI18n()
       data-testid="export-excel"
       @click="emit('excel')"
     >
-      <FileSpreadsheet aria-hidden="true" class="size-4"/>
+      <FileSpreadsheet aria-hidden="true" class="size-4" />
       {{ t('export.excel') }}
     </button>
     <button
@@ -41,7 +41,7 @@ const {t} = useI18n()
       data-testid="export-csv"
       @click="emit('csv')"
     >
-      <FileText aria-hidden="true" class="size-4"/>
+      <FileText aria-hidden="true" class="size-4" />
       {{ t('export.csv') }}
     </button>
   </div>

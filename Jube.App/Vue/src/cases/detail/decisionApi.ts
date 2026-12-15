@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {QueryClient} from '@tanstack/vue-query'
-import {ApiError, useApi} from '../../api/useApi'
-import type {HistoryMarkers, ProcessActivity} from '../../process/instanceApi'
+import type { QueryClient } from '@tanstack/vue-query'
+import { ApiError, useApi } from '../../api/useApi'
+import type { HistoryMarkers, ProcessActivity } from '../../process/instanceApi'
 
 export const administerPermission = 84
 export const pendingState = 1
@@ -103,7 +103,7 @@ export function progressMarkers(activities: ProcessActivity[]): HistoryMarkers {
 
   for (const id of active) completed.delete(id)
 
-  return {completed: [...completed], active: [...active], incident: []}
+  return { completed: [...completed], active: [...active], incident: [] }
 }
 
 export const decisionKey = (caseId: number) =>
@@ -137,7 +137,7 @@ export function sentNotice(
   const kind = record(result)?.kind
 
   return typeof kind === 'number' && kind >= 1 && kind <= 8
-    ? t('caseDetail.decision.sentFor', {kind: t(`caseDetail.decision.kinds.${kind}`)})
+    ? t('caseDetail.decision.sentFor', { kind: t(`caseDetail.decision.kinds.${kind}`) })
     : t('caseDetail.decision.sent')
 }
 
@@ -151,8 +151,8 @@ export function noteDecision(
   if (!decisionPending(result)) return false
 
   notices.info(sentNotice(result, t))
-  void client.invalidateQueries({queryKey: decisionKey(caseId)})
-  void client.invalidateQueries({queryKey: decisionAllKey(caseId)})
+  void client.invalidateQueries({ queryKey: decisionKey(caseId) })
+  void client.invalidateQueries({ queryKey: decisionAllKey(caseId) })
 
   return true
 }
@@ -223,18 +223,18 @@ export const decisionApi = {
   all: (caseId: number) =>
     useApi<DecisionRequest[]>('/api/CaseDecisionRequest/Search', {
       method: 'POST',
-      body: {caseId},
+      body: { caseId },
     }),
   detail: (id: number) => useApi<DecisionDetail>(`/api/CaseDecisionRequest/${id}/Detail`),
   waiting: () => useApi<DecisionWaiting[]>('/api/CaseDecisionRequest/Waiting'),
   pending: (caseId: number) =>
     useApi<DecisionRequest[]>('/api/CaseDecisionRequest/Search', {
       method: 'POST',
-      body: {caseId, stateId: pendingState},
+      body: { caseId, stateId: pendingState },
     }),
   withdraw: (id: number, reason: string | null) =>
     useApi<DecisionRequest>(`/api/CaseDecisionRequest/${id}/Withdraw`, {
       method: 'POST',
-      body: {reason},
+      body: { reason },
     }),
 }

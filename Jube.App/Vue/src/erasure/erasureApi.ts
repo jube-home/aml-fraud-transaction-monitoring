@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export interface ErasureRequest {
   guid: string
@@ -56,7 +56,7 @@ export const erasureState = {
   refused: 6,
 } as const
 
-export const erasurePermission = {request: 78, approve: 79} as const
+export const erasurePermission = { request: 78, approve: 79 } as const
 
 export const erasureKey = ['service', 'Erasure', 'list'] as const
 
@@ -67,20 +67,20 @@ export const maximumKeyValue = 500
 const base = '/api/Erasure'
 
 function post<T>(path: string, body?: unknown) {
-  return useApi<T>(`${base}/${path}`, {method: 'POST', body})
+  return useApi<T>(`${base}/${path}`, { method: 'POST', body })
 }
 
 export const erasureApi = {
   list: () => useApi<ErasureRequest[]>(base),
   preview: (keyName: string, keyValue: string) =>
-    post<ErasurePreview>('Preview', {keyName, keyValue}),
+    post<ErasurePreview>('Preview', { keyName, keyValue }),
   request: (keyName: string, keyValue: string, reason: string) =>
-    post<ErasureRequest>('Request', {keyName, keyValue, reason}),
-  approve: (guid: string, note: string | null) => post<ErasureRequest>('Approve', {guid, note}),
-  reject: (guid: string, note: string) => post<ErasureRequest>('Reject', {guid, note}),
+    post<ErasureRequest>('Request', { keyName, keyValue, reason }),
+  approve: (guid: string, note: string | null) => post<ErasureRequest>('Approve', { guid, note }),
+  reject: (guid: string, note: string) => post<ErasureRequest>('Reject', { guid, note }),
   retract: (guid: string) => post<ErasureRequest>(`Retract/${guid}`),
   export: (keyName: string, keyValue: string) =>
-    post<SubjectExport>('Export', {keyName, keyValue}),
+    post<SubjectExport>('Export', { keyName, keyValue }),
 }
 
 export function canDecide(request: ErasureRequest, user: string | null): boolean {

@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, stubApi, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, stubApi, type Harness } from '../../cases/checklist/__tests__/support'
 import UnlinkedTrainedModels from '../UnlinkedTrainedModels.vue'
 
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
-  RouterLink: {render: () => null},
+  RouterLink: { render: () => null },
 }))
 
 let harness: Harness | undefined
@@ -57,16 +57,16 @@ function model(patch: object): object {
 
 function stubbed(inventory: () => { status: number; body?: unknown }, permissions = [6]) {
   return stubApi([
-    ['GET', /^\/api\/Me$/, () => ({status: 200, body: {...me, permissions}})],
+    ['GET', /^\/api\/Me$/, () => ({ status: 200, body: { ...me, permissions } })],
     ['GET', /^\/api\/ModelGovernance$/, inventory],
-    ['GET', /\/api\/ModelGovernance\/ByKindIdModelGuid\//, () => ({status: 200, body: null})],
-    ['GET', /\/api\/ModelGovernance\/Owners$/, () => ({status: 200, body: []})],
+    ['GET', /\/api\/ModelGovernance\/ByKindIdModelGuid\//, () => ({ status: 200, body: null })],
+    ['GET', /\/api\/ModelGovernance\/Owners$/, () => ({ status: 200, body: [] })],
   ])
 }
 
 describe('UnlinkedTrainedModels', () => {
   it('shows nothing while the inventory is loading and lists it once loaded', async () => {
-    stub = stubbed(() => ({status: 200, body: [model({})]}))
+    stub = stubbed(() => ({ status: 200, body: [model({})] }))
 
     const answer = globalThis.fetch
     let release: () => void = () => undefined
@@ -93,9 +93,9 @@ describe('UnlinkedTrainedModels', () => {
     stub = stubbed(() => ({
       status: 200,
       body: [
-        model({modelGuid: 'a', parentModelGuid: 'm1'}),
-        model({modelGuid: 'b', kindId: 1}),
-        model({modelGuid: 'c', kindId: 2}),
+        model({ modelGuid: 'a', parentModelGuid: 'm1' }),
+        model({ modelGuid: 'b', kindId: 1 }),
+        model({ modelGuid: 'c', kindId: 2 }),
       ],
     }))
     harness = await mountWith(UnlinkedTrainedModels, {})
@@ -109,10 +109,10 @@ describe('UnlinkedTrainedModels', () => {
     stub = stubbed(() => ({
       status: 200,
       body: [
-        model({modelGuid: 'u1', name: 'Orphan one'}),
-        model({modelGuid: 'u2', name: 'Orphan two'}),
-        model({modelGuid: 'l1', name: 'Linked', parentModelGuid: 'm1'}),
-        model({modelGuid: 'r1', name: 'A rule model', kindId: 1}),
+        model({ modelGuid: 'u1', name: 'Orphan one' }),
+        model({ modelGuid: 'u2', name: 'Orphan two' }),
+        model({ modelGuid: 'l1', name: 'Linked', parentModelGuid: 'm1' }),
+        model({ modelGuid: 'r1', name: 'A rule model', kindId: 1 }),
       ],
     }))
     harness = await mountWith(UnlinkedTrainedModels, {})
@@ -135,7 +135,7 @@ describe('UnlinkedTrainedModels', () => {
   })
 
   it('does not ask for the inventory without the governance permission', async () => {
-    stub = stubbed(() => ({status: 200, body: [model({})]}), [1])
+    stub = stubbed(() => ({ status: 200, body: [model({})] }), [1])
     harness = await mountWith(UnlinkedTrainedModels, {})
     await harness.settle()
     await harness.settle()

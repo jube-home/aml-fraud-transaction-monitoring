@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {FormLookup, FormModel} from './types'
+import type { FormLookup, FormModel } from './types'
 
 const emptyGuid = '00000000-0000-0000-0000-000000000000'
 
@@ -38,7 +38,7 @@ export function lookupChoices(rows: unknown, lookup: FormLookup): LookupChoice[]
 
   return rows.flatMap((row): LookupChoice[] => {
     if (typeof row === 'string' || typeof row === 'number') {
-      return [{value: row, text: String(row)}]
+      return [{ value: row, text: String(row) }]
     }
 
     if (typeof row !== 'object' || row === null) return []
@@ -54,7 +54,7 @@ export function lookupChoices(rows: unknown, lookup: FormLookup): LookupChoice[]
       {
         value,
         text: String(record[lookup.textField] ?? value),
-        ...(typeof upper === 'number' ? {upper} : {}),
+        ...(typeof upper === 'number' ? { upper } : {}),
       },
     ]
   })

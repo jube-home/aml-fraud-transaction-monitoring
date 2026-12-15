@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {DeepChat} from 'deep-chat'
-import {describe, expect, it, vi} from 'vitest'
-import {createDeepChatSurface} from '../deepChatSurface'
+import type { DeepChat } from 'deep-chat'
+import { describe, expect, it, vi } from 'vitest'
+import { createDeepChatSurface } from '../deepChatSurface'
 
 function element(messageCount = 0) {
   return {
@@ -45,7 +45,7 @@ describe('createDeepChatSurface', () => {
 
   it('updates the message at the given index', () => {
     const chat = element()
-    const message = {role: 'ai', text: 'changed'}
+    const message = { role: 'ai', text: 'changed' }
 
     createDeepChatSurface(chat as unknown as DeepChat).update(4, message as never)
 

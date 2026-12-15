@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {onBeforeUnmount, onMounted, useTemplateRef, watch} from 'vue'
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import type * as MapLibre from 'maplibre-gl'
-import {pointsGeoJson, trailsGeoJson} from './geojson'
-import {ringsGeoJson, type MapRing} from './rings'
-import type {Activation, MapText, TrailSegment} from './types'
-import {cssColourHex} from '../composables/themeColour'
+import { pointsGeoJson, trailsGeoJson } from './geojson'
+import { ringsGeoJson, type MapRing } from './rings'
+import type { Activation, MapText, TrailSegment } from './types'
+import { cssColourHex } from '../composables/themeColour'
 
 const props = defineProps<{
   points: Activation[]
@@ -73,7 +73,7 @@ function showPopup(at: [number, number], lines: { text: string; strong?: boolean
   for (const entry of lines) line(content, entry.text, entry.strong)
 
   popup?.remove()
-  popup = new lib.Popup({closeButton: false, offset: 12, maxWidth: '18rem'})
+  popup = new lib.Popup({ closeButton: false, offset: 12, maxWidth: '18rem' })
     .setLngLat(at)
     .setDOMContent(content)
     .addTo(map)
@@ -81,9 +81,9 @@ function showPopup(at: [number, number], lines: { text: string; strong?: boolean
 
 function pointLines(properties: Record<string, unknown>) {
   return [
-    {text: String(properties.entity), strong: true},
-    {text: String(properties.rule || '-')},
-    ...(props.hideElevation ? [] : [{text: props.text.elevation(String(properties.elevation))}]),
+    { text: String(properties.entity), strong: true },
+    { text: String(properties.rule || '-') },
+    ...(props.hideElevation ? [] : [{ text: props.text.elevation(String(properties.elevation)) }]),
   ]
 }
 
@@ -116,33 +116,33 @@ function install(): void {
 
   map.addSource('clustered', {
     type: 'geojson',
-    data: {type: 'FeatureCollection', features: []},
+    data: { type: 'FeatureCollection', features: [] },
     cluster: true,
     clusterRadius: 45,
     clusterMaxZoom: 11,
-    clusterProperties: {elevation: ['+', ['get', 'elevation']]},
+    clusterProperties: { elevation: ['+', ['get', 'elevation']] },
   })
-  map.addSource('plain', {type: 'geojson', data: {type: 'FeatureCollection', features: []}})
-  map.addSource('trails', {type: 'geojson', data: {type: 'FeatureCollection', features: []}})
-  map.addSource('rings', {type: 'geojson', data: {type: 'FeatureCollection', features: []}})
+  map.addSource('plain', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  map.addSource('trails', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  map.addSource('rings', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
   map.addLayer({
     id: 'rings-fill',
     type: 'fill',
     source: 'rings',
-    paint: {'fill-color': ['get', 'colour'], 'fill-opacity': 0.06},
+    paint: { 'fill-color': ['get', 'colour'], 'fill-opacity': 0.06 },
   })
   map.addLayer({
     id: 'rings-line',
     type: 'line',
     source: 'rings',
-    paint: {'line-color': ['get', 'colour'], 'line-width': 1, 'line-opacity': 0.55},
+    paint: { 'line-color': ['get', 'colour'], 'line-width': 1, 'line-opacity': 0.55 },
   })
 
   map.addLayer({
     id: 'trails',
     type: 'line',
     source: 'trails',
-    layout: {visibility: props.showTrails ? 'visible' : 'none', 'line-cap': 'round'},
+    layout: { visibility: props.showTrails ? 'visible' : 'none', 'line-cap': 'round' },
     paint: {
       'line-color': ['case', ['get', 'impossible'], errorColour, props.accent],
       'line-width': ['case', ['get', 'impossible'], 3, 1.5],
@@ -154,7 +154,7 @@ function install(): void {
     id: 'heat',
     type: 'heatmap',
     source: 'plain',
-    layout: {visibility: props.showHeat ? 'visible' : 'none'},
+    layout: { visibility: props.showHeat ? 'visible' : 'none' },
     paint: {
       'heatmap-weight': ['interpolate', ['linear'], ['get', 'elevation'], 0, 0.3, 10, 1],
       'heatmap-radius': 28,
@@ -186,7 +186,7 @@ function install(): void {
         'text-font': ['Noto Sans Regular'],
         'text-size': 12,
       },
-      paint: {'text-color': '#ffffff'},
+      paint: { 'text-color': '#ffffff' },
     })
   }
 
@@ -314,14 +314,14 @@ function wire(): void {
       [event.lngLat.lng, event.lngLat.lat],
       props.hideElevation
         ? [
-          {text: String(feature.properties.entity), strong: true},
-          {text: `${Math.round(Number(feature.properties.kilometres)).toLocaleString()} km`},
-        ]
+            { text: String(feature.properties.entity), strong: true },
+            { text: `${Math.round(Number(feature.properties.kilometres)).toLocaleString()} km` },
+          ]
         : [
-          {text: String(feature.properties.entity), strong: true},
-          {text: props.text.travel(Number(feature.properties.kilometres), speed)},
-          {text: verdict ? props.text.impossible : props.text.plausible},
-        ],
+            { text: String(feature.properties.entity), strong: true },
+            { text: props.text.travel(Number(feature.properties.kilometres), speed) },
+            { text: verdict ? props.text.impossible : props.text.plausible },
+          ],
     )
   })
   active.on('mouseleave', 'trails', () => popup?.remove())
@@ -332,7 +332,7 @@ async function start(): Promise<void> {
     lib = await import('maplibre-gl')
     styles = await import('./mapStyle')
 
-    const {default: workerUrl} =
+    const { default: workerUrl } =
       await import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url')
 
     lib.setWorkerUrl(workerUrl)
@@ -345,11 +345,11 @@ async function start(): Promise<void> {
       style: styles.styleFor(props.dark),
       center: [10, 25],
       zoom: 1.5,
-      attributionControl: {compact: true},
+      attributionControl: { compact: true },
     })
-    map.addControl(new lib.NavigationControl({showCompass: false}), 'top-right')
+    map.addControl(new lib.NavigationControl({ showCompass: false }), 'top-right')
     map.addControl(new lib.FullscreenControl(), 'top-right')
-    map.addControl(new lib.ScaleControl({unit: 'metric'}), 'bottom-left')
+    map.addControl(new lib.ScaleControl({ unit: 'metric' }), 'bottom-left')
     map.on('style.load', () => {
       installed = false
       install()
@@ -393,7 +393,7 @@ function fit(duration = 700): void {
   for (const point of props.points) bounds.extend([point.longitude, point.latitude])
 
   if (props.points.length === 1) {
-    map.flyTo({center: bounds.getCenter(), zoom: 4 + (props.zoomBoost ?? 0)})
+    map.flyTo({ center: bounds.getCenter(), zoom: 4 + (props.zoomBoost ?? 0) })
 
     return
   }
@@ -401,7 +401,7 @@ function fit(duration = 700): void {
   const boost = props.zoomBoost ?? 0
 
   if (boost > 0) {
-    const camera = map.cameraForBounds(bounds, {padding: 90, maxZoom: 5})
+    const camera = map.cameraForBounds(bounds, { padding: 90, maxZoom: 5 })
     const anchor = props.points[0]
 
     if (camera?.zoom !== undefined && anchor) {
@@ -415,17 +415,17 @@ function fit(duration = 700): void {
     }
   }
 
-  map.fitBounds(bounds, {padding: 90, maxZoom: 5, duration})
+  map.fitBounds(bounds, { padding: 90, maxZoom: 5, duration })
 }
 
 function flyTo(id: string): void {
   const found = props.points.find((point) => point.id === id)
 
   if (found && map)
-    map.flyTo({center: [found.longitude, found.latitude], zoom: Math.max(map.getZoom(), 5)})
+    map.flyTo({ center: [found.longitude, found.latitude], zoom: Math.max(map.getZoom(), 5) })
 }
 
-defineExpose({fit, flyTo})
+defineExpose({ fit, flyTo })
 
 watch(
   () => [props.points, props.trails, props.now, props.fadeMs, props.accent, props.rings],
@@ -472,9 +472,9 @@ watch(
       showPopup(
         [found.longitude, found.latitude],
         [
-          {text: found.entity, strong: true},
-          {text: found.ruleSummary || '-'},
-          {text: props.text.elevation(found.responseElevation)},
+          { text: found.entity, strong: true },
+          { text: found.ruleSummary || '-' },
+          { text: props.text.elevation(found.responseElevation) },
         ],
       )
     } else {

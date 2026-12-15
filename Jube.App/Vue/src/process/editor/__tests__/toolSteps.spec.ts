@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {ProcessTool} from '../../toolApi'
+import { describe, expect, it } from 'vitest'
+import type { ProcessTool } from '../../toolApi'
 import {
   bindingOf,
   bindingsFrom,
@@ -79,19 +79,19 @@ describe('toolSteps', () => {
   })
 
   it('reads and writes the four parameter sources as plain text or expressions', () => {
-    const input = (variable: string) => ({name: 'p', value: '', variable})
+    const input = (variable: string) => ({ name: 'p', value: '', variable })
 
-    expect(bindingOf({name: 'p', value: 'hello'})).toEqual({source: 'value', value: 'hello'})
-    expect(bindingOf(input('caseId'))).toEqual({source: 'case', value: ''})
-    expect(bindingOf(input('review_outcome'))).toEqual({source: 'choice', value: 'review'})
-    expect(bindingOf(input('amount'))).toEqual({source: 'variable', value: 'amount'})
-    expect(bindingOf(undefined)).toEqual({source: 'value', value: ''})
+    expect(bindingOf({ name: 'p', value: 'hello' })).toEqual({ source: 'value', value: 'hello' })
+    expect(bindingOf(input('caseId'))).toEqual({ source: 'case', value: '' })
+    expect(bindingOf(input('review_outcome'))).toEqual({ source: 'choice', value: 'review' })
+    expect(bindingOf(input('amount'))).toEqual({ source: 'variable', value: 'amount' })
+    expect(bindingOf(undefined)).toEqual({ source: 'value', value: '' })
 
-    expect(inputOf('p', {source: 'value', value: 'x'})).toEqual({name: 'p', value: 'x'})
-    expect(inputOf('p', {source: 'case', value: ''})).toEqual(input('caseId'))
-    expect(inputOf('p', {source: 'choice', value: 'ask-it'})).toEqual(input('ask_it_outcome'))
-    expect(inputOf('p', {source: 'variable', value: ' amount '})).toEqual(input('amount'))
-    expect(inputOf('p', {source: 'variable', value: ''})).toEqual({name: 'p', value: ''})
+    expect(inputOf('p', { source: 'value', value: 'x' })).toEqual({ name: 'p', value: 'x' })
+    expect(inputOf('p', { source: 'case', value: '' })).toEqual(input('caseId'))
+    expect(inputOf('p', { source: 'choice', value: 'ask-it' })).toEqual(input('ask_it_outcome'))
+    expect(inputOf('p', { source: 'variable', value: ' amount ' })).toEqual(input('amount'))
+    expect(inputOf('p', { source: 'variable', value: '' })).toEqual({ name: 'p', value: '' })
   })
 
   it('names the variables a step reads and writes as the worker does', () => {
@@ -101,22 +101,22 @@ describe('toolSteps', () => {
 
   it('turns bindings into inputs, leaving out empty optional values but keeping empty required ones', () => {
     const parameters = [
-      {name: 'caseId', description: '', jsonType: 'integer', required: true, values: []},
-      {name: 'text', description: '', jsonType: 'string', required: false, values: []},
+      { name: 'caseId', description: '', jsonType: 'integer', required: true, values: [] },
+      { name: 'text', description: '', jsonType: 'string', required: false, values: [] },
     ]
     const chosen = tool('X', 'Cases', 'X', 'Does x.', parameters)
 
     expect(
       inputsFor(chosen, {
-        caseId: {source: 'case', value: ''},
-        text: {source: 'value', value: ''},
+        caseId: { source: 'case', value: '' },
+        text: { source: 'value', value: '' },
       }),
-    ).toEqual([{name: 'caseId', value: '', variable: 'caseId'}])
-    expect(inputsFor(chosen, {caseId: {source: 'value', value: ''}})).toEqual([
-      {name: 'caseId', value: ''},
+    ).toEqual([{ name: 'caseId', value: '', variable: 'caseId' }])
+    expect(inputsFor(chosen, { caseId: { source: 'value', value: '' } })).toEqual([
+      { name: 'caseId', value: '' },
     ])
     expect(
-      bindingsFrom(chosen, [{name: 'caseId', value: '', variable: 'caseId'}]).caseId,
+      bindingsFrom(chosen, [{ name: 'caseId', value: '', variable: 'caseId' }]).caseId,
     ).toEqual({
       source: 'case',
       value: '',
@@ -126,7 +126,7 @@ describe('toolSteps', () => {
   it('writes a plain sentence from the catalogue entry', () => {
     expect(firstSentence('Adds a note to a case. Append only.')).toBe('Adds a note to a case.')
     expect(firstSentence('No full stop')).toBe('No full stop')
-    expect(toolSentence(tools[0]!, [{name: 'model', value: '{}'}], 'note')).toBe(
+    expect(toolSentence(tools[0]!, [{ name: 'model', value: '{}' }], 'note')).toBe(
       'Adds a note to a case. It is given model. The result is saved as note.',
     )
     expect(toolSentence(tools[0]!, [], '')).toBe('Adds a note to a case.')

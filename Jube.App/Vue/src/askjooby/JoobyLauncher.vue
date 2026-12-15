@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {storeToRefs} from 'pinia'
-import {useI18n} from 'vue-i18n'
-import {useJoobyWidgetStore} from './widgetState'
+import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import { useJoobyWidgetStore } from './widgetState'
 
-const {t} = useI18n()
+const { t } = useI18n()
 const store = useJoobyWidgetStore()
-const {open} = storeToRefs(store)
+const { open } = storeToRefs(store)
 </script>
 
 <template>

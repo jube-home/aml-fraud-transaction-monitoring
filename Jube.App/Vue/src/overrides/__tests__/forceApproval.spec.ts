@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {ApprovalStatus} from '../../approval/model'
+import { describe, expect, it } from 'vitest'
+import type { ApprovalStatus } from '../../approval/model'
 import {
   approvalStateOf,
   awaitingCount,
@@ -55,10 +55,10 @@ describe('force override approval areas', () => {
 
 describe('isGoverned and forceTargets', () => {
   const rows = [
-    {overrideKind: 1 as const, overrideId: 7, hasOverride: true},
-    {overrideKind: 0 as const, overrideId: 8, hasOverride: true},
-    {overrideKind: 1 as const, overrideId: 0, hasOverride: true},
-    {overrideKind: 1 as const, overrideId: 9, hasOverride: false},
+    { overrideKind: 1 as const, overrideId: 7, hasOverride: true },
+    { overrideKind: 0 as const, overrideId: 8, hasOverride: true },
+    { overrideKind: 1 as const, overrideId: 0, hasOverride: true },
+    { overrideKind: 1 as const, overrideId: 9, hasOverride: false },
   ]
 
   it('governs every present override that has a row, Suppress and Force alike', () => {
@@ -67,22 +67,22 @@ describe('isGoverned and forceTargets', () => {
 
   it('targets only the governed rows, with the area kind', () => {
     expect(forceTargets(rows, modelOverrideArea)).toEqual([
-      {kind: 22, id: 7},
-      {kind: 22, id: 8},
+      { kind: 22, id: 7 },
+      { kind: 22, id: 8 },
     ])
     expect(forceTargets(rows, ruleOverrideArea)).toEqual([
-      {kind: 23, id: 7},
-      {kind: 23, id: 8},
+      { kind: 23, id: 7 },
+      { kind: 23, id: 8 },
     ])
   })
 })
 
 describe('approvalStateOf and awaitingCount', () => {
   it('reads a pending override as awaiting, never as approved', () => {
-    expect(approvalStateOf(status({pending: true}))).toBe('awaiting')
-    expect(approvalStateOf(status({effectiveVersion: 1}))).toBe('approved')
-    expect(approvalStateOf(status({rejected: true}))).toBe('rejected')
-    expect(approvalStateOf(status({pending: true, deleted: true}))).toBe('deletionAwaiting')
+    expect(approvalStateOf(status({ pending: true }))).toBe('awaiting')
+    expect(approvalStateOf(status({ effectiveVersion: 1 }))).toBe('approved')
+    expect(approvalStateOf(status({ rejected: true }))).toBe('rejected')
+    expect(approvalStateOf(status({ pending: true, deleted: true }))).toBe('deletionAwaiting')
     expect(approvalStateOf(undefined)).toBeUndefined()
   })
 

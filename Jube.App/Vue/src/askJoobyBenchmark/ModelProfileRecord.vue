@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {ApiError} from '../api/useApi'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ApiError } from '../api/useApi'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useToasts} from '../stores/toasts'
-import {validationReasons} from '../api/problems'
+import { useToasts } from '../stores/toasts'
+import { validationReasons } from '../api/problems'
 import BenchmarkRunsTable from './BenchmarkRunsTable.vue'
 import ModelProfileKeyCard from './ModelProfileKeyCard.vue'
 import {
@@ -49,7 +49,7 @@ const emit = defineEmits<{
   openRun: [guid: string]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 const client = useQueryClient()
 const uid = useId()
@@ -70,7 +70,7 @@ watch(
   (profile) => {
     if (profile) form.value = profileInput(profile)
   },
-  {immediate: true},
+  { immediate: true },
 )
 
 const profile = computed<ModelProfile | null>(() => loaded.data.value ?? null)
@@ -95,7 +95,7 @@ const save = useMutation({
   onSuccess: (saved) => {
     reasons.value = []
     toasts.success(t('crud.saved'))
-    void client.invalidateQueries({queryKey: profilesKey})
+    void client.invalidateQueries({ queryKey: profilesKey })
     emit('saved', saved.guid)
   },
   onError: failure,
@@ -106,7 +106,7 @@ const remove = useMutation({
   onSuccess: () => {
     confirming.value = false
     toasts.success(t('crud.deleted'))
-    void client.invalidateQueries({queryKey: profilesKey})
+    void client.invalidateQueries({ queryKey: profilesKey })
     emit('deleted')
   },
   onError: (error) => {
@@ -141,8 +141,8 @@ function number(value: string): number | null {
         >
           <fieldset class="fieldset">
             <label class="label" :for="`${uid}-name`">{{
-                t('askJoobyBenchmark.columns.name')
-              }}</label>
+              t('askJoobyBenchmark.columns.name')
+            }}</label>
             <input
               :id="`${uid}-name`"
               v-model="form.name"
@@ -154,8 +154,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset">
             <label class="label" :for="`${uid}-model`">{{
-                t('askJoobyBenchmark.columns.model')
-              }}</label>
+              t('askJoobyBenchmark.columns.model')
+            }}</label>
             <input
               :id="`${uid}-model`"
               v-model="form.model"
@@ -167,8 +167,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset md:col-span-2">
             <label class="label" :for="`${uid}-endpoint`">{{
-                t('askJoobyBenchmark.fields.endpoint')
-              }}</label>
+              t('askJoobyBenchmark.fields.endpoint')
+            }}</label>
             <input
               :id="`${uid}-endpoint`"
               v-model="form.endpoint"
@@ -180,8 +180,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset md:col-span-2">
             <label class="label" :for="`${uid}-description`">{{
-                t('askJoobyBenchmark.fields.description')
-              }}</label>
+              t('askJoobyBenchmark.fields.description')
+            }}</label>
             <textarea
               :id="`${uid}-description`"
               v-model="form.description"
@@ -192,8 +192,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset">
             <label class="label" :for="`${uid}-tier`">{{
-                t('askJoobyBenchmark.columns.tier')
-              }}</label>
+              t('askJoobyBenchmark.columns.tier')
+            }}</label>
             <select
               :id="`${uid}-tier`"
               v-model.number="form.memoryTierId"
@@ -207,8 +207,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset">
             <label class="label" :for="`${uid}-parameters`">{{
-                t('askJoobyBenchmark.fields.parameterBillions')
-              }}</label>
+              t('askJoobyBenchmark.fields.parameterBillions')
+            }}</label>
             <input
               :id="`${uid}-parameters`"
               :value="form.parameterBillions ?? ''"
@@ -221,8 +221,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset">
             <label class="label" :for="`${uid}-dialect`">{{
-                t('askJoobyBenchmark.columns.dialect')
-              }}</label>
+              t('askJoobyBenchmark.columns.dialect')
+            }}</label>
             <select
               :id="`${uid}-dialect`"
               v-model.number="form.thinkingDialectId"
@@ -236,8 +236,8 @@ function number(value: string): number | null {
           </fieldset>
           <fieldset class="fieldset">
             <label class="label" :for="`${uid}-tokens`">{{
-                t('askJoobyBenchmark.fields.maxOutputTokens')
-              }}</label>
+              t('askJoobyBenchmark.fields.maxOutputTokens')
+            }}</label>
             <input
               :id="`${uid}-tokens`"
               :value="form.maxOutputTokens ?? ''"
@@ -256,8 +256,8 @@ function number(value: string): number | null {
                 data-testid="profile-enable-thinking"
               />
               <span class="text-sm font-medium">{{
-                  t('askJoobyBenchmark.fields.enableThinking')
-                }}</span>
+                t('askJoobyBenchmark.fields.enableThinking')
+              }}</span>
             </label>
             <label class="flex min-h-8 cursor-pointer items-center gap-3 text-base-content">
               <input
@@ -267,8 +267,8 @@ function number(value: string): number | null {
                 data-testid="profile-planning-thinking"
               />
               <span class="text-sm font-medium">{{
-                  t('askJoobyBenchmark.fields.planningCallThinking')
-                }}</span>
+                t('askJoobyBenchmark.fields.planningCallThinking')
+              }}</span>
             </label>
           </div>
           <div class="flex flex-wrap gap-x-8 gap-y-1">
@@ -280,8 +280,8 @@ function number(value: string): number | null {
                 data-testid="profile-third-party"
               />
               <span class="text-sm font-medium">{{
-                  t('askJoobyBenchmark.fields.thirdParty')
-                }}</span>
+                t('askJoobyBenchmark.fields.thirdParty')
+              }}</span>
             </label>
             <label class="flex min-h-8 cursor-pointer items-center gap-3 text-base-content">
               <input
@@ -336,13 +336,13 @@ function number(value: string): number | null {
       </PanelCard>
 
       <template v-if="profile">
-        <ModelProfileKeyCard :guid="profile.guid" :key-set="profile.apiKeySet"/>
+        <ModelProfileKeyCard :guid="profile.guid" :key-set="profile.apiKeySet" />
 
         <BenchmarkRunsTable :profile-guid="profile.guid" @open="(run) => emit('openRun', run)">
           <template #actions>
             <span class="ms-auto text-sm text-secondary">{{
-                t('askJoobyBenchmark.run.start')
-              }}</span>
+              t('askJoobyBenchmark.run.start')
+            }}</span>
             <button
               type="button"
               class="btn btn-sm btn-primary"

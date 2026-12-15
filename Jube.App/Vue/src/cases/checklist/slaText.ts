@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {slaState, type ChecklistItem} from './types'
+import { slaState, type ChecklistItem } from './types'
 
 export type SlaTone = 'neutral' | 'error'
 
@@ -30,10 +30,10 @@ export function durationText(t: TranslateWith, minutes: number): string {
   const rest = total % 60
   const parts: string[] = []
 
-  if (days > 0) parts.push(t('caseDetail.checklist.duration.days', {n: days}))
-  if (hours > 0) parts.push(t('caseDetail.checklist.duration.hours', {n: hours}))
+  if (days > 0) parts.push(t('caseDetail.checklist.duration.days', { n: days }))
+  if (hours > 0) parts.push(t('caseDetail.checklist.duration.hours', { n: hours }))
   if (rest > 0 || parts.length === 0) {
-    parts.push(t('caseDetail.checklist.duration.minutes', {n: rest}))
+    parts.push(t('caseDetail.checklist.duration.minutes', { n: rest }))
   }
 
   return parts.slice(0, 2).join(' ')
@@ -54,9 +54,9 @@ export function slaView(item: ChecklistItem): SlaView | null {
         tone: 'error',
       }
     case slaState.completedOnTime:
-      return {key: 'caseDetail.checklist.sla.onTime', minutes: null, tone: 'neutral'}
+      return { key: 'caseDetail.checklist.sla.onTime', minutes: null, tone: 'neutral' }
     case slaState.completedLate:
-      return {key: 'caseDetail.checklist.sla.late', minutes: null, tone: 'neutral'}
+      return { key: 'caseDetail.checklist.sla.late', minutes: null, tone: 'neutral' }
     default:
       return null
   }

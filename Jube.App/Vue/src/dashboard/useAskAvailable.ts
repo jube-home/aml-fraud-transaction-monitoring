@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type ComputedRef} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {joobyPermission} from '../askjooby/useJooby'
+import { computed, type ComputedRef } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { joobyPermission } from '../askjooby/useJooby'
 
 export function useAskAvailable(): ComputedRef<boolean> {
   const me = useQuery(meQueryOptions)

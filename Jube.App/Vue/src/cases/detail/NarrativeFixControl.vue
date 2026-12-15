@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {BadgeCheck, CircleDashed, Lock, LockOpen} from 'lucide-vue-next'
-import {useFormat} from '../../composables/useFormat'
-import {isFixed} from './noteGroups'
-import type {CaseNoteEntry} from './types'
-import {useNarrativeActions} from './useNarrativeActions'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { BadgeCheck, CircleDashed, Lock, LockOpen } from 'lucide-vue-next'
+import { useFormat } from '../../composables/useFormat'
+import { isFixed } from './noteGroups'
+import type { CaseNoteEntry } from './types'
+import { useNarrativeActions } from './useNarrativeActions'
 
 const props = defineProps<{ note: CaseNoteEntry; earlier?: boolean }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
-const {mayAct, fix} = useNarrativeActions(() => props.note.caseId)
+const { t } = useI18n()
+const { dateTime } = useFormat()
+const { mayAct, fix } = useNarrativeActions(() => props.note.caseId)
 
 const fixed = computed(() => isFixed(props.note))
 const pending = computed(() => fix.isPending.value)
@@ -52,7 +52,7 @@ const testid = computed(() => {
         class="badge badge-success badge-soft badge-sm"
         data-testid="case-narrative-fixed"
       >
-        <BadgeCheck class="size-3" aria-hidden="true"/>
+        <BadgeCheck class="size-3" aria-hidden="true" />
         {{
           t('caseDetail.notes.narrative.fixedBy', {
             user: note.fixedUser ?? '',
@@ -66,7 +66,7 @@ const testid = computed(() => {
         class="badge badge-warning badge-sm"
         data-testid="case-narrative-unapproved"
       >
-        <CircleDashed class="size-3" aria-hidden="true"/>
+        <CircleDashed class="size-3" aria-hidden="true" />
         {{ t('caseDetail.notes.narrative.notApproved') }}
       </span>
     </template>
@@ -86,8 +86,8 @@ const testid = computed(() => {
         class="loading loading-spinner loading-xs"
         aria-hidden="true"
       ></span>
-      <LockOpen v-else-if="unfixing" key="unfix" class="size-3" aria-hidden="true"/>
-      <Lock v-else key="fix" class="size-3" aria-hidden="true"/>
+      <LockOpen v-else-if="unfixing" key="unfix" class="size-3" aria-hidden="true" />
+      <Lock v-else key="fix" class="size-3" aria-hidden="true" />
       {{ label }}
     </button>
   </span>

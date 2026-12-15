@@ -12,21 +12,21 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useRouter} from 'vue-router'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueries, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {CalendarClock, ClipboardCheck, ShieldAlert, TriangleAlert} from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { CalendarClock, ClipboardCheck, ShieldAlert, TriangleAlert } from 'lucide-vue-next'
 import DataGrid from '../components/DataGrid.vue'
 import PanelCard from '../components/PanelCard.vue'
-import type {GridExpandEvent} from '../components/dataGridTypes'
+import type { GridExpandEvent } from '../components/dataGridTypes'
 import SearchCard from '../components/SearchCard.vue'
-import {meQueryOptions} from '../auth/me'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {useToasts} from '../stores/toasts'
+import { meQueryOptions } from '../auth/me'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
 import {
   canDecide,
   canRetract,
@@ -39,10 +39,10 @@ import {
   tierClass,
   type Rating,
 } from './entityRiskApi'
-import {dueColumns} from './entityRiskGrid'
+import { dueColumns } from './entityRiskGrid'
 import EntityRatingBadge from './EntityRatingBadge.vue'
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const pagerLabels = usePagerLabels()
 const expandLabels = useGridExpandLabels()
 
@@ -53,8 +53,8 @@ function openCase(caseId: number): void {
   void router.push(`/cases/${caseId}`)
 }
 
-const dueGridColumns = computed(() => dueColumns({t, openCase}))
-const registerGridColumns = computed(() => dueColumns({t}))
+const dueGridColumns = computed(() => dueColumns({ t, openCase }))
+const registerGridColumns = computed(() => dueColumns({ t }))
 const toasts = useToasts()
 const client = useQueryClient()
 const me = useQuery(meQueryOptions)
@@ -68,7 +68,7 @@ const canApprove = computed(() => held.value.includes(entityRiskPermission.appro
 
 const keyName = ref('')
 const keyValue = ref('')
-const wanted = ref({keyName: '', keyValue: ''})
+const wanted = ref({ keyName: '', keyValue: '' })
 const notes = ref<Record<string, string>>({})
 
 useDirtyGuard(
@@ -87,12 +87,12 @@ const search = useQuery({
   retry: false,
 })
 
-const withId = (row: Rating) => ({...row, id: `${row.keyName}\u0000${row.keyValue}`})
+const withId = (row: Rating) => ({ ...row, id: `${row.keyName}\u0000${row.keyValue}` })
 
 const ratedRows = computed(() => (search.data.value ?? []).map(withId))
 
 function runSearch(): void {
-  wanted.value = {keyName: keyName.value.trim(), keyValue: keyValue.value.trim()}
+  wanted.value = { keyName: keyName.value.trim(), keyValue: keyValue.value.trim() }
   void search.refetch()
 }
 
@@ -142,11 +142,11 @@ function opened(id: unknown) {
   const found = evidence.value[index]
   const openCaseId = found?.data?.openCaseId ?? null
 
-  return [{rating, openCaseId, evidence: found}]
+  return [{ rating, openCaseId, evidence: found }]
 }
 
 function refresh(): void {
-  void client.invalidateQueries({queryKey: entityRiskKey})
+  void client.invalidateQueries({ queryKey: entityRiskKey })
 }
 
 const decide = useMutation({
@@ -226,15 +226,15 @@ function retract(guid: string): void {
       :flush="ratedRows.length > 0"
     >
       <template #icon>
-        <ShieldAlert class="size-4"/>
+        <ShieldAlert class="size-4" />
       </template>
       <template #actions>
         <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
-            ratedRows.length
-          }}</span>
+          ratedRows.length
+        }}</span>
       </template>
       <div v-if="search.isError.value" role="alert" class="alert alert-error">
-        <TriangleAlert class="size-5" aria-hidden="true"/>
+        <TriangleAlert class="size-5" aria-hidden="true" />
         <span>{{ t('crud.recordsFailed') }}</span>
       </div>
       <p
@@ -268,8 +268,8 @@ function retract(guid: string): void {
                 <span class="font-mono">{{ item.rating.keyName }}</span>
                 <span class="font-mono font-semibold">{{ item.rating.keyValue }}</span>
                 <span class="badge badge-ghost badge-sm" data-testid="entity-risk-opened-source">{{
-                    t(`entityRisk.sources.${item.rating.sourceId}`)
-                  }}</span>
+                  t(`entityRisk.sources.${item.rating.sourceId}`)
+                }}</span>
                 <span
                   v-if="item.rating.reviewByDate"
                   key="review"
@@ -294,8 +294,8 @@ function retract(guid: string): void {
                 <span class="font-mono">{{ item.rating.createdDate.slice(0, 10) }}</span>
                 <span>{{ item.rating.createdUser }}</span>
                 <span v-if="item.rating.reason" key="reason" dir="auto">{{
-                    item.rating.reason
-                  }}</span>
+                  item.rating.reason
+                }}</span>
               </p>
               <div
                 v-if="item.evidence?.isError"
@@ -303,7 +303,7 @@ function retract(guid: string): void {
                 role="alert"
                 class="alert alert-error alert-soft"
               >
-                <TriangleAlert class="size-5" aria-hidden="true"/>
+                <TriangleAlert class="size-5" aria-hidden="true" />
                 <span>{{ t('crud.recordsFailed') }}</span>
               </div>
               <div
@@ -331,14 +331,14 @@ function retract(guid: string): void {
                   }}
                 </p>
                 <p v-if="item.evidence.data.distanceToConfirmed !== null" key="distance">
-                  {{ t('entityRisk.distance', {hops: item.evidence.data.distanceToConfirmed}) }}
+                  {{ t('entityRisk.distance', { hops: item.evidence.data.distanceToConfirmed }) }}
                 </p>
                 <p data-testid="entity-risk-opened-suggestion">
                   {{
                     item.evidence.data.suggestedTierId
                       ? t('entityRisk.suggested', {
-                        tier: t(`entityRisk.tiers.${item.evidence.data.suggestedTierId}`),
-                      })
+                          tier: t(`entityRisk.tiers.${item.evidence.data.suggestedTierId}`),
+                        })
                       : t('entityRisk.noSuggestion')
                   }}
                 </p>
@@ -365,16 +365,16 @@ function retract(guid: string): void {
 
     <PanelCard :title="t('entityRisk.pending')" :level="2">
       <template #icon>
-        <ClipboardCheck class="size-4"/>
+        <ClipboardCheck class="size-4" />
       </template>
       <template #actions>
         <span class="badge badge-primary badge-sm font-mono tabular-nums">{{
-            (requests.data.value ?? []).length
-          }}</span>
+          (requests.data.value ?? []).length
+        }}</span>
       </template>
 
       <div v-if="requests.isError.value" role="alert" class="alert alert-error">
-        <TriangleAlert class="size-5" aria-hidden="true"/>
+        <TriangleAlert class="size-5" aria-hidden="true" />
         <span>{{ t('crud.recordsFailed') }}</span>
       </div>
       <div v-else-if="requests.isPending.value" class="skeleton h-16 w-full" role="status">
@@ -398,11 +398,11 @@ function retract(guid: string): void {
             <span class="font-mono">{{ item.keyName }}</span>
             <span class="font-mono font-semibold">{{ item.keyValue }}</span>
             <span class="badge badge-sm" :class="tierClass(item.tierId)">{{
-                t(`entityRisk.tiers.${item.tierId}`)
-              }}</span>
+              t(`entityRisk.tiers.${item.tierId}`)
+            }}</span>
             <span class="text-base-content/70 ms-auto text-xs">{{
-                t('entityRisk.by', {user: item.requestedUser})
-              }}</span>
+              t('entityRisk.by', { user: item.requestedUser })
+            }}</span>
           </div>
           <p class="text-base-content/70">{{ item.reason }}</p>
           <input
@@ -450,7 +450,7 @@ function retract(guid: string): void {
 
     <PanelCard :title="t('entityRisk.due')" :level="2" :flush="(due.data.value ?? []).length > 0">
       <template #icon>
-        <CalendarClock class="size-4"/>
+        <CalendarClock class="size-4" />
       </template>
       <template #actions>
         <span

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   mountWith,
   stubApi,
@@ -19,7 +19,7 @@ import {
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
 import ProcessEditorPage from '../ProcessEditorPage.vue'
-import {useConfirmStore} from '../../stores/confirm'
+import { useConfirmStore } from '../../stores/confirm'
 
 const me = vi.fn()
 const saved = vi.fn()
@@ -27,7 +27,7 @@ let versionProp: Record<string, number> = {}
 
 const handlers = new Map<string, (event: unknown) => void>()
 const importXML = vi.fn(async (_xml: string) => undefined)
-const saveXML = vi.fn(async () => ({xml: '<bpmn:definitions/>'}))
+const saveXML = vi.fn(async () => ({ xml: '<bpmn:definitions/>' }))
 const select = vi.fn()
 const stepZoom = vi.fn()
 const zoom = vi.fn()
@@ -37,8 +37,8 @@ const viewbox = vi.fn((box?: unknown) => ({
   width: 1000,
   height: 500,
   scale: 1,
-  inner: {x: 0, y: 0, width: 400, height: 200},
-  outer: {width: 1000, height: 500},
+  inner: { x: 0, y: 0, width: 400, height: 200 },
+  outer: { width: 1000, height: 500 },
   ...(typeof box === 'object' && box !== null ? box : {}),
 }))
 const scrollToElement = vi.fn()
@@ -48,7 +48,7 @@ let options: Record<string, unknown> = {}
 
 const documented = {
   id: 'review',
-  businessObject: {$type: 'bpmn:UserTask', id: 'review', name: 'Review', get: () => undefined},
+  businessObject: { $type: 'bpmn:UserTask', id: 'review', name: 'Review', get: () => undefined },
   outgoing: [],
   attachers: [],
 }
@@ -65,7 +65,7 @@ const root = {
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-editor-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-editor-test'], queryFn: () => me() },
 }))
 
 vi.mock('bpmn-js/dist/assets/diagram-js.css', () => ({}))
@@ -90,18 +90,18 @@ vi.mock('bpmn-js/lib/Modeler', () => ({
               handlers.set(event, callback),
           }
         case 'commandStack':
-          return {canUndo: () => false, canRedo: () => false, undo: vi.fn(), redo: vi.fn()}
+          return { canUndo: () => false, canRedo: () => false, undo: vi.fn(), redo: vi.fn() }
         case 'canvas':
-          return {zoom, scrollToElement, getRootElement: () => root, viewbox}
+          return { zoom, scrollToElement, getRootElement: () => root, viewbox }
         case 'elementRegistry':
           return {
             getAll: () => [root, documented],
             get: (id: string) => [root, documented].find((element) => element.id === id),
           }
         case 'selection':
-          return {select}
+          return { select }
         case 'zoomScroll':
-          return {zoom: vi.fn(), stepZoom}
+          return { zoom: vi.fn(), stepZoom }
         default:
           return {
             updateProperties: vi.fn(),
@@ -187,14 +187,14 @@ const tools = [
 function routes(extra: StubRoute[] = []): StubRoute[] {
   return [
     ...extra,
-    ['GET', /\/api\/ProcessTool$/, () => ({status: 200, body: tools})],
-    ['GET', /\/api\/ProcessDefinition$/, () => ({status: 200, body: [definition]})],
-    ['GET', /\/api\/ProcessDefinition\/Version\/11$/, () => ({status: 200, body: version()})],
+    ['GET', /\/api\/ProcessTool$/, () => ({ status: 200, body: tools })],
+    ['GET', /\/api\/ProcessDefinition$/, () => ({ status: 200, body: [definition] })],
+    ['GET', /\/api\/ProcessDefinition\/Version\/11$/, () => ({ status: 200, body: version() })],
   ]
 }
 
 async function ready(): Promise<void> {
-  await vi.waitFor(() => expect(importXML).toHaveBeenCalled(), {timeout: 5000})
+  await vi.waitFor(() => expect(importXML).toHaveBeenCalled(), { timeout: 5000 })
   await harness!.settle()
   await harness!.settle()
 }
@@ -204,16 +204,16 @@ async function type(testId: string, value: string): Promise<void> {
 
   expect(field, testId).not.toBeNull()
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
 describe('ProcessEditorPage', () => {
   it('denies someone without the author permission and never builds the modeller or loads anything', async () => {
-    me.mockResolvedValue({userName: 'bob', permissions: [44], landlord: false})
+    me.mockResolvedValue({ userName: 'bob', permissions: [44], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await harness.settle()
 
     expect(harness.byTestId('editor-denied')).not.toBeNull()
@@ -223,9 +223,9 @@ describe('ProcessEditorPage', () => {
   })
 
   it('builds the modeller with the camunda extension and the Jube palette module, bound to the canvas', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(created).toBe(1)
@@ -237,9 +237,9 @@ describe('ProcessEditorPage', () => {
   })
 
   it('destroys the modeller when the page goes away', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
     harness.unmount()
     harness = undefined
@@ -248,7 +248,7 @@ describe('ProcessEditorPage', () => {
   })
 
   it('suggests a key from the name and saves the drawing as a new definition', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(
       routes([
         [
@@ -258,14 +258,14 @@ describe('ProcessEditorPage', () => {
             status: 200,
             body: {
               accepted: true,
-              version: version({id: 12, processDefinitionId: 9}),
+              version: version({ id: 12, processDefinitionId: 9 }),
               findings: [],
             },
           }),
         ],
       ]),
     )
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(harness.byTestId('editor-save')?.hasAttribute('disabled')).toBe(true)
@@ -290,17 +290,17 @@ describe('ProcessEditorPage', () => {
   })
 
   it('asks a new process for its type, a case by default, and sends the one chosen', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(
       routes([
         [
           'POST',
           /\/api\/ProcessDefinition\/Upload$/,
-          () => ({status: 200, body: {accepted: false, version: null, findings: []}}),
+          () => ({ status: 200, body: { accepted: false, version: null, findings: [] } }),
         ],
       ]),
     )
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect((harness.byTestId('editor-type-1') as HTMLInputElement).checked).toBe(true)
@@ -317,18 +317,18 @@ describe('ProcessEditorPage', () => {
   })
 
   it('shows a stored type as a fact with no control to change it', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
-    versionProp = {hostedVersionId: 11}
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
     api = stubApi(
       routes([
         [
           'GET',
           /\/api\/ProcessDefinition$/,
-          () => ({status: 200, body: [{...definition, processTypeId: 2}]}),
+          () => ({ status: 200, body: [{ ...definition, processTypeId: 2 }] }),
         ],
       ]),
     )
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
     await vi.waitFor(() => expect(harness!.byTestId('editor-type-fact')).not.toBeNull())
 
@@ -336,10 +336,10 @@ describe('ProcessEditorPage', () => {
   })
 
   it('lets a process with no type be given one and says that the choice is permanent', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
-    versionProp = {hostedVersionId: 11}
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
     await vi.waitFor(() => expect(harness!.byTestId('editor-type')).not.toBeNull())
 
@@ -352,9 +352,9 @@ describe('ProcessEditorPage', () => {
   })
 
   it('will not save a key the guard would refuse or one that is already a process', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     await type('editor-name', 'Review')
@@ -370,7 +370,7 @@ describe('ProcessEditorPage', () => {
   })
 
   it('shows what the guard refused and selects the element a finding is about', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(
       routes([
         [
@@ -402,7 +402,7 @@ describe('ProcessEditorPage', () => {
         ],
       ]),
     )
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
     await type('editor-name', 'Review')
     await type('editor-key', 'review-x')
@@ -425,19 +425,19 @@ describe('ProcessEditorPage', () => {
   })
 
   it('fits the diagram with room for the palette as soon as it has opened', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(zoom).toHaveBeenCalledWith('fit-viewport')
-    expect(viewbox).toHaveBeenCalledWith(expect.objectContaining({x: -104, y: -24}))
+    expect(viewbox).toHaveBeenCalledWith(expect.objectContaining({ x: -104, y: -24 }))
   })
 
   it('lists live checks while drawing and selects the element when one is clicked', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(harness.byTestId('editor-local-findings')?.textContent).toContain(
@@ -453,9 +453,9 @@ describe('ProcessEditorPage', () => {
   })
 
   it('loads the tool catalogue for the step browser and offers a notes toggle that is display only', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(
@@ -473,9 +473,9 @@ describe('ProcessEditorPage', () => {
   })
 
   it('opens and closes the Try it panel from the toolbar, which can try a drawing that is not yet saved', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(harness.byTestId('editor-try-it')).toBeNull()
@@ -493,8 +493,8 @@ describe('ProcessEditorPage', () => {
   })
 
   it('opens an existing version, keeps its key and name fixed and saves a new version of it', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
-    versionProp = {hostedVersionId: 11}
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
     api = stubApi(
       routes([
         [
@@ -502,12 +502,12 @@ describe('ProcessEditorPage', () => {
           /\/api\/ProcessDefinition\/Upload$/,
           () => ({
             status: 200,
-            body: {accepted: true, version: version({id: 13, versionNumber: 2}), findings: []},
+            body: { accepted: true, version: version({ id: 13, versionNumber: 2 }), findings: [] },
           }),
         ],
       ]),
     )
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     expect(importXML).toHaveBeenCalledWith('<bpmn:definitions id="old"/>')
@@ -528,9 +528,9 @@ describe('ProcessEditorPage', () => {
   })
 
   it('zooms the diagram from the toolbar', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await ready()
 
     harness.byTestId('editor-zoom-in')!.click()
@@ -540,7 +540,7 @@ describe('ProcessEditorPage', () => {
   })
 
   it('saves the draft before it runs it and holds the editor until the panel closes', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     const hold = vi.fn()
     api = stubApi(
       routes([
@@ -549,17 +549,17 @@ describe('ProcessEditorPage', () => {
           /\/api\/ProcessDefinition\/Upload$/,
           () => ({
             status: 200,
-            body: {accepted: true, version: version({id: 12}), findings: []},
+            body: { accepted: true, version: version({ id: 12 }), findings: [] },
           }),
         ],
         [
           'POST',
           /\/api\/ProcessDryRun\/Version\/12$/,
-          () => ({status: 200, body: {ran: false, findings: []}}),
+          () => ({ status: 200, body: { ran: false, findings: [] } }),
         ],
       ]),
     )
-    harness = await mountWith(ProcessEditorPage, {onSaved: saved, onHold: hold})
+    harness = await mountWith(ProcessEditorPage, { onSaved: saved, onHold: hold })
     await ready()
     await type('editor-name', 'Review a change')
     harness.byTestId('editor-try-it-open')!.click()
@@ -578,17 +578,17 @@ describe('ProcessEditorPage', () => {
   })
 
   it('does not draw a decision table', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
-    versionProp = {hostedVersionId: 11}
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
     api = stubApi([
       [
         'GET',
         /\/api\/ProcessDefinition\/Version\/11$/,
-        () => ({status: 200, body: version({kind: 2})}),
+        () => ({ status: 200, body: version({ kind: 2 }) }),
       ],
-      ['GET', /\/api\/ProcessDefinition$/, () => ({status: 200, body: [definition]})],
+      ['GET', /\/api\/ProcessDefinition$/, () => ({ status: 200, body: [definition] })],
     ])
-    harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+    harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
     await harness.settle()
     await harness.settle()
 
@@ -597,12 +597,12 @@ describe('ProcessEditorPage', () => {
   })
 
   it('downloads the drawing as a bpmn file named after the key', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
-    versionProp = {hostedVersionId: 11}
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
+    versionProp = { hostedVersionId: 11 }
     api = stubApi(routes())
 
     const urls: Blob[] = []
-    const original = {create: URL.createObjectURL, revoke: URL.revokeObjectURL}
+    const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL }
 
     URL.createObjectURL = (blob: Blob | MediaSource) => {
       urls.push(blob as Blob)
@@ -619,7 +619,7 @@ describe('ProcessEditorPage', () => {
     })
 
     try {
-      harness = await mountWith(ProcessEditorPage, {...versionProp, onSaved: saved})
+      harness = await mountWith(ProcessEditorPage, { ...versionProp, onSaved: saved })
       await ready()
       ;(harness.byTestId('editor-download') as HTMLElement).click()
       await vi.waitFor(() => expect(names).toEqual(['review.bpmn']))
@@ -634,7 +634,7 @@ describe('ProcessEditorPage', () => {
 })
 
 function unloadBlocked(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
 
   return event.defaultPrevented
@@ -642,7 +642,7 @@ function unloadBlocked(): boolean {
 
 describe('ProcessEditorPage unsaved drawing', () => {
   it('asks before closing a new process that has been named and stays on a no', async () => {
-    me.mockResolvedValue({userName: 'alice', permissions: [81], landlord: false})
+    me.mockResolvedValue({ userName: 'alice', permissions: [81], landlord: false })
     api = stubApi(routes())
     harness = await mountWith(ProcessEditorPage, {}, ['close'])
     await ready()

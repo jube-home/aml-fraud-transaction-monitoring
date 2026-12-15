@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {useConfirmStore} from '../../../stores/confirm'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useConfirmStore } from '../../../stores/confirm'
 import {
   installDialogStubs,
   type Harness,
   type StubRoute,
   type stubApi,
 } from '../../checklist/__tests__/support'
-import {mountActions} from './caseActionsSupport'
+import { mountActions } from './caseActionsSupport'
 
-const keyed = {caseKey: 'AccountId', caseKeyValue: 'A-1'}
+const keyed = { caseKey: 'AccountId', caseKeyValue: 'A-1' }
 
 const pendingRun = {
   guid: 'run-1',
@@ -50,20 +50,20 @@ const ownNote = (id: number, isFinding: boolean) => ({
 })
 
 let runs: object[] = []
-let qa: object = {eligible: false, hasRecommendation: false, reviews: []}
+let qa: object = { eligible: false, hasRecommendation: false, reviews: [] }
 let notes: object[] = []
 let refuse = false
 
 function reply(body: unknown): { status: number; body?: unknown } {
-  return refuse ? {status: 400, body: {title: 'No'}} : {status: 200, body}
+  return refuse ? { status: 400, body: { title: 'No' } } : { status: 200, body }
 }
 
 const routes: StubRoute[] = [
-  ['GET', /^\/api\/CaseAgentRun\/ByCaseId\/9041$/, () => ({status: 200, body: runs})],
+  ['GET', /^\/api\/CaseAgentRun\/ByCaseId\/9041$/, () => ({ status: 200, body: runs })],
   ['POST', /^\/api\/CaseAgentRun\/Decide$/, () => reply({})],
-  ['GET', /^\/api\/CaseQaReview\/ByCaseId\/9041$/, () => ({status: 200, body: qa})],
+  ['GET', /^\/api\/CaseQaReview\/ByCaseId\/9041$/, () => ({ status: 200, body: qa })],
   ['POST', /^\/api\/CaseQaReview\/Submit$/, () => reply({})],
-  ['GET', /^\/api\/GetCaseNoteByCaseKeyValueQuery/, () => ({status: 200, body: notes})],
+  ['GET', /^\/api\/GetCaseNoteByCaseKeyValueQuery/, () => ({ status: 200, body: notes })],
   ['POST', /^\/api\/CaseNote\/Finding$/, () => reply({})],
 ]
 
@@ -73,7 +73,7 @@ let stub: ReturnType<typeof stubApi> | undefined
 beforeEach(() => {
   installDialogStubs()
   runs = []
-  qa = {eligible: false, hasRecommendation: false, reviews: []}
+  qa = { eligible: false, hasRecommendation: false, reviews: [] }
   notes = []
   refuse = false
 })
@@ -86,7 +86,7 @@ afterEach(() => {
 async function mount(options: { url?: string } = {}): Promise<Harness> {
   const mounted = await mountActions(
     {},
-    {routes, permissions: [1], detail: {...keyed}, url: options.url},
+    { routes, permissions: [1], detail: { ...keyed }, url: options.url },
   )
 
   harness = mounted.harness
@@ -114,7 +114,7 @@ async function type(testid: string, value: string): Promise<void> {
   const field = harness!.byTestId(testid) as HTMLInputElement | HTMLTextAreaElement
 
   field.value = value
-  field.dispatchEvent(new Event('input', {bubbles: true}))
+  field.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -122,7 +122,7 @@ async function choose(testid: string, value: string): Promise<void> {
   const field = harness!.byTestId(testid) as HTMLSelectElement
 
   field.value = value
-  field.dispatchEvent(new Event('change', {bubbles: true}))
+  field.dispatchEvent(new Event('change', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -139,7 +139,7 @@ async function refetch(): Promise<void> {
 function escape(testid: string): void {
   harness!
     .byTestId(testid)!
-    .dispatchEvent(new Event('cancel', {bubbles: false, cancelable: true}))
+    .dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
 }
 
 function ask(): ReturnType<typeof vi.spyOn> {
@@ -157,7 +157,7 @@ function posted(suffix: string): unknown {
 describe('Triage, quality review and findings tiles', () => {
   it('draws a read-only tile with its state line and no field in the pane', async () => {
     runs = [pendingRun]
-    qa = {eligible: true, hasRecommendation: true, reviews: []}
+    qa = { eligible: true, hasRecommendation: true, reviews: [] }
     notes = [ownNote(1, true), ownNote(2, false)]
     await mount()
 
@@ -170,7 +170,7 @@ describe('Triage, quality review and findings tiles', () => {
   })
 
   it('states a decided recommendation', async () => {
-    runs = [{...pendingRun, stateId: 2, decidedUser: 'sam'}]
+    runs = [{ ...pendingRun, stateId: 2, decidedUser: 'sam' }]
     await mount()
 
     expect(tile('triage')!.textContent).toContain('Accepted')
@@ -217,13 +217,13 @@ describe('Triage recommendation lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({url: '/?action=triage'})
+    await mount({ url: '/?action=triage' })
 
     expect(isOpen('case-triage-dialog')).toBe(true)
   })
 
   it('does not open from a deep link when there is no recommendation', async () => {
-    await mount({url: '/?action=triage'})
+    await mount({ url: '/?action=triage' })
 
     expect(isOpen('case-triage-dialog')).toBe(false)
   })
@@ -234,7 +234,7 @@ describe('Triage recommendation lightbox', () => {
     await open('triage')
     await press('case-agent-accept')
 
-    expect(posted('/Decide')).toEqual({guid: 'run-1', accept: true, reason: null})
+    expect(posted('/Decide')).toEqual({ guid: 'run-1', accept: true, reason: null })
     expect(isOpen('case-triage-dialog')).toBe(false)
     expect((harness!.byTestId('case-close-note') as HTMLTextAreaElement).value).toContain(
       'Triage recommendation accepted (confirmed)',
@@ -260,7 +260,7 @@ describe('Triage recommendation lightbox', () => {
     await type('case-agent-reason', 'Known customer')
     await press('case-agent-confirm-override')
 
-    expect(posted('/Decide')).toEqual({guid: 'run-1', accept: false, reason: 'Known customer'})
+    expect(posted('/Decide')).toEqual({ guid: 'run-1', accept: false, reason: 'Known customer' })
     expect(isOpen('case-triage-dialog')).toBe(false)
   })
 
@@ -281,7 +281,7 @@ describe('Triage recommendation lightbox', () => {
   })
 
   it('offers only Done on a recommendation that is already decided', async () => {
-    runs = [{...pendingRun, stateId: 3, decidedUser: 'sam', overrideReason: 'Known'}]
+    runs = [{ ...pendingRun, stateId: 3, decidedUser: 'sam', overrideReason: 'Known' }]
     await mount()
     await open('triage')
 
@@ -299,7 +299,7 @@ describe('Triage recommendation lightbox', () => {
 
     const asked = ask()
 
-    runs = [{...pendingRun, rationale: 'Changed while open.'}]
+    runs = [{ ...pendingRun, rationale: 'Changed while open.' }]
     await refetch()
     escape('case-triage-dialog')
     await harness!.settle()
@@ -314,7 +314,7 @@ describe('Triage recommendation lightbox', () => {
 
 describe('Quality review lightbox', () => {
   it('opens from the tile and from a deep link', async () => {
-    qa = {eligible: true, hasRecommendation: false, reviews: []}
+    qa = { eligible: true, hasRecommendation: false, reviews: [] }
     await mount()
     await open('qa')
 
@@ -323,13 +323,13 @@ describe('Quality review lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({url: '/?action=qa'})
+    await mount({ url: '/?action=qa' })
 
     expect(isOpen('case-qa-dialog')).toBe(true)
   })
 
   it('submits the verdicts and the comment, closes and toasts', async () => {
-    qa = {eligible: true, hasRecommendation: true, reviews: []}
+    qa = { eligible: true, hasRecommendation: true, reviews: [] }
     await mount()
     await open('qa')
     await choose('case-qa-analyst', '2')
@@ -370,7 +370,7 @@ describe('Quality review lightbox', () => {
   })
 
   it('stays open with the problem line and the comment when the server refuses', async () => {
-    qa = {eligible: true, hasRecommendation: false, reviews: []}
+    qa = { eligible: true, hasRecommendation: false, reviews: [] }
     await mount()
     await open('qa')
     await type('case-qa-comment', 'Because')
@@ -383,7 +383,7 @@ describe('Quality review lightbox', () => {
   })
 
   it('asks before discarding a draft and keeps it through a refresh', async () => {
-    qa = {eligible: true, hasRecommendation: false, reviews: []}
+    qa = { eligible: true, hasRecommendation: false, reviews: [] }
     await mount()
     await open('qa')
     await choose('case-qa-analyst', '3')
@@ -399,7 +399,7 @@ describe('Quality review lightbox', () => {
   })
 
   it('closes without asking when nothing was entered', async () => {
-    qa = {eligible: true, hasRecommendation: false, reviews: []}
+    qa = { eligible: true, hasRecommendation: false, reviews: [] }
     await mount()
     await open('qa')
 
@@ -434,7 +434,7 @@ describe('Your findings tab of the Note lightbox', () => {
 
     harness!.unmount()
     stub!.restore()
-    await mount({url: '/?action=findings'})
+    await mount({ url: '/?action=findings' })
 
     expect(isOpen('case-note-dialog')).toBe(true)
     expect(harness!.byTestId('case-decide-findings')).not.toBeNull()
@@ -446,7 +446,7 @@ describe('Your findings tab of the Note lightbox', () => {
     await open('findings')
     await press('case-note-finding-toggle')
 
-    expect(posted('/Finding')).toEqual({id: 2, isFinding: true})
+    expect(posted('/Finding')).toEqual({ id: 2, isFinding: true })
 
     notes = [ownNote(2, true)]
     await refetch()

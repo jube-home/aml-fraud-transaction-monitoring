@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {operatorsFor} from './ruleText'
-import type {BuilderFilter, BuilderOperator, Completion, RuleContext} from './types'
+import { operatorsFor } from './ruleText'
+import type { BuilderFilter, BuilderOperator, Completion, RuleContext } from './types'
 
 export function showsBuilder(parseType: number): boolean {
   return parseType === 2 || parseType === 3 || parseType === 5
@@ -26,7 +26,7 @@ export interface BooleanLabels {
 export function filtersFromCompletions(
   completions: Completion[],
   operators: BuilderOperator[],
-  labels: BooleanLabels = {yes: 'Yes', no: 'No'},
+  labels: BooleanLabels = { yes: 'Yes', no: 'No' },
 ): { filters: BuilderFilter[]; context: RuleContext } {
   const filters: BuilderFilter[] = []
   const fieldTypes: Record<string, string> = {}
@@ -62,7 +62,7 @@ export function filtersFromCompletions(
       case 'boolean':
         filter.input = 'radio'
         filter.default_value = 'True'
-        filter.values = {True: labels.yes, False: labels.no}
+        filter.values = { True: labels.yes, False: labels.no }
         break
       case 'list':
         filter.input = 'select'
@@ -76,5 +76,5 @@ export function filtersFromCompletions(
     filters.push(filter)
   }
 
-  return {filters, context: {operators, fieldTypes}}
+  return { filters, context: { operators, fieldTypes } }
 }

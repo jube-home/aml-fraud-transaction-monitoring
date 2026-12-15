@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {ref} from 'vue'
-import type {GridExpandEvent} from '../components/dataGridTypes'
+import { ref } from 'vue'
+import type { GridExpandEvent } from '../components/dataGridTypes'
 
 export function useExpandHosts() {
   const hosts = ref(new Map<unknown, HTMLElement>())
@@ -26,5 +26,5 @@ export function useExpandHosts() {
     hosts.value = next
   }
 
-  return {hosts, onExpand}
+  return { hosts, onExpand }
 }

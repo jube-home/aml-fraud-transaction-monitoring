@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {AlarmClock, CircleAlert} from 'lucide-vue-next'
-import {durationText, slaView} from './slaText'
-import type {ChecklistItem} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { AlarmClock, CircleAlert } from 'lucide-vue-next'
+import { durationText, slaView } from './slaText'
+import type { ChecklistItem } from './types'
 
 const props = defineProps<{ item: ChecklistItem }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const view = computed(() => slaView(props.item))
 
@@ -31,7 +31,7 @@ const text = computed(() => {
 
   return current.minutes === null
     ? t(current.key)
-    : t(current.key, {time: durationText(t, current.minutes)})
+    : t(current.key, { time: durationText(t, current.minutes) })
 })
 
 const classes = computed(() => {
@@ -53,8 +53,8 @@ const classes = computed(() => {
     :data-testid="`checklist-sla-${item.id}`"
     :data-sla="view.tone"
   >
-    <CircleAlert v-if="view.tone === 'error'" key="late" class="size-3" aria-hidden="true"/>
-    <AlarmClock v-else key="clock" class="size-3" aria-hidden="true"/>
+    <CircleAlert v-if="view.tone === 'error'" key="late" class="size-3" aria-hidden="true" />
+    <AlarmClock v-else key="clock" class="size-3" aria-hidden="true" />
     {{ text }}
   </span>
 </template>

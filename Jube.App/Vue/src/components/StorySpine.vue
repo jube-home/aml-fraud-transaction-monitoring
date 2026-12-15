@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, inject, nextTick, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {hubStoryKey} from '../composables/hubStoryKey'
-import {provideBeatContexts} from '../story/beatContext'
-import {whereOf, type Beat} from '../story/model'
+import { computed, inject, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { hubStoryKey } from '../composables/hubStoryKey'
+import { provideBeatContexts } from '../story/beatContext'
+import { whereOf, type Beat } from '../story/model'
 import StoryBeat from './StoryBeat.vue'
 
 const props = defineProps<{ beats: Beat[] }>()
@@ -34,7 +34,7 @@ function reopen(index: number): void {
 
 defineSlots<{ default(props: { beat: Beat; index: number }): unknown }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const announcement = ref('')
 const contexts = provideBeatContexts()
 
@@ -48,14 +48,14 @@ watch(
 
     const current = all.value[last.value]
 
-    announcement.value = current ? t('story.showing', {where: whereOf(current)}) : ''
+    announcement.value = current ? t('story.showing', { where: whereOf(current) }) : ''
     await nextTick()
     if (!current) return
 
     const heading = document.getElementById(`beat-title-${current.id}`)
 
-    heading?.focus({preventScroll: true})
-    heading?.scrollIntoView?.({block: 'start', behavior: 'smooth'})
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
   },
 )
 </script>
@@ -79,7 +79,7 @@ watch(
           :unsaved="beat.unsaved"
           :working="true"
         >
-          <slot :beat="beat" :index="index - lead.length"/>
+          <slot :beat="beat" :index="index - lead.length" />
         </StoryBeat>
         <StoryBeat
           v-else

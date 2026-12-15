@@ -12,29 +12,29 @@
  -->
 
 <script setup vapor lang="ts">
-import {useDirtyScope} from '../composables/useDirtyScope'
-import {useDiscardAsk} from '../composables/useDiscardAsk'
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ExternalLink, X} from 'lucide-vue-next'
+import { useDirtyScope } from '../composables/useDirtyScope'
+import { useDiscardAsk } from '../composables/useDiscardAsk'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ExternalLink, X } from 'lucide-vue-next'
 import CaseDiaryPanel from './CaseDiaryPanel.vue'
 import CaseSummaryBody from './CaseSummaryBody.vue'
 import GridRowSummary from '../components/GridRowSummary.vue'
 import PanelCard from '../components/PanelCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {casesApi} from './api'
-import {isolate, joinIsolated} from './isolate'
-import {caseLabel} from './labels'
-import {plainText} from './detail/text'
-import {useViewRefresh} from './detail/useViewRefresh'
+import { useFormat } from '../composables/useFormat'
+import { casesApi } from './api'
+import { isolate, joinIsolated } from './isolate'
+import { caseLabel } from './labels'
+import { plainText } from './detail/text'
+import { useViewRefresh } from './detail/useViewRefresh'
 
 const props = defineProps<{ caseId: number; closable?: boolean; readOnly?: boolean }>()
 
 const emit = defineEmits<{ close: []; open: [caseId: number] }>()
 
-const {t} = useI18n()
-const {number, dateTime} = useFormat()
+const { t } = useI18n()
+const { number, dateTime } = useFormat()
 
 const view = useViewRefresh()
 
@@ -74,7 +74,7 @@ const hasTrail = computed(
             data-testid="cases-peek-close"
             @click="close"
           >
-            <X class="size-4" aria-hidden="true"/>
+            <X class="size-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -82,7 +82,7 @@ const hasTrail = computed(
             data-testid="cases-peek-open"
             @click="emit('open', caseId)"
           >
-            <ExternalLink class="size-4" aria-hidden="true"/>
+            <ExternalLink class="size-4" aria-hidden="true" />
             {{ t('cases.action.open') }}
           </button>
         </div>
@@ -104,11 +104,11 @@ const hasTrail = computed(
         <span>{{ t('cases.peek.failed') }}</span>
       </div>
 
-      <CaseSummaryBody v-else-if="data" key="lane" :case-id="caseId" :data="data" part="lane"/>
+      <CaseSummaryBody v-else-if="data" key="lane" :case-id="caseId" :data="data" part="lane" />
     </PanelCard>
 
     <PanelCard v-if="data" key="evidence" :title="t('cases.peek.card.evidence')" compact>
-      <CaseSummaryBody :case-id="caseId" :data="data" part="story"/>
+      <CaseSummaryBody :case-id="caseId" :data="data" part="story" />
     </PanelCard>
 
     <div v-if="data" key="cards" class="grid min-w-0 items-start gap-3 lg:grid-cols-2 *:min-w-0">
@@ -122,7 +122,7 @@ const hasTrail = computed(
           <span
             class="badge badge-success badge-soft badge-sm"
             data-testid="cases-peek-narrative-fixed"
-          >{{ t('caseDetail.narrativeBand.fixed') }}</span
+            >{{ t('caseDetail.narrativeBand.fixed') }}</span
           >
         </template>
         <p
@@ -134,11 +134,11 @@ const hasTrail = computed(
       </PanelCard>
 
       <PanelCard v-if="hasTrail" key="trail" :title="t('cases.peek.card.trail')" compact>
-        <CaseSummaryBody :case-id="caseId" :data="data" part="record"/>
+        <CaseSummaryBody :case-id="caseId" :data="data" part="record" />
       </PanelCard>
 
       <PanelCard v-if="!readOnly" key="followUp" :title="t('cases.peek.card.followUp')" compact>
-        <CaseDiaryPanel :row="data.case"/>
+        <CaseDiaryPanel :row="data.case" />
       </PanelCard>
 
       <PanelCard :title="t('cases.peek.card.record')" compact>

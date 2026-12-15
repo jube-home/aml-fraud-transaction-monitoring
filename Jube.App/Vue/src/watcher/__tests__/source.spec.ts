@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {effectScope, nextTick, ref} from 'vue'
-import type {ReplayQuery, WatcherSource} from '../source'
-import {useWatcher} from '../useWatcher'
-import type {WatcherOptions} from '../types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { effectScope, nextTick, ref } from 'vue'
+import type { ReplayQuery, WatcherSource } from '../source'
+import { useWatcher } from '../useWatcher'
+import type { WatcherOptions } from '../types'
 
-const options = ref<WatcherOptions>({mode: 'all', maxRows: 10})
+const options = ref<WatcherOptions>({ mode: 'all', maxRows: 10 })
 
 const journal = (id: number, latitude: number, longitude: number, at: string) => ({
   id,
@@ -57,7 +57,7 @@ describe('a different source of the same shape', () => {
     await watcher.replay(null, null, 'CaseKey', 'CASE-9')
     vi.advanceTimersByTime(1000)
 
-    expect(asked).toEqual([{from: null, to: null, key: 'CaseKey', keyValue: 'CASE-9'}])
+    expect(asked).toEqual([{ from: null, to: null, key: 'CaseKey', keyValue: 'CASE-9' }])
     expect(watcher.state.value.history.map((item) => item.entity)).toEqual([
       'CaseKey:CASE-9',
       'CaseKey:CASE-9',

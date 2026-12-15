@@ -10,11 +10,11 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import type {Completion} from '../types'
-import {tokenise, type RuleToken} from '../language/tokens'
-import {overloadsFor, type Vocabulary} from './typeResolver'
-import {declaredVariables} from './variables'
-import type {ColourRules} from '../language/ruleLanguage'
+import type { Completion } from '../types'
+import { tokenise, type RuleToken } from '../language/tokens'
+import { overloadsFor, type Vocabulary } from './typeResolver'
+import { declaredVariables } from './variables'
+import type { ColourRules } from '../language/ruleLanguage'
 
 export type LocalProblemKind =
   | 'unknownField'
@@ -46,7 +46,7 @@ export interface LocalProblem {
 }
 
 export function distance(left: string, right: string): number {
-  const previous = Array.from({length: right.length + 1}, (_, index) => index)
+  const previous = Array.from({ length: right.length + 1 }, (_, index) => index)
 
   for (let i = 1; i <= left.length; i++) {
     let diagonal = previous[0]!
@@ -133,8 +133,8 @@ function memberOf(tokens: RuleToken[], at: number): RuleToken | undefined {
   const member = tokens[at + 1]
 
   return member &&
-  (member.type === 'field' || member.type === 'method') &&
-  member.from === owner.to + 1
+    (member.type === 'field' || member.type === 'method') &&
+    member.from === owner.to + 1
     ? member
     : undefined
 }
@@ -266,7 +266,7 @@ export function localProblems(
 }
 
 export function colourRules(vocabulary: Vocabulary): ColourRules {
-  if (vocabulary.words.length === 0) return {scanAllowed: true, wordAllowed: () => true}
+  if (vocabulary.words.length === 0) return { scanAllowed: true, wordAllowed: () => true }
 
   const allowed = allowedWords(vocabulary)
 

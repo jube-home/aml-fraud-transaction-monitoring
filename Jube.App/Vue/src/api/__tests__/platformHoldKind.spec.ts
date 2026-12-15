@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {shouldRetryRead} from '../queryClient'
-import {ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiStream} from '../useApi'
-import {resetWire, setWireSchema} from '../wire'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { shouldRetryRead } from '../queryClient'
+import { ApiError, resetAntiforgeryToken, setApiHandlers, useApi, useApiStream } from '../useApi'
+import { resetWire, setWireSchema } from '../wire'
 
-function held(body: unknown = {code: 'PlatformHold', message: 'held'}): Response {
+function held(body: unknown = { code: 'PlatformHold', message: 'held' }): Response {
   return new Response(JSON.stringify(body), {
     status: 503,
-    headers: {'X-Platform-Hold': 'true', 'Retry-After': '5', 'Cache-Control': 'no-store'},
+    headers: { 'X-Platform-Hold': 'true', 'Retry-After': '5', 'Cache-Control': 'no-store' },
   })
 }
 
@@ -32,8 +32,8 @@ describe('the platform hold kind of API error', () => {
     vi.stubGlobal('fetch', fetchMock)
     resetAntiforgeryToken()
     resetWire()
-    setWireSchema({hash: 'h', types: {}, routes: []})
-    setApiHandlers({onPlatformHold, onUnauthorized})
+    setWireSchema({ hash: 'h', types: {}, routes: [] })
+    setApiHandlers({ onPlatformHold, onUnauthorized })
   })
 
   afterEach(() => {
@@ -51,11 +51,11 @@ describe('the platform hold kind of API error', () => {
     expect(error).toBeInstanceOf(ApiError)
     expect((error as ApiError).kind).toBe('platformHold')
     expect((error as ApiError).status).toBe(503)
-    expect((error as ApiError).body).toEqual({code: 'PlatformHold', message: 'held'})
+    expect((error as ApiError).body).toEqual({ code: 'PlatformHold', message: 'held' })
   })
 
   it('stays a server error when the 503 has no hold header', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, {status: 503}))
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }))
 
     const error = await useApi('/api/Thing').catch((e: unknown) => e)
 
@@ -79,7 +79,7 @@ describe('the platform hold kind of API error', () => {
 
   it('is raised when the body is empty as well, so the header alone decides', async () => {
     fetchMock.mockResolvedValueOnce(
-      new Response(null, {status: 503, headers: {'X-Platform-Hold': 'true'}}),
+      new Response(null, { status: 503, headers: { 'X-Platform-Hold': 'true' } }),
     )
 
     const error = await useApi('/api/Thing').catch((e: unknown) => e)
@@ -90,7 +90,7 @@ describe('the platform hold kind of API error', () => {
   it('is raised from a stream request', async () => {
     fetchMock.mockResolvedValueOnce(held())
 
-    const error = await useApiStream('/api/Thing', {anonymous: true}).catch((e: unknown) => e)
+    const error = await useApiStream('/api/Thing', { anonymous: true }).catch((e: unknown) => e)
 
     expect((error as ApiError).kind).toBe('platformHold')
     expect(onPlatformHold).toHaveBeenCalledTimes(1)

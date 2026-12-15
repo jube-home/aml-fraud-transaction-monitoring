@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {useDiscardAsk} from '../../composables/useDiscardAsk'
-import {computed, ref, useTemplateRef, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {ListTodo} from 'lucide-vue-next'
+import { useDiscardAsk } from '../../composables/useDiscardAsk'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ListTodo } from 'lucide-vue-next'
 import PanelCard from '../../components/PanelCard.vue'
 import TaskActions from '../../process/TaskActions.vue'
 import TaskAgentFinding from '../../process/TaskAgentFinding.vue'
-import type {ProcessTask} from '../../process/taskApi'
-import {caseSubtitle} from './caseSubtitle'
+import type { ProcessTask } from '../../process/taskApi'
+import { caseSubtitle } from './caseSubtitle'
 import DecideDialog from './DecideDialog.vue'
 
 const props = defineProps<{ open: boolean; task: ProcessTask | null }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const actions = useTemplateRef<HTMLElement>('actions')
 const problem = ref('')
 const typed = ref(false)
@@ -72,7 +72,7 @@ const subtitle = computed(() =>
       <p v-if="task?.description" class="text-sm" data-testid="case-process-task-description">
         {{ task.description }}
       </p>
-      <TaskAgentFinding v-if="open && task" :instance-id="task.instanceId"/>
+      <TaskAgentFinding v-if="open && task" :instance-id="task.instanceId" />
       <div class="contents" @input="touched" @change="touched">
         <TaskActions
           v-if="task"

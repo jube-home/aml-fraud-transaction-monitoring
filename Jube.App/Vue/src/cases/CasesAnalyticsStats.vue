@@ -12,17 +12,17 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import StatCard from '../components/StatCard.vue'
-import {useFormat} from '../composables/useFormat'
-import type {CanvasName} from './analyticsLayout'
-import {durationText} from './duration'
-import type {CaseAnalyticsHeadline} from './types'
+import { useFormat } from '../composables/useFormat'
+import type { CanvasName } from './analyticsLayout'
+import { durationText } from './duration'
+import type { CaseAnalyticsHeadline } from './types'
 
 defineProps<{ canvas: CanvasName; headline: CaseAnalyticsHeadline }>()
 
-const {t} = useI18n()
-const {number, percent} = useFormat()
+const { t } = useI18n()
+const { number, percent } = useFormat()
 
 function minutes(value: number | null): string {
   return value === null ? t('cases.headline.none') : durationText(t, value, number)
@@ -45,7 +45,7 @@ function share(value: number | null): string {
       {{ number(headline.openNow) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.pulse.urgent', {n: number(headline.urgentOpen)}) }}
+          {{ t('cases.pulse.urgent', { n: number(headline.urgentOpen) }) }}
         </div>
       </template>
     </StatCard>
@@ -53,7 +53,7 @@ function share(value: number | null): string {
       {{ number(headline.slaBreachedOpen) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.headline.atRisk', {n: number(headline.slaAtRiskOpen)}) }}
+          {{ t('cases.headline.atRisk', { n: number(headline.slaAtRiskOpen) }) }}
         </div>
       </template>
     </StatCard>
@@ -70,7 +70,7 @@ function share(value: number | null): string {
       {{ minutes(headline.medianResolutionMinutes) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.analytics.stat.closed', {n: number(headline.closed)}) }}
+          {{ t('cases.analytics.stat.closed', { n: number(headline.closed) }) }}
         </div>
       </template>
     </StatCard>
@@ -87,7 +87,7 @@ function share(value: number | null): string {
       {{ share(headline.confirmedRate) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.analytics.stat.decided', {n: number(headline.decided)}) }}
+          {{ t('cases.analytics.stat.decided', { n: number(headline.decided) }) }}
         </div>
       </template>
     </StatCard>
@@ -101,7 +101,7 @@ function share(value: number | null): string {
       {{ number(headline.closed) }}
       <template #more>
         <div class="stat-desc">
-          {{ t('cases.analytics.stat.opened', {n: number(headline.opened)}) }}
+          {{ t('cases.analytics.stat.opened', { n: number(headline.opened) }) }}
         </div>
       </template>
     </StatCard>

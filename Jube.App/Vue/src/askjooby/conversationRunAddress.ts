@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {conversationSearchApi} from './conversationSearchApi'
-import {encodeConversationAddress} from './conversationStoryPath'
+import { conversationSearchApi } from './conversationSearchApi'
+import { encodeConversationAddress } from './conversationStoryPath'
 
 export async function conversationRunAddress(rootRunId: number): Promise<string | undefined> {
   try {

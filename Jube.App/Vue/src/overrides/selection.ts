@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref, type Ref} from 'vue'
-import type {OverrideActions} from './useOverrideActions'
-import type {OverrideKind} from './types'
+import { computed, ref, type Ref } from 'vue'
+import type { OverrideActions } from './useOverrideActions'
+import type { OverrideKind } from './types'
 
 export interface PickedOverride {
   entityAnalysisModelGuid: string
@@ -41,7 +41,7 @@ export function createOverrideSelection(): OverrideSelection {
     const rest = targets.value.filter((target) => !same(target, guid, name))
 
     targets.value = active
-      ? [...rest, {entityAnalysisModelGuid: guid, ruleName: name, overrideKind: 0}]
+      ? [...rest, { entityAnalysisModelGuid: guid, ruleName: name, overrideKind: 0 }]
       : rest
 
     return Promise.resolve(true)
@@ -58,7 +58,7 @@ export function createOverrideSelection(): OverrideSelection {
       setRule: (guid, name, active) => toggle(guid, name, active),
       setRuleKind: (guid, name, kind) => {
         targets.value = targets.value.map((target) =>
-          same(target, guid, name) ? {...target, overrideKind: kind} : target,
+          same(target, guid, name) ? { ...target, overrideKind: kind } : target,
         )
 
         return Promise.resolve(true)

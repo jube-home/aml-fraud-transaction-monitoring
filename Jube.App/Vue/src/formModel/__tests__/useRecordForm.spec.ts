@@ -10,25 +10,25 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
-import {createApp, defineComponent, h, ref, type App} from 'vue'
-import {createQueryClient} from '../../api/queryClient'
-import {queryKeys} from '../../api/queryKeys'
-import {ApiError} from '../../api/useApi'
-import type {FormModel, RecordValues} from '../types'
-import {useRecordForm} from '../useRecordForm'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { createApp, defineComponent, h, ref, type App } from 'vue'
+import { createQueryClient } from '../../api/queryClient'
+import { queryKeys } from '../../api/queryKeys'
+import { ApiError } from '../../api/useApi'
+import type { FormModel, RecordValues } from '../types'
+import { useRecordForm } from '../useRecordForm'
 
 const record = vi.hoisted(() => vi.fn())
 const update = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({formModelApi: {record, update}}))
+vi.mock('../api', () => ({ formModelApi: { record, update } }))
 
 const model: FormModel = {
   area: 'Thing',
   endpoint: '/api/Thing',
   operations: ['list', 'read', 'create', 'update', 'delete'],
-  keys: {id: 'id', parent: null, naturalKey: 'name'},
+  keys: { id: 'id', parent: null, naturalKey: 'name' },
   approval: null,
   roles: null,
   values: null,
@@ -62,10 +62,8 @@ function mounted(
         parentId: ref(undefined),
         refused: () => 'refused',
         numberProblem: () => 'number',
-        onSaved: () => {
-        },
-        onDeleted: () => {
-        },
+        onSaved: () => {},
+        onDeleted: () => {},
         onFailure: (error) => failures.push(error),
       })
 
@@ -73,7 +71,7 @@ function mounted(
     },
   })
 
-  app = createApp(host).use(VueQueryPlugin, {queryClient: client})
+  app = createApp(host).use(VueQueryPlugin, { queryClient: client })
   app.mount(document.createElement('div'))
 
   return form!
@@ -85,7 +83,7 @@ function deferred(): { promise: Promise<RecordValues>; resolve: (value: RecordVa
     resolve = done
   })
 
-  return {promise, resolve}
+  return { promise, resolve }
 }
 
 describe('useRecordForm open', () => {
@@ -99,8 +97,8 @@ describe('useRecordForm open', () => {
 
     const opening = [form.open(1), form.open(2)]
 
-    second.resolve({id: 2, name: 'second'})
-    first.resolve({id: 1, name: 'first'})
+    second.resolve({ id: 2, name: 'second' })
+    first.resolve({ id: 1, name: 'first' })
     await Promise.all(opening)
 
     expect(form.id.value).toBe(2)
@@ -117,7 +115,7 @@ describe('useRecordForm open', () => {
     const opening = form.open(1)
 
     form.startNew()
-    late.resolve({id: 1, name: 'late'})
+    late.resolve({ id: 1, name: 'late' })
     await opening
 
     expect(form.mode.value).toBe('new')
@@ -156,7 +154,7 @@ describe('useRecordForm save', () => {
     const failures: unknown[] = []
     const form = mounted(failures)
 
-    record.mockResolvedValueOnce({id: 1, name: 'one'})
+    record.mockResolvedValueOnce({ id: 1, name: 'one' })
     await form.open(1)
     update.mockResolvedValueOnce(undefined)
 
@@ -172,20 +170,20 @@ describe('useRecordForm save', () => {
     const form = mounted(failures)
 
     record
-      .mockResolvedValueOnce({id: 1, name: 'one', version: 1})
-      .mockResolvedValueOnce({id: 1, name: 'theirs', version: 2})
+      .mockResolvedValueOnce({ id: 1, name: 'one', version: 1 })
+      .mockResolvedValueOnce({ id: 1, name: 'theirs', version: 2 })
     await form.open(1)
     form.setValue('name', 'mine')
     update.mockRejectedValueOnce(
-      new ApiError(409, {code: 'VersionConflict', suppliedVersion: 1, currentVersion: 2}),
+      new ApiError(409, { code: 'VersionConflict', suppliedVersion: 1, currentVersion: 2 }),
     )
 
     form.save()
     await vi.waitFor(() => expect(form.external.value?.pending).toBe(false))
 
     expect(record).toHaveBeenCalledTimes(2)
-    expect(form.values.value).toMatchObject({name: 'theirs', version: 2})
-    expect(form.external.value).toMatchObject({kind: 'conflict', from: 1, to: 2})
+    expect(form.values.value).toMatchObject({ name: 'theirs', version: 2 })
+    expect(form.external.value).toMatchObject({ kind: 'conflict', from: 1, to: 2 })
     expect(failures).toEqual([])
   })
 
@@ -193,10 +191,10 @@ describe('useRecordForm save', () => {
     const failures: unknown[] = []
     const form = mounted(failures)
 
-    record.mockResolvedValueOnce({id: 1, name: 'one', version: 1})
+    record.mockResolvedValueOnce({ id: 1, name: 'one', version: 1 })
     await form.open(1)
     form.setValue('name', 'mine')
-    update.mockRejectedValueOnce(new ApiError(409, {code: 'InUse', message: 'In use.'}))
+    update.mockRejectedValueOnce(new ApiError(409, { code: 'InUse', message: 'In use.' }))
 
     form.save()
     await vi.waitFor(() => expect(form.external.value?.kind).toBe('conflict'))
@@ -212,7 +210,7 @@ describe('useRecordForm record cache', () => {
   it('serves a record opened again within its stale time from the cache and reads it once', async () => {
     const form = mounted([], createQueryClient())
 
-    record.mockResolvedValue({id: 1, name: 'one'})
+    record.mockResolvedValue({ id: 1, name: 'one' })
 
     await form.open(1)
     form.close()
@@ -225,7 +223,7 @@ describe('useRecordForm record cache', () => {
   it('does not let an edit of the opened record change what the cache holds', async () => {
     const form = mounted([], createQueryClient())
 
-    record.mockResolvedValue({id: 1, name: 'one', tags: ['a']})
+    record.mockResolvedValue({ id: 1, name: 'one', tags: ['a'] })
 
     await form.open(1)
     ;(form.values.value.tags as string[]).push('b')
@@ -239,11 +237,11 @@ describe('useRecordForm record cache', () => {
     const client = createQueryClient()
     const form = mounted([], client)
 
-    record.mockResolvedValue({id: 1, name: 'one'})
+    record.mockResolvedValue({ id: 1, name: 'one' })
 
     await form.open(1)
     form.close()
-    await client.invalidateQueries({queryKey: queryKeys.service('Thing')})
+    await client.invalidateQueries({ queryKey: queryKeys.service('Thing') })
     await form.open(1)
 
     expect(record).toHaveBeenCalledTimes(2)
@@ -253,9 +251,9 @@ describe('useRecordForm record cache', () => {
     const form = mounted([], createQueryClient())
 
     record
-      .mockResolvedValueOnce({id: 1, name: 'one'})
-      .mockResolvedValueOnce({id: 1, name: 'two'})
-    update.mockResolvedValueOnce({id: 1, name: 'two'})
+      .mockResolvedValueOnce({ id: 1, name: 'one' })
+      .mockResolvedValueOnce({ id: 1, name: 'two' })
+    update.mockResolvedValueOnce({ id: 1, name: 'two' })
 
     await form.open(1)
     form.save()
@@ -268,9 +266,9 @@ describe('useRecordForm record cache', () => {
     const form = mounted([], createQueryClient())
 
     record
-      .mockResolvedValueOnce({id: 1, name: 'one'})
-      .mockResolvedValueOnce({id: 1, name: 'two'})
-    update.mockResolvedValueOnce({id: 1, name: 'two'})
+      .mockResolvedValueOnce({ id: 1, name: 'one' })
+      .mockResolvedValueOnce({ id: 1, name: 'two' })
+    update.mockResolvedValueOnce({ id: 1, name: 'two' })
 
     await form.open(1)
     form.save()

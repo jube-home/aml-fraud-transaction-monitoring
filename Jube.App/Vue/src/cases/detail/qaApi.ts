@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../../api/useApi'
+import { useApi } from '../../api/useApi'
 
 export interface QaReview {
   caseId: number
@@ -48,6 +48,6 @@ export const qaApi = {
   ) =>
     useApi('/api/CaseQaReview/Submit', {
       method: 'POST',
-      body: {caseId, analystVerdictId, agentVerdictId, comment},
+      body: { caseId, analystVerdictId, agentVerdictId, comment },
     }),
 }

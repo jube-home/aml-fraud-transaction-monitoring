@@ -10,13 +10,13 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {nextTick, ref, type Ref} from 'vue'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
-import {createPinia} from 'pinia'
-import {runInApp, type HostedSetup} from '../../test-support/runInApp'
-import {defaultGraphAddress, type GraphAddress} from '../address'
-import type {GraphWindow} from '../types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref, type Ref } from 'vue'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
+import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import { defaultGraphAddress, type GraphAddress } from '../address'
+import type { GraphWindow } from '../types'
 import {
   discoveryLimit,
   patternsFrom,
@@ -41,14 +41,14 @@ const graphApi = vi.hoisted(() => ({
   hubs: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }))
 
-vi.mock('../api', () => ({graphApi}))
+vi.mock('../api', () => ({ graphApi }))
 
 let hosted: HostedSetup<unknown> | undefined
 
 beforeEach(() => {
-  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']})
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   Object.values(graphApi).forEach((mock) => mock.mockReset().mockResolvedValue({}))
-  graphApi.render.mockResolvedValue({positions: [], graph: {seed: null, definitions: []}})
+  graphApi.render.mockResolvedValue({ positions: [], graph: { seed: null, definitions: [] } })
 })
 
 afterEach(() => {
@@ -82,10 +82,10 @@ function queries(
 
   hosted = runInApp(
     () => useGraphQueries(input),
-    [createPinia(), [VueQueryPlugin, {queryClient: new QueryClient()}]],
+    [createPinia(), [VueQueryPlugin, { queryClient: new QueryClient() }]],
   )
 
-  return {...(hosted.result as ReturnType<typeof useGraphQueries>), input}
+  return { ...(hosted.result as ReturnType<typeof useGraphQueries>), input }
 }
 
 const settle = async () => {
@@ -139,9 +139,9 @@ describe('useDelayedPending', () => {
 
 describe('useGraphQueries requests', () => {
   it('builds the neighbourhood request from the address, window, amount and hubs', () => {
-    const {request} = queries(
-      address({hops: 2, edges: ['e1', 'e2'], expanded: ['n1'], view: 'relevance'}),
-      {window: {from: '2026-01-01', to: '2026-02-01'} as GraphWindow, amount: 500, hubs: true},
+    const { request } = queries(
+      address({ hops: 2, edges: ['e1', 'e2'], expanded: ['n1'], view: 'relevance' }),
+      { window: { from: '2026-01-01', to: '2026-02-01' } as GraphWindow, amount: 500, hubs: true },
     )
 
     expect(request.value).toEqual({
@@ -160,7 +160,7 @@ describe('useGraphQueries requests', () => {
   })
 
   it('leaves out empty options so the server uses its defaults', () => {
-    const {request} = queries(address())
+    const { request } = queries(address())
 
     expect(request.value).toMatchObject({
       hops: undefined,
@@ -175,18 +175,18 @@ describe('useGraphQueries requests', () => {
   it('has no flow request unless the view is flow with a numeric seed', () => {
     expect(queries(address()).flowRequest.value).toBeUndefined()
     expect(
-      queries(address({view: 'flow', flow: {seed: 'combo:3', direction: 'forward'}}))
+      queries(address({ view: 'flow', flow: { seed: 'combo:3', direction: 'forward' } }))
         .flowRequest.value,
     ).toBeUndefined()
     expect(
-      queries(address({view: 'flow', flow: {seed: 'abc', direction: 'forward'}})).flowRequest
+      queries(address({ view: 'flow', flow: { seed: 'abc', direction: 'forward' } })).flowRequest
         .value,
     ).toBeUndefined()
   })
 
   it('builds a flow request with the defaults for window, tolerance and depth, and the direction', () => {
-    const {flowRequest} = queries(
-      address({view: 'flow', flow: {seed: '12', direction: 'backward'}}),
+    const { flowRequest } = queries(
+      address({ view: 'flow', flow: { seed: '12', direction: 'backward' } }),
     )
 
     expect(flowRequest.value).toMatchObject({
@@ -200,17 +200,17 @@ describe('useGraphQueries requests', () => {
   })
 
   it('reads the selected node as a positive whole number only', () => {
-    expect(queries(address({selected: '42'})).selectedNodeId.value).toBe(42)
-    expect(queries(address({selected: '0'})).selectedNodeId.value).toBeNull()
-    expect(queries(address({selected: '-4'})).selectedNodeId.value).toBeNull()
-    expect(queries(address({selected: '1.5'})).selectedNodeId.value).toBeNull()
-    expect(queries(address({selected: null})).selectedNodeId.value).toBeNull()
+    expect(queries(address({ selected: '42' })).selectedNodeId.value).toBe(42)
+    expect(queries(address({ selected: '0' })).selectedNodeId.value).toBeNull()
+    expect(queries(address({ selected: '-4' })).selectedNodeId.value).toBeNull()
+    expect(queries(address({ selected: '1.5' })).selectedNodeId.value).toBeNull()
+    expect(queries(address({ selected: null })).selectedNodeId.value).toBeNull()
   })
 })
 
 describe('useGraphQueries fetching', () => {
   it('fetches nothing for the graph until a seed key and value are present', async () => {
-    queries(address({seedKey: ''}))
+    queries(address({ seedKey: '' }))
     await settle()
 
     expect(graphApi.render).not.toHaveBeenCalled()
@@ -219,7 +219,7 @@ describe('useGraphQueries fetching', () => {
   })
 
   it('fetches nothing while disabled', async () => {
-    queries(address(), {enabled: false})
+    queries(address(), { enabled: false })
     await settle()
 
     expect(graphApi.render).not.toHaveBeenCalled()
@@ -228,10 +228,10 @@ describe('useGraphQueries fetching', () => {
 
   it('renders a seeded graph with the light theme and hands the rendered positions back as anchors', async () => {
     graphApi.render.mockResolvedValue({
-      positions: [{id: '1', x: 2, y: 3}],
-      graph: {seed: null, definitions: []},
+      positions: [{ id: '1', x: 2, y: 3 }],
+      graph: { seed: null, definitions: [] },
     })
-    const {anchors} = queries(address())
+    const { anchors } = queries(address())
 
     await settle()
 
@@ -240,23 +240,23 @@ describe('useGraphQueries fetching', () => {
       dark: false,
       measureId: 1,
       anchors: [],
-      query: {key: 'Account', value: 'ACC-1'},
+      query: { key: 'Account', value: 'ACC-1' },
     })
-    expect(anchors.value).toEqual([{id: '1', x: 2, y: 3}])
+    expect(anchors.value).toEqual([{ id: '1', x: 2, y: 3 }])
     expect(graphApi.timeStripSvg).toHaveBeenCalledTimes(1)
   })
 
   it('fetches the node, and the paths only when both ends are chosen', async () => {
-    queries(address({selected: '5'}))
+    queries(address({ selected: '5' }))
     await settle()
 
     expect(graphApi.node).toHaveBeenCalledTimes(1)
-    expect(graphApi.node.mock.calls[0]![0]).toEqual({nodeId: 5})
+    expect(graphApi.node.mock.calls[0]![0]).toEqual({ nodeId: 5 })
     expect(graphApi.paths).not.toHaveBeenCalled()
 
     hosted!.unmount()
     graphApi.node.mockClear()
-    queries(address({selected: '5', pathsTo: '9'}))
+    queries(address({ selected: '5', pathsTo: '9' }))
     await settle()
 
     expect(graphApi.paths).toHaveBeenCalledTimes(1)
@@ -269,7 +269,7 @@ describe('useGraphQueries fetching', () => {
   })
 
   it('fetches the pattern and the community named in the address', async () => {
-    queries(address({pattern: '7', community: '8'}))
+    queries(address({ pattern: '7', community: '8' }))
     await settle()
 
     expect(graphApi.pattern).toHaveBeenCalledWith(7)
@@ -277,24 +277,24 @@ describe('useGraphQueries fetching', () => {
   })
 
   it('explodes only when asked, around the selected node', async () => {
-    queries(address({selected: '5'}))
+    queries(address({ selected: '5' }))
     await settle()
 
     expect(graphApi.explode).not.toHaveBeenCalled()
 
     hosted!.unmount()
-    queries(address({selected: '5', explode: true}))
+    queries(address({ selected: '5', explode: true }))
     await settle()
 
-    expect(graphApi.explode.mock.calls[0]![0]).toMatchObject({registryGuid: 'reg-1', nodeId: 5})
+    expect(graphApi.explode.mock.calls[0]![0]).toMatchObject({ registryGuid: 'reg-1', nodeId: 5 })
   })
 })
 
 describe('useGraphDiscoveryQueries', () => {
   function discovery(enabled: boolean, state: number | null = null) {
     hosted = runInApp(
-      () => useGraphDiscoveryQueries({enabled: ref(enabled), patternState: ref(state)}),
-      [[VueQueryPlugin, {queryClient: new QueryClient()}]],
+      () => useGraphDiscoveryQueries({ enabled: ref(enabled), patternState: ref(state) }),
+      [[VueQueryPlugin, { queryClient: new QueryClient() }]],
     )
   }
 

@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -43,9 +43,9 @@ async function click(id: string): Promise<void> {
 describe('BenchmarkStartForm', () => {
   it('asks for consent first and posts nothing until it is given', async () => {
     api = stubApi([
-      ['POST', /AskJoobyBenchmarkInstance$/, () => ({status: 200, body: {guid: 'run'}})],
+      ['POST', /AskJoobyBenchmarkInstance$/, () => ({ status: 200, body: { guid: 'run' } })],
     ])
-    harness = await mountWith(BenchmarkStartForm, {profileGuid: guid, runKind: 2}, ['started'])
+    harness = await mountWith(BenchmarkStartForm, { profileGuid: guid, runKind: 2 }, ['started'])
 
     await click('benchmark-start')
 
@@ -59,12 +59,12 @@ describe('BenchmarkStartForm', () => {
 
     const post = api.calls.find((c) => c.method === 'POST')
 
-    expect(post?.body).toMatchObject({profileGuid: guid, kindId: 2, confirmExternalEgress: true})
+    expect(post?.body).toMatchObject({ profileGuid: guid, kindId: 2, confirmExternalEgress: true })
   })
 
   it('does not post when the confirmation is cancelled', async () => {
     api = stubApi([])
-    harness = await mountWith(BenchmarkStartForm, {profileGuid: guid, runKind: 1}, ['started'])
+    harness = await mountWith(BenchmarkStartForm, { profileGuid: guid, runKind: 1 }, ['started'])
 
     await click('benchmark-start')
     await click('benchmark-egress-cancel')
@@ -75,25 +75,25 @@ describe('BenchmarkStartForm', () => {
 
 describe('ModelProfileKeyCard', () => {
   it('sends the key once, clears the field and never renders the key', async () => {
-    api = stubApi([['PUT', /\/Key$/, () => ({status: 200, body: {}})]])
-    harness = await mountWith(ModelProfileKeyCard, {guid, keySet: false})
+    api = stubApi([['PUT', /\/Key$/, () => ({ status: 200, body: {} })]])
+    harness = await mountWith(ModelProfileKeyCard, { guid, keySet: false })
 
     const input = harness.byTestId('model-profile-key-input') as HTMLInputElement
 
     input.value = 'sk-secret-value'
-    input.dispatchEvent(new Event('input', {bubbles: true}))
+    input.dispatchEvent(new Event('input', { bubbles: true }))
     await harness.settle()
     await click('model-profile-key-save')
 
     expect(api.calls.filter((c) => c.method === 'PUT')).toHaveLength(1)
-    expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({apiKey: 'sk-secret-value'})
+    expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ apiKey: 'sk-secret-value' })
     expect(input.value).toBe('')
     expect(harness.root.innerHTML).not.toContain('sk-secret-value')
   })
 
   it('shows the badge for a set key and offers to clear it', async () => {
     api = stubApi([])
-    harness = await mountWith(ModelProfileKeyCard, {guid, keySet: true})
+    harness = await mountWith(ModelProfileKeyCard, { guid, keySet: true })
 
     expect(harness.byTestId('model-profile-key-badge')?.textContent).toContain('Key set')
     expect(harness.byTestId('model-profile-key-clear')).not.toBeNull()

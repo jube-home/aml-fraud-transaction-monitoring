@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import type {Me} from '../../auth/me'
-import {adminCardKinds, adminHubs} from '../adminHubs'
-import {visibleCards, visibleMenu} from '../menu'
-import {menuTree, type MenuNode} from '../menuTree'
+import { describe, expect, it } from 'vitest'
+import type { Me } from '../../auth/me'
+import { adminCardKinds, adminHubs } from '../adminHubs'
+import { visibleCards, visibleMenu } from '../menu'
+import { menuTree, type MenuNode } from '../menuTree'
 
 function me(overrides: Partial<Me>): Me {
   return {
@@ -58,46 +58,46 @@ describe('visibleMenu', () => {
   })
 
   it('shows a top-level entry only for a permission that grants it', () => {
-    expect(keys(me({permissions: [1, 29, 3, 4]}))).toEqual(['cases', 'models', 'sanctions'])
+    expect(keys(me({ permissions: [1, 29, 3, 4] }))).toEqual(['cases', 'models', 'sanctions'])
   })
 
   it('offers Models as one entry that opens the journey, with no tree under it', () => {
-    const models = visibleMenu(me({permissions: [6]})).find((node) => node.key === 'models')
+    const models = visibleMenu(me({ permissions: [6] })).find((node) => node.key === 'models')
 
     expect(models?.routeName).toBe('models')
     expect(models?.children).toBeUndefined()
   })
 
   it('lets Lists and Dictionary permissions reach Models, where they are now cards', () => {
-    expect(keys(me({permissions: [3]}))).toEqual(['models'])
-    expect(keys(me({permissions: [4]}))).toEqual(['models'])
+    expect(keys(me({ permissions: [3] }))).toEqual(['models'])
+    expect(keys(me({ permissions: [4] }))).toEqual(['models'])
   })
 
   it('lets the Sample permission reach Models, where the sample is a card', () => {
-    expect(keys(me({permissions: [40]}))).toEqual(['models'])
+    expect(keys(me({ permissions: [40] }))).toEqual(['models'])
   })
 
   it('opens Administration for Author Graph alone, showing the page it grants', () => {
-    expect(keysUnder(me({permissions: [50]}), 'admin')).toEqual(['admin-hub-data'])
+    expect(keysUnder(me({ permissions: [50] }), 'admin')).toEqual(['admin-hub-data'])
   })
 
   it('has no Advanced Analytics entry of its own, because it lives under a model', () => {
-    expect(keys(me({permissions: [47]}))).toEqual(['models'])
+    expect(keys(me({ permissions: [47] }))).toEqual(['models'])
   })
 
   it('shows a group only with the children its permissions allow', () => {
-    expect(keysUnder(me({permissions: [35]}), 'admin')).toEqual(['admin-hub-platform'])
-    expect(keysUnder(me({permissions: [38]}), 'admin')).toEqual(['admin-hub-governance'])
-    expect(keysUnder(me({permissions: [49]}), 'admin')).toEqual(['admin-hub-data'])
-    expect(keysUnder(me({permissions: [85]}), 'admin')).toEqual(['admin-hub-processes'])
+    expect(keysUnder(me({ permissions: [35] }), 'admin')).toEqual(['admin-hub-platform'])
+    expect(keysUnder(me({ permissions: [38] }), 'admin')).toEqual(['admin-hub-governance'])
+    expect(keysUnder(me({ permissions: [49] }), 'admin')).toEqual(['admin-hub-data'])
+    expect(keysUnder(me({ permissions: [85] }), 'admin')).toEqual(['admin-hub-processes'])
   })
 
   it('hides a group none of whose children are allowed', () => {
-    expect(keys(me({permissions: [99]}))).toEqual([])
+    expect(keys(me({ permissions: [99] }))).toEqual([])
   })
 
   it('gives a landlord the hubs that hold landlord-only cards', () => {
-    expect(keysUnder(me({landlord: true, permissions: [34]}), 'admin')).toEqual([
+    expect(keysUnder(me({ landlord: true, permissions: [34] }), 'admin')).toEqual([
       'admin-hub-platform',
       'admin-hub-data',
       'admin-hub-askJooby',
@@ -105,22 +105,22 @@ describe('visibleMenu', () => {
   })
 
   it('keeps the landlord-only cards from everyone else', () => {
-    const found = keysUnder(me({permissions: [34, 35, 36]}), 'admin')
+    const found = keysUnder(me({ permissions: [34, 35, 36] }), 'admin')
 
     expect(found).toEqual(['admin-hub-platform'])
     expect(
-      visibleCards(adminHubs[0]!, me({permissions: [34, 35, 36]})).map((card) => card.key),
+      visibleCards(adminHubs[0]!, me({ permissions: [34, 35, 36] })).map((card) => card.key),
     ).toEqual(['security'])
   })
 
   it('has no menu item for tasks, since they are worked from the case', () => {
-    expect(keys(me({permissions: [83]}))).toEqual([])
-    expect(keys(me({permissions: [1, 83]}))).not.toContain('process-tasks')
+    expect(keys(me({ permissions: [83] }))).toEqual([])
+    expect(keys(me({ permissions: [1, 83] }))).not.toContain('process-tasks')
   })
 
   it('keeps Administration to five hubs, each a routed page with no children', () => {
     const entries = visibleMenu(
-      me({landlord: true, permissions: Array.from({length: 90}, (_, i) => i + 1)}),
+      me({ landlord: true, permissions: Array.from({ length: 90 }, (_, i) => i + 1) }),
     ).find((node) => node.key === 'admin')?.children
 
     expect(entries?.map((node) => node.routeName)).toEqual([
@@ -210,7 +210,7 @@ describe('visibleMenu', () => {
   it('shows a card only to a person who may see its page', () => {
     const processes = adminHubs.find((hub) => hub.key === 'processes')!
     const keysFor = (permissions: number[]) =>
-      visibleCards(processes, me({permissions})).map((card) => card.key)
+      visibleCards(processes, me({ permissions })).map((card) => card.key)
 
     expect(keysFor([82])).toEqual(['instances', 'map'])
     expect(keysFor([86])).toEqual(['status'])
@@ -230,7 +230,7 @@ describe('visibleMenu', () => {
 
     for (const permission of [89, 90, 91]) {
       expect(
-        visibleCards(hub, me({permissions: [permission]})).map((entry) => entry.key),
+        visibleCards(hub, me({ permissions: [permission] })).map((entry) => entry.key),
       ).toEqual(['askJoobyConversations'])
     }
   })

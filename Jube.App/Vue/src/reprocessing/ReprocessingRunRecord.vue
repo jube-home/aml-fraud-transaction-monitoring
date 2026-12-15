@@ -12,16 +12,16 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {failedStatusId} from './model'
-import type {ReprocessingRun} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { failedStatusId } from './model'
+import type { ReprocessingRun } from './types'
 
 const props = defineProps<{ run: ReprocessingRun }>()
 
-const {t} = useI18n()
-const {dateTime, number} = useFormat()
+const { t } = useI18n()
+const { dateTime, number } = useFormat()
 
 const missing = computed(() => t('reprocessing.record.notRecorded'))
 
@@ -32,9 +32,9 @@ const recorded = computed(
 const moment = (value: string | null) => (value ? dateTime(new Date(value)) : missing.value)
 
 const scope = computed(() => [
-  {key: 'windowFrom', value: moment(props.run.windowFromDate)},
-  {key: 'windowTo', value: moment(props.run.windowToDate)},
-  {key: 'snapshot', value: moment(props.run.snapshotDate)},
+  { key: 'windowFrom', value: moment(props.run.windowFromDate) },
+  { key: 'windowTo', value: moment(props.run.windowToDate) },
+  { key: 'snapshot', value: moment(props.run.snapshotDate) },
   {
     key: 'sample',
     value:
@@ -48,12 +48,12 @@ const outcome = computed(() => {
   const split = (value: number) => (recorded.value ? number(value) : missing.value)
 
   return [
-    {key: 'matched', value: number(props.run.matchedCount)},
-    {key: 'rewritten', value: split(props.run.rewrittenCount)},
-    {key: 'unchanged', value: split(props.run.unchangedCount)},
-    {key: 'noGatewayMatch', value: split(props.run.noGatewayMatchCount)},
-    {key: 'partialHistory', value: split(props.run.partialHistoryCount)},
-    {key: 'errors', value: number(props.run.errorCount)},
+    { key: 'matched', value: number(props.run.matchedCount) },
+    { key: 'rewritten', value: split(props.run.rewrittenCount) },
+    { key: 'unchanged', value: split(props.run.unchangedCount) },
+    { key: 'noGatewayMatch', value: split(props.run.noGatewayMatchCount) },
+    { key: 'partialHistory', value: split(props.run.partialHistoryCount) },
+    { key: 'errors', value: number(props.run.errorCount) },
   ]
 })
 
@@ -86,8 +86,8 @@ const form = computed(() => {
         <span v-if="form" key="form" class="badge badge-soft badge-sm">{{ form }}</span>
       </h3>
       <pre v-if="props.run.ruleScript" key="script" class="overflow-x-auto font-mono text-xs">{{
-          props.run.ruleScript
-        }}</pre>
+        props.run.ruleScript
+      }}</pre>
       <p v-else key="missing" class="text-sm">{{ missing }}</p>
     </section>
     <section class="card card-border border-base-300 bg-base-100 p-3">

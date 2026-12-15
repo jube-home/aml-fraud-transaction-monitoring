@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {useApi, useApiDownload} from '../api/useApi'
-import {sampleBody, type SampleDraft, type SampleModel} from './model'
+import { useApi, useApiDownload } from '../api/useApi'
+import { sampleBody, type SampleDraft, type SampleModel } from './model'
 
 export const sampleApi = {
   models: () => useApi<SampleModel[]>('/api/EntityAnalysisModel'),

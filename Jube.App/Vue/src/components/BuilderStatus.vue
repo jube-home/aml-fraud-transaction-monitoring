@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {Check, CircleDashed, CircleX, Loader, WifiOff} from 'lucide-vue-next'
-import type {Problem} from '../ruleBuilder/problems'
-import type {CompileState} from '../ruleBuilder/types'
+import { useI18n } from 'vue-i18n'
+import { Check, CircleDashed, CircleX, Loader, WifiOff } from 'lucide-vue-next'
+import type { Problem } from '../ruleBuilder/problems'
+import type { CompileState } from '../ruleBuilder/types'
 
 defineProps<{
   state: CompileState
@@ -24,7 +24,7 @@ defineProps<{
 
 const emit = defineEmits<{ select: [problem: Problem] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -37,17 +37,17 @@ const {t} = useI18n()
           'badge-error': state === 'errors' || state === 'disconnected',
         }"
       >
-        <Check v-if="state === 'compiled' || state === 'valid'" aria-hidden="true" class="size-3"/>
-        <CircleX v-else-if="state === 'errors'" aria-hidden="true" class="size-3"/>
-        <WifiOff v-else-if="state === 'disconnected'" aria-hidden="true" class="size-3"/>
-        <Loader v-else-if="state === 'checking'" aria-hidden="true" class="size-3"/>
-        <CircleDashed v-else-if="state === 'incomplete'" aria-hidden="true" class="size-3"/>
+        <Check v-if="state === 'compiled' || state === 'valid'" aria-hidden="true" class="size-3" />
+        <CircleX v-else-if="state === 'errors'" aria-hidden="true" class="size-3" />
+        <WifiOff v-else-if="state === 'disconnected'" aria-hidden="true" class="size-3" />
+        <Loader v-else-if="state === 'checking'" aria-hidden="true" class="size-3" />
+        <CircleDashed v-else-if="state === 'incomplete'" aria-hidden="true" class="size-3" />
         <template v-if="state === 'compiled'">{{ t('ruleBuilder.compiled') }}</template>
         <template v-else-if="state === 'valid'">{{ t('ruleBuilder.valid') }}</template>
         <template v-else-if="state === 'errors'">{{ t('ruleBuilder.errors') }}</template>
         <template v-else-if="state === 'disconnected'">{{
-            t('ruleBuilder.disconnected')
-          }}</template>
+          t('ruleBuilder.disconnected')
+        }}</template>
         <template v-else-if="state === 'checking'">{{ t('ruleBuilder.checking') }}</template>
         <template v-else-if="state === 'incomplete'">{{ t('ruleBuilder.incomplete') }}</template>
         <template v-else>{{ t('ruleBuilder.returnFalse') }}</template>
@@ -77,7 +77,7 @@ const {t} = useI18n()
           <span class="min-w-0 wrap-break-word" dir="auto">
             {{ problem.text }}
             <span v-if="problem.line !== null" class="font-mono text-secondary"
-            >({{ t('ruleBuilder.lineNumber', {line: problem.line}) }})</span
+              >({{ t('ruleBuilder.lineNumber', { line: problem.line }) }})</span
             >
           </span>
         </button>

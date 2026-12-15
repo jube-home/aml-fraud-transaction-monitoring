@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useAnalyticsLabels} from './labels'
-import type {LiveStanding} from './model'
-import type {ModelVersion, TrainedModel} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useAnalyticsLabels } from './labels'
+import type { LiveStanding } from './model'
+import type { ModelVersion, TrainedModel } from './types'
 
 const props = defineProps<{
   model: TrainedModel
@@ -27,8 +27,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ live: [] }>()
 
-const {t} = useI18n()
-const {kindLabel, sourceLabel} = useAnalyticsLabels()
+const { t } = useI18n()
+const { kindLabel, sourceLabel } = useAnalyticsLabels()
 
 const subtitle = computed(() =>
   [kindLabel(props.model.kind), sourceLabel(props.model.source), props.instanceName]
@@ -60,7 +60,7 @@ const viewingOther = computed(
       ></span>
       {{
         model.activeVersionNumber
-          ? t('analytics.band.live', {version: model.activeVersionNumber})
+          ? t('analytics.band.live', { version: model.activeVersionNumber })
           : t('analytics.band.noLive')
       }}
     </p>
@@ -74,7 +74,7 @@ const viewingOther = computed(
       {{
         standing.allBest
           ? t('analytics.band.bestOnAll')
-          : t('analytics.band.bestOn', {best: standing.best, of: standing.of})
+          : t('analytics.band.bestOn', { best: standing.best, of: standing.of })
       }}
     </p>
 
@@ -85,16 +85,16 @@ const viewingOther = computed(
       data-testid="analytics-viewing"
     >
       <span class="text-secondary">{{
-          t('analytics.band.viewing', {version: viewed.versionNumber})
-        }}</span>
+        t('analytics.band.viewing', { version: viewed.versionNumber })
+      }}</span>
       <span
         v-if="viewed.warningCodes.length > 0"
         key="warnings"
         class="badge badge-sm badge-soft"
-      >{{
+        >{{
           t(
             'analytics.band.warnings',
-            {count: viewed.warningCodes.length},
+            { count: viewed.warningCodes.length },
             viewed.warningCodes.length,
           )
         }}</span

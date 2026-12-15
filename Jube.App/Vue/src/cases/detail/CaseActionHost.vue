@@ -13,7 +13,7 @@
 <script setup vapor lang="ts">
 import DecideOverridesDialog from '../../suppression/DecideOverridesDialog.vue'
 import ChecklistOverrideDialog from '../checklist/ChecklistOverrideDialog.vue'
-import {caseSubtitle} from './caseSubtitle'
+import { caseSubtitle } from './caseSubtitle'
 import DecideAssessmentDialog from './DecideAssessmentDialog.vue'
 import DecideChecklistDialog from './DecideChecklistDialog.vue'
 import DecideCloseDialog from './DecideCloseDialog.vue'
@@ -34,10 +34,10 @@ import DecideReportsDialog from './DecideReportsDialog.vue'
 import DecideTagsDialog from './DecideTagsDialog.vue'
 import DecideTakeOverDialog from './DecideTakeOverDialog.vue'
 import DecideTriageDialog from './DecideTriageDialog.vue'
-import {injectCaseActions} from './useCaseActions'
+import { injectCaseActions } from './useCaseActions'
 
 const state = injectCaseActions()
-const {detail, row, panel, gate, permissions, startable} = state
+const { detail, row, panel, gate, permissions, startable } = state
 
 function closeDiscarded(): void {
   panel.value = null
@@ -63,7 +63,7 @@ function closeDiscarded(): void {
       @close="panel = null"
       @done="state.takenOver()"
     />
-    <DecideResearchDialog :open="panel === 'research'" :detail="detail" @close="panel = null"/>
+    <DecideResearchDialog :open="panel === 'research'" :detail="detail" @close="panel = null" />
     <DecideOverridesDialog
       :open="state.overridesOpen.value"
       :detail="detail"
@@ -131,15 +131,15 @@ function closeDiscarded(): void {
       :focus="state.holdFocus.value"
       @close="panel = null"
     />
-    <DecideAssessmentDialog :open="panel === 'assessment'" :detail="detail" @close="panel = null"/>
-    <DecideTagsDialog :open="panel === 'tags'" :detail="detail" @close="panel = null"/>
+    <DecideAssessmentDialog :open="panel === 'assessment'" :detail="detail" @close="panel = null" />
+    <DecideTagsDialog :open="panel === 'tags'" :detail="detail" @close="panel = null" />
     <DecideTriageDialog
       :open="panel === 'triage'"
       :detail="detail"
       @accepted="state.prefillClose($event)"
       @close="panel = null"
     />
-    <DecideQaDialog :open="panel === 'qa'" :detail="detail" @close="panel = null"/>
+    <DecideQaDialog :open="panel === 'qa'" :detail="detail" @close="panel = null" />
     <DecideLegalHoldDialog
       :open="panel === 'legalHold'"
       :detail="detail"
@@ -189,7 +189,7 @@ function closeDiscarded(): void {
       @open-step="state.openGateStep()"
       @override="state.openOverride()"
     />
-    <DecideLinksDialog :open="panel === 'links'" :detail="detail" @close="panel = null"/>
+    <DecideLinksDialog :open="panel === 'links'" :detail="detail" @close="panel = null" />
     <DecideReportsDialog
       :open="panel === 'reports'"
       :detail="detail"

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {outcomeKey, verdictTone, type ReplayResult} from './replayApi'
+import type { GridColumn } from '../components/dataGridTypes'
+import { outcomeKey, verdictTone, type ReplayResult } from './replayApi'
 
 export interface ReplayGridContext {
   t: (key: string, named?: Record<string, unknown>) => string
@@ -67,7 +67,7 @@ export function auditCell(row: ReplayResult, context: ReplayGridContext): HTMLEl
       element(
         'span',
         'text-xs text-base-content/70 whitespace-nowrap',
-        context.t('replay.audit.notes', {count: row.notes}),
+        context.t('replay.audit.notes', { count: row.notes }),
       ),
     )
   }
@@ -78,7 +78,7 @@ export function auditCell(row: ReplayResult, context: ReplayGridContext): HTMLEl
 }
 
 export function resultColumns(context: ReplayGridContext): GridColumn[] {
-  const {t} = context
+  const { t } = context
 
   return [
     {
@@ -134,7 +134,7 @@ export function resultColumns(context: ReplayGridContext): GridColumn[] {
       hiddenTitle: t('crud.actions'),
       width: 110,
       pinned: true,
-      actions: () => [{id: 'open', label: t('crud.open')}],
+      actions: () => [{ id: 'open', label: t('crud.open') }],
     },
   ]
 }

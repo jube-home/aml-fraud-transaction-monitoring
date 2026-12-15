@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
+import { useApi } from '../api/useApi'
 
 export const mapPermission = 82
 
@@ -88,7 +88,7 @@ export const mapApi = {
   modelSvgPath: (modelGuid: string) => `/api/ProcessMap/ByModelGuid/${modelGuid}/Svg`,
   caseWorkflowSvgPath: (guid: string) => `/api/ProcessMap/ByCaseWorkflowGuid/${guid}/Svg`,
   caseStates: (caseIds: number[]) =>
-    useApi<CaseState[]>('/api/ProcessMap/CaseStates', {method: 'POST', body: caseIds}),
+    useApi<CaseState[]>('/api/ProcessMap/CaseStates', { method: 'POST', body: caseIds }),
 }
 
 export interface ProcessMapLink {
@@ -109,7 +109,7 @@ const coveredKinds: number[] = [
 ]
 
 export function mapRowsOf(map: ProcessMap, coverage: boolean): MapRow[] {
-  const rows: MapRow[] = map.hosts.map((host) => ({...host, attached: true}))
+  const rows: MapRow[] = map.hosts.map((host) => ({ ...host, attached: true }))
 
   if (!coverage) return rows
 

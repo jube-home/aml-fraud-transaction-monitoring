@@ -12,13 +12,13 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../composables/useFormat'
-import {formatViability, viabilityComponentKey, type Viability} from './modelBenchmarkApi'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../composables/useFormat'
+import { formatViability, viabilityComponentKey, type Viability } from './modelBenchmarkApi'
 
 defineProps<{ viability: Viability }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 </script>
 
@@ -73,7 +73,7 @@ const format = useFormat()
           <dt>{{ t(viabilityComponentKey(component.name)) }}</dt>
           <dd class="text-end font-mono tabular-nums">{{ format.number(component.value) }}</dd>
           <dd class="text-secondary">
-            {{ t('askJoobyBenchmark.viability.weight', {weight: component.weight}) }}
+            {{ t('askJoobyBenchmark.viability.weight', { weight: component.weight }) }}
           </dd>
         </template>
       </dl>

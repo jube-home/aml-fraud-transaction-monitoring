@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createJoobyController, type ChatSurface} from '../controller'
-import type {JoobyApi} from '../api'
-import type {StreamItem} from '../types'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createJoobyController, type ChatSurface } from '../controller'
+import type { JoobyApi } from '../api'
+import type { StreamItem } from '../types'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
 import JoobyChat from '../JoobyChat.vue'
 
 vi.mock('deep-chat', () => ({}))
@@ -34,15 +34,13 @@ if (!customElements.get('deep-chat')) {
         return this.messages
       }
 
-      updateMessage(): void {
-      }
+      updateMessage(): void {}
 
       clearMessages(): void {
         this.messages = []
       }
 
-      scrollToBottom(): void {
-      }
+      scrollToBottom(): void {}
     },
   )
 }
@@ -67,7 +65,7 @@ async function* itemsOf(...items: StreamItem[]): AsyncGenerator<StreamItem> {
 
 function controllerWith(stream: ReturnType<typeof vi.fn>) {
   const api = {
-    create: vi.fn().mockResolvedValue({id: 1, title: null, createdDate: '', updatedDate: null}),
+    create: vi.fn().mockResolvedValue({ id: 1, title: null, createdDate: '', updatedDate: null }),
     messages: vi.fn().mockResolvedValue([]),
     startupStats: vi.fn().mockResolvedValue(null),
     stop: vi.fn(),
@@ -98,7 +96,7 @@ function controllerWith(stream: ReturnType<typeof vi.fn>) {
 }
 
 async function mounted(controller: ReturnType<typeof createJoobyController>): Promise<Harness> {
-  return mountWith(JoobyChat, {controller, landlord: false, offline: false, attachments: false})
+  return mountWith(JoobyChat, { controller, landlord: false, offline: false, attachments: false })
 }
 
 describe('the Continue button under a reply that stopped early', () => {
@@ -115,11 +113,11 @@ describe('the Continue button under a reply that stopped early', () => {
       .fn()
       .mockResolvedValueOnce(
         itemsOf(
-          {kind: 'Text', text: 'Stopped.', messageId: 5},
-          {kind: 'Resume', resumeFromRunId: 41},
+          { kind: 'Text', text: 'Stopped.', messageId: 5 },
+          { kind: 'Resume', resumeFromRunId: 41 },
         ),
       )
-      .mockResolvedValueOnce(itemsOf({kind: 'Text', text: 'Done.', messageId: 6}))
+      .mockResolvedValueOnce(itemsOf({ kind: 'Text', text: 'Done.', messageId: 6 }))
     const controller = controllerWith(stream)
 
     harness = await mounted(controller)
@@ -138,7 +136,7 @@ describe('the Continue button under a reply that stopped early', () => {
     expect(stream).toHaveBeenLastCalledWith(
       'SendMessage',
       1,
-      expect.objectContaining({text: 'Continue', resumeFromRunId: 41}),
+      expect.objectContaining({ text: 'Continue', resumeFromRunId: 41 }),
       expect.anything(),
     )
     expect(harness.byTestId('resume')).toBeNull()
@@ -149,8 +147,8 @@ describe('the Continue button under a reply that stopped early', () => {
       .fn()
       .mockResolvedValueOnce(
         itemsOf(
-          {kind: 'Text', text: 'Stopped.', messageId: 5},
-          {kind: 'Resume', resumeFromRunId: 41},
+          { kind: 'Text', text: 'Stopped.', messageId: 5 },
+          { kind: 'Resume', resumeFromRunId: 41 },
         ),
       )
       .mockResolvedValueOnce(itemsOf())

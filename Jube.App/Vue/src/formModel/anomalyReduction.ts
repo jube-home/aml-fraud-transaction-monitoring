@@ -21,9 +21,9 @@ export const anomalyReductions: readonly AnomalyReduction[] = [
 ]
 
 const presets = {
-  none: {mode: 'None', scaling: 'None'},
-  standard: {mode: 'Standard', scaling: 'Robust'},
-  components: {mode: 'Standard', scaling: 'Robust', projection: 'ParallelAnalysis'},
+  none: { mode: 'None', scaling: 'None' },
+  standard: { mode: 'Standard', scaling: 'Robust' },
+  components: { mode: 'Standard', scaling: 'Robust', projection: 'ParallelAnalysis' },
 } as const
 
 function parsed(json: unknown): Record<string, unknown> {
@@ -53,7 +53,7 @@ export function reductionOf(json: unknown): AnomalyReduction {
 }
 
 export function withReduction(json: unknown, choice: AnomalyReduction): string {
-  const next = {...parsed(json)}
+  const next = { ...parsed(json) }
 
   if (choice === 'default') delete next.reduction
   else next.reduction = presets[choice]

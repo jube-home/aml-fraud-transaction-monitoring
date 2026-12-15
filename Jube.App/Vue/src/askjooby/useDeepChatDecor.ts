@@ -11,16 +11,16 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {onBeforeUnmount} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {installDeepChatMarkdown} from './deepChatMarkdown'
-import {highlightCodeBlocks} from './highlight'
-import {renderTaskLists} from './taskLists'
+import { onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { installDeepChatMarkdown } from './deepChatMarkdown'
+import { highlightCodeBlocks } from './highlight'
+import { renderTaskLists } from './taskLists'
 
 export function useDeepChatDecor() {
   installDeepChatMarkdown()
 
-  const {t} = useI18n()
+  const { t } = useI18n()
   let observer: MutationObserver | undefined
 
   function decorate(element: HTMLElement, extra?: (root: ShadowRoot) => void): void {
@@ -48,11 +48,11 @@ export function useDeepChatDecor() {
       if (!element.shadowRoot) return
 
       apply()
-      observer?.observe(element.shadowRoot, {childList: true, subtree: true})
+      observer?.observe(element.shadowRoot, { childList: true, subtree: true })
     })
   }
 
   onBeforeUnmount(() => observer?.disconnect())
 
-  return {decorate}
+  return { decorate }
 }

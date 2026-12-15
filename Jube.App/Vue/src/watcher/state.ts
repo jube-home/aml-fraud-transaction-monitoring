@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {segmentOf} from './geo'
-import type {Activation, TrailSegment, WatcherOptions, WatcherState} from './types'
+import { segmentOf } from './geo'
+import type { Activation, TrailSegment, WatcherOptions, WatcherState } from './types'
 
 export function emptyState(): WatcherState {
-  return {history: [], rows: [], rules: {}, ingested: 0}
+  return { history: [], rows: [], rules: {}, ingested: 0 }
 }
 
 export function matches(activation: Activation, options: WatcherOptions): boolean {
@@ -40,11 +40,11 @@ export function ingest(
   if (fresh.length === 0) return state
 
   const history = [...state.history, ...fresh].sort((a, b) => a.createdAt - b.createdAt)
-  const rules = {...state.rules}
+  const rules = { ...state.rules }
 
   for (const activation of fresh) {
     const name = activation.ruleSummary || '-'
-    const current = rules[name] ?? {name, frequency: 0, aggregate: 0}
+    const current = rules[name] ?? { name, frequency: 0, aggregate: 0 }
 
     rules[name] = {
       name,
@@ -103,7 +103,7 @@ export function trailsOf(
   const segments: TrailSegment[] = []
 
   for (const activation of usable) {
-    const {previous} = activation
+    const { previous } = activation
 
     if (
       previous &&

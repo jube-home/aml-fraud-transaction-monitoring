@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {noteProcessEngine, processEngineRefuses} from '../engineState'
+import { afterEach, describe, expect, it } from 'vitest'
+import { noteProcessEngine, processEngineRefuses } from '../engineState'
 
 afterEach(() => {
   noteProcessEngine(true)

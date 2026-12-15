@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../checklist/__tests__/support'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../checklist/__tests__/support'
 import CaseResearchSection from '../CaseResearchSection.vue'
 
 const stop = vi.fn()
@@ -31,7 +31,7 @@ const invalidate = vi.fn()
 
 vi.mock('@tanstack/vue-query', async (original) => ({
   ...(await original<typeof import('@tanstack/vue-query')>()),
-  useQueryClient: () => ({invalidateQueries: invalidate}),
+  useQueryClient: () => ({ invalidateQueries: invalidate }),
 }))
 
 let harness: Harness | undefined
@@ -46,15 +46,15 @@ describe('CaseResearchSection', () => {
   it('refreshes research on a research change only, and stops listening when removed', async () => {
     harness = await mountWith(
       CaseResearchSection,
-      {research: [], loading: false, failed: false},
+      { research: [], loading: false, failed: false },
       [],
     )
 
-    listener!({area: 'CaseNote'})
+    listener!({ area: 'CaseNote' })
     expect(invalidate).not.toHaveBeenCalled()
 
-    listener!({area: 'CaseResearch'})
-    expect(invalidate).toHaveBeenCalledWith({queryKey: ['service', 'Case', 'research']})
+    listener!({ area: 'CaseResearch' })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['service', 'Case', 'research'] })
 
     harness.unmount()
     harness = undefined

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {ApiError} from '../../api/useApi'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/useApi'
 import {
   installDialogStubs,
   mountWith,
@@ -23,11 +23,11 @@ const createParameter = vi.hoisted(() => vi.fn())
 const updateParameter = vi.hoisted(() => vi.fn())
 const deleteParameter = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({dashboardApi: {createParameter, updateParameter, deleteParameter}}))
+vi.mock('../api', () => ({ dashboardApi: { createParameter, updateParameter, deleteParameter } }))
 
 import ParameterEditor from '../ParameterEditor.vue'
-import {draftOf, newDraft, type ParameterDraft} from '../parameterDraft'
-import {parameterType, type ParameterDefinition, type TileDefinition} from '../types'
+import { draftOf, newDraft, type ParameterDraft } from '../parameterDraft'
+import { parameterType, type ParameterDefinition, type TileDefinition } from '../types'
 
 let harness: Harness | undefined
 
@@ -79,7 +79,7 @@ async function sync(): Promise<void> {
   const changes = harness!.mounted.emitted['update:draft'] ?? []
   const last = changes[changes.length - 1]?.[0] as ParameterDraft | undefined
 
-  if (last) harness!.mounted.setProps({draft: last})
+  if (last) harness!.mounted.setProps({ draft: last })
 
   await harness!.settle()
 }
@@ -88,7 +88,7 @@ async function type(testId: string, value: string): Promise<void> {
   const input = harness!.byTestId(testId) as HTMLInputElement
 
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await sync()
 }
 
@@ -96,7 +96,7 @@ async function choose(dataTypeId: number): Promise<void> {
   const select = harness!.byTestId('param-type') as HTMLSelectElement
 
   select.value = String(dataTypeId)
-  select.dispatchEvent(new Event('change', {bubbles: true}))
+  select.dispatchEvent(new Event('change', { bubbles: true }))
   await sync()
 }
 
@@ -147,7 +147,7 @@ describe('ParameterEditor', () => {
   })
 
   it('adds a parameter with the whole body, sending no default for empty text', async () => {
-    createParameter.mockResolvedValue({id: 9})
+    createParameter.mockResolvedValue({ id: 9 })
     await mount(undefined)
 
     await type('param-name', 'channel')
@@ -168,7 +168,7 @@ describe('ParameterEditor', () => {
   })
 
   it('tells how many tiles a rename rewrites and sends the version with the new name', async () => {
-    updateParameter.mockResolvedValue({...from, name: 'start'})
+    updateParameter.mockResolvedValue({ ...from, name: 'start' })
     await mount(from, [tile(1, 'select @from'), tile(2, 'select @from')], 2)
 
     expect(harness!.byTestId('param-rename-effect')).toBeNull()
@@ -179,14 +179,14 @@ describe('ParameterEditor', () => {
     await click('param-save')
 
     expect(updateParameter).toHaveBeenCalledWith(
-      expect.objectContaining({id: 1, version: 3, name: 'start', defaultValue: '7'}),
+      expect.objectContaining({ id: 1, version: 3, name: 'start', defaultValue: '7' }),
     )
   })
 
   it('shows the server refusal under the field it belongs to', async () => {
     updateParameter.mockRejectedValue(
       new ApiError(400, {
-        errors: [{propertyName: 'Name', errorMessage: 'Tile Totals already uses start.'}],
+        errors: [{ propertyName: 'Name', errorMessage: 'Tile Totals already uses start.' }],
       }),
     )
     await mount(from)
@@ -242,7 +242,7 @@ describe('ParameterEditor', () => {
   })
 
   it('shows a locked parameter read only, with no Save or Delete', async () => {
-    await mount({...from, locked: true})
+    await mount({ ...from, locked: true })
 
     expect((harness!.byTestId('param-name') as HTMLInputElement).disabled).toBe(true)
     expect((harness!.byTestId('param-type') as HTMLSelectElement).disabled).toBe(true)

@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {FormLookup} from '../../formModel/types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { FormLookup } from '../../formModel/types'
 
 const useApi = vi.hoisted(() => vi.fn())
 
@@ -34,11 +34,11 @@ const lookup: FormLookup = {
   allowEmpty: true,
 }
 
-const base = {id: 'currency', lookup, modelValue: null, label: 'Currency'}
+const base = { id: 'currency', lookup, modelValue: null, label: 'Currency' }
 
 const rows = [
-  {id: 1, name: 'Pound'},
-  {id: 2, name: 'Euro'},
+  { id: 1, name: 'Pound' },
+  { id: 2, name: 'Euro' },
 ]
 
 beforeEach(() => {
@@ -63,7 +63,7 @@ describe('LookupField', () => {
   })
 
   it('is labelled for assistive technology and shows the current value', async () => {
-    harness = await mountWith(LookupField, {...base, modelValue: 2})
+    harness = await mountWith(LookupField, { ...base, modelValue: 2 })
 
     expect(select().getAttribute('aria-label')).toBe('Currency')
     expect(select().value).toBe('2')
@@ -73,22 +73,22 @@ describe('LookupField', () => {
     harness = await mountWith(LookupField, base, ['update:modelValue'])
 
     select().value = '2'
-    select().dispatchEvent(new Event('change', {bubbles: true}))
+    select().dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([[2]])
   })
 
   it('emits null when the prompt is chosen again', async () => {
-    harness = await mountWith(LookupField, {...base, modelValue: 1}, ['update:modelValue'])
+    harness = await mountWith(LookupField, { ...base, modelValue: 1 }, ['update:modelValue'])
 
     select().value = ''
-    select().dispatchEvent(new Event('change', {bubbles: true}))
+    select().dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([[null]])
   })
 
   it('does not let the prompt be chosen when the lookup does not allow empty', async () => {
-    harness = await mountWith(LookupField, {...base, lookup: {...lookup, allowEmpty: false}})
+    harness = await mountWith(LookupField, { ...base, lookup: { ...lookup, allowEmpty: false } })
 
     expect(select().options[0]!.disabled).toBe(true)
   })
@@ -107,31 +107,31 @@ describe('LookupField', () => {
   })
 
   it('marks a changed value', async () => {
-    harness = await mountWith(LookupField, {...base, changed: true})
+    harness = await mountWith(LookupField, { ...base, changed: true })
 
     expect(select().className).toContain('select-info')
   })
 
   it('waits, disabled and without asking, until the parent value is known', async () => {
-    const dependent = {...lookup, source: '/api/Branch', parentField: 'bankId'}
+    const dependent = { ...lookup, source: '/api/Branch', parentField: 'bankId' }
 
-    harness = await mountWith(LookupField, {...base, lookup: dependent, parentValue: ''})
+    harness = await mountWith(LookupField, { ...base, lookup: dependent, parentValue: '' })
 
     expect(useApi).not.toHaveBeenCalled()
     expect(select().disabled).toBe(true)
   })
 
   it('asks for the choices of the parent once the parent value is known', async () => {
-    const dependent = {...lookup, source: '/api/Branch', parentField: 'bankId'}
+    const dependent = { ...lookup, source: '/api/Branch', parentField: 'bankId' }
 
-    harness = await mountWith(LookupField, {...base, lookup: dependent, parentValue: 'a b'})
+    harness = await mountWith(LookupField, { ...base, lookup: dependent, parentValue: 'a b' })
 
     expect(useApi).toHaveBeenCalledWith('/api/Branch/a%20b')
     expect(select().disabled).toBe(false)
   })
 
   it('shows a stored value the rows no longer hold, marked as an error', async () => {
-    harness = await mountWith(LookupField, {...base, modelValue: 9})
+    harness = await mountWith(LookupField, { ...base, modelValue: 9 })
 
     expect(select().value).toBe('9')
     expect(select().selectedOptions[0]!.textContent).toContain('9 (no longer exists)')
@@ -139,14 +139,14 @@ describe('LookupField', () => {
   })
 
   it('selects a stored value that is present without calling it gone', async () => {
-    harness = await mountWith(LookupField, {...base, modelValue: 1})
+    harness = await mountWith(LookupField, { ...base, modelValue: 1 })
 
     expect(select().options).toHaveLength(3)
     expect(select().className).not.toContain('select-error')
   })
 
   it('offers the empty choice, enabled, when nothing is stored', async () => {
-    harness = await mountWith(LookupField, {...base, modelValue: ''})
+    harness = await mountWith(LookupField, { ...base, modelValue: '' })
 
     expect(select().value).toBe('')
     expect(select().options[0]!.disabled).toBe(false)
@@ -169,30 +169,30 @@ describe('LookupField over ranges', () => {
     valueField: 'minimum',
     upperField: 'maximum',
   }
-  const stored = {...base, lookup: ranged}
+  const stored = { ...base, lookup: ranged }
   const level = () => harness!.byTestId('field-currency-level') as HTMLInputElement
 
   function type(value: string): void {
     level().value = value
-    level().dispatchEvent(new Event('change', {bubbles: true}))
+    level().dispatchEvent(new Event('change', { bubbles: true }))
   }
 
   beforeEach(() => {
     useApi.mockResolvedValue([
-      {label: 'Review', minimum: 100, maximum: 199},
-      {label: 'Decline', minimum: 500, maximum: 599},
+      { label: 'Review', minimum: 100, maximum: 199 },
+      { label: 'Decline', minimum: 500, maximum: 599 },
     ])
   })
 
   it('shows no number until a range is chosen', async () => {
-    harness = await mountWith(LookupField, {...stored, modelValue: 0})
+    harness = await mountWith(LookupField, { ...stored, modelValue: 0 })
 
     expect(select().options).toHaveLength(3)
     expect(level()).toBeNull()
   })
 
   it('keeps a stored value inside a range, bounded by that range', async () => {
-    harness = await mountWith(LookupField, {...stored, modelValue: 150})
+    harness = await mountWith(LookupField, { ...stored, modelValue: 150 })
 
     expect(select().value).toBe('100')
     expect(level().value).toBe('150')
@@ -201,16 +201,16 @@ describe('LookupField over ranges', () => {
   })
 
   it('emits the minimum when a range is chosen', async () => {
-    harness = await mountWith(LookupField, {...stored, modelValue: 150}, ['update:modelValue'])
+    harness = await mountWith(LookupField, { ...stored, modelValue: 150 }, ['update:modelValue'])
 
     select().value = '500'
-    select().dispatchEvent(new Event('change', {bubbles: true}))
+    select().dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(harness.mounted.emitted['update:modelValue']).toEqual([[500]])
   })
 
   it('emits the typed value, held inside the range and whole', async () => {
-    harness = await mountWith(LookupField, {...stored, modelValue: 150}, ['update:modelValue'])
+    harness = await mountWith(LookupField, { ...stored, modelValue: 150 }, ['update:modelValue'])
 
     type('175')
     type('900')
@@ -230,7 +230,7 @@ describe('LookupField over ranges', () => {
   it('draws no number for a lookup without ranges', async () => {
     useApi.mockResolvedValue(rows)
 
-    harness = await mountWith(LookupField, {...base, modelValue: 1})
+    harness = await mountWith(LookupField, { ...base, modelValue: 1 })
 
     expect(select().value).toBe('1')
     expect(level()).toBeNull()

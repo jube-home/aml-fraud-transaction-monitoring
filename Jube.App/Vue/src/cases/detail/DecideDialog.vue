@@ -12,7 +12,7 @@
  -->
 
 <script setup vapor lang="ts">
-import {useDirtyGuard} from '../../composables/useDirtyGuard'
+import { useDirtyGuard } from '../../composables/useDirtyGuard'
 import {
   computed,
   nextTick,
@@ -23,13 +23,13 @@ import {
   watch,
   type Component,
 } from 'vue'
-import {useI18n} from 'vue-i18n'
-import {X} from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { X } from 'lucide-vue-next'
 import ProblemAlert from '../../components/ProblemAlert.vue'
 import HotkeyHint from '../../hotkeys/HotkeyHint.vue'
-import {wrapTab} from '../../hotkeys/focusWrap'
-import {isSubmitKey, submitButton, submitTarget} from '../../hotkeys/submitKey'
-import {useConfirmStore} from '../../stores/confirm'
+import { wrapTab } from '../../hotkeys/focusWrap'
+import { isSubmitKey, submitButton, submitTarget } from '../../hotkeys/submitKey'
+import { useConfirmStore } from '../../stores/confirm'
 
 const props = withDefaults(
   defineProps<{
@@ -46,16 +46,16 @@ const props = withDefaults(
     autofocus?: string
     returnTo?: string
   }>(),
-  {dirty: undefined},
+  { dirty: undefined },
 )
 
 const emit = defineEmits<{ close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const confirm = useConfirmStore()
 const slots = useSlots()
-const widths = {sm: 'max-w-lg', md: 'w-11/12 max-w-3xl', lg: 'w-11/12 max-w-5xl'} as const
+const widths = { sm: 'max-w-lg', md: 'w-11/12 max-w-3xl', lg: 'w-11/12 max-w-5xl' } as const
 const sized = computed(() => props.size ?? (props.wide ? 'lg' : 'sm'))
 const fixed = computed(
   () => props.size !== undefined || Boolean(slots.footer) || Boolean(slots.tabs),
@@ -106,7 +106,7 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 function visible(element: HTMLElement): boolean {
-  return element.checkVisibility?.({visibilityProperty: true}) ?? true
+  return element.checkVisibility?.({ visibilityProperty: true }) ?? true
 }
 
 function remember(): void {
@@ -168,7 +168,7 @@ function restore(): void {
 
   if (target) {
     quieten(target)
-    target.focus({preventScroll: true})
+    target.focus({ preventScroll: true })
   }
 
   launcher = null
@@ -239,7 +239,7 @@ watch(
       else restore()
     })
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 
 watch(
@@ -249,7 +249,7 @@ watch(
 
     void nextTick(focusEntry)
   },
-  {flush: 'post'},
+  { flush: 'post' },
 )
 </script>
 
@@ -277,7 +277,7 @@ watch(
         class="flex items-center gap-3 border-b border-base-300 border-t-2 border-t-accent px-5 py-3"
       >
         <span class="grid size-9 shrink-0 place-items-center rounded-field bg-base-200">
-          <component :is="icon" class="size-5" aria-hidden="true"/>
+          <component :is="icon" class="size-5" aria-hidden="true" />
         </span>
         <div class="flex min-w-0 flex-1 flex-col">
           <h3 :id="titleId" class="text-base heading-title">{{ title }}</h3>
@@ -297,7 +297,7 @@ watch(
           :aria-label="t('caseDetail.decide.cancel')"
           @click="dismiss()"
         >
-          <X class="size-4" aria-hidden="true"/>
+          <X class="size-4" aria-hidden="true" />
         </button>
       </header>
       <slot name="tabs"></slot>
@@ -308,7 +308,7 @@ watch(
         class="flex flex-col gap-4 px-5 pb-5"
         :class="fixed ? 'min-h-0 overflow-x-hidden overflow-y-auto' : ''"
       >
-        <ProblemAlert v-if="problem" key="problem" :reasons="[problem]"/>
+        <ProblemAlert v-if="problem" key="problem" :reasons="[problem]" />
         <div v-if="loading" key="loading" role="status" class="flex flex-col gap-3">
           <span class="sr-only">{{ t('caseDetail.decide.loading') }}</span>
           <div class="skeleton h-32 w-full" aria-hidden="true"></div>
@@ -332,7 +332,7 @@ watch(
           class="flex items-center justify-end gap-1 text-xs text-base-content/70"
           data-testid="decide-submit-key"
         >
-          <HotkeyHint spec="mod+enter"/>
+          <HotkeyHint spec="mod+enter" />
           {{ t('caseDetail.decide.submitKey') }}
         </p>
       </div>
@@ -346,7 +346,7 @@ watch(
           class="flex items-center gap-1 text-xs text-base-content/70"
           data-testid="decide-submit-key"
         >
-          <HotkeyHint spec="mod+enter"/>
+          <HotkeyHint spec="mod+enter" />
           {{ t('caseDetail.decide.submitKey') }}
         </p>
         <fieldset

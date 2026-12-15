@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {explain, inputFromXmlElement, type Explanation} from './diagramExplain'
-import type {ProcessActivity, ProcessInstanceDetail} from './instanceApi'
+import { explain, inputFromXmlElement, type Explanation } from './diagramExplain'
+import type { ProcessActivity, ProcessInstanceDetail } from './instanceApi'
 
 export type PathState = 'done' | 'current' | 'next'
 export type PathKind = 'person' | 'automatic' | 'wait' | 'decision' | 'end' | 'other'

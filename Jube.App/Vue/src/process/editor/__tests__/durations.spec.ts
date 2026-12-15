@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {fromIsoDuration, toIsoDuration} from '../durations'
+import { describe, expect, it } from 'vitest'
+import { fromIsoDuration, toIsoDuration } from '../durations'
 
 describe('durations', () => {
   it('writes a number and unit as an ISO duration the engine and the policy parser both read', () => {
@@ -29,10 +29,10 @@ describe('durations', () => {
   })
 
   it('reads durations back in the largest unit that divides them evenly', () => {
-    expect(fromIsoDuration('PT4H')).toEqual({amount: 4, unit: 'hours'})
-    expect(fromIsoDuration('PT90M')).toEqual({amount: 90, unit: 'minutes'})
-    expect(fromIsoDuration('PT24H')).toEqual({amount: 1, unit: 'days'})
-    expect(fromIsoDuration('P1DT12H')).toEqual({amount: 36, unit: 'hours'})
+    expect(fromIsoDuration('PT4H')).toEqual({ amount: 4, unit: 'hours' })
+    expect(fromIsoDuration('PT90M')).toEqual({ amount: 90, unit: 'minutes' })
+    expect(fromIsoDuration('PT24H')).toEqual({ amount: 1, unit: 'days' })
+    expect(fromIsoDuration('P1DT12H')).toEqual({ amount: 36, unit: 'hours' })
   })
 
   it('does not pretend to understand what it cannot show as one number and unit', () => {

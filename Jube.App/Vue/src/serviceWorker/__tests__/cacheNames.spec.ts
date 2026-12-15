@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import {buildCacheName, staleCacheNames} from '../cacheNames'
+import { buildCacheName, staleCacheNames } from '../cacheNames'
 
 describe('cache names', () => {
   it('keys a cache by the build id', () => {

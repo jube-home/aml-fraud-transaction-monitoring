@@ -12,12 +12,12 @@
  -->
 
 <script setup vapor lang="ts">
-import {ArrowRight, X} from 'lucide-vue-next'
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery} from '@tanstack/vue-query'
-import {useToasts} from '../../stores/toasts'
-import {mapFindings} from './findings'
+import { ArrowRight, X } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { useToasts } from '../../stores/toasts'
+import { mapFindings } from './findings'
 import {
   cleanPairs,
   defaultSample,
@@ -29,9 +29,9 @@ import {
   type Pair,
   type TryItTarget,
 } from './tryItApi'
-import type {TryItMarkers} from './tryItMarkers'
+import type { TryItMarkers } from './tryItMarkers'
 import TryItVariables from './TryItVariables.vue'
-import type {ModelerHandle} from './useBpmnModeler'
+import type { ModelerHandle } from './useBpmnModeler'
 import TablePort from '../../components/TablePort.vue'
 
 const props = defineProps<{
@@ -40,7 +40,7 @@ const props = defineProps<{
   target: TryItTarget
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const toasts = useToasts()
 
 const scopes = useQuery({
@@ -72,7 +72,7 @@ const personSteps = computed(() => {
 
   return props.handle.elements.value
     .filter((element) => element.businessObject.$type === 'bpmn:UserTask')
-    .map((element) => ({id: element.id, name: String(element.businessObject.name ?? element.id)}))
+    .map((element) => ({ id: element.id, name: String(element.businessObject.name ?? element.id) }))
 })
 
 function dayStart(value: string): string | null {
@@ -160,13 +160,13 @@ function chooseWorkflow(event: Event): void {
 function addWeight(): void {
   weights.value = [
     ...weights.value,
-    {elementId: personSteps.value[0]?.id ?? '', key: '', weight: 1},
+    { elementId: personSteps.value[0]?.id ?? '', key: '', weight: 1 },
   ]
 }
 
 function changeWeight(index: number, patch: Partial<BacktestWeight>): void {
   weights.value = weights.value.map((entry, position) =>
-    position === index ? {...entry, ...patch} : entry,
+    position === index ? { ...entry, ...patch } : entry,
   )
 }
 
@@ -226,7 +226,7 @@ function branchTotal(fromElementId: string): number {
         </select>
       </label>
       <label class="flex flex-col gap-1 text-sm">
-        <span class="font-semibold">{{ t('editor.tryIt.sample', {max: maximumSample}) }}</span>
+        <span class="font-semibold">{{ t('editor.tryIt.sample', { max: maximumSample }) }}</span>
         <input
           v-model.number="sample"
           type="number"
@@ -240,11 +240,11 @@ function branchTotal(fromElementId: string): number {
       </label>
       <label class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{ t('editor.tryIt.from') }}</span>
-        <input v-model="from" type="date" class="input input-sm w-40" data-testid="try-back-from"/>
+        <input v-model="from" type="date" class="input input-sm w-40" data-testid="try-back-from" />
       </label>
       <label class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">{{ t('editor.tryIt.to') }}</span>
-        <input v-model="to" type="date" class="input input-sm w-40" data-testid="try-back-to"/>
+        <input v-model="to" type="date" class="input input-sm w-40" data-testid="try-back-to" />
       </label>
     </div>
 
@@ -299,7 +299,7 @@ function branchTotal(fromElementId: string): number {
           :data-testid="`try-back-weight-remove-${index}`"
           @click="removeWeight(index)"
         >
-          <X class="size-4" aria-hidden="true"/>
+          <X class="size-4" aria-hidden="true" />
         </button>
       </div>
       <div>
@@ -365,7 +365,7 @@ function branchTotal(fromElementId: string): number {
               <code>{{ finding.code }}</code> {{ finding.message }}
             </button>
             <span v-else
-            ><code>{{ finding.code }}</code> {{ finding.message }}</span
+              ><code>{{ finding.code }}</code> {{ finding.message }}</span
             >
           </li>
         </ul>
@@ -391,22 +391,22 @@ function branchTotal(fromElementId: string): number {
           <TablePort>
             <table class="table table-sm table-zebra table-pin-rows jube-table">
               <thead>
-              <tr>
-                <th>{{ t('editor.tryIt.colName') }}</th>
-                <th>{{ t('editor.tryIt.colCount') }}</th>
-                <th>{{ t('editor.tryIt.colShare') }}</th>
-              </tr>
+                <tr>
+                  <th>{{ t('editor.tryIt.colName') }}</th>
+                  <th>{{ t('editor.tryIt.colCount') }}</th>
+                  <th>{{ t('editor.tryIt.colShare') }}</th>
+                </tr>
               </thead>
               <tbody>
-              <tr v-for="outcome in result.outcomes" :key="outcome.elementId">
-                <td>
-                  <button type="button" class="link" @click="show(outcome.elementId)">
-                    {{ outcome.name }}
-                  </button>
-                </td>
-                <td>{{ outcome.count }}</td>
-                <td>{{ share(outcome.count, result.sampled) }}</td>
-              </tr>
+                <tr v-for="outcome in result.outcomes" :key="outcome.elementId">
+                  <td>
+                    <button type="button" class="link" @click="show(outcome.elementId)">
+                      {{ outcome.name }}
+                    </button>
+                  </td>
+                  <td>{{ outcome.count }}</td>
+                  <td>{{ share(outcome.count, result.sampled) }}</td>
+                </tr>
               </tbody>
             </table>
           </TablePort>
@@ -421,28 +421,28 @@ function branchTotal(fromElementId: string): number {
           <TablePort>
             <table class="table table-sm table-zebra table-pin-rows jube-table">
               <thead>
-              <tr>
-                <th>{{ t('editor.tryIt.colBranch') }}</th>
-                <th>{{ t('editor.tryIt.colCount') }}</th>
-                <th>{{ t('editor.tryIt.colShare') }}</th>
-              </tr>
+                <tr>
+                  <th>{{ t('editor.tryIt.colBranch') }}</th>
+                  <th>{{ t('editor.tryIt.colCount') }}</th>
+                  <th>{{ t('editor.tryIt.colShare') }}</th>
+                </tr>
               </thead>
               <tbody>
-              <tr
-                v-for="branch in result.branches"
-                :key="branch.flowId"
-                :data-testid="`try-branch-${branch.flowId}`"
-              >
-                <td>
-                  <button type="button" class="link text-start" @click="show(branch.flowId)">
-                    {{ branch.fromName }}
-                    <ArrowRight class="inline size-3.5 rtl:rotate-180" aria-hidden="true"/>
-                    {{ branch.name }}
-                  </button>
-                </td>
-                <td>{{ branch.count }}</td>
-                <td>{{ share(branch.count, branchTotal(branch.fromElementId)) }}</td>
-              </tr>
+                <tr
+                  v-for="branch in result.branches"
+                  :key="branch.flowId"
+                  :data-testid="`try-branch-${branch.flowId}`"
+                >
+                  <td>
+                    <button type="button" class="link text-start" @click="show(branch.flowId)">
+                      {{ branch.fromName }}
+                      <ArrowRight class="inline size-3.5 rtl:rotate-180" aria-hidden="true" />
+                      {{ branch.name }}
+                    </button>
+                  </td>
+                  <td>{{ branch.count }}</td>
+                  <td>{{ share(branch.count, branchTotal(branch.fromElementId)) }}</td>
+                </tr>
               </tbody>
             </table>
           </TablePort>
@@ -472,7 +472,7 @@ function branchTotal(fromElementId: string): number {
             v-if="result.stopped > result.stoppedCases.length"
             class="text-base-content/70 text-xs"
           >
-            {{ t('editor.tryIt.capHint', {count: result.stoppedCases.length}) }}
+            {{ t('editor.tryIt.capHint', { count: result.stoppedCases.length }) }}
           </p>
           <ul class="flex flex-col gap-1 text-sm">
             <li v-for="stopped in result.stoppedCases" :key="stopped.caseId">
@@ -482,7 +482,7 @@ function branchTotal(fromElementId: string): number {
                 :data-testid="`try-stopped-${stopped.caseId}`"
                 @click="show(stopped.elementId)"
               >
-                {{ t('editor.tryIt.stoppedRow', {id: stopped.caseId, message: stopped.message}) }}
+                {{ t('editor.tryIt.stoppedRow', { id: stopped.caseId, message: stopped.message }) }}
               </button>
             </li>
           </ul>

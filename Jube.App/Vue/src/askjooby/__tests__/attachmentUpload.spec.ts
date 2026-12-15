@@ -11,15 +11,15 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it, vi} from 'vitest'
-import {joobyApi} from '../api'
-import {useApi} from '../../api/useApi'
+import { describe, expect, it, vi } from 'vitest'
+import { joobyApi } from '../api'
+import { useApi } from '../../api/useApi'
 
-vi.mock('../../api/useApi', () => ({useApi: vi.fn(), useApiStream: vi.fn()}))
+vi.mock('../../api/useApi', () => ({ useApi: vi.fn(), useApiStream: vi.fn() }))
 
 describe('joobyApi.upload', () => {
   it('carries the file as bytes in a serialised body and never as a form', async () => {
-    await joobyApi.upload(7, new File(['abc'], 'a.txt', {type: 'text/plain'}))
+    await joobyApi.upload(7, new File(['abc'], 'a.txt', { type: 'text/plain' }))
 
     const [path, options] = vi.mocked(useApi).mock.calls[0]!
 

@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, shallowReactive} from 'vue'
-import {parseSpec, type Step} from './keys'
+import { computed, shallowReactive } from 'vue'
+import { parseSpec, type Step } from './keys'
 
 export interface HotkeyOptions {
   id: string
@@ -36,7 +36,7 @@ const entries = shallowReactive(new Map<string, Hotkey>())
 let sequence = 0
 
 export function registerHotkey(options: HotkeyOptions): () => void {
-  const hotkey: Hotkey = {...options, steps: parseSpec(options.spec), order: sequence++}
+  const hotkey: Hotkey = { ...options, steps: parseSpec(options.spec), order: sequence++ }
 
   entries.set(options.id, hotkey)
 

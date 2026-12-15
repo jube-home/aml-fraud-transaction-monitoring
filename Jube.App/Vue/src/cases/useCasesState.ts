@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
-import {mergeState, parseState, type CasesPageState} from './pageState'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { mergeState, parseState, type CasesPageState } from './pageState'
 
 export function useCasesState() {
   const route = useRoute()
@@ -22,11 +22,11 @@ export function useCasesState() {
   const state = computed(() => parseState(route.query))
 
   function go(next: CasesPageState, replace = false): void {
-    const location = {query: mergeState(route.query, next)}
+    const location = { query: mergeState(route.query, next) }
 
     if (replace) void router.replace(location)
     else void router.push(location)
   }
 
-  return {state, go}
+  return { state, go }
 }

@@ -121,7 +121,7 @@ export interface CasePage {
   filterSorted: boolean
 }
 
-export const caseCountKind = {view: 1, workflow: 2, own: 3} as const
+export const caseCountKind = { view: 1, workflow: 2, own: 3 } as const
 
 export interface CaseCount {
   kindId: number

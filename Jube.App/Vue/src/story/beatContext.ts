@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {inject, provide, reactive, type InjectionKey} from 'vue'
+import { inject, provide, reactive, type InjectionKey } from 'vue'
 
 export interface BeatContexts {
   hold: <T extends object>(beat: string, name: string, initial: () => T) => T

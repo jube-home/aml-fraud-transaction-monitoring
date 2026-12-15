@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   defaultJournalState,
   mergeJournalState,
@@ -31,17 +31,17 @@ describe('journal state', () => {
     const state: JournalState = {
       lens: 'features',
       days: 365,
-      pivot: {key: 'Device', value: 'D-9'},
+      pivot: { key: 'Device', value: 'D-9' },
       transaction: 4412,
       activationsOnly: true,
       merge: [
-        {key: 'Device', value: 'D-9'},
-        {key: 'Ip', value: '2001:db8::1'},
+        { key: 'Device', value: 'D-9' },
+        { key: 'Ip', value: '2001:db8::1' },
       ],
       pinnedOnly: true,
       filter: {
         condition: 'OR',
-        rules: [{id: 'Amount', operator: 'greater', value: 10}],
+        rules: [{ id: 'Amount', operator: 'greater', value: 10 }],
       },
       speed: 300,
       distance: 0,
@@ -55,25 +55,25 @@ describe('journal state', () => {
     }
 
     expect(parseJournalState(serialiseJournalState(state))).toEqual(state)
-    expect(parseJournalState({jf: 'not a filter'}).filter).toBeNull()
+    expect(parseJournalState({ jf: 'not a filter' }).filter).toBeNull()
   })
 
   it('writes the open drawer and the own-activations chip, and clears them when turned off', () => {
-    expect(serialiseJournalState({...defaultJournalState, drawer: 'activations'})).toEqual({
+    expect(serialiseJournalState({ ...defaultJournalState, drawer: 'activations' })).toEqual({
       jr: 'a',
     })
-    expect(parseJournalState({jr: 'm', jo: '1'})).toMatchObject({
+    expect(parseJournalState({ jr: 'm', jo: '1' })).toMatchObject({
       drawer: 'models',
       ownOnly: true,
     })
-    expect(parseJournalState({jr: 'x'}).drawer).toBeNull()
+    expect(parseJournalState({ jr: 'x' }).drawer).toBeNull()
 
     const merged = mergeJournalState(
-      {jr: 'a', jo: '1', jn: '0', other: 'kept'},
+      { jr: 'a', jo: '1', jn: '0', other: 'kept' },
       defaultJournalState,
     )
 
-    expect(merged).toEqual({other: 'kept'})
+    expect(merged).toEqual({ other: 'kept' })
   })
 
   it('reads hostile or malformed address values as the defaults and never throws', () => {
@@ -112,7 +112,7 @@ describe('journal state', () => {
         'ji',
         'jb',
       ]) {
-        const parsed = parseJournalState({[name]: value})
+        const parsed = parseJournalState({ [name]: value })
 
         expect(parsed.drawer).toBeNull()
         expect(parsed.ownOnly).toBe(false)
@@ -125,22 +125,22 @@ describe('journal state', () => {
       }
     }
 
-    expect(parseJournalState({jr: ['m', 'a'], jo: ['1', '0']})).toMatchObject({
+    expect(parseJournalState({ jr: ['m', 'a'], jo: ['1', '0'] })).toMatchObject({
       drawer: 'models',
       ownOnly: true,
     })
-    expect(parseJournalState({jr: 'M'}).drawer).toBeNull()
+    expect(parseJournalState({ jr: 'M' }).drawer).toBeNull()
   })
 
   it('reads the network archive-id filter, dropping malformed ids and capping the list', () => {
-    expect(parseJournalState({jz: '7,7,x,-1,0,9'}).archiveIds).toEqual([7, 9])
-    expect(serialiseJournalState({...defaultJournalState, archiveIds: [7, 9]})).toEqual({
+    expect(parseJournalState({ jz: '7,7,x,-1,0,9' }).archiveIds).toEqual([7, 9])
+    expect(serialiseJournalState({ ...defaultJournalState, archiveIds: [7, 9] })).toEqual({
       jz: '7,9',
     })
 
-    const many = Array.from({length: 600}, (_, index) => index + 1).join(',')
+    const many = Array.from({ length: 600 }, (_, index) => index + 1).join(',')
 
-    expect(parseJournalState({jz: many}).archiveIds).toHaveLength(500)
+    expect(parseJournalState({ jz: many }).archiveIds).toHaveLength(500)
   })
 
   it('reads range lanes from the address and writes equality lanes as pairs', () => {
@@ -153,11 +153,11 @@ describe('journal state', () => {
     })
 
     expect(parsed.merge).toEqual([
-      {key: 'Amount', value: '500', op: 'ge'},
-      {key: 'Amount', value: '10', op: 'between', to: '20'},
-      {key: 'Device', value: 'D-1'},
+      { key: 'Amount', value: '500', op: 'ge' },
+      { key: 'Amount', value: '10', op: 'between', to: '20' },
+      { key: 'Device', value: 'D-1' },
     ])
-    expect(serialiseJournalState({...defaultJournalState, merge: parsed.merge}).jm).toBe(
+    expect(serialiseJournalState({ ...defaultJournalState, merge: parsed.merge }).jm).toBe(
       JSON.stringify([
         ['Amount', 'ge', '500'],
         ['Amount', 'between', '10', '20'],
@@ -173,7 +173,7 @@ describe('journal state', () => {
           ['Amount', 'eq', '5'],
         ]),
       }).merge,
-    ).toEqual([{key: 'Amount', value: '5'}])
+    ).toEqual([{ key: 'Amount', value: '5' }])
   })
 
   it('keeps at most three merged lanes and drops lanes that are malformed', () => {
@@ -184,16 +184,16 @@ describe('journal state', () => {
       ['D', '4'],
     ]
 
-    expect(parseJournalState({jm: JSON.stringify(lanes)}).merge).toHaveLength(3)
+    expect(parseJournalState({ jm: JSON.stringify(lanes) }).merge).toHaveLength(3)
     expect(
-      parseJournalState({jm: JSON.stringify([['A', ''], ['B'], [1, 2], 'x'])}).merge,
+      parseJournalState({ jm: JSON.stringify([['A', ''], ['B'], [1, 2], 'x']) }).merge,
     ).toEqual([])
-    expect(parseJournalState({jm: '{not json'}).merge).toEqual([])
-    expect(parseJournalState({jm: '{"a":1}'}).merge).toEqual([])
+    expect(parseJournalState({ jm: '{not json' }).merge).toEqual([])
+    expect(parseJournalState({ jm: '{"a":1}' }).merge).toEqual([])
   })
 
   it('ignores a lens, window or transaction it does not know', () => {
-    const state = parseJournalState({jl: 'everything', jw: '8', jt: '-4', jk: 'Device'})
+    const state = parseJournalState({ jl: 'everything', jw: '8', jt: '-4', jk: 'Device' })
 
     expect(state.lens).toBe('payload')
     expect(state.days).toBe(90)
@@ -202,24 +202,24 @@ describe('journal state', () => {
   })
 
   it('writes the map options only when they differ from the defaults', () => {
-    expect(serialiseJournalState({...defaultJournalState, speed: 300})).toEqual({js: '300'})
-    expect(serialiseJournalState({...defaultJournalState, distance: 0})).toEqual({jd: '0'})
-    expect(serialiseJournalState({...defaultJournalState, improbable: true})).toEqual({ji: '1'})
-    expect(serialiseJournalState({...defaultJournalState, all: true})).toEqual({jb: '1'})
-    expect(serialiseJournalState({...defaultJournalState, trails: false})).toEqual({jn: '0'})
-    expect(serialiseJournalState({...defaultJournalState, heat: true})).toEqual({jh: '1'})
-    expect(parseJournalState({js: '0', jd: '99999', ji: 'yes', jb: 'true'})).toEqual(
+    expect(serialiseJournalState({ ...defaultJournalState, speed: 300 })).toEqual({ js: '300' })
+    expect(serialiseJournalState({ ...defaultJournalState, distance: 0 })).toEqual({ jd: '0' })
+    expect(serialiseJournalState({ ...defaultJournalState, improbable: true })).toEqual({ ji: '1' })
+    expect(serialiseJournalState({ ...defaultJournalState, all: true })).toEqual({ jb: '1' })
+    expect(serialiseJournalState({ ...defaultJournalState, trails: false })).toEqual({ jn: '0' })
+    expect(serialiseJournalState({ ...defaultJournalState, heat: true })).toEqual({ jh: '1' })
+    expect(parseJournalState({ js: '0', jd: '99999', ji: 'yes', jb: 'true' })).toEqual(
       defaultJournalState,
     )
   })
 
   it('keeps every other address key and rewrites only its own', () => {
     const merged = mergeJournalState(
-      {section: 'journal', wf: 'x', jl: 'rules', jt: '9'},
-      {...defaultJournalState, lens: 'models'},
+      { section: 'journal', wf: 'x', jl: 'rules', jt: '9' },
+      { ...defaultJournalState, lens: 'models' },
     )
 
-    expect(merged).toEqual({section: 'journal', wf: 'x', jl: 'models'})
+    expect(merged).toEqual({ section: 'journal', wf: 'x', jl: 'models' })
   })
 
   it('starts a window at midnight UTC the given number of days back', () => {
@@ -227,6 +227,6 @@ describe('journal state', () => {
   })
 
   it('reads the first of repeated address values', () => {
-    expect(parseJournalState({jl: ['rules', 'models']}).lens).toBe('rules')
+    expect(parseJournalState({ jl: ['rules', 'models'] }).lens).toBe('rules')
   })
 })

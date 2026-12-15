@@ -11,24 +11,24 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {existsSync, readFileSync} from 'node:fs'
-import {resolve} from 'node:path'
-import {describe, expect, it} from 'vitest'
-import {filtersFromCompletions} from '../filters'
-import {islandOperators} from '../islandSettings'
-import {groupKeys} from '../labels'
-import {argumentKind, ruleExpression, ruleText} from '../ruleText'
-import type {BuilderGroup, BuilderOperator, Completion, FieldDataType} from '../types'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { filtersFromCompletions } from '../filters'
+import { islandOperators } from '../islandSettings'
+import { groupKeys } from '../labels'
+import { argumentKind, ruleExpression, ruleText } from '../ruleText'
+import type { BuilderGroup, BuilderOperator, Completion, FieldDataType } from '../types'
 import catalogue from './operatorCatalogue.snapshot.json'
 
 const operators = catalogue as BuilderOperator[]
-const identity = {t: (key: string) => key, te: () => false}
+const identity = { t: (key: string) => key, te: () => false }
 
 const samples: Record<string, Record<string, string>> = {
-  integer: {integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB'},
-  double: {integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB'},
-  string: {integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB'},
-  datetime: {integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB'},
+  integer: { integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB' },
+  double: { integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB' },
+  string: { integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB' },
+  datetime: { integer: '3', number: '0.5', date: '2026-01-01T00:00:00Z', text: 'GB' },
   boolean: {
     integer: '3',
     number: '0.5',
@@ -108,7 +108,7 @@ describe('operator catalogue renders (C-03)', () => {
       return samples[type]?.[kind] ?? samples.string![kind] ?? 'True'
     })
     const value = operator.arguments.length === 1 ? values[0] : values
-    const text = ruleExpression(context, {id: fieldOf[type]!, operator: operator.type, value})
+    const text = ruleExpression(context, { id: fieldOf[type]!, operator: operator.type, value })
 
     expect(text).not.toMatch(/undefined|\bNaN\b|\[object/)
   })
@@ -139,10 +139,10 @@ describe.runIf(existsSync(generatedPath))(
   () => {
     const generated = existsSync(generatedPath)
       ? (JSON.parse(readFileSync(generatedPath, 'utf8')) as {
-        fields: Record<string, string>
-        generated: { operator: string; type: string; rules: BuilderGroup; text: string }[]
-      })
-      : {fields: {}, generated: []}
+          fields: Record<string, string>
+          generated: { operator: string; type: string; rules: BuilderGroup; text: string }[]
+        })
+      : { fields: {}, generated: [] }
     const generatedContext = filtersFromCompletions(
       Object.entries(generated.fields).map(([name, type]) => completion(name, type)),
       operators,

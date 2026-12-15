@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {editedTile} from '../tileEdit'
+import { describe, expect, it } from 'vitest'
+import { editedTile } from '../tileEdit'
 
 const source = {
   id: 7,
@@ -35,7 +35,7 @@ describe('editedTile', () => {
       command: 'select 2',
       displayKindId: 4,
       includeGrid: false,
-      mapping: [{roleId: 1, columns: ['a']}],
+      mapping: [{ roleId: 1, columns: ['a'] }],
       gridHidden: ['b'],
       templateText: '',
       valid: true,
@@ -49,7 +49,7 @@ describe('editedTile', () => {
       command: 'select 2',
       displayKindId: 4,
       includeGrid: false,
-      mapping: [{roleId: 1, columns: ['a']}],
+      mapping: [{ roleId: 1, columns: ['a'] }],
       gridHidden: ['b'],
       templateText: null,
       columnStart: 3,

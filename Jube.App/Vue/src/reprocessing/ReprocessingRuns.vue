@@ -12,23 +12,23 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, inject, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery, useQueryClient} from '@tanstack/vue-query'
-import {describeApiError, bodyReasons} from '../api/problems'
-import {ApiError} from '../api/useApi'
-import {hasPermission, meQueryOptions} from '../auth/me'
-import {useFormat} from '../composables/useFormat'
-import {changedFieldsKey} from '../formModel/changedKey'
-import {reprocessingPermission} from '../permissions/areaOperations'
-import {platformHeld} from '../platformHold/platformHoldState'
-import {useConfirmStore} from '../stores/confirm'
+import { computed, inject, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { describeApiError, bodyReasons } from '../api/problems'
+import { ApiError } from '../api/useApi'
+import { hasPermission, meQueryOptions } from '../auth/me'
+import { useFormat } from '../composables/useFormat'
+import { changedFieldsKey } from '../formModel/changedKey'
+import { reprocessingPermission } from '../permissions/areaOperations'
+import { platformHeld } from '../platformHold/platformHoldState'
+import { useConfirmStore } from '../stores/confirm'
 import PanelCard from '../components/PanelCard.vue'
 import ProblemAlert from '../components/ProblemAlert.vue'
 import RefreshButton from '../components/RefreshButton.vue'
 import ReprocessingRunsGrid from './ReprocessingRunsGrid.vue'
-import {reprocessingApi} from './api'
-import {anyUnfinished, blockedReason, intervalKey} from './model'
+import { reprocessingApi } from './api'
+import { anyUnfinished, blockedReason, intervalKey } from './model'
 
 const props = defineProps<{
   ruleId: number
@@ -39,8 +39,8 @@ const props = defineProps<{
   interval: string
 }>()
 
-const {t} = useI18n()
-const {number} = useFormat()
+const { t } = useI18n()
+const { number } = useFormat()
 const confirm = useConfirmStore()
 const queryClient = useQueryClient()
 const changed = inject(changedFieldsKey, ref<string[]>([]))
@@ -78,12 +78,12 @@ const windowText = computed(() =>
   }),
 )
 
-const refresh = () => queryClient.invalidateQueries({queryKey: key.value})
+const refresh = () => queryClient.invalidateQueries({ queryKey: key.value })
 
 function refusal(error: unknown, fallback: string): string[] {
   if (error instanceof ApiError && error.status === 409) return bodyReasons(error.body, fallback)
 
-  return describeApiError(error, {failed: fallback, refused: t('reprocessing.refused')})
+  return describeApiError(error, { failed: fallback, refused: t('reprocessing.refused') })
 }
 
 async function start(): Promise<void> {
@@ -162,14 +162,14 @@ async function stop(id: number): Promise<void> {
     </template>
 
     <p class="text-sm text-secondary">
-      {{ t('reprocessing.reads', {window: windowText, sample: number(props.sample)}) }}
+      {{ t('reprocessing.reads', { window: windowText, sample: number(props.sample) }) }}
     </p>
 
     <div v-if="platformHeld" key="held" class="alert alert-info" data-testid="reprocess-held">
       {{ t('reprocessing.held') }}
     </div>
 
-    <ProblemAlert v-if="problems.length > 0" key="problems" :reasons="problems"/>
+    <ProblemAlert v-if="problems.length > 0" key="problems" :reasons="problems" />
     <ProblemAlert
       v-if="runs.isError.value"
       key="loadFailed"
@@ -177,7 +177,7 @@ async function stop(id: number): Promise<void> {
     />
 
     <div class="min-w-0">
-      <ReprocessingRunsGrid :rows="rows" :can-stop="canStop" @stop="stop"/>
+      <ReprocessingRunsGrid :rows="rows" :can-stop="canStop" @stop="stop" />
     </div>
   </PanelCard>
 </template>

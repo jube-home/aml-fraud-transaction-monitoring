@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, onMounted, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import StorySpine from '../components/StorySpine.vue'
-import {useDirtyGuard} from '../composables/useDirtyGuard'
-import {useConfirmStore} from '../stores/confirm'
-import type {Beat} from '../story/model'
-import {thresholdSourceLabelKey} from './firstResponderApi'
+import { useDirtyGuard } from '../composables/useDirtyGuard'
+import { useConfirmStore } from '../stores/confirm'
+import type { Beat } from '../story/model'
+import { thresholdSourceLabelKey } from './firstResponderApi'
 import FirstResponderThresholdRecord from './FirstResponderThresholdRecord.vue'
 import FirstResponderThresholdsTable from './FirstResponderThresholdsTable.vue'
 import {
@@ -36,10 +36,10 @@ const props = defineProps<{ path?: string }>()
 
 const emit = defineEmits<{ path: [text: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const confirm = useConfirmStore()
 
-const address = ref<FirstResponderThresholdAddress>({kind: 'list'})
+const address = ref<FirstResponderThresholdAddress>({ kind: 'list' })
 const dirty = ref(false)
 
 useDirtyGuard(dirty, () => t('crud.leave'))
@@ -65,24 +65,24 @@ const beats = computed<Beat[]>(() => {
         list === undefined
           ? []
           : [
-            {text: t('hierarchy.total', {count: list.thresholds.length})},
-            ...(list.overrideCount > 0
-              ? [
-                {
-                  text: t('firstResponder.thresholds.changed', {count: list.overrideCount}),
-                  tone: 'info' as const,
-                },
-              ]
-              : []),
-            ...(list.mutedCount > 0
-              ? [
-                {
-                  text: t('firstResponder.thresholds.muted', {count: list.mutedCount}),
-                  tone: 'warning' as const,
-                },
-              ]
-              : []),
-          ],
+              { text: t('hierarchy.total', { count: list.thresholds.length }) },
+              ...(list.overrideCount > 0
+                ? [
+                    {
+                      text: t('firstResponder.thresholds.changed', { count: list.overrideCount }),
+                      tone: 'info' as const,
+                    },
+                  ]
+                : []),
+              ...(list.mutedCount > 0
+                ? [
+                    {
+                      text: t('firstResponder.thresholds.muted', { count: list.mutedCount }),
+                      tone: 'warning' as const,
+                    },
+                  ]
+                : []),
+            ],
     },
   ]
 
@@ -96,11 +96,11 @@ const beats = computed<Beat[]>(() => {
       name: found?.title || key,
       facts: found
         ? [
-          {text: t(thresholdSourceLabelKey(found.sourceId)), tone: sourceTone(found)},
-          ...(found.active
-            ? []
-            : [{text: t('firstResponder.thresholds.off'), tone: activeTone(false)}]),
-        ]
+            { text: t(thresholdSourceLabelKey(found.sourceId)), tone: sourceTone(found) },
+            ...(found.active
+              ? []
+              : [{ text: t('firstResponder.thresholds.off'), tone: activeTone(false) }]),
+          ]
         : [],
       unsaved: dirty.value,
     })
@@ -127,7 +127,7 @@ async function leave(): Promise<void> {
   )
     return
 
-  show({kind: 'list'})
+  show({ kind: 'list' })
 }
 
 function reopen(index: number): void {

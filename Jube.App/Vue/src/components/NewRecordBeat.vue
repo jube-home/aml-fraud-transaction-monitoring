@@ -14,10 +14,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {useI18n} from 'vue-i18n'
-import {ArrowLeft} from 'lucide-vue-next'
-import {useBeatBack} from '../story/beatBack'
-import type {OpenedRecord} from '../formModel/hierarchy'
+import { useI18n } from 'vue-i18n'
+import { ArrowLeft } from 'lucide-vue-next'
+import { useBeatBack } from '../story/beatBack'
+import type { OpenedRecord } from '../formModel/hierarchy'
 import CrudPanel from './CrudPanel.vue'
 
 const props = defineProps<{
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   dirty: [dirty: boolean]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const hosted = useBeatBack(() => ({
   label: props.backLabel,
   testid: 'new-back',
@@ -53,8 +53,8 @@ const hosted = useBeatBack(() => ({
         data-testid="new-back"
         @click="emit('back')"
       >
-        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true"/>
-        {{ t('story.backTo', {label: backLabel}) }}
+        <ArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
+        {{ t('story.backTo', { label: backLabel }) }}
       </button>
       <span class="text-xs text-secondary">{{ t('story.newHint') }}</span>
     </div>

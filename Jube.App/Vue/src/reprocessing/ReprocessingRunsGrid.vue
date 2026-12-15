@@ -12,10 +12,10 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
 import DataGrid from '../components/DataGrid.vue'
 import type {
   GridAction,
@@ -24,15 +24,15 @@ import type {
   GridExpandLabels,
 } from '../components/dataGridTypes'
 import ReprocessingRunRecord from './ReprocessingRunRecord.vue'
-import {statusTone, unfinished} from './model'
-import type {ReprocessingRun} from './types'
+import { statusTone, unfinished } from './model'
+import type { ReprocessingRun } from './types'
 
 const props = defineProps<{ rows: ReprocessingRun[]; canStop: boolean }>()
 
 const emit = defineEmits<{ stop: [id: number] }>()
 
-const {t, locale} = useI18n()
-const {dateTime, number} = useFormat()
+const { t, locale } = useI18n()
+const { dateTime, number } = useFormat()
 
 const direction = computed(() => directionFor(locale.value))
 
@@ -62,7 +62,7 @@ const date = (field: string, title: string): GridColumn => ({
 
 function actionsOf(row: object): GridAction[] {
   return props.canStop && unfinished((row as ReprocessingRun).statusId)
-    ? [{id: 'stop', label: t('reprocessing.stop')}]
+    ? [{ id: 'stop', label: t('reprocessing.stop') }]
     : []
 }
 
@@ -77,7 +77,7 @@ const columns = computed<GridColumn[]>(() => [
     }),
   },
   date('createdDate', t('reprocessing.column.requested')),
-  {field: 'createdUser', title: t('reprocessing.column.by'), width: 130},
+  { field: 'createdUser', title: t('reprocessing.column.by'), width: 130 },
   date('startedDate', t('reprocessing.column.started')),
   date('referenceDate', t('reprocessing.column.reached')),
   count('availableCount', t('reprocessing.column.available')),
@@ -113,7 +113,7 @@ function onAction(event: GridActionEvent): void {
     @action="onAction"
   >
     <template #summary="{ row }">
-      <ReprocessingRunRecord v-if="row" :run="row as ReprocessingRun"/>
+      <ReprocessingRunRecord v-if="row" :run="row as ReprocessingRun" />
     </template>
   </DataGrid>
 </template>

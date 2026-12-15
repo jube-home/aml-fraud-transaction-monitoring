@@ -12,14 +12,14 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {queryKeys} from '../api/queryKeys'
-import {integrityApi} from '../integrity/api'
-import {analyticsApi} from '../askJoobyAnalytics/api'
-import {verdictOf} from '../integrity/model'
-import type {Operate} from '../story/path'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { queryKeys } from '../api/queryKeys'
+import { integrityApi } from '../integrity/api'
+import { analyticsApi } from '../askJoobyAnalytics/api'
+import { verdictOf } from '../integrity/model'
+import type { Operate } from '../story/path'
 import {
   Banknote,
   BrainCircuit,
@@ -30,8 +30,8 @@ import {
   UserCheck,
 } from 'lucide-vue-next'
 import HubTile from '../components/HubTile.vue'
-import {archiveKeyModelKey, archiveKeysApi, summaryPill} from '../archiveKeys/archiveKeysApi'
-import {useFormat} from '../composables/useFormat'
+import { archiveKeyModelKey, archiveKeysApi, summaryPill } from '../archiveKeys/archiveKeysApi'
+import { useFormat } from '../composables/useFormat'
 
 const props = withDefaults(
   defineProps<{
@@ -65,7 +65,7 @@ const emit = defineEmits<{
   archiveKeys: [modelGuid: string]
 }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 
 const archiveKeys = useQuery({
@@ -85,7 +85,7 @@ const archiveKeysPill = computed(() => {
 
   const pill = summaryPill(found)
 
-  return t(`archiveKeys.tile.${pill.key}`, {count: format.number(pill.count)})
+  return t(`archiveKeys.tile.${pill.key}`, { count: format.number(pill.count) })
 })
 
 const archiveKeysTone = computed(() => {
@@ -106,9 +106,9 @@ const archiveKeysMeta = computed(() => {
   return found === undefined
     ? undefined
     : t('archiveKeys.tile.meta', {
-      written: format.number(found.indexed),
-      total: format.number(found.total),
-    })
+        written: format.number(found.indexed),
+        total: format.number(found.total),
+      })
 })
 
 const report = useQuery({
@@ -143,13 +143,13 @@ const analyticsCount = computed(() =>
 const analyticsMeta = computed(() =>
   instances.isSuccess.value
     ? t('hierarchy.active', {
-      count: analyticsScoped.value.filter((instance) => instance.active).length,
-    })
+        count: analyticsScoped.value.filter((instance) => instance.active).length,
+      })
     : undefined,
 )
 
 function awaitingPill(count: number | undefined): string | undefined {
-  return count === undefined || count === 0 ? undefined : t('hierarchy.awaiting', {count})
+  return count === undefined || count === 0 ? undefined : t('hierarchy.awaiting', { count })
 }
 
 const verdict = computed(() => (report.data.value ? verdictOf(report.data.value) : undefined))

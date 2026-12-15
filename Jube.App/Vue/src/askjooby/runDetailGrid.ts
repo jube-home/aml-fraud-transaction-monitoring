@@ -11,9 +11,9 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import type {GridColumn} from '../components/dataGridTypes'
-import {buttonCell, wrappedCell} from '../components/gridCells'
-import type {Translate} from '../cases/duration'
+import type { GridColumn } from '../components/dataGridTypes'
+import { buttonCell, wrappedCell } from '../components/gridCells'
+import type { Translate } from '../cases/duration'
 import {
   alignmentClass,
   duration,
@@ -92,10 +92,10 @@ export function modelColumns(t: Translate, when: (value: string | null) => strin
       minWidth: 180,
       format: (value) => when((value as string | null) ?? null),
     },
-    {field: 'inputTokens', title: t('askJoobyRuns.detail.input'), mono: true},
-    {field: 'outputTokens', title: t('askJoobyRuns.detail.output'), mono: true},
-    {field: 'cachedInputTokens', title: t('askJoobyRuns.detail.cached'), mono: true},
-    {field: 'finishReason', title: t('askJoobyRuns.detail.finish')},
+    { field: 'inputTokens', title: t('askJoobyRuns.detail.input'), mono: true },
+    { field: 'outputTokens', title: t('askJoobyRuns.detail.output'), mono: true },
+    { field: 'cachedInputTokens', title: t('askJoobyRuns.detail.cached'), mono: true },
+    { field: 'finishReason', title: t('askJoobyRuns.detail.finish') },
     timed('durationMs', t('askJoobyRuns.col.duration')),
     timed('firstChunkMs', t('askJoobyRuns.detail.firstChunk')),
   ]

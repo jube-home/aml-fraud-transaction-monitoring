@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {argumentContext, cursorContext, insideLiteralOrComment, receiverBefore} from '../context'
+import { describe, expect, it } from 'vitest'
+import { argumentContext, cursorContext, insideLiteralOrComment, receiverBefore } from '../context'
 
 describe('insideLiteralOrComment', () => {
   it.each([
@@ -64,8 +64,8 @@ describe('cursorContext', () => {
   })
 
   it('offers a plain word when there is no dot', () => {
-    expect(cursorContext('   Ret')).toMatchObject({kind: 'word', prefix: 'Ret', from: 3})
-    expect(cursorContext('')).toMatchObject({kind: 'word', prefix: ''})
+    expect(cursorContext('   Ret')).toMatchObject({ kind: 'word', prefix: 'Ret', from: 3 })
+    expect(cursorContext('')).toMatchObject({ kind: 'word', prefix: '' })
   })
 
   it('offers nothing inside a string literal or a comment', () => {
@@ -89,7 +89,7 @@ describe('argumentContext', () => {
   })
 
   it('ignores commas inside nested calls and literals', () => {
-    expect(argumentContext('Payload.Name.Replace(Foo(1, 2), "a, b", ')).toMatchObject({index: 2})
+    expect(argumentContext('Payload.Name.Replace(Foo(1, 2), "a, b", ')).toMatchObject({ index: 2 })
   })
 
   it('is null outside a call, after it closes and inside literals', () => {

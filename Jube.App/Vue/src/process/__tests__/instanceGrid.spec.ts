@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
-import type {Translate} from '../../cases/duration'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Translate } from '../../cases/duration'
 import {
   attentionCell,
   instanceAge,
@@ -21,12 +21,12 @@ import {
   instanceWaiting,
   type InstanceGridRow,
 } from '../instanceGrid'
-import {searchRowState, waitKinds, type SearchRow} from '../searchApi'
-import {formatWhen} from '../instanceApi'
+import { searchRowState, waitKinds, type SearchRow } from '../searchApi'
+import { formatWhen } from '../instanceApi'
 
 const t: Translate = (key, params) =>
   params === undefined ? key : `${key}${JSON.stringify(params)}`
-const context = {t, locale: 'en'}
+const context = { t, locale: 'en' }
 
 function search(patch: Partial<SearchRow> = {}): SearchRow {
   return {
@@ -63,13 +63,13 @@ afterEach(() => {
 
 describe('instanceAge', () => {
   it('measures a finished instance from its start to its end', () => {
-    expect(instanceAge(search({endedDate: '2026-03-01T10:10:00Z'}), t)).toBe(
+    expect(instanceAge(search({ endedDate: '2026-03-01T10:10:00Z' }), t)).toBe(
       'processStatus.durations.minutes{"n":10}',
     )
   })
 
   it('never goes negative when the end precedes the start', () => {
-    expect(instanceAge(search({endedDate: '2026-02-01T10:00:00Z'}), t)).toBe(
+    expect(instanceAge(search({ endedDate: '2026-02-01T10:00:00Z' }), t)).toBe(
       'processStatus.durations.seconds{"n":0}',
     )
   })
@@ -80,25 +80,25 @@ describe('instanceWaiting', () => {
     expect(instanceWaiting(search(), t)).toBe('')
     expect(
       instanceWaiting(
-        search({waitingOnKindId: waitKinds.role, stateId: searchRowState.completed}),
+        search({ waitingOnKindId: waitKinds.role, stateId: searchRowState.completed }),
         t,
       ),
     ).toBe('')
   })
 
   it('names the kind, with the name when there is one', () => {
-    expect(instanceWaiting(search({waitingOnKindId: waitKinds.timer}), t)).toBe(
+    expect(instanceWaiting(search({ waitingOnKindId: waitKinds.timer }), t)).toBe(
       'processSearch.waiting.3',
     )
     expect(
-      instanceWaiting(search({waitingOnKindId: waitKinds.role, waitingOnName: 'Analyst'}), t),
+      instanceWaiting(search({ waitingOnKindId: waitKinds.role, waitingOnName: 'Analyst' }), t),
     ).toBe('processSearch.waiting.1: Analyst')
   })
 })
 
 describe('instanceRow', () => {
   it('shows step and due for a running instance and no result', () => {
-    const row = instanceRow(search({dueDate: '2026-03-02T10:00:00Z', outcome: 'x'}), context)
+    const row = instanceRow(search({ dueDate: '2026-03-02T10:00:00Z', outcome: 'x' }), context)
 
     expect(row.process).toBe('Onboarding')
     expect(row.step).toBe('Review')
@@ -124,17 +124,17 @@ describe('instanceRow', () => {
   })
 
   it('is about the case key value when there is one, else the business key', () => {
-    expect(instanceRow(search({caseKeyValue: 'ACC-1'}), context).about).toBe('ACC-1')
+    expect(instanceRow(search({ caseKeyValue: 'ACC-1' }), context).about).toBe('ACC-1')
     expect(instanceRow(search(), context).about).toBe('BK-1')
   })
 
   it('flags an incident above overdue, and overdue only while running', () => {
-    expect(instanceRow(search({hasIncident: true, overdue: true}), context).attention).toBe(
+    expect(instanceRow(search({ hasIncident: true, overdue: true }), context).attention).toBe(
       'incident',
     )
-    expect(instanceRow(search({overdue: true}), context).attention).toBe('overdue')
+    expect(instanceRow(search({ overdue: true }), context).attention).toBe('overdue')
     expect(
-      instanceRow(search({overdue: true, stateId: searchRowState.completed}), context).attention,
+      instanceRow(search({ overdue: true, stateId: searchRowState.completed }), context).attention,
     ).toBe('')
   })
 })
@@ -165,7 +165,7 @@ describe('attentionCell', () => {
   })
 
   it('has an incident badge and an overdue badge, each with a test id for the instance', () => {
-    const cell = attentionCell(rowOf({hasIncident: true, overdue: true}), t)
+    const cell = attentionCell(rowOf({ hasIncident: true, overdue: true }), t)
 
     expect([...cell.children].map((child) => (child as HTMLElement).dataset.testid)).toEqual([
       'search-incident-5',
@@ -175,7 +175,7 @@ describe('attentionCell', () => {
 
   it('leaves out the overdue badge once the instance has finished', () => {
     expect(
-      attentionCell(rowOf({overdue: true, stateId: searchRowState.completed}), t).children,
+      attentionCell(rowOf({ overdue: true, stateId: searchRowState.completed }), t).children,
     ).toHaveLength(0)
   })
 })
@@ -183,14 +183,14 @@ describe('attentionCell', () => {
 describe('instanceColumns', () => {
   it('omits the process column unless a cell is supplied for it', () => {
     expect(instanceColumns(context).map((column) => column.field)).not.toContain('process')
-    expect(instanceColumns(context, {process: () => document.createElement('i')})[0]!.field).toBe(
+    expect(instanceColumns(context, { process: () => document.createElement('i') })[0]!.field).toBe(
       'process',
     )
   })
 
   it('draws the about column with the supplied cell, and plainly without one', () => {
     const plain = instanceColumns(context).find((column) => column.field === 'about')!
-    const drawn = instanceColumns(context, {about: () => document.createElement('b')}).find(
+    const drawn = instanceColumns(context, { about: () => document.createElement('b') }).find(
       (column) => column.field === 'about',
     )!
 
@@ -201,9 +201,9 @@ describe('instanceColumns', () => {
   it('ends with a pinned open action and badges the state column', () => {
     const columns = instanceColumns(context)
 
-    expect(columns.at(-1)!.actions!({})).toEqual([{id: 'open', label: 'processSearch.open'}])
+    expect(columns.at(-1)!.actions!({})).toEqual([{ id: 'open', label: 'processSearch.open' }])
     expect(
       columns.find((column) => column.field === 'stateId')!.badge!(searchRowState.running),
-    ).toMatchObject({tone: 'info'})
+    ).toMatchObject({ tone: 'info' })
   })
 })

@@ -12,18 +12,18 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
 import ApiAlert from '../components/ApiAlert.vue'
 import AskJoobySettingEditor from './AskJoobySettingEditor.vue'
-import {askJoobySettingsApi, settingsKey} from './askJoobySettingsApi'
+import { askJoobySettingsApi, settingsKey } from './askJoobySettingsApi'
 
 const props = defineProps<{ settingKey: string }>()
 
 const emit = defineEmits<{ dirty: [value: boolean]; done: []; close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const loaded = useQuery({
   queryKey: settingsKey(),

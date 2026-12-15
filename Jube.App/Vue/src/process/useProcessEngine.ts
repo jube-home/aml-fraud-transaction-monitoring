@@ -11,13 +11,13 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, type ComputedRef} from 'vue'
-import {useQuery} from '@tanstack/vue-query'
-import {meQueryOptions} from '../auth/me'
+import { computed, type ComputedRef } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { meQueryOptions } from '../auth/me'
 
 export function useProcessEngine(): { on: ComputedRef<boolean>; off: ComputedRef<boolean> } {
   const me = useQuery(meQueryOptions)
   const off = computed(() => me.data.value?.processEngine === false)
 
-  return {on: computed(() => !off.value), off}
+  return { on: computed(() => !off.value), off }
 }

@@ -10,17 +10,17 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const useApi = vi.hoisted(() => vi.fn())
 
-vi.mock('../../api/useApi', () => ({useApi}))
+vi.mock('../../api/useApi', () => ({ useApi }))
 
-import {caseSqlApi} from '../caseSqlApi'
+import { caseSqlApi } from '../caseSqlApi'
 
 beforeEach(() => {
   useApi.mockReset()
-  useApi.mockResolvedValue({ok: true})
+  useApi.mockResolvedValue({ ok: true })
 })
 
 describe('caseSqlApi', () => {
@@ -30,12 +30,12 @@ describe('caseSqlApi', () => {
     expect(useApi).toHaveBeenCalledTimes(1)
     expect(useApi).toHaveBeenCalledWith('/api/CaseWorkflowDisplayExecution/TestSql', {
       method: 'POST',
-      body: {sql: 'SELECT 1 WHERE 1 = @Id', caseId: 42},
+      body: { sql: 'SELECT 1 WHERE 1 = @Id', caseId: 42 },
     })
   })
 
   it('passes a failing result through unchanged so the editor can show its error', async () => {
-    const failed = {ok: false, error: 'refused', columns: [], rows: [], rowCount: 0}
+    const failed = { ok: false, error: 'refused', columns: [], rows: [], rowCount: 0 }
     useApi.mockResolvedValue(failed)
 
     await expect(caseSqlApi.test('DROP TABLE x', 1)).resolves.toBe(failed)

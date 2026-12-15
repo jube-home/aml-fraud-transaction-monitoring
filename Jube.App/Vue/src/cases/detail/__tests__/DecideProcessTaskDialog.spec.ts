@@ -11,14 +11,14 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
   stubApi,
   type Harness,
 } from '../../checklist/__tests__/support'
-import type {ProcessTask} from '../../../process/taskApi'
+import type { ProcessTask } from '../../../process/taskApi'
 import DecideProcessTaskDialog from '../DecideProcessTaskDialog.vue'
 
 const task = {
@@ -52,10 +52,10 @@ describe('DecideProcessTaskDialog', () => {
       [
         'POST',
         /\/ProcessTask\/n1\/Complete$/,
-        () => ({status: 409, body: {message: 'Someone else holds this step.'}}),
+        () => ({ status: 409, body: { message: 'Someone else holds this step.' } }),
       ],
     ])
-    harness = await mountWith(DecideProcessTaskDialog, {open: true, task}, ['close'])
+    harness = await mountWith(DecideProcessTaskDialog, { open: true, task }, ['close'])
     await harness.settle()
 
     const approve = harness.byTestId('task-approve')!

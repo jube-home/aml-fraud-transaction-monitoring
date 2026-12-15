@@ -11,17 +11,17 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {runInQueryApp, settleQueries, type QueryApp} from '../../test-support/runInQueryApp'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { runInQueryApp, settleQueries, type QueryApp } from '../../test-support/runInQueryApp'
 
-const me = vi.hoisted(() => ({value: undefined as unknown}))
+const me = vi.hoisted(() => ({ value: undefined as unknown }))
 
 vi.mock('../../auth/me', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me'], queryFn: () => Promise.resolve(me.value)},
+  meQueryOptions: { queryKey: ['me'], queryFn: () => Promise.resolve(me.value) },
 }))
 
-import {useProcessEngine} from '../useProcessEngine'
+import { useProcessEngine } from '../useProcessEngine'
 
 let mounted: QueryApp<ReturnType<typeof useProcessEngine>> | undefined
 
@@ -31,7 +31,7 @@ afterEach(() => {
 })
 
 async function read(processEngine: boolean | undefined) {
-  me.value = {userName: 'alex', landlord: false, permissions: [83], processEngine}
+  me.value = { userName: 'alex', landlord: false, permissions: [83], processEngine }
   mounted = runInQueryApp(() => useProcessEngine())
   await settleQueries()
 

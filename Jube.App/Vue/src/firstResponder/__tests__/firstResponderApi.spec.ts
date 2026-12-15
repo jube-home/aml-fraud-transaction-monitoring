@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   activeInterval,
   anyActive,
@@ -111,9 +111,9 @@ describe('first responder status', () => {
 
   it('polls the list faster while any report is pending or running', () => {
     expect(listRefetchInterval(undefined)).toBe(listInterval)
-    expect(listRefetchInterval([instance(), instance({statusId: 4})])).toBe(listInterval)
-    expect(listRefetchInterval([instance(), instance({statusId: 1})])).toBe(activeInterval)
-    expect(anyActive([instance({statusId: 2})])).toBe(true)
+    expect(listRefetchInterval([instance(), instance({ statusId: 4 })])).toBe(listInterval)
+    expect(listRefetchInterval([instance(), instance({ statusId: 1 })])).toBe(activeInterval)
+    expect(anyActive([instance({ statusId: 2 })])).toBe(true)
     expect(listInterval).toBe(10_000)
     expect(activeInterval).toBe(3000)
   })
@@ -154,10 +154,10 @@ describe('first responder result labels', () => {
 
 describe('first responder results', () => {
   const rows = [
-    result({id: 1, severityId: 2, familyId: 7}),
-    result({id: 2, severityId: 1, familyId: 7}),
-    result({id: 3, severityId: 2, familyId: 1}),
-    result({id: 4, severityId: 1, familyId: 4}),
+    result({ id: 1, severityId: 2, familyId: 7 }),
+    result({ id: 2, severityId: 1, familyId: 7 }),
+    result({ id: 3, severityId: 2, familyId: 1 }),
+    result({ id: 4, severityId: 1, familyId: 4 }),
   ]
 
   it('puts alerts before notes and keeps the order within each', () => {
@@ -181,13 +181,13 @@ describe('first responder results', () => {
 
 describe('first responder departures', () => {
   it('calls a result new when it did not match before or there was nothing to evaluate', () => {
-    expect(departure(result({contrastValue: 80, contrastMatched: false}))).toBe('new')
-    expect(departure(result({contrastValue: null, contrastMatched: null}))).toBe('new')
-    expect(departure(result({contrastValue: null, contrastMatched: true}))).toBe('new')
+    expect(departure(result({ contrastValue: 80, contrastMatched: false }))).toBe('new')
+    expect(departure(result({ contrastValue: null, contrastMatched: null }))).toBe('new')
+    expect(departure(result({ contrastValue: null, contrastMatched: true }))).toBe('new')
   })
 
   it('calls a result ongoing only when it also matched before', () => {
-    expect(departure(result({contrastValue: 90, contrastMatched: true}))).toBe('ongoing')
+    expect(departure(result({ contrastValue: 90, contrastMatched: true }))).toBe('ongoing')
   })
 
   it('names and tones each departure', () => {
@@ -198,10 +198,10 @@ describe('first responder departures', () => {
   })
 
   it('works out the change only when there is a value before', () => {
-    expect(change(result({value: 91.5, contrastValue: 80}))).toBe(11.5)
-    expect(change(result({value: 10, contrastValue: 25}))).toBe(-15)
-    expect(change(result({value: 10, contrastValue: 0}))).toBe(10)
-    expect(change(result({contrastValue: null}))).toBeNull()
+    expect(change(result({ value: 91.5, contrastValue: 80 }))).toBe(11.5)
+    expect(change(result({ value: 10, contrastValue: 25 }))).toBe(-15)
+    expect(change(result({ value: 10, contrastValue: 0 }))).toBe(10)
+    expect(change(result({ contrastValue: null }))).toBeNull()
   })
 
   it('signs a rise and leaves a fall and no change to the formatter', () => {
@@ -214,9 +214,9 @@ describe('first responder departures', () => {
 
   it('filters by new and ongoing, alone and with the other filters', () => {
     const rows = [
-      result({id: 1, severityId: 1, contrastValue: 90, contrastMatched: true}),
-      result({id: 2, severityId: 1, contrastValue: 80, contrastMatched: false}),
-      result({id: 3, severityId: 2, contrastValue: null, contrastMatched: null}),
+      result({ id: 1, severityId: 1, contrastValue: 90, contrastMatched: true }),
+      result({ id: 2, severityId: 1, contrastValue: 80, contrastMatched: false }),
+      result({ id: 3, severityId: 2, contrastValue: null, contrastMatched: null }),
     ]
 
     expect(filterResults(rows, 0, 0, 'all').map((row) => row.id)).toEqual([1, 2, 3])
@@ -323,23 +323,23 @@ describe('first responder window', () => {
 describe('first responder address', () => {
   it('round-trips each kind of address', () => {
     for (const address of [
-      {kind: 'list'},
-      {kind: 'start'},
-      {kind: 'instance', guid},
-      {kind: 'result', guid, id: 42},
+      { kind: 'list' },
+      { kind: 'start' },
+      { kind: 'instance', guid },
+      { kind: 'result', guid, id: 42 },
     ] as const) {
       expect(decodeFirstResponderAddress(encodeFirstResponderAddress(address))).toEqual(address)
     }
   })
 
   it('writes the list as no path at all', () => {
-    expect(encodeFirstResponderAddress({kind: 'list'})).toBe('')
-    expect(decodeFirstResponderAddress(undefined)).toEqual({kind: 'list'})
+    expect(encodeFirstResponderAddress({ kind: 'list' })).toBe('')
+    expect(decodeFirstResponderAddress(undefined)).toEqual({ kind: 'list' })
   })
 
   it('falls back to the list on anything that is not a report', () => {
-    expect(decodeFirstResponderAddress('instance:not-a-guid')).toEqual({kind: 'list'})
-    expect(decodeFirstResponderAddress(`replay:${guid}`)).toEqual({kind: 'list'})
+    expect(decodeFirstResponderAddress('instance:not-a-guid')).toEqual({ kind: 'list' })
+    expect(decodeFirstResponderAddress(`replay:${guid}`)).toEqual({ kind: 'list' })
   })
 
   it('falls back to the report on a result it cannot read', () => {
@@ -356,6 +356,6 @@ describe('first responder address', () => {
   it('names the cancelled status as the fifth state, which is not active', () => {
     expect(firstResponderStatus.cancelled).toBe(5)
     expect(isActive(firstResponderStatus.cancelled)).toBe(false)
-    expect(anyActive([instance({statusId: firstResponderStatus.cancelled})])).toBe(false)
+    expect(anyActive([instance({ statusId: firstResponderStatus.cancelled })])).toBe(false)
   })
 })

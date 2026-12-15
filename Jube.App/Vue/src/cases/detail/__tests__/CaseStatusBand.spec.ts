@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, describe, expect, it} from 'vitest'
-import {mountWith, type Harness} from '../../checklist/__tests__/support'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mountWith, type Harness } from '../../checklist/__tests__/support'
 import CaseStatusBand from '../CaseStatusBand.vue'
 
 let harness: Harness | undefined
@@ -23,7 +23,7 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOSt
 
 async function mount(minutes: number, limit: number | null, closedStatusId = 0): Promise<Harness> {
   const measures = limit
-    ? [{dimension: 4, state: 2, dueDate: ago(minutes - limit), targetMinutes: limit}]
+    ? [{ dimension: 4, state: 2, dueDate: ago(minutes - limit), targetMinutes: limit }]
     : []
 
   harness = await mountWith(CaseStatusBand, {
@@ -35,11 +35,11 @@ async function mount(minutes: number, limit: number | null, closedStatusId = 0):
       closedDate: ago(0),
     },
     summary: {
-      case: {statusEnteredDate: ago(minutes), serviceLevel: {measures}, diary: false},
-      checklist: {nextDueDate: null},
-      stays: [{enteredDate: ago(minutes), enteredUser: 'sam', maxMinutes: limit}],
+      case: { statusEnteredDate: ago(minutes), serviceLevel: { measures }, diary: false },
+      checklist: { nextDueDate: null },
+      stays: [{ enteredDate: ago(minutes), enteredUser: 'sam', maxMinutes: limit }],
     },
-    statuses: [{guid: 'a', name: 'Review'}],
+    statuses: [{ guid: 'a', name: 'Review' }],
     statusName: 'Review',
   })
 

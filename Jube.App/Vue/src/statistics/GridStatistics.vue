@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {directionFor} from '../i18n'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { directionFor } from '../i18n'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
 import {
   statisticsRows,
   type PayloadStatistics,
@@ -25,7 +25,7 @@ import {
 } from './model'
 import DataGrid from '../components/DataGrid.vue'
 import StatisticsDetail from './StatisticsDetail.vue'
-import type {GridColumn} from '../components/dataGridTypes'
+import type { GridColumn } from '../components/dataGridTypes'
 
 const props = defineProps<{
   area: string
@@ -33,8 +33,8 @@ const props = defineProps<{
   labels?: StatisticsLabels | null
 }>()
 
-const {t, locale} = useI18n()
-const {fixed, number} = useFormat()
+const { t, locale } = useI18n()
+const { fixed, number } = useFormat()
 const expandLabels = useGridExpandLabels()
 
 const direction = computed(() => directionFor(locale.value))
@@ -55,7 +55,7 @@ function figure(field: Figure, title: string): GridColumn {
 }
 
 const columns = computed<GridColumn[]>(() => [
-  {field: 'label', title: t('statistics.col.column'), minWidth: 180},
+  { field: 'label', title: t('statistics.col.column'), minWidth: 180 },
   {
     field: 'count',
     title: t('statistics.col.count'),
@@ -91,7 +91,7 @@ const columns = computed<GridColumn[]>(() => [
       row-key="column"
     >
       <template #summary="{ row }">
-        <StatisticsDetail v-if="row" :row="row as StatisticsRow" :area="area"/>
+        <StatisticsDetail v-if="row" :row="row as StatisticsRow" :area="area" />
       </template>
     </DataGrid>
   </section>

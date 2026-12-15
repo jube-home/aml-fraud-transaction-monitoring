@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref} from 'vue'
-import {defineStore} from 'pinia'
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
 
 export type NotificationSeverity = 'info' | 'warning' | 'error'
 
@@ -96,5 +96,5 @@ export const useNotificationStore = defineStore('notifications', () => {
     delivered.value = []
   }
 
-  return {items, unread, receive, replace, markRead, markAllRead, clear}
+  return { items, unread, receive, replace, markRead, markAllRead, clear }
 })

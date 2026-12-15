@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, reactive, ref} from 'vue'
+import { computed, reactive, ref } from 'vue'
 import QRCode from 'qrcode'
 import {
   confirmTotp,
@@ -21,8 +21,8 @@ import {
   signInByNegotiate,
   submitNegotiateMfa,
 } from './authentication'
-import {oauthAddress, readSignInMethods} from './methods'
-import {failedPasswordRules, type PasswordRuleKey} from './passwordPolicy'
+import { oauthAddress, readSignInMethods } from './methods'
+import { failedPasswordRules, type PasswordRuleKey } from './passwordPolicy'
 
 export type SignInStep = 'credentials' | 'mfa' | 'password'
 
@@ -136,20 +136,20 @@ export function useSignInWizard(
 
       if (outcome.kind === 'ready') {
         enrolment.value = {
-          qr: await QRCode.toDataURL(outcome.enrolment.provisioningUri, {margin: 1, width: 192}),
+          qr: await QRCode.toDataURL(outcome.enrolment.provisioningUri, { margin: 1, width: 192 }),
           secret: outcome.enrolment.secret,
         }
       } else if (outcome.kind === 'invalid') {
-        problem.value = {kind: 'invalid'}
+        problem.value = { kind: 'invalid' }
       } else if (outcome.kind === 'already') {
-        problem.value = {kind: 'alreadyEnrolled'}
+        problem.value = { kind: 'alreadyEnrolled' }
       } else if (outcome.kind === 'codeRefused') {
-        problem.value = {kind: 'enrolmentCodeRefused'}
+        problem.value = { kind: 'enrolmentCodeRefused' }
       } else {
-        problem.value = {kind: 'unavailable'}
+        problem.value = { kind: 'unavailable' }
       }
     } catch {
-      problem.value = {kind: 'unavailable'}
+      problem.value = { kind: 'unavailable' }
     } finally {
       enrolling.value = false
     }
@@ -178,14 +178,14 @@ export function useSignInWizard(
 
       if (outcome.kind === 'already') {
         enrolment.value = undefined
-        problem.value = {kind: 'alreadyEnrolled'}
+        problem.value = { kind: 'alreadyEnrolled' }
       } else if (outcome.kind === 'rejected') {
-        problem.value = {kind: 'rejected', messages: outcome.messages}
+        problem.value = { kind: 'rejected', messages: outcome.messages }
       } else {
-        problem.value = outcome.kind === 'invalid' ? {kind: 'invalid'} : {kind: 'unavailable'}
+        problem.value = outcome.kind === 'invalid' ? { kind: 'invalid' } : { kind: 'unavailable' }
       }
     } catch {
-      problem.value = {kind: 'unavailable'}
+      problem.value = { kind: 'unavailable' }
     } finally {
       busy.value = false
     }
@@ -204,7 +204,7 @@ export function useSignInWizard(
       }
 
       form.mfa = ''
-      problem.value = outcome === 'invalid' ? {kind: 'invalid'} : {kind: 'unavailable'}
+      problem.value = outcome === 'invalid' ? { kind: 'invalid' } : { kind: 'unavailable' }
     } finally {
       busy.value = false
     }
@@ -223,12 +223,12 @@ export function useSignInWizard(
 
     if (step.value === 'password') {
       if (form.newPassword !== form.repeatNewPassword) {
-        problem.value = {kind: 'mismatch'}
+        problem.value = { kind: 'mismatch' }
         return
       }
 
       if (wirePasswordHash.value && failedRules.value.length > 0) {
-        problem.value = {kind: 'weak'}
+        problem.value = { kind: 'weak' }
         return
       }
     }
@@ -271,17 +271,17 @@ export function useSignInWizard(
           form.mfa = ''
           if (step.value === 'credentials') form.password = ''
           if (step.value === 'password' && path.value.includes('mfa')) enter('mfa')
-          problem.value = {kind: 'invalid'}
+          problem.value = { kind: 'invalid' }
           break
         case 'rejected':
-          problem.value = {kind: 'rejected', messages: outcome.messages}
+          problem.value = { kind: 'rejected', messages: outcome.messages }
           break
         case 'failed':
-          problem.value = {kind: 'unavailable'}
+          problem.value = { kind: 'unavailable' }
           break
       }
     } catch {
-      problem.value = {kind: 'unavailable'}
+      problem.value = { kind: 'unavailable' }
     } finally {
       busy.value = false
     }

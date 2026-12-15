@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {useApi} from '../api/useApi'
-import type {ReprocessingRun} from './types'
+import { useApi } from '../api/useApi'
+import type { ReprocessingRun } from './types'
 
 const base = '/api/EntityAnalysisModelReprocessingRuleInstance'
 
@@ -22,7 +22,7 @@ export const reprocessingApi = {
   start: (ruleId: number) =>
     useApi<ReprocessingRun>(`${base}/ByExistingUpdateUncompleted`, {
       method: 'POST',
-      body: {entityAnalysisModelReprocessingRuleId: ruleId},
+      body: { entityAnalysisModelReprocessingRuleId: ruleId },
     }),
-  stop: (id: number) => useApi(`${base}/${id}`, {method: 'DELETE'}),
+  stop: (id: number) => useApi(`${base}/${id}`, { method: 'DELETE' }),
 }

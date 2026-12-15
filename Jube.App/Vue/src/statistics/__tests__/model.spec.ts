@@ -10,8 +10,8 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {describe, expect, it} from 'vitest'
-import {statisticsRows, type PayloadStatistics} from '../model'
+import { describe, expect, it } from 'vitest'
+import { statisticsRows, type PayloadStatistics } from '../model'
 
 const statistics: PayloadStatistics = {
   columns: {
@@ -37,8 +37,8 @@ const statistics: PayloadStatistics = {
       median: 5,
       standardDeviation: 2,
       histogram: [
-        {bin: 1, frequency: 2},
-        {bin: 5, frequency: 8},
+        { bin: 1, frequency: 2 },
+        { bin: 5, frequency: 8 },
       ],
       count: 10,
       firstQuartile: 3,
@@ -69,13 +69,13 @@ describe('statisticsRows', () => {
     expect(zeta!.count).toBe(0)
   })
 
-  it.each([[undefined], [null], [{columns: {}}]])('gives no rows for %j', (value) => {
+  it.each([[undefined], [null], [{ columns: {} }]])('gives no rows for %j', (value) => {
     expect(statisticsRows(value as never)).toEqual([])
   })
 
   it('treats a missing histogram as no data rather than failing', () => {
     const rows = statisticsRows({
-      columns: {a: {min: 1, max: 1, mean: 1, median: 1, standardDeviation: 0} as never},
+      columns: { a: { min: 1, max: 1, mean: 1, median: 1, standardDeviation: 0 } as never },
     })
 
     expect(rows[0]!.hasData).toBe(false)
@@ -85,7 +85,7 @@ describe('statisticsRows', () => {
 
 describe('statisticsRows labels', () => {
   it('shows the supplied display name and falls back to the column name', () => {
-    const rows = statisticsRows(statistics, {alpha: 'Alpha score'})
+    const rows = statisticsRows(statistics, { alpha: 'Alpha score' })
 
     expect(rows.map((row) => [row.column, row.label])).toEqual([
       ['alpha', 'Alpha score'],
@@ -94,16 +94,16 @@ describe('statisticsRows labels', () => {
   })
 
   it.each([[''], ['   '], [null], [undefined]])('falls back for the label %j', (label) => {
-    expect(statisticsRows(statistics, {alpha: label})[0]!.label).toBe('alpha')
+    expect(statisticsRows(statistics, { alpha: label })[0]!.label).toBe('alpha')
   })
 
   it('sorts by what is displayed, not by the column name', () => {
-    const rows = statisticsRows(statistics, {alpha: 'Zebra', zeta: 'Apple'})
+    const rows = statisticsRows(statistics, { alpha: 'Zebra', zeta: 'Apple' })
 
     expect(rows.map((row) => row.column)).toEqual(['zeta', 'alpha'])
   })
 
   it('ignores labels for columns that are not present', () => {
-    expect(statisticsRows(statistics, {nope: 'Nope'})).toHaveLength(2)
+    expect(statisticsRows(statistics, { nope: 'Nope' })).toHaveLength(2)
   })
 })

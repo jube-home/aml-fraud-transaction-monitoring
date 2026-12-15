@@ -11,7 +11,7 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   installDialogStubs,
   mountWith,
@@ -51,16 +51,16 @@ describe('ConfirmDialog', () => {
 
     expect(harness.byTestId('drop-dialog')?.hasAttribute('open')).toBe(false)
 
-    harness.mounted.setProps({open: true})
+    harness.mounted.setProps({ open: true })
     await harness.settle()
 
     expect(harness.byTestId('drop-dialog')?.hasAttribute('open')).toBe(true)
   })
 
   it('closes again when open goes back to false', async () => {
-    harness = await mountWith(ConfirmDialog, {...props, open: true})
+    harness = await mountWith(ConfirmDialog, { ...props, open: true })
 
-    harness.mounted.setProps({open: false})
+    harness.mounted.setProps({ open: false })
     await harness.settle()
 
     expect(harness.byTestId('drop-dialog')?.hasAttribute('open')).toBe(false)
@@ -85,9 +85,9 @@ describe('ConfirmDialog', () => {
   })
 
   it('emits cancel instead of closing itself when escape is pressed', async () => {
-    harness = await mountWith(ConfirmDialog, {...props, open: true}, ['cancel'])
+    harness = await mountWith(ConfirmDialog, { ...props, open: true }, ['cancel'])
 
-    const cancel = new Event('cancel', {cancelable: true})
+    const cancel = new Event('cancel', { cancelable: true })
 
     harness.byTestId('drop-dialog')!.dispatchEvent(cancel)
 
@@ -96,13 +96,13 @@ describe('ConfirmDialog', () => {
   })
 
   it('disables the confirm button when told to', async () => {
-    harness = await mountWith(ConfirmDialog, {...props, confirmDisabled: true})
+    harness = await mountWith(ConfirmDialog, { ...props, confirmDisabled: true })
 
     expect((harness.byTestId('drop-confirm') as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('confirms on the submit key only when it is asked to', async () => {
-    harness = await mountWith(ConfirmDialog, {...props, submitKey: true}, ['confirm'])
+    harness = await mountWith(ConfirmDialog, { ...props, submitKey: true }, ['confirm'])
 
     harness.byTestId('drop-dialog')!.dispatchEvent(
       new KeyboardEvent('keydown', {
@@ -128,7 +128,7 @@ describe('ConfirmDialog', () => {
     )
     harness.unmount()
 
-    harness = await mountWith(ConfirmDialog, {...props, submitKey: true, confirmDisabled: true}, [
+    harness = await mountWith(ConfirmDialog, { ...props, submitKey: true, confirmDisabled: true }, [
       'confirm',
     ])
     harness.byTestId('drop-dialog')!.dispatchEvent(

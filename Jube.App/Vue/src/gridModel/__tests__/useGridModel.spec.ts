@@ -10,20 +10,20 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
-import {runInApp, type HostedSetup} from '../../test-support/runInApp'
-import type {GridModel} from '../types'
-import {useGridModel} from '../useGridModel'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { runInApp, type HostedSetup } from '../../test-support/runInApp'
+import type { GridModel } from '../types'
+import { useGridModel } from '../useGridModel'
 
 const model = vi.hoisted(() => vi.fn())
 
-vi.mock('../api', () => ({gridModelApi: {model}}))
+vi.mock('../api', () => ({ gridModelApi: { model } }))
 
 const hosted: HostedSetup<unknown>[] = []
 
 function mount(client: QueryClient, area: string) {
-  const app = runInApp(() => useGridModel(area), [[VueQueryPlugin, {queryClient: client}]])
+  const app = runInApp(() => useGridModel(area), [[VueQueryPlugin, { queryClient: client }]])
 
   hosted.push(app)
 
@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe('useGridModel', () => {
   it('fetches the grid model of an area once however many times it is mounted', async () => {
-    model.mockResolvedValue({area: 'A'} as unknown as GridModel)
+    model.mockResolvedValue({ area: 'A' } as unknown as GridModel)
 
     const client = new QueryClient()
     const first = mount(client, 'A')
@@ -54,7 +54,7 @@ describe('useGridModel', () => {
   })
 
   it('fetches once for each area', async () => {
-    model.mockImplementation((area: string) => Promise.resolve({area} as unknown as GridModel))
+    model.mockImplementation((area: string) => Promise.resolve({ area } as unknown as GridModel))
 
     const client = new QueryClient()
     const a = mount(client, 'A')
@@ -66,7 +66,7 @@ describe('useGridModel', () => {
   })
 
   it('never fetches again after ten minutes', async () => {
-    model.mockResolvedValue({area: 'A'} as unknown as GridModel)
+    model.mockResolvedValue({ area: 'A' } as unknown as GridModel)
 
     const client = new QueryClient()
     const first = mount(client, 'A')
@@ -80,7 +80,7 @@ describe('useGridModel', () => {
 
     await vi.advanceTimersByTimeAsync(0)
 
-    expect(later.result.data.value).toEqual({area: 'A'})
+    expect(later.result.data.value).toEqual({ area: 'A' })
     expect(model).toHaveBeenCalledTimes(1)
   })
 })

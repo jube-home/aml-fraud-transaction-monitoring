@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref, useId, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {FilePenLine, Lock, RotateCcw, Save, X} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {validationReasons} from '../api/problems'
-import {ApiError} from '../api/useApi'
-import type {VersionRow} from '../askjooby/askJoobySettingsApi'
+import { computed, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { FilePenLine, Lock, RotateCcw, Save, X } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { validationReasons } from '../api/problems'
+import { ApiError } from '../api/useApi'
+import type { VersionRow } from '../askjooby/askJoobySettingsApi'
 import AskJoobyVersionHistory from '../askjooby/AskJoobyVersionHistory.vue'
 import ApiAlert from '../components/ApiAlert.vue'
-import {useFormat} from '../composables/useFormat'
-import {useToasts} from '../stores/toasts'
-import {comparisonLabelKey, familyLabelKey, severityLabelKey, unitText} from './firstResponderApi'
+import { useFormat } from '../composables/useFormat'
+import { useToasts } from '../stores/toasts'
+import { comparisonLabelKey, familyLabelKey, severityLabelKey, unitText } from './firstResponderApi'
 import {
   draftIssue,
   draftValue,
@@ -37,13 +37,13 @@ import {
   versionValueKey,
   type FirstResponderThreshold,
 } from './firstResponderThresholdsApi'
-import {thresholdVersionColumns} from './firstResponderThresholdsGrid'
+import { thresholdVersionColumns } from './firstResponderThresholdsGrid'
 
 const props = defineProps<{ threshold: FirstResponderThreshold }>()
 
 const emit = defineEmits<{ dirty: [value: boolean]; done: []; close: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -66,7 +66,7 @@ const dirty = computed(
       note.value.trim() !== ''),
 )
 
-watch(dirty, (value) => emit('dirty', value), {immediate: true})
+watch(dirty, (value) => emit('dirty', value), { immediate: true })
 
 const issue = computed(() =>
   attempted.value ? draftIssue(props.threshold, draft.value, active.value) : null,
@@ -74,7 +74,7 @@ const issue = computed(() =>
 
 const heading = computed(() =>
   editable.value
-    ? t('crud.editTitle', {area: t('firstResponder.thresholds.one')})
+    ? t('crud.editTitle', { area: t('firstResponder.thresholds.one') })
     : t('firstResponder.thresholds.one'),
 )
 
@@ -123,7 +123,7 @@ const versionRows = computed<VersionRow[]>(() =>
       actionText:
         version.revertedFromVersion === null
           ? action
-          : `${action} (${t('firstResponder.thresholds.revertedFrom', {version: version.revertedFromVersion})})`,
+          : `${action} (${t('firstResponder.thresholds.revertedFrom', { version: version.revertedFromVersion })})`,
       valueText:
         version.overrideValue !== null && !version.active
           ? `${value}, ${t('firstResponder.thresholds.off')}`
@@ -137,7 +137,7 @@ const versionRows = computed<VersionRow[]>(() =>
   }),
 )
 
-const versionColumns = computed(() => thresholdVersionColumns({t}))
+const versionColumns = computed(() => thresholdVersionColumns({ t }))
 
 function failure(error: unknown): void {
   if (error instanceof ApiError && (error.kind === 'validation' || error.kind === 'conflict')) {
@@ -160,7 +160,7 @@ function failure(error: unknown): void {
 
 function succeeded(message: string): void {
   toasts.success(`${message} ${t('firstResponder.thresholds.takesEffect')}`)
-  void client.invalidateQueries({queryKey: queryKeys.service('FirstResponderThreshold')})
+  void client.invalidateQueries({ queryKey: queryKeys.service('FirstResponderThreshold') })
   emit('done')
 }
 
@@ -222,7 +222,7 @@ function submit(): void {
     <header
       class="flex flex-wrap items-center gap-3 rounded-t-box border-b-2 border-b-accent bg-primary px-5 py-3 text-primary-content"
     >
-      <FilePenLine aria-hidden="true" class="size-5"/>
+      <FilePenLine aria-hidden="true" class="size-5" />
       <h3 class="text-base font-semibold" dir="auto">{{ threshold.title || heading }}</h3>
       <span class="badge badge-sm font-mono" dir="auto">{{ threshold.key }}</span>
       <span
@@ -231,7 +231,7 @@ function submit(): void {
         class="badge badge-sm"
         data-testid="threshold-locked"
       >
-        <Lock class="size-3" aria-hidden="true"/>
+        <Lock class="size-3" aria-hidden="true" />
         {{ t('crud.locked') }}
       </span>
     </header>
@@ -298,15 +298,15 @@ function submit(): void {
         </label>
         <p class="label flex-wrap gap-x-3 gap-y-1 whitespace-normal" data-testid="threshold-limits">
           <span v-if="threshold.default !== null">{{
-              t('firstResponder.thresholds.defaultIs', {value: measure(threshold.default)})
-            }}</span>
+            t('firstResponder.thresholds.defaultIs', { value: measure(threshold.default) })
+          }}</span>
           <span>{{
-              t('firstResponder.thresholds.range', {
-                min: format.evidenceNumber(threshold.min),
-                max: format.evidenceNumber(threshold.max),
-                unit,
-              })
-            }}</span>
+            t('firstResponder.thresholds.range', {
+              min: format.evidenceNumber(threshold.min),
+              max: format.evidenceNumber(threshold.max),
+              unit,
+            })
+          }}</span>
           <span>{{ t('firstResponder.thresholds.emptyMeansDefault') }}</span>
         </p>
         <p
@@ -347,8 +347,8 @@ function submit(): void {
 
       <fieldset key="reason" class="fieldset">
         <label class="label" for="threshold-reason">{{
-            t('firstResponder.thresholds.note')
-          }}</label>
+          t('firstResponder.thresholds.note')
+        }}</label>
         <input
           id="threshold-reason"
           v-model="note"
@@ -394,7 +394,7 @@ function submit(): void {
           data-testid="threshold-reset"
           @click="reset.mutate()"
         >
-          <RotateCcw aria-hidden="true" class="size-4"/>
+          <RotateCcw aria-hidden="true" class="size-4" />
           {{ t('firstResponder.thresholds.reset') }}
         </button>
         <button
@@ -403,7 +403,7 @@ function submit(): void {
           data-testid="threshold-close"
           @click="emit('close')"
         >
-          <X aria-hidden="true" class="size-4"/>
+          <X aria-hidden="true" class="size-4" />
           {{ t('crud.close') }}
         </button>
         <button
@@ -415,7 +415,7 @@ function submit(): void {
           data-testid="threshold-save"
           @click="submit"
         >
-          <Save aria-hidden="true" class="size-4"/>
+          <Save aria-hidden="true" class="size-4" />
           {{ t('firstResponder.thresholds.save') }}
         </button>
       </div>

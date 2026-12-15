@@ -11,11 +11,11 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {beforeEach, describe, expect, it} from 'vitest'
-import {createPinia, setActivePinia} from 'pinia'
-import {useConfirmStore} from '../confirm'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { useConfirmStore } from '../confirm'
 
-const request = {title: 'Title', body: 'Body', confirmLabel: 'Yes', cancelLabel: 'No'}
+const request = { title: 'Title', body: 'Body', confirmLabel: 'Yes', cancelLabel: 'No' }
 
 describe('confirm store', () => {
   beforeEach(() => {
@@ -46,7 +46,7 @@ describe('confirm store', () => {
   it('cancels a pending request when another is asked', async () => {
     const confirm = useConfirmStore()
     const first = confirm.ask(request)
-    const second = confirm.ask({...request, title: 'Second'})
+    const second = confirm.ask({ ...request, title: 'Second' })
 
     await expect(first).resolves.toBe(false)
     expect(confirm.request?.title).toBe('Second')

@@ -12,22 +12,22 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
-import {describeApiError} from '../../api/problems'
-import {queryKeys} from '../../api/queryKeys'
-import {caseDetailApi} from './api'
-import {isOwnNote, timelineNotes} from './noteGroups'
-import {operationsApi} from './operationsApi'
-import {plainText} from './text'
-import type {CaseDetail, CaseNoteEntry} from './types'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { describeApiError } from '../../api/problems'
+import { queryKeys } from '../../api/queryKeys'
+import { caseDetailApi } from './api'
+import { isOwnNote, timelineNotes } from './noteGroups'
+import { operationsApi } from './operationsApi'
+import { plainText } from './text'
+import type { CaseDetail, CaseNoteEntry } from './types'
 
 const props = defineProps<{ detail: CaseDetail; userName: string }>()
 
 const emit = defineEmits<{ problem: [text: string] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 const client = useQueryClient()
 
 const key = computed(() => props.detail.caseKey ?? '')
@@ -50,7 +50,7 @@ const marked = computed(() => own.value.filter((note) => note.isFinding).length)
 const finding = useMutation({
   mutationFn: (note: CaseNoteEntry) => operationsApi.setFinding(note.id, !note.isFinding),
   onMutate: () => emit('problem', ''),
-  onSuccess: () => client.invalidateQueries({queryKey: [...queryKeys.service('Case'), 'notes']}),
+  onSuccess: () => client.invalidateQueries({ queryKey: [...queryKeys.service('Case'), 'notes'] }),
   onError: (error) =>
     emit(
       'problem',
@@ -70,7 +70,7 @@ const finding = useMutation({
   >
     <p class="text-sm text-base-content/70">{{ t('caseDetail.decide.findings.help') }}</p>
     <p class="text-sm tabular-nums" data-testid="case-decide-findings-count">
-      {{ t('caseDetail.decide.tile.findings.count', {n: marked}, marked) }}
+      {{ t('caseDetail.decide.tile.findings.count', { n: marked }, marked) }}
     </p>
     <p
       v-if="own.length === 0 && !notes.isLoading.value && !notes.isError.value"

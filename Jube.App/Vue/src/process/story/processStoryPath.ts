@@ -67,7 +67,7 @@ export function decodeProcessAddress(text: string | undefined): ProcessAddress {
   if (head === 'section') {
     const section = processSections.find((candidate) => candidate === id)
 
-    return section === undefined ? empty : {...empty, section}
+    return section === undefined ? empty : { ...empty, section }
   }
 
   if (head !== 'definition' || definitionId === undefined) return empty
@@ -79,5 +79,5 @@ export function decodeProcessAddress(text: string | undefined): ProcessAddress {
   const instanceId =
     branch === 'instances' && leafHead === 'instance' ? identifierOf(leafText) : undefined
 
-  return {definitionId, branch, versionId, instanceId}
+  return { definitionId, branch, versionId, instanceId }
 }

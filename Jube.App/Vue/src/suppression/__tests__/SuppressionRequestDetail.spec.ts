@@ -11,8 +11,8 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {createMemoryHistory, createRouter} from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import {
   installDialogStubs,
   mountWith,
@@ -27,7 +27,7 @@ vi.mock('../../components/DataGrid.vue', async () => ({
   ),
 }))
 
-const counts = {countInCase: 1, widerCountStateId: 2}
+const counts = { countInCase: 1, widerCountStateId: 2 }
 
 function request(patch: Record<string, unknown> = {}) {
   return {
@@ -52,7 +52,7 @@ function request(patch: Record<string, unknown> = {}) {
     createdUser: 'sam',
     then: counts,
     now: null,
-    targets: [{id: 1, overrideKindId: 0, entityAnalysisModelName: 'Model', ruleName: null}],
+    targets: [{ id: 1, overrideKindId: 0, entityAnalysisModelName: 'Model', ruleName: null }],
     transactions: [],
     approvals: [],
     ...patch,
@@ -71,19 +71,19 @@ afterEach(() => {
 
 async function mount(patch: Record<string, unknown> = {}) {
   stub = stubApi([
-    ['GET', /CaseSuppression\/5$/, () => ({status: 200, body: request(patch)})],
-    ['POST', /CaseSuppression\/(Approve|Reject)$/, () => ({status: 200, body: request(patch)})],
+    ['GET', /CaseSuppression\/5$/, () => ({ status: 200, body: request(patch) })],
+    ['POST', /CaseSuppression\/(Approve|Reject)$/, () => ({ status: 200, body: request(patch) })],
   ])
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/:rest(.*)', component: {template: '<div></div>'}}],
+    routes: [{ path: '/:rest(.*)', component: { template: '<div></div>' } }],
   })
 
   await router.push('/')
   await router.isReady()
 
-  harness = await mountWith(SuppressionRequestDetail, {id: 5}, ['decided'], [router])
+  harness = await mountWith(SuppressionRequestDetail, { id: 5 }, ['decided'], [router])
   await harness.settle()
 }
 
@@ -131,14 +131,14 @@ describe('SuppressionRequestDetail', () => {
     const note = harness!.byTestId('suppression-note-5') as HTMLInputElement
 
     note.value = 'Looks right'
-    note.dispatchEvent(new Event('input', {bubbles: true}))
+    note.dispatchEvent(new Event('input', { bubbles: true }))
     harness!.byTestId(id)!.click()
     await harness!.settle()
 
     const post = stub!.calls.find((call) => call.method === 'POST')
 
     expect(post!.path).toBe(`/api/CaseSuppression/${path}`)
-    expect(post!.body).toMatchObject({id: 5, note: 'Looks right', expiryDate: expect.any(String)})
+    expect(post!.body).toMatchObject({ id: 5, note: 'Looks right', expiryDate: expect.any(String) })
     expect(harness!.mounted.emitted.decided).toHaveLength(1)
   })
 
@@ -149,7 +149,7 @@ describe('SuppressionRequestDetail', () => {
     [4, 'You have approved this version'],
     [5, 'do not hold the Approve Case Suppressions permission'],
   ])('says why the caller cannot decide (reason %i)', async (decideBlockId, sentence) => {
-    await mount({canDecide: false, canApprove: false, decideBlockId})
+    await mount({ canDecide: false, canApprove: false, decideBlockId })
 
     expect(text('suppression-cannot-decide')).toContain(sentence)
     expect(harness!.byTestId('suppression-approve-5')).toBeNull()
@@ -179,7 +179,7 @@ describe('SuppressionRequestDetail', () => {
   ])(
     'disables Approve with the server reason and keeps Reject when the maker cannot apply (%i, %s)',
     async (applyBlockId, applyBlockPermissionId, sentence) => {
-      await mount({canApprove: false, applyBlockId, applyBlockPermissionId})
+      await mount({ canApprove: false, applyBlockId, applyBlockPermissionId })
 
       expect(text('suppression-approve-blocked-5')).toContain(sentence)
       expect((harness!.byTestId('suppression-approve-5') as HTMLButtonElement).disabled).toBe(true)
@@ -191,7 +191,7 @@ describe('SuppressionRequestDetail', () => {
   )
 
   it('keeps the apply warning from a caller who cannot decide', async () => {
-    await mount({canDecide: false, canApprove: false, decideBlockId: 3, applyBlockId: 1})
+    await mount({ canDecide: false, canApprove: false, decideBlockId: 3, applyBlockId: 1 })
 
     expect(harness!.byTestId('suppression-approve-blocked-5')).toBeNull()
     expect(harness!.byTestId('suppression-note-5')).toBeNull()

@@ -10,10 +10,10 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {EditorState} from '@codemirror/state'
-import {EditorView} from '@codemirror/view'
-import {afterEach, describe, expect, it} from 'vitest'
-import {editorLook} from '../editorTheme'
+import { EditorState } from '@codemirror/state'
+import { EditorView } from '@codemirror/view'
+import { afterEach, describe, expect, it } from 'vitest'
+import { editorLook } from '../editorTheme'
 
 let view: EditorView | undefined
 
@@ -32,7 +32,7 @@ describe('editorLook', () => {
 
     document.body.append(parent)
     view = new EditorView({
-      state: EditorState.create({doc: 'select 1', extensions: editorLook()}),
+      state: EditorState.create({ doc: 'select 1', extensions: editorLook() }),
       parent,
     })
 
@@ -48,7 +48,7 @@ describe('editorLook', () => {
 
     document.body.append(parent)
     view = new EditorView({
-      state: EditorState.create({doc: 'select 1', extensions: editorLook()}),
+      state: EditorState.create({ doc: 'select 1', extensions: editorLook() }),
       parent,
     })
 

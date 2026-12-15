@@ -12,19 +12,19 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useQuery} from '@tanstack/vue-query'
-import {ShieldCheck} from 'lucide-vue-next'
-import {queryKeys} from '../api/queryKeys'
-import {permissionApi} from './api'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useQuery } from '@tanstack/vue-query'
+import { ShieldCheck } from 'lucide-vue-next'
+import { queryKeys } from '../api/queryKeys'
+import { permissionApi } from './api'
 import HubTile from '../components/HubTile.vue'
 
 const props = defineProps<{ roleRegistryId: number }>()
 
 const emit = defineEmits<{ open: [] }>()
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const grants = useQuery({
   queryKey: computed(() => queryKeys.permissionGrants(props.roleRegistryId)),

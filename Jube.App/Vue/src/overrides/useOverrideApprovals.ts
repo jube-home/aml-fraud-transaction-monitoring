@@ -11,20 +11,20 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {computed, ref, type ComputedRef} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQueryClient} from '@tanstack/vue-query'
-import {approvalApi} from '../approval/api'
-import {stateOf, type ApprovalStatus} from '../approval/model'
-import {queryKeys} from '../api/queryKeys'
-import {ApiError} from '../api/useApi'
-import {validationReasons} from '../api/problems'
-import {useApprovalState} from '../composables/useApprovalState'
-import {approvalKey, useRecordApprovals} from '../composables/useRecordApprovals'
-import {useToasts} from '../stores/toasts'
-import type {GridActionEvent, GridColumn, GridInputEvent} from '../components/dataGridTypes'
-import {approvalBadgeCell} from './cells'
-import {forceTargets, isGoverned, type ForceApprovalArea, type ForceRow} from './forceApproval'
+import { computed, ref, type ComputedRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { approvalApi } from '../approval/api'
+import { stateOf, type ApprovalStatus } from '../approval/model'
+import { queryKeys } from '../api/queryKeys'
+import { ApiError } from '../api/useApi'
+import { validationReasons } from '../api/problems'
+import { useApprovalState } from '../composables/useApprovalState'
+import { approvalKey, useRecordApprovals } from '../composables/useRecordApprovals'
+import { useToasts } from '../stores/toasts'
+import type { GridActionEvent, GridColumn, GridInputEvent } from '../components/dataGridTypes'
+import { approvalBadgeCell } from './cells'
+import { forceTargets, isGoverned, type ForceApprovalArea, type ForceRow } from './forceApproval'
 
 export interface ApprovalCells {
   approvalLabel: string
@@ -44,7 +44,7 @@ export function useOverrideApprovals<T extends ForceRow>(
   source: ComputedRef<T[]>,
   disabled: () => boolean,
 ) {
-  const {t} = useI18n()
+  const { t } = useI18n()
   const toasts = useToasts()
   const queryClient = useQueryClient()
   const approvalState = useApprovalState()
@@ -104,47 +104,47 @@ export function useOverrideApprovals<T extends ForceRow>(
           )
         },
       },
-      {field: 'progress', title: t('valueGrid.col.approvals'), width: 110, mono: true},
-      {field: 'maker', title: t('valueGrid.col.madeBy'), width: 130},
+      { field: 'progress', title: t('valueGrid.col.approvals'), width: 110, mono: true },
+      { field: 'maker', title: t('valueGrid.col.madeBy'), width: 130 },
       ...(deciding.value
         ? ([
-          {
-            field: 'note',
-            title: t('valueGrid.col.checkerNote'),
-            minWidth: 180,
-            input: (row) => {
-              const value = row as ApprovedRow<T>
+            {
+              field: 'note',
+              title: t('valueGrid.col.checkerNote'),
+              minWidth: 180,
+              input: (row) => {
+                const value = row as ApprovedRow<T>
 
-              return value.pending && value.canApprove
-                ? {
-                  placeholder: t('valueGrid.notePlaceholder'),
-                  label: t('valueGrid.col.checkerNote'),
-                  value: approvalNotes.value[value.overrideId] ?? '',
-                }
-                : null
+                return value.pending && value.canApprove
+                  ? {
+                      placeholder: t('valueGrid.notePlaceholder'),
+                      label: t('valueGrid.col.checkerNote'),
+                      value: approvalNotes.value[value.overrideId] ?? '',
+                    }
+                  : null
+              },
             },
-          },
-        ] satisfies GridColumn[])
+          ] satisfies GridColumn[])
         : []),
       ...(rejecting.value
         ? ([
-          {
-            field: 'returnNote',
-            title: t('valueGrid.col.returnNote'),
-            minWidth: 180,
-            input: (row) => {
-              const value = row as ApprovedRow<T>
+            {
+              field: 'returnNote',
+              title: t('valueGrid.col.returnNote'),
+              minWidth: 180,
+              input: (row) => {
+                const value = row as ApprovedRow<T>
 
-              return value.rejected
-                ? {
-                  placeholder: t('valueGrid.notePlaceholder'),
-                  label: t('valueGrid.col.returnNote'),
-                  value: returnNotes.value[value.overrideId] ?? '',
-                }
-                : null
+                return value.rejected
+                  ? {
+                      placeholder: t('valueGrid.notePlaceholder'),
+                      label: t('valueGrid.col.returnNote'),
+                      value: returnNotes.value[value.overrideId] ?? '',
+                    }
+                  : null
+              },
             },
-          },
-        ] satisfies GridColumn[])
+          ] satisfies GridColumn[])
         : []),
       {
         field: 'approvalActions',
@@ -156,14 +156,14 @@ export function useOverrideApprovals<T extends ForceRow>(
 
           if (value.pending && value.canApprove)
             return [
-              {id: 'approve', label: t('valueGrid.approve')},
-              {id: 'reject', label: t('valueGrid.reject')},
+              { id: 'approve', label: t('valueGrid.approve') },
+              { id: 'reject', label: t('valueGrid.reject') },
             ]
 
           if (value.rejected)
             return [
-              {id: 'resubmit', label: t('valueGrid.resubmit')},
-              ...(value.hasBaseline ? [{id: 'retract', label: t('valueGrid.retract')}] : []),
+              { id: 'resubmit', label: t('valueGrid.resubmit') },
+              ...(value.hasBaseline ? [{ id: 'retract', label: t('valueGrid.retract') }] : []),
             ]
 
           return []
@@ -173,9 +173,9 @@ export function useOverrideApprovals<T extends ForceRow>(
   })
 
   async function refresh(): Promise<void> {
-    await queryClient.invalidateQueries({queryKey: ['override']})
-    await queryClient.invalidateQueries({queryKey: queryKeys.approvalAll()})
-    await queryClient.invalidateQueries({queryKey: queryKeys.integrityPendingAll()})
+    await queryClient.invalidateQueries({ queryKey: ['override'] })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.approvalAll() })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.integrityPendingAll() })
   }
 
   function failure(error: unknown): void {
@@ -194,7 +194,7 @@ export function useOverrideApprovals<T extends ForceRow>(
       action: 'Approve' | 'Reject'
     }) =>
       approvalApi.decide(
-        {endpoint: area.endpoint, kind: area.approval, entityId: variables.row.overrideId},
+        { endpoint: area.endpoint, kind: area.approval, entityId: variables.row.overrideId },
         variables.action,
         variables.row.currentVersion,
         approvalNotes.value[variables.row.overrideId]?.trim() || null,
@@ -213,7 +213,7 @@ export function useOverrideApprovals<T extends ForceRow>(
   const act = useMutation({
     mutationFn: (variables: { row: ApprovedRow<T>; action: 'Resubmit' | 'Retract' }) =>
       approvalApi.act(
-        {endpoint: area.endpoint, kind: area.approval, entityId: variables.row.overrideId},
+        { endpoint: area.endpoint, kind: area.approval, entityId: variables.row.overrideId },
         variables.action,
         returnNotes.value[variables.row.overrideId]?.trim() || null,
       ),
@@ -231,10 +231,10 @@ export function useOverrideApprovals<T extends ForceRow>(
   function onAction(event: GridActionEvent): boolean {
     const row = event.row as ApprovedRow<T> & { currentVersion: number }
 
-    if (event.id === 'approve') decide.mutate({row, action: 'Approve'})
-    else if (event.id === 'reject') decide.mutate({row, action: 'Reject'})
-    else if (event.id === 'resubmit') act.mutate({row, action: 'Resubmit'})
-    else if (event.id === 'retract') act.mutate({row, action: 'Retract'})
+    if (event.id === 'approve') decide.mutate({ row, action: 'Approve' })
+    else if (event.id === 'reject') decide.mutate({ row, action: 'Reject' })
+    else if (event.id === 'resubmit') act.mutate({ row, action: 'Resubmit' })
+    else if (event.id === 'retract') act.mutate({ row, action: 'Retract' })
     else return false
 
     return true
@@ -247,5 +247,5 @@ export function useOverrideApprovals<T extends ForceRow>(
     else if (event.field === 'returnNote') returnNotes.value[row.overrideId] = event.value
   }
 
-  return {rows, columns, awaiting, reasons, onAction, onInput, refresh}
+  return { rows, columns, awaiting, reasons, onAction, onInput, refresh }
 }

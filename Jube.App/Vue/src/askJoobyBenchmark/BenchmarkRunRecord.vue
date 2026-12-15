@@ -12,24 +12,24 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed, ref} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import ApiAlert from '../components/ApiAlert.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import DataGrid from '../components/DataGrid.vue'
 import EmptyState from '../components/EmptyState.vue'
 import PanelCard from '../components/PanelCard.vue'
 import StatCard from '../components/StatCard.vue'
-import {useFormat} from '../composables/useFormat'
-import {useGridExpandLabels} from '../composables/useGridExpandLabels'
-import {usePagerLabels} from '../composables/usePagerLabels'
-import {directionFor} from '../i18n'
-import {useToasts} from '../stores/toasts'
+import { useFormat } from '../composables/useFormat'
+import { useGridExpandLabels } from '../composables/useGridExpandLabels'
+import { usePagerLabels } from '../composables/usePagerLabels'
+import { directionFor } from '../i18n'
+import { useToasts } from '../stores/toasts'
 import AskResultsTable from './AskResultsTable.vue'
 import ProbeResultsTable from './ProbeResultsTable.vue'
 import ViabilityTile from './ViabilityTile.vue'
-import {summaryColumns} from './modelBenchmarkGrid'
+import { summaryColumns } from './modelBenchmarkGrid'
 import {
   isActive,
   kinds,
@@ -46,7 +46,7 @@ const props = defineProps<{ guid: string }>()
 
 const emit = defineEmits<{ deleted: [] }>()
 
-const {t, locale} = useI18n()
+const { t, locale } = useI18n()
 const format = useFormat()
 const toasts = useToasts()
 const client = useQueryClient()
@@ -108,7 +108,7 @@ const cancel = useMutation({
   onSuccess: () => {
     cancelling.value = false
     toasts.success(t('askJoobyBenchmark.run.cancelled'))
-    void client.invalidateQueries({queryKey: runsKey})
+    void client.invalidateQueries({ queryKey: runsKey })
   },
   onError: (error) => {
     cancelling.value = false
@@ -121,7 +121,7 @@ const remove = useMutation({
   onSuccess: () => {
     deleting.value = false
     toasts.success(t('crud.deleted'))
-    void client.invalidateQueries({queryKey: runsKey})
+    void client.invalidateQueries({ queryKey: runsKey })
     emit('deleted')
   },
   onError: (error) => {
@@ -169,8 +169,8 @@ const remove = useMutation({
 
         <ApiAlert v-if="run.statusId === status.failed" key="error" class="text-sm">
           <span dir="auto">{{
-              run.error ?? run.stopCause ?? t('askJoobyBenchmark.run.failedUnknown')
-            }}</span>
+            run.error ?? run.stopCause ?? t('askJoobyBenchmark.run.failedUnknown')
+          }}</span>
         </ApiAlert>
         <progress
           v-if="active"
@@ -227,7 +227,7 @@ const remove = useMutation({
           :title="t('askJoobyBenchmark.viability.title')"
           :hint="t('askJoobyBenchmark.viability.hint')"
         >
-          <ViabilityTile :viability="summary.data.value.viability"/>
+          <ViabilityTile :viability="summary.data.value.viability" />
         </PanelCard>
 
         <PanelCard
@@ -265,7 +265,7 @@ const remove = useMutation({
           </EmptyState>
         </PanelCard>
 
-        <AskResultsTable :guid="guid" :status-id="run.statusId"/>
+        <AskResultsTable :guid="guid" :status-id="run.statusId" />
       </template>
     </template>
 

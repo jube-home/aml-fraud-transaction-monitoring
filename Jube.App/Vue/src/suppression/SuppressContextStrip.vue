@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {Eye, EyeOff} from 'lucide-vue-next'
-import {useFormat} from '../composables/useFormat'
-import {isolate, otherKeys, widerKnown, widerNumber} from './state'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Eye, EyeOff } from 'lucide-vue-next'
+import { useFormat } from '../composables/useFormat'
+import { isolate, otherKeys, widerKnown, widerNumber } from './state'
 
 const props = defineProps<{
   caseCode: string
@@ -37,8 +37,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [] }>()
 
-const {t, locale} = useI18n()
-const {date} = useFormat()
+const { t, locale } = useI18n()
+const { date } = useFormat()
 
 const wider = computed(() =>
   widerKnown({
@@ -48,10 +48,10 @@ const wider = computed(() =>
   }),
 )
 
-const reach = computed(() => otherKeys({widerKeys: props.widerKeys}))
+const reach = computed(() => otherKeys({ widerKeys: props.widerKeys }))
 const range = computed(() =>
   props.first && props.last
-    ? t('suppression.context.range', {first: date(props.first), last: date(props.last)})
+    ? t('suppression.context.range', { first: date(props.first), last: date(props.last) })
     : '',
 )
 </script>
@@ -73,11 +73,11 @@ const range = computed(() =>
         }}
       </span>
       <span v-if="overrideKey" key="key" data-testid="suppress-context-key">
-        {{ t('suppression.context.key', {key: isolate(overrideKey)}) }}
+        {{ t('suppression.context.key', { key: isolate(overrideKey) }) }}
         <span class="font-mono" dir="auto">{{ overrideValue ?? '' }}</span>
       </span>
       <span v-if="inCase !== null" key="incase" data-testid="suppress-context-count">
-        {{ t('suppression.context.inCase', {n: inCase}, inCase) }}{{ range }}
+        {{ t('suppression.context.inCase', { n: inCase }, inCase) }}{{ range }}
       </span>
       <span v-if="inCase !== null && wider" key="wider" data-testid="suppress-context-wider">
         {{
@@ -108,12 +108,12 @@ const range = computed(() =>
         data-testid="suppress-show-evidence"
         @click="emit('toggle')"
       >
-        <EyeOff v-if="evidenceOpen" key="hide" class="size-3" aria-hidden="true"/>
-        <Eye v-else key="show" class="size-3" aria-hidden="true"/>
+        <EyeOff v-if="evidenceOpen" key="hide" class="size-3" aria-hidden="true" />
+        <Eye v-else key="show" class="size-3" aria-hidden="true" />
         {{
           evidenceOpen
             ? t('suppression.context.hide')
-            : t('suppression.context.show', {n: evidenceCount}, evidenceCount)
+            : t('suppression.context.show', { n: evidenceCount }, evidenceCount)
         }}
       </button>
     </div>

@@ -11,18 +11,18 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {createComponent, defineVaporComponent} from 'vue'
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {createMemoryHistory, createRouter, RouterView, type Router} from 'vue-router'
+import { createComponent, defineVaporComponent } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import {
   mountWith,
   stubApi,
   type Harness,
   type StubRoute,
 } from '../../cases/checklist/__tests__/support'
-import {useConfirmStore} from '../../stores/confirm'
+import { useConfirmStore } from '../../stores/confirm'
 import AskJoobySettingsPage from '../AskJoobySettingsPage.vue'
-import {additionColumns, additionVersionColumns} from '../promptAdditionsGrid'
+import { additionColumns, additionVersionColumns } from '../promptAdditionsGrid'
 import {
   decodePromptAdditionAddress,
   draftIssue,
@@ -38,7 +38,7 @@ const me = vi.fn<() => Promise<unknown>>()
 
 vi.mock('../../auth/me', async (original) => ({
   ...(await original<typeof import('../../auth/me')>()),
-  meQueryOptions: {queryKey: ['me-prompt-additions-test'], queryFn: () => me()},
+  meQueryOptions: { queryKey: ['me-prompt-additions-test'], queryFn: () => me() },
 }))
 
 vi.mock('../../components/DataGrid.vue', async () => ({
@@ -126,8 +126,8 @@ function version(patch: Partial<PromptAdditionVersion> = {}): PromptAdditionVers
 function routes(body: PromptAdditionList = list(), extra: StubRoute[] = []): StubRoute[] {
   return [
     ...extra,
-    ['GET', /\/api\/AskJoobyPromptAddition$/, () => ({status: 200, body})],
-    ['GET', /\/api\/AskJoobySetting$/, () => ({status: 200, body: []})],
+    ['GET', /\/api\/AskJoobyPromptAddition$/, () => ({ status: 200, body })],
+    ['GET', /\/api\/AskJoobySetting$/, () => ({ status: 200, body: [] })],
   ]
 }
 
@@ -138,8 +138,8 @@ function history(guid: string): StubRoute {
     () => ({
       status: 200,
       body: [
-        version({version: 3, actionId: 2, body: null}),
-        version({version: 2, body: 'Our fiscal year starts in April.'}),
+        version({ version: 3, actionId: 2, body: null }),
+        version({ version: 2, body: 'Our fiscal year starts in April.' }),
         version(),
       ],
     }),
@@ -149,13 +149,13 @@ function history(guid: string): StubRoute {
 async function mount(
   canWrite = true,
   query = '?tab=additions',
-  body: PromptAdditionList = list({canWrite}),
+  body: PromptAdditionList = list({ canWrite }),
 ): Promise<Harness> {
-  me.mockResolvedValue({userName: 'x', permissions: canWrite ? [88] : [87], landlord: false})
+  me.mockResolvedValue({ userName: 'x', permissions: canWrite ? [88] : [87], landlord: false })
   api = stubApi(routes(body, [history(first)]))
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{path: '/', component: AskJoobySettingsPage as never}],
+    routes: [{ path: '/', component: AskJoobySettingsPage as never }],
   })
 
   await router.push(`/${query}`)
@@ -179,7 +179,7 @@ async function type(testId: string, value: string): Promise<void> {
 
   expect(input).not.toBeNull()
   input.value = value
-  input.dispatchEvent(new Event('input', {bubbles: true}))
+  input.dispatchEvent(new Event('input', { bubbles: true }))
   await harness!.settle()
 }
 
@@ -188,7 +188,7 @@ function text(testId: string): string {
 }
 
 function unsaved(): boolean {
-  const event = new Event('beforeunload', {cancelable: true})
+  const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
 
   return event.defaultPrevented
@@ -196,14 +196,14 @@ function unsaved(): boolean {
 
 describe('prompt addition helpers', () => {
   it('judges a draft against the limits the server sent', () => {
-    const limits = {maximumBodyCharacters: 10, maximumDescriptionCharacters: 5}
+    const limits = { maximumBodyCharacters: 10, maximumDescriptionCharacters: 5 }
 
-    expect(draftIssue({...emptyDraft(), body: '   '}, limits)).toBe('noBody')
-    expect(draftIssue({...emptyDraft(), body: 'x'.repeat(11)}, limits)).toBe('longBody')
-    expect(draftIssue({...emptyDraft(), body: 'ok', description: 'x'.repeat(6)}, limits)).toBe(
+    expect(draftIssue({ ...emptyDraft(), body: '   ' }, limits)).toBe('noBody')
+    expect(draftIssue({ ...emptyDraft(), body: 'x'.repeat(11) }, limits)).toBe('longBody')
+    expect(draftIssue({ ...emptyDraft(), body: 'ok', description: 'x'.repeat(6) }, limits)).toBe(
       'longDescription',
     )
-    expect(draftIssue({...emptyDraft(), body: 'ok'}, limits)).toBeNull()
+    expect(draftIssue({ ...emptyDraft(), body: 'ok' }, limits)).toBeNull()
   })
 
   it('starts a new draft for every agent, active, and copies an addition into an editable draft', () => {
@@ -214,7 +214,7 @@ describe('prompt addition helpers', () => {
       active: true,
       changeNote: '',
     })
-    expect(draftOf(addition({description: null}))).toEqual({
+    expect(draftOf(addition({ description: null }))).toEqual({
       scope: 'All',
       body: 'Our fiscal year starts in April.',
       description: '',
@@ -224,17 +224,17 @@ describe('prompt addition helpers', () => {
   })
 
   it('round trips an address and falls back to the list for anything else', () => {
-    expect(encodePromptAdditionAddress({kind: 'list'})).toBe('')
-    expect(encodePromptAdditionAddress({kind: 'new'})).toBe('new')
-    expect(encodePromptAdditionAddress({kind: 'addition', guid: first})).toBe(`addition:${first}`)
-    expect(decodePromptAdditionAddress('new')).toEqual({kind: 'new'})
+    expect(encodePromptAdditionAddress({ kind: 'list' })).toBe('')
+    expect(encodePromptAdditionAddress({ kind: 'new' })).toBe('new')
+    expect(encodePromptAdditionAddress({ kind: 'addition', guid: first })).toBe(`addition:${first}`)
+    expect(decodePromptAdditionAddress('new')).toEqual({ kind: 'new' })
     expect(decodePromptAdditionAddress(`addition:${first}`)).toEqual({
       kind: 'addition',
       guid: first,
     })
-    expect(decodePromptAdditionAddress(undefined)).toEqual({kind: 'list'})
-    expect(decodePromptAdditionAddress('addition:')).toEqual({kind: 'list'})
-    expect(decodePromptAdditionAddress('new:x')).toEqual({kind: 'list'})
+    expect(decodePromptAdditionAddress(undefined)).toEqual({ kind: 'list' })
+    expect(decodePromptAdditionAddress('addition:')).toEqual({ kind: 'list' })
+    expect(decodePromptAdditionAddress('new:x')).toEqual({ kind: 'list' })
   })
 })
 
@@ -242,25 +242,25 @@ describe('the grid columns', () => {
   const t = (key: string): string => key
 
   it('badges the status and reads Edit for a writer and Open for a reader', () => {
-    const status = additionColumns({t, canWrite: true}).find((c) => c.field === 'active')!
+    const status = additionColumns({ t, canWrite: true }).find((c) => c.field === 'active')!
 
-    expect(status.badge!(true)).toEqual({label: 'models.active', tone: 'success'})
-    expect(status.badge!(false)).toEqual({label: 'models.inactive', tone: 'neutral'})
+    expect(status.badge!(true)).toEqual({ label: 'models.active', tone: 'success' })
+    expect(status.badge!(false)).toEqual({ label: 'models.inactive', tone: 'neutral' })
 
     const label = (canWrite: boolean) =>
-      (additionColumns({t, canWrite}).at(-1)!.actions!({}) as { label: string }[])[0]!.label
+      (additionColumns({ t, canWrite }).at(-1)!.actions!({}) as { label: string }[])[0]!.label
 
     expect(label(true)).toBe('environmentSettings.edit')
     expect(label(false)).toBe('crud.open')
   })
 
   it('offers Revert only on a revertable version and shows the scope beside the guidance', () => {
-    const columns = additionVersionColumns({t})
+    const columns = additionVersionColumns({ t })
     const fields = columns.map((c) => c.field)
 
     expect(fields.indexOf('scopeText')).toBeLessThan(fields.indexOf('valueText'))
-    expect(columns.at(-1)!.actions!({revertable: true})).toHaveLength(1)
-    expect(columns.at(-1)!.actions!({revertable: false})).toEqual([])
+    expect(columns.at(-1)!.actions!({ revertable: true })).toHaveLength(1)
+    expect(columns.at(-1)!.actions!({ revertable: false })).toEqual([])
   })
 })
 
@@ -288,7 +288,7 @@ describe('PromptAdditionsStory list', () => {
   })
 
   it('says there are none and shows no fingerprint when there are no additions', async () => {
-    await mount(true, '?tab=additions', list({hash: null, additions: [], activeCharacters: 0}))
+    await mount(true, '?tab=additions', list({ hash: null, additions: [], activeCharacters: 0 }))
 
     expect(text('prompt-additions-table')).toContain('There are no prompt additions.')
     expect(text('beat-additions')).not.toContain('abcdef')
@@ -320,11 +320,11 @@ describe('PromptAdditionsStory list', () => {
   })
 
   it('says it could not load when the server fails', async () => {
-    me.mockResolvedValue({userName: 'x', permissions: [88], landlord: false})
-    api = stubApi([['GET', /\/api\/AskJoobyPromptAddition$/, () => ({status: 500})]])
+    me.mockResolvedValue({ userName: 'x', permissions: [88], landlord: false })
+    api = stubApi([['GET', /\/api\/AskJoobyPromptAddition$/, () => ({ status: 500 })]])
     router = createRouter({
       history: createMemoryHistory(),
-      routes: [{path: '/', component: AskJoobySettingsPage as never}],
+      routes: [{ path: '/', component: AskJoobySettingsPage as never }],
     })
     await router.push('/?tab=additions')
     harness = await mountWith(routerHost, {}, [], [router])
@@ -354,7 +354,7 @@ describe('PromptAdditionsStory record', () => {
     api!.restore()
     api = stubApi(
       routes(list(), [
-        ['POST', /\/api\/AskJoobyPromptAddition$/, () => ({status: 200, body: addition()})],
+        ['POST', /\/api\/AskJoobyPromptAddition$/, () => ({ status: 200, body: addition() })],
       ]),
     )
     await click('prompt-additions-new')
@@ -362,7 +362,7 @@ describe('PromptAdditionsStory record', () => {
     const scope = harness!.byTestId('prompt-additions-scope') as HTMLSelectElement
 
     scope.value = 'Narrative'
-    scope.dispatchEvent(new Event('change', {bubbles: true}))
+    scope.dispatchEvent(new Event('change', { bubbles: true }))
     await type('prompt-additions-body', 'Write dates as day month year.')
     await type('prompt-additions-description', 'House style')
     await type('prompt-additions-note-input', 'first draft')
@@ -405,7 +405,7 @@ describe('PromptAdditionsStory record', () => {
         [
           'PUT',
           new RegExp(`/api/AskJoobyPromptAddition/${first}$`),
-          () => ({status: 200, body: addition()}),
+          () => ({ status: 200, body: addition() }),
         ],
       ]),
     )
@@ -432,7 +432,7 @@ describe('PromptAdditionsStory record', () => {
         [
           'PUT',
           new RegExp(`/api/AskJoobyPromptAddition/${first}$`),
-          () => ({status: 200, body: addition()}),
+          () => ({ status: 200, body: addition() }),
         ],
       ]),
     )
@@ -460,7 +460,7 @@ describe('PromptAdditionsStory record', () => {
         [
           'POST',
           new RegExp(`/api/AskJoobyPromptAddition/${first}/Delete$`),
-          () => ({status: 204}),
+          () => ({ status: 204 }),
         ],
       ]),
     )
@@ -530,7 +530,7 @@ describe('PromptAdditionsStory record', () => {
         [
           'POST',
           new RegExp(`/api/AskJoobyPromptAddition/${first}/Revert$`),
-          () => ({status: 200, body: addition()}),
+          () => ({ status: 200, body: addition() }),
         ],
       ]),
     )

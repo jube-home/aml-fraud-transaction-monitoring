@@ -15,7 +15,7 @@ export const checklistOverridePermission = 71
 
 export const overrideReasonMaximum = 1000
 
-export const itemState = {shown: 1, hidden: 2, done: 3} as const
+export const itemState = { shown: 1, hidden: 2, done: 3 } as const
 
 export const slaState = {
   none: 1,

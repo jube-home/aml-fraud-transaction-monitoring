@@ -12,11 +12,11 @@
  -->
 
 <script setup vapor lang="ts">
-import {computed} from 'vue'
-import {useI18n} from 'vue-i18n'
-import {useFormat} from '../../composables/useFormat'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useFormat } from '../../composables/useFormat'
 import ChecklistSlaChip from './ChecklistSlaChip.vue'
-import {itemState, type ChecklistItem} from './types'
+import { itemState, type ChecklistItem } from './types'
 
 const props = defineProps<{
   item: ChecklistItem
@@ -27,8 +27,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ toggle: [checked: boolean] }>()
 
-const {t} = useI18n()
-const {dateTime} = useFormat()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const done = computed(() => props.item.stateId === itemState.done)
 
@@ -58,7 +58,7 @@ function change(event: Event): void {
         />
         <span class="min-w-0 text-sm font-medium">{{ item.name }}</span>
       </label>
-      <ChecklistSlaChip :item="item"/>
+      <ChecklistSlaChip :item="item" />
     </div>
     <span
       v-if="done && item.completedUser"

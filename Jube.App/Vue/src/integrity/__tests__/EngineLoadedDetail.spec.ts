@@ -10,9 +10,9 @@
  * You should have received a copy of the GNU Affero General Public License along with Jube™. If not,
  * see <https://www.gnu.org/licenses/>.
  */
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {mountWith, type Harness} from '../../cases/checklist/__tests__/support'
-import type {RecordedGrid} from '../../test-support/recordingGrid'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mountWith, type Harness } from '../../cases/checklist/__tests__/support'
+import type { RecordedGrid } from '../../test-support/recordingGrid'
 import EngineLoadedDetail from '../EngineLoadedDetail.vue'
 
 const grids = vi.hoisted(() => [] as RecordedGrid[])
@@ -34,28 +34,28 @@ const loaded = [
     kind: 'ActivationRule',
     count: 2,
     entities: [
-      {name: 'Velocity', id: 1, guid: 'g-1'},
-      {name: 'Amount', id: 2, guid: null},
+      { name: 'Velocity', id: 1, guid: 'g-1' },
+      { name: 'Amount', id: 2, guid: null },
     ],
   },
-  {kind: 'Unheard', count: 0, entities: []},
+  { kind: 'Unheard', count: 0, entities: [] },
 ]
 
 describe('EngineLoadedDetail', () => {
   it('has a heading saying it is what was loaded for this model', async () => {
-    harness = await mountWith(EngineLoadedDetail, {loaded})
+    harness = await mountWith(EngineLoadedDetail, { loaded })
 
     expect(harness.root.querySelector('h4')!.textContent).toBe('Loaded for this model')
   })
 
   it('gives each kind of entity a row keyed by the kind', async () => {
-    harness = await mountWith(EngineLoadedDetail, {loaded})
+    harness = await mountWith(EngineLoadedDetail, { loaded })
 
     expect(grids[0]!.rows.map((row) => row.id)).toEqual(['ActivationRule', 'Unheard'])
   })
 
   it('names a known kind in words and shows an unknown kind as it came', async () => {
-    harness = await mountWith(EngineLoadedDetail, {loaded})
+    harness = await mountWith(EngineLoadedDetail, { loaded })
 
     const kind = grids[0]!.columns.find((column) => column.field === 'kind')!
 
@@ -64,7 +64,7 @@ describe('EngineLoadedDetail', () => {
   })
 
   it('opens each kind to the entities of that kind', async () => {
-    harness = await mountWith(EngineLoadedDetail, {loaded})
+    harness = await mountWith(EngineLoadedDetail, { loaded })
 
     const entities = grids.find((grid) => grid.label === 'Entities')!
 

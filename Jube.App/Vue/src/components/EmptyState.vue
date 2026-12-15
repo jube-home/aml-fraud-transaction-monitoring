@@ -15,6 +15,6 @@
 
 <template>
   <p class="text-base-content/70 py-6 text-center text-sm">
-    <slot/>
+    <slot />
   </p>
 </template>

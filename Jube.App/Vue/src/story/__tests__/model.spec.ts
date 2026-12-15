@@ -11,10 +11,10 @@
  * see <https://www.gnu.org/licenses/>.
  */
 
-import {describe, expect, it} from 'vitest'
-import {decodeStory, encodeStory, whereOf, type Beat} from '../model'
+import { describe, expect, it } from 'vitest'
+import { decodeStory, encodeStory, whereOf, type Beat } from '../model'
 
-const beat = (id: string, name?: string): Beat => ({id, title: id.toUpperCase(), name, facts: []})
+const beat = (id: string, name?: string): Beat => ({ id, title: id.toUpperCase(), name, facts: [] })
 
 describe('story model', () => {
   const story = [beat('models', 'Fraud model'), beat('area', 'Rules'), beat('record', 'Velocity')]

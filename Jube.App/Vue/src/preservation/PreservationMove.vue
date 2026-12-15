@@ -12,15 +12,15 @@
  -->
 
 <script setup vapor lang="ts">
-import {ref} from 'vue'
-import {useI18n} from 'vue-i18n'
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import PanelCard from '../components/PanelCard.vue'
 import PreservationExport from './PreservationExport.vue'
 import PreservationImport from './PreservationImport.vue'
-import {defaultOptions} from './state'
-import type {MoveOptions} from './types'
+import { defaultOptions } from './state'
+import type { MoveOptions } from './types'
 
-const {t} = useI18n()
+const { t } = useI18n()
 
 const options = ref<MoveOptions>(defaultOptions())
 </script>
@@ -28,11 +28,11 @@ const options = ref<MoveOptions>(defaultOptions())
 <template>
   <div class="flex min-w-0 flex-col gap-4" data-testid="preservation-move">
     <PanelCard :level="2" :title="t('preservation.export.title')" :step="1">
-      <PreservationExport v-model="options"/>
+      <PreservationExport v-model="options" />
     </PanelCard>
 
     <PanelCard :level="2" :title="t('preservation.import.title')" :step="2">
-      <PreservationImport/>
+      <PreservationImport />
     </PanelCard>
   </div>
 </template>
