@@ -19,7 +19,7 @@ namespace Jube.Rag.Chunking.Models
     public sealed class ChunkingOptions
     {
         private static readonly string[] defaultExcludedDirectoryNames =
-            ["bin", "obj", "node_modules", "TestResults", "packages"];
+            ["bin", "obj", "node_modules", "TestResults", "test-results", "playwright-report", "packages"];
 
         private static readonly string[] generatedSuffixes =
             [".g.cs", ".g.i.cs", ".designer.cs", ".generated.cs", ".assemblyattributes.cs"];

@@ -159,10 +159,10 @@ namespace Jube.Test.Engine.EntityAnalysisModelManager.EntityAnalysisModel.Models
 
             var reader = Task.Run(() =>
             {
-                while (!writer.IsCompleted)
+                do
                 {
                     seen.Add(model.Snapshot.Generation);
-                }
+                } while (!writer.IsCompleted);
             }, CancellationToken.None);
 
             await writer;

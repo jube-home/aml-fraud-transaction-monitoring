@@ -289,7 +289,7 @@ rule text.
 
 ### BuilderRuleTranslatorTests
 
-`Jube.Test.RuleParser.BuilderRuleTranslatorTests` — 10 tests. Category: Unit.
+`Jube.Test.RuleParser.BuilderRuleTranslatorTests` — 10 tests. Category: Unit. Collection: WallClock.
 
 | Test                                                                    | Kind   | Verifies                                                                             |
 |-------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------|

@@ -186,7 +186,7 @@
         <ItemGroup>
             <RagExcludedName Include="$(RagExcludedDirectories)"/>
             <RagInput Include="$(RagRepositoryDirectory)/**/*.cs;$(RagRepositoryDirectory)/**/*.md;$(RagRepositoryDirectory)/**/*.markdown;$(RagRepositoryDirectory)/**/*.yml;$(RagRepositoryDirectory)/**/*.yaml;$(RagRepositoryDirectory)/Jube.Cluster/**"
-                      Exclude="$(RagRepositoryDirectory)/**/bin/**;$(RagRepositoryDirectory)/**/obj/**;$(RagRepositoryDirectory)/**/node_modules/**;$(RagRepositoryDirectory)/**/.*/**;$(RagGeneratedDirectory)/**;@(RagExcludedName->'$(RagRepositoryDirectory)/**/%(Identity)/**')"/>
+                      Exclude="$(RagRepositoryDirectory)/**/bin/**;$(RagRepositoryDirectory)/**/obj/**;$(RagRepositoryDirectory)/**/node_modules/**;$(RagRepositoryDirectory)/**/test-results/**;$(RagRepositoryDirectory)/**/playwright-report/**;$(RagRepositoryDirectory)/**/.*/**;$(RagGeneratedDirectory)/**;@(RagExcludedName->'$(RagRepositoryDirectory)/**/%(Identity)/**')"/>
         </ItemGroup>
     </Target>
 

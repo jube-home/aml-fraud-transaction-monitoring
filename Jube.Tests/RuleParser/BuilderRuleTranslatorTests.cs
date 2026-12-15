@@ -27,6 +27,7 @@ using Xunit;
 namespace Jube.Test.RuleParser
 {
     [Trait("Category", "Unit")]
+    [Collection("WallClock")]
     public sealed class BuilderRuleTranslatorTests
     {
         private static readonly IReadOnlyDictionary<string, BuilderField> fields = BuilderRuleTranslator.Fields([
