@@ -90,5 +90,19 @@ namespace Jube.Test.AskJooby
             platform.Exemplars.Should().NotContain(e => System.Text.RegularExpressions.Regex.IsMatch(e, @"\bprocess(es)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
             platform.Description.Should().Contain("NOT the BPMN process engine").And.Contain("case-workflow-admin");
         }
+
+        [Fact]
+        public void ArithmeticOverFiguresStatedInTheQuestionRoutesToTheCalculationDeskAndNotToTheGeneralist()
+        {
+            var desk = RoutingRules.All.Single(rule => rule.AgentType == "calculation-desk");
+
+            desk.Description.Should().StartWith("Arithmetic").And.Contain("subtracting")
+                .And.Contain("stated in the question itself").And.Contain("never general");
+
+            desk.Exemplars.Should().Contain(e => e.Contains("minus", System.StringComparison.OrdinalIgnoreCase));
+            desk.Exemplars.Should().Contain(e => e.Contains("Add up", System.StringComparison.OrdinalIgnoreCase));
+            desk.Exemplars.Should().Contain(e => e.Contains("far below", System.StringComparison.OrdinalIgnoreCase)
+                                                 && e.Contains("deposits", System.StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

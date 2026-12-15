@@ -235,14 +235,27 @@ namespace Jube.AskJooby.Routing.Models
                     "Convert 1999 minor units of KWD to an amount",
                     "Decode this Base64 string",
                     "What day of the week was 17 August 2026",
-                    "Which of these names are in both lists"
+                    "Which of these names are in both lists",
+                    "How far below a 10,000 threshold are deposits of 9,900, 9,850 and 9,950",
+                    "What is 10,000 minus 9,850",
+                    "Add up 1,200, 3,450 and 980",
+                    "What is 15 percent of 24,000",
+                    "What do these payments come to in total",
+                    "Someone paid in several amounts this month, what is the sum",
+                    "What is the difference between 12,400 and 9,975",
+                    "Multiply 1,250 by 12",
+                    "Divide 48,000 by 365"
                 ],
-                "Exact calculation over values the caller has already given or that are already in the conversation: "
-                + "dates and time zones, money and thresholds, percentages and rounding, check digits, distances, name "
-                + "similarity and text transformations. NOT a question that first needs a case, a model, a "
-                + "transaction, a list or any other platform record to be looked up: that belongs to the domain that "
-                + "owns the record, even when it ends in arithmetic. NOT statistics over a series or model evaluation, "
-                + "which belong to case-analyst and model-risk."),
+                "Arithmetic and exact calculation of any kind over values the caller has already given or that are "
+                + "already in the conversation: adding, subtracting, multiplying, dividing, differences and shortfalls "
+                + "against a threshold, dates and time zones, money and thresholds, percentages and rounding, check "
+                + "digits, distances, name similarity and text transformations. When every figure needed is stated in "
+                + "the question itself, it belongs here whatever the figures are called (deposits, payments, "
+                + "transactions, balances, limits): nothing has to be looked up, so choose this and never general. "
+                + "NOT a question that first needs a case, a model, a transaction, a list or any other platform "
+                + "record to be looked up: that belongs to the domain that owns the record, even when it ends in "
+                + "arithmetic. NOT statistics over a series or model evaluation, which belong to case-analyst and "
+                + "model-risk."),
 
             new(
                 "assistant-admin",

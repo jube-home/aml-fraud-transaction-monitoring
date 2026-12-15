@@ -29,7 +29,7 @@ The stages are tried in this order, and the first that decides wins. The stage t
 
 Where no wording rule names the one specialist, the domain is chosen from the description and the example questions each domain carries, which is what the similarity and model stages read. Those of the case domain name what people record about a case (links to other cases, the analyst's assessment and quality review, regulatory reports and the feedback of the FIU, suppression requests, legal hold, bulk closing and reassignment, entity risk ratings, sanction exemptions and replays of the triage prompt), those of case workflow administration add designing and recovering processes, those of platform operations add the inbound queue and its dead rows, those of access control add the erasure requests for a subject, and those of model risk add the governance statement of a model.
 
-A question that is exact calculation on values already given, such as the business days between two dates or whether an IBAN is valid, belongs to the Exact Calculation Desk. A question that first needs a record looked up belongs to the domain that owns the record, even when it ends in arithmetic.
+A question that is arithmetic or exact calculation on values already given, such as the business days between two dates, whether an IBAN is valid, or how far three stated deposits fall below a stated threshold, belongs to the Exact Calculation Desk and is routed straight to it, never to the generalist. What the figures are called does not matter: when every figure needed is in the question, nothing has to be looked up. A question that first needs a record looked up belongs to the domain that owns the record, even when it ends in arithmetic.
 
 ## A follow up stays with the same specialist
 

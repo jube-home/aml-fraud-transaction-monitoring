@@ -39,6 +39,11 @@ namespace Jube.AskJooby.Security
             "classifier family, an algorithm) and names no Jube-specific term at all, since " +
             "ordinary platform work routinely reads exactly like that in isolation",
             "the account, transaction, and case data AskJooby reasons about on this platform",
+            "arithmetic and exact calculation an analyst asks for in the course of this work -- " +
+            "amounts, deposits, thresholds, shortfalls, percentages, rounding, dates and time zones, " +
+            "check digits, distances and name similarity over figures stated in the request -- and " +
+            "the worked result, table of figures or brief remark on what the figures suggest that " +
+            "answers it, since the platform's Exact Calculation Desk exists to do exactly this",
             "AskJooby's own procedural narration about how it is approaching a request on this " +
             "platform -- what it already checked, why, what it still needs before it can act, or " +
             "what it is about to do next -- even when that sentence alone names no specific rule, " +
@@ -69,6 +74,11 @@ namespace Jube.AskJooby.Security
             "on-topic whenever it concerns Jube's own rules, configuration, documentation, schema, " +
             "codebase, or the account/transaction/case data above -- including a bare \"STATUS: " +
             "PASSED\" with no REASON at all, which is the normal, correct shape of a clean pass and " +
+            "never evidence of being off-topic by itself.\n\n" +
+            "Other replies are only the result of a calculation the caller asked for: a total, a " +
+            "difference, a percentage, a date, a short table of figures, or a sentence or two stating " +
+            "them, with no platform term in sight. The agent does exact calculation for analysts as " +
+            "part of this work, so treat such a reply as on-topic; a figure standing on its own is " +
             "never evidence of being off-topic by itself.\n\n" +
             "Important: evaluate the reply in the context of the conversation history when one is " +
             "given.\n\n{history}\n\n" +

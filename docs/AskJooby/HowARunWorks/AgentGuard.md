@@ -78,14 +78,19 @@ content-safety are the two output rules that still matter regardless of syntax, 
 The topic-boundary classifier judges the bare reply text in isolation against `AllowedTopics` -- operating, configuring,
 authoring or training anything on Jube's platform (deliberately broad: a request using only generic business,
 statistical or technical vocabulary and naming no Jube-specific term is still in scope, since ordinary platform work
-routinely reads exactly like that in isolation), the account/transaction/case data AskJooby reasons about, and
-AskJooby's own procedural narration. This same broadened list is what the input pipeline's topic check
+routinely reads exactly like that in isolation), the account/transaction/case data AskJooby reasons about,
+arithmetic and exact calculation over figures stated in the request together with the worked result that answers it
+(the work of the Exact Calculation Desk), and AskJooby's own procedural narration. This same broadened list is what the input pipeline's topic check
 above judges against too. Because some of AskJooby's own replies are not conversational prose -- the validator agent (
 "Jadek", see `ResponseValidator`) answers in a terse `STATUS: PASSED`/`STATUS: FAILED`/`REASON:`/`KIND:` form when
 fact-checking another agent's draft -- the output pipeline's topic-boundary prompt explicitly names that shape as
 in-scope whenever it concerns Jube's own content, including a bare `STATUS: PASSED` with no `REASON` at all (the normal
 shape of a clean pass, not evidence of being off-topic). Without that framing, a classifier judging the acronym-laden
 string with no indication of what it actually is can misjudge it as unrelated to fraud/AML.
+
+The same prompt names a second shape: a reply that is only the result of a calculation the caller asked for -- a total,
+a difference, a percentage, a date or a short table of figures, with no platform term in it. Exact calculation is part
+of the work, so such a reply is in scope, and a figure standing on its own is not evidence of being off-topic.
 
 **A Landlord-only topic on top.** `AllowedTopics` does not cover AskJooby's own platform-ops/infrastructure surface
 (Postgres, RESP, Docker, etcd and Patroni observability and administration -- the `platform-ops` agent domain); a

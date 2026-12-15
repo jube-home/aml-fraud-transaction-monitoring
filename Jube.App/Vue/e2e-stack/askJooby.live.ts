@@ -31,14 +31,16 @@ test.describe('Ask Jooby switched on, against the inference backend', () => {
       const chat = page.locator('deep-chat')
       await expect(chat).toContainText(example.ask)
       const refused = /Something went wrong|That didn't reach Jooby/
+      const finished = /Not what I asked/
       await expect(chat).toContainText(
-        new RegExp(`${example.evidence.source}|${refused.source}`, 'i'),
+        new RegExp(`${example.evidence.source}|${refused.source}|${finished.source}`, 'i'),
         {
           timeout: 360_000,
         },
       )
       await expect(chat).not.toContainText(refused)
       await expect(chat).toContainText(example.evidence)
+      if (example.route) await expect(chat).toContainText(example.route)
     })
   }
 })

@@ -15,6 +15,7 @@ export interface AskJoobyExample {
   area: string
   ask: string
   evidence: RegExp
+  route?: RegExp
 }
 
 export const askJoobyExamples: AskJoobyExample[] = [
@@ -40,8 +41,15 @@ export const askJoobyExamples: AskJoobyExample[] = [
   },
   {
     area: 'calculation',
-    ask: 'Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. How far below it is each one?',
-    evidence: /1\.5\s?%/,
+    ask: 'Three deposits of 9,900, 9,850 and 9,950 were made against a 10,000 threshold. As a percentage of the threshold, how far below it is each one?',
+    evidence: /1\.50?\s?%/,
+    route: /Passing the yoke to [^.]*Calculation Desk/,
+  },
+  {
+    area: 'arithmetic',
+    ask: 'A customer paid in 4,200, 3,150 and 2,975 this week. What do those come to altogether?',
+    evidence: /10,?325/,
+    route: /Passing the yoke to [^.]*Calculation Desk/,
   },
   {
     area: 'documentation',

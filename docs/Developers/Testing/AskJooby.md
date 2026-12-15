@@ -1670,7 +1670,7 @@ Unit.
 
 ### RoutingRulesCoverageTests
 
-`Jube.Test.AskJooby.RoutingRulesCoverageTests` — 5 tests. Category: Unit.
+`Jube.Test.AskJooby.RoutingRulesCoverageTests` — 6 tests. Category: Unit.
 
 | Test                                                                     | Kind | Verifies                                                                             |
 |--------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------|
@@ -1679,6 +1679,7 @@ Unit.
 | `EveryRoutingRuleCarriesExemplarsAndADescriptionForTheStagesThatUseThem` | Fact | Every routing rule carries exemplars and a description for the stages that use them. |
 | `RoutingIsOfferedPerDomainRatherThanPerLeaf`                             | Fact | Routing is offered per domain rather than per leaf.                                  |
 | `ProcessQuestionsRouteToTheDomainThatOwnsTheProcessAgentsAndNotToPlatformOps` | Fact | The process agents sit under the case workflow domain, whose routing rule carries process exemplars and a description claiming processes, instances and tasks, while platform ops carries none and disclaims the process engine. |
+| `ArithmeticOverFiguresStatedInTheQuestionRoutesToTheCalculationDeskAndNotToTheGeneralist` | Fact | The calculation desk routing rule claims arithmetic over figures stated in the question, whatever they are called, tells the router never to choose the generalist for it, and carries exemplars of subtraction, addition and a shortfall against a threshold. |
 
 ### RoutingTierAndHandBackTests
 

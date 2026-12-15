@@ -517,7 +517,8 @@ it holds no change at all.
 - **Semantic Persona:** Owns exact calculation over values already in hand: dates and time zones, money and thresholds,
   percentages and rounding, name matching and list comparison, text, and identifiers, coordinates and encodings. It
   reads and changes nothing on the platform.
-- **Semantic Routing Keywords:** calculate, business days, time zone, percentage, IBAN, distance, similarity, decode
+- **Semantic Routing Keywords:** calculate, arithmetic, add, subtract, difference, shortfall, business days, time zone,
+  percentage, IBAN, distance, similarity, decode
 - **Toolbox (Max 15):** none — routes to 6 supervisors covering 177 tools
 - **Downstream Dependencies:** `calculation-desk.dates-and-time`, `calculation-desk.money-and-thresholds`,
   `calculation-desk.numbers`, `calculation-desk.matching-and-lists`, `calculation-desk.text`,
