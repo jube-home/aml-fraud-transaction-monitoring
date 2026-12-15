@@ -47,6 +47,7 @@ namespace Jube.Test.DefaultTemplates.Process
 
         [Theory]
         [InlineData("ar")]
+        [InlineData("es")]
         [InlineData("fr")]
         [InlineData("hi")]
         [InlineData("id")]

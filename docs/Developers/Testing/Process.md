@@ -1114,7 +1114,7 @@ service under the restricted application role against a recording engine.
 | Test                                                 | Kind   | Verifies                                                                                                              |
 |------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------|
 | `ATaskNameCannotBreakTheSubjectIntoAnotherHeader`    | Theory | A task name carrying line breaks or control characters is flattened to one line in the subject.                       |
-| `TheSubjectAndBodyInEveryLanguageStayFlatAndEncoded` | Theory | In each of the nine languages the subject stays on one line and the author supplied text in the body is HTML encoded. |
+| `TheSubjectAndBodyInEveryLanguageStayFlatAndEncoded` | Theory | In each of the ten languages the subject stays on one line and the author supplied text in the body is HTML encoded. |
 | `ALongTaskNameIsCutInTheSubject`                     | Fact   | A very long task name is cut in the subject.                                                                          |
 | `EveryAuthorSuppliedTextInTheBodyIsHtmlEncoded`      | Fact   | The task name, process name and instruction are HTML encoded in the body.                                             |
 
@@ -1124,7 +1124,7 @@ service under the restricted application role against a recording engine.
 
 | Test                                                                | Kind   | Verifies                                                                                                                                                         |
 |---------------------------------------------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `EveryTaskEmailTextIsTranslatedWithTheSamePlaceholdersAsTheEnglish` | Theory | In each of the eight other languages every task email text exists, is not the English text, keeps the English placeholders and carries no key the English lacks. |
+| `EveryTaskEmailTextIsTranslatedWithTheSamePlaceholdersAsTheEnglish` | Theory | In each of the nine other languages every task email text exists, is not the English text, keeps the English placeholders and carries no key the English lacks. |
 | `TheEnglishTextCarriesEveryKey`                                     | Fact   | The English text carries every key of the resource class.                                                                                                        |
 
 ### ProcessExpressionEvaluatorTests

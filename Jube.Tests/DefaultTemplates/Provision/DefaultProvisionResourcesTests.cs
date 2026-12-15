@@ -40,6 +40,7 @@ namespace Jube.Test.DefaultTemplates.Provision
 
         [Theory]
         [InlineData("ar")]
+        [InlineData("es")]
         [InlineData("fr")]
         [InlineData("hi")]
         [InlineData("id")]

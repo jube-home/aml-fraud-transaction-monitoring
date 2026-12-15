@@ -66,6 +66,9 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("fr", "fr")]
         [InlineData("fr-FR,fr;q=0.9,en;q=0.5", "fr")]
         [InlineData("fr-CI,fr;q=0.9,en;q=0.5", "fr")]
+        [InlineData("es", "es")]
+        [InlineData("es-ES,es;q=0.9,en;q=0.5", "es")]
+        [InlineData("es-MX,es;q=0.9,en;q=0.5", "es")]
         [InlineData("de-DE", "en")]
         public async Task TheLanguageTheClientAsksForPicksTheResourceCultureAndAnUnsupportedOneFallsBackToEnglishAsync(
             string header, string expected)

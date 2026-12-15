@@ -285,6 +285,7 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("ur")]
         [InlineData("hi")]
         [InlineData("fr")]
+        [InlineData("es")]
         public void EveryTranslationKeyInTheResourcesNamesALabelTheModelsReallyHave(string culture)
         {
             var set = new ResourceManager(typeof(FormModelResources))
@@ -307,6 +308,7 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("ur", "نام")]
         [InlineData("hi", "नाम")]
         [InlineData("fr", "Nom")]
+        [InlineData("es", "Nombre")]
         public void TheRealTranslationsReachTheTagModelThroughTheLocalizer(string culture, string expected)
         {
             var previous = CultureInfo.CurrentUICulture;
@@ -355,6 +357,7 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("ur")]
         [InlineData("hi")]
         [InlineData("fr")]
+        [InlineData("es")]
         public void EveryRolesHintIsTranslatedInEveryCultureWithoutChangingTheSharedModel(string culture)
         {
             var previous = CultureInfo.CurrentUICulture;
@@ -466,6 +469,7 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("ur")]
         [InlineData("hi")]
         [InlineData("fr")]
+        [InlineData("es")]
         public void EveryTranslatedTextWasMadeFromTheEnglishItNowHas(string culture)
         {
             var english = TextsInEnglish();
@@ -489,6 +493,7 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("ur")]
         [InlineData("hi")]
         [InlineData("fr")]
+        [InlineData("es")]
         public void TheUntranslatedTextsAreExactlyThoseInTheBaseline(string culture)
         {
             var translated = TranslatedTexts(culture).Keys.ToHashSet();

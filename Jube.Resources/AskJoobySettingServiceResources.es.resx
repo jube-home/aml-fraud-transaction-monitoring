@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="ReadPermissionDenied" xml:space="preserve">
+    <value>No se dispone del permiso necesario para ver la configuración de Ask Jooby.</value>
+  </data>
+    <data name="WritePermissionDenied" xml:space="preserve">
+    <value>No se dispone del permiso necesario para cambiar la configuración de Ask Jooby.</value>
+  </data>
+    <data name="VersionRequired" xml:space="preserve">
+    <value>Se requiere una versión a la que revertir.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>Esa versión no existe.</value>
+  </data>
+    <data name="VersionWasReset" xml:space="preserve">
+    <value>Esa versión fue un restablecimiento al valor predeterminado. Restablezca el ajuste en su lugar.</value>
+  </data>
+    <data name="ChangeNoteMaxLength" xml:space="preserve">
+    <value>La nota puede tener como máximo {0} caracteres.</value>
+  </data>
+    <data name="SettingNotFound" xml:space="preserve">
+    <value>Ese ajuste no existe.</value>
+  </data>
+    <data name="ValueNotAWholeNumber" xml:space="preserve">
+    <value>El valor debe ser un número entero.</value>
+  </data>
+    <data name="ValueNotANumber" xml:space="preserve">
+    <value>El valor debe ser un número con un punto como separador decimal.</value>
+  </data>
+    <data name="ValueNotTrueOrFalse" xml:space="preserve">
+    <value>El valor debe ser True o False.</value>
+  </data>
+    <data name="ValueBelowMinimum" xml:space="preserve">
+    <value>El valor debe ser como mínimo {0}. Cero no significa ilimitado.</value>
+  </data>
+    <data name="ValueAboveMaximum" xml:space="preserve">
+    <value>El valor debe ser como máximo {0}, que es el techo que nadie puede superar.</value>
+  </data>
+    <data name="ValueInvalid" xml:space="preserve">
+    <value>El valor no es aceptable.</value>
+  </data>
+    <data name="EnvironmentOnly" xml:space="preserve">
+    <value>Ese ajuste solo puede cambiarse en el entorno y surte efecto cuando se reinicia el servicio.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Solo un arrendador puede cambiar ese ajuste.</value>
+  </data>
+    <data name="TenantMayOnlyTighten" xml:space="preserve">
+    <value>Un inquilino solo puede hacer más estricto este límite. El valor no puede ser superior a {0}, que procede de: {1}.</value>
+  </data>
+    <data name="SourceEnvironment" xml:space="preserve">
+    <value>entorno</value>
+  </data>
+    <data name="SourceDefault" xml:space="preserve">
+    <value>valor predeterminado integrado</value>
+  </data>
+    <data name="ChangedBySomeoneElse" xml:space="preserve">
+    <value>Otra persona cambió el ajuste. Vuelva a cargarlo e inténtelo de nuevo.</value>
+  </data>
+    <data name="NothingToReset" xml:space="preserve">
+    <value>No hay ninguna anulación que restablecer en este ámbito.</value>
+  </data>
+</root>

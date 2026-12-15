@@ -53,7 +53,7 @@ off the step raises `agent_unavailable`.
 | ProcessActivationRuleMaxConcurrentInstances| 1000                               | The most running instances of one process a tenant may have before an Activation Rule start is deferred                           |
 | ProcessTaskEmail                     | False                              | Email people when a task is created for them and when it becomes overdue; the default for tenants that do not choose (see *Emailing people about their tasks*) |
 | ProcessTaskEmailBaseUrl              | null                               | The address people use to reach Jube, so the email can link to the case                     |
-| ProcessTaskEmailLanguage             | en                                 | The language of the task emails for a tenant that has not chosen one: en, pl, ar, ka, id, sv, ur, hi or fr |
+| ProcessTaskEmailLanguage             | en                                 | The language of the task emails for a tenant that has not chosen one: en, pl, ar, ka, id, sv, ur, hi, fr or es |
 
 At start-up the application runs a **self-test of the guard** and refuses to start the feature if it fails. It also
 checks the engine's credentials and version and logs what it finds.
@@ -348,7 +348,7 @@ it is the default for every tenant. A landlord can override it for one tenant on
 group: *Use the installation setting*, *Email people about their tasks* or *Never email about tasks*.
 
 The email is written in the language of the tenant, one of English, Polish, Arabic, Georgian, Indonesian, Swedish, Urdu,
-Hindi or French, chosen in the same group. With *Use the installation setting* the language is the `ProcessTaskEmailLanguage`
+Hindi, French or Spanish, chosen in the same group. With *Use the installation setting* the language is the `ProcessTaskEmailLanguage`
 Environment Variable, `en` unless set. The language is that of the tenant rather than of the person because the language a
 person reads the screen in is chosen in their browser and is not stored against them. The task name, the instruction and the
 process name are shown as they were written. Arabic and Urdu emails are laid out right to left.

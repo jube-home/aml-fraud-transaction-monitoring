@@ -28,7 +28,7 @@ namespace Jube.Test.Service.Query.AskJoobyBenchmark
     [Trait("Category", "Unit")]
     public sealed class AskJoobyBenchmarkResourcesLocalisationTests
     {
-        private static readonly string[] cultures = ["ar", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
+        private static readonly string[] cultures = ["ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
 
         private static Dictionary<string, string> Load(string resource, string culture)
         {

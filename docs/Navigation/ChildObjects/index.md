@@ -207,7 +207,7 @@ Each child object that is configured by hand also carries an optional Descriptio
 
 ## Languages
 
-The user interface is available in English, Polish, Arabic, Georgian, Indonesian, Swedish, Urdu, Hindi and French, selected from the language switcher. The labels and descriptions of fields follow the language chosen, and anything without a translation is shown in English. For Arabic and Urdu the layout is mirrored to read from right to left.
+The user interface is available in English, Polish, Arabic, Georgian, Indonesian, Swedish, Urdu, Hindi, French and Spanish, selected from the language switcher. The labels and descriptions of fields follow the language chosen, and anything without a translation is shown in English. For Arabic and Urdu the layout is mirrored to read from right to left.
 
 ## Versions and audit
 

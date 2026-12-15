@@ -30,6 +30,7 @@ namespace Jube.Test.Case
 
         [Theory]
         [InlineData("ar")]
+        [InlineData("es")]
         [InlineData("fr")]
         [InlineData("hi")]
         [InlineData("id")]

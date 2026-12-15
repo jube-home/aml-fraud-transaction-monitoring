@@ -151,6 +151,7 @@ namespace Jube.Test.DefaultTemplates.Role
 
         [Theory]
         [InlineData("ar")]
+        [InlineData("es")]
         [InlineData("fr")]
         [InlineData("hi")]
         [InlineData("id")]

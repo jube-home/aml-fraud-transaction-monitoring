@@ -142,7 +142,7 @@ namespace Jube.Dto.Repository.TenantRegistry
 
         [Description("Landlord-only. The language of the process task emails sent to people in this Tenant: 0 Use " +
                      "the installation setting (the ProcessTaskEmailLanguage Environment Variable), 1 English, " +
-                     "2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French. " +
+                     "2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French, 10 Spanish. " +
                      "The language is that of the Tenant because the language a person reads the screen in is " +
                      "chosen in their browser and is not stored against the person.")]
         [FormField(Group = "Notifications", Order = 20, Widget = "select")]

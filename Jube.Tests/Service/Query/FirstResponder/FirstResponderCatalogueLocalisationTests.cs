@@ -26,7 +26,7 @@ namespace Jube.Test.Service.Query.FirstResponder
     [Trait("Category", "Unit")]
     public sealed class FirstResponderCatalogueLocalisationTests
     {
-        private static readonly string[] cultures = ["ar", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
+        private static readonly string[] cultures = ["ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
 
         private static Dictionary<string, string> Load(string culture)
         {

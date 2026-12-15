@@ -1763,7 +1763,7 @@ settings, cache, circuit and narrative.
 | `EveryModeAndStateOfTheClientHasAnIdInTheDtoEnumerations`                       | Fact | Every mode and state name the Svirfd client can report has an id in the DTO enumerations.                               |
 | `RefusesWithoutThePermissionAndOnBadInputAsync`                                 | Fact | The lookup refuses a caller without permission 72, an unauthenticated caller and a value that is not an address.        |
 | `ADisabledInstallationAnswersNotFoundAsync`                                     | Fact | A disabled installation answers not found and reports Svirfd off.                                                       |
-| `RefusalMessagesComeFromTheLocaliserInTheCallersCultureAsync`                   | Fact | Refusal messages come from `SvirfdResources` in the caller's culture for all nine locales.                              |
+| `RefusalMessagesComeFromTheLocaliserInTheCallersCultureAsync`                   | Fact | Refusal messages come from `SvirfdResources` in the caller's culture for all ten locales.                               |
 | `ATenantWithRemoteLookupsSwitchedOffIsRefusedInRemoteModeAndNothingIsSentAsync` | Fact | With the tenant switch off a Remote mode lookup answers not found, nothing is sent and the status shows the switch off. |
 | `ATenantWithRemoteLookupsSwitchedOffStillGetsDirectoryLookupsAsync`             | Fact | With the tenant switch off a Directory mode lookup still answers.                                                       |
 

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="SqlSyntaxError" xml:space="preserve">
+        <value>El SQL no puede leerse cerca de "{0}".</value>
+    </data>
+    <data name="SqlUnknownTable" xml:space="preserve">
+        <value>La tabla "{0}" no existe o no tiene permiso para consultarla.</value>
+    </data>
+    <data name="SqlUnknownTableSuggest" xml:space="preserve">
+        <value>La tabla "{0}" no existe o no tiene permiso para consultarla. ¿Quiso decir "{1}"?</value>
+    </data>
+    <data name="SqlUnknownColumn" xml:space="preserve">
+        <value>La columna "{0}" no existe.</value>
+    </data>
+    <data name="SqlUnknownColumnSuggest" xml:space="preserve">
+        <value>La columna "{0}" no existe. ¿Quiso decir "{1}"? Los nombres con mayúsculas deben ir entre comillas dobles.</value>
+    </data>
+    <data name="SqlUnknownAlias" xml:space="preserve">
+        <value>No hay ninguna tabla ni ningún alias llamado "{0}" en esta consulta.</value>
+    </data>
+    <data name="SqlUnknownAliasSuggest" xml:space="preserve">
+        <value>No hay ninguna tabla ni ningún alias llamado "{0}" en esta consulta. ¿Quiso decir "{1}"?</value>
+    </data>
+    <data name="SqlAmbiguousColumn" xml:space="preserve">
+        <value>La columna "{0}" es ambigua. Antepóngale un nombre de tabla o un alias.</value>
+    </data>
+    <data name="SqlUnknownFunction" xml:space="preserve">
+        <value>La función "{0}" no existe.</value>
+    </data>
+    <data name="SqlUnknownFunctionSuggest" xml:space="preserve">
+        <value>La función "{0}" no existe. ¿Quiso decir "{1}"?</value>
+    </data>
+    <data name="SqlFunctionArity" xml:space="preserve">
+        <value>La función "{0}" no puede recibir {1} argumentos. Admite {2}.</value>
+    </data>
+    <data name="SqlOverNotWindow" xml:space="preserve">
+        <value>OVER no puede utilizarse con "{0}" porque no es ni una función de agregación ni una función de ventana.</value>
+    </data>
+    <data name="SqlWindowNeedsOver" xml:space="preserve">
+        <value>La función de ventana "{0}" requiere una cláusula OVER.</value>
+    </data>
+    <data name="SqlWindowNotAllowed" xml:space="preserve">
+        <value>La función de ventana "{0}" no está permitida en esta parte de la consulta.</value>
+    </data>
+    <data name="SqlAggregateInWhere" xml:space="preserve">
+        <value>La función de agregación "{0}" no está permitida en WHERE. Filtre sobre los agregados en HAVING.</value>
+    </data>
+    <data name="SqlAggregateInJoin" xml:space="preserve">
+        <value>La función de agregación "{0}" no está permitida en una condición JOIN.</value>
+    </data>
+    <data name="SqlAggregateInGroupBy" xml:space="preserve">
+        <value>La función de agregación "{0}" no está permitida en GROUP BY.</value>
+    </data>
+    <data name="SqlAggregateNested" xml:space="preserve">
+        <value>Las funciones de agregación no pueden anidarse. "{0}" se utiliza dentro de otro agregado.</value>
+    </data>
+    <data name="SqlColumnNotGrouped" xml:space="preserve">
+        <value>La columna "{0}" debe figurar en GROUP BY o utilizarse en una función de agregación.</value>
+    </data>
+    <data name="SqlTypeMismatch" xml:space="preserve">
+        <value>Un valor de tipo {0} no puede compararse ni combinarse con un valor de tipo {1}.</value>
+    </data>
+    <data name="SqlLiteralInvalid" xml:space="preserve">
+        <value>El valor '{0}' no es válido para el tipo {1}.</value>
+    </data>
+    <data name="SqlFunctionArgumentType" xml:space="preserve">
+        <value>La función "{0}" no acepta un valor de tipo {1}.</value>
+    </data>
+    <data name="SqlAggregateArgumentType" xml:space="preserve">
+        <value>La función de agregación "{0}" no acepta un valor de tipo {1}.</value>
+    </data>
+    <data name="SqlOperatorType" xml:space="preserve">
+        <value>El operador {0} no puede utilizarse con un valor de tipo {1}.</value>
+    </data>
+    <data name="SqlConditionType" xml:space="preserve">
+        <value>Una condición debe ser verdadera o falsa, no un valor de tipo {0}.</value>
+    </data>
+    <data name="SqlTypesUnmatched" xml:space="preserve">
+        <value>Los valores de tipo {0} y {1} no pueden combinarse en un único resultado.</value>
+    </data>
+    <data name="SqlLimitNegative" xml:space="preserve">
+        <value>{0} no puede ser negativo.</value>
+    </data>
+    <data name="SqlLimitType" xml:space="preserve">
+        <value>{0} espera un número entero, no un valor de tipo {1}.</value>
+    </data>
+    <data name="SqlLimitVariables" xml:space="preserve">
+        <value>{0} no puede hacer referencia a columnas.</value>
+    </data>
+    <data name="SqlOrdinalOutOfRange" xml:space="preserve">
+        <value>La posición {1} de {0} no figura en la lista de selección.</value>
+    </data>
+    <data name="SqlSetOperationColumns" xml:space="preserve">
+        <value>Cada consulta de un UNION, INTERSECT o EXCEPT debe devolver el mismo número de columnas, pero estas devuelven {0} y {1}.</value>
+    </data>
+    <data name="SqlSubqueryColumns" xml:space="preserve">
+        <value>Una subconsulta utilizada como valor debe devolver exactamente una columna.</value>
+    </data>
+    <data name="SqlUnknownType" xml:space="preserve">
+        <value>El tipo de datos "{0}" no existe.</value>
+    </data>
+    <data name="SqlParameterUnknown" xml:space="preserve">
+        <value>El parámetro @{0} no está disponible aquí.</value>
+    </data>
+    <data name="SqlParameterType" xml:space="preserve">
+        <value>El parámetro @{0} contiene un valor de tipo {1}, pero se compara con una columna de tipo {2}.</value>
+    </data>
+</root>

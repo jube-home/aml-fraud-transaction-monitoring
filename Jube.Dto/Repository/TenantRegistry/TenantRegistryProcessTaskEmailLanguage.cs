@@ -27,6 +27,7 @@ namespace Jube.Dto.Repository.TenantRegistry
         [Description("Svenska")] Swedish = 6,
         [Description("اردو")] Urdu = 7,
         [Description("हिन्दी")] Hindi = 8,
-        [Description("Français")] French = 9
+        [Description("Français")] French = 9,
+        [Description("Español")] Spanish = 10
     }
 }

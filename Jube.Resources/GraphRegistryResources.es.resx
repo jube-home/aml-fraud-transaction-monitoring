@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró el registro de grafos.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="NameMaxLength" xml:space="preserve">
+    <value>El nombre debe tener como máximo {0} caracteres.</value>
+  </data>
+    <data name="NameAlreadyExists" xml:space="preserve">
+    <value>Ya existe un registro de grafos con este nombre.</value>
+  </data>
+    <data name="DefaultHopsOutOfRange" xml:space="preserve">
+    <value>Los saltos predeterminados deben estar entre 1 y 3.</value>
+  </data>
+    <data name="DefaultWindowDaysOutOfRange" xml:space="preserve">
+    <value>La ventana predeterminada debe estar entre 1 y 3650 días.</value>
+  </data>
+    <data name="RenderCapOutOfRange" xml:space="preserve">
+    <value>El límite de representación debe estar entre 10 y 150 nodos.</value>
+  </data>
+    <data name="ContextKindInvalid" xml:space="preserve">
+    <value>«Mostrado en» debe ser Directorio o Caso.</value>
+  </data>
+    <data name="LayoutInvalid" xml:space="preserve">
+    <value>No se reconoce la disposición predeterminada.</value>
+  </data>
+    <data name="HubPolicyInvalid" xml:space="preserve">
+    <value>No se reconoce la política de hubs.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción debe tener {0} caracteres como máximo.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Elija una de las unidades ofrecidas.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Introduzca un número entero de {0} a {1}.</value>
+  </data>
+</root>

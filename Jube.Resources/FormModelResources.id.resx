@@ -709,8 +709,8 @@
         <value>Bahasa email tugas proses</value>
     </data>
     <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
-        <value>Khusus landlord. Bahasa email tugas proses yang dikirim kepada orang di tenant ini: 0 Gunakan pengaturan instalasi (variabel lingkungan ProcessTaskEmailLanguage), 1 Inggris, 2 Polandia, 3 Arab, 4 Georgia, 5 Indonesia, 6 Swedia, 7 Urdu, 8 Hindi, 9 Prancis. Bahasa ini adalah bahasa tenant, karena bahasa yang dipakai seseorang untuk membaca layar dipilih di browsernya dan tidak disimpan untuk orang tersebut.</value>
-        <comment>4e79b956</comment>
+        <value>Khusus landlord. Bahasa email tugas proses yang dikirim kepada orang di tenant ini: 0 Gunakan pengaturan instalasi (variabel lingkungan ProcessTaskEmailLanguage), 1 Inggris, 2 Polandia, 3 Arab, 4 Georgia, 5 Indonesia, 6 Swedia, 7 Urdu, 8 Hindi, 9 Prancis, 10 Spanyol. Bahasa ini adalah bahasa tenant, karena bahasa yang dipakai seseorang untuk membaca layar dipilih di browsernya dan tidak disimpan untuk orang tersebut.</value>
+        <comment>7196c9ef</comment>
     </data>
     <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
         <value>Gunakan pengaturan instalasi</value>

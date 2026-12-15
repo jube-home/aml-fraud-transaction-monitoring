@@ -39,9 +39,9 @@ const placeholders = (text: string) =>
   [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
 
 describe('defaults locale keys', () => {
-  it('has all nine locales', () => {
+  it('has all ten locales', () => {
     expect(loaded.map((locale) => locale.name).sort()).toEqual(
-      ['ar', 'en', 'fr', 'hi', 'id', 'ka', 'pl', 'sv', 'ur'].sort(),
+      ['ar', 'en', 'es', 'fr', 'hi', 'id', 'ka', 'pl', 'sv', 'ur'].sort(),
     )
   })
 

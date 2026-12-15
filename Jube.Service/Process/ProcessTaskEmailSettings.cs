@@ -29,7 +29,8 @@ namespace Jube.Service.Process
                 [TenantRegistryProcessTaskEmailLanguage.Swedish] = "sv",
                 [TenantRegistryProcessTaskEmailLanguage.Urdu] = "ur",
                 [TenantRegistryProcessTaskEmailLanguage.Hindi] = "hi",
-                [TenantRegistryProcessTaskEmailLanguage.French] = "fr"
+                [TenantRegistryProcessTaskEmailLanguage.French] = "fr",
+                [TenantRegistryProcessTaskEmailLanguage.Spanish] = "es"
             };
 
         public static bool IsEnabled(byte? tenantModeId, bool installationDefault)

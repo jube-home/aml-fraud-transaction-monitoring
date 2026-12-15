@@ -26,7 +26,7 @@ namespace Jube.Test.Service.Repository.FirstResponderThreshold
     [Trait("Category", "Unit")]
     public sealed class FirstResponderThresholdResourceLocalisationTests
     {
-        private static readonly string[] cultures = ["ar", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
+        private static readonly string[] cultures = ["ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
         private static readonly Regex placeholder = new(@"\{\d+\}", RegexOptions.Compiled);
 
         private static Dictionary<string, string> Load(string culture)

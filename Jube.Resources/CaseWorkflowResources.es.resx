@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="NotFound" xml:space="preserve">
+    <value>No se encontró el flujo de trabajo de casos.</value>
+  </data>
+    <data name="EntityAnalysisModelIdInvalid" xml:space="preserve">
+    <value>Se requiere un modelo principal válido.</value>
+  </data>
+    <data name="EntityAnalysisModelNotFound" xml:space="preserve">
+    <value>No se encontró el modelo referenciado en su inquilino.</value>
+  </data>
+    <data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+    <data name="NameMaxLength" xml:space="preserve">
+    <value>El nombre no puede superar los {0} caracteres.</value>
+  </data>
+    <data name="NameAlreadyExists" xml:space="preserve">
+    <value>Este nombre ya existe.</value>
+  </data>
+    <data name="DescriptionMaxLength" xml:space="preserve">
+    <value>La descripción no puede superar los {0} caracteres.</value>
+  </data>
+    <data name="VisualisationRegistryGuidRequired" xml:space="preserve">
+    <value>Se requiere una visualización cuando la visualización está activada.</value>
+  </data>
+    <data name="GraphRegistryGuidRequired" xml:space="preserve">
+    <value>Se requiere un registro de grafos cuando el grafo está activado.</value>
+  </data>
+    <data name="GraphRegistryNotFound" xml:space="preserve">
+    <value>No se encontró el registro de grafos.</value>
+  </data>
+    <data name="VisualisationRegistryNotFound" xml:space="preserve">
+    <value>No se encontró la visualización.</value>
+  </data>
+    <data name="RiskKappaOutOfRange" xml:space="preserve">
+    <value>La amortiguación de la clasificación debe ser superior a 0 y no mayor que 1.</value>
+  </data>
+    <data name="RiskRhoOutOfRange" xml:space="preserve">
+    <value>El peso de clasificación de las pruebas solapadas debe estar entre 0 y 1.</value>
+  </data>
+    <data name="RiskPriorStrengthOutOfRange" xml:space="preserve">
+    <value>La fuerza de la probabilidad previa de la clasificación debe ser superior a 0 y no mayor que 10000.</value>
+  </data>
+    <data name="RiskBaseRatePriorOutOfRange" xml:space="preserve">
+    <value>La tasa previa de la clasificación debe estar entre 0.001 y 0.999.</value>
+  </data>
+    <data name="DailyGoalOutOfRange" xml:space="preserve">
+    <value>El objetivo diario debe estar entre 1 y 1000 casos.</value>
+  </data>
+    <data name="RiskDeadlineLaneDaysOutOfRange" xml:space="preserve">
+    <value>La ventana de plazos de la clasificación debe estar entre 0 y 365 días.</value>
+  </data>
+    <data name="RiskKeyHistoryHalfLifeOutOfRange" xml:space="preserve">
+    <value>La semivida del historial de claves de la clasificación debe ser superior a 0 y no mayor que 3650 días.</value>
+  </data>
+    <data name="RiskImpactWeightsInvalid" xml:space="preserve">
+    <value>Los pesos de impacto de la clasificación deben ser cinco números positivos, crecientes y separados por comas.</value>
+  </data>
+    <data name="RiskMoneyBandsInvalid" xml:space="preserve">
+    <value>Los tramos de importe de la clasificación deben ser cuatro números positivos, crecientes y separados por comas.</value>
+  </data>
+    <data name="RiskImpactWeightsTooLong" xml:space="preserve">
+    <value>Los pesos de impacto de la clasificación deben tener 200 caracteres o menos.</value>
+  </data>
+    <data name="RiskMoneyBandsTooLong" xml:space="preserve">
+    <value>Los tramos de importe de la clasificación deben tener 200 caracteres o menos.</value>
+  </data>
+    <data name="RiskQaSampleRateOutOfRange" xml:space="preserve">
+    <value>La tasa de muestreo de la revisión de calidad debe estar entre 0 y 0.5.</value>
+  </data>
+    <data name="ServiceLevelTargetOutOfRange" xml:space="preserve">
+    <value>Un objetivo de nivel de servicio debe ir de 1 minuto a 365 días, o dejarse vacío para no fijar objetivo.</value>
+  </data>
+    <data name="ValueFieldMaxLength" xml:space="preserve">
+    <value>El campo de valor debe tener {0} caracteres o menos.</value>
+  </data>
+    <data name="ValueFieldNotFound" xml:space="preserve">
+    <value>El campo de valor debe ser el nombre de un campo de solicitud activo del modelo de tipo Integer o Float.</value>
+  </data>
+    <data name="TypologySeverityIdInvalid" xml:space="preserve">
+    <value>La gravedad de la tipología debe ser un valor de 1 a 5.</value>
+  </data>
+    <data name="ResolutionTargetBeforeEarlierTarget" xml:space="preserve">
+    <value>El objetivo de resolución no debe ser más corto que el objetivo de primera consulta o de asignación.</value>
+  </data>
+  <data name="DurationIntervalInvalid" xml:space="preserve">
+    <value>Elija una de las unidades ofrecidas.</value>
+  </data>
+  <data name="DurationValueOutOfRange" xml:space="preserve">
+    <value>Introduzca un número entero de {0} a {1}.</value>
+  </data>
+</root>

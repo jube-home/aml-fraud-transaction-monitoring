@@ -95,7 +95,7 @@ namespace Jube.Validations.Repository.TenantRegistry
 
             RuleFor(p => p.ProcessTaskEmailLanguageId)
                 .InclusiveBetween((int)TenantRegistryProcessTaskEmailLanguage.UseInstallationDefault,
-                    (int)TenantRegistryProcessTaskEmailLanguage.French)
+                    (int)TenantRegistryProcessTaskEmailLanguage.Spanish)
                 .WithMessage(_ => localiser[TenantRegistryResources.ProcessTaskEmailSettingInvalid])
                 .WithErrorCode("ProcessTaskEmailLanguageInvalid");
         }

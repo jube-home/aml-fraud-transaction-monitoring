@@ -81,7 +81,7 @@ While a run runs, a small chip appears under the conversation when the run stops
 - the worst level the run reached, when it was worse than it is now;
 - while the run is still running, a Stop button and a box to steer it, which are the same actions as the Stop button and the guidance box of the chat itself, put where the reasons are.
 
-There is no screenshot of the chip, because it exists only during a live run and the chat of a stack with no model switched on cannot show one. The chip is read out when it changes level, is reachable from the keyboard, and does not depend on colour: the level and the effort are always written. It appears in the full chat and in the small chat in the page corner alike, and is translated into all nine languages. It stays after the run has ended until the next message, so the person can still see why.
+There is no screenshot of the chip, because it exists only during a live run and the chat of a stack with no model switched on cannot show one. The chip is read out when it changes level, is reachable from the keyboard, and does not depend on colour: the level and the effort are always written. It appears in the full chat and in the small chat in the page corner alike, and is translated into all ten languages. It stays after the run has ended until the next message, so the person can still see why.
 
 ### On the Ask Jooby conversations page
 

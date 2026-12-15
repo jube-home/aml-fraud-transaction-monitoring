@@ -26,7 +26,7 @@ namespace Jube.Test.Preservation
     [Trait("Category", "Unit")]
     public sealed class PreservationResourceLocalisationTests
     {
-        private static readonly string[] cultures = ["", "ar", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
+        private static readonly string[] cultures = ["", "ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
 
         public static readonly string[] NewKeys =
         [
@@ -97,7 +97,7 @@ namespace Jube.Test.Preservation
 
         [Theory]
         [MemberData(nameof(Keys))]
-        public void EachNewMessageExistsInAllNineLanguagesWithTheSamePlaceholders(string key)
+        public void EachNewMessageExistsInAllTenLanguagesWithTheSamePlaceholders(string key)
         {
             var english = Value("", key);
 
@@ -127,7 +127,7 @@ namespace Jube.Test.Preservation
 
         [Theory]
         [MemberData(nameof(JobKeys))]
-        public void EachJobMessageExistsInAllNineLanguagesWithTheSamePlaceholders(string key)
+        public void EachJobMessageExistsInAllTenLanguagesWithTheSamePlaceholders(string key)
         {
             var english = Value("", key);
 

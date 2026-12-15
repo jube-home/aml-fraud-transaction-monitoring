@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para hacer esto.</value>
+  </data>
+    <data name="KindInvalid" xml:space="preserve">
+    <value>Kind debe ser 1 para un proceso BPMN o 2 para una tabla de decisión DMN.</value>
+  </data>
+    <data name="DuplicateVersion" xml:space="preserve">
+    <value>Este documento es idéntico a la versión {0}, que ya está en el catálogo y no ha sido rechazada ni eliminada.</value>
+  </data>
+    <data name="RetractOwnOnly" xml:space="preserve">
+    <value>Solo el usuario que envió una versión puede retirarla.</value>
+  </data>
+    <data name="GuardNoLongerPasses" xml:space="preserve">
+    <value>El documento ya no supera el control de despliegue ({0}). Cargue una versión corregida.</value>
+  </data>
+    <data name="PurposeMissing" xml:space="preserve">
+    <value>Un proceso no puede entrar en producción sin una declaración de finalidad. {0} Después cargue el documento corregido como una nueva versión.</value>
+  </data>
+    <data name="InstructionMissing" xml:space="preserve">
+    <value>Un proceso no puede entrar en producción mientras un paso de persona no indique qué hacer. Añada documentación a: {0} Después cargue el documento corregido como una nueva versión.</value>
+  </data>
+    <data name="HashMismatch" xml:space="preserve">
+    <value>El documento almacenado no coincide con el hash registrado en la carga, por lo que no puede aprobarse.</value>
+  </data>
+    <data name="RejectReasonRequired" xml:space="preserve">
+    <value>Un rechazo necesita un motivo de hasta {0} caracteres.</value>
+  </data>
+    <data name="DecisionTableNotDeletable" xml:space="preserve">
+    <value>Una tabla de decisión no puede suspenderse en el motor, por lo que no puede eliminarse. En su lugar, apruebe una versión que la sustituya.</value>
+  </data>
+    <data name="NoApprovedVersionToDelete" xml:space="preserve">
+    <value>La definición no tiene ninguna versión aprobada que eliminar.</value>
+  </data>
+    <data name="RequiredPermissionsMaxCount" xml:space="preserve">
+    <value>Una definición puede exigir como máximo {0} permisos.</value>
+  </data>
+    <data name="RequiredPermissionsUnknown" xml:space="preserve">
+    <value>Estos no son identificadores de permiso: {0}.</value>
+  </data>
+    <data name="RunAsUserRequired" xml:space="preserve">
+    <value>Un proceso debe indicar el usuario de Jube con el que se ejecutan sus tareas de servicio.</value>
+  </data>
+    <data name="RunAsUserInvalid" xml:space="preserve">
+    <value>El usuario de ejecución debe ser un usuario activo del mismo inquilino que la definición.</value>
+  </data>
+    <data name="RunAsUserExceedsSubmitter" xml:space="preserve">
+    <value>El usuario de ejecución tiene permisos que la persona que envía el proceso no tiene, por lo que no puede ejecutarse como ese usuario.</value>
+  </data>
+    <data name="ReferenceNotApproved" xml:space="preserve">
+    <value>Hace referencia a {0} '{1}', que no tiene ninguna versión aprobada en el catálogo de este inquilino. Apruébela primero.</value>
+  </data>
+    <data name="DecideOwnVersion" xml:space="preserve">
+    <value>Una versión no puede ser aprobada ni rechazada por la persona que la cargó o la envió.</value>
+  </data>
+    <data name="StatusNotExpected" xml:space="preserve">
+    <value>Solo una versión que está {0} puede ser {1}; esta está {2}.</value>
+  </data>
+    <data name="DefinitionNotFound" xml:space="preserve">
+    <value>La definición no existe.</value>
+  </data>
+    <data name="VersionNotFound" xml:space="preserve">
+    <value>La versión no existe.</value>
+  </data>
+  <data name="ProcessTypeRequired" xml:space="preserve">
+    <value>Un proceso nuevo necesita un tipo.</value>
+  </data>
+  <data name="ProcessTypeInvalid" xml:space="preserve">
+    <value>El tipo de proceso no es ninguno de los existentes.</value>
+  </data>
+  <data name="ProcessTypeFixed" xml:space="preserve">
+    <value>El tipo de un proceso no puede cambiarse. Cree un proceso nuevo para otro tipo.</value>
+  </data>
+  <data name="ProcessTypeStepNotAllowed" xml:space="preserve">
+    <value>El paso {0} no puede utilizarse en un proceso de tipo {1}.</value>
+  </data>
+  <data name="ProcessTypeFormNotAllowed" xml:space="preserve">
+    <value>Un proceso de tipo {0} no puede recoger un formulario de caso.</value>
+  </data>
+  <data name="ProcessTypeNameCase" xml:space="preserve">
+    <value>Caso</value>
+  </data>
+  <data name="ProcessTypeNameApproval" xml:space="preserve">
+    <value>Aprobación</value>
+  </data>
+  <data name="ProcessTypeNameAskJooby" xml:space="preserve">
+    <value>Ask Jooby</value>
+  </data>
+  <data name="ProcessTypeNameTransaction" xml:space="preserve">
+    <value>Transacción</value>
+  </data>
+</root>

@@ -17,7 +17,18 @@ import en from '../locales/en.json'
 
 export type MessageSchema = typeof en
 
-export const supportedLocales = ['en', 'pl', 'ar', 'ka', 'id', 'sv', 'ur', 'hi', 'fr'] as const
+export const supportedLocales = [
+  'en',
+  'pl',
+  'ar',
+  'ka',
+  'id',
+  'sv',
+  'ur',
+  'hi',
+  'fr',
+  'es',
+] as const
 
 const rightToLeft = new Set<string>(['ar', 'he', 'fa', 'ur'])
 

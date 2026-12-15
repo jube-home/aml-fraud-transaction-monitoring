@@ -397,15 +397,15 @@ Tests of the SVG charting library and the model diagram renderers built on it.
 
 | Test                                                                       | Kind   | Verifies                                                                                                                                                           |
 |----------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `EveryConstantHasAnEnglishEntryAndEveryLocaleTranslatesExactlyTheSameKeys` | Theory | Each server chart resource class has an English entry per constant and all eight other locales carry exactly the same keys, non-empty, with the same placeholders. |
-| `ACaseKeyJournalChartIsTitledInThePageLanguage`                            | Theory | A Case Key Journal chart is titled in the page language for each of the eight non-English locales.                                                                 |
-| `ACaseAnalyticsRiskMatrixIsTitledInThePageLanguage`                        | Theory | A Case Analytics risk matrix is titled in the page language for each of the eight non-English locales.                                                             |
+| `EveryConstantHasAnEnglishEntryAndEveryLocaleTranslatesExactlyTheSameKeys` | Theory | Each server chart resource class has an English entry per constant and all nine other locales carry exactly the same keys, non-empty, with the same placeholders. |
+| `ACaseKeyJournalChartIsTitledInThePageLanguage`                            | Theory | A Case Key Journal chart is titled in the page language for each of the nine non-English locales.                                                                  |
+| `ACaseAnalyticsRiskMatrixIsTitledInThePageLanguage`                        | Theory | A Case Analytics risk matrix is titled in the page language for each of the nine non-English locales.                                                              |
 | `WithoutALocalizerTheEnglishTextIsUnchanged`                               | Fact   | Without a localizer the English chart text is unchanged.                                                                                                           |
 
 ### DatasourceChartLocalisationTests
 
 `Jube.Test.Charting.Datasource.DatasourceChartLocalisationTests` — 13 tests (the culture theories run for fr, pl,
-ar, ka, id, sv, ur and hi). Category: Unit.
+ar, ka, id, sv, ur, hi and es). Category: Unit.
 
 | Test                                                                 | Kind   | Verifies                                                                         |
 |----------------------------------------------------------------------|--------|----------------------------------------------------------------------------------|

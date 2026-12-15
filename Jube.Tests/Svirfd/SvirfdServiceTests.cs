@@ -222,7 +222,7 @@ namespace Jube.Test.Svirfd
                     .Should().ThrowAsync<NotFoundException>()).Which.Message;
                 english.Should().Be("Svirfd is disabled.");
 
-                foreach (var culture in new[] { "pl", "ar", "ka", "id", "sv", "ur", "hi", "fr" })
+                foreach (var culture in new[] { "pl", "ar", "ka", "id", "sv", "ur", "hi", "fr", "es" })
                 {
                     CultureInfo.CurrentUICulture = new CultureInfo(culture);
                     var localised = await SvirfdService.CreateAsync(dbContext, permitted, TestLog.NoOp,

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para leer las claves de archivo de este modelo.</value>
+  </data>
+    <data name="LandlordOnly" xml:space="preserve">
+    <value>Solo el propietario de la plataforma puede hacer esto con las claves de archivo.</value>
+  </data>
+    <data name="ReindexNotFound" xml:space="preserve">
+    <value>No se encontró el registro de claves de archivo.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>No se encontró el modelo.</value>
+  </data>
+    <data name="RequestNotAllowed" xml:space="preserve">
+    <value>Las claves de archivo solo pueden volver a generarse una vez que están indexadas o han fallado.</value>
+  </data>
+    <data name="StatusNoRecord" xml:space="preserve">
+    <value>No está marcado como clave de archivo o el motor aún no lo ha visto.</value>
+  </data>
+    <data name="StatusAwaitingSynchronisation" xml:space="preserve">
+    <value>Surte efecto tras la aprobación y la sincronización en todos los nodos del motor.</value>
+  </data>
+    <data name="StatusPending" xml:space="preserve">
+    <value>En cola: las claves de archivo se generarán en breve.</value>
+  </data>
+    <data name="StatusRunning" xml:space="preserve">
+    <value>Las claves de archivo se están generando: {0}%.</value>
+  </data>
+    <data name="StatusRunningContinuing" xml:space="preserve">
+    <value>La generación de las claves de archivo continúa desde donde se detuvo: {0}%.</value>
+  </data>
+    <data name="StatusIndexed" xml:space="preserve">
+    <value>Las claves de archivo están generadas; finalizó {0}.</value>
+  </data>
+    <data name="StatusFailed" xml:space="preserve">
+    <value>La generación de las claves de archivo falló. {0}</value>
+  </data>
+    <data name="StatusRetired" xml:space="preserve">
+    <value>Ya no está marcado como clave de archivo. Las claves ya generadas se conservan.</value>
+  </data>
+    <data name="ErrorTimeout" xml:space="preserve">
+    <value>Un paso tardó más de lo que permite la base de datos. Solicite de nuevo la generación para continuarla.</value>
+  </data>
+    <data name="ErrorUniqueViolation" xml:space="preserve">
+    <value>Se encontró la misma clave dos veces para una transacción.</value>
+  </data>
+    <data name="ErrorResources" xml:space="preserve">
+    <value>La base de datos se quedó sin recursos, como espacio en disco, memoria o conexiones.</value>
+  </data>
+    <data name="ErrorGeneric" xml:space="preserve">
+    <value>La generación se detuvo por una condición inesperada de la base de datos.</value>
+  </data>
+    <data name="SourceKindInvalid" xml:space="preserve">
+    <value>Este tipo de campo no es de los que tienen claves de archivo.</value>
+  </data>
+    <data name="SourceGuidEmpty" xml:space="preserve">
+    <value>El guid del campo es obligatorio.</value>
+  </data>
+</root>

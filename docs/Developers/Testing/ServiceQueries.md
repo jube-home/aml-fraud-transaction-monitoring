@@ -1966,7 +1966,7 @@ Category: Service. Collection: Database.
 
 | Test | Kind | Verifies |
 |------|------|----------|
-| `TheSignInGridsShowTheirTitleHeadingsAndSearchLabelInEveryLocale` | Theory | The sign-in and sign-out grids show their title, headings and search label in each of the eight translated locales. |
+| `TheSignInGridsShowTheirTitleHeadingsAndSearchLabelInEveryLocale` | Theory | The sign-in and sign-out grids show their title, headings and search label in each of the nine translated locales.  |
 
 ### FormModelOptionTests
 

@@ -26,7 +26,7 @@ namespace Jube.Test.Service.Query.Health
     [Trait("Category", "Unit")]
     public sealed class HealthResourceLocalisationTests
     {
-        private static readonly string[] cultures = ["ar", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
+        private static readonly string[] cultures = ["ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
         private static readonly Regex placeholder = new(@"\{\d+\}", RegexOptions.Compiled);
 
         private static Dictionary<string, string> Load(string culture)

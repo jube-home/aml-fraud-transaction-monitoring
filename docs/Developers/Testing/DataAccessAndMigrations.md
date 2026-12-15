@@ -584,9 +584,9 @@ Database.
 
 | Test                                                                 | Kind   | Verifies                                                                                                  |
 |----------------------------------------------------------------------|--------|-----------------------------------------------------------------------------------------------------------|
-| `EachNewMessageExistsInAllNineLanguagesWithTheSamePlaceholders`      | Theory | The run-as warning, the skipped definition warning, the refusal blocker and the refusal message exist in all nine languages, translated, with the same placeholders. |
+| `EachNewMessageExistsInAllTenLanguagesWithTheSamePlaceholders`      | Theory | The run-as warning, the skipped definition warning, the refusal blocker and the refusal message exist in all ten languages, translated , with the same placeholders. |
 | `EachNewMessageFormatsWithItsArgumentsInEveryLanguage`               | Theory | Each of those messages formats with its arguments and shows the definition key in every language.         |
-| `EachJobMessageExistsInAllNineLanguagesWithTheSamePlaceholders` | Theory | Each message of the Preservation background jobs exists in all nine languages, translated, with the same placeholders. |
+| `EachJobMessageExistsInAllTenLanguagesWithTheSamePlaceholders` | Theory | Each message of the Preservation background jobs exists in all ten languages, translated , with the same placeholders. |
 
 ### PreservationLimitsTests
 

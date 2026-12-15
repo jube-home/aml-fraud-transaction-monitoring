@@ -709,8 +709,8 @@
         <value>پروسیس ٹاسک ای میل کی زبان</value>
     </data>
     <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
-        <value>صرف landlord کے لیے۔ اس ٹیننٹ کے لوگوں کو بھیجی جانے والی پروسیس ٹاسک ای میلز کی زبان: 0 انسٹالیشن کی ترتیب استعمال کریں (ماحولیاتی متغیر ProcessTaskEmailLanguage)، 1 انگریزی، 2 پولش، 3 عربی، 4 جارجین، 5 انڈونیشین، 6 سویڈش، 7 اردو، 8 ہندی، 9 فرانسیسی۔ یہ ٹیننٹ کی زبان ہے کیونکہ جس زبان میں کوئی شخص اسکرین پڑھتا ہے وہ اس کے براؤزر میں منتخب ہوتی ہے اور شخص کے ساتھ محفوظ نہیں ہوتی۔</value>
-        <comment>4e79b956</comment>
+        <value>صرف landlord کے لیے۔ اس ٹیننٹ کے لوگوں کو بھیجی جانے والی پروسیس ٹاسک ای میلز کی زبان: 0 انسٹالیشن کی ترتیب استعمال کریں (ماحولیاتی متغیر ProcessTaskEmailLanguage)، 1 انگریزی، 2 پولش، 3 عربی، 4 جارجین، 5 انڈونیشین، 6 سویڈش، 7 اردو، 8 ہندی، 9 فرانسیسی، 10 ہسپانوی۔ یہ ٹیننٹ کی زبان ہے کیونکہ جس زبان میں کوئی شخص اسکرین پڑھتا ہے وہ اس کے براؤزر میں منتخب ہوتی ہے اور شخص کے ساتھ محفوظ نہیں ہوتی۔</value>
+        <comment>7196c9ef</comment>
     </data>
     <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
         <value>انسٹالیشن کی ترتیب استعمال کریں</value>

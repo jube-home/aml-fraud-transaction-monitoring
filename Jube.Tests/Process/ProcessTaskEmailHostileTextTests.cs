@@ -49,6 +49,7 @@ namespace Jube.Test.Process
         [InlineData("ur")]
         [InlineData("hi")]
         [InlineData("fr")]
+        [InlineData("es")]
         public void TheSubjectAndBodyInEveryLanguageStayFlatAndEncoded(string culture)
         {
             var emailer = Emailer(culture);

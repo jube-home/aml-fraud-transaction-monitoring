@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PasswordMinLength" xml:space="preserve">
+    <value>Al menos {0} caracteres</value>
+  </data>
+    <data name="PasswordMaxLength" xml:space="preserve">
+    <value>No más de {0} caracteres</value>
+  </data>
+    <data name="PasswordUppercase" xml:space="preserve">
+    <value>Al menos una letra mayúscula</value>
+  </data>
+    <data name="PasswordLowercase" xml:space="preserve">
+    <value>Al menos una letra minúscula</value>
+  </data>
+    <data name="PasswordDigit" xml:space="preserve">
+    <value>Al menos un número</value>
+  </data>
+    <data name="PasswordSpecial" xml:space="preserve">
+    <value>Al menos un carácter especial</value>
+  </data>
+    <data name="PasswordRepeated" xml:space="preserve">
+    <value>Ningún carácter repetido más de dos veces consecutivas</value>
+  </data>
+    <data name="PasswordCommonPattern" xml:space="preserve">
+    <value>No puede empezar con patrones comunes</value>
+  </data>
+    <data name="MissingNewPassword" xml:space="preserve">
+    <value>Falta la nueva contraseña.</value>
+  </data>
+    <data name="AuthorisedUserNameNull" xml:space="preserve">
+    <value>Autorizado, pero el nombre de usuario es nulo.</value>
+  </data>
+    <data name="UserNameRequired" xml:space="preserve">
+    <value>'Nombre de usuario' no debe estar vacío.</value>
+  </data>
+    <data name="PasswordRequired" xml:space="preserve">
+    <value>'Contraseña' no debe estar vacío.</value>
+  </data>
+    <data name="MfaRequired" xml:space="preserve">
+    <value>'Mfa' no debe estar vacío.</value>
+  </data>
+    <data name="NewPasswordRequired" xml:space="preserve">
+    <value>'Nueva contraseña' no debe estar vacío.</value>
+  </data>
+    <data name="TotpCodeFormat" xml:space="preserve">
+    <value>El código debe tener seis dígitos.</value>
+  </data>
+    <data name="TotpAlreadySetUp" xml:space="preserve">
+    <value>Ya se ha configurado un autenticador.</value>
+  </data>
+</root>

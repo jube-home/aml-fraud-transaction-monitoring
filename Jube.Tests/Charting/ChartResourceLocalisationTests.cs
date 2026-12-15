@@ -39,7 +39,7 @@ namespace Jube.Test.Charting
         [GeneratedRegex(@"\{\d\}")]
         private static partial Regex PlaceholderToken();
 
-        private static readonly string[] cultures = ["fr", "pl", "sv", "id", "ka", "ar", "ur", "hi"];
+        private static readonly string[] cultures = ["fr", "pl", "sv", "id", "ka", "ar", "ur", "hi", "es"];
 
         public static IEnumerable<object[]> Resources()
         {
@@ -57,7 +57,8 @@ namespace Jube.Test.Charting
                 ["ka", "როდის ხდება ტრანზაქციები"],
                 ["ar", "متى تحدث المعاملات"],
                 ["ur", "لین دین کب ہوتے ہیں"],
-                ["hi", "लेन-देन कब होते हैं"]
+                ["hi", "लेन-देन कब होते हैं"],
+                ["es", "Cuándo se producen las transacciones"]
             ];
         }
 
@@ -154,7 +155,8 @@ namespace Jube.Test.Charting
                 ["ka", "რისკის მატრიცა"],
                 ["ar", "مصفوفة المخاطر"],
                 ["ur", "رسک میٹرکس"],
-                ["hi", "जोखिम मैट्रिक्स"]
+                ["hi", "जोखिम मैट्रिक्स"],
+                ["es", "Matriz de riesgos"]
             ];
         }
 

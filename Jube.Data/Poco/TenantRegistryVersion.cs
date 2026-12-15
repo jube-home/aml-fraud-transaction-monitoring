@@ -156,7 +156,7 @@ namespace Jube.Data.Poco
         [ColumnType("smallint")]
         [Nullable]
         [ColumnDefault("0")]
-        [ColumnComment("Landlord-set. Enumeration (ProcessTaskEmailLanguage): the language of the process task emails sent to people in this Tenant. 0 or null use the installation setting (the ProcessTaskEmailLanguage Environment Variable), 1 English, 2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French.")]
+        [ColumnComment("Landlord-set. Enumeration (ProcessTaskEmailLanguage): the language of the process task emails sent to people in this Tenant. 0 or null use the installation setting (the ProcessTaskEmailLanguage Environment Variable), 1 English, 2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French, 10 Spanish.")]
         [Key(19)]
         public byte? ProcessTaskEmailLanguageId { get; set; }
 

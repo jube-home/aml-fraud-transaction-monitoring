@@ -22,7 +22,7 @@ const source = readFileSync(join(import.meta.dirname, '..', 'LocaleSwitcher.vue'
 describe('the language switcher', () => {
   it('lists every supported locale from the one source of truth, never a hand-written subset', () => {
     expect(source).toContain('supportedLocales.map')
-    expect(source).not.toMatch(/code: '(en|pl|ar|ka|id|sv|ur|hi|fr)'/)
+    expect(source).not.toMatch(/code: '(en|pl|ar|ka|id|sv|ur|hi|fr|es)'/)
   })
 
   it.each(supportedLocales)('has a native name for %s', (code) => {

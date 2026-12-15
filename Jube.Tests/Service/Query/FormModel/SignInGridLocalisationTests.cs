@@ -44,6 +44,7 @@ namespace Jube.Test.Service.Query.FormModel
         [InlineData("ka")]
         [InlineData("ar")]
         [InlineData("ur")]
+        [InlineData("es")]
         public void TheSignInGridsShowTheirTitleHeadingsAndSearchLabelInEveryLocale(string culture)
         {
             var previous = CultureInfo.CurrentUICulture;

@@ -75,7 +75,7 @@ platform's own domain language than it could ever catch, since nothing in a repl
 "indirect" the way a tool result or a retrieved chunk is -- there is no second author to distrust. Topic-boundary and
 content-safety are the two output rules that still matter regardless of syntax, so those are what stay.
 
-The topic-boundary classifier judges the bare reply text in isolation against `AllowedTopics` -- operating, configuring,
+The topic-boundary classifier judges the reply against `AllowedTopics`, with the request the reply answers beside it (the last message of the caller in the exchange, cut to 2,000 characters and quoted as material to classify against, never as an instruction to the judge), so that a reply with no topic of its own, such as a bare total, is read as the answer it is. The topics are operating, configuring,
 authoring or training anything on Jube's platform (deliberately broad: a request using only generic business,
 statistical or technical vocabulary and naming no Jube-specific term is still in scope, since ordinary platform work
 routinely reads exactly like that in isolation), the account/transaction/case data AskJooby reasons about,

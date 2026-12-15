@@ -85,8 +85,8 @@ namespace Jube.AskJooby.Security
                 return BlockedResponse(callBlock);
             }
 
-            var textBlock = await CheckOutputTextAsync(response.Text, guardRejectionLedger, isLandlord,
-                agentGuardRules, cancellationToken).ConfigureAwait(false);
+            var textBlock = await CheckOutputTextAsync(response.Text, QuestionOf(sent), guardRejectionLedger,
+                isLandlord, agentGuardRules, cancellationToken).ConfigureAwait(false);
 
             return textBlock is null ? response : BlockedResponse(textBlock);
         }
@@ -125,8 +125,8 @@ namespace Jube.AskJooby.Security
 
             var combinedText = string.Concat(updates.Select(u => u.Text));
 
-            var textBlock = await CheckOutputTextAsync(combinedText, guardRejectionLedger, isLandlord,
-                agentGuardRules, cancellationToken).ConfigureAwait(false);
+            var textBlock = await CheckOutputTextAsync(combinedText, QuestionOf(sent), guardRejectionLedger,
+                isLandlord, agentGuardRules, cancellationToken).ConfigureAwait(false);
 
             if (textBlock is not null)
             {
@@ -213,8 +213,21 @@ namespace Jube.AskJooby.Security
             return DescribeBlock("act on that tool result", result);
         }
 
+        private static string? QuestionOf(IList<ChatMessage> sent)
+        {
+            for (var index = sent.Count - 1; index >= 0; index--)
+            {
+                if (sent[index].Role == ChatRole.User && !string.IsNullOrWhiteSpace(sent[index].Text))
+                {
+                    return sent[index].Text;
+                }
+            }
+
+            return null;
+        }
+
         private static async Task<string?> CheckOutputTextAsync(
-            string? text, IAgentGuardRejectionLedger? ledger, bool isLandlord,
+            string? text, string? question, IAgentGuardRejectionLedger? ledger, bool isLandlord,
             IReadOnlyList<AgentGuardRuleSetting>? agentGuardRules, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(text))
@@ -222,8 +235,8 @@ namespace Jube.AskJooby.Security
                 return null;
             }
 
-            var finding = await AskJoobyInjectionGuard.CheckOutputAsync(text, isLandlord, agentGuardRules)
-                .ConfigureAwait(false);
+            var finding = await AskJoobyInjectionGuard
+                .CheckOutputAsync(text, isLandlord, agentGuardRules, question).ConfigureAwait(false);
 
             if (finding is null)
             {

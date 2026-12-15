@@ -73,7 +73,7 @@ Database.
 | `TheSeriesTakesTheCallersColourAndAnInvalidColourIsRefused`                 | Fact   | The series takes the callers colour and an invalid colour is refused.                    |
 | `TheThemeIsChosenByTheCallerAndAHostileTitleIsEscaped`                      | Fact   | The theme is chosen by the caller and a hostile title is escaped.                        |
 | `TheSubtitleAxisAndReferenceTextFollowTheLocalizerAndStayEnglishWithoutOne` | Fact   | The subtitle, axis and reference text follow the localizer and stay English without one. |
-| `EveryShippedLocaleTranslatesTheHistogramText`                              | Theory | Each of the eight shipped non-English locales renders the translated histogram text.     |
+| `EveryShippedLocaleTranslatesTheHistogramText`                              | Theory | Each of the nine shipped non-English locales renders the translated histogram text.     |
 
 ### StatisticsBoxPlotChartRendererTests
 

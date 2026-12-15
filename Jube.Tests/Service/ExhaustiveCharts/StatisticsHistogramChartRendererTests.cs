@@ -151,6 +151,7 @@ namespace Jube.Test.Service.ExhaustiveCharts
         [InlineData("ar", "المتوسط")]
         [InlineData("ur", "اوسط")]
         [InlineData("hi", "औसत")]
+        [InlineData("es", "Media")]
         public void EveryShippedLocaleTranslatesTheHistogramText(string culture, string mean)
         {
             var previous = CultureInfo.CurrentUICulture;

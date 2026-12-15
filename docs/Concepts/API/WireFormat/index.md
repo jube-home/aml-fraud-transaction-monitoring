@@ -14,7 +14,7 @@ The mechanism is a filter applied at the root of the API, which transcodes a suc
 
 ## Negotiation
 
-The browser sends `Accept: application/x-msgpack, application/vnd.jube.columnar+json;q=0.95, application/json;q=0.9` on every authenticated call, and `Accept-Language` set to the interface language (`en`, `pl`, `ar`, `ka`, `id`, `sv`, `ur`, `hi` or `fr`). Anonymous calls, such as sign-in, are always JSON.
+The browser sends `Accept: application/x-msgpack, application/vnd.jube.columnar+json;q=0.95, application/json;q=0.9` on every authenticated call, and `Accept-Language` set to the interface language (`en`, `pl`, `ar`, `ka`, `id`, `sv`, `ur`, `hi`, `fr` or `es`). Anonymous calls, such as sign-in, are always JSON.
 
 | Setting                                           | Default           | Effect                                                                                                                                                     |
 |---------------------------------------------------|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -50,7 +50,7 @@ Writes are never retried.
 
 ## Language
 
-The language picked by the user in the interface is sent as `Accept-Language`. The server maps it to a resource culture from `en`, `pl`, `ar`, `ka`, `id`, `sv`, `ur`, `hi` and `fr`, and falls back to English for anything else (for example `de`), while the formatting culture stays English whatever is asked. Validation messages, form labels and tool text come from the server in that language.
+The language picked by the user in the interface is sent as `Accept-Language`. The server maps it to a resource culture from `en`, `pl`, `ar`, `ka`, `id`, `sv`, `ur`, `hi`, `fr` and `es`, and falls back to English for anything else (for example `de`), while the formatting culture stays English whatever is asked. Validation messages, form labels and tool text come from the server in that language.
 
 ## Hardening
 

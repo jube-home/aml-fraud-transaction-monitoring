@@ -49,6 +49,7 @@ namespace Jube.Test.Process
         [InlineData("ur")]
         [InlineData("hi")]
         [InlineData("fr")]
+        [InlineData("es")]
         public void EveryTaskEmailTextIsTranslatedWithTheSamePlaceholdersAsTheEnglish(string culture)
         {
             var set = strings.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;

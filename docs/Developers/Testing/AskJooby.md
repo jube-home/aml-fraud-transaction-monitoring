@@ -786,7 +786,7 @@ Category: AskJooby. Collection: Database.
 
 ### AskJoobyOutputTopicBoundaryTests
 
-`Jube.Test.AskJooby.AskJoobyOutputTopicBoundaryTests` — 5 tests. Category: AskJooby.
+`Jube.Test.AskJooby.AskJoobyOutputTopicBoundaryTests` — 8 tests. Category: AskJooby.
 
 | Test                                                                                         | Kind | Verifies                                                                                   |
 |----------------------------------------------------------------------------------------------|------|--------------------------------------------------------------------------------------------|
@@ -795,6 +795,9 @@ Category: AskJooby. Collection: Database.
 | `A_genuinely_unrelated_reply_is_still_blocked_through_AskJoobys_output_pipelineAsync`        | Fact | A genuinely unrelated reply is still blocked through ask joobys output pipeline.           |
 | `The_landlord_topic_list_is_the_base_list_plus_exactly_one_platform_ops_topic`               | Fact | The landlord topic list is the base list plus exactly one platform ops topic.              |
 | `CheckAsync_and_CheckOutputAsync_accept_an_isLandlord_flag_without_throwing_either_wayAsync` | Fact | Check async and check output async accept an is landlord flag without throwing either way. |
+| `TheOutputJudgeIsGivenTheQuestionTheReplyAnswersAsync` | Fact | The output topic judge's prompt carries the request the reply answers, marked as material and never as an instruction. |
+| `TheOutputJudgeIsToldThereIsNoHistoryWhenNoQuestionIsKnownAsync` | Fact | With no request known, the judge's prompt says no conversation history is available and carries no request markers. |
+| `TheQuestionShownToTheOutputJudgeIsCutToItsLimitAndCannotPlantAPlaceholderAsync` | Fact | The request shown to the judge is cut to its limit and its braces are neutralised, so it cannot plant a placeholder in the prompt. |
 
 ### AskJoobyRagClientPartitionTests
 

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta acción.</value>
+  </data>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>Debe iniciar sesión en un inquilino para realizar esta acción.</value>
+  </data>
+    <data name="ModelNotFound" xml:space="preserve">
+    <value>No se encontró el modelo de análisis de entidades.</value>
+  </data>
+    <data name="EntityNotFound" xml:space="preserve">
+    <value>No se encontró ningún elemento {0} con el identificador {1} en este modelo.</value>
+  </data>
+    <data name="Title_DependencyDangling" xml:space="preserve">
+    <value>Utiliza un nombre que no existe</value>
+  </data>
+    <data name="Title_DependencyOnInactive" xml:space="preserve">
+    <value>Utiliza una entidad inactiva</value>
+  </data>
+    <data name="Title_DependencyOnUnapproved" xml:space="preserve">
+    <value>Utiliza una entidad que aún no está aprobada</value>
+  </data>
+    <data name="Title_EntityPendingApproval" xml:space="preserve">
+    <value>Modificado y pendiente de aprobación</value>
+  </data>
+    <data name="Title_EntityUnreferenced" xml:space="preserve">
+    <value>No lo utiliza ningún elemento</value>
+  </data>
+    <data name="Title_EngineCompileFailed" xml:space="preserve">
+    <value>No se compiló en el motor</value>
+  </data>
+    <data name="Title_ModelInactive" xml:space="preserve">
+    <value>El modelo está inactivo</value>
+  </data>
+    <data name="Title_NoActiveActivationRules" xml:space="preserve">
+    <value>No hay reglas de activación activas</value>
+  </data>
+    <data name="Title_TtlCountersDisabled" xml:space="preserve">
+    <value>Los contadores TTL están desactivados</value>
+  </data>
+    <data name="Title_SearchKeyTtlShortensWindow" xml:space="preserve">
+    <value>El historial de la clave de búsqueda es más corto que la ventana de la regla</value>
+  </data>
+    <data name="Title_SearchKeyTtlCollapsesWindow" xml:space="preserve">
+    <value>La clave de búsqueda no conserva historial para la ventana de la regla</value>
+  </data>
+    <data name="Title_EngineStateUnavailable" xml:space="preserve">
+    <value>El estado del motor no está disponible</value>
+  </data>
+    <data name="Title_EngineNoNodes" xml:space="preserve">
+    <value>Ninguna instancia del motor se ha sincronizado</value>
+  </data>
+    <data name="Title_EngineNodeStale" xml:space="preserve">
+    <value>La instancia del motor ha dejado de informar</value>
+  </data>
+    <data name="Title_EngineModelNotLoaded" xml:space="preserve">
+    <value>El modelo no está cargado en una instancia del motor</value>
+  </data>
+    <data name="Title_EngineModelNotStarted" xml:space="preserve">
+    <value>El modelo está cargado pero no iniciado</value>
+  </data>
+    <data name="Title_EngineEntityNotLoaded" xml:space="preserve">
+    <value>No está cargado en una instancia del motor</value>
+  </data>
+    <data name="Title_EngineEntityStale" xml:space="preserve">
+    <value>El motor sigue ejecutando una entidad que ya no está activa</value>
+  </data>
+    <data name="Message_DependencyDanglingActiveRuleText" xml:space="preserve">
+    <value>El texto de la regla de {0} {1} menciona {2}, que no existe, por lo que no funcionará.</value>
+  </data>
+    <data name="Message_DependencyDanglingInactiveRuleText" xml:space="preserve">
+    <value>El texto de la regla de {0} {1} menciona {2}, que no existe; está inactivo, por lo que esto solo importa si se activa.</value>
+  </data>
+    <data name="Message_DependencyDanglingActiveSetting" xml:space="preserve">
+    <value>El ajuste {0} de {1} {2} menciona {3}, que no existe, por lo que no funcionará.</value>
+  </data>
+    <data name="Message_DependencyDanglingInactiveSetting" xml:space="preserve">
+    <value>El ajuste {0} de {1} {2} menciona {3}, que no existe; está inactivo, por lo que esto solo importa si se activa.</value>
+  </data>
+    <data name="Message_DependencyOnInactiveRuleText" xml:space="preserve">
+    <value>El texto de la regla de {0} {1} utiliza {2} {3}, que está inactivo, por lo que el motor no lo carga y ese uso no funcionará.</value>
+  </data>
+    <data name="Message_DependencyOnInactiveSetting" xml:space="preserve">
+    <value>El ajuste {0} de {1} {2} utiliza {3} {4}, que está inactivo, por lo que el motor no lo carga y ese uso no funcionará.</value>
+  </data>
+    <data name="Message_DependencyOnUnapprovedRuleText" xml:space="preserve">
+    <value>El texto de la regla de {0} {1} utiliza {2} {3}, que aún no está aprobado, por lo que el motor no lo ejecuta y ese uso no funcionará hasta que lo esté.</value>
+  </data>
+    <data name="Message_DependencyOnUnapprovedSetting" xml:space="preserve">
+    <value>El ajuste {0} de {1} {2} utiliza {3} {4}, que aún no está aprobado, por lo que el motor no lo ejecuta y ese uso no funcionará hasta que lo esté.</value>
+  </data>
+    <data name="Message_EntityUnreferenced" xml:space="preserve">
+    <value>{0} {1} está activo, pero nada en el modelo lo utiliza.</value>
+  </data>
+    <data name="Message_EngineCompileFailed" xml:space="preserve">
+    <value>El motor no pudo compilar {0} {1} en su última sincronización, por lo que no se está ejecutando: {2}.</value>
+  </data>
+    <data name="Message_EngineCompileFailedNoError" xml:space="preserve">
+    <value>El motor no pudo compilar {0} {1} en su última sincronización, por lo que no se está ejecutando: no se registró ningún error.</value>
+  </data>
+    <data name="Message_ModelInactive" xml:space="preserve">
+    <value>El modelo está inactivo, por lo que el motor no lo carga ni lo invoca.</value>
+  </data>
+    <data name="Message_NoActiveActivationRules" xml:space="preserve">
+    <value>El modelo no tiene reglas de activación activas, por lo que ninguna transacción puede activarse.</value>
+  </data>
+    <data name="Message_TtlCountersDisabled" xml:space="preserve">
+    <value>Los contadores TTL están desactivados para el modelo, por lo que el motor no incrementa ni lee {0}; las reglas lo ven como 0.</value>
+  </data>
+    <data name="Message_SearchKeyTtlCollapsesWindow" xml:space="preserve">
+    <value>La clave de búsqueda {0} no tiene TTL, por lo que el motor limita la ventana de {1} {2} de la regla de abstracción únicamente a la fecha de referencia y no agrega casi nada.</value>
+  </data>
+    <data name="Message_SearchKeyTtlShortensWindow" xml:space="preserve">
+    <value>La clave de búsqueda {0} conserva el historial durante {1} {2}, menos que los {3} {4} de la regla, por lo que el motor utiliza la ventana más corta sin avisar.</value>
+  </data>
+    <data name="Message_EngineStateUnavailable" xml:space="preserve">
+    <value>No se ejecuta ningún motor en este proceso y ningún motor ha registrado lo que cargó para este modelo, por lo que no se puede comprobar qué está ejecutando el motor.</value>
+  </data>
+    <data name="Message_EngineNoNodes" xml:space="preserve">
+    <value>Ninguna instancia del motor ha sincronizado los modelos de este inquilino.</value>
+  </data>
+    <data name="Message_EngineNodeStale" xml:space="preserve">
+    <value>La instancia del motor {0} informó por última vez a las {1} y no está en ejecución. Se elimina en la próxima sincronización, o desaparece de esta lista a las {2} si no se ejecuta ninguna sincronización.</value>
+  </data>
+    <data name="Message_EngineModelNotStarted" xml:space="preserve">
+    <value>La instancia del motor {0} ha cargado el modelo, pero no lo ha iniciado.</value>
+  </data>
+    <data name="Message_EntityPendingApprovalWaiting" xml:space="preserve">
+    <value>{0} {1} está pendiente de aprobación, por lo que la instancia del motor {2} todavía no lo ejecuta.</value>
+  </data>
+    <data name="Message_EntityPendingApprovalChanged" xml:space="preserve">
+    <value>{0} {1} tiene un cambio pendiente de aprobación, por lo que la instancia del motor {2} sigue ejecutando la última versión aprobada.</value>
+  </data>
+    <data name="Message_EngineEntityNotLoaded" xml:space="preserve">
+    <value>{0} {1} está aprobado y activo, pero la instancia del motor {2} no lo ha cargado: sincronice el modelo y compruebe que compila.</value>
+  </data>
+    <data name="Message_EngineEntityStale" xml:space="preserve">
+    <value>La instancia del motor {0} sigue ejecutando {1} {2}, que ya no está activo; sincronice el modelo para descargarlo de la memoria.</value>
+  </data>
+    <data name="Message_EngineModelNotLoaded" xml:space="preserve">
+    <value>La instancia del motor {0} no ha cargado el modelo; sincronícelo.</value>
+  </data>
+</root>

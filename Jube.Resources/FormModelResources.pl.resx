@@ -709,8 +709,8 @@
         <value>Język e-maili o zadaniach procesu</value>
     </data>
     <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
-        <value>Tylko dla landlorda. Język e-maili o zadaniach procesu wysyłanych do osób z tego tenanta: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmailLanguage), 1 angielski, 2 polski, 3 arabski, 4 gruziński, 5 indonezyjski, 6 szwedzki, 7 urdu, 8 hindi, 9 francuski. Jest to język tenanta, ponieważ język, w którym osoba czyta ekran, jest wybierany w jej przeglądarce i nie jest zapisany przy osobie.</value>
-        <comment>4e79b956</comment>
+        <value>Tylko dla landlorda. Język e-maili o zadaniach procesu wysyłanych do osób z tego tenanta: 0 Użyj ustawienia instalacji (zmienna środowiskowa ProcessTaskEmailLanguage), 1 angielski, 2 polski, 3 arabski, 4 gruziński, 5 indonezyjski, 6 szwedzki, 7 urdu, 8 hindi, 9 francuski, 10 hiszpański. Jest to język tenanta, ponieważ język, w którym osoba czyta ekran, jest wybierany w jej przeglądarce i nie jest zapisany przy osobie.</value>
+        <comment>7196c9ef</comment>
     </data>
     <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
         <value>Użyj ustawienia instalacji</value>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="NotAuthenticated" xml:space="preserve">
+    <value>No está autenticado.</value>
+  </data>
+<data name="PermissionDenied" xml:space="preserve">
+    <value>Solo un arrendador puede gestionar perfiles de modelo.</value>
+  </data>
+<data name="ProfileNotFound" xml:space="preserve">
+    <value>No se encontró el perfil de modelo.</value>
+  </data>
+<data name="ProfileHasActiveRun" xml:space="preserve">
+    <value>El perfil de modelo tiene una ejecución de comprobación o de banco de pruebas pendiente o en curso, por lo que no se puede eliminar.</value>
+  </data>
+<data name="NameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+<data name="NameTooLong" xml:space="preserve">
+    <value>El nombre debe tener como máximo 200 caracteres.</value>
+  </data>
+<data name="NameNotUnique" xml:space="preserve">
+    <value>Otro perfil de modelo ya tiene este nombre.</value>
+  </data>
+<data name="DescriptionTooLong" xml:space="preserve">
+    <value>La descripción debe tener como máximo 2000 caracteres.</value>
+  </data>
+<data name="EndpointRequired" xml:space="preserve">
+    <value>El endpoint es obligatorio.</value>
+  </data>
+<data name="EndpointTooLong" xml:space="preserve">
+    <value>El endpoint debe tener como máximo 500 caracteres.</value>
+  </data>
+<data name="EndpointNotAbsolute" xml:space="preserve">
+    <value>El endpoint debe ser una dirección absoluta.</value>
+  </data>
+<data name="EndpointScheme" xml:space="preserve">
+    <value>El endpoint debe empezar por http:// o https://.</value>
+  </data>
+<data name="EndpointUserInfo" xml:space="preserve">
+    <value>El endpoint no debe contener un nombre de usuario ni una contraseña. La clave se establece por separado.</value>
+  </data>
+<data name="EndpointQuery" xml:space="preserve">
+    <value>El endpoint no debe contener una cadena de consulta ni un fragmento.</value>
+  </data>
+<data name="EndpointRoute" xml:space="preserve">
+    <value>El endpoint debe terminar en el segmento de versión, por ejemplo /v1, y no en una ruta como /chat/completions o /embeddings.</value>
+  </data>
+<data name="ModelRequired" xml:space="preserve">
+    <value>El nombre del modelo es obligatorio.</value>
+  </data>
+<data name="ModelTooLong" xml:space="preserve">
+    <value>El nombre del modelo debe tener como máximo 200 caracteres.</value>
+  </data>
+<data name="DialectOutOfRange" xml:space="preserve">
+    <value>El dialecto de razonamiento debe ser un número del 1 al 6.</value>
+  </data>
+<data name="TierOutOfRange" xml:space="preserve">
+    <value>El nivel de memoria debe ser un número del 1 al 6.</value>
+  </data>
+<data name="EffortOutOfRange" xml:space="preserve">
+    <value>El esfuerzo de razonamiento debe ser un número del 0 al 3.</value>
+  </data>
+<data name="TemperatureOutOfRange" xml:space="preserve">
+    <value>La temperatura debe estar entre 0 y 2.</value>
+  </data>
+<data name="MaxOutputTokensOutOfRange" xml:space="preserve">
+    <value>El máximo de tokens de salida debe estar entre 256 y 200000.</value>
+  </data>
+<data name="ContextWindowOutOfRange" xml:space="preserve">
+    <value>La ventana de contexto debe estar entre 1024 y 2000000 tokens.</value>
+  </data>
+<data name="PriceNegative" xml:space="preserve">
+    <value>Un precio no debe ser negativo.</value>
+  </data>
+<data name="ParametersNegative" xml:space="preserve">
+    <value>El número de parámetros no debe ser negativo.</value>
+  </data>
+<data name="BaselineAlreadySet" xml:space="preserve">
+    <value>Otro perfil de modelo ya es la referencia. Quítela allí primero.</value>
+  </data>
+<data name="KeyRequired" xml:space="preserve">
+    <value>La clave es obligatoria.</value>
+  </data>
+<data name="KeyTooLong" xml:space="preserve">
+    <value>La clave debe tener como máximo 500 caracteres.</value>
+  </data>
+<data name="KeyWhitespace" xml:space="preserve">
+    <value>La clave no debe contener espacios en blanco.</value>
+  </data>
+</root>

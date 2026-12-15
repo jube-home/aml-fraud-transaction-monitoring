@@ -12,7 +12,7 @@ Tests of the default template tables, the generic provisioning of default conten
 copy and reset. The provisioning tests insert their own small set of templates and remove it afterwards, so they do not
 depend on the shipped library. The template, seed parity and localisation tests read the shipped library: the template
 rows of the migrated database, the copy the demonstration seed made against a copy made by the runtime service, and the
-resources in nine locales.
+resources in ten locales.
 
 ## General
 

@@ -22,7 +22,7 @@ namespace Jube.App.Code
             return new RequestLocalizationOptions()
                 .SetDefaultCulture("en")
                 .AddSupportedCultures("en")
-                .AddSupportedUICultures("en", "pl", "ar", "ka", "id", "sv", "ur", "hi", "fr");
+                .AddSupportedUICultures("en", "pl", "ar", "ka", "id", "sv", "ur", "hi", "fr", "es");
         }
     }
 }

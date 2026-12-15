@@ -137,7 +137,7 @@ namespace Jube.Service.AskJoobyConversation
                 return Result(LlmPromptStatus.Failed, Unanswered, runId);
             }
 
-            var inAnswer = await AskJoobyInjectionGuard.CheckOutputAsync(answer, isLandlord, guardRules)
+            var inAnswer = await AskJoobyInjectionGuard.CheckOutputAsync(answer, isLandlord, guardRules, prompt)
                 .ConfigureAwait(false);
 
             if (inAnswer is not null)

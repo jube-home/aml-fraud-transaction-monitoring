@@ -29,7 +29,7 @@ namespace Jube.Test.Reporting.Check
     {
         public static IEnumerable<object[]> Cultures()
         {
-            return [["pl"], ["ar"], ["ka"], ["id"], ["sv"], ["ur"], ["hi"], ["fr"]];
+            return [["pl"], ["ar"], ["ka"], ["id"], ["sv"], ["ur"], ["hi"], ["fr"], ["es"]];
         }
 
         private static Dictionary<string, string> Resx(string culture)

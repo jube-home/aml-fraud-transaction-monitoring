@@ -60,7 +60,7 @@ describe('locale files', () => {
     },
   )
 
-  it.each(['en', 'pl', 'ar', 'ka', 'id', 'sv', 'ur', 'hi', 'fr'])(
+  it.each(['en', 'pl', 'ar', 'ka', 'id', 'sv', 'ur', 'hi', 'fr', 'es'])(
     '%s has messages that all compile',
     (name) => {
       const messages = JSON.parse(

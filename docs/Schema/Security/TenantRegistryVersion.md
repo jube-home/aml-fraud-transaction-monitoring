@@ -46,7 +46,7 @@ CREATE TABLE "TenantRegistryVersion" (
     "ProcessTaskEmailModeId" smallint DEFAULT (0),
     -- Landlord-set. Enumeration (ProcessTaskEmailMode): 0 or null use the installation setting (the ProcessTaskEmail Environment Variable), 1 email people in this Tenant about process tasks waiting for them or overdue, 2 never email them.
     "ProcessTaskEmailLanguageId" smallint DEFAULT (0),
-    -- Landlord-set. Enumeration (ProcessTaskEmailLanguage): the language of the process task emails sent to people in this Tenant. 0 or null use the installation setting (the ProcessTaskEmailLanguage Environment Variable), 1 English, 2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French.
+    -- Landlord-set. Enumeration (ProcessTaskEmailLanguage): the language of the process task emails sent to people in this Tenant. 0 or null use the installation setting (the ProcessTaskEmailLanguage Environment Variable), 1 English, 2 Polish, 3 Arabic, 4 Georgian, 5 Indonesian, 6 Swedish, 7 Urdu, 8 Hindi, 9 French, 10 Spanish.
     "Description" character varying(500),
     -- The Description the Tenant Registry carried at the moment this superseded version was copied out of the live row in TenantRegistry.
     CONSTRAINT "PK_TenantRegistryVersion" PRIMARY KEY ("Id")

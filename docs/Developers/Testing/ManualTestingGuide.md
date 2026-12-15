@@ -422,7 +422,7 @@ These are known and are not failures of the checklist.
 
 | Item | Limit |
 |---|---|
-| **Translations** | The nine locales have the same keys. Arabic, Hindi, Georgian and Urdu strings are partly machine drafted and need a native review. |
+| **Translations** | The ten locales have the same keys. Arabic, Hindi, Georgian and Urdu strings are partly machine drafted and need a native review. |
 | **Routing, in-run re-run** | A declined or uncertain route protects the next message only. A message is not run again on another specialist inside the same run. |
 | **Cost** | The embedding fee of 0.01 per million tokens is a placeholder to set from the provider's price list. The router's own embedding calls are not priced. |
 | **Needs your action and `?wf=`** | The panel is not scoped by the workflow filter on the Cases page, since tasks carry no workflow. |

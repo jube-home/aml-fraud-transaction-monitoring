@@ -1,0 +1,885 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            <xsd:complexType>
+                <xsd:choice maxOccurs="unbounded">
+                    <xsd:element name="data">
+                        <xsd:complexType>
+                            <xsd:sequence>
+                                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+                            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+                            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+                        </xsd:complexType>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:complexType>
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+        <data name="AskJoobyRootWallClockSeconds.Label" xml:space="preserve">
+        <value>Tiempo permitido para una ejecución</value>
+    </data>
+    <data name="AskJoobyRootWallClockSeconds.Description" xml:space="preserve">
+        <value>El tiempo máximo que puede tardar un solo mensaje, desde el momento en que se acepta hasta que su respuesta está completa, contando todo el árbol de especialistas que envía. Al 70 por ciento de este valor, la ejecución se orienta a concluir; al llegar al límite, se detiene y responde con las evidencias reunidas hasta ese momento. Auméntelo solo para ejecuciones de analítica que legítimamente entrenan o consultan durante minutos; redúzcalo para que una ejecución errática desista antes.</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Label" xml:space="preserve">
+        <value>Silencio permitido al agente principal</value>
+    </data>
+    <data name="AskJoobyRootIdleSeconds.Description" xml:space="preserve">
+        <value>Cuánto tiempo puede pasar el agente principal sin producir ninguna salida (texto, una llamada a herramienta o un resultado) antes de que la ejecución se detenga por bloqueo. Una llamada al modelo en buen estado responde en segundos, por lo que esto detecta un proveedor atascado y no un trabajo lento. Manténgalo por encima de la llamada a herramienta individual más lenta que espere.</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Llamadas al modelo permitidas por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>El número total de llamadas al modelo de lenguaje, entre el agente principal y todos los especialistas, que puede realizar una ejecución. A cada resultado de herramienta le sigue otra llamada al modelo, por lo que esta es la medida más clara de cuánto tiempo lleva una ejecución dando vueltas. Las ejecuciones normales utilizan entre 5 y 30.</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Label" xml:space="preserve">
+        <value>Llamadas a herramientas permitidas por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxToolCallsPerTurn.Description" xml:space="preserve">
+        <value>El número total de llamadas a herramientas en toda la ejecución. Una ejecución que se acerca a este valor casi siempre está buscando sin converger. Reducirlo hace que Jooby se comprometa antes con una respuesta; aumentarlo permite que las investigaciones grandes lleguen más lejos.</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Label" xml:space="preserve">
+        <value>Especialistas que se pueden enviar por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxAgentsPerTurn.Description" xml:space="preserve">
+        <value>Cuántos agentes especialistas puede iniciar la ejecución en total. Cada uno es una conversación independiente con el modelo, por lo que un número elevado resulta lento y costoso. La mayoría de las preguntas necesitan entre 0 y 3.</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Label" xml:space="preserve">
+        <value>Tiempo permitido para concluir tras una detención</value>
+    </data>
+    <data name="AskJoobyWrapUpSeconds.Description" xml:space="preserve">
+        <value>Cuando se detiene una ejecución, porque el usuario pulsa Detener o por orden de un administrador, Jooby dispone de este tiempo para escribir una respuesta breve a partir de las evidencias reunidas hasta el momento. Si el modelo no ha respondido a tiempo, se elabora un resumen a partir del registro sin el modelo, de modo que una detención siempre termina rápidamente. Un segundo Detener la fuerza de inmediato.</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Label" xml:space="preserve">
+        <value>Frecuencia con la que una ejecución en curso comprueba si hay una detención o una reorientación</value>
+    </data>
+    <data name="AskJoobyStopPollSeconds.Description" xml:space="preserve">
+        <value>Con qué frecuencia, en segundos, el servidor que ejecuta una ejecución busca una detención o indicaciones enviadas desde otro servidor. Cuando el bus de cambios del servicio está disponible, la comprobación también se realiza de inmediato al enviarse una detención, por lo que este es el mecanismo de respaldo. Los valores más bajos reaccionan más rápido y cuestan una pequeña consulta por ejecución activa y por intervalo.</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Label" xml:space="preserve">
+        <value>Devoluciones permitidas por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxHandBacksPerTurn.Description" xml:space="preserve">
+        <value>Cuántas veces pueden los especialistas devolver la pregunta porque no les corresponde. Las devoluciones repetidas indican que el enrutamiento y la pregunta no concuerdan, y rebotar entre agentes nunca converge.</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Label" xml:space="preserve">
+        <value>Punto en el que una ejecución se orienta a terminar</value>
+    </data>
+    <data name="AskJoobyTurnSoftLimitPercent.Description" xml:space="preserve">
+        <value>La proporción de cualquier límite de ejecución a partir de la cual se indica a Jooby, una sola vez, que deje de recopilar y responda. Da al modelo la oportunidad de terminar de forma ordenada antes de la detención definitiva. Los valores más bajos reorientan antes y mantienen las ejecuciones más ajustadas.</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Label" xml:space="preserve">
+        <value>Llamadas idénticas toleradas</value>
+    </data>
+    <data name="AskJoobyLoopRepeatThreshold.Description" xml:space="preserve">
+        <value>Cuántas veces puede llamarse a la misma herramienta con los mismos argumentos antes de que se considere que la ejecución está en bucle y se oriente a responder. Dos es un valor agresivo; por encima de 5, un modelo atascado se repite durante mucho tiempo.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Label" xml:space="preserve">
+        <value>Profundidad de especialistas que llaman a especialistas</value>
+    </data>
+    <data name="AskJoobyMaxSpawnDepth.Description" xml:space="preserve">
+        <value>Cuántos niveles de profundidad puede alcanzar un especialista al delegar en otro especialista. Cada nivel multiplica el coste de un paso equivocado. Cuatro permite agente principal, especialista, subespecialista y hoja.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Label" xml:space="preserve">
+        <value>Iteraciones de razonamiento del agente principal</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerRequest.Description" xml:space="preserve">
+        <value>El máximo de iteraciones de modelo y herramientas que el agente principal puede ejecutar dentro de una solicitud antes de ser interrumpido. Es una segunda línea de defensa tras los límites de llamadas por ejecución.</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Label" xml:space="preserve">
+        <value>Iteraciones de razonamiento de un especialista</value>
+    </data>
+    <data name="AskJoobyMaxIterationsPerChildRequest.Description" xml:space="preserve">
+        <value>El máximo de iteraciones que un especialista puede ejecutar para una sola tarea. Los especialistas tienen un cometido más acotado que el agente principal, por lo que el margen es menor.</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Label" xml:space="preserve">
+        <value>Especialistas iniciados en un paso</value>
+    </data>
+    <data name="AskJoobyMaxFanOut.Description" xml:space="preserve">
+        <value>El máximo de especialistas que pueden iniciarse juntos en un único paso en paralelo. Por encima de 8, los resultados son difíciles de combinar y el coste aumenta rápidamente.</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Label" xml:space="preserve">
+        <value>Silencio permitido a un especialista</value>
+    </data>
+    <data name="AskJoobyAgentIdleTimeoutSeconds.Description" xml:space="preserve">
+        <value>Cuánto tiempo puede pasar un especialista sin producir salida antes de que se detenga y se informe al agente principal de que dejó de responder. Los especialistas ejecutan analíticas largas, por lo que este valor es mucho mayor que el límite de silencio del agente principal.</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Label" xml:space="preserve">
+        <value>Tokens permitidos por ejecución</value>
+    </data>
+    <data name="AskJoobyTurnTokenBudget.Description" xml:space="preserve">
+        <value>El total ponderado de tokens, de entrada y de salida en todas las llamadas al modelo de la ejecución, a partir del cual esta se detiene. La entrada en caché cuenta con el peso indicado más abajo, por lo que una ejecución que reutiliza un prefijo de prompt grande resulta barata. Es un techo de coste, no un control de calidad.</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Label" xml:space="preserve">
+        <value>Tokens permitidos por especialista</value>
+    </data>
+    <data name="AskJoobyAgentTokenBudget.Description" xml:space="preserve">
+        <value>El mismo techo de tokens aplicado a un único especialista, para que un solo especialista no pueda gastar todo el presupuesto de la ejecución.</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Label" xml:space="preserve">
+        <value>Respuesta individual más larga del modelo</value>
+    </data>
+    <data name="AskJoobyMaxOutputTokens.Description" xml:space="preserve">
+        <value>El máximo de tokens que el modelo puede escribir en una respuesta. Una respuesta que lo alcanza se corta a mitad de frase y la ejecución anota una detención por longitud, así que manténgalo holgadamente por encima del informe más largo que espere.</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Label" xml:space="preserve">
+        <value>Peso de la entrada en caché en el presupuesto de tokens</value>
+    </data>
+    <data name="AskJoobyCachedTokenBudgetWeight.Description" xml:space="preserve">
+        <value>Cuánto cuenta un token de entrada en caché en los presupuestos de tokens en comparación con uno nuevo. Con 0.1, un token en caché cuesta una décima parte. Establecer 1 hace que el presupuesto cuente los tokens sin ponderar, que es la opción conservadora si su proveedor no aplica descuento a la entrada en caché.</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Label" xml:space="preserve">
+        <value>Orientar hacia la respuesta recuperada antes de enviar especialistas</value>
+    </data>
+    <data name="AskJoobySteerBeforeFirstSpawn.Description" xml:space="preserve">
+        <value>Cuando es True, si el agente principal ya ha recuperado documentación que parece responder a la pregunta e intenta enviar igualmente a un especialista, se le indica una sola vez que responda con lo que tiene. Evita delegar una pregunta que la recuperación ya ha resuelto.</value>
+    </data>
+    <data name="AskJoobyRagTopK.Label" xml:space="preserve">
+        <value>Documentos devueltos por una búsqueda en la documentación</value>
+    </data>
+    <data name="AskJoobyRagTopK.Description" xml:space="preserve">
+        <value>Cuántos pasajes de documentación devuelve una búsqueda. Más pasajes dan al modelo más base en la que apoyarse, pero también más con lo que distraerse, y cada uno se reenvía en todas las llamadas posteriores al modelo. De tres a cinco es adecuado para la mayoría de los agentes.</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Label" xml:space="preserve">
+        <value>Puntuación de búsqueda fusionada mínima que se conserva</value>
+    </data>
+    <data name="AskJoobyRagMinScore.Description" xml:space="preserve">
+        <value>Los pasajes que puntúan por debajo de este valor tras fusionar los resultados por palabras clave y vectoriales se descartan. Las puntuaciones fusionadas son pequeñas, por lo que los valores en centésimas son normales. Auméntelo si siguen apareciendo pasajes irrelevantes; redúzcalo si las búsquedas no devuelven nada útil.</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Label" xml:space="preserve">
+        <value>Candidatos considerados antes de la clasificación</value>
+    </data>
+    <data name="AskJoobyRagCandidateCount.Description" xml:space="preserve">
+        <value>Cuántos pasajes reúne la búsqueda antes de que el reclasificador elija los mejores. Un conjunto más amplio encuentra más, pero cuesta más reclasificación.</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Label" xml:space="preserve">
+        <value>Pasaje candidato más largo que se pasa al reclasificador</value>
+    </data>
+    <data name="AskJoobyRagMaxCandidateCharacters.Description" xml:space="preserve">
+        <value>Los candidatos más largos que este valor se truncan antes de la reclasificación. Acota el coste de la reclasificación; los pasajes muy largos rara vez son los más relevantes.</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Label" xml:space="preserve">
+        <value>Texto promovido íntegramente desde una búsqueda</value>
+    </data>
+    <data name="AskJoobyRagPromotionBudgetCharacters.Description" xml:space="preserve">
+        <value>El total de caracteres de los mejores pasajes que se devuelven íntegros en lugar de como un puntero. Acota cuánto añade cada búsqueda al contexto.</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Label" xml:space="preserve">
+        <value>Puntuación mínima del reclasificador que se conserva</value>
+    </data>
+    <data name="AskJoobyRerankerMinScore.Description" xml:space="preserve">
+        <value>Los pasajes que el reclasificador puntúa por debajo de este valor se descartan. El valor predeterminado de -100 no descarta nada, lo que significa que una búsqueda siempre devuelve sus mejores pasajes aunque ninguno sea relevante. Calíbrelo con preguntas reales antes de aumentarlo. Un reclasificador que puntúa como probabilidad, como los reclasificadores Qwen, puntúa de 0 a 1, mientras que los reclasificadores BGE puntúan logits que pueden ser negativos, así que vuelva a calibrar antes de establecer este valor.</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Label" xml:space="preserve">
+        <value>Búsquedas en la documentación permitidas por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxSearchesPerTurn.Description" xml:space="preserve">
+        <value>Cuántas búsquedas en la documentación puede realizar una ejecución. Una ejecución que las agota ha estado buscando en lugar de responder.</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Label" xml:space="preserve">
+        <value>Resultado de herramienta más largo que se muestra al modelo</value>
+    </data>
+    <data name="AskJoobyMaxToolResultCharacters.Description" xml:space="preserve">
+        <value>Los resultados de herramientas más largos que este valor se truncan antes de que el modelo los vea, con una nota. Cada resultado se reenvía en todas las llamadas posteriores, por lo que esta es la principal palanca sobre cuánto crece el contexto durante una ejecución.</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Label" xml:space="preserve">
+        <value>Reclasificar los resultados de la documentación</value>
+    </data>
+    <data name="AskJoobyEnableReranking.Description" xml:space="preserve">
+        <value>Cuando es True, un modelo de reclasificación reordena los resultados de búsqueda fusionados. Desactivarlo es más barato, pero notablemente menos preciso.</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Label" xml:space="preserve">
+        <value>Generar embeddings de cada mensaje para búsquedas posteriores</value>
+    </data>
+    <data name="AskJoobyEmbedAllMessages.Description" xml:space="preserve">
+        <value>Cuando es True, se genera el embedding de cada mensaje para poder buscar por significado en conversaciones anteriores. Desactivarlo ahorra llamadas de embedding, pero elimina la búsqueda semántica en el historial.</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Label" xml:space="preserve">
+        <value>Vida media de los hechos recordados</value>
+    </data>
+    <data name="AskJoobyMemoryDecayHalfLifeDays.Description" xml:space="preserve">
+        <value>Con qué rapidez pierde peso en la recuperación un hecho recordado. Transcurrido este número de días, una memoria cuenta la mitad. Acórtela para hechos que cambian rápido; alárguela para los estables.</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Label" xml:space="preserve">
+        <value>Contrastar las respuestas con las evidencias</value>
+    </data>
+    <data name="AskJoobyEnableValidation.Description" xml:space="preserve">
+        <value>Cuando es True, una segunda pasada del modelo contrasta cada borrador de respuesta con la documentación y los resultados de herramientas en los que se basó, y una comprobación fallida desencadena una revisión. Es la principal defensa frente a detalles inventados y añade una llamada al modelo.</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Label" xml:space="preserve">
+        <value>Puntuación de búsqueda mínima utilizada al comprobar una respuesta</value>
+    </data>
+    <data name="AskJoobyValidationRagMinScore.Description" xml:space="preserve">
+        <value>El mínimo de recuperación aplicado durante la validación. Es superior al mínimo de trabajo para que solo las evidencias sólidas puedan respaldar o contradecir una afirmación.</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Label" xml:space="preserve">
+        <value>Permitir que el validador razone antes de juzgar</value>
+    </data>
+    <data name="AskJoobyValidationEnableThinking.Description" xml:space="preserve">
+        <value>Cuando es True, la llamada de validación utiliza el modo de razonamiento del modelo. Es más lenta y más cara, y rara vez cambia el veredicto.</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Label" xml:space="preserve">
+        <value>Esfuerzo de razonamiento del validador</value>
+    </data>
+    <data name="AskJoobyValidationThinkingEffort.Description" xml:space="preserve">
+        <value>De 0 a 3; solo se utiliza cuando el razonamiento del validador está activado. Un valor más alto es más lento y más exhaustivo.</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Label" xml:space="preserve">
+        <value>Temperatura de muestreo del validador</value>
+    </data>
+    <data name="AskJoobyValidationTemperature.Description" xml:space="preserve">
+        <value>Manténgala en 0 para que el validador emita el mismo veredicto ante las mismas evidencias.</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Label" xml:space="preserve">
+        <value>Ofrecer sugerencias de seguimiento</value>
+    </data>
+    <data name="AskJoobyEnableSuggestions.Description" xml:space="preserve">
+        <value>Cuando es True, una última llamada al modelo propone preguntas de seguimiento debajo de cada respuesta. Desactívelo para ahorrar esa llamada.</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Label" xml:space="preserve">
+        <value>Utilizar el modo de razonamiento del modelo para los agentes</value>
+    </data>
+    <data name="AskJoobyEnableThinking.Description" xml:space="preserve">
+        <value>Cuando es True, el agente principal y los especialistas utilizan el modo de razonamiento del modelo. Puede mejorar la planificación y cuesta bastante más tiempo y tokens. Cámbielo a modo de experimento, una variable cada vez.</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Label" xml:space="preserve">
+        <value>Esfuerzo de razonamiento de los agentes</value>
+    </data>
+    <data name="AskJoobyThinkingEffort.Description" xml:space="preserve">
+        <value>De 0 a 3; solo se utiliza cuando el modo de razonamiento está activado.</value>
+    </data>
+    <data name="AskJoobyTemperature.Label" xml:space="preserve">
+        <value>Temperatura de muestreo de los agentes</value>
+    </data>
+    <data name="AskJoobyTemperature.Description" xml:space="preserve">
+        <value>Si no se establece, se aplica el valor predeterminado del proveedor. Los valores más bajos hacen que los agentes sean más repetibles; los más altos los hacen más variados y más propensos a divagar.</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Label" xml:space="preserve">
+        <value>Indicar explícitamente al proveedor que el razonamiento está desactivado</value>
+    </data>
+    <data name="AskJoobyThinkingDisableExplicitly.Description" xml:space="preserve">
+        <value>Cuando es True y el modo de razonamiento está desactivado, la solicitud incluye una instrucción explícita para desactivarlo, algo que algunos proveedores necesitan porque razonan de forma predeterminada.</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Label" xml:space="preserve">
+        <value>Dialecto de solicitud de razonamiento del modelo de chat</value>
+    </data>
+    <data name="AskJoobyThinkingDialect.Description" xml:space="preserve">
+        <value>Cómo pide la solicitud al modelo que razone, o que no lo haga, ya que los servidores difieren. Identificadores: 1 DeepSeek (thinking.type y reasoning_effort), 2 None (no se envía nada), 3 ReasoningEffort (solo reasoning_effort, sin interruptor de apagado), 4 OpenRouterReasoning (reasoning.enabled y reasoning.effort), 5 EnableThinkingFlag (enable_thinking), 6 ChatTemplateKwargs (chat_template_kwargs.enable_thinking).</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Label" xml:space="preserve">
+        <value>Dialecto de solicitud de razonamiento del validador</value>
+    </data>
+    <data name="AskJoobyValidationThinkingDialect.Description" xml:space="preserve">
+        <value>0 significa el mismo dialecto que el modelo de chat; en caso contrario, uno de los identificadores enumerados en el dialecto del modelo de chat.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Label" xml:space="preserve">
+        <value>Dialecto de solicitud de razonamiento del análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingDialect.Description" xml:space="preserve">
+        <value>0 significa el mismo dialecto que el modelo de chat; en caso contrario, uno de los identificadores enumerados en el dialecto del modelo de chat.</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Label" xml:space="preserve">
+        <value>Modo de razonamiento para el enrutamiento y los resúmenes</value>
+    </data>
+    <data name="AskJoobyUtilityEnableThinking.Description" xml:space="preserve">
+        <value>Cuando es True, las pequeñas llamadas de utilidad (enrutamiento, títulos y resúmenes) utilizan el modo de razonamiento. Casi nunca compensa el coste.</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Label" xml:space="preserve">
+        <value>Esfuerzo de razonamiento del enrutamiento y los resúmenes</value>
+    </data>
+    <data name="AskJoobyUtilityThinkingEffort.Description" xml:space="preserve">
+        <value>De 0 a 3; solo se utiliza cuando el razonamiento de utilidad está activado.</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Label" xml:space="preserve">
+        <value>Registrar una huella de cada prefijo de prompt</value>
+    </data>
+    <data name="AskJoobyRecordPromptPrefixHash.Description" xml:space="preserve">
+        <value>Cuando es True, cada llamada al modelo almacena un hash del inicio de su prompt para poder investigar los fallos de la caché de prompts. Es de diagnóstico y puede dejarse desactivado.</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Label" xml:space="preserve">
+        <value>Mostrar la proporción en caché del prompt en el aviso de coste</value>
+    </data>
+    <data name="AskJoobyShowPromptCacheShare.Description" xml:space="preserve">
+        <value>Cuando es True, el aviso de coste indica qué parte de la entrada se sirvió desde la caché de prompts.</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Label" xml:space="preserve">
+        <value>Margen permitido en la longitud de una narrativa</value>
+    </data>
+    <data name="AskJoobyNarrativeLengthSlippage.Description" xml:space="preserve">
+        <value>La narrativa de un caso se pide con menos de 350 palabras. Esta es la proporción por encima de esa longitud que todavía se acepta, de modo que 0.2 acepta hasta 420 palabras. Una narrativa que lo supere se devuelve una vez con el motivo y, si sigue siendo demasiado larga, no se escribe. Con 0, la longitud pedida se exige con exactitud, lo que cuesta una segunda ejecución del modelo por cada caso que la supera por poco.</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Label" xml:space="preserve">
+        <value>Mostrar un aviso de coste debajo de cada respuesta</value>
+    </data>
+    <data name="EnableAskJoobyCostBanner.Description" xml:space="preserve">
+        <value>Cuando es True, cada respuesta muestra su uso de tokens y su coste.</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Label" xml:space="preserve">
+        <value>Duración de la ventana de frecuencia de mensajes</value>
+    </data>
+    <data name="AskJoobyRateWindowSeconds.Description" xml:space="preserve">
+        <value>La ventana en la que se cuentan los límites de mensajes indicados más abajo.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Label" xml:space="preserve">
+        <value>Mensajes que un usuario puede enviar por ventana</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerUserPerWindow.Description" xml:space="preserve">
+        <value>Cuántos mensajes puede enviar un usuario dentro de la ventana de frecuencia antes de que se le pida que vaya más despacio.</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Label" xml:space="preserve">
+        <value>Mensajes que un inquilino puede enviar por ventana</value>
+    </data>
+    <data name="AskJoobyMaxMessagesPerTenantPerWindow.Description" xml:space="preserve">
+        <value>Cuántos mensajes pueden enviar en conjunto todos los usuarios de un inquilino dentro de la ventana de frecuencia.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Label" xml:space="preserve">
+        <value>Ejecuciones simultáneas de un usuario</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerUser.Description" xml:space="preserve">
+        <value>Cuántas ejecuciones de un usuario pueden estar en curso al mismo tiempo.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Label" xml:space="preserve">
+        <value>Ejecuciones simultáneas de un inquilino</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentTurnsPerTenant.Description" xml:space="preserve">
+        <value>Cuántas ejecuciones de un inquilino pueden estar en curso al mismo tiempo. Protege el endpoint compartido del modelo frente a un único inquilino.</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Label" xml:space="preserve">
+        <value>Llamadas a herramientas en paralelo</value>
+    </data>
+    <data name="AskJoobyMaxConcurrentToolCalls.Description" xml:space="preserve">
+        <value>Cuántas llamadas a herramientas puede tener en curso una ejecución al mismo tiempo.</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Label" xml:space="preserve">
+        <value>Resultados devueltos por una búsqueda web</value>
+    </data>
+    <data name="AskJoobyWebSearchMaxResults.Description" xml:space="preserve">
+        <value>Cuántas páginas web devuelve una búsqueda web al modelo.</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Label" xml:space="preserve">
+        <value>Profundidad de una búsqueda web</value>
+    </data>
+    <data name="AskJoobyWebSearchDepth.Description" xml:space="preserve">
+        <value>1 para una búsqueda básica, 2 para una avanzada que lee las páginas más a fondo y cuesta más.</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Label" xml:space="preserve">
+        <value>Si el proveedor de búsqueda redacta un resumen</value>
+    </data>
+    <data name="AskJoobyWebSearchAnswerMode.Description" xml:space="preserve">
+        <value>0 ninguno, 1 un resumen básico, 2 un resumen avanzado.</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Label" xml:space="preserve">
+        <value>Si se devuelve el texto de la página</value>
+    </data>
+    <data name="AskJoobyWebSearchRawContentMode.Description" xml:space="preserve">
+        <value>0 ninguno, 1 texto sin formato, 2 markdown.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Label" xml:space="preserve">
+        <value>Resultados devueltos por una búsqueda de empresas</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesMaxResults.Description" xml:space="preserve">
+        <value>Cuántas empresas devuelve al modelo una búsqueda en el registro mercantil.</value>
+    </data>
+    <data name="EnableAskJoobyR.Label" xml:space="preserve">
+        <value>Permitir que los agentes ejecuten R</value>
+    </data>
+    <data name="EnableAskJoobyR.Description" xml:space="preserve">
+        <value>Cuando es True, los agentes pueden escribir y ejecutar scripts de análisis en R, siempre que haya un servidor de R configurado.</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Label" xml:space="preserve">
+        <value>Aceptar imágenes adjuntas a una conversación</value>
+    </data>
+    <data name="AskJoobyAllowImageAttachments.Description" xml:space="preserve">
+        <value>Cuando es True, una persona puede adjuntar imágenes, y las imágenes contenidas en un PDF adjunto se envían al modelo junto con su texto. El contenido de las imágenes no puede ser examinado por la protección de texto y se envía al proveedor del modelo tal cual, incluidos sus metadatos. Desactívelo si el modelo no puede leer imágenes o si las imágenes no deben salir.</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Label" xml:space="preserve">
+        <value>Analizar con un modelo los chats auditados</value>
+    </data>
+    <data name="AskJoobyEnableAiAnalysis.Description" xml:space="preserve">
+        <value>Cuando es True, la exportación de auditoría del chat incluye un análisis de la conversación redactado por un modelo. Se lee al iniciarse el servicio.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Label" xml:space="preserve">
+        <value>Tiempo permitido para el análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisTimeoutSeconds.Description" xml:space="preserve">
+        <value>Cuánto puede tardar el análisis redactado por el modelo de un chat auditado.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Label" xml:space="preserve">
+        <value>Modo de razonamiento para el análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisEnableThinking.Description" xml:space="preserve">
+        <value>Cuando es True, el análisis de auditoría utiliza el modo de razonamiento.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Label" xml:space="preserve">
+        <value>Esfuerzo de razonamiento del análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisThinkingEffort.Description" xml:space="preserve">
+        <value>De 0 a 3; solo se utiliza cuando el razonamiento del análisis de auditoría está activado.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Label" xml:space="preserve">
+        <value>Código y datos mostrados al análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisCodeBudgetCharacters.Description" xml:space="preserve">
+        <value>Cuántos caracteres de código y de salida de herramientas puede leer el análisis de auditoría.</value>
+    </data>
+    <data name="EnableAskJooby.Label" xml:space="preserve">
+        <value>Ask Jooby está activado</value>
+    </data>
+    <data name="EnableAskJooby.Description" xml:space="preserve">
+        <value>Si Ask Jooby está disponible o no. Se lee al iniciarse el servicio.</value>
+    </data>
+    <data name="AskJoobyReadOnly.Label" xml:space="preserve">
+        <value>Ask Jooby solo puede leer</value>
+    </data>
+    <data name="AskJoobyReadOnly.Description" xml:space="preserve">
+        <value>Cuando es True, los agentes no reciben ninguna herramienta que modifique algo.</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Label" xml:space="preserve">
+        <value>Las escrituras requieren la aprobación del usuario</value>
+    </data>
+    <data name="AskJoobyRequireWriteApproval.Description" xml:space="preserve">
+        <value>Cuando es True, cada cambio que propone un agente espera a que el usuario lo apruebe en el chat. Déjelo activado.</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint del modelo de chat</value>
+    </data>
+    <data name="AskJoobyApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección base del servicio de finalización de chat.</value>
+    </data>
+    <data name="AskJoobyApiKey.Label" xml:space="preserve">
+        <value>Clave del modelo de chat</value>
+    </data>
+    <data name="AskJoobyApiKey.Description" xml:space="preserve">
+        <value>La clave del servicio de finalización de chat. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyModel.Label" xml:space="preserve">
+        <value>Modelo de chat</value>
+    </data>
+    <data name="AskJoobyModel.Description" xml:space="preserve">
+        <value>El modelo que impulsa al agente principal y a los especialistas. Cambie una variable cada vez mientras mide.</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Label" xml:space="preserve">
+        <value>Modelo de embedding</value>
+    </data>
+    <data name="AskJoobyEmbeddingModel.Description" xml:space="preserve">
+        <value>El modelo que genera los embeddings del texto para la búsqueda y el enrutamiento.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint de embedding</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección base del servicio de embedding.</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Label" xml:space="preserve">
+        <value>Clave de embedding</value>
+    </data>
+    <data name="AskJoobyEmbeddingApiKey.Description" xml:space="preserve">
+        <value>La clave del servicio de embedding. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Label" xml:space="preserve">
+        <value>Modelo de reclasificación</value>
+    </data>
+    <data name="AskJoobyRerankerModel.Description" xml:space="preserve">
+        <value>El modelo que reordena los resultados de búsqueda.</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint del reclasificador</value>
+    </data>
+    <data name="AskJoobyRerankerApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección a la que se envía la solicitud de reclasificación, tal como está escrita.</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Label" xml:space="preserve">
+        <value>Clave del reclasificador</value>
+    </data>
+    <data name="AskJoobyRerankerApiKey.Description" xml:space="preserve">
+        <value>La clave del servicio de reclasificación. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyValidationModel.Label" xml:space="preserve">
+        <value>Modelo de validación</value>
+    </data>
+    <data name="AskJoobyValidationModel.Description" xml:space="preserve">
+        <value>El modelo que contrasta las respuestas con las evidencias.</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint de validación</value>
+    </data>
+    <data name="AskJoobyValidationApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección base del servicio de validación. Si no se establece, se usa el endpoint de chat.</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Label" xml:space="preserve">
+        <value>Clave de validación</value>
+    </data>
+    <data name="AskJoobyValidationApiKey.Description" xml:space="preserve">
+        <value>La clave del servicio de validación. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Label" xml:space="preserve">
+        <value>Modelo de análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisModel.Description" xml:space="preserve">
+        <value>El modelo que redacta el análisis de auditoría.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint del análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección base del servicio de análisis de auditoría. Si no se establece, se usa el endpoint de chat.</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Label" xml:space="preserve">
+        <value>Clave del análisis de auditoría</value>
+    </data>
+    <data name="AskJoobyAiAnalysisApiKey.Description" xml:space="preserve">
+        <value>La clave del servicio de análisis de auditoría. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Label" xml:space="preserve">
+        <value>Umbral de inyección de prompt</value>
+    </data>
+    <data name="AskJoobyChatInputPromptInjectionMainThreshold.Description" xml:space="preserve">
+        <value>La puntuación a partir de la cual, inclusive, un mensaje de chat se rechaza como inyección de prompt.</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Label" xml:space="preserve">
+        <value>Comprobación del límite temático</value>
+    </data>
+    <data name="AskJoobyEnableChatInputTopicBoundary.Description" xml:space="preserve">
+        <value>Cuando es True, se rechazan los mensajes de chat ajenos a la temática de Jube.</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Label" xml:space="preserve">
+        <value>Proveedor de búsqueda web</value>
+    </data>
+    <data name="AskJoobyWebSearchProvider.Description" xml:space="preserve">
+        <value>1 es Tavily.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Label" xml:space="preserve">
+        <value>Clave de búsqueda web</value>
+    </data>
+    <data name="AskJoobyWebSearchApiKey.Description" xml:space="preserve">
+        <value>La clave del proveedor de búsqueda web. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint de búsqueda web</value>
+    </data>
+    <data name="AskJoobyWebSearchApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección del proveedor de búsqueda web.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Label" xml:space="preserve">
+        <value>Clave del registro mercantil</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiKey.Description" xml:space="preserve">
+        <value>La clave del servicio de registro mercantil. Nunca se muestra.</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Label" xml:space="preserve">
+        <value>Endpoint del registro mercantil</value>
+    </data>
+    <data name="AskJoobyOpenCorporatesApiEndpoint.Description" xml:space="preserve">
+        <value>La dirección del servicio de registro mercantil.</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Label" xml:space="preserve">
+        <value>Retención de registros de ejecución</value>
+    </data>
+    <data name="AskJoobyRunRetentionDays.Description" xml:space="preserve">
+        <value>Siempre que EnableInfrastructureHealthMetricsPurge sea True, el número de días que se conservan los registros de ejecución de Ask Jooby, con sus decisiones de enrutamiento y rechazos de la protección, cuando la conversación no constituye evidencia de un caso. 365 de forma predeterminada; 0 los conserva indefinidamente. Las ejecuciones de una conversación registrada por una narrativa de caso o una recomendación de triaje se rigen en su lugar por AskJoobyEvidentialRunRetentionDays.</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Label" xml:space="preserve">
+        <value>Retención de ejecuciones probatorias</value>
+    </data>
+    <data name="AskJoobyEvidentialRunRetentionDays.Description" xml:space="preserve">
+        <value>Siempre que EnableInfrastructureHealthMetricsPurge sea True, el número de días que se conservan los registros de ejecución de Ask Jooby, con sus decisiones de enrutamiento y los rechazos de la protección, cuando la conversación es prueba de un caso porque una narrativa de caso o una recomendación de triaje la registró. 2190, seis años, de forma predeterminada; 0 los conserva para siempre. Nunca se eliminan mientras el caso esté bajo retención legal. Establezca el periodo que exija la jurisdicción.</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Label" xml:space="preserve">
+        <value>Conservación de los mensajes de conversación</value>
+    </data>
+    <data name="AskJoobyConversationRetentionDays.Description" xml:space="preserve">
+        <value>Siempre que EnableInfrastructureHealthMetricsPurge sea True, el número de días que se conservan los mensajes de conversación de Ask Jooby. 2190, seis años, de forma predeterminada; 0 los conserva para siempre. Los mensajes de una conversación vinculada a un caso bajo retención legal nunca se eliminan. Solo se eliminan los mensajes; las filas de conversación permanecen.</value>
+    </data>
+    <data name="AskJoobyPlanMode.Label" xml:space="preserve">
+        <value>Si una ejecución debe redactar primero un plan</value>
+    </data>
+    <data name="AskJoobyPlanMode.Description" xml:space="preserve">
+        <value>0 desactivado, 1 recomendado, 2 obligatorio. Recomendado pide al agente principal que redacte un plan breve antes de una ejecución que vaya a realizar varias llamadas o a delegar trabajo, y solo cuenta las ejecuciones en las que no lo hizo. Obligatorio rechaza la primera delegación, o la tercera llamada a una herramienta, hasta que exista un plan, una vez por ejecución. Desactivado deja de pedir un plan y deja de recordárselo al agente; enviar especialistas a varios establos a la vez sigue necesitando uno.</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Label" xml:space="preserve">
+        <value>Veces que se puede cambiar el plan por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxReplansPerTurn.Description" xml:space="preserve">
+        <value>Cuántas veces puede el agente principal cambiar los pasos de su plan durante una ejecución. Marcar pasos como hechos no cuenta; añadir, quitar o reformular pasos sí. Un cambio que supere este límite se rechaza con un recordatorio del paso en el que se encuentra el agente, de modo que una ejecución no pueda reescribir continuamente su propio objetivo.</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Label" xml:space="preserve">
+        <value>Pasos permitidos en un plan</value>
+    </data>
+    <data name="AskJoobyPlanMaxSteps.Description" xml:space="preserve">
+        <value>El máximo de pasos que puede tener un plan. Un plan largo es señal de que la pregunta se está dividiendo en exceso; ocho cubren cualquier ejecución ordinaria.</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Label" xml:space="preserve">
+        <value>Recordar la solicitud al agente durante una ejecución</value>
+    </data>
+    <data name="AskJoobyAnchorMode.Description" xml:space="preserve">
+        <value>0 desactivado, 1 solo después de que un especialista informe, 2 además según la programación indicada más abajo. El recordatorio se añade al final de lo que el modelo lee solo para esa llamada, nunca se guarda y deja intacto el inicio del prompt almacenado en caché. Reitera la solicitud, el plan con cada paso marcado y las llamadas utilizadas hasta el momento. Nunca se añade para un agente que no tiene plan ni para una ejecución que solo necesita una llamada.</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Label" xml:space="preserve">
+        <value>Llamadas al modelo entre recordatorios</value>
+    </data>
+    <data name="AskJoobyAnchorEveryModelCalls.Description" xml:space="preserve">
+        <value>Una vez que existe un plan, el recordatorio se añade después de los primeros resultados de herramientas, después del informe de cada especialista, justo después de que lleguen indicaciones, y luego una vez cada este número de llamadas al modelo. Los valores más bajos mantienen la solicitud más presente y cuestan algunos tokens más.</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Label" xml:space="preserve">
+        <value>Solicitud más larga citada en un recordatorio</value>
+    </data>
+    <data name="AskJoobyAnchorMaxAskCharacters.Description" xml:space="preserve">
+        <value>La solicitud del solicitante se cita literalmente en cada recordatorio hasta este número de caracteres, y después se corta. Las citas más largas cuestan más cada vez que se añade un recordatorio.</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Label" xml:space="preserve">
+        <value>Solicitud más larga transmitida a un especialista</value>
+    </data>
+    <data name="AskJoobyChildAskCharacters.Description" xml:space="preserve">
+        <value>Cuando el agente principal envía a un especialista, la solicitud original del solicitante se transmite literalmente, hasta este número de caracteres, antes de la parte del trabajo que se encarga al especialista. Evita que una restricción, como un intervalo de fechas o un modelo, se pierda al volver a contarla.</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Label" xml:space="preserve">
+        <value>Permitir que la primera llamada razone, para planificar</value>
+    </data>
+    <data name="AskJoobyPlanningCallThinking.Description" xml:space="preserve">
+        <value>Cuando es True, la primera llamada al modelo del agente principal, la que redacta el plan, utiliza el modo de razonamiento del modelo con el esfuerzo establecido para los agentes, y las llamadas posteriores no. Es un experimento para comprobar si razonar una vez al principio mantiene una ejecución en su rumbo con menos coste que razonar todo el tiempo. Desactivado de forma predeterminada.</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Label" xml:space="preserve">
+        <value>Especialistas que un agente puede enviar por ejecución</value>
+    </data>
+    <data name="AskJoobyMaxSpawnsPerAgent.Description" xml:space="preserve">
+        <value>Cuántos especialistas puede iniciar un mismo agente, sea el agente principal o un especialista, durante una ejecución. Una petición que supere este límite se rechaza con un recordatorio de que responda a partir de los informes ya recibidos, y la ejecución continúa. Es el equivalente por agente del límite para toda la ejecución indicado más arriba, e impide que un solo agente envíe un especialista tras otro cuando las primeras respuestas eran suficientes.</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Label" xml:space="preserve">
+        <value>Cuánto deben parecerse dos tareas para contar como la misma</value>
+    </data>
+    <data name="AskJoobyDuplicateSpawnOverlap.Description" xml:space="preserve">
+        <value>Antes de enviar a un especialista, su tarea se compara con las tareas ya encargadas al mismo tipo de especialista en esta ejecución, palabra por palabra tras pasar a minúsculas y quitar la puntuación, como la proporción de palabras que ambas tienen en común sobre el total de palabras que utiliza cualquiera de las dos. Con esta proporción o una superior, el especialista no se envía de nuevo: se indica al solicitante que ya informó y se le muestra el inicio de ese informe. 1 significa que solo cuenta una redacción idéntica; los valores más bajos detectan reformulaciones más libres y corren el riesgo de rechazar una tarea realmente distinta.</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Label" xml:space="preserve">
+        <value>Mantener un mensaje de seguimiento con el mismo especialista</value>
+    </data>
+    <data name="AskJoobyStickyRouting.Description" xml:space="preserve">
+        <value>Cuando es True, un mensaje que se interpreta como seguimiento de la última ejecución se mantiene con el especialista que respondió a esa ejecución en lugar de enrutarse de nuevo. Se interpreta como seguimiento cuando es breve, cuando hace referencia a lo anterior ("sí, hágalo", "¿y para el otro modelo?") o cuando su significado es cercano a lo que ese especialista gestiona. Un mensaje que cambia claramente de tema se sigue enrutando al especialista de ese tema. Desactívelo para enrutar cada mensaje por separado.</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Label" xml:space="preserve">
+        <value>Mensaje más largo que cuenta como seguimiento breve</value>
+    </data>
+    <data name="AskJoobyStickyMaxMessageCharacters.Description" xml:space="preserve">
+        <value>Un mensaje de este número de caracteres o menos se trata como seguimiento y permanece con el especialista que respondió a la última ejecución, salvo que pertenezca claramente a otro tema. Las respuestas breves como "sí" o "adelante" no tienen tema propio, por lo que enrutarlas por separado las envía al lugar equivocado.</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Label" xml:space="preserve">
+        <value>Similitud que mantiene un mensaje más largo con el último especialista</value>
+    </data>
+    <data name="AskJoobyStickyEmbeddingFloor.Description" xml:space="preserve">
+        <value>Un mensaje demasiado largo para considerarse breve, y que no hace referencia a la última ejecución, permanece igualmente con el especialista que la respondió cuando su cercanía de significado con las preguntas de ejemplo de ese especialista es igual o superior a esta puntuación. Es inferior a la puntuación necesaria para elegir directamente a un especialista, porque un seguimiento sobre el mismo tema rara vez repite su redacción. Los valores más altos hacen que el enrutamiento se mantenga menos.</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Label" xml:space="preserve">
+        <value>Mensajes recientes conservados literalmente tras un resumen</value>
+    </data>
+    <data name="AskJoobyCompactionKeepVerbatimMessages.Description" xml:space="preserve">
+        <value>Cuando se resume una conversación larga, este número de mensajes más recientes permanece en la conversación exactamente como se escribieron, después del resumen, en lugar de integrarse en él. Así, aquello a lo que se refiere una respuesta breve como "sí, hágalo" sigue estando ante el modelo, y no solo descrito en un resumen.</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Label" xml:space="preserve">
+        <value>Redactar los resúmenes bajo encabezados fijos</value>
+    </data>
+    <data name="AskJoobyStructuredSummary.Description" xml:space="preserve">
+        <value>Cuando es True, el resumen de una conversación antigua se redacta bajo seis encabezados: el objetivo actual, las restricciones e instrucciones del usuario, los hechos establecidos con los identificadores y punteros de datos en los que se apoyan, lo que se intentó y falló, los asuntos abiertos y el siguiente paso, y la última solicitud del usuario literalmente. Desactívelo para obtener un único párrafo en prosa libre.</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Label" xml:space="preserve">
+        <value>Tiempo permitido para resumir una conversación</value>
+    </data>
+    <data name="AskJoobyCompactionTimeoutSeconds.Description" xml:space="preserve">
+        <value>El tiempo máximo que puede tardar el modelo en redactar el resumen de una conversación antigua. Si tarda más, o falla, la conversación se deja como estaba, el fallo se registra en el log y se registra un evento Resumen fallido en la ejecución que lo desencadenó, de modo que aparezca en la página de conversaciones de Ask Jooby en lugar de omitirse en silencio. La siguiente ejecución lo intenta de nuevo.</value>
+    </data>
+    <data name="AskJoobyDriftMode.Label" xml:space="preserve">
+        <value>Qué ocurre cuando una ejecución se aleja de la solicitud</value>
+    </data>
+    <data name="AskJoobyDriftMode.Description" xml:space="preserve">
+        <value>0 desactivado, 1 observar, 2 reconducir, 3 imponer. Observar solo registra que una ejecución se alejó de la solicitud, como eventos y un distintivo Deriva en la página de conversaciones de Ask Jooby, y nunca cambia lo que hace la ejecución. Reconducir envía además al agente principal un recordatorio de la solicitud y del paso en el que se encuentra, y le da un margen breve para volver al rumbo. Imponer además finaliza una ejecución que recibió el recordatorio y no volvió, respondiendo a partir de las pruebas de que dispone con el motivo Deriva. Pase de observar a reconducir, y de reconducir a imponer, solo cuando las detecciones registradas se hayan contrastado con ejecuciones que realmente se desviaron.</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Label" xml:space="preserve">
+        <value>Especialistas fuera del plan que cuentan como alejamiento</value>
+    </data>
+    <data name="AskJoobyDriftOffPlanSpawns.Description" xml:space="preserve">
+        <value>Cuántos especialistas que el plan no nombraba puede enviar el agente principal, después del primero, que se le retiene una vez, antes de que se considere que la ejecución se ha alejado del plan. La repetición de una tarea anterior no se cuenta aquí. Auméntelo para los inquilinos cuyas preguntas cambian legítimamente de forma a mitad de camino.</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Label" xml:space="preserve">
+        <value>Llamadas al modelo sin avance en el plan</value>
+    </data>
+    <data name="AskJoobyDriftStallModelCalls.Description" xml:space="preserve">
+        <value>Cuando existe un plan, cuántas llamadas al modelo pueden transcurrir sin que ningún paso cambie de estado y sin que se envíe ningún especialista para un paso antes de que la ejecución se considere estancada. Las ejecuciones ordinarias que utilizan un plan cambian un paso cada pocas llamadas, por lo que una serie larga sin ningún cambio significa que el trabajo está dando vueltas sin llegar al siguiente paso.</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Label" xml:space="preserve">
+        <value>Llamadas consecutivas a herramientas que no aportan nada nuevo</value>
+    </data>
+    <data name="AskJoobyDriftNoEvidenceCalls.Description" xml:space="preserve">
+        <value>Cuántas llamadas consecutivas a herramientas pueden no devolver nada nuevo antes de que se considere que la ejecución ha dejado de aprender. Una llamada no aporta nada nuevo cuando falla, cuando su resultado es idéntico a un resultado anterior de la ejecución, cuando una búsqueda en la documentación solo encuentra Bites ya entregados o cuando el informe procede de un especialista que el plan no nombraba.</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Label" xml:space="preserve">
+        <value>Llamadas al modelo permitidas para recuperarse tras un recordatorio</value>
+    </data>
+    <data name="AskJoobyDriftSteerWindowCalls.Description" xml:space="preserve">
+        <value>Tras un recordatorio en modo reconducir o imponer, cuántas llamadas al modelo tiene la ejecución para demostrar que ha vuelto al rumbo: un paso del plan que cambia de estado, un especialista enviado para un paso o algo nuevo aprendido. Una ejecución que actualiza su plan indicando un motivo también se considera de vuelta al rumbo. En modo imponer, una ejecución que no se ha recuperado al final del margen se finaliza y se responde a partir de las pruebas de que dispone.</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Label" xml:space="preserve">
+        <value>Puntuación de relevancia mínima que puede tener un pasaje devuelto</value>
+    </data>
+    <data name="AskJoobyRelevanceFloor.Description" xml:space="preserve">
+        <value>Si se deja sin establecer, una búsqueda en la documentación siempre devuelve sus mejores pasajes, incluso cuando ninguno responde a la pregunta. Cuando se establece, se omite todo pasaje que el reclasificador puntúe por debajo de este valor, y una búsqueda en la que todos los pasajes quedan por debajo indica que no se encontró nada suficientemente relevante en lugar de devolver ruido. La escala del reclasificador es propia y no es comparable con la puntuación de búsqueda fusionada, así que no adivine un valor: ejecute las preguntas de referencia, lea las puntuaciones de relevancia que se muestran bajo cada pasaje y establézcalo entre las puntuaciones de los pasajes que respondieron y las de los que no. No tiene efecto mientras la reclasificación esté desactivada. Un reclasificador que puntúa como probabilidad, como los reclasificadores Qwen, puntúa de 0 a 1, mientras que los reclasificadores BGE puntúan con logits que pueden ser negativos, así que recalibre antes de establecer este valor.</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Label" xml:space="preserve">
+        <value>Comprobar que la respuesta atiende la solicitud</value>
+    </data>
+    <data name="AskJoobyOnTaskCheck.Description" xml:space="preserve">
+        <value>Cuando es True, la pasada de validación también juzga, en la misma llamada, si la respuesta atiende lo que se pidió: sí, en parte o no. Un veredicto de en parte o de no añade una nota a la respuesta, enumera los pasos del plan que la respuesta dejó sin atender cuando existe un plan y muestra un distintivo Fuera de la solicitud en la página de conversaciones de Ask Jooby. No cuesta ninguna llamada adicional al modelo. Solo juzga la relevancia y no afirma que nada de lo indicado sea incorrecto.</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Label" xml:space="preserve">
+        <value>Tiempo permitido para la pasada de validación</value>
+    </data>
+    <data name="AskJoobyValidationWallClockSeconds.Description" xml:space="preserve">
+        <value>El tiempo máximo que puede durar la pasada de validación antes de que se abandone y se utilice el borrador de respuesta tal como está. El mismo límite acota cada pasada de revisión, a la que se concede un breve margen adicional para terminar su respuesta una vez alcanzado.</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Label" xml:space="preserve">
+        <value>Llamadas al modelo que puede realizar una revisión</value>
+    </data>
+    <data name="AskJoobyReviseMaxIterations.Description" xml:space="preserve">
+        <value>El máximo de llamadas al modelo que puede realizar el agente que revisa una respuesta fallida. Una revisión no puede enviar especialistas, por lo que esto acota un trabajo pequeño y no una ejecución completa.</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Label" xml:space="preserve">
+        <value>Revisiones permitidas para una respuesta</value>
+    </data>
+    <data name="AskJoobyMaxRevisionsPerTurn.Description" xml:space="preserve">
+        <value>Cuántas veces puede devolverse una respuesta fallida para su revisión y comprobarse de nuevo. Después de la última revisión permitida se añade una nota en su lugar. Una es suficiente para la mayoría de las respuestas; más añaden llamadas después de que la respuesta ya se haya mostrado.</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Label" xml:space="preserve">
+        <value>Permitir que se continúe una ejecución detenida</value>
+    </data>
+    <data name="AskJoobyResumeEnabled.Description" xml:space="preserve">
+        <value>Cuando es True, una ejecución que terminó por cualquier motivo distinto de haberse completado conserva su plan y un breve compendio de las pruebas que había reunido, y la acción Continuar, o escribir continuar, inicia la siguiente ejecución a partir de ellos en lugar de hacerlo desde cero. Desactívelo para que cada mensaje empiece sin contexto.</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Label" xml:space="preserve">
+        <value>Longitud del compendio de pruebas conservado para continuar</value>
+    </data>
+    <data name="AskJoobyResumeDigestCharacters.Description" xml:space="preserve">
+        <value>El máximo de caracteres del compendio de pruebas que se almacena con una ejecución que terminó antes de tiempo y se entrega a la ejecución que la continúa. El compendio lo construye el código a partir del registro de la ejecución, no lo redacta el modelo. Uno más largo conserva más de lo encontrado, pero se reenvía en la primera llamada al modelo de la ejecución continuada.</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Label" xml:space="preserve">
+        <value>Mostrar el estado de salud de la ejecución</value>
+    </data>
+    <data name="AskJoobyHealthEnabled.Description" xml:space="preserve">
+        <value>Cuando es True, cada ejecución se califica como En curso, En observación o Desviada, con un grado de esfuerzo Proporcionado, Intenso o Extremo, que se muestra junto al chat y en la página de conversaciones de Ask Jooby y está disponible para Ask Jooby como herramienta. Solo informa: nunca detiene ni reconduce una ejecución, algo que decide únicamente el modo de deriva.</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Label" xml:space="preserve">
+        <value>Proporción de un límite a partir de la cual una ejecución está En observación</value>
+    </data>
+    <data name="AskJoobyHealthWatchPercent.Description" xml:space="preserve">
+        <value>Cuando cualquier límite de la ejecución, ya sean llamadas al modelo, llamadas a herramientas, búsquedas, especialistas, tokens o tiempo, se consume hasta este porcentaje, la ejecución se califica como En observación.</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Label" xml:space="preserve">
+        <value>Proporción de un límite a partir de la cual una ejecución está Desviada</value>
+    </data>
+    <data name="AskJoobyHealthOffTrackPercent.Description" xml:space="preserve">
+        <value>Cuando cualquier límite de la ejecución se consume hasta este porcentaje, la ejecución se califica como Desviada y la recomendación es responder ya con lo que se ha encontrado.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Label" xml:space="preserve">
+        <value>Búsquedas en la documentación que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavyRagSearches.Description" xml:space="preserve">
+        <value>Cuántas búsquedas en la documentación en una ejecución cuentan como esfuerzo intenso. De forma predeterminada, el doble cuenta como extremo. Una pregunta cuya respuesta ya se conoce necesita como máximo una.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Label" xml:space="preserve">
+        <value>Llamadas a herramientas que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavyToolCalls.Description" xml:space="preserve">
+        <value>Cuántas llamadas a herramientas en una ejecución cuentan como esfuerzo intenso. Auméntelo para los inquilinos cuyas preguntas necesitan legítimamente investigaciones largas.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Label" xml:space="preserve">
+        <value>Especialistas que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavyDelegations.Description" xml:space="preserve">
+        <value>Cuántos especialistas enviados en una ejecución cuentan como esfuerzo intenso. La mayoría de las preguntas necesitan entre ninguno y tres.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Label" xml:space="preserve">
+        <value>Llamadas desperdiciadas que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavyWastedCalls.Description" xml:space="preserve">
+        <value>Cuántas llamadas a herramientas que repitieron una llamada anterior o no aportaron nada nuevo cuentan como esfuerzo intenso.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Label" xml:space="preserve">
+        <value>Llamadas posteriores a pruebas suficientes que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavyCallsAfterEvidence.Description" xml:space="preserve">
+        <value>Cuántas llamadas realizadas cuando la ejecución ya disponía de pruebas suficientes para responder cuentan como esfuerzo intenso.</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Label" xml:space="preserve">
+        <value>Tokens por elemento de prueba que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavyTokensPerEvidence.Description" xml:space="preserve">
+        <value>Cuántos tokens gastados por cada elemento de prueba encontrado cuentan como esfuerzo intenso. Un elemento de prueba es un resultado de herramienta que aportó algo nuevo.</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Label" xml:space="preserve">
+        <value>Especialistas por encima del plan que hacen intensa una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortHeavySpawnsOverPlan.Description" xml:space="preserve">
+        <value>Cuántos especialistas más que los pasos que tiene el plan cuentan como esfuerzo intenso. Solo se aplica cuando la ejecución redactó un plan.</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Label" xml:space="preserve">
+        <value>Múltiplo de un umbral de esfuerzo intenso que hace extrema una ejecución</value>
+    </data>
+    <data name="AskJoobyEffortExtremeMultiplier.Description" xml:space="preserve">
+        <value>Una ejecución se califica como Extremo cuando cualquier medida de esfuerzo alcanza este múltiplo de su umbral de esfuerzo intenso, o cuando tres medidas son intensas a la vez.</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Label" xml:space="preserve">
+        <value>Elementos de prueba suficientes para responder</value>
+    </data>
+    <data name="AskJoobyEvidenceSufficientItems.Description" xml:space="preserve">
+        <value>Cuántos elementos de prueba nuevos necesita una ejecución antes de que las llamadas posteriores se cuenten como realizadas cuando ya había pruebas suficientes.</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Label" xml:space="preserve">
+        <value>Llamadas al modelo permitidas por ejecución automatizada</value>
+    </data>
+    <data name="AskJoobyAutomatedMaxModelCallsPerTurn.Description" xml:space="preserve">
+        <value>El número total de llamadas al modelo de lenguaje que puede realizar una ejecución iniciada por un trabajo en segundo plano o un paso de proceso: una narrativa de caso, una recomendación de triaje de caso o un paso de agente. Sustituye al límite por ejecución para esas ejecuciones siempre que sea el menor de los dos, porque el trabajo se repite para cada caso y nadie está esperando una investigación larga.</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Label" xml:space="preserve">
+        <value>Tokens permitidos por ejecución automatizada</value>
+    </data>
+    <data name="AskJoobyAutomatedTurnTokenBudget.Description" xml:space="preserve">
+        <value>El total ponderado de tokens a partir del cual se detiene una ejecución iniciada por un trabajo en segundo plano o un paso de proceso. Sustituye al presupuesto de tokens por ejecución para esas ejecuciones siempre que sea el menor de los dos.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Label" xml:space="preserve">
+        <value>Tokens permitidos por día para las ejecuciones automatizadas</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyTokenBudget.Description" xml:space="preserve">
+        <value>El total ponderado de tokens que las narrativas de caso, el triaje de casos y los pasos de agente de proceso pueden gastar, cada uno, para un inquilino en cualquier periodo de 24 horas. Una vez que uno de ellos lo ha gastado, no se inicia ninguna otra ejecución de ese tipo hasta que el gasto anterior salga de las 24 horas. Se aplica cuando AskJoobyAutomatedDailyBudgetMeasure es Tokens, y también cuando la medida es Cost pero no se ha registrado ningún coste.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Label" xml:space="preserve">
+        <value>Coste permitido por día para las ejecuciones automatizadas</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyCostBudget.Description" xml:space="preserve">
+        <value>El coste, en la divisa de las tarifas configuradas, que las narrativas de caso, el triaje de casos y los pasos de agente de proceso pueden acumular, cada uno, para un inquilino en cualquier periodo de 24 horas. Se aplica cuando AskJoobyAutomatedDailyBudgetMeasure es Cost, y requiere que el aviso de coste esté activado y que haya una tarifa configurada para el modelo, porque eso es lo que registra el coste.</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Label" xml:space="preserve">
+        <value>Medida del presupuesto diario automatizado</value>
+    </data>
+    <data name="AskJoobyAutomatedDailyBudgetMeasure.Description" xml:space="preserve">
+        <value>Tokens o Cost. Tokens limita las ejecuciones automatizadas a AskJoobyAutomatedDailyTokenBudget. Cost las limita a AskJoobyAutomatedDailyCostBudget y recurre al presupuesto de tokens cuando no se ha registrado ningún coste.</value>
+    </data>
+</root>

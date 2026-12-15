@@ -27,7 +27,7 @@ namespace Jube.Test.Service.AskJoobyRagChunk
     [Trait("Category", "Unit")]
     public sealed class AskJoobyRagCorpusResourceLocalisationTests
     {
-        private static readonly string[] cultures = ["ar", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
+        private static readonly string[] cultures = ["ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur"];
 
         private static readonly string[] keys =
         [

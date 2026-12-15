@@ -940,7 +940,7 @@ namespace Jube.Test.Service.Repository.TenantRegistry
         [Theory]
         [InlineData(3, 0)]
         [InlineData(-1, 0)]
-        [InlineData(0, 10)]
+        [InlineData(0, 11)]
         [InlineData(0, -1)]
         public async Task InsertWithATaskEmailSettingOutsideTheChoicesThrowsValidationFailedAsync(int mode,
             int language)

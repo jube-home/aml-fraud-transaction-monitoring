@@ -216,7 +216,7 @@ The theme switcher is held in the account menu, and it is also presented on the 
 
 ### Language switcher
 
-The language switcher sits beside the theme switcher in the account menu, and on the sign-in page, such that the language can be chosen before authentication. It shows the code of the language in use, and upon being clicked lists the nine languages available, each in its own name:
+The language switcher sits beside the theme switcher in the account menu, and on the sign-in page, such that the language can be chosen before authentication. It shows the code of the language in use, and upon being clicked lists the ten languages available, each in its own name:
 
 | Code | Language         | Direction     |
 |------|------------------|---------------|
@@ -229,6 +229,7 @@ The language switcher sits beside the theme switcher in the account menu, and on
 | UR   | اردو             | Right to left |
 | HI   | हिन्दी           | Left to right |
 | FR   | Français         | Left to right |
+| ES   | Español          | Left to right |
 
 Upon a language being chosen the page is translated in place, without being reloaded. For Arabic and Urdu the layout is mirrored to read from right to left, which is to say that the Menu moves to the other side of the page. The language is also passed to the server with each request, such that the labels and descriptions generated in the server, and the validation messages, follow the language chosen, with anything not having a translation being shown in English. As with the theme, the choice is remembered by the browser.
 

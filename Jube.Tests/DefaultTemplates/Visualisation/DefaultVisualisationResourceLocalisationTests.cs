@@ -33,7 +33,7 @@ namespace Jube.Test.DefaultTemplates.Visualisation
 
         public static TheoryData<string> Cultures()
         {
-            return new TheoryData<string> { "ar", "fr", "hi", "id", "ka", "pl", "sv", "ur" };
+            return new TheoryData<string> { "ar", "es", "fr", "hi", "id", "ka", "pl", "sv", "ur" };
         }
 
         private static Dictionary<string, string> Neutral()

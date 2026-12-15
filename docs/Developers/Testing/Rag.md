@@ -1911,7 +1911,7 @@ many searches; given in the language of the request.
 
 `Jube.Test.Service.AskJoobyRagChunk.AskJoobyRagCorpusResourceLocalisationTests` — 2 tests. Category: Unit.
 
-The two sentences of the loading notice exist in all nine locales with the same keys and figures, translated and not
+The two sentences of the loading notice exist in all ten locales with the same keys and figures, translated and not
 copied.
 
 | Test                                                                           | Kind   | Verifies                                                                                        |

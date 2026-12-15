@@ -709,8 +709,8 @@
         <value>Språk för e-post om processuppgifter</value>
     </data>
     <data name="TenantRegistry.processTaskEmailLanguageId.description" xml:space="preserve">
-        <value>Endast landlord. Språket för de e-postmeddelanden om processuppgifter som skickas till personer hos den här hyresgästen: 0 Använd installationens inställning (miljövariabeln ProcessTaskEmailLanguage), 1 engelska, 2 polska, 3 arabiska, 4 georgiska, 5 indonesiska, 6 svenska, 7 urdu, 8 hindi, 9 franska. Det är hyresgästens språk, eftersom det språk en person läser skärmen på väljs i webbläsaren och inte sparas för personen.</value>
-        <comment>4e79b956</comment>
+        <value>Endast landlord. Språket för de e-postmeddelanden om processuppgifter som skickas till personer hos den här hyresgästen: 0 Använd installationens inställning (miljövariabeln ProcessTaskEmailLanguage), 1 engelska, 2 polska, 3 arabiska, 4 georgiska, 5 indonesiska, 6 svenska, 7 urdu, 8 hindi, 9 franska, 10 spanska. Det är hyresgästens språk, eftersom det språk en person läser skärmen på väljs i webbläsaren och inte sparas för personen.</value>
+        <comment>7196c9ef</comment>
     </data>
     <data name="option.TenantRegistryProcessTaskEmailMode.UseInstallationDefault" xml:space="preserve">
         <value>Använd installationens inställning</value>
